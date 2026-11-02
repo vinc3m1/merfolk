@@ -43,3 +43,4 @@ merfolk is a library embedded in apps we do not control: Swift-only, Kotlin-only
 ## History
 
 - 2026-11-01T17:57-08:00 — Proposed.
+- 2026-11-01T18:05-08:00 — Owner input: the primary audience is native iOS and Android apps. KMP/CMP is a market signal (e.g. Claude Duet), not the main consumer. The decision is unchanged. S4 is promoted to recommended. `merfolk-kmp` and the CMP renderer become a planned second wave, after the native views. Web, Flutter and RN are secondary. See design doc §11a.

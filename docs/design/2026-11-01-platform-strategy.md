@@ -345,7 +345,7 @@ merman (Rust; MIT OR Apache-2.0; 647★; used by Zed) is the most complete headl
 
 ## 11. Open questions
 
-1. **Audience mix.** What share of target hosts are KMP/Compose, Swift-only, Flutter, RN or web? This is the single input most likely to change the recommendation (§3.2).
+1. **Audience mix.** ~~What share of target hosts are KMP/Compose, Swift-only, Flutter, RN or web?~~ **Answered 2026-11-01T18:05-08:00 by the owner (see §11a).**
 2. **Scene encoding.** FlatBuffers vs a custom opcode stream, and whether UniFFI can return Rust-owned memory without a copy [IR §6, CLB §6].
 3. **Layout engine and licensing.** A dagre port vs ELK-layered for v12 parity, and how to handle ELK's EPL-2.0 [MI TL;DR, PA "Open questions" §2]. This waits on the pending layout research.
 4. **Timing of the JNI migration.** Wait for `uniffi-bindgen-kotlin-jni` to ship, or hand-write jni-rs after S3?
@@ -355,6 +355,19 @@ merman (Rust; MIT OR Apache-2.0; 647★; used by Zed) is the most complete headl
 8. **Swift on Android.** How mature is Embedded Swift for android-arm64? Can Swift traps be turned into catchable errors at a JNI boundary? What is the WASM size of a Foundation-free core? Each of these decides whether (e) is viable (§3.3, S5).
 9. **Collaboration on a shared scene schema.** With merman's maintainer, the #114 requester [MDD], and possibly MermaidKit's `SceneWire` authors [PA §5].
 
+## 11a. Owner input: target audience (2026-11-01T18:05-08:00)
+
+**Owner's answer:** the primary audience is **native iOS and native Android apps**. KMP/CMP adoption is a market-direction signal: Claude Duet is a KMP/CMP app, though not the main consumer. Web, Flutter and RN are secondary.
+
+**Effect on the recommendation:**
+
+- **(c) still holds.** "Native iOS apps" means Swift-only hosts, which is exactly where (b)'s costs land (§3.2: the multi-framework runtime, a non-idiomatic Swift API, no Xcode debugging, the PowerSync precedent). The §3.2 flip condition ("≥70% KMP/Compose hosts") is not met.
+- **(c)'s reach advantage now weighs less.** Web, Flutter and RN being secondary removes one of (c)'s arguments. The comparison with (b) narrows to iOS (size, Swift ergonomics, coexistence) against Android (no native code). **S4 is promoted from optional to recommended**, because it directly tests the iOS coexistence objection.
+- **(e) gains slightly** for the same reason: its weak reach matters less. It is still gated on the Android size spike, S5.
+- **KMP/CMP support is promoted.** `merfolk-kmp` and `merfolk-compose-mp` move from "optional" to a **planned second wave**, after the native SwiftUI/UIKit and Compose/View layers, and are designed for from the start. The scene contract and the Kotlin API must not assume Android-only Kotlin.
+- **Delivery order:** (1) the Rust core plus the native iOS and Android views; (2) the KMP/CMP modules; (3) web/WASM; (4) Flutter and RN.
+
 ## 12. History
 
 - 2026-11-01T17:57-08:00 — Proposed.
+- 2026-11-01T18:05-08:00 — Owner set the primary audience to native iOS and Android, with KMP/CMP as a market signal (§11a). The recommendation is unchanged, S4 is promoted to recommended, and the KMP/CMP modules become a planned second wave.

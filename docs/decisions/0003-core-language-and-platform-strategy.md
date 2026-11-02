@@ -40,6 +40,8 @@ merfolk is a library embedded in apps we do not control: Swift-only, Kotlin-only
 - **(d) Fully native Swift + Kotlin.** Rejected because it doubles the parser and layout work, and the two layouts drift apart. It has no web, Flutter or RN story.
 - **(e) Swift core with JNI on Android** (MermaidKit's model). It is the best option on iOS. Its Android payload of about 18–64 MB (runtime plus Foundation/ICU) is far over budget, and its Android toolchain is new. It becomes a serious contender if S5 passes.
 
+- **(f) KMP-compatible Kotlin implementation plus native Swift implementation** (owner suggestion, 2026-11-01T18:08-08:00). There is no native code on any platform, and it has the smallest footprint and the most idiomatic APIs. It duplicates the parser and layout, so the two can drift and every fix lands twice. PowerSync, often cited for this shape, actually shares a **Rust** core (`powersync-sqlite-core`) under its native SDKs. That makes it a (c)-style precedent. **(f) is the primary fallback if S1/S3 fail.** Design doc §3.5.
+
 ## History
 
 - 2026-11-01T17:57-08:00 — Proposed.

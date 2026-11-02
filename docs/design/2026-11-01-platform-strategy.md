@@ -143,6 +143,47 @@ There are now more than 40 non-JS Mermaid renderers, most created between Januar
 
 The wedge lives in the view layer and the scene contract, which are native under (b), (c) and (d) alike. The core-language choice does not create the wedge. It decides how small, fast and widely deployable the layers under it are.
 
+### 3.5 Option (f): a KMP-compatible Kotlin implementation plus a native Swift implementation
+
+*Added 2026-11-01T18:08-08:00 at the owner's suggestion.*
+
+This is a variant of (d) in which the Kotlin implementation is **KMP `commonMain` code**, not Android-only:
+- On Android, it ships as plain bytecode.
+- KMP/CMP hosts consume it as a klib inside their own umbrella framework, including on iOS.
+- Kotlin/Wasm can optionally carry it to the web.
+
+Native Swift-only iOS hosts get a **separate pure-Swift implementation** of the parser and layout. The view layers and the scene contract are the same as in (c). Only the core is duplicated.
+
+**What PowerSync actually does (coordinator-verified 2026-11-01T18:08-08:00).** PowerSync's SDKs look like (f): a KMP Kotlin SDK and a native Swift SDK. But its hard, shared logic lives in **`powersync-sqlite-core`**, a **Rust** Cargo workspace built as a SQLite extension. The repo's C byte count is mostly vendored SQLite. It ships its own `Package.swift`, plus `android/` and `dart/` packaging. The Swift 1.14.0 rewrite "loads the core extension via a direct function call". So PowerSync's real architecture is **one shared Rust core with idiomatic native SDKs per platform**, which is the shape of (c). It did not duplicate its core logic.
+
+**Pros of (f):**
+- **No native code on any platform.** Android has no `.so`, JNI, JNA, 16 KB alignment or symbol upload. iOS has no foreign binary, no extra runtime, and debugs fully in Xcode. This is the only option that fully removes the owner's Android native-risk concern and the iOS coexistence concern at the same time.
+- **Smallest footprint on both platforms:** Android DEX ~0.3–1 MB after R8, and Swift ~0.5–1.5 MB with the runtime in the OS (est.) [CLB §9].
+- **The most idiomatic API on each platform.** Each half has a natural contributor pool.
+- **KMP hosts are served natively.** This is better than (c)'s cinterop klib.
+
+**Cons of (f):**
+- **The hardest code is written twice:** about 30 diagram grammars plus a layered layout engine of ELK or dagre class, with compound graphs and edge routing, plus sequence, gantt and tree layouts. For scale, merman needed ~1.35M lines to chase full mermaid.js parity [MDD TL;DR]. merfolk would aim lower, but the layout core alone is tens of thousands of lines.
+- **The two implementations drift.** "Identical layout on iOS and Android" becomes a continuous conformance effort, not a property of the build. A shared golden-scene corpus (§9) catches drift but does not prevent it. Mitigation: a deterministic text measurer in tests, and byte-for-byte scene comparison.
+- **Every fix and every new Mermaid feature lands twice.** The research found that LottieFiles itself moved newer runtimes onto a shared Rust core (dotlottie-rs) [CLB §1.2].
+- **Reach:** Kotlin/Wasm for web is possible but limited [CLB §4.6]. Flutter and RN have no story.
+- **Performance work is done twice**, on ART and Swift ARC, and benchmarks do not transfer between them.
+
+**A cheaper staging of (f):**
+1. Build the Kotlin `commonMain` core first as the reference implementation, for Android plus KMP hosts.
+2. Freeze the scene contract and a golden conformance corpus.
+3. Port to Swift once the reference has stabilised. Until then, iOS is served only to KMP hosts.
+
+This delays native-Swift iOS support, which conflicts with the owner's stated primary audience (§11a).
+
+**When (f) would be the right choice:**
+- **S1 or S3 fail badly.** Rust's fixed size or the Android boundary costs prove unacceptable, *and* the owner prefers paying double engineering over shipping any native code.
+- **Or** the project gets enough sustained contributors on both platforms that duplication is affordable.
+
+Otherwise (c) gets most of (f)'s benefits (native, idiomatic SDKs per platform, with the PowerSync pattern) while implementing the hard part once.
+
+**Verdict:** this is the **primary fallback if the Rust spikes fail**. It ranks ahead of (b) for a native-iOS-first audience, because it avoids the K/N-in-Swift-host problem entirely.
+
 ## 4. Recommendation: (c) Rust core with native view layers
 
 ```
@@ -370,4 +411,5 @@ merman (Rust; MIT OR Apache-2.0; 647★; used by Zed) is the most complete headl
 ## 12. History
 
 - 2026-11-01T17:57-08:00 — Proposed.
+- 2026-11-01T18:08-08:00 — Added option (f), a KMP-compatible Kotlin implementation plus a native Swift implementation (§3.5), at the owner's suggestion. Verified that PowerSync shares its core logic as a Rust SQLite extension under native SDKs. (f) is designated the primary fallback if spikes S1/S3 fail.
 - 2026-11-01T18:05-08:00 — Owner set the primary audience to native iOS and Android, with KMP/CMP as a market signal (§11a). The recommendation is unchanged, S4 is promoted to recommended, and the KMP/CMP modules become a planned second wave.

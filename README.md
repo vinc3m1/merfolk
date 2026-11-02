@@ -21,8 +21,16 @@ A cross-platform [Mermaid](https://mermaid.js.org) diagram rendering framework, 
 
 ## Docs
 
-- `docs/decisions/` — architecture decision records (ADRs), timestamped
-- `docs/research/` — background research notes
+**Design docs** (all *Proposed*, awaiting owner review):
+
+- [Platform strategy](docs/design/2026-11-01-platform-strategy.md): Rust core + native views; alternatives KMP, Swift core, dual native
+- [Architecture](docs/design/2026-11-01-architecture.md): pipeline, public formats, text measurement, crates, milestones
+- [Layout strategy](docs/design/2026-11-01-layout-strategy.md): layout primer, engine options, adaptive mobile layout
+- [Theming and look](docs/design/2026-11-01-theming-and-look.md): tokens, looks, effects, graceful degradation
+
+**Decisions:** [`docs/decisions/`](docs/decisions/) (ADRs 0001–0007, timestamped)
+
+**Research:** [`docs/research/`](docs/research/) (dated notes: mermaid internals, prior art, layout engines, core language, rendering/text, IR formats, merman, Pele, mobile layout, neo look)
 
 ## License
 

@@ -579,3 +579,9 @@ These are the writing subagent's flags against the coordinator's editorial calls
 ## 15. History
 
 - 2026-11-01T18:12-08:00 — Proposed.
+- 2026-11-01T19:00-08:00 — Owner input on the §14 reviewer notes:
+  - **§14.4: the ELK module is deferred, possibly indefinitely.** Drop `merfolk-layout-elk` from §10 and from M5, and ADR 0002 stays unamended.
+  - **§14.1: the default engine is reopened.** The owner leans toward a mobile-tuned engine, possibly reusing Pele's work. A layout-strategy design doc will follow.
+  - **§14.3: the default look leans neo-first, or a mobile-specific look**, customizable per client, with defined graceful-degradation paths for gradients and shadows. A theming/look design doc will follow.
+
+  §8.2 and §13 will be revised once those docs land.

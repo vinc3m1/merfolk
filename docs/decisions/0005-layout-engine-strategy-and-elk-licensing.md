@@ -1,6 +1,6 @@
 # 0005 — Layout engine strategy and ELK licensing
 
-- **Status**: Proposed
+- **Status**: Proposed — default-engine choice **reopened** (see History 2026-11-01T19:00); ELK module **deferred**
 - **Date**: 2026-11-01T18:12-08:00
 - **Design doc**: [docs/design/2026-11-01-architecture.md](../design/2026-11-01-architecture.md) §8
 - **Sources**: citation tags ([MI], [LE], [IR], …) are defined in the design doc.
@@ -56,3 +56,7 @@ The layout note recommended shipping ELK first [LE TL;DR]. This ADR deliberately
 ## History
 
 - 2026-11-01T18:12-08:00 — Proposed.
+- 2026-11-01T19:00-08:00 — Owner input:
+  - **The ELK module is deferred, possibly indefinitely.** There is no `merfolk-layout-elk` in M0–M5, and no EPL-2.0 code is planned, so ADR 0002 stands unamended. A source that asks for `layout: elk` gets the default engine plus an info diagnostic.
+  - **The default-engine choice is reopened.** The owner leans toward a **mobile-tuned engine**, and wants to know whether Pele's (obsidianmd/pele, MIT) layout or intermediates can be reused.
+  - Pending a dedicated layout-strategy design doc with a dagre / ELK / own-engine / Pele-port comparison and a newcomer explainer, the "dagre-compatible default" decision above is **not** settled.

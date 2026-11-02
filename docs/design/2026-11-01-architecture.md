@@ -585,3 +585,4 @@ These are the writing subagent's flags against the coordinator's editorial calls
   - **§14.3: the default look leans neo-first, or a mobile-specific look**, customizable per client, with defined graceful-degradation paths for gradients and shadows. A theming/look design doc will follow.
 
   §8.2 and §13 will be revised once those docs land.
+- 2026-11-01T19:23-08:00 — **§8.2 is superseded** by the [layout-strategy design doc](2026-11-01-layout-strategy.md) and [ADR 0007](../decisions/0007-default-layout-engine-and-adaptive-policy.md) (both Proposed). §8.3, §9.2 and the M0/M1 rows of §13 need matching edits once those are accepted.

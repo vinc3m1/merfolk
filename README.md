@@ -28,6 +28,8 @@ A cross-platform [Mermaid](https://mermaid.js.org) diagram rendering framework, 
 - [Layout strategy](docs/design/2026-11-01-layout-strategy.md): layout primer, engine options, adaptive mobile layout
 - [Theming and look](docs/design/2026-11-01-theming-and-look.md): tokens, looks, effects, graceful degradation
 
+**Review** (advisory, 2026-11-10): [Design review](docs/design/2026-11-10-design-review.md): soundness verdict, defects to fix before code, critical API surfaces, system diagrams
+
 **Decisions:** [`docs/decisions/`](docs/decisions/) (ADRs 0001–0007, timestamped)
 
 **Research:** [`docs/research/`](docs/research/) (dated notes: mermaid internals, prior art, layout engines, core language, rendering/text, IR formats, merman, Pele, mobile layout, neo look)

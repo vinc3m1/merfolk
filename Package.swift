@@ -27,7 +27,7 @@ let package = Package(
         ),
         .target(
             name: "MerfolkSwiftUI",
-            dependencies: ["MerfolkUIKit"],
+            dependencies: ["MerfolkCore", "MerfolkUIKit"],
             path: "swift/Sources/MerfolkSwiftUI"
         ),
         .testTarget(

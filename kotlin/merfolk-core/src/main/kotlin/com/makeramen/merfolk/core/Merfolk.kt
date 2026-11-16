@@ -19,9 +19,32 @@ public class Merfolk(public val limits: Limits = Limits()) {
         }
     }
 
-    private fun internalError(detail: String): ParseResult {
+    /**
+     * Measures, lays out and builds the scene for [model]: one render's stages 3 to 5 (native
+     * architecture doc, section 3). Never throws: a failure comes back as an internal-error diagnostic.
+     */
+    @MerfolkInternal
+    public fun scene(model: DiagramModel, measurer: TextMeasurer, theme: Theme = Theme.NEO_LITE): SceneResult {
+        try {
+            val flowchart = model as FlowchartModel
+            val outcome = Planner(theme).run(flowchart, measurer)
+            val planned = outcome.planned ?: return SceneResult(null, listOf(internalErrorDiagnostic(outcome.error ?: "layout failed")))
+            return SceneResult(SceneBuilder.build(planned, theme), emptyList())
+        } catch (e: Exception) {
+            return SceneResult(null, listOf(internalErrorDiagnostic(e.toString())))
+        } catch (e: StackOverflowError) {
+            return SceneResult(null, listOf(internalErrorDiagnostic("stack overflow")))
+        }
+    }
+
+    private fun internalError(detail: String): ParseResult = ParseResult(null, listOf(internalErrorDiagnostic(detail)), emptyList())
+
+    private fun internalErrorDiagnostic(detail: String): Diagnostic {
         val range = SourceRange(0, 0, 1, 1, 1, 1)
-        val diagnostic = Diagnostic(DiagnosticCode.INTERNAL_ERROR, Severity.ERROR, "Internal error in merfolk: $detail", range)
-        return ParseResult(null, listOf(diagnostic), emptyList())
+        return Diagnostic(DiagnosticCode.INTERNAL_ERROR, Severity.ERROR, "Internal error in merfolk: $detail", range)
     }
 }
+
+/** The result of [Merfolk.scene]: a scene, or the diagnostics that explain why there is none. */
+@MerfolkInternal
+public class SceneResult(public val scene: Scene?, public val diagnostics: List<Diagnostic>)

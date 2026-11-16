@@ -13,13 +13,18 @@ enum Fixtures {
     static let geometryTolerance: Int64 = 2
 
     /// Tolerance per stage file, in thousandths. Stages not listed here are not supported yet.
-    private static let stageTolerance: [String: Int64] = ["measure": geometryTolerance]
+    private static let stageTolerance: [String: Int64] = ["measure": geometryTolerance, "diagnostics": 0, "model": 0]
 
+    /// `mermaid` is Mermaid 12.2.0's verdict on `source.mmd` ("accept" or "reject"); `mermaidException`
+    /// explains why strict mode disagrees with it on purpose.
     struct Fixture {
         let name: String
         let dir: URL
         let stages: [String]
         let pendingIn: [String]
+        let mermaid: String?
+        let mermaidException: String?
+        let limits: Limits
     }
 
     enum Outcome { case passed, failed, pending, pendingButPassed }
@@ -60,7 +65,73 @@ enum Fixtures {
         for language in pendingIn where !languages.contains(language) {
             throw JsonError("unknown language in pendingIn: \(language)")
         }
-        return Fixture(name: name, dir: dir, stages: stages, pendingIn: pendingIn)
+        let mermaid = try optionalString(meta, "mermaid")
+        if let mermaid, mermaid != "accept" && mermaid != "reject" { throw JsonError("mermaid must be \"accept\" or \"reject\"") }
+        if mermaid == nil && stages.contains("diagnostics") { throw JsonError("fixtures with a diagnostics stage need \"mermaid\"") }
+        let mermaidException = try optionalString(meta, "mermaidException")
+        return Fixture(
+            name: name, dir: dir, stages: stages, pendingIn: pendingIn, mermaid: mermaid,
+            mermaidException: mermaidException, limits: try readLimits(meta["limits"])
+        )
+    }
+
+    private static func optionalString(_ meta: [String: JsonValue], _ key: String) throws -> String? {
+        guard let value = meta[key] else { return nil }
+        guard case .string(let s) = value else { throw JsonError("\(key) must be a string") }
+        return s
+    }
+
+    /// `"limits": {"maxSourceLength": 20, "maxNodes": 3, "maxEdges": 3}`, each optional.
+    private static func readLimits(_ value: JsonValue?) throws -> Limits {
+        let defaults = Limits()
+        guard let value else { return defaults }
+        guard case .object(let obj) = value else { throw JsonError("limits must be an object") }
+        for key in Json.sortedKeys(obj) where key != "maxSourceLength" && key != "maxNodes" && key != "maxEdges" {
+            throw JsonError("unknown key in limits: \(key)")
+        }
+        func int(_ key: String, _ defaultValue: Int) throws -> Int {
+            guard let v = obj[key] else { return defaultValue }
+            // Kotlin's Int is 32 bits (toIntOrNull); accept the same range here.
+            guard case .number(let token) = v, let n = Int32(token) else { throw JsonError("limits.\(key) must be an integer") }
+            return Int(n)
+        }
+        return Limits(
+            maxSourceLength: try int("maxSourceLength", defaults.maxSourceLength),
+            maxNodes: try int("maxNodes", defaults.maxNodes),
+            maxEdges: try int("maxEdges", defaults.maxEdges)
+        )
+    }
+
+    /// Parses `source.mmd` in both modes.
+    struct Parsed {
+        let strict: ParseResult
+        let lenient: ParseResult
+    }
+
+    static func parseSource(_ fixture: Fixture) throws -> Parsed {
+        let source = try readText(fixture.dir.appendingPathComponent("source.mmd"))
+        let merfolk = Merfolk(limits: fixture.limits)
+        return Parsed(strict: merfolk.parse(source, mode: .strict), lenient: merfolk.parse(source, mode: .lenient))
+    }
+
+    /// Strict mode must accept exactly when Mermaid does, unless the fixture says why not.
+    static func oracleProblems(_ fixture: Fixture) -> [String] {
+        guard let mermaid = fixture.mermaid else { return [] }
+        let accepts: Bool
+        do {
+            accepts = !(try parseSource(fixture).strict.hasErrors)
+        } catch {
+            return ["oracle: parsing threw: \(error)"]
+        }
+        let agrees = accepts == (mermaid == "accept")
+        let ours = accepts ? "accepts" : "rejects"
+        if agrees && fixture.mermaidException != nil {
+            return ["oracle: strict mode \(ours), as Mermaid does; remove mermaidException"]
+        }
+        if !agrees && fixture.mermaidException == nil {
+            return ["oracle: strict mode \(ours) but Mermaid's verdict is \"\(mermaid)\"; fix it or add mermaidException"]
+        }
+        return []
     }
 
     private static func stringList(_ value: JsonValue?, _ key: String) throws -> [String] {
@@ -110,9 +181,110 @@ enum Fixtures {
         switch stage {
         case "measure":
             return try measurementJson(TestTextMeasurer().measure(readRequest(fixture.dir.appendingPathComponent("request.json"))))
+        case "diagnostics":
+            let parsed = try parseSource(fixture)
+            return .object(["strict": diagnosticsJson(parsed.strict.diagnostics), "lenient": diagnosticsJson(parsed.lenient.diagnostics)])
+        case "model":
+            let parsed = try parseSource(fixture)
+            // Strict mode gives no model after an error, and otherwise the same model as lenient mode.
+            let strictModel = parsed.strict.model
+            if parsed.strict.hasErrors && strictModel != nil { throw JsonError("strict mode has errors but a model") }
+            if !parsed.strict.hasErrors && strictModel != parsed.lenient.model { throw JsonError("strict and lenient models differ") }
+            return parseJson(parsed.lenient)
         default:
             throw JsonError("unsupported stage \(stage)")
         }
+    }
+
+    static func rangeJson(_ r: SourceRange) -> JsonValue {
+        .object([
+            "start": Json.integer(r.start),
+            "end": Json.integer(r.end),
+            "startLine": Json.integer(r.startLine),
+            "startColumn": Json.integer(r.startColumn),
+            "endLine": Json.integer(r.endLine),
+            "endColumn": Json.integer(r.endColumn),
+        ])
+    }
+
+    static func diagnosticsJson(_ list: [Diagnostic]) -> JsonValue {
+        .array(list.map { d in
+            let severity: String
+            switch d.severity {
+            case .error: severity = "error"
+            case .warning: severity = "warning"
+            case .info: severity = "info"
+            }
+            return .object([
+                "code": .string(d.code.code),
+                "severity": .string(severity),
+                "message": .string(d.message),
+                "range": rangeJson(d.range),
+            ])
+        })
+    }
+
+    /// `model.json`: the lenient model (or null) and the statements.
+    static func parseJson(_ result: ParseResult) -> JsonValue {
+        let modelJson: JsonValue
+        if case .flowchart(let model) = result.model {
+            modelJson = .object([
+                "type": .string("flowchart"),
+                "direction": .string(model.direction.rawValue),
+                "nodes": .array(model.nodes.map { node in
+                    let shape: String
+                    switch node.shape {
+                    case .rectangle: shape = "rectangle"
+                    case .round: shape = "round"
+                    case .stadium: shape = "stadium"
+                    case .diamond: shape = "diamond"
+                    case .circle: shape = "circle"
+                    }
+                    return .object([
+                        "id": .string(node.id),
+                        "elementId": .string(node.elementId),
+                        "label": .string(node.label),
+                        "shape": .string(shape),
+                        "range": rangeJson(node.range),
+                    ])
+                }),
+                "edges": .array(model.edges.map { edge in
+                    let stroke: String
+                    switch edge.stroke {
+                    case .solid: stroke = "solid"
+                    case .dotted: stroke = "dotted"
+                    case .thick: stroke = "thick"
+                    }
+                    let head: String
+                    switch edge.head {
+                    case .arrow: head = "arrow"
+                    case .none: head = "none"
+                    }
+                    return .object([
+                        "elementId": .string(edge.elementId),
+                        "from": .string(edge.from),
+                        "to": .string(edge.to),
+                        "stroke": .string(stroke),
+                        "head": .string(head),
+                        "length": Json.integer(edge.length),
+                        "label": edge.label.map { .string($0) } ?? .null,
+                        "range": rangeJson(edge.range),
+                    ])
+                }),
+            ])
+        } else {
+            modelJson = .null
+        }
+        let statements: JsonValue = .array(result.statements.map { s in
+            let kind: String
+            switch s.kind {
+            case .header: kind = "header"
+            case .graph: kind = "graph"
+            case .skipped: kind = "skipped"
+            }
+            return .object(["kind": .string(kind), "complete": .bool(s.complete), "range": rangeJson(s.range)])
+        })
+        return .object(["model": modelJson, "statements": statements])
     }
 
     private static func readRequest(_ url: URL) throws -> TextRequest {

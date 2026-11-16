@@ -2,9 +2,7 @@
   "description": "A comment must be on its own line; after a statement, `%%` is text.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "reject",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

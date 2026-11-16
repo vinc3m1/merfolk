@@ -2,9 +2,7 @@
   "description": "A solid edge label only ends at a solid link, so `==>` and the next line are label text.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

@@ -25,3 +25,6 @@ xcuserdata/
 *.xcuserstate
 *.xcworkspace/xcuserdata/
 Package.resolved
+
+# Claude Code agent worktrees
+.claude/

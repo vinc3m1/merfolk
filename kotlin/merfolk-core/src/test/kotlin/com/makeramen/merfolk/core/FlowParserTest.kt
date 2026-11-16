@@ -8,7 +8,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-// Same cases, in the same order, as swift/Tests/MerfolkCoreTests/FlowParserTests.swift (once ported).
+// Same cases, in the same order, as swift/Tests/MerfolkCoreTests/FlowParserTests.swift.
 class FlowParserTest {
     private fun lenient(source: String, limits: Limits = Limits()) = Merfolk(limits).parse(source, ParseMode.LENIENT)
 
@@ -207,9 +207,39 @@ class FlowParserTest {
     }
 
     @Test
+    fun extremeLimitsGiveErrorsNotCrashes() {
+        // A host may pass any Int. Zero and negative limits must come back as error diagnostics.
+        val source = "graph TD\nA --> B"
+        for (limit in listOf(Int.MIN_VALUE, -1, 0)) {
+            for (limits in listOf(Limits(maxSourceLength = limit), Limits(maxNodes = limit), Limits(maxEdges = limit))) {
+                assertTrue(strict(source, limits).hasErrors, "$limits")
+                assertTrue(lenient(source, limits).hasErrors, "$limits")
+            }
+        }
+        assertFalse(strict(source, Limits(Int.MAX_VALUE, Int.MAX_VALUE, Int.MAX_VALUE)).hasErrors)
+    }
+
+    @Test
     fun strictModelEqualsLenientModelWhenThereAreNoErrors() {
         val source = "graph LR\nA[a] -->|x| B((b)) -.- C([c])\nC ==> D{d}"
         assertEquals(strict(source).model, lenient(source).model)
+    }
+
+    @Test
+    fun messagesNeverCutASurrogatePair() {
+        // Quoted text in a message is cut at 24 UTF-16 units; a pair across the cut is left out whole.
+        val a23 = "a".repeat(23)
+        assertEquals("Unknown direction '$a23…'; use TB, TD, BT, LR or RL", strict("graph $a23👋").diagnostics[0].message)
+        assertEquals("Expected a 'flowchart' or 'graph' header; found '$a23'", strict("$a23👋").diagnostics[0].message)
+    }
+
+    @Test
+    fun idsAreComparedByCodeUnits() {
+        // Canonically equivalent but different ids are different nodes, as in Mermaid. Swift's String ==
+        // would merge them, so the Swift parser keys nodes by UTF-16 code units.
+        val m = model(strict("graph TD\n\uF900 --> \u8C48\n\uAC00 --> \u1100\u1161"))
+        assertEquals(listOf("\uF900", "\u8C48", "\uAC00", "\u1100\u1161"), m.nodes.map { it.id })
+        assertEquals(listOf("edge:\uF900->\u8C48#0", "edge:\uAC00->\u1100\u1161#0"), m.edges.map { it.elementId })
     }
 
     @Test
@@ -257,12 +287,14 @@ class FlowParserTest {
         )
         val random = Random(1234)
         val merfolk = Merfolk()
+        var totalLength = 0L
         for (i in 0 until 20_000) {
             val sb = StringBuilder()
             if (random.nextInt(4) != 0) sb.append("graph TD\n")
             val count = random.nextInt(1, 30)
             for (k in 0 until count) sb.append(pieces[random.nextInt(pieces.size)])
             val source = sb.toString()
+            totalLength += source.length
             for (mode in listOf(ParseMode.STRICT, ParseMode.LENIENT)) {
                 val r = merfolk.parse(source, mode)
                 assertFalse(r.diagnostics.any { it.code == DiagnosticCode.INTERNAL_ERROR }, "internal error on ${source.replace("\n", "\\n")}: ${r.diagnostics}")
@@ -275,5 +307,12 @@ class FlowParserTest {
                 if (mode == ParseMode.STRICT) assertEquals(r.hasErrors, r.model == null, "strict model and errors disagree on $source")
             }
         }
+        // Pins the generator: FlowParserTests.swift checks the same total.
+        assertEquals(RANDOM_INPUT_TOTAL_LENGTH, totalLength)
+    }
+
+    private companion object {
+        /** The total UTF-16 length of the 20,000 random inputs, the same in FlowParserTests.swift. */
+        const val RANDOM_INPUT_TOTAL_LENGTH = 895_148L
     }
 }

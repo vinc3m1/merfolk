@@ -1,7 +1,8 @@
 import XCTest
 
 /// Drives the demo app on the iOS Simulator: every diagram reaches ready in both variants, a tap
-/// reports the element id, and a dark-mode switch repaints with zero re-layouts.
+/// reports the element id, a dark-mode switch repaints with zero re-layouts, and the Stream button
+/// draws a chart as it is typed out.
 final class MerfolkDemoUITests: XCTestCase {
     static let sampleIds = ["shapes", "lr", "bt", "rl", "labels"]
 
@@ -83,6 +84,126 @@ final class MerfolkDemoUITests: XCTestCase {
             shot.name = "\(variant)-dark"
             shot.lifetime = .keepAlways
             add(shot)
+            app.terminate()
+        }
+    }
+}
+
+/// Streaming: the demo's Stream button types `Samples.streaming` out one character every 30 ms into
+/// `MermaidUIView` and `MermaidView`. The app checks every state as it arrives (`StreamCheck`: no
+/// failure before the source is complete, ids never lost, partial until complete) and shows the
+/// result in `stream-check:<variant>`; the tests also sample the element ids through accessibility
+/// while the text arrives.
+final class MerfolkDemoStreamingUITests: XCTestCase {
+    /// The ids of `Samples.streaming` once complete: nodes then edges, in model order.
+    static let expectedIds: Set<String> = [
+        "node:Q", "node:R", "node:D", "node:M", "node:V", "node:T",
+        "edge:Q->R#0", "edge:R->D#0", "edge:D->M#0", "edge:M->V#0", "edge:D->T#0", "edge:V->T#0",
+    ]
+
+    override func setUp() {
+        continueAfterFailure = false
+    }
+
+    @MainActor
+    private func launch(_ arguments: [String]) -> XCUIApplication {
+        let app = XCUIApplication()
+        // Only the streaming diagram, so every node and edge id on screen is its own.
+        app.launchArguments = ["-sample", "stream", "-dark", "NO"] + arguments
+        app.launch()
+        return app
+    }
+
+    @MainActor
+    private func wait(_ element: XCUIElement, labelContains text: String, timeout: TimeInterval = 40) -> Bool {
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", text), object: element)
+        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+    }
+
+    /// The diagram element ids exposed to accessibility now, from one snapshot of the app (a query
+    /// bound element by element could shift while elements are added).
+    @MainActor
+    private func elementIds(_ app: XCUIApplication) throws -> Set<String> {
+        var ids: Set<String> = []
+        var stack = [try app.snapshot()]
+        while let next = stack.popLast() {
+            if next.identifier.hasPrefix("node:") || next.identifier.hasPrefix("edge:") { ids.insert(next.identifier) }
+            stack.append(contentsOf: next.children)
+        }
+        return ids
+    }
+
+    /// "steps 7 · ids 12 · partial no · failed 0 · violations none" → 7.
+    private func steps(_ label: String) -> Int {
+        let words = label.split(separator: " ")
+        guard let i = words.firstIndex(of: "steps"), i + 1 < words.count else { return 0 }
+        return Int(words[i + 1]) ?? 0
+    }
+
+    @MainActor
+    func testTheStreamButtonGrowsTheChartInBothVariants() throws {
+        for variant in ["uikit", "swiftui"] {
+            let app = launch(["-variant", variant])
+            let button = app.buttons["stream-button"]
+            XCTAssertTrue(button.waitForExistence(timeout: 10))
+            button.tap()
+            let check = app.staticTexts["stream-check:\(variant)"]
+            XCTAssertTrue(check.waitForExistence(timeout: 10), "\(variant): no stream check")
+            // Sample the ids on screen while the text arrives: they only grow.
+            var samples: [Set<String>] = []
+            let deadline = Date().addingTimeInterval(40)
+            while Date() < deadline && !check.label.contains("partial no") {
+                let ids = try elementIds(app)
+                if !ids.isEmpty && ids != samples.last { samples.append(ids) }
+            }
+            XCTAssertTrue(wait(check, labelContains: "partial no"), "\(variant): never complete: \(check.label)")
+            let label = check.label
+            XCTAssertTrue(label.contains("violations none"), "\(variant): \(label)")
+            XCTAssertTrue(label.contains("ids 12 "), "\(variant): \(label)")
+            XCTAssertTrue(label.contains("failed 0"), "\(variant): \(label)")
+            XCTAssertGreaterThanOrEqual(steps(label), 4, "\(variant): drawn in too few steps: \(label)")
+            for (before, after) in zip(samples, samples.dropFirst()) {
+                XCTAssertTrue(before.isSubset(of: after), "\(variant): ids lost: \(before.subtracting(after).sorted())")
+            }
+            XCTAssertGreaterThanOrEqual(samples.count, 2, "\(variant): saw the chart grow in \(samples.count) samples")
+            XCTAssertEqual(try elementIds(app), Self.expectedIds, variant)
+            let caption = variant == "uikit" ? "MermaidUIView" : "MermaidView"
+            XCTAssertTrue(app.staticTexts["status:\(variant):stream"].label.hasPrefix("\(caption) · ready"))
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "\(variant)-streamed"
+            shot.lifetime = .keepAlways
+            add(shot)
+            app.terminate()
+        }
+    }
+
+    @MainActor
+    func testTheStreamCanBeRestartedMidway() throws {
+        let app = launch(["-variant", "uikit", "-streamDelayMs", "10"])
+        let button = app.buttons["stream-button"]
+        XCTAssertTrue(button.waitForExistence(timeout: 10))
+        button.tap()
+        let check = app.staticTexts["stream-check:uikit"]
+        XCTAssertTrue(wait(check, labelContains: "steps 2 "), check.label)
+        button.tap()
+        XCTAssertTrue(wait(check, labelContains: "partial no"), check.label)
+        XCTAssertTrue(check.label.contains("violations none"), check.label)
+        XCTAssertEqual(try elementIds(app), Self.expectedIds)
+        app.terminate()
+    }
+
+    @MainActor
+    func testAnotherDiagramTypeFailsOnlyOnceComplete() {
+        for variant in ["uikit", "swiftui"] {
+            let app = launch(["-variant", variant, "-streamSample", "broken", "-streamDelayMs", "10"])
+            let button = app.buttons["stream-button"]
+            XCTAssertTrue(button.waitForExistence(timeout: 10))
+            button.tap()
+            let check = app.staticTexts["stream-check:\(variant)"]
+            XCTAssertTrue(wait(check, labelContains: "failed 1"), "\(variant): \(check.label)")
+            XCTAssertTrue(check.label.contains("violations none"), "\(variant): \(check.label)")
+            let caption = variant == "uikit" ? "MermaidUIView" : "MermaidView"
+            XCTAssertTrue(app.staticTexts["status:\(variant):stream"].label.hasPrefix("\(caption) · failed: MF1001"))
             app.terminate()
         }
     }

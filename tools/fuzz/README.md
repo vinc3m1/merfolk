@@ -55,7 +55,7 @@ swift build -c debug --product MerfolkFuzz --sanitize=address
 .build/debug/MerfolkFuzz --seconds 600
 ```
 
-Options: `--seconds N` (default 1800), `--seed N` (default 1), `--target both|raw|structured` (default both, in turn), `--out DIR` (default `.build/fuzz`), `--max-len N` (default 65536), `--hang-seconds N` (default 20).
+Options: `--seconds N` (default 1800), `--seed N` (default 1), `--target both|raw|structured` (default both, in turn), `--out DIR` (default `.build/fuzz`), `--max-len N` (default 65536), `--hang-seconds N` (default 20), `--seeds DIR` (more seeds, repeatable). The corpus Jazzer grows is good seed material: `--seeds kotlin/merfolk-core/build/fuzz/corpus/raw` replays all of it through the Swift core first, then mutates it.
 
 Coverage: `swiftc` accepts `-sanitize-coverage` only together with a sanitizer. With it, the compiler calls the trace-pc-guard hooks in `swift/Fuzz/MerfolkFuzzCoverage/coverage.c`, which count hits per edge; an input that reaches a new edge or a new hit-count bucket (libFuzzer's 1, 2, 3, 4-7, 8-15, 16-31, 32-127, 128+) joins the corpus and is saved to `<out>/corpus/<target>`. Without it the fuzzer runs coverage-free and the report says `cov: off`.
 

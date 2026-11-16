@@ -9,7 +9,7 @@
 // (a trap) or stops making progress (a hang), the parent saves that input under <out>/findings and
 // starts a new child with the next seed.
 //
-//   MerfolkFuzz [--seconds 1800] [--seed 1] [--target both|raw|structured] [--out DIR] [--max-len 65536]
+//   MerfolkFuzz [--seconds 1800] [--seed 1] [--target both|raw|structured] [--out DIR] [--max-len 65536] [--seeds DIR]...
 //   MerfolkFuzz --repro FILE [--target raw|structured]
 //   MerfolkFuzz --seconds 30 --self-test crash|hang   (checks that a trap or a hang is caught and saved)
 
@@ -28,6 +28,8 @@ struct Options {
     var explicitTarget: Target?
     /// Checks the harness itself: the first child traps or hangs after 1,000 inputs.
     var selfTest: String?
+    /// More seed directories, such as a corpus grown by the Kotlin fuzzer.
+    var seedDirs: [String] = []
 }
 
 func parseOptions() -> Options {
@@ -59,6 +61,7 @@ func parseOptions() -> Options {
         case "--max-len": o.maxLen = Int(value(arg)) ?? o.maxLen
         case "--hang-seconds": o.hangSeconds = Double(value(arg)) ?? o.hangSeconds
         case "--child": o.child = true
+        case "--seeds": o.seedDirs.append(value(arg))
         case "--repro": o.repro = value(arg)
         case "--self-test":
             let v = value(arg)
@@ -83,7 +86,7 @@ func runChild(_ o: Options) -> Never {
     let start = nowNanos()
     let deadline = start + UInt64(o.seconds * 1e9)
     let engine = Engine(
-        targets: o.targets, seed: o.seed, seeds: Files.seeds(),
+        targets: o.targets, seed: o.seed, seeds: Files.seeds() + o.seedDirs.flatMap { Files.readAll(in: $0) },
         dictionary: Files.dictionary("\(Files.repoRoot)/tools/fuzz/flowchart.dict"), maxLen: o.maxLen, outDir: o.outDir
     )
     engine.runCorpus()
@@ -157,6 +160,7 @@ func runParent(_ o: Options) -> Never {
         let process = Process()
         process.executableURL = executable
         var args = ["--child", "--seconds", String(remaining), "--seed", String(seed), "--out", o.outDir, "--max-len", String(o.maxLen)]
+        for dir in o.seedDirs { args += ["--seeds", dir] }
         if o.targets.count == 1 { args += ["--target", o.targets[0].rawValue] }
         if let test = o.selfTest, children == 0 { args += ["--self-test", test] }
         process.arguments = args

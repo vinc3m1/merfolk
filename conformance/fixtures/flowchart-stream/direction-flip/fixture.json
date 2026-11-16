@@ -1,9 +1,6 @@
 {
   "description": "A rewritten header flips TD to LR mid-stream: the first direction holds until the final update.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "stream",

@@ -5,10 +5,13 @@ import UIKit
 
 /// Draws a Mermaid diagram (native architecture doc, section 8).
 ///
-/// ``setSource(_:isComplete:)`` is cheap: parsing, measuring and layout run on a background task,
-/// which is cancelled when the source changes or the view leaves its window (it restarts when the
-/// view is back in a window). States are `.placeholder`, `.ready` and `.failed`; a failed render
-/// keeps drawing the last good diagram.
+/// ``setSource(_:isComplete:)`` is cheap: it asks the view's ``MermaidStream`` whether anything
+/// visible changed (a statement completed), and measuring and layout run on a background task. One
+/// render is in flight at a time; when it finishes, the newest request is rendered and anything in
+/// between is skipped. A render is cancelled (inside the core, through its `Control`) when the view
+/// leaves its window or its font or text size changes, and restarts when the view is back in a
+/// window. States are `.placeholder`, `.ready` and `.failed`; a failed render keeps drawing the last
+/// good diagram.
 ///
 /// The view's intrinsic size is the diagram's own size, scaled down to fit the width it is given
 /// (never up); `sizeThatFits(_:)` answers the same for a proposed width. A colour-scheme change
@@ -22,7 +25,7 @@ public final class MermaidUIView: UIView {
             guard style != oldValue else { return }
             if style.changesLayout(from: oldValue) {
                 replaceMeasurer(makeMeasurer())
-                startRender()
+                restartRender()
             } else {
                 setNeedsDisplay()
             }
@@ -43,14 +46,20 @@ public final class MermaidUIView: UIView {
     /// Draw the default error message when a render fails with no earlier diagram to keep. The
     /// SwiftUI view turns this off when the host supplies its own error view.
     public var showsErrorMessage = true {
-        didSet { setNeedsDisplay() }
+        didSet {
+            // The SwiftUI view sets it on every update, which while streaming is every character.
+            if showsErrorMessage != oldValue { setNeedsDisplay() }
+        }
     }
 
     /// What the view shows now.
-    public private(set) var state: MermaidState = .placeholder(estimatedHeight: 0.0)
+    public private(set) var state: MermaidState = .placeholder(estimate: .zero)
 
     /// The source passed to ``setSource(_:isComplete:)``.
     public private(set) var source = ""
+
+    /// False while the source is still streaming in.
+    public private(set) var isComplete = true
 
     /// Background renders started by this view (cache hits start none). For tests.
     public private(set) var renderCount = 0
@@ -69,12 +78,16 @@ public final class MermaidUIView: UIView {
         }
     }
 
-    private var isComplete = true
     private var measurer: CoreTextMeasurer
     private var renderer: SceneRenderer
+    private let stream = MermaidStream()
+
+    /// The newest request, and the sequence number of the one whose result is on screen.
+    private var request: MermaidRequest?
+    private var appliedSequence = 0
+
+    /// The one render in flight, if any.
     private var task: Task<Void, Never>?
-    private var renderKey: RenderKey?
-    private var renderPending = false
     private var accessibilityChildren: [UIAccessibilityElement]?
     private var lastLayoutSize = CGSize.zero
 
@@ -121,13 +134,15 @@ public final class MermaidUIView: UIView {
         refreshMeasurer()
     }
 
-    /// Shows `source`. While `isComplete` is false (text still streaming in), errors are held back
-    /// and the last good diagram stays (section 7; the statement cut itself comes later).
+    /// Shows `source`. While `isComplete` is false (text still streaming in), only the statements that
+    /// are complete are drawn, the drawing changes only when one completes, and errors are held back
+    /// with the last good diagram on screen (section 7). Call it with the whole text so far each time.
     public func setSource(_ source: String, isComplete: Bool = true) {
-        if source.utf16.elementsEqual(self.source.utf16) && isComplete == self.isComplete && renderKey != nil { return }
         self.source = source
         self.isComplete = isComplete
-        startRender()
+        guard let next = stream.update(source, isComplete: isComplete) else { return }
+        request = next
+        submit()
     }
 
     /// The diagram's placement in the view's bounds, or nil before one is ready.
@@ -141,44 +156,51 @@ public final class MermaidUIView: UIView {
 
     // MARK: Rendering
 
-    private func startRender() {
-        task?.cancel()
-        task = nil
-        let src = source
-        let complete = isComplete
+    /// Shows the newest request: at once when no layout is needed, else by a render after the one in flight.
+    private func submit() {
+        guard let req = request, req.sequence > appliedSequence else { return }
+        if let known = MermaidRendering.peek(req, measurer: measurer, style: style, current: state) {
+            apply(req, known)
+            return
+        }
+        let pending = MermaidRendering.pending(req, current: state)
+        if pending != state { setState(pending) }
+        if task != nil { return }  // one in flight; it submits the newest request when it is done
+        guard window != nil else { return }  // rendered when the view is in a window
         let m = measurer
         let st = style
-        let key = MermaidRendering.key(src, m, st)
-        renderKey = key
-        if let known = MermaidRendering.peek(src, measurer: m, style: st, current: state) {
-            renderPending = false
-            setState(known)
-            return
-        }
-        let pending = MermaidRendering.pending(src, current: state)
-        if pending != state { setState(pending) }
-        guard window != nil else {
-            renderPending = true
-            return
-        }
-        renderPending = false
-        renderCount += 1
         let current = state
+        renderCount += 1
         task = Task { [weak self] in
-            guard let next = try? await MermaidRendering.render(src, isComplete: complete, measurer: m, style: st, current: current) else { return }
-            guard let self, self.renderKey == key else { return }
+            // A cancelled render throws, or finished just before: whoever cancelled it has cleared
+            // `task` (perhaps for a new one) and decides what is next.
+            guard let next = try? await MermaidRendering.render(req, measurer: m, style: st, current: current) else { return }
+            guard let self, !Task.isCancelled else { return }
             self.task = nil
-            if next != self.state { self.setState(next) }
+            if m.fingerprint == self.measurer.fingerprint && st.fontSize == self.style.fontSize { self.apply(req, next) }
+            self.submit()
         }
     }
 
-    /// Stops the render in flight, if any. It restarts when the view is next in a window.
+    private func apply(_ req: MermaidRequest, _ newState: MermaidState) {
+        guard req.sequence > appliedSequence else { return }  // a newer request is on screen already
+        appliedSequence = req.sequence
+        if newState != state { setState(newState) }
+    }
+
+    /// The measurer or font size changed: stop the render in flight and render the newest request again.
+    private func restartRender() {
+        task?.cancel()
+        task = nil
+        appliedSequence = 0
+        submit()
+    }
+
+    /// Stops the render in flight, if any (inside the core, at its next check). The newest request
+    /// renders when the view is next in a window.
     package func cancelRender() {
-        if task != nil {
-            task?.cancel()
-            task = nil
-            renderPending = true
-        }
+        task?.cancel()
+        task = nil
     }
 
     private func setState(_ newState: MermaidState) {
@@ -211,7 +233,7 @@ public final class MermaidUIView: UIView {
         let m = makeMeasurer()
         guard m.fingerprint != measurer.fingerprint else { return }
         replaceMeasurer(m)
-        if renderKey != nil { startRender() }
+        restartRender()
     }
 
     public override func didMoveToWindow() {
@@ -220,7 +242,7 @@ public final class MermaidUIView: UIView {
             cancelRender()
         } else {
             refreshMeasurer()
-            if renderPending { startRender() }
+            submit()
         }
     }
 
@@ -235,7 +257,10 @@ public final class MermaidUIView: UIView {
             return CGSize(width: d.width, height: size.height)
         }
         switch state {
-        case .placeholder(let estimated): return CGSize(width: UIView.noIntrinsicMetric, height: CGFloat(estimated))
+        case .placeholder(let estimate):
+            // Fitted to the width once there is one, as the diagram will be.
+            let width = bounds.width > 0 ? Double(bounds.width) : .infinity
+            return CGSize(width: UIView.noIntrinsicMetric, height: CGFloat(estimate.fitted(width).height))
         case .failed: return CGSize(width: UIView.noIntrinsicMetric, height: Self.errorHeight)
         case .ready: return CGSize(width: UIView.noIntrinsicMetric, height: UIView.noIntrinsicMetric)
         }
@@ -246,7 +271,8 @@ public final class MermaidUIView: UIView {
         if let d = diagram { return DiagramFit.desiredSize(width: d.width, height: d.height, maxWidth: maxWidth) }
         let width = maxWidth ?? 0
         switch state {
-        case .placeholder(let estimated): return CGSize(width: width, height: CGFloat(estimated))
+        case .placeholder(let estimate):
+            return CGSize(width: width, height: CGFloat(estimate.fitted(maxWidth.map { Double($0) } ?? .infinity).height))
         default: return CGSize(width: width, height: Self.errorHeight)
         }
     }
@@ -256,8 +282,8 @@ public final class MermaidUIView: UIView {
         guard bounds.size != lastLayoutSize else { return }
         let widthChanged = bounds.width != lastLayoutSize.width
         lastLayoutSize = bounds.size
-        // The height follows the width when the diagram is scaled down to fit.
-        if widthChanged && diagram != nil { invalidateIntrinsicContentSize() }
+        // The height follows the width when the diagram (or the placeholder's estimate) is scaled down to fit.
+        if widthChanged && (diagram != nil || state.estimatedHeight() != nil) { invalidateIntrinsicContentSize() }
         accessibilityChildren = nil
     }
 

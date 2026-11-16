@@ -19,6 +19,8 @@ enum Fixtures {
         "model": 0,
         "layout": geometryTolerance,
         "scene": geometryTolerance,
+        "stream": 0,
+        "estimate": geometryTolerance,
     ]
 
     /// `mermaid` is Mermaid 12.2.0's verdict on `source.mmd` ("accept" or "reject"); `mermaidException`
@@ -201,9 +203,131 @@ enum Fixtures {
             return try SceneJson.layout(plan(fixture))
         case "scene":
             return try SceneJson.scene(SceneBuilder.build(plan(fixture), Theme.neoLite))
+        case "stream":
+            return try streamJson(fixture)
+        case "estimate":
+            return try estimateJson(fixture)
         default:
             throw JsonError("unsupported stage \(stage)")
         }
+    }
+
+    /// The widths `estimate.json` is checked at: unbounded (`null`), and a phone's 320 points.
+    private static let estimateWidths: [Int?] = [nil, 320]
+
+    /// `estimate.json`: `Merfolk(limits).estimatedSize(source, width)` at each of `estimateWidths`.
+    private static func estimateJson(_ fixture: Fixture) throws -> JsonValue {
+        let source = try readText(fixture.dir.appendingPathComponent("source.mmd"))
+        let merfolk = Merfolk(limits: fixture.limits)
+        return .array(try estimateWidths.map { w in
+            let size = merfolk.estimatedSize(source, width: w.map { Double($0) } ?? .infinity)
+            return .object([
+                "width": w.map { Json.integer($0) } ?? .null,
+                "estimated": .object(["width": try Json.decimal(size.width), "height": try Json.decimal(size.height)]),
+            ])
+        })
+    }
+
+    /// One `update(source, isFinal)` call of a stream fixture.
+    struct StreamInput {
+        let source: String
+        let isFinal: Bool
+    }
+
+    /// `steps.json`: `{"everyPrefix": true}` (every prefix of `source.mmd` that does not split a
+    /// surrogate pair, shortest first, not final; then the whole source, final), or `{"steps": [...]}`
+    /// with each step one of `{"end": n}` (the first n UTF-16 units of `source.mmd`), `{"text": "..."}`
+    /// or `{}` (all of `source.mmd`), plus `"isFinal"` (default false).
+    static func readSteps(_ fixture: Fixture) throws -> [StreamInput] {
+        let source = try readText(fixture.dir.appendingPathComponent("source.mmd"))
+        let units = Array(source.utf16)
+        guard case .object(let json) = try Json.parse(readText(fixture.dir.appendingPathComponent("steps.json"))) else {
+            throw JsonError("steps.json is not an object")
+        }
+        for key in Json.sortedKeys(json) where key != "everyPrefix" && key != "steps" {
+            throw JsonError("steps.json: unknown key \(key)")
+        }
+        if json["everyPrefix"] == .bool(true) {
+            if json["steps"] != nil { throw JsonError("steps.json: everyPrefix and steps together") }
+            var out: [StreamInput] = []
+            for end in 0...units.count {
+                if end > 0 && end < units.count && UTF16.isLeadSurrogate(units[end - 1]) { continue }
+                out.append(StreamInput(source: String(decoding: units[0..<end], as: UTF16.self), isFinal: false))
+            }
+            out.append(StreamInput(source: source, isFinal: true))
+            return out
+        }
+        guard case .array(let steps) = json["steps"] else { throw JsonError("steps.json: steps must be an array") }
+        return try steps.map { item in
+            guard case .object(let step) = item else { throw JsonError("steps.json: each step must be an object") }
+            for key in Json.sortedKeys(step) where key != "end" && key != "text" && key != "isFinal" {
+                throw JsonError("steps.json: unknown step key \(key)")
+            }
+            let end = step["end"]
+            let text = step["text"]
+            let isFinal: Bool
+            switch step["isFinal"] {
+            case nil: isFinal = false
+            case .bool(let f): isFinal = f
+            default: throw JsonError("steps.json: isFinal must be a boolean")
+            }
+            let value: String
+            if end != nil && text != nil {
+                throw JsonError("steps.json: end and text together")
+            } else if let end {
+                guard case .number(let token) = end, let n = Int(token) else { throw JsonError("steps.json: end must be an integer") }
+                if n < 0 || n > units.count { throw JsonError("steps.json: end \(n) is outside source.mmd") }
+                if n > 0 && n < units.count && UTF16.isLeadSurrogate(units[n - 1]) {
+                    throw JsonError("steps.json: end \(n) splits a surrogate pair")
+                }
+                value = String(decoding: units[0..<n], as: UTF16.self)
+            } else if let text {
+                guard case .string(let t) = text else { throw JsonError("steps.json: text must be a string") }
+                value = t
+            } else {
+                value = source
+            }
+            return StreamInput(source: value, isFinal: isFinal)
+        }
+    }
+
+    /// `stream.json`: one entry per step of `steps.json`, from one `StreamingSession(Merfolk(limits))`.
+    private static func streamJson(_ fixture: Fixture) throws -> JsonValue {
+        let session = StreamingSession(merfolk: Merfolk(limits: fixture.limits))
+        return .array(try readSteps(fixture).map { input in
+            switch session.update(input.source, isFinal: input.isFinal) {
+            case .unchanged: return .object(["step": .string("unchanged")])
+            case .render(let request): return streamRequestJson(request)
+            }
+        })
+    }
+
+    private static func streamRequestJson(_ r: StreamRequest) -> JsonValue {
+        var direction: JsonValue = .null
+        var ids: [JsonValue] = []
+        if case .flowchart(let model) = r.model {
+            direction = .string(model.direction.rawValue)
+            for node in model.nodes { ids.append(.string(node.elementId)) }
+            for edge in model.edges { ids.append(.string(edge.elementId)) }
+        }
+        return .object([
+            "step": .string("render"),
+            "isFinal": .bool(r.isFinal),
+            "cut": Json.integer(r.source.utf16.count),
+            "statements": Json.integer(r.parse.statements.count),
+            "direction": direction,
+            "directionHeld": .bool(r.directionHeld),
+            "ids": .array(ids),
+            "diagnostics": shortDiagnosticsJson(r.diagnostics),
+            "heldBack": shortDiagnosticsJson(r.heldBack),
+        ])
+    }
+
+    /// Diagnostics as code and UTF-16 offsets only (`diagnostics.json` pins the rest).
+    private static func shortDiagnosticsJson(_ list: [Diagnostic]) -> JsonValue {
+        .array(list.map { d in
+            .object(["code": .string(d.code.code), "start": Json.integer(d.range.start), "end": Json.integer(d.range.end)])
+        })
     }
 
     /// The lenient model of `source.mmd`, measured with the test measurer and laid out in neo-lite.

@@ -1,9 +1,6 @@
 {
   "description": "CRLF line endings, including a prefix that ends between the CR and the LF.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "stream"

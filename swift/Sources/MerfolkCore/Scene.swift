@@ -255,4 +255,21 @@ package struct Scene: Hashable, Sendable {
 
     /// The element at (`x`, `y`), within `tolerance` diagram points; see ``HitTest``.
     package func hitTest(_ x: Double, _ y: Double, _ tolerance: Double) -> String? { HitTest.hitTest(elements, x, y, tolerance) }
+
+    /// The elements in reading order, for screen readers: by ``SceneElement/accessibilityOrder``, ties
+    /// (none in a built scene) kept in table order. Views build their accessibility tree from this.
+    package func accessibilityOrder() -> [SceneElement] {
+        var order: [Int] = []
+        order.reserveCapacity(elements.count)
+        for i in elements.indices { order.append(i) }
+        let sorted = order.sorted { a, b in
+            let oa = elements[a].accessibilityOrder
+            let ob = elements[b].accessibilityOrder
+            return oa != ob ? oa < ob : a < b
+        }
+        var result: [SceneElement] = []
+        result.reserveCapacity(sorted.count)
+        for i in sorted { result.append(elements[i]) }
+        return result
+    }
 }

@@ -10,7 +10,12 @@ import UIKit
 struct RenderPipelineTests {
     let measurer = TestTextMeasurer()
 
-    func render(_ source: String) -> RenderResult? { TestSupport.render(source, measurer) }
+    func render(_ source: String) -> RenderResult { TestSupport.render(source, measurer) }
+
+    /// The core request for `source`, from a new stream.
+    func request(_ source: String, isComplete: Bool = true) throws -> MermaidRequest {
+        try #require(MermaidStream().update(source, isComplete: isComplete))
+    }
 
     func ready(_ source: String) -> MermaidDiagram? {
         if case .ready(let d) = render(source) { return d }
@@ -24,6 +29,16 @@ struct RenderPipelineTests {
         #expect(d.elements.map(\.order) == [0, 1, 2])
         #expect(d.elements[2].kind == .edge)
         #expect(d.summary == "Flowchart, 2 nodes, 1 connection")
+        #expect(!d.isPartial)
+        // The edge's label box is inside its frame; nodes have none.
+        let edge = d.elements[2]
+        let label = try #require(edge.labelFrame)
+        #expect(label.minX >= edge.frame.minX && label.maxX <= edge.frame.maxX + 1e-9)
+        #expect(label.width > 0.0 && label.height > 0.0)
+        #expect(d.elements[0].labelFrame == nil)
+        let tap = MermaidTapEvent(edge)
+        #expect(tap.labelFrame == label)
+        #expect(tap.frame == edge.frame)
     }
 
     @Test func hitTestingFindsTheNodeAtItsCentre() throws {
@@ -36,19 +51,29 @@ struct RenderPipelineTests {
     @Test func aSecondRenderOfTheSameInputsIsACacheHitWithNoLayout() throws {
         let source = "flowchart TD\n  cacheA --> cacheB\n"
         let first = try #require(ready(source))
-        let builds = MermaidDebug.sceneBuilds
+        // The counters are process-wide and other tests render in parallel: check the cache directly.
+        let r = try request(source).core
+        guard case .ready(let hit) = RenderPipeline.quick(r, MermaidRendering.key(r, measurer, MermaidStyle())) else {
+            Issue.record("not a cache hit")
+            return
+        }
+        #expect(hit.scene == first.scene)
         let second = try #require(ready(source))
-        #expect(first === second)
-        #expect(MermaidDebug.sceneBuilds == builds)
-        #expect(RenderPipeline.peek(MermaidRendering.key(source, measurer, MermaidStyle())) === first)
+        #expect(first.scene == second.scene)
     }
 
-    @Test func blankAndHeaderOnlySourcesAreEmpty() {
+    @Test func blankAndHeaderOnlySourcesAreEmpty() throws {
         for source in ["", "   \n", "flowchart TD\n"] {
             guard case .empty = render(source) else {
                 Issue.record("\(source.debugDescription) is not empty")
                 continue
             }
+        }
+        // While streaming, an unfinished header is a placeholder, not an error.
+        let r = try request("flowch", isComplete: false).core
+        guard case .empty = RenderPipeline.quick(r, MermaidRendering.key(r, measurer, MermaidStyle())) else {
+            Issue.record("an unfinished header is not empty")
+            return
         }
     }
 
@@ -70,8 +95,8 @@ struct RenderPipelineTests {
 
     @Test func aFailureKeepsTheLastGoodDiagram() throws {
         let good = try #require(ready("flowchart TD\n  A --> B\n"))
-        let readyState = MermaidRendering.next(.ready(good), isComplete: true, current: .placeholder(estimatedHeight: 0))
-        let broken = try #require(render("pie\n"))
+        let readyState = MermaidRendering.next(.ready(good), isComplete: true, current: .placeholder(estimate: .zero))
+        let broken = render("pie\n")
         let failed = MermaidRendering.next(broken, isComplete: true, current: readyState)
         guard case .failed(_, let lastGood) = failed else {
             Issue.record("not failed")
@@ -87,63 +112,138 @@ struct RenderPipelineTests {
     @Test func errorsAreHeldBackWhileStreaming() throws {
         let good = try #require(ready("flowchart TD\n  A --> B\n"))
         let readyState = MermaidState.ready(good)
-        let broken = try #require(render("pie\n"))
+        let broken = render("pie\n")
         #expect(MermaidRendering.next(broken, isComplete: false, current: readyState) == readyState)
     }
 
-    @Test func theEstimateGrowsWithStatementsAndIsCapped() {
-        #expect(RenderPipeline.estimatedHeight("") == 0.0)
-        #expect(RenderPipeline.estimatedHeight("flowchart TD\n") == 0.0)
-        let one = RenderPipeline.estimatedHeight("flowchart TD\n  A --> B\n")
-        let three = RenderPipeline.estimatedHeight("flowchart TD\n  A --> B\n  B --> C\n  %% note\n  C --> D\n")
-        #expect(three > one && one > 0.0)
-        #expect(RenderPipeline.estimatedHeight("flowchart TD\n" + String(repeating: "  A --> B\n", count: 40)) == 480.0)
+    @Test func thePlaceholderCarriesTheCoreEstimate() throws {
+        let source = "flowchart TD\n  A --> B\n  B --> C\n"
+        let r = try request(source)
+        let pending = MermaidRendering.pending(r, current: .placeholder(estimate: .zero))
+        guard case .placeholder(let estimate) = pending else {
+            Issue.record("not a placeholder")
+            return
+        }
+        #expect(estimate == Merfolk().estimatedSize(source))
+        #expect(pending.estimatedHeight(width: 100.0) == Merfolk().estimatedSize(source, width: 100.0).height)
+        // Once something is drawn, a pending render keeps it on screen.
+        let ready = MermaidState.ready(try #require(ready(source)))
+        #expect(MermaidRendering.pending(r, current: ready) == ready)
     }
 
-    @Test func aDifferentFontSizeIsADifferentKey() {
-        let a = MermaidRendering.key("x", measurer, MermaidStyle())
-        let b = MermaidRendering.key("x", measurer, MermaidStyle(fontSize: 18.0))
-        let c = MermaidRendering.key("x", measurer, MermaidStyle(colorScheme: .dark, drawBackground: false))
+    @Test func aDifferentFontSizeOrDirectionIsADifferentKey() throws {
+        let r = try request("flowchart TD\n  x\n").core
+        let a = MermaidRendering.key(r, measurer, MermaidStyle())
+        let b = MermaidRendering.key(r, measurer, MermaidStyle(fontSize: 18.0))
+        let c = MermaidRendering.key(r, measurer, MermaidStyle(colorScheme: .dark, drawBackground: false))
         #expect(a != b)
         #expect(a == c)
+        let lr = try request("flowchart LR\n  x\n").core
+        #expect(MermaidRendering.key(lr, measurer, MermaidStyle()) != a)
     }
 
-    @Test func keysCompareSourcesByCodeUnits() {
+    @Test func keysCompareSourcesByCodeUnits() throws {
         // "é" precomposed and decomposed are equal Swift strings but different sources.
-        let a = MermaidRendering.key("flowchart TD\n  A[\u{e9}]", measurer, MermaidStyle())
-        let b = MermaidRendering.key("flowchart TD\n  A[e\u{301}]", measurer, MermaidStyle())
-        #expect(a != b)
+        let a = try request("flowchart TD\n  A[\u{e9}]").core
+        let b = try request("flowchart TD\n  A[e\u{301}]").core
+        #expect(MermaidRendering.key(a, measurer, MermaidStyle()) != MermaidRendering.key(b, measurer, MermaidStyle()))
     }
 
     @Test func theCacheEvictsTheLeastRecentlyUsed() throws {
         let cache = SceneCache(capacity: 2)
-        let d = try #require(ready("flowchart TD\n  A --> B\n"))
-        let k1 = MermaidRendering.key("1", measurer, MermaidStyle())
-        let k2 = MermaidRendering.key("2", measurer, MermaidStyle())
-        let k3 = MermaidRendering.key("3", measurer, MermaidStyle())
-        cache[k1] = d
-        cache[k2] = d
+        let scene = try #require(ready("flowchart TD\n  A --> B\n")).scene
+        let k1 = MermaidRendering.key(try request("flowchart TD\n  k1\n").core, measurer, MermaidStyle())
+        let k2 = MermaidRendering.key(try request("flowchart TD\n  k2\n").core, measurer, MermaidStyle())
+        let k3 = MermaidRendering.key(try request("flowchart TD\n  k3\n").core, measurer, MermaidStyle())
+        cache[k1] = scene
+        cache[k2] = scene
         _ = cache[k1]
-        cache[k3] = d
+        cache[k3] = scene
         #expect(cache[k1] != nil)
         #expect(cache[k2] == nil)
         #expect(cache[k3] != nil)
     }
 
+    @Test func aStreamAsksForRendersOnlyWhenAStatementCompletes() throws {
+        let stream = MermaidStream()
+        let source = "flowchart TD\n  A --> B\n  B --> C\n"
+        let units = Array(source.utf16)
+        var requests: [MermaidRequest] = []
+        for end in 0...units.count {
+            if let r = stream.update(String(decoding: units[0..<end], as: UTF16.self), isComplete: false) { requests.append(r) }
+        }
+        if let r = stream.update(source, isComplete: true) { requests.append(r) }
+        #expect(requests.map { $0.source.utf16.count } == [0, 13, 23, 33, 33])
+        #expect(requests.map(\.isComplete) == [false, false, false, false, true])
+        #expect(requests.map(\.sequence) == [1, 2, 3, 4, 5])
+        #expect(stream.current?.sequence == requests.last?.sequence)
+        let partial = requests[2].core
+        let result = RenderPipeline.render(partial, MermaidRendering.key(partial, measurer, MermaidStyle()), measurer, MermaidStyle().theme(), Control())
+        guard case .ready(let d) = result else {
+            Issue.record("the partial request is not ready")
+            return
+        }
+        #expect(d.isPartial)
+    }
+
+    @Test func aCancelledRenderIsNeverCached() throws {
+        let control = Control()
+        control.cancel()
+        let r = try request("flowchart TD\n  cancelA --> cancelB\n").core
+        let key = MermaidRendering.key(r, measurer, MermaidStyle())
+        let cancelled = MermaidDebug.cancelledRenders
+        guard case .cancelled = RenderPipeline.render(r, key, measurer, MermaidStyle().theme(), control) else {
+            Issue.record("not cancelled")
+            return
+        }
+        #expect(MermaidDebug.cancelledRenders == cancelled + 1)
+        #expect(RenderPipeline.quick(r, key) == nil)
+        let current = MermaidState.placeholder(estimate: .zero)
+        #expect(MermaidRendering.next(.cancelled, isComplete: true, current: current) == current)
+    }
+
+    @Test func cancellingTheTaskStopsTheCore() async throws {
+        let r = try request("flowchart TD\n  coA --> coB\n").core
+        // The measurer cancels the task that awaits the render; the core's next check sees it.
+        final class Cancelling: TextMeasurer, @unchecked Sendable {
+            var task: Task<RenderResult, any Error>?
+            var fingerprint: String { "cancelling" }
+
+            func measure(_ batch: [TextRequest]) -> [TextMeasurement] {
+                task?.cancel()
+                return TestTextMeasurer().measure(batch)
+            }
+        }
+        let cancelling = Cancelling()
+        let builds = MermaidDebug.sceneBuilds
+        let cancelled = MermaidDebug.cancelledRenders
+        // The render starts only once the measurer knows the task.
+        let (go, start) = AsyncStream<Void>.makeStream()
+        let task = Task { () throws -> RenderResult in
+            for await _ in go { break }
+            return try await MermaidRendering.renderResult(r, cancelling, MermaidStyle())
+        }
+        cancelling.task = task
+        start.yield()
+        start.finish()
+        if case .success = await task.result { Issue.record("expected cancellation") }
+        #expect(MermaidDebug.sceneBuilds >= builds + 1)
+        #expect(MermaidDebug.cancelledRenders >= cancelled + 1)
+        #expect(RenderPipeline.quick(r, MermaidRendering.key(r, cancelling, MermaidStyle())) == nil)
+    }
+
     @Test func aRenderOffTheMainThreadReturnsTheNextState() async throws {
         let state = try await MermaidRendering.render(
-            "flowchart TD\n  asyncA --> asyncB\n", isComplete: true, measurer: TestSupport.measurer, style: MermaidStyle(),
-            current: .placeholder(estimatedHeight: 0)
+            try request("flowchart TD\n  asyncA --> asyncB\n"), measurer: TestSupport.measurer, style: MermaidStyle(),
+            current: .placeholder(estimate: .zero)
         )
         #expect(state.diagram?.elements.count == 3)
     }
 
-    @Test func aCancelledRenderThrows() async {
+    @Test func aCancelledRenderThrows() async throws {
+        let r = try request("flowchart TD\n  cancelA --> cancelB\n")
         let task = Task {
-            try await MermaidRendering.render(
-                "flowchart TD\n  cancelA --> cancelB\n", isComplete: true, measurer: TestSupport.measurer, style: MermaidStyle(),
-                current: .placeholder(estimatedHeight: 0)
-            )
+            try await MermaidRendering.render(r, measurer: TestSupport.measurer, style: MermaidStyle(), current: .placeholder(estimate: .zero))
         }
         task.cancel()
         let result = await task.result

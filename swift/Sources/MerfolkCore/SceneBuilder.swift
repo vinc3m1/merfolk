@@ -5,7 +5,9 @@ package enum SceneBuilder {
     /// Label text weight. Mermaid's flowchart labels use the regular weight.
     package static let labelWeight = 400
 
-    package static func build(_ planned: PlannedLayout, _ theme: Theme) -> Scene {
+    /// The scene for `planned`. Charges `control` one unit per element; once it says stop, the rest is
+    /// left out, so check ``Control/stopReason`` before using the scene (``Merfolk/scene(_:_:_:control:)`` does).
+    package static func build(_ planned: PlannedLayout, _ theme: Theme, _ control: Control = Control()) -> Scene {
         let model = planned.model
         let layout = planned.layout
         let g = theme.geometry
@@ -38,6 +40,7 @@ package enum SceneBuilder {
         for k in sortedReading.indices { nodeReading[sortedReading[k]] = k }
 
         for e in model.edges.indices {
+            if !control.charge(1) { break }
             let edge = model.edges[e]
             let routed = layout.edges[e]
             let width = edge.stroke == .thick ? g.thickStrokeWidth : g.strokeWidth
@@ -114,6 +117,7 @@ package enum SceneBuilder {
         let shadow = ColorRef.token(Tokens.shadowColor)
         let border = Stroke(ColorRef.token(Tokens.nodeBorder), g.strokeWidth, [])
         for i in model.nodes.indices {
+            if !control.charge(1) { break }
             let node = model.nodes[i]
             let placed = layout.nodes[i]
             let input = planned.graph.nodes[i]

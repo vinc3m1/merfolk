@@ -2,14 +2,19 @@
 // MermaidUIView, so both draw identically and share the scene cache.
 // iOS only. On macOS this module is empty, so `swift test` can build the whole package.
 #if canImport(UIKit)
+import MerfolkCore
 import MerfolkUIKit
 import SwiftUI
 import UIKit
 
 /// Draws a Mermaid diagram (native architecture doc, section 8).
 ///
-/// Rendering runs off the main thread inside the wrapped ``MermaidUIView``, and is cancelled when
-/// the source changes or the view leaves the screen. A colour-scheme change only redraws.
+/// Each new `source` goes through the wrapped ``MermaidUIView``'s streaming session: while
+/// `isComplete` is false, only complete statements are drawn, the drawing changes only when one
+/// completes, and errors and direction changes are held back until it is true. Pass the whole text
+/// so far each time. Rendering runs off the main thread, one render at a time, newest request next;
+/// it is cancelled (inside the core) when the view leaves the screen or the font changes. A
+/// colour-scheme change only redraws.
 ///
 /// ```swift
 /// MermaidView(source, isComplete: !streaming)
@@ -18,8 +23,8 @@ import UIKit
 /// ```
 ///
 /// The view takes the diagram's own size, scaled down to fit the proposed width (never up).
-/// `placeholder` is shown before the first diagram, given an estimated height in points; `error`
-/// when the source fails and there is no earlier diagram to keep.
+/// `placeholder` is shown before the first diagram, given the core's estimated height in points at
+/// the view's width; `error` when the source fails and there is no earlier diagram to keep.
 public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
     private let source: String
     private let isComplete: Bool
@@ -32,7 +37,7 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
     @Environment(\.mermaidTapTolerance) private var tapTolerance
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @State private var state: MermaidState = .placeholder(estimatedHeight: 0)
+    @State private var state: MermaidState = .placeholder(estimate: .zero)
 
     /// A diagram with custom placeholder and error views.
     public init(
@@ -49,37 +54,51 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
 
     public var body: some View {
         ZStack(alignment: .topLeading) {
-            MermaidRepresentable(
-                source: source,
-                isComplete: isComplete,
-                style: resolvedStyle,
-                contentSizeCategory: UIContentSizeCategory(dynamicTypeSize),
-                tapTolerance: tapTolerance,
-                showsErrorMessage: error == nil,
-                diagramSize: state.diagram?.size,
-                onTap: tapAction,
-                onStateChange: { next in
-                    // Reported from inside a view update; apply it on the next turn of the run loop.
-                    Task { @MainActor in
-                        state = next
-                        stateAction?(next)
-                    }
+            representable
+                // Sized like the hosted view, so the placeholder's height follows the width it is given.
+                .overlay(alignment: .topLeading) { placeholderOverlay }
+            errorOverlay
+        }
+    }
+
+    private var representable: some View {
+        MermaidRepresentable(
+            source: source,
+            isComplete: isComplete,
+            style: resolvedStyle,
+            contentSizeCategory: UIContentSizeCategory(dynamicTypeSize),
+            tapTolerance: tapTolerance,
+            showsErrorMessage: error == nil,
+            diagramSize: state.diagram?.size,
+            estimate: placeholderEstimate,
+            onTap: tapAction,
+            onStateChange: { next in
+                // Reported from inside a view update; apply it on the next turn of the run loop.
+                Task { @MainActor in
+                    state = next
+                    stateAction?(next)
                 }
-            )
-            overlay
+            }
+        )
+    }
+
+    private var placeholderEstimate: EstimatedSize? {
+        if case .placeholder(let estimate) = state { return estimate }
+        return nil
+    }
+
+    @ViewBuilder
+    private var placeholderOverlay: some View {
+        if case .placeholder(let estimate) = state, let placeholder {
+            GeometryReader { proxy in
+                placeholder(estimate.fitted(Double(proxy.size.width)).height)
+            }
         }
     }
 
     @ViewBuilder
-    private var overlay: some View {
-        switch state {
-        case .placeholder(let estimated):
-            if let placeholder { placeholder(estimated) }
-        case .failed(_, nil):
-            if let error { error(state) }
-        default:
-            EmptyView()
-        }
+    private var errorOverlay: some View {
+        if case .failed(_, nil) = state, let error { error(state) }
     }
 
     /// `.automatic` follows SwiftUI's colour scheme, so the hosted view need not rely on traits.
@@ -182,7 +201,7 @@ extension EnvironmentValues {
 }
 
 /// Hosts a ``MermaidUIView``. SwiftUI asks `sizeThatFits` for the size; `diagramSize` changes when
-/// a new diagram arrives, so SwiftUI asks again.
+/// a new diagram arrives and `estimate` when the placeholder's guess does, so SwiftUI asks again.
 private struct MermaidRepresentable: UIViewRepresentable {
     let source: String
     let isComplete: Bool
@@ -191,6 +210,7 @@ private struct MermaidRepresentable: UIViewRepresentable {
     let tapTolerance: CGFloat
     let showsErrorMessage: Bool
     let diagramSize: CGSize?
+    let estimate: EstimatedSize?
     let onTap: MermaidTapAction?
     let onStateChange: @MainActor (MermaidState) -> Void
 

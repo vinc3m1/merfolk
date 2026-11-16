@@ -195,7 +195,8 @@ package struct LayoutOutcome: Sendable {
 /// The internal seam for layout engines: the simple layered layout now, the Pele port in milestone 2.
 protocol LayoutEngine {
     /// Lays out a graph that `LayoutValidation.validate` accepted. Pure: same input, same output.
-    func layout(_ graph: LayoutGraph, _ options: LayoutOptions) -> LayoutOutcome
+    /// Charges `control` at loop level and returns no layout once it says stop.
+    func layout(_ graph: LayoutGraph, _ options: LayoutOptions, _ control: Control) -> LayoutOutcome
 }
 
 package enum LayoutValidation {

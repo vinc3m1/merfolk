@@ -17,8 +17,11 @@ public struct MermaidElement: Hashable, Sendable, Identifiable, CustomStringConv
     public let kind: MermaidElementKind
     /// What a screen reader says for it.
     public let label: String
-    /// The drawn extent in diagram points, without the shadow.
+    /// The drawn extent in diagram points, label included, shadow not.
     public let frame: CGRect
+    /// An edge's label box in diagram points (hit before the edge line), or nil for nodes and edges
+    /// without a label. Hosts can anchor a popup or highlight to it.
+    public let labelFrame: CGRect?
     /// Reading position, 0 first.
     public let order: Int
     public let sourceRange: SourceRange
@@ -32,12 +35,18 @@ public struct MermaidTapEvent: Hashable, Sendable, CustomStringConvertible {
     public let kind: MermaidElementKind
     public let label: String
     public let sourceRange: SourceRange
+    /// The element's drawn extent in diagram points, unscaled.
+    public let frame: CGRect
+    /// An edge's label box in diagram points, or nil.
+    public let labelFrame: CGRect?
 
     public init(_ element: MermaidElement) {
         id = element.id
         kind = element.kind
         label = element.label
         sourceRange = element.sourceRange
+        frame = element.frame
+        labelFrame = element.labelFrame
     }
 
     public var description: String { "MermaidTapEvent(\(id), \(kind), \"\(label)\")" }
@@ -47,14 +56,19 @@ public struct MermaidTapEvent: Hashable, Sendable, CustomStringConvertible {
 /// draws in light and in dark without being rebuilt. Equality is identity.
 public final class MermaidDiagram: Hashable, Sendable {
     package let scene: Scene
-    /// Warnings from lenient parsing (a ready diagram has no errors).
+    /// Warnings from lenient parsing (a ready diagram has no errors). Empty while streaming: problems
+    /// are held back until the source is complete.
     public let diagnostics: [Diagnostic]
-    /// Every element in reading order.
+    /// True while the source is still streaming in: this is the diagram up to the last complete
+    /// statement.
+    public let isPartial: Bool
+    /// Every element in reading order (the core's `Scene.accessibilityOrder()`).
     public let elements: [MermaidElement]
 
-    package init(_ scene: Scene, _ diagnostics: [Diagnostic]) {
+    package init(_ scene: Scene, _ diagnostics: [Diagnostic], isPartial: Bool = false) {
         self.scene = scene
         self.diagnostics = diagnostics
+        self.isPartial = isPartial
         self.elements = Self.buildElements(scene)
     }
 
@@ -83,29 +97,27 @@ public final class MermaidDiagram: Hashable, Sendable {
     public func hash(into hasher: inout Hasher) { hasher.combine(ObjectIdentifier(self)) }
 
     private static func buildElements(_ scene: Scene) -> [MermaidElement] {
-        // A stable sort by reading order; ties keep table order.
-        let indexed = scene.elements.enumerated().sorted { a, b in
-            a.element.accessibilityOrder != b.element.accessibilityOrder
-                ? a.element.accessibilityOrder < b.element.accessibilityOrder : a.offset < b.offset
-        }
-        return indexed.map { _, e in
+        scene.accessibilityOrder().map { e in
             MermaidElement(
                 id: e.id,
                 kind: e.kind == .node ? .node : .edge,
                 label: e.accessibilityLabel,
-                frame: CGRect(x: e.bounds.x, y: e.bounds.y, width: e.bounds.width, height: e.bounds.height),
+                frame: rect(e.bounds),
+                labelFrame: e.labelBounds.map(rect),
                 order: e.accessibilityOrder,
                 sourceRange: e.sourceRange
             )
         }
     }
+
+    private static func rect(_ box: Box) -> CGRect { CGRect(x: box.x, y: box.y, width: box.width, height: box.height) }
 }
 
 /// What a Mermaid view shows (native architecture doc, section 8).
 public enum MermaidState: Hashable, Sendable, CustomStringConvertible {
     /// Nothing to draw yet: no source, a header only, or the first render is still running.
-    /// `estimatedHeight` (points) is a guess so list rows do not jump.
-    case placeholder(estimatedHeight: Double)
+    /// `estimate` is the core's `estimatedSize` guess (points, natural size) so list rows do not jump.
+    case placeholder(estimate: EstimatedSize)
     case ready(MermaidDiagram)
     /// The source could not be drawn. `lastGood` is the previous diagram, if any, and is still shown.
     case failed(diagnostics: [Diagnostic], lastGood: MermaidDiagram?)
@@ -119,6 +131,13 @@ public enum MermaidState: Hashable, Sendable, CustomStringConvertible {
         }
     }
 
+    /// For `.placeholder`, the guessed height in points when shown `width` points wide (scaled down to
+    /// fit, never up; the natural height for an infinite width); nil otherwise.
+    public func estimatedHeight(width: Double = .infinity) -> Double? {
+        guard case .placeholder(let estimate) = self else { return nil }
+        return estimate.fitted(width).height
+    }
+
     /// For `.failed`, the first error as one line; nil otherwise.
     public var message: String? {
         guard case .failed(let diagnostics, _) = self else { return nil }
@@ -128,7 +147,7 @@ public enum MermaidState: Hashable, Sendable, CustomStringConvertible {
 
     public var description: String {
         switch self {
-        case .placeholder(let height): "Placeholder(estimatedHeight=\(height))"
+        case .placeholder(let estimate): "Placeholder(estimate=\(estimate))"
         case .ready(let diagram): "Ready(\(diagram.width) x \(diagram.height))"
         case .failed(_, let lastGood): "Failed(\(message ?? ""), lastGood=\(lastGood != nil))"
         }

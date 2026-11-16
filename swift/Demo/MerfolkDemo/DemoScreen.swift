@@ -40,7 +40,12 @@ struct DemoScreen: View {
             Text(model.lastTap)
                 .font(.footnote)
                 .accessibilityIdentifier("last-tap")
-            DebugCounters()
+            HStack {
+                Button("Stream") { model.startStream() }
+                    .buttonStyle(.bordered)
+                    .accessibilityIdentifier("stream-button")
+                DebugCounters()
+            }
         }
     }
 
@@ -68,6 +73,26 @@ struct SwiftUISamples: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
+                if model.streamRuns > 0 {
+                    let sample = Samples.streamed
+                    Text(sample.title).font(.headline).padding(.top, 8)
+                    let key = "swiftui:\(sample.id)"
+                    Text("MermaidView · \(model.statuses[key] ?? "placeholder")")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("status:\(key)")
+                    Text(model.streamChecks["swiftui"] ?? "")
+                        .font(.caption2.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("stream-check:swiftui")
+                    MermaidView(model.streamText, isComplete: model.streamComplete)
+                        .onMermaidTap { model.tapped(.swiftui, $0) }
+                        .onMermaidStateChange { state in
+                            model.stateChanged(key, state)
+                            model.streamStateChanged(.swiftui, state)
+                        }
+                        .frame(maxWidth: .infinity)
+                }
                 ForEach(Samples.shown) { sample in
                     Text(sample.title).font(.headline).padding(.top, 8)
                     let key = "swiftui:\(sample.id)"

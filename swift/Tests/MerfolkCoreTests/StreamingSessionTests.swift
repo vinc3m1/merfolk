@@ -1,0 +1,265 @@
+import Testing
+@_spi(Preview) @testable import MerfolkCore
+
+// Same cases, in the same order, as kotlin/merfolk-core/src/test/.../StreamingSessionTest.kt.
+// The streaming session (native architecture doc, section 7).
+//
+// Kotlin's assertSame on a request becomes a check on the request's UTF-16 text and finality, since
+// StreamRequest is a value type here.
+struct StreamingSessionTests {
+    private struct Failure: Error, CustomStringConvertible {
+        let description: String
+    }
+
+    private let samples = [
+        "flowchart TD\n  A[Start] --> B{Ok?}\n  B -->|yes| C([Done])\n  B -- no --> D((Retry))\n  D --> A\n",
+        "graph LR;A-->B;B-->C;C-.->A;",
+        "flowchart TD\r\n  A --> B\r\n  %% a comment\r\n  B ==> C\r\n",
+        "flowchart TD\n  A\n  --> B\n  B[\"two\nlines\"] --> C\n",
+        "flowchart TD\n  A[[sub]] --> B\n  B --> C\n  C[open\n  D --> E\n",
+        "sequenceDiagram\n  A->>B: hi\n",
+        "flowchart TD\n  A -- a label\n  --> B\n  B --- C\n",
+        "flowchart RL\n  é1 --> 字 --> 😀\n",
+        "flowchart TD\r  A --> B\r  B --> C\r",
+        "flowchart TD\r\n  A --> B\r  B --> C\r\n",
+    ]
+
+    private func render(_ step: StreamStep) throws -> StreamRequest {
+        guard case .render(let request) = step else { throw Failure(description: "expected a render, got \(step)") }
+        return request
+    }
+
+    private func isUnchanged(_ step: StreamStep) -> Bool {
+        if case .unchanged = step { return true }
+        return false
+    }
+
+    private func ids(_ request: StreamRequest) -> [String] {
+        guard case .flowchart(let model) = request.model else { return [] }
+        return model.nodes.map(\.elementId) + model.edges.map(\.elementId)
+    }
+
+    private func direction(_ model: DiagramModel?) -> FlowDirection? {
+        guard case .flowchart(let flowchart) = model else { return nil }
+        return flowchart.direction
+    }
+
+    private func same(_ a: StreamRequest?, _ b: StreamRequest?) -> Bool {
+        guard let a, let b else { return a == nil && b == nil }
+        return Array(a.source.utf16) == Array(b.source.utf16) && a.isFinal == b.isFinal
+    }
+
+    /// Every prefix that does not split a surrogate pair, then the whole source as final.
+    private func prefixes(_ source: String) -> [(String, Bool)] {
+        let units = Array(source.utf16)
+        var out: [(String, Bool)] = []
+        for end in 0...units.count {
+            if end > 0 && end < units.count && UTF16.isLeadSurrogate(units[end - 1]) { continue }
+            out.append((String(decoding: units[0..<end], as: UTF16.self), false))
+        }
+        out.append((source, true))
+        return out
+    }
+
+    private func stream(_ source: String, fast: Bool = true) -> [StreamStep] {
+        let session = StreamingSession()
+        session.fastPath = fast
+        return prefixes(source).map { session.update($0.0, isFinal: $0.1) }
+    }
+
+    @Test func charByCharRendersOnlyAtStatementBoundaries() {
+        let source = "flowchart TD\nA-->B\nB-->C\n"
+        let session = StreamingSession()
+        var renders: [StreamRequest] = []
+        for (text, final) in prefixes(source) {
+            if case .render(let r) = session.update(text, isFinal: final) { renders.append(r) }
+        }
+        // The empty cut first; the header; each edge line; the final update.
+        #expect(renders.map(\.source) == ["", "flowchart TD\n", "flowchart TD\nA-->B\n", source, source])
+        #expect(renders.map(\.isFinal) == [false, false, false, false, true])
+        guard renders.count == 5 else { return }
+        #expect(renders[0].model == nil)
+        #expect(ids(renders[1]) == [])
+        #expect(ids(renders[2]) == ["node:A", "node:B", "edge:A->B#0"])
+        #expect(ids(renders[3]) == ["node:A", "node:B", "node:C", "edge:A->B#0", "edge:B->C#0"])
+    }
+
+    @Test func theFastPathNeverChangesTheAnswer() {
+        for source in samples {
+            let fast = stream(source, fast: true)
+            let slow = stream(source, fast: false)
+            #expect(fast.count == slow.count)
+            for i in fast.indices where i < slow.count {
+                let a = fast[i]
+                let b = slow[i]
+                #expect(isUnchanged(a) == isUnchanged(b), "\(source) step \(i)")
+                if case .render(let ra) = a, case .render(let rb) = b { #expect(Array(ra.source.utf16) == Array(rb.source.utf16)) }
+            }
+        }
+    }
+
+    @Test func whileStreamingIdsOnlyGrowAndNothingIsShownOrFailedEarly() {
+        for source in samples {
+            var last: [String] = []
+            let session = StreamingSession()
+            for (text, final) in prefixes(source) {
+                guard case .render(let r) = session.update(text, isFinal: final) else { continue }
+                if !final {
+                    #expect(r.diagnostics.isEmpty, "\(source): diagnostics shown while streaming")
+                    #expect(text.utf16.starts(with: r.source.utf16))
+                    let now = ids(r)
+                    #expect(last.allSatisfy(now.contains), "\(source): ids lost at '\(r.source)': \(last) -> \(now)")
+                    last = now
+                } else {
+                    #expect(r.heldBack.isEmpty)
+                    #expect(r.diagnostics == Merfolk().parse(source).diagnostics)
+                }
+            }
+        }
+    }
+
+    @Test func theCutParseAgreesWithTheFullParseUpToTheCut() {
+        for source in samples {
+            let session = StreamingSession()
+            for (text, final) in prefixes(source) {
+                guard case .render(let r) = session.update(text, isFinal: final) else { continue }
+                if final || r.source.isEmpty { continue }
+                let full = Merfolk().parse(text).statements
+                let cut = r.parse.statements
+                #expect(cut.count <= full.count)
+                for i in cut.indices where i < full.count { #expect(cut[i] == full[i], "\(source) at '\(r.source)'") }
+            }
+        }
+    }
+
+    @Test func aSwallowedBoundaryHoldsTheLastRender() throws {
+        let session = StreamingSession()
+        let a = try render(session.update("flowchart TD\nA\n", isFinal: false))
+        #expect(ids(a) == ["node:A"])
+        // "A" then a line starting with a link is one statement: the cut moves back, but A stays.
+        #expect(isUnchanged(session.update("flowchart TD\nA\n-->", isFinal: false)))
+        #expect(isUnchanged(session.update("flowchart TD\nA\n--> B", isFinal: false)))
+        session.fastPath = false
+        #expect(isUnchanged(session.update("flowchart TD\nA\n--> B ", isFinal: false)))
+        let b = try render(session.update("flowchart TD\nA\n--> B\n", isFinal: false))
+        #expect(ids(b) == ["node:A", "node:B", "edge:A->B#0"])
+    }
+
+    @Test func anEditThatRemovesTextDrawsLess() throws {
+        let session = StreamingSession()
+        _ = try render(session.update("flowchart TD\nA --> B\nB --> C\n", isFinal: false))
+        let r = try render(session.update("flowchart TD\nA --> B\n", isFinal: false))
+        #expect(ids(r) == ["node:A", "node:B", "edge:A->B#0"])
+    }
+
+    @Test func theDirectionHoldsUntilTheFinalUpdate() throws {
+        let session = StreamingSession()
+        let first = try render(session.update("flowchart TD\nA --> B\n", isFinal: false))
+        #expect(direction(first.model) == .tb)
+        let rewritten = try render(session.update("flowchart LR\nA --> B\nB --> C\n", isFinal: false))
+        #expect(direction(rewritten.model) == .tb)
+        #expect(rewritten.directionHeld)
+        #expect(direction(rewritten.parse.model) == .lr)
+        let final = try render(session.update("flowchart LR\nA --> B\nB --> C\n", isFinal: true))
+        #expect(direction(final.model) == .lr)
+        #expect(!final.directionHeld)
+        // A new stream starts with its own direction.
+        let next = try render(session.update("flowchart BT\nX\n", isFinal: false))
+        #expect(direction(next.model) == .bt)
+        #expect(!next.directionHeld)
+    }
+
+    @Test func problemsAreHeldBackUntilFinal() throws {
+        let session = StreamingSession()
+        let streaming = try render(session.update("flowchart TD\nA[[sub]] --> B\nC --> D\n", isFinal: false))
+        #expect(streaming.diagnostics.isEmpty)
+        #expect(streaming.heldBack.map(\.code) == [.unsupportedShape])
+        #expect(ids(streaming) == ["node:C", "node:D", "edge:C->D#0"])
+        let final = try render(session.update("flowchart TD\nA[[sub]] --> B\nC --> D\n", isFinal: true))
+        #expect(final.diagnostics.map(\.code) == [.unsupportedShape])
+        #expect(final.heldBack.isEmpty)
+    }
+
+    @Test func anUnfinishedTailNeverShowsItsError() throws {
+        let session = StreamingSession()
+        let r = try render(session.update("flowchart TD\nA --> B\nC[unclosed", isFinal: false))
+        #expect(ids(r) == ["node:A", "node:B", "edge:A->B#0"])
+        #expect(r.heldBack.isEmpty)
+        let fixed = try render(session.update("flowchart TD\nA --> B\nC[unclosed]\n", isFinal: false))
+        #expect(ids(fixed) == ["node:A", "node:B", "node:C", "edge:A->B#0"])
+    }
+
+    @Test func anotherDiagramTypeFailsOnlyWhenFinal() throws {
+        let session = StreamingSession()
+        let r = try render(session.update("sequenceDiagram\n  A->>B: hi\n", isFinal: false))
+        #expect(r.model == nil)
+        #expect(r.diagnostics.isEmpty && r.heldBack.isEmpty)
+        let final = try render(session.update("sequenceDiagram\n  A->>B: hi\n", isFinal: true))
+        #expect(final.model == nil)
+        #expect(final.diagnostics.map(\.code) == [.notAFlowchart])
+    }
+
+    @Test func aRepeatIsUnchangedAndFinalAlwaysRendersOnce() throws {
+        let session = StreamingSession()
+        let text = "flowchart TD\nA --> B\n"
+        _ = try render(session.update(text, isFinal: false))
+        #expect(isUnchanged(session.update(text, isFinal: false)))
+        let final = try render(session.update(text, isFinal: true))
+        #expect(final.source == text)
+        #expect(isUnchanged(session.update(text, isFinal: true)))
+        #expect(same(final, session.current))
+    }
+
+    @Test func aStreamOverTheLengthLimitKeepsItsLastRender() throws {
+        let session = StreamingSession(merfolk: Merfolk(limits: try Limits(maxSourceLength: 30)))
+        let r = try render(session.update("flowchart TD\nA --> B\n", isFinal: false))
+        #expect(isUnchanged(session.update("flowchart TD\nA --> B\nB --> C\nC --> D\n", isFinal: false)))
+        #expect(same(r, session.current))
+        let final = try render(session.update("flowchart TD\nA --> B\nB --> C\nC --> D\n", isFinal: true))
+        #expect(final.diagnostics.map(\.code) == [.sourceTooLong])
+    }
+
+    @Test func coloursComeFromTokensAndStayPutAsTheDiagramGrows() throws {
+        let source = samples[0]
+        let session = StreamingSession()
+        var paints: [String: [String]] = [:]
+        for (text, final) in prefixes(source) {
+            guard case .render(let r) = session.update(text, isFinal: final) else { continue }
+            guard let model = r.model, case .flowchart(let flowchart) = model, !flowchart.nodes.isEmpty else { continue }
+            let scene = try #require(Merfolk().scene(model, TestTextMeasurer()).scene)
+            var byElement: [String: [String]] = [:]
+            var order: [String] = []
+            for op in scene.ops {
+                guard case .group(let group) = op else { throw Failure(description: "a top-level op that is not a group") }
+                if byElement[group.elementId] == nil { order.append(group.elementId) }
+                // A stack walk in draw order.
+                var out = byElement[group.elementId] ?? []
+                var stack: [DrawOp] = group.ops.reversed()
+                while let next = stack.popLast() {
+                    switch next {
+                    case .group(let inner): stack.append(contentsOf: inner.ops.reversed())
+                    case .path(let p): out.append("\(try paint(p.fill))/\(try paint(p.stroke?.color))")
+                    case .rect(let p): out.append("\(try paint(p.fill))/\(try paint(p.stroke?.color))")
+                    case .ellipse(let p): out.append("\(try paint(p.fill))/\(try paint(p.stroke?.color))")
+                    case .text(let t): out.append(try paint(t.color))
+                    }
+                }
+                byElement[group.elementId] = out
+            }
+            for id in order {
+                let list = byElement[id] ?? []
+                if let before = paints[id] { #expect(before == list, "\(id) changed colour at '\(r.source)'") }
+                paints[id] = list
+            }
+        }
+        #expect(!paints.isEmpty)
+    }
+
+    private func paint(_ c: ColorRef?) throws -> String {
+        switch c {
+        case nil: return "none"
+        case .token(let name): return name
+        case .literal: throw Failure(description: "a literal colour in a v1 scene")
+        }
+    }
+}

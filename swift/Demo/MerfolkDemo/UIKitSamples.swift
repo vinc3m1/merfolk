@@ -20,7 +20,7 @@ struct UIKitSamples: UIViewControllerRepresentable {
 final class SamplesViewController: UIViewController {
     private let model: DemoModel
     private var captions: [String: UILabel] = [:]
-    private var subscription: AnyCancellable?
+    private var subscriptions: [AnyCancellable] = []
 
     init(model: DemoModel) {
         self.model = model
@@ -57,6 +57,8 @@ final class SamplesViewController: UIViewController {
             stack.trailingAnchor.constraint(equalTo: scroll.frameLayoutGuide.trailingAnchor, constant: -16),
         ])
 
+        addStreamCard(to: stack)
+
         for sample in Samples.shown {
             let key = "uikit:\(sample.id)"
 
@@ -88,11 +90,63 @@ final class SamplesViewController: UIViewController {
             stack.setCustomSpacing(16, after: diagram)
         }
 
-        subscription = model.$statuses.sink { [weak self] statuses in
+        subscriptions.append(model.$statuses.sink { [weak self] statuses in
             guard let self else { return }
             for (key, label) in self.captions {
                 label.text = "MermaidUIView · \(statuses[key] ?? "placeholder")"
             }
+        })
+    }
+
+    /// The streaming sample, hidden until the Stream button is first pressed, fed the model's text
+    /// as it is typed out.
+    private func addStreamCard(to stack: UIStackView) {
+        let sample = Samples.streamed
+        let key = "uikit:\(sample.id)"
+        let card = UIStackView()
+        card.axis = .vertical
+        card.alignment = .fill
+        card.spacing = 4
+        card.isHidden = true
+
+        let title = UILabel()
+        title.text = sample.title
+        title.font = .preferredFont(forTextStyle: .headline)
+        title.adjustsFontForContentSizeCategory = true
+        card.addArrangedSubview(title)
+
+        let caption = UILabel()
+        caption.font = .preferredFont(forTextStyle: .caption1)
+        caption.textColor = .secondaryLabel
+        caption.accessibilityIdentifier = "status:\(key)"
+        captions[key] = caption
+        card.addArrangedSubview(caption)
+
+        let check = UILabel()
+        check.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
+        check.textColor = .secondaryLabel
+        check.numberOfLines = 0
+        check.accessibilityIdentifier = "stream-check:uikit"
+        card.addArrangedSubview(check)
+
+        let diagram = MermaidUIView()
+        diagram.accessibilityIdentifier = "diagram:\(key)"
+        diagram.onTap = { [weak self] event in self?.model.tapped(.uikit, event) }
+        diagram.onStateChange = { [weak self] state in
+            Task { @MainActor in
+                self?.model.stateChanged(key, state)
+                self?.model.streamStateChanged(.uikit, state)
+            }
         }
+        card.addArrangedSubview(diagram)
+        stack.addArrangedSubview(card)
+        stack.setCustomSpacing(16, after: card)
+
+        subscriptions.append(model.$streamRuns.sink { runs in card.isHidden = runs == 0 })
+        // Both publishers fire before the model's properties change, with the new values.
+        subscriptions.append(model.$streamText.combineLatest(model.$streamComplete).sink { text, complete in
+            diagram.setSource(text, isComplete: complete)
+        })
+        subscriptions.append(model.$streamChecks.sink { checks in check.text = checks["uikit"] ?? "" })
     }
 }

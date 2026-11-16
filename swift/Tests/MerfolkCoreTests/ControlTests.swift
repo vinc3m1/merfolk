@@ -1,0 +1,140 @@
+import Testing
+@_spi(Preview) @testable import MerfolkCore
+
+// Same cases, in the same order, as kotlin/merfolk-core/src/test/.../ControlTest.kt.
+// Cancellation and work budgets in parse, layout and scene.
+struct ControlTests {
+    private struct Failure: Error {}
+
+    private let merfolk = Merfolk()
+    private let source = "flowchart TD\n  A[Start] --> B{Ok?}\n  B -->|yes| C([Done])\n  B -->|no| A\n  C --> D((End))\n"
+
+    private func model() throws -> DiagramModel {
+        guard let m = merfolk.parse(source).model else { throw Failure() }
+        return m
+    }
+
+    /// Units one whole render (parse + scene) uses.
+    private func renderWork() throws -> Int {
+        let parse = Control()
+        _ = merfolk.parse(source, control: parse)
+        let scene = Control()
+        #expect(merfolk.scene(try model(), TestTextMeasurer(), control: scene).scene != nil)
+        return parse.workUsed + scene.workUsed
+    }
+
+    /// A counter a `@Sendable` cancellation check can bump.
+    private final class Counter: @unchecked Sendable {
+        var value = 0
+    }
+
+    @Test func aCancelledParseHasNoModelAndOneError() {
+        let control = Control()
+        control.cancel()
+        let result = merfolk.parse(source, control: control)
+        #expect(result.model == nil)
+        #expect(result.diagnostics.map(\.code) == [.cancelled])
+        #expect(control.stopReason == .cancelled)
+    }
+
+    @Test func theHostCheckStopsTheParseAtTheNextStatement() {
+        // Only the render (this test's thread) calls the check.
+        let checks = Counter()
+        let control = Control(isCancelled: {
+            checks.value += 1
+            return checks.value > 2
+        })
+        let result = merfolk.parse(source, control: control)
+        #expect(result.model == nil)
+        #expect(result.diagnostics.count == 1)
+        #expect(result.diagnostics.first?.code == .cancelled)
+        #expect(checks.value == 3)
+    }
+
+    @Test func aBudgetCutIsAnErrorAndNoModel() throws {
+        let result = merfolk.parse(source, control: Control(workBudget: 3))
+        #expect(result.model == nil)
+        #expect(result.diagnostics.count == 1)
+        let d = try #require(result.diagnostics.first)
+        #expect(d.code == .workBudgetExceeded)
+        #expect(d.severity == .error)
+        #expect(d.message == "Stopped after using the work budget of 3 units")
+    }
+
+    @Test func workUnitsAreDeterministic() throws {
+        let first = try renderWork()
+        #expect(first > 0)
+        #expect(first == (try renderWork()))
+    }
+
+    @Test func theBudgetIsExactlyTheWorkUsed() throws {
+        let parse = Control()
+        let parsed = merfolk.parse(source, control: parse)
+        #expect(parsed.diagnostics == merfolk.parse(source, control: Control(workBudget: parse.workUsed)).diagnostics)
+        #expect(merfolk.parse(source, control: Control(workBudget: parse.workUsed - 1)).diagnostics.map(\.code) == [.workBudgetExceeded])
+
+        let scene = Control()
+        _ = merfolk.scene(try model(), TestTextMeasurer(), control: scene)
+        #expect(merfolk.scene(try model(), TestTextMeasurer(), control: Control(workBudget: scene.workUsed)).scene != nil)
+        // Every budget below the full cost stops somewhere in plan, layout or scene, never with a scene.
+        for budget in 0..<scene.workUsed {
+            let control = Control(workBudget: budget)
+            let result = merfolk.scene(try model(), TestTextMeasurer(), control: control)
+            #expect(result.scene == nil, "budget \(budget)")
+            #expect(result.diagnostics.map(\.code) == [.workBudgetExceeded], "budget \(budget)")
+            #expect(control.stopReason == .workBudget)
+        }
+    }
+
+    @Test func cancellingDuringMeasurementStopsBeforeLayout() throws {
+        struct CancelOnMeasure: TextMeasurer {
+            let control: Control
+            var fingerprint: String { "cancel-on-measure" }
+
+            func measure(_ batch: [TextRequest]) -> [TextMeasurement] {
+                control.cancel()
+                return TestTextMeasurer().measure(batch)
+            }
+        }
+        let control = Control()
+        let result = merfolk.scene(try model(), CancelOnMeasure(control: control), control: control)
+        #expect(result.scene == nil)
+        #expect(result.diagnostics.map(\.code) == [.cancelled])
+    }
+
+    @Test func aLargeLayoutIsCutInsideTheCrossingCount() throws {
+        // Ten nodes all wired to ten more: each crossing count costs 100 units for the one rank pair.
+        var text = "flowchart TD\n"
+        for a in 0..<10 { for b in 0..<10 { text += "  a\(a) --> b\(b)\n" } }
+        guard let m = merfolk.parse(text).model else { throw Failure() }
+        let full = Control()
+        #expect(merfolk.scene(m, TestTextMeasurer(), control: full).scene != nil)
+        let cut = Control(workBudget: full.workUsed / 2)
+        #expect(merfolk.scene(m, TestTextMeasurer(), control: cut).scene == nil)
+        #expect(cut.workUsed > cut.workBudget)
+    }
+
+    @Test func onceStoppedAlwaysStopped() {
+        let control = Control(workBudget: 1)
+        #expect(control.charge(1))
+        #expect(!control.charge(1))
+        #expect(!control.charge(0))
+        #expect(control.stopReason == .workBudget)
+    }
+
+    @Test func theWorkCounterSaturates() {
+        let control = Control()
+        #expect(control.charge(Int.max - 1))
+        #expect(control.charge(Int.max))
+        #expect(control.workUsed == Control.unlimited)
+    }
+
+    // Kotlin throws IllegalArgumentException; Swift traps on the precondition, so this is an exit test.
+    #if os(macOS)
+    @Test func aNegativeBudgetIsRejected() async {
+        await #expect(processExitsWith: .failure) {
+            _ = Control(workBudget: -1)
+        }
+    }
+    #endif
+}

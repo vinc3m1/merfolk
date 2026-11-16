@@ -8,15 +8,14 @@ import UIKit
 enum TestSupport {
     static let measurer = CoreTextMeasurer(font: .system, contentSizeCategory: .large, locale: Locale(identifier: "en_US"))
 
-    /// Renders `source` synchronously with `measurer`; nil unless it is ready.
+    /// Renders a complete `source` synchronously with `measurer`; nil unless it is ready.
     static func diagram(_ source: String, _ m: any TextMeasurer = measurer) -> MermaidDiagram? {
-        let result = RenderPipeline.render(MermaidRendering.key(source, m, MermaidStyle()), m, Theme.neoLite) { false }
-        if case .ready(let d) = result { return d }
+        if case .ready(let d) = render(source, m) { return d }
         return nil
     }
 
-    static func render(_ source: String, _ m: any TextMeasurer = measurer) -> RenderResult? {
-        RenderPipeline.render(MermaidRendering.key(source, m, MermaidStyle()), m, Theme.neoLite) { false }
+    static func render(_ source: String, _ m: any TextMeasurer = measurer) -> RenderResult {
+        RenderPipeline.renderComplete(source, m, MermaidStyle())
     }
 
     /// Draws at 1 px per point so pixel coordinates are diagram points.

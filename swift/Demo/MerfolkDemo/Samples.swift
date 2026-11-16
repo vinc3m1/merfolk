@@ -61,6 +61,26 @@ enum Samples {
         ),
     ]
 
+    /// Typed out character by character by the demo's Stream button (the Android demo's too).
+    static let streaming = Sample(
+        id: "stream", title: "Streaming: typed out as a chat reply would arrive",
+        source: """
+            flowchart TD
+              Q[User asks a question] --> R(Model drafts a reply)
+              R --> D{Needs a diagram?}
+              D -->|yes| M([Stream Mermaid text])
+              M --> V((Draw as statements complete))
+              D -- no --> T[Plain text]
+              V --> T
+
+            """
+    )
+
+    /// What the Stream button types out: `streaming`, or `broken` with `-streamSample broken`.
+    static var streamed: Sample {
+        DemoSettings.streamSample == "broken" ? Sample(id: "stream", title: "Streaming: not a flowchart", source: broken.source + "\n") : streaming
+    }
+
     /// A source with an error, for the failed state.
     static let broken = Sample(id: "broken", title: "Failed state: not a flowchart", source: "sequenceDiagram\n  Alice->>Bob: Hi")
 

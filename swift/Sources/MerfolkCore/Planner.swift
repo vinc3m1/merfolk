@@ -78,11 +78,15 @@ package struct Planner: Sendable {
         self.theme = theme
     }
 
-    /// Measures, sizes and lays out `model`. Calls `measurer` at most once.
-    package func run(_ model: FlowchartModel, _ measurer: any TextMeasurer) -> PlanOutcome {
+    /// Measures, sizes and lays out `model`. Calls `measurer` at most once. When `control` stops the
+    /// work, the outcome has no plan and ``Control/stopReason`` says why.
+    package func run(_ model: FlowchartModel, _ measurer: any TextMeasurer, _ control: Control = Control()) -> PlanOutcome {
         let batch = Self.labelBatch(model, theme.metrics)
+        if !control.charge(batch.requests.count) { return PlanOutcome(nil, "stopped") }
         var fallback = false
         var measurements = Self.measureOnce(measurer, batch.requests)
+        // Measuring is the host's code and may be slow: check again before laying out.
+        if !control.charge(0) { return PlanOutcome(nil, "stopped") }
         if measurements == nil {
             fallback = true
             measurements = TestTextMeasurer().measure(batch.requests)
@@ -106,7 +110,7 @@ package struct Planner: Sendable {
         let graph = Self.layoutGraph(model, nodeLabels, edgeLabels, theme)
         let options = Self.layoutOptions(theme.metrics)
         if let invalid = LayoutValidation.validate(graph, options) { return PlanOutcome(nil, "invalid layout input: \(invalid)") }
-        let outcome = LayeredLayout().layout(graph, options)
+        let outcome = LayeredLayout().layout(graph, options, control)
         guard let layout = outcome.layout else { return PlanOutcome(nil, outcome.error ?? "layout failed") }
         return PlanOutcome(PlannedLayout(model, nodeLabels, edgeLabels, graph, layout, AdaptationReport(adaptations, fallback)), nil)
     }

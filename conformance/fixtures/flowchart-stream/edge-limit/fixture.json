@@ -4,9 +4,6 @@
   "limits": {
     "maxEdges": 1
   },
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "stream"

@@ -15,7 +15,7 @@ public enum Severity: Hashable, Sendable {
 
 /// A stable diagnostic code such as `MF1003`. Codes never change meaning; new ones may be added.
 /// `MF1xxx` are syntax errors, `MF2xxx` syntax merfolk does not support yet, `MF3xxx` limits and
-/// `MF9xxx` internal errors.
+/// host stops (work budget, cancellation), and `MF9xxx` internal errors.
 public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// The code as written in docs and fixtures, for example `MF1003`.
     public let code: String
@@ -62,6 +62,12 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// The diagram has more edges than ``Limits/maxEdges``.
     public static let tooManyEdges = DiagnosticCode("MF3003")
 
+    /// The render used more than its ``Control/workBudget``. Nothing is drawn and nothing is cached.
+    public static let workBudgetExceeded = DiagnosticCode("MF3004")
+
+    /// The host cancelled the render through its ``Control``. Nothing is drawn and nothing is cached.
+    public static let cancelled = DiagnosticCode("MF3005")
+
     /// A bug in merfolk. The source may be fine.
     public static let internalError = DiagnosticCode("MF9001")
 
@@ -69,7 +75,7 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     public static let all: [DiagnosticCode] = [
         notAFlowchart, invalidDirection, unexpectedToken, unrecognizedText, unterminated,
         unsupportedStatement, unsupportedShape, unsupportedEdge, unsupportedSyntax,
-        sourceTooLong, tooManyNodes, tooManyEdges, internalError,
+        sourceTooLong, tooManyNodes, tooManyEdges, workBudgetExceeded, cancelled, internalError,
     ]
 }
 

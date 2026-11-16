@@ -56,14 +56,19 @@ public struct MermaidTapEvent: Hashable, Sendable, CustomStringConvertible {
 /// draws in light and in dark without being rebuilt. Equality is identity.
 public final class MermaidDiagram: Hashable, Sendable {
     package let scene: Scene
-    /// Warnings from lenient parsing (a ready diagram has no errors).
+    /// Warnings from lenient parsing (a ready diagram has no errors). Empty while streaming: problems
+    /// are held back until the source is complete.
     public let diagnostics: [Diagnostic]
+    /// True while the source is still streaming in: this is the diagram up to the last complete
+    /// statement.
+    public let isPartial: Bool
     /// Every element in reading order (the core's `Scene.accessibilityOrder()`).
     public let elements: [MermaidElement]
 
-    package init(_ scene: Scene, _ diagnostics: [Diagnostic]) {
+    package init(_ scene: Scene, _ diagnostics: [Diagnostic], isPartial: Bool = false) {
         self.scene = scene
         self.diagnostics = diagnostics
+        self.isPartial = isPartial
         self.elements = Self.buildElements(scene)
     }
 
@@ -111,8 +116,8 @@ public final class MermaidDiagram: Hashable, Sendable {
 /// What a Mermaid view shows (native architecture doc, section 8).
 public enum MermaidState: Hashable, Sendable, CustomStringConvertible {
     /// Nothing to draw yet: no source, a header only, or the first render is still running.
-    /// `estimatedHeight` (points) is a guess so list rows do not jump.
-    case placeholder(estimatedHeight: Double)
+    /// `estimate` is the core's `estimatedSize` guess (points, natural size) so list rows do not jump.
+    case placeholder(estimate: EstimatedSize)
     case ready(MermaidDiagram)
     /// The source could not be drawn. `lastGood` is the previous diagram, if any, and is still shown.
     case failed(diagnostics: [Diagnostic], lastGood: MermaidDiagram?)
@@ -126,6 +131,13 @@ public enum MermaidState: Hashable, Sendable, CustomStringConvertible {
         }
     }
 
+    /// For `.placeholder`, the guessed height in points when shown `width` points wide (scaled down to
+    /// fit, never up; the natural height for an infinite width); nil otherwise.
+    public func estimatedHeight(width: Double = .infinity) -> Double? {
+        guard case .placeholder(let estimate) = self else { return nil }
+        return estimate.fitted(width).height
+    }
+
     /// For `.failed`, the first error as one line; nil otherwise.
     public var message: String? {
         guard case .failed(let diagnostics, _) = self else { return nil }
@@ -135,7 +147,7 @@ public enum MermaidState: Hashable, Sendable, CustomStringConvertible {
 
     public var description: String {
         switch self {
-        case .placeholder(let height): "Placeholder(estimatedHeight=\(height))"
+        case .placeholder(let estimate): "Placeholder(estimate=\(estimate))"
         case .ready(let diagram): "Ready(\(diagram.width) x \(diagram.height))"
         case .failed(_, let lastGood): "Failed(\(message ?? ""), lastGood=\(lastGood != nil))"
         }

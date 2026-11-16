@@ -52,7 +52,8 @@ struct MermaidUIViewTests {
             #expect(await waitUntil { isReady(view) }, "\(sample.id) ready")
             let d = try #require(view.diagram)
             #expect(view.renderCount == 1)
-            if case .placeholder(let estimated) = states.first { #expect(estimated > 0) } else { Issue.record("\(sample.id): no placeholder first") }
+            if case .placeholder(let estimate) = states.first { #expect(estimate.height > 0) } else { Issue.record("\(sample.id): no placeholder first") }
+            #expect(d.isPartial == false)
             window.layoutIfNeeded()
             let expected = DiagramFit.desiredSize(width: d.width, height: d.height, maxWidth: 390)
             #expect(abs(view.bounds.height - expected.height) < 0.5, "\(sample.id): height \(view.bounds.height) vs \(expected.height)")
@@ -171,7 +172,7 @@ struct MermaidUIViewTests {
         second.setSource(source)
         #expect(isReady(second), "ready before it is in a window")
         #expect(second.renderCount == 0)
-        #expect(second.diagram === first.diagram)
+        #expect(second.diagram?.scene == first.diagram?.scene)
         window.isHidden = true
     }
 
@@ -186,6 +187,33 @@ struct MermaidUIViewTests {
         #expect(await waitUntil { isReady(view) })
         window.isHidden = true
         host2.isHidden = true
+    }
+
+    @Test func streamingDrawsCompleteStatementsAndIdsOnlyGrow() async throws {
+        let view = MermaidUIView()
+        var states: [MermaidState] = []
+        view.onStateChange = { states.append($0) }
+        let window = host(view)
+        let source = "flowchart TD\n  sA[Start] --> sB{Ok?}\n  sB -->|yes| sC([Done])\n  sB -- no --> sD\n  %% \(UUID().uuidString)\n"
+        let units = Array(source.utf16)
+        var seen: [String] = []
+        for end in 0...units.count {
+            view.setSource(String(decoding: units[0..<end], as: UTF16.self), isComplete: false)
+            if end % 7 == 0 { try? await Task.sleep(nanoseconds: 2_000_000) }
+            if let d = view.diagram {
+                let ids = d.elements.map(\.id)
+                #expect(seen.allSatisfy(ids.contains), "ids lost: \(seen) -> \(ids)")
+                #expect(d.isPartial)
+                seen = ids
+            }
+            if case .failed = view.state { Issue.record("failed while streaming") }
+        }
+        #expect(view.isComplete == false)
+        view.setSource(source, isComplete: true)
+        #expect(await waitUntil { view.diagram?.isPartial == false })
+        #expect(view.diagram?.elements.count == 7)
+        #expect(view.renderCount <= 6, "at most one render per statement, plus the final one")
+        window.isHidden = true
     }
 
     @Test func theSwiftUIViewReachesReadyAndReportsTaps() async throws {

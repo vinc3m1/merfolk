@@ -1,0 +1,13 @@
+{
+  "description": "Unclosed dotted edge labels before a quote further down: lenient mode skips each broken line and keeps the rest (fuzzing found the lexer rescanning to the quote from every line, quadratic time).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk, minimised from a Kotlin fuzzer finding",
+  "stages": [
+    "diagnostics",
+    "model",
+    "layout",
+    "scene"
+  ]
+}

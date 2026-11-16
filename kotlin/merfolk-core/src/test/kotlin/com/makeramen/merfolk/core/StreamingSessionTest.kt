@@ -20,6 +20,8 @@ class StreamingSessionTest {
         "sequenceDiagram\n  A->>B: hi\n",
         "flowchart TD\n  A -- a label\n  --> B\n  B --- C\n",
         "flowchart RL\n  é1 --> 字 --> 😀\n",
+        "flowchart TD\r  A --> B\r  B --> C\r",
+        "flowchart TD\r\n  A --> B\r  B --> C\r\n",
     )
 
     private fun render(step: StreamStep): StreamRequest = (step as? StreamStep.Render)?.request ?: fail("expected a render, got $step")

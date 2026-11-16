@@ -71,6 +71,9 @@ public class StreamRequest internal constructor(
  * - **Errors are held back** until the final update: requests carry them in `heldBack`, not
  *   `diagnostics`, and a cut text without a model leaves the last request in place.
  * - **Direction holds.** The first request of a stream fixes the direction until the final update.
+ * - A trailing `\r` is not a boundary until the next unit arrives (it may start a CRLF).
+ * - A statement that would go over a [Limits] value is never in the cut (the parser stops before it),
+ *   so its error shows only with the final update.
  * - A stream ends at an update with `isFinal` true; the next update starts a new one.
  */
 @MerfolkPreview
@@ -114,17 +117,21 @@ public class StreamingSession(public val merfolk: Merfolk = Merfolk()) {
         if (newStream) heldDirection = null
 
         if (!isFinal && !newStream && fastPath && previous != null && source.length > previous.length &&
-            source.startsWith(previous) && !hasSeparator(source, previous.length)
+            !previous.endsWith('\r') && source.startsWith(previous) && !hasSeparator(source, previous.length)
         ) {
             return StreamStep.Unchanged
         }
 
-        val full = merfolk.parse(source)
         if (isFinal) {
+            val full = merfolk.parse(source)
             heldDirection = null
             return emit(StreamRequest(source, true, full, full.model, full.diagnostics, emptyList(), false))
         }
 
+        // A trailing CR may be the first half of a CRLF: it is not a boundary until the next unit
+        // arrives, so "A\r" and then "A\r\n" do not render the same statement twice.
+        val visible = if (source.endsWith('\r')) source.substring(0, source.length - 1) else source
+        val full = merfolk.parse(visible)
         val cut = cutEnd(full.statements)
         val text = if (cut == source.length) source else source.substring(0, cut)
         val cur = current
@@ -137,7 +144,7 @@ public class StreamingSession(public val merfolk: Merfolk = Merfolk()) {
             return emit(StreamRequest("", false, ParseResult(null, emptyList(), emptyList()), null, emptyList(), emptyList(), false))
         }
 
-        val parsed = if (cut == source.length) full else merfolk.parse(text)
+        val parsed = if (cut == visible.length) full else merfolk.parse(text)
         val model = parsed.model ?: return StreamStep.Unchanged
         var shown: DiagramModel = model
         var held = false

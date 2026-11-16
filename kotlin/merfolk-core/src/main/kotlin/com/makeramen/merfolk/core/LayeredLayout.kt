@@ -25,36 +25,41 @@ package com.makeramen.merfolk.core
 // only; no hash-ordered iteration; every sort has a total order.
 
 internal object LayeredLayout : LayoutEngine {
-    override fun layout(graph: LayoutGraph, options: LayoutOptions, control: Control): LayoutOutcome {
-        val n = graph.nodes.size
-        val m = graph.edges.size
-        // Work units (Control.kt): cycle breaking and ranking are linear in the graph.
-        if (!control.charge(n.toLong() + m.toLong())) return stopped()
-        val horizontal = graph.direction == FlowDirection.LR || graph.direction == FlowDirection.RL
+    /** Steps 1 and 2: which edges are reversed, each edge's tail and head after that, and the ranks. */
+    private class Ranking(val reversed: BooleanArray, val tail: IntArray, val head: IntArray, val rank: IntArray, val maxRank: Int)
 
-        // Sizes in layout space: "order" runs along a rank (x in TB), "rank" across ranks (y in TB).
-        val nodeOrderSize = DoubleArray(n)
-        val nodeRankSize = DoubleArray(n)
-        for (i in 0 until n) {
-            val node = graph.nodes[i]
-            nodeOrderSize[i] = if (horizontal) node.height else node.width
-            nodeRankSize[i] = if (horizontal) node.width else node.height
+    /**
+     * How many nodes plus bend points the layer graph of [nodeCount] nodes and [edges] has, or -1 when
+     * an edge's ends or length are out of range (validation reports those). It depends only on the
+     * edges' ends and lengths, not on any size, so the planner checks [LayoutOptions.maxLayerNodes]
+     * with it before measuring.
+     */
+    fun layerNodeCount(nodeCount: Int, edges: List<LayoutEdgeInput>): Long {
+        for (edge in edges) {
+            if (edge.from < 0 || edge.from >= nodeCount || edge.to < 0 || edge.to >= nodeCount) return -1
+            if (edge.minLength < 1 || edge.minLength > 10) return -1
         }
-        val labelOrderSize = DoubleArray(m)
-        val labelRankSize = DoubleArray(m)
-        for (e in 0 until m) {
-            val edge = graph.edges[e]
-            if (edge.hasLabel) {
-                labelOrderSize[e] = if (horizontal) edge.labelHeight else edge.labelWidth
-                labelRankSize[e] = if (horizontal) edge.labelWidth else edge.labelHeight
-            }
-        }
+        val ranking = rankNodes(nodeCount, edges) ?: return -1
+        return layerNodeCount(nodeCount, ranking)
+    }
 
+    private fun layerNodeCount(n: Int, ranking: Ranking): Long {
+        var count = n.toLong()
+        for (e in ranking.tail.indices) {
+            if (ranking.tail[e] == ranking.head[e]) continue
+            count += (ranking.rank[ranking.head[e]] - ranking.rank[ranking.tail[e]] - 1).toLong()
+        }
+        return count
+    }
+
+    /** Steps 1 and 2 for [n] nodes and [edges]; null if a cycle survived cycle breaking (a bug). */
+    private fun rankNodes(n: Int, edges: List<LayoutEdgeInput>): Ranking? {
+        val m = edges.size
         // 1. Break cycles.
         val outEdges = ArrayList<ArrayList<Int>>(n)
         for (i in 0 until n) outEdges.add(ArrayList())
         for (e in 0 until m) {
-            val edge = graph.edges[e]
+            val edge = edges[e]
             if (edge.from != edge.to) outEdges[edge.from].add(e)
         }
         val reversed = BooleanArray(m)
@@ -73,7 +78,7 @@ internal object LayeredLayout : LayoutEngine {
                 if (next < outEdges[v].size) {
                     stackNext[top - 1] = next + 1
                     val e = outEdges[v][next]
-                    val w = graph.edges[e].to
+                    val w = edges[e].to
                     if (state[w] == 1) {
                         reversed[e] = true
                     } else if (state[w] == 0) {
@@ -91,7 +96,7 @@ internal object LayeredLayout : LayoutEngine {
         val tail = IntArray(m)
         val head = IntArray(m)
         for (e in 0 until m) {
-            val edge = graph.edges[e]
+            val edge = edges[e]
             tail[e] = if (reversed[e]) edge.to else edge.from
             head[e] = if (reversed[e]) edge.from else edge.to
         }
@@ -127,13 +132,13 @@ internal object LayeredLayout : LayoutEngine {
                 }
             }
         }
-        if (topoCount != n) return LayoutOutcome(null, "internal: a cycle survived cycle breaking")
+        if (topoCount != n) return null
         val rank = IntArray(n)
         for (k in 0 until n) {
             val v = topo[k]
             for (e in forward[v]) {
                 val w = head[e]
-                val r = rank[v] + 2 * graph.edges[e].minLength
+                val r = rank[v] + 2 * edges[e].minLength
                 if (r > rank[w]) rank[w] = r
             }
         }
@@ -143,7 +148,7 @@ internal object LayeredLayout : LayoutEngine {
             if (inDegree[v] != 0 || forward[v].isEmpty()) continue
             var best = Int.MAX_VALUE
             for (e in forward[v]) {
-                val r = rank[head[e]] - 2 * graph.edges[e].minLength
+                val r = rank[head[e]] - 2 * edges[e].minLength
                 if (r < best) best = r
             }
             rank[v] = best
@@ -156,6 +161,41 @@ internal object LayeredLayout : LayoutEngine {
             rank[i] -= minRank
             if (rank[i] > maxRank) maxRank = rank[i]
         }
+        return Ranking(reversed, tail, head, rank, maxRank)
+    }
+
+    override fun layout(graph: LayoutGraph, options: LayoutOptions, control: Control): LayoutOutcome {
+        val n = graph.nodes.size
+        val m = graph.edges.size
+        // Work units (Control.kt): cycle breaking and ranking are linear in the graph.
+        if (!control.charge(n.toLong() + m.toLong())) return stopped()
+        val horizontal = graph.direction == FlowDirection.LR || graph.direction == FlowDirection.RL
+
+        // Sizes in layout space: "order" runs along a rank (x in TB), "rank" across ranks (y in TB).
+        val nodeOrderSize = DoubleArray(n)
+        val nodeRankSize = DoubleArray(n)
+        for (i in 0 until n) {
+            val node = graph.nodes[i]
+            nodeOrderSize[i] = if (horizontal) node.height else node.width
+            nodeRankSize[i] = if (horizontal) node.width else node.height
+        }
+        val labelOrderSize = DoubleArray(m)
+        val labelRankSize = DoubleArray(m)
+        for (e in 0 until m) {
+            val edge = graph.edges[e]
+            if (edge.hasLabel) {
+                labelOrderSize[e] = if (horizontal) edge.labelHeight else edge.labelWidth
+                labelRankSize[e] = if (horizontal) edge.labelWidth else edge.labelHeight
+            }
+        }
+
+        // 1 and 2. Break cycles and rank.
+        val ranking = rankNodes(n, graph.edges) ?: return LayoutOutcome(null, "internal: a cycle survived cycle breaking")
+        val reversed = ranking.reversed
+        val tail = ranking.tail
+        val head = ranking.head
+        val rank = ranking.rank
+        val maxRank = ranking.maxRank
 
         // Self-loops: drawn on the far side of their node (right in TB), nested outwards in
         // declaration order. A label is centred on its loop's far side and clears the node and the
@@ -173,13 +213,9 @@ internal object LayeredLayout : LayoutEngine {
         }
 
         // 3. The layer graph: real nodes first (ids 0 until n), then bend points edge by edge.
-        var layerNodeCount = n.toLong()
-        for (e in 0 until m) {
-            if (tail[e] == head[e]) continue
-            layerNodeCount += (rank[head[e]] - rank[tail[e]] - 1).toLong()
-        }
+        val layerNodeCount = layerNodeCount(n, ranking)
         if (layerNodeCount > options.maxLayerNodes.toLong()) {
-            return LayoutOutcome(null, "too many nodes and bend points to lay out ($layerNodeCount)")
+            return LayoutOutcome(null, "too many nodes and bend points to lay out ($layerNodeCount)", TooLarge(layerNodeCount, options.maxLayerNodes))
         }
         val total = layerNodeCount.toInt()
         if (!control.charge(layerNodeCount)) return stopped()

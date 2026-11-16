@@ -4,6 +4,7 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 
 - **Date**: 2026-11-16T04:10-08:00 (first version: flowchart parser, milestone 1)
 - **Revised**: 2026-11-16T03:42-08:00 (`MF3004` and `MF3005` for work budgets and cancellation; Kotlin first, then Swift)
+- **Revised**: 2026-11-16T05:32-08:00 (`MF3006` for a diagram too large to lay out, which was an `MF9001` internal error; Kotlin first, then Swift)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Diagnostics.swift`, with the same constants in lower camel case (`NOT_A_FLOWCHART` is `.notAFlowchart`).
 
 ## Severity by mode
@@ -15,6 +16,7 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 | `MF3001` | error, no model | error, no model |
 | `MF3002`, `MF3003` | error; parsing stops, no model | error; parsing stops, the model holds the statements before |
 | `MF3004`, `MF3005` | error, no model | error, no model |
+| `MF3006` | error from `Merfolk.scene`, no scene | error from `Merfolk.scene`, no scene |
 | `MF9001` | error, no model | error, no model |
 
 Strict mode reports only the first error, as Mermaid stops at the first. Lenient mode reports every problem.
@@ -39,6 +41,7 @@ Strict mode reports only the first error, as Mermaid stops at the first. Lenient
 | `MF3003` | `TOO_MANY_EDGES` | A statement would add an edge past `Limits.maxEdges` (default 500, Mermaid's `maxEdges`). The statement is not applied. | the edge |
 | `MF3004` | `WORK_BUDGET_EXCEEDED` | The render charged more than its `Control.workBudget` units (see `Control.kt` for what a unit is). Comes from `Merfolk.parse` or `Merfolk.scene`; nothing is drawn and nothing is cached. Message: `Stopped after using the work budget of <n> units`. | `0..0` |
 | `MF3005` | `CANCELLED` | The host cancelled the render through its `Control` (`cancel()` or its cancellation check). Nothing is drawn and nothing is cached. Message: `Cancelled by the host`. | `0..0` |
+| `MF3006` | `TOO_LARGE_TO_LAY_OUT` | The diagram parses within the limits but its layout needs more than 100,000 nodes plus bend points (`LayoutOptions.maxLayerNodes`): long links across many ranks, such as a chain of links of length 10 with every node also linked to the last. Comes from `Merfolk.scene`, checked before anything is measured; nothing is drawn and nothing is cached. Message: `The diagram needs <n> nodes and bend points to lay out; the limit is <limit>`. | the whole diagram: from the start of the earliest node or edge range to the end of the latest |
 | `MF9001` | `INTERNAL_ERROR` | An exception inside merfolk. The entry point catches it, so it never reaches the host. | `0..0` |
 
 All ranges are UTF-16 offsets into the original source, with 1-based lines and columns (see the README).

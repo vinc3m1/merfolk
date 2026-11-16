@@ -33,7 +33,8 @@ public class Merfolk(public val limits: Limits = Limits()) {
     /**
      * Measures, lays out and builds the scene for [model]: one render's stages 3 to 5 (native
      * architecture doc, section 3). Never throws: a failure comes back as an internal-error diagnostic.
-     * [control] can stop it at any check (an `MF3004` or `MF3005` error, and no scene).
+     * [control] can stop it at any check (an `MF3004` or `MF3005` error, and no scene). A diagram too
+     * large to lay out is an `MF3006` error, before anything is measured.
      */
     @MerfolkInternal
     public fun scene(
@@ -47,7 +48,12 @@ public class Merfolk(public val limits: Limits = Limits()) {
             val flowchart = model as FlowchartModel
             val outcome = Planner(theme).run(flowchart, measurer, c)
             if (c.stopReason != null) return SceneResult(null, listOf(stopDiagnostic(c)))
-            val planned = outcome.planned ?: return SceneResult(null, listOf(internalErrorDiagnostic(outcome.error ?: "layout failed")))
+            val planned = outcome.planned
+            if (planned == null) {
+                val tooLarge = outcome.tooLarge
+                if (tooLarge != null) return SceneResult(null, listOf(tooLargeDiagnostic(flowchart, tooLarge)))
+                return SceneResult(null, listOf(internalErrorDiagnostic(outcome.error ?: "layout failed")))
+            }
             val scene = SceneBuilder.build(planned, theme, c)
             if (c.stopReason != null) return SceneResult(null, listOf(stopDiagnostic(c)))
             return SceneResult(scene, emptyList())
@@ -65,6 +71,30 @@ public class Merfolk(public val limits: Limits = Limits()) {
 
         fun internalErrorDiagnostic(detail: String): Diagnostic =
             Diagnostic(DiagnosticCode.INTERNAL_ERROR, Severity.ERROR, "Internal error in merfolk: $detail", NO_RANGE)
+
+        /** `MF3006`: [model] needs more nodes plus bend points than the layout allows. Covers the whole diagram. */
+        fun tooLargeDiagnostic(model: FlowchartModel, tooLarge: TooLarge): Diagnostic = Diagnostic(
+            DiagnosticCode.TOO_LARGE_TO_LAY_OUT, Severity.ERROR,
+            "The diagram needs ${tooLarge.layerNodes} nodes and bend points to lay out; the limit is ${tooLarge.limit}",
+            diagramRange(model),
+        )
+
+        /** From the start of the earliest node or edge range to the end of the latest one. */
+        fun diagramRange(model: FlowchartModel): SourceRange {
+            var first: SourceRange? = null
+            var last: SourceRange? = null
+            fun add(r: SourceRange) {
+                val f = first
+                if (f == null || r.start < f.start) first = r
+                val l = last
+                if (l == null || r.end > l.end) last = r
+            }
+            for (node in model.nodes) add(node.range)
+            for (edge in model.edges) add(edge.range)
+            val f = first ?: return NO_RANGE
+            val l = last ?: return NO_RANGE
+            return SourceRange(f.start, l.end, f.startLine, f.startColumn, l.endLine, l.endColumn)
+        }
 
         /** The error for a [control] that stopped work. */
         fun stopDiagnostic(control: Control): Diagnostic = when (control.stopReason) {

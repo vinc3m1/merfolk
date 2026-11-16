@@ -45,9 +45,9 @@ public class PlannedLayout(
     public val report: AdaptationReport,
 )
 
-/** A plan, or why there is none. */
+/** A plan, or why there is none. [tooLarge] is set when the layout's size cap stopped it (`MF3006`). */
 @MerfolkInternal
-public class PlanOutcome(public val planned: PlannedLayout?, public val error: String?)
+public class PlanOutcome(public val planned: PlannedLayout?, public val error: String?, public val tooLarge: TooLarge? = null)
 
 @MerfolkInternal
 public class Planner(public val theme: Theme) {
@@ -56,6 +56,13 @@ public class Planner(public val theme: Theme) {
      * work, the outcome has no plan and [Control.stopReason] says why.
      */
     public fun run(model: FlowchartModel, measurer: TextMeasurer, control: Control = Control()): PlanOutcome {
+        // The layout's size cap depends only on the edges' ends and lengths, so it is checked before
+        // anything is measured: a diagram too large to lay out costs no measuring.
+        val options = layoutOptions(theme.metrics)
+        val needed = LayeredLayout.layerNodeCount(model.nodes.size, edgeInputs(model, emptyList()))
+        if (needed > options.maxLayerNodes.toLong()) {
+            return PlanOutcome(null, "too many nodes and bend points to lay out ($needed)", TooLarge(needed, options.maxLayerNodes))
+        }
         val batch = labelBatch(model, theme.metrics)
         if (!control.charge(batch.requests.size.toLong())) return PlanOutcome(null, "stopped")
         var fallback = false
@@ -80,11 +87,10 @@ public class Planner(public val theme: Theme) {
             edgeLabels.add(if (r < 0) null else measurements[r])
         }
         val graph = layoutGraph(model, nodeLabels, edgeLabels, theme)
-        val options = layoutOptions(theme.metrics)
         val invalid = LayoutValidation.validate(graph, options)
         if (invalid != null) return PlanOutcome(null, "invalid layout input: $invalid")
         val outcome = LayeredLayout.layout(graph, options, control)
-        val layout = outcome.layout ?: return PlanOutcome(null, outcome.error ?: "layout failed")
+        val layout = outcome.layout ?: return PlanOutcome(null, outcome.error ?: "layout failed", outcome.tooLarge)
         return PlanOutcome(PlannedLayout(model, nodeLabels, edgeLabels, graph, layout, AdaptationReport(adaptations, fallback)), null)
     }
 
@@ -145,16 +151,21 @@ public class Planner(public val theme: Theme) {
             edgeLabels: List<TextMeasurement?>,
             theme: Theme,
         ): LayoutGraph {
-            val ids = HashMap<String, Int>() // lookup only, never iterated
-            for (i in model.nodes.indices) ids[model.nodes[i].id] = i
             val nodes = ArrayList<LayoutNodeInput>(model.nodes.size)
             for (i in model.nodes.indices) {
                 nodes.add(nodeInput(model.nodes[i].shape, nodeLabels[i].width, nodeLabels[i].height, theme))
             }
+            return LayoutGraph(model.direction, nodes, edgeInputs(model, edgeLabels))
+        }
+
+        /** The layout's edges, between node indices. Without [edgeLabels] (empty), no edge has a label. */
+        private fun edgeInputs(model: FlowchartModel, edgeLabels: List<TextMeasurement?>): List<LayoutEdgeInput> {
+            val ids = HashMap<String, Int>() // lookup only, never iterated
+            for (i in model.nodes.indices) ids[model.nodes[i].id] = i
             val edges = ArrayList<LayoutEdgeInput>(model.edges.size)
             for (e in model.edges.indices) {
                 val edge = model.edges[e]
-                val label = edgeLabels[e]
+                val label = if (e < edgeLabels.size) edgeLabels[e] else null
                 val from = ids[edge.from] ?: -1
                 val to = ids[edge.to] ?: -1
                 edges.add(
@@ -164,7 +175,7 @@ public class Planner(public val theme: Theme) {
                     ),
                 )
             }
-            return LayoutGraph(model.direction, nodes, edges)
+            return edges
         }
 
         /**

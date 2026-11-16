@@ -73,6 +73,12 @@ public class DiagnosticCode private constructor(
         /** The host cancelled the render through its [Control]. Nothing is drawn and nothing is cached. */
         public val CANCELLED: DiagnosticCode = DiagnosticCode("MF3005")
 
+        /**
+         * The diagram needs more nodes plus bend points than the layout allows (100,000): long links
+         * across many ranks. Comes from `Merfolk.scene`; nothing is drawn and nothing is cached.
+         */
+        public val TOO_LARGE_TO_LAY_OUT: DiagnosticCode = DiagnosticCode("MF3006")
+
         /** A bug in merfolk. The source may be fine. */
         public val INTERNAL_ERROR: DiagnosticCode = DiagnosticCode("MF9001")
 
@@ -80,7 +86,8 @@ public class DiagnosticCode private constructor(
         public val ALL: List<DiagnosticCode> = listOf(
             NOT_A_FLOWCHART, INVALID_DIRECTION, UNEXPECTED_TOKEN, UNRECOGNIZED_TEXT, UNTERMINATED,
             UNSUPPORTED_STATEMENT, UNSUPPORTED_SHAPE, UNSUPPORTED_EDGE, UNSUPPORTED_SYNTAX,
-            SOURCE_TOO_LONG, TOO_MANY_NODES, TOO_MANY_EDGES, WORK_BUDGET_EXCEEDED, CANCELLED, INTERNAL_ERROR,
+            SOURCE_TOO_LONG, TOO_MANY_NODES, TOO_MANY_EDGES, WORK_BUDGET_EXCEEDED, CANCELLED, TOO_LARGE_TO_LAY_OUT,
+            INTERNAL_ERROR,
         )
     }
 }

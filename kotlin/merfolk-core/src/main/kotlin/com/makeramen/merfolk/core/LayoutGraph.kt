@@ -64,7 +64,7 @@ public class LayoutOptions(
     public val orderingIterations: Int = 4,
     /** Down-and-up coordinate passes. */
     public val coordinateIterations: Int = 4,
-    /** Most nodes plus bend points the layout will build; above it, layout fails. */
+    /** Most nodes plus bend points the layout will build; above it, layout fails with [LayoutOutcome.tooLarge]. */
     public val maxLayerNodes: Int = 100_000,
 )
 
@@ -132,9 +132,13 @@ public class PositionedLayout(
     public val edges: List<PositionedEdge>,
 )
 
-/** A layout, or why there is none. */
+/** A graph too large to lay out: its layer graph needs [layerNodes] nodes plus bend points, more than [limit]. */
 @MerfolkInternal
-public class LayoutOutcome(public val layout: PositionedLayout?, public val error: String?)
+public class TooLarge(public val layerNodes: Long, public val limit: Int)
+
+/** A layout, or why there is none. [tooLarge] is set when the graph is over [LayoutOptions.maxLayerNodes]. */
+@MerfolkInternal
+public class LayoutOutcome(public val layout: PositionedLayout?, public val error: String?, public val tooLarge: TooLarge? = null)
 
 /** The internal seam for layout engines: the simple layered layout now, the Pele port in milestone 2. */
 internal interface LayoutEngine {

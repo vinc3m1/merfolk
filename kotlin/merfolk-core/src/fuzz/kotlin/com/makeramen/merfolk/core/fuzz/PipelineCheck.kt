@@ -109,7 +109,15 @@ internal object PipelineCheck {
         for (d in result.diagnostics) {
             if (d.code == DiagnosticCode.INTERNAL_ERROR) fail("scene: internal error: ${d.message}", source)
         }
-        val scene = result.scene ?: fail("scene: no scene and diagnostics ${result.diagnostics}", source)
+        val scene = result.scene
+        if (scene == null) {
+            // A diagram too large to lay out is an MF3006 error, not a finding.
+            val d = result.diagnostics.singleOrNull()
+            if (d == null || d.code != DiagnosticCode.TOO_LARGE_TO_LAY_OUT) fail("scene: no scene and diagnostics ${result.diagnostics}", source)
+            checkRange(source, d.range, "scene: diagnostic ${d.code}")
+            out.append("scene: ").append(describe(d)).append('\n')
+            return
+        }
         val dump = Dump(source)
         dump.scene(scene)
         out.append(dump.out).append('\n')

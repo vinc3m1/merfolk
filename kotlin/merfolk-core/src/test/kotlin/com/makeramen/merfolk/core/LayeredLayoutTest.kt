@@ -296,6 +296,45 @@ class LayeredLayoutTest {
         assertTrue(result.diagnostics.isEmpty())
     }
 
+    @Test
+    fun aDiagramTooLargeToLayOutIsAnErrorBeforeMeasuring() {
+        // 49 links of length 10, then every node linked five times to the last: 50 nodes, 294 edges.
+        val text = StringBuilder("flowchart TD\n")
+        for (i in 0 until 49) text.append("  n$i -----------> n${i + 1}\n")
+        for (i in 0 until 49) for (k in 0 until 5) text.append("  n$i --> n49\n")
+        val source = text.toString()
+        var calls = 0
+        val counting = object : TextMeasurer {
+            override val fingerprint = "counting"
+
+            override fun measure(batch: List<TextRequest>): List<TextMeasurement> {
+                calls++
+                return TestTextMeasurer().measure(batch)
+            }
+        }
+        val control = Control()
+        val result = Merfolk().scene(model(source), counting, control = control)
+        assertNull(result.scene)
+        val d = result.diagnostics.single()
+        assertEquals(DiagnosticCode.TOO_LARGE_TO_LAY_OUT, d.code)
+        assertEquals(Severity.ERROR, d.severity)
+        assertEquals("The diagram needs 123236 nodes and bend points to lay out; the limit is 100000", d.message)
+        assertEquals(SourceRange(15, source.length - 1, 2, 3, 295, 14), d.range)
+        assertEquals(0, calls)
+        assertEquals(0L, control.workUsed)
+
+        // The layout checks its cap too, before it builds the layer graph.
+        val graph = plan("flowchart TD\n  A --> B --> C").graph
+        val options = Planner.layoutOptions(theme.metrics)
+        val tight = LayoutOptions(options.nodeSpacing, options.rankSpacing, options.edgeSpacing, options.padding, options.selfLoopSize, maxLayerNodes = 4)
+        val outcome = LayeredLayout.layout(graph, tight, Control())
+        assertNull(outcome.layout)
+        assertEquals(5L, outcome.tooLarge?.layerNodes)
+        assertEquals(4, outcome.tooLarge?.limit)
+        assertEquals(5L, LayeredLayout.layerNodeCount(graph.nodes.size, graph.edges))
+        assertNotNull(LayeredLayout.layout(graph, options, Control()).layout)
+    }
+
     /** Liang–Barsky: does the segment pass through the box's interior (shrunk by 1e-6)? */
     private fun segmentEntersBox(a: Point, b: Point, box: Box): Boolean {
         val eps = 1e-6

@@ -1,0 +1,18 @@
+{
+  "diagnostics": [
+    {
+      "code": "MF3006",
+      "message": "The diagram needs 123236 nodes and bend points to lay out; the limit is 100000",
+      "range": {
+        "end": 4500,
+        "endColumn": 14,
+        "endLine": 295,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ],
+  "scene": false
+}

@@ -1,0 +1,13 @@
+{
+  "description": "A flowchart within the parse limits whose layout needs more than 100,000 nodes and bend points (a chain of 49 links of length 10, and each node linked five times to the last one): the scene is an MF3006 error covering the whole diagram, not an internal error.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk, from a Swift fuzzer finding",
+  "stages": [
+    "diagnostics",
+    "sceneDiagnostics"
+  ]
+}

@@ -167,6 +167,22 @@ class RenderPipelineTest {
     }
 
     @Test
+    fun aDiagramTooLargeToLayOutFailsAndIsNeverCached() {
+        // Within the parse limits, but the layout needs more than 100,000 nodes and bend points.
+        val text = StringBuilder("flowchart TD\n")
+        for (i in 0 until 49) text.append("  big$i -----------> big${i + 1}\n")
+        for (i in 0 until 49) for (k in 0 until 5) text.append("  big$i --> big49\n")
+        val source = text.toString()
+        val builds = MermaidDebug.sceneBuilds
+        val failed = render(source) as RenderResult.Failed
+        assertEquals(listOf(DiagnosticCode.TOO_LARGE_TO_LAY_OUT), failed.diagnostics.map { it.code })
+        val request = assertNotNullAnd(MermaidStream().update(source, true)).core
+        assertNull(RenderPipeline.quick(request, MermaidRendering.key(request, measurer, style)))
+        assertTrue(render(source) is RenderResult.Failed)
+        assertEquals(builds + 2, MermaidDebug.sceneBuilds)
+    }
+
+    @Test
     fun cancellingTheCoroutineStopsTheCore() {
         val source = "flowchart TD\n  coA --> coB\n"
         val request = assertNotNullAnd(MermaidStream().update(source, true)).core

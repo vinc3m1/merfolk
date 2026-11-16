@@ -43,6 +43,7 @@ internal object Fixtures {
         "model" to 0L,
         "layout" to GEOMETRY_TOLERANCE,
         "scene" to GEOMETRY_TOLERANCE,
+        "sceneDiagnostics" to 0L,
         "stream" to 0L,
         "estimate" to GEOMETRY_TOLERANCE,
     )
@@ -191,9 +192,20 @@ internal object Fixtures {
         }
         "layout" -> SceneJson.layout(plan(fixture))
         "scene" -> SceneJson.scene(SceneBuilder.build(plan(fixture), Theme.NEO_LITE))
+        "sceneDiagnostics" -> sceneDiagnosticsJson(fixture)
         "stream" -> streamJson(fixture)
         "estimate" -> estimateJson(fixture)
         else -> throw IllegalStateException("unsupported stage $stage")
+    }
+
+    /**
+     * `sceneDiagnostics.json`: `Merfolk(limits).scene` of the lenient model with the test measurer, for
+     * a diagram that parses but cannot be drawn: whether there is a scene, and the diagnostics.
+     */
+    private fun sceneDiagnosticsJson(fixture: Fixture): JsonValue {
+        val model = parseSource(fixture).lenient.model ?: throw IllegalStateException("source.mmd has no model")
+        val result = Merfolk(fixture.limits).scene(model, TestTextMeasurer())
+        return JsonObject(mapOf("scene" to JsonBool(result.scene != null), "diagnostics" to diagnosticsJson(result.diagnostics)))
     }
 
     /** The widths `estimate.json` is checked at: unbounded (`null`), and a phone's 320 points. */

@@ -9,6 +9,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-16T03:00-08:00 (layout, scene and hit testing ported to Swift)
 - **Revised**: 2026-11-16T03:48-08:00 (streaming session and size estimate: `stream` and `estimate` stages; Kotlin first, Swift pending)
 - **Revised**: 2026-11-16T04:08-08:00 (streaming session, size estimate and `Control` ported to Swift)
+- **Revised**: 2026-11-16T05:32-08:00 (`sceneDiagnostics` stage, for a diagram too large to lay out; Kotlin first)
 
 ## Running
 
@@ -71,6 +72,7 @@ Later fixtures add keys for the viewport and the planner policy (section 6.1 of 
 | `model.json` | `source.mmd` | the lenient-mode model and the statement spans | both languages |
 | `layout.json` | `source.mmd` | positioned layout under the test measurer | both languages |
 | `scene.json` | `source.mmd` | draw ops, palettes, element table | both languages |
+| `sceneDiagnostics.json` | `source.mmd` | whether `Merfolk.scene` gives a scene, and its diagnostics | Kotlin |
 | `hits.json` | `source.mmd` | points and the element each should hit (optional) | not yet |
 | `stream.json` | `source.mmd`, `steps.json` | `StreamingSession.update(source, isFinal)` for each step: render or not, the cut, ids, held-back diagnostics | both languages |
 | `estimate.json` | `source.mmd` | `Merfolk.estimatedSize(source, width)` at two widths | both languages |
@@ -124,6 +126,10 @@ Both start from the lenient model of `source.mmd` (the fixture fails if there is
 - `elements`: nodes then edges, in model order: `id`, `kind` (`node`, `edge`), `bounds`, `hitShape` (`roundedRect` with `box` and `cornerRadius`, `ellipse`, `polygon` with `points`, `polyline` with `points` and `halfWidth`), `labelBounds` (edges with a label, else `null`), `accessibilityLabel`, `accessibilityOrder`, `parent` (`null` until clusters) and `sourceRange`.
 - `report`: `{"adaptations": [], "measurerFallback": false}`.
 
+#### `sceneDiagnostics.json`
+
+For a diagram that parses but cannot be drawn. `{"scene", "diagnostics"}`: `Merfolk(limits).scene(model, TestTextMeasurer())` on the lenient model (the fixture fails if there is none); `scene` is whether it gave a scene, and `diagnostics` its diagnostics in the form of `diagnostics.json`. Exact.
+
 #### `steps.json` and `stream.json`
 
 `steps.json` lists the texts given to one `StreamingSession(Merfolk(limits))`, in order. It is either `{"everyPrefix": true}`, meaning every prefix of `source.mmd` that does not split a surrogate pair (shortest first, the empty one included, none of them final) and then the whole source as final; or `{"steps": [...]}`, where each step is one of:
@@ -168,7 +174,7 @@ Current exceptions, all in the `flowchart-parse` family:
 |---|---|
 | `diagnostics`, `model`, ids, element order | exact |
 | `measure`, `layout`, `scene` geometry | every decimal within **0.002** (two steps of the three-decimal rounding); everything else exact |
-| `hits`, `stream` | exact |
+| `hits`, `stream`, `sceneDiagnostics` | exact |
 
 How the runners apply this:
 
@@ -268,7 +274,7 @@ The milestone 1 layout is `LayeredLayout.kt` behind the internal `LayoutEngine` 
 5. **Coordinates.** Each rank is packed, then 4 pairs of down and up passes move every rank as close as allowed to the mean x of each node's neighbours above (or below), solved exactly by pool-adjacent-violators under the minimum gaps: half of `nodeSpacing` (50) beside a node, half of dagre's `edgesep` (20) beside a bend point. Ranks are as thick as their thickest member.
 6. **Routes** are polylines, not Mermaid's basis curves. A bend point crosses its rank straight (entering and leaving at the rank's edges), so a route meets nothing in a rank but its own column; an end segment that would pass a neighbour in its node's rank first runs to the edge of its node's column. Ends are clipped to the outline (rounded corners included) with arithmetic and `sqrt`. Interior points exactly on the line between their neighbours are dropped.
 7. **Self-loops** are drawn on the far side of their node (right in TB and BT, below in LR and RL), 20 out, nested in model order; a label sits on its loop's far side, and the node reserves the room.
-8. **Layout bounds**: nodes, routes and labels, plus `diagramPadding` (8) on every side. The shadow (4) fits inside the padding. The layout fails (an internal-error diagnostic from `Merfolk.scene`) above 100,000 nodes plus bend points.
+8. **Layout bounds**: nodes, routes and labels, plus `diagramPadding` (8) on every side. The shadow (4) fits inside the padding. Above 100,000 nodes plus bend points the layout fails with `MF3006` from `Merfolk.scene`. The count depends only on the edges' ends and lengths, so the planner checks it before measuring; the layout checks it again before it builds the layer graph.
 9. **Theme.** neo-lite's colours are Mermaid 12.2.0's resolved `themeVariables` for `redux-color` and `redux-dark-color` with no overrides, recorded 2026-11-16 with `mermaid.initialize({theme})` and `mermaidAPI.getConfig().themeVariables` under jsdom, colours converted with khroma's `toHex`. The flowchart uses `mainBkg` (node fill), `nodeBorder`, `nodeTextColor` (node and edge label text, from Mermaid's `.label text, span` rule), `lineColor` (edges and arrowheads) and `edgeLabelBackground`; `background` is in the palette for views but not drawn. `shadowColor` is merfolk's: black at 6% (Mermaid's) in light, black at 24% in dark. Porting khroma and the theme derivation, and honouring source `themeVariables`, is a later step.
 
 | Token | Light | Dark | Mermaid's value (light / dark) |

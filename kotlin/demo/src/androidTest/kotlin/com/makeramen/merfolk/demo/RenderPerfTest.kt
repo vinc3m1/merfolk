@@ -6,6 +6,7 @@ import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.makeramen.merfolk.android.MermaidRendering
+import com.makeramen.merfolk.android.MermaidStream
 import com.makeramen.merfolk.android.MermaidState
 import com.makeramen.merfolk.android.MermaidStyle
 import com.makeramen.merfolk.android.SceneRenderer
@@ -37,7 +38,7 @@ class RenderPerfTest {
             val scene = ArrayList<Long>()
             val full = ArrayList<Long>()
             val draw = ArrayList<Long>()
-            var lastState: MermaidState = MermaidState.Placeholder(0.0)
+            var lastState: MermaidState = MermaidState.Placeholder()
             repeat(runs + 5) { i ->
                 val t0 = System.nanoTime()
                 val parsed = merfolk.parse(sample.source)
@@ -48,7 +49,8 @@ class RenderPerfTest {
                 // The whole view step, off the main thread; a comment makes each source a cache miss.
                 val t3 = System.nanoTime()
                 lastState = runBlocking {
-                    MermaidRendering.render(sample.source + "\n%% run $i", true, measurer, style, MermaidState.Placeholder(0.0))
+                    val request = MermaidStream().update(sample.source + "\n%% run $i", true)!!
+                    MermaidRendering.render(request, measurer, style, MermaidState.Placeholder())
                 }
                 val t4 = System.nanoTime()
                 val diagram = (lastState as MermaidState.Ready).diagram

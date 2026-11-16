@@ -33,10 +33,12 @@ import kotlin.math.abs
 /**
  * Draws a Mermaid diagram (native architecture doc, section 8).
  *
- * [setSource] is cheap: parsing, measuring and layout run on [Dispatchers.Default], and a render
- * is cancelled when the source changes or the view leaves the window (it restarts on re-attach).
- * States are [MermaidState.Placeholder], [MermaidState.Ready] and [MermaidState.Failed]; a failed
- * render keeps drawing the last good diagram.
+ * [setSource] is cheap: it asks the view's [MermaidStream] whether anything visible changed (a
+ * statement completed), and measuring and layout run on [Dispatchers.Default]. One render is in
+ * flight at a time; when it finishes, the newest request is rendered and anything in between is
+ * skipped. A render is cancelled (inside the core, through its `Control`) when the view leaves the
+ * window or its font changes, and restarts on re-attach. States are [MermaidState.Placeholder],
+ * [MermaidState.Ready] and [MermaidState.Failed]; a failed render keeps drawing the last good diagram.
  *
  * With `wrap_content` the view takes the diagram's own size, scaled down to fit the width it is
  * offered (never up). A colour-scheme change is a repaint only: the scene holds both palettes.
@@ -55,7 +57,7 @@ public class MermaidView @JvmOverloads constructor(
             field = value
             if (old.font != value.font || old.fontSize != value.fontSize) {
                 replaceMeasurer(StaticLayoutTextMeasurer.create(context, value.font))
-                startRender()
+                restartRender()
             } else {
                 invalidate()
             }
@@ -71,20 +73,28 @@ public class MermaidView @JvmOverloads constructor(
     public var tapToleranceDp: Float = 12f
 
     /** What the view shows now. */
-    public var state: MermaidState = MermaidState.Placeholder(0.0)
+    public var state: MermaidState = MermaidState.Placeholder()
         private set
 
     /** The source passed to [setSource]. */
     public var source: String = ""
         private set
 
-    private var isComplete = true
+    /** False while the source is still streaming in. */
+    public var isComplete: Boolean = true
+        private set
+
     private var measurer = StaticLayoutTextMeasurer.create(context, style.font)
     private var renderer = SceneRenderer(measurer)
     private var scope: CoroutineScope? = null
+    private val stream = MermaidStream()
+
+    /** The newest request, and the sequence number of the one whose result is on screen. */
+    private var request: MermaidRequest? = null
+    private var appliedSequence = 0L
+
+    /** The one render in flight, if any. */
     private var job: Job? = null
-    private var renderKey: RenderKey? = null
-    private var renderPending = false
     private val accessibility = AccessibilityHelper()
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private var downX = 0f
@@ -106,15 +116,17 @@ public class MermaidView @JvmOverloads constructor(
     }
 
     /**
-     * Shows [source]. While [isComplete] is false (text still streaming in), errors are held back and
-     * the last good diagram stays (section 7; the statement cut itself comes later).
+     * Shows [source]. While [isComplete] is false (text still streaming in), only the statements that
+     * are complete are drawn, the drawing changes only when one completes, and errors are held back
+     * with the last good diagram on screen (section 7). Call it with the whole text so far each time.
      */
     @JvmOverloads
     public fun setSource(source: String, isComplete: Boolean = true) {
-        if (source == this.source && isComplete == this.isComplete && renderKey != null) return
         this.source = source
         this.isComplete = isComplete
-        startRender()
+        val next = stream.update(source, isComplete) ?: return
+        request = next
+        submit()
     }
 
     /** The diagram on screen: the ready one, or the last good one behind an error. */
@@ -131,37 +143,42 @@ public class MermaidView @JvmOverloads constructor(
         return DiagramFit.of(d.width, d.height, measurer.density, contentWidth(), contentHeight())
     }
 
-    private fun startRender() {
-        job?.cancel()
-        job = null
-        val src = source
-        val complete = isComplete
+    /** Shows the newest request: at once when no layout is needed, else by a render after the one in flight. */
+    private fun submit() {
+        val req = request ?: return
+        if (req.sequence <= appliedSequence) return
+        val known = MermaidRendering.peek(req, measurer, style, state)
+        if (known != null) {
+            apply(req, known)
+            return
+        }
+        val pending = MermaidRendering.pending(req, state)
+        if (pending !== state) setState(pending)
+        if (job != null) return // one in flight; it submits the newest request when it is done
+        val s = scope ?: return // rendered on attach
         val m = measurer
         val st = style
-        val key = MermaidRendering.key(src, m, st)
-        renderKey = key
-        val known = MermaidRendering.peek(src, m, st, state)
-        if (known != null) {
-            renderPending = false
-            setState(known)
-            return
-        }
-        val pending = MermaidRendering.pending(src, state)
-        if (pending !== state) setState(pending)
-        val s = scope
-        if (s == null) {
-            renderPending = true
-            return
-        }
-        renderPending = false
         renderCount++
         job = s.launch {
-            val next = MermaidRendering.render(src, complete, m, st, state)
-            if (renderKey == key) {
-                job = null
-                if (next !== state) setState(next)
-            }
+            val next = MermaidRendering.render(req, m, st, state)
+            job = null
+            if (m === measurer && st.fontSize == style.fontSize) apply(req, next)
+            submit()
         }
+    }
+
+    private fun apply(req: MermaidRequest, newState: MermaidState) {
+        if (req.sequence <= appliedSequence) return // a newer request is on screen already
+        appliedSequence = req.sequence
+        if (newState !== state) setState(newState)
+    }
+
+    /** The measurer or font size changed: stop the render in flight and render the newest request again. */
+    private fun restartRender() {
+        job?.cancel()
+        job = null
+        appliedSequence = 0L
+        submit()
     }
 
     private fun setState(newState: MermaidState) {
@@ -172,7 +189,7 @@ public class MermaidView @JvmOverloads constructor(
         val d = diagram
         val sizeChanged = d == null || oldDiagram == null || d.width != oldDiagram.width || d.height != oldDiagram.height ||
             oldState.javaClass != newState.javaClass ||
-            (oldState is MermaidState.Placeholder && newState is MermaidState.Placeholder && oldState.estimatedHeight != newState.estimatedHeight)
+            (oldState is MermaidState.Placeholder && newState is MermaidState.Placeholder && oldState.estimate != newState.estimate)
         contentDescription = when (newState) {
             is MermaidState.Ready -> newState.diagram.summary
             is MermaidState.Failed -> "Diagram error. ${newState.message}"
@@ -192,15 +209,13 @@ public class MermaidView @JvmOverloads constructor(
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-        if (renderPending) startRender()
+        submit()
     }
 
     override fun onDetachedFromWindow() {
-        if (job != null) {
-            job?.cancel()
-            job = null
-            renderPending = true
-        }
+        // Cancelling stops the core at its next check; the newest request renders on re-attach.
+        job?.cancel()
+        job = null
         scope?.cancel()
         scope = null
         super.onDetachedFromWindow()
@@ -212,7 +227,7 @@ public class MermaidView @JvmOverloads constructor(
         if (m.fingerprint != measurer.fingerprint) {
             // Font scale, density or locale changed: a new measurement and layout.
             replaceMeasurer(m)
-            startRender()
+            restartRender()
         } else {
             // Night mode and the rest: the scene already holds both palettes.
             invalidate()
@@ -238,7 +253,8 @@ public class MermaidView @JvmOverloads constructor(
             // Placeholder and error box: as wide as offered, height from the estimate.
             w = if (widthMode == MeasureSpec.UNSPECIFIED) suggestedMinimumWidth + horizontal else widthSize
             val estimate = when (val s = state) {
-                is MermaidState.Placeholder -> s.estimatedHeight
+                is MermaidState.Placeholder ->
+                    if (widthMode == MeasureSpec.UNSPECIFIED) s.estimatedHeight else s.estimatedHeight((w - horizontal).coerceAtLeast(0) / density.toDouble())
                 is MermaidState.Failed -> ERROR_HEIGHT_DP
                 is MermaidState.Ready -> 0.0
             }

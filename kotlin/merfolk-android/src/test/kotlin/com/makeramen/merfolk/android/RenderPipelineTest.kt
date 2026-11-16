@@ -1,13 +1,24 @@
 package com.makeramen.merfolk.android
 
+import com.makeramen.merfolk.core.Control
 import com.makeramen.merfolk.core.DiagnosticCode
+import com.makeramen.merfolk.core.EstimatedSize
+import com.makeramen.merfolk.core.Merfolk
 import com.makeramen.merfolk.core.TestTextMeasurer
-import com.makeramen.merfolk.core.Theme
+import com.makeramen.merfolk.core.TextMeasurement
+import com.makeramen.merfolk.core.TextMeasurer
+import com.makeramen.merfolk.core.TextRequest
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 
 // The render step and the state rule, on the JVM with the core's deterministic measurer.
@@ -15,8 +26,7 @@ class RenderPipelineTest {
     private val measurer = TestTextMeasurer()
     private val style = MermaidStyle()
 
-    private fun render(source: String): RenderResult =
-        RenderPipeline.render(MermaidRendering.key(source, measurer, style), measurer, Theme.NEO_LITE) {}
+    private fun render(source: String): RenderResult = RenderPipeline.renderComplete(source, measurer, style)
 
     @Test
     fun aFlowchartIsReadyWithItsElementsInReadingOrder() {
@@ -28,11 +38,10 @@ class RenderPipelineTest {
         assertEquals(listOf(0, 1, 2), d.elements.map { it.order })
         assertEquals(MermaidElementKind.Edge, d.elements[2].kind)
         assertEquals("Flowchart, 2 nodes, 1 connection", d.summary)
+        assertFalse(d.isPartial)
         // The edge's label box is inside its bounds; nodes have none.
+        val label = assertNotNullAnd(d.elements[2].labelBounds)
         val edge = d.elements[2]
-        val label = edge.labelBounds
-        assertNotNull(label)
-        label!!
         assertTrue(label.left >= edge.left && label.left + label.width <= edge.left + edge.width + 1e-9)
         assertTrue(label.width > 0.0 && label.height > 0.0)
         assertNull(d.elements[0].labelBounds)
@@ -55,16 +64,18 @@ class RenderPipelineTest {
         val first = render(source) as RenderResult.Ready
         val builds = MermaidDebug.sceneBuilds
         val second = render(source) as RenderResult.Ready
-        assertSame(first.diagram, second.diagram)
+        assertSame(first.diagram.scene, second.diagram.scene)
         assertEquals(builds, MermaidDebug.sceneBuilds)
-        assertNotNull(RenderPipeline.peek(MermaidRendering.key(source, measurer, style)))
     }
 
     @Test
     fun blankAndHeaderOnlySourcesAreEmpty() {
-        assertSame(RenderResult.Empty, render(""))
-        assertSame(RenderResult.Empty, render("   \n"))
-        assertSame(RenderResult.Empty, render("flowchart TD\n"))
+        assertTrue(render("") is RenderResult.Empty)
+        assertTrue(render("   \n") is RenderResult.Empty)
+        assertTrue(render("flowchart TD\n") is RenderResult.Empty)
+        // While streaming, an unfinished header is a placeholder, not an error.
+        val request = assertNotNullAnd(MermaidStream().update("flowch", false)).core
+        assertTrue(RenderPipeline.quick(request, MermaidRendering.key(request, measurer, style)) is RenderResult.Empty)
     }
 
     @Test
@@ -84,7 +95,7 @@ class RenderPipelineTest {
     @Test
     fun aFailureKeepsTheLastGoodDiagram() {
         val good = (render("flowchart TD\n  A --> B\n") as RenderResult.Ready).diagram
-        val ready = MermaidRendering.next(RenderResult.Ready(good), true, MermaidState.Placeholder(0.0))
+        val ready = MermaidRendering.next(RenderResult.Ready(good), true, MermaidState.Placeholder())
         val failed = MermaidRendering.next(render("pie\n"), true, ready)
         failed as MermaidState.Failed
         assertSame(good, failed.lastGood)
@@ -102,22 +113,93 @@ class RenderPipelineTest {
     }
 
     @Test
-    fun theEstimateGrowsWithStatementsAndIsCapped() {
-        assertEquals(0.0, RenderPipeline.estimatedHeight(""), 0.0)
-        assertEquals(0.0, RenderPipeline.estimatedHeight("flowchart TD\n"), 0.0)
-        val one = RenderPipeline.estimatedHeight("flowchart TD\n  A --> B\n")
-        val three = RenderPipeline.estimatedHeight("flowchart TD\n  A --> B\n  B --> C\n  %% note\n  C --> D\n")
-        assertTrue(three > one && one > 0.0)
-        assertEquals(480.0, RenderPipeline.estimatedHeight("flowchart TD\n" + "  A --> B\n".repeat(40)), 0.0)
+    fun thePlaceholderCarriesTheCoreEstimate() {
+        val source = "flowchart TD\n  A --> B\n  B --> C\n"
+        val request = assertNotNullAnd(MermaidStream().update(source, true))
+        val pending = MermaidRendering.pending(request, MermaidState.Placeholder()) as MermaidState.Placeholder
+        assertEquals(Merfolk().estimatedSize(source), pending.estimate)
+        assertEquals(Merfolk().estimatedSize(source, 100.0).height, pending.estimatedHeight(100.0), 0.0)
+        // Once something is drawn, a pending render keeps it on screen.
+        val ready = MermaidState.Ready((render(source) as RenderResult.Ready).diagram)
+        assertSame(ready, MermaidRendering.pending(request, ready))
     }
 
     @Test
-    fun aDifferentFontSizeIsADifferentKey() {
-        val a = MermaidRendering.key("x", measurer, MermaidStyle())
-        val b = MermaidRendering.key("x", measurer, MermaidStyle(fontSize = 18.0))
-        val c = MermaidRendering.key("x", measurer, MermaidStyle(colorScheme = MermaidColorScheme.Dark, drawBackground = false))
+    fun aDifferentFontSizeOrDirectionIsADifferentKey() {
+        val request = assertNotNullAnd(MermaidStream().update("flowchart TD\n  x\n", true)).core
+        val a = MermaidRendering.key(request, measurer, MermaidStyle())
+        val b = MermaidRendering.key(request, measurer, MermaidStyle(fontSize = 18.0))
+        val c = MermaidRendering.key(request, measurer, MermaidStyle(colorScheme = MermaidColorScheme.Dark, drawBackground = false))
         assertTrue(a != b)
         assertEquals(a, c)
+        val lr = assertNotNullAnd(MermaidStream().update("flowchart LR\n  x\n", true)).core
+        assertTrue(MermaidRendering.key(lr, measurer, style) != a)
+    }
+
+    @Test
+    fun aStreamAsksForRendersOnlyWhenAStatementCompletes() {
+        val stream = MermaidStream()
+        val source = "flowchart TD\n  A --> B\n  B --> C\n"
+        val requests = ArrayList<MermaidRequest>()
+        for (end in 0..source.length) stream.update(source.substring(0, end), false)?.let { requests.add(it) }
+        stream.update(source, true)?.let { requests.add(it) }
+        assertEquals(listOf(0, 13, 23, 33, 33), requests.map { it.source.length })
+        assertEquals(listOf(false, false, false, false, true), requests.map { it.isComplete })
+        assertEquals((1L..5L).toList(), requests.map { it.sequence })
+        assertSame(requests.last(), stream.current)
+        val partial = RenderPipeline.render(requests[2].core, MermaidRendering.key(requests[2].core, measurer, style), measurer, style.theme(), Control())
+        assertTrue((partial as RenderResult.Ready).diagram.isPartial)
+    }
+
+    @Test
+    fun aCancelledRenderIsNeverCached() {
+        val source = "flowchart TD\n  cancelA --> cancelB\n"
+        val control = Control()
+        control.cancel()
+        val request = assertNotNullAnd(MermaidStream().update(source, true)).core
+        val key = MermaidRendering.key(request, measurer, style)
+        val cancelled = MermaidDebug.cancelledRenders
+        assertSame(RenderResult.Cancelled, RenderPipeline.render(request, key, measurer, style.theme(), control))
+        assertEquals(cancelled + 1, MermaidDebug.cancelledRenders)
+        assertNull(RenderPipeline.quick(request, key))
+        val current = MermaidState.Placeholder()
+        assertSame(current, MermaidRendering.next(RenderResult.Cancelled, true, current))
+    }
+
+    @Test
+    fun cancellingTheCoroutineStopsTheCore() {
+        val source = "flowchart TD\n  coA --> coB\n"
+        val request = assertNotNullAnd(MermaidStream().update(source, true)).core
+        var job: Job? = null
+        // The measurer cancels the coroutine that called it; the core's next check sees it.
+        val cancelling = object : TextMeasurer {
+            override val fingerprint: String = "cancelling"
+
+            override fun measure(batch: List<TextRequest>): List<TextMeasurement> {
+                job?.cancel()
+                return TestTextMeasurer().measure(batch)
+            }
+        }
+        val builds = MermaidDebug.sceneBuilds
+        val cancelled = MermaidDebug.cancelledRenders
+        runBlocking {
+            val deferred = async { MermaidRendering.renderResult(request, cancelling, style) }
+            job = deferred
+            try {
+                deferred.await()
+                fail("expected cancellation")
+            } catch (e: CancellationException) {
+                // expected
+            }
+        }
+        assertEquals(builds + 1, MermaidDebug.sceneBuilds)
+        assertEquals(cancelled + 1, MermaidDebug.cancelledRenders)
+        assertNull(RenderPipeline.quick(request, MermaidRendering.key(request, cancelling, style)))
+    }
+
+    private fun <T> assertNotNullAnd(value: T?): T {
+        assertNotNull(value)
+        return value!!
     }
 
     @Test

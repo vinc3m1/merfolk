@@ -19,7 +19,7 @@ class SceneRendererTest {
     private val style = MermaidStyle()
 
     private fun diagram(source: String): MermaidDiagram {
-        val result = RenderPipeline.render(MermaidRendering.key(source, measurer, style), measurer, Theme.NEO_LITE) {}
+        val result = RenderPipeline.renderComplete(source, measurer, style)
         return (result as RenderResult.Ready).diagram
     }
 

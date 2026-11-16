@@ -3,6 +3,7 @@ package com.makeramen.merfolk.android
 import com.makeramen.merfolk.core.Box
 import com.makeramen.merfolk.core.Diagnostic
 import com.makeramen.merfolk.core.ElementKind
+import com.makeramen.merfolk.core.EstimatedSize
 import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.Scene
 import com.makeramen.merfolk.core.SourceRange
@@ -83,11 +84,15 @@ public class MermaidTapEvent(
  * A rendered diagram: the core's scene plus what a view needs to show it. Immutable; one diagram
  * draws in light and in dark without being rebuilt.
  *
- * @property diagnostics warnings from lenient parsing (a ready diagram has no errors).
+ * @property diagnostics warnings from lenient parsing (a ready diagram has no errors). Empty while
+ *   streaming: problems are held back until the source is complete.
+ * @property isPartial true while the source is still streaming in: this is the diagram up to the
+ *   last complete statement.
  */
 public class MermaidDiagram internal constructor(
     @property:MerfolkInternal public val scene: Scene,
     public val diagnostics: List<Diagnostic>,
+    public val isPartial: Boolean = false,
 ) {
     /** The diagram's natural size in dp. Views scale it down to fit, never up. */
     public val width: Double get() = scene.width
@@ -132,10 +137,16 @@ public class MermaidDiagram internal constructor(
 public sealed class MermaidState {
     /**
      * Nothing to draw yet: no source, a header only, or the first render is still running.
-     * [estimatedHeight] (dp) is a guess so list rows do not jump.
+     * [estimate] is the core's `estimatedSize` guess (dp, natural size) so list rows do not jump.
      */
-    public class Placeholder(public val estimatedHeight: Double) : MermaidState() {
-        override fun toString(): String = "Placeholder(estimatedHeight=$estimatedHeight)"
+    public class Placeholder(public val estimate: EstimatedSize = EstimatedSize.ZERO) : MermaidState() {
+        /** The guessed height (dp) at the natural width. */
+        public val estimatedHeight: Double get() = estimate.height
+
+        /** The guessed height (dp) when shown [width] dp wide: scaled down to fit, never up. */
+        public fun estimatedHeight(width: Double): Double = estimate.fitted(width).height
+
+        override fun toString(): String = "Placeholder(estimate=$estimate)"
     }
 
     public class Ready(public val diagram: MermaidDiagram) : MermaidState() {

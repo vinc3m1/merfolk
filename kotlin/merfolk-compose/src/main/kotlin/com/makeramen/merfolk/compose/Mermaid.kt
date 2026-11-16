@@ -3,12 +3,14 @@ package com.makeramen.merfolk.compose
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,20 +41,26 @@ import com.makeramen.merfolk.android.MermaidDiagram
 import com.makeramen.merfolk.android.MermaidBounds
 import com.makeramen.merfolk.android.MermaidElement
 import com.makeramen.merfolk.android.MermaidRendering
+import com.makeramen.merfolk.android.MermaidRequest
 import com.makeramen.merfolk.android.MermaidState
+import com.makeramen.merfolk.android.MermaidStream
 import com.makeramen.merfolk.android.MermaidStyle
 import com.makeramen.merfolk.android.MermaidTapEvent
 import com.makeramen.merfolk.android.SceneRenderer
 import com.makeramen.merfolk.android.StaticLayoutTextMeasurer
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * Draws a Mermaid diagram (native architecture doc, section 8). The same measurer and renderer as
  * `MermaidView`, so both draw identically.
  *
- * Rendering runs off the main thread in a [LaunchedEffect], cancelled when [source] changes or the
- * composable leaves. A colour-scheme change only redraws.
+ * Each new [source] goes through the composable's streaming session: the drawing changes only when a
+ * statement completes. Rendering runs off the main thread in a [LaunchedEffect], one render at a
+ * time, newest request next; it is cancelled (inside the core) when the composable leaves or the
+ * font changes. A colour-scheme change only redraws.
  *
- * @param isComplete false while the source is still streaming in: errors are held back.
+ * @param isComplete false while the source is still streaming in: only complete statements are
+ *   drawn, and errors and direction changes are held back until it is true.
  * @param onTap an element was tapped (or clicked through accessibility).
  * @param tapTolerance how far outside an element a tap still counts, on screen.
  * @param placeholder shown before the first diagram, given an estimated height.
@@ -97,32 +105,72 @@ public fun Mermaid(
                 Box(modifier) { error(state) }
             }
         }
-        is MermaidState.Placeholder -> Box(modifier) { placeholder(state.estimatedHeight.dp) }
+        is MermaidState.Placeholder -> BoxWithConstraints(modifier) {
+            val width = if (constraints.hasBoundedWidth) maxWidth.value.toDouble() else Double.POSITIVE_INFINITY
+            placeholder(state.estimatedHeight(width).dp)
+        }
     }
+}
+
+/** One composable's streaming session, its newest request, and what is on screen. */
+private class MermaidHolder(
+    val stream: MermaidStream,
+    val requests: MutableStateFlow<MermaidRequest?>,
+    val state: MutableState<MermaidState>,
+) {
+    /** The request whose result is on screen, and the measurer and font size it was rendered with. */
+    var applied: MermaidRequest? = null
+    var appliedMeasurer: StaticLayoutTextMeasurer? = null
+    var appliedFontSize: Double = 0.0
 }
 
 /**
  * Renders [source] and holds the result: Placeholder, Ready or Failed (with the last good diagram).
- * A diagram already in the scene cache is ready on the first frame.
+ * A diagram already in the scene cache is ready on the first frame. Pass the whole text so far each
+ * time while it streams in, with [isComplete] false.
  */
 @Composable
 public fun rememberMermaidState(source: String, isComplete: Boolean = true, style: MermaidStyle = MermaidStyle()): MermaidState {
     val measurer = rememberMeasurer(style)
     val holder = remember {
-        val initial: MermaidState = MermaidState.Placeholder(0.0)
-        mutableStateOf(MermaidRendering.peek(source, measurer, style, initial) ?: MermaidRendering.pending(source, initial))
-    }
-    // Only inputs that change the layout restart the render; colours never do.
-    LaunchedEffect(source, isComplete, measurer, style.fontSize) {
-        val known = MermaidRendering.peek(source, measurer, style, holder.value)
+        val stream = MermaidStream()
+        val first = stream.update(source, isComplete)
+        val initial: MermaidState = MermaidState.Placeholder()
+        val known = first?.let { MermaidRendering.peek(it, measurer, style, initial) }
+        val h = MermaidHolder(
+            stream, MutableStateFlow(first),
+            mutableStateOf(known ?: first?.let { MermaidRendering.pending(it, initial) } ?: initial),
+        )
         if (known != null) {
-            holder.value = known
-            return@LaunchedEffect
+            h.applied = first
+            h.appliedMeasurer = measurer
+            h.appliedFontSize = style.fontSize
         }
-        holder.value = MermaidRendering.pending(source, holder.value)
-        holder.value = MermaidRendering.render(source, isComplete, measurer, style, holder.value)
+        h
     }
-    return holder.value
+    // Cheap: asks the session whether anything visible changed. Never renders, so a new source never
+    // cancels the render in flight.
+    LaunchedEffect(holder, source, isComplete) {
+        holder.stream.update(source, isComplete)?.let { holder.requests.value = it }
+    }
+    // One render at a time: the flow is conflated, so a slow render is followed by the newest
+    // request only. Only inputs that change the layout restart this; colours never do.
+    LaunchedEffect(holder, measurer, style.fontSize) {
+        holder.requests.collect { request ->
+            if (request == null) return@collect
+            if (request === holder.applied && holder.appliedMeasurer === measurer && holder.appliedFontSize == style.fontSize) return@collect
+            val state = holder.state
+            val next = MermaidRendering.peek(request, measurer, style, state.value) ?: run {
+                state.value = MermaidRendering.pending(request, state.value)
+                MermaidRendering.render(request, measurer, style, state.value)
+            }
+            state.value = next
+            holder.applied = request
+            holder.appliedMeasurer = measurer
+            holder.appliedFontSize = style.fontSize
+        }
+    }
+    return holder.state.value
 }
 
 /** The measurer for the current display, font scale and locale; a new one when they change. */

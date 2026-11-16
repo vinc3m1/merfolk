@@ -1,0 +1,13 @@
+{
+  "description": "A chain over several lines (each link takes its line break) that fails at the end: lenient mode skips each line in turn, and each fails the same way (fuzzing found each line parsed to the end again, quadratic time).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk, minimised from a Swift fuzzer finding",
+  "stages": [
+    "diagnostics",
+    "model",
+    "layout",
+    "scene"
+  ]
+}

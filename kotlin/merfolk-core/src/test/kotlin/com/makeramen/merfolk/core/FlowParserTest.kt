@@ -285,6 +285,8 @@ class FlowParserTest {
             "graph TD\nA[" + "x\n".repeat(24_000),
             // ... nor an unclosed edge label that stops at a quote far ahead (found by fuzzing).
             "graph TD\n" + "A-.\n".repeat(12_000) + "\"",
+            // ... nor clean an edge label that runs over many lines to a link far ahead, once per line.
+            "graph TD\n" + "A-.x\n".repeat(9_900) + ".->",
         )
         for (input in inputs) {
             val start = System.nanoTime()

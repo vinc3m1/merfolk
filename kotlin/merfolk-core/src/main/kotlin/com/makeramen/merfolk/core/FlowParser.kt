@@ -16,7 +16,20 @@ internal class FlowParser(private val source: String, private val mode: ParseMod
     /** A node as one statement mentions it. Offsets are in the cleaned text. */
     private class VertexRef(val id: String, val label: String?, val shape: NodeShape?, val start: Int, val end: Int)
 
-    private class LinkInfo(val stroke: EdgeStroke, val head: EdgeHead, val length: Int, val label: String?)
+    /**
+     * A link. An inline label (`-- text -->`) is kept as its range, [labelStart] to [labelEnd], and cleaned
+     * only when the statement is applied: it can run over many lines to a link far ahead, and lenient
+     * recovery meets it again on every one of them. [label] is the pipe label; [labelStart] is -1 without
+     * an inline label.
+     */
+    private class LinkInfo(
+        val stroke: EdgeStroke,
+        val head: EdgeHead,
+        val length: Int,
+        val label: String?,
+        val labelStart: Int,
+        val labelEnd: Int,
+    )
 
     private class EdgeRef(val from: VertexRef, val to: VertexRef, val link: LinkInfo)
 
@@ -491,6 +504,8 @@ internal class FlowParser(private val source: String, private val mode: ParseMod
     private fun parseLink(): LinkInfo? {
         val t = consume()
         var label: String? = null
+        var labelStart = -1
+        var labelEnd = -1
         val info: MermaidLink
         val linkEnd: Int
         if (t.type == Tok.LINK) {
@@ -515,7 +530,8 @@ internal class FlowParser(private val source: String, private val mode: ParseMod
             }
             consume()
             linkEnd = close.end
-            label = cleanLabel(slice(labelRange[0], labelRange[1]))
+            labelStart = labelRange[0]
+            labelEnd = labelRange[1]
             info = destructLink(slice(close.start, close.end), slice(t.start, t.end))
         }
         val unsupported = unsupportedLink(info)
@@ -528,13 +544,13 @@ internal class FlowParser(private val source: String, private val mode: ParseMod
         val head = if (info.type == "arrow_point") EdgeHead.ARROW else EdgeHead.NONE
         val length = if (info.length > 10) 10 else info.length
         val cleaned = label
-        return LinkInfo(stroke, head, length, if (cleaned == null || cleaned.isEmpty()) null else cleaned)
+        return LinkInfo(stroke, head, length, if (cleaned == null || cleaned.isEmpty()) null else cleaned, labelStart, labelEnd)
     }
 
     /**
-     * The text between `--` and `-->`: EDGE_TEXT tokens or one STR. Returns its `[start, end)`; the caller
-     * cleans it only once the closing link is there, because an unclosed edge label can run to the end of
-     * the input, and lenient recovery meets it again on every following line.
+     * The text between `--` and `-->`: EDGE_TEXT tokens or one STR. Returns its `[start, end)`; it is
+     * cleaned only when the statement is applied, because an edge label can run over many lines (to the
+     * end of the input, or to a link far ahead), and lenient recovery meets it again on every one of them.
      */
     private fun parseEdgeLabel(): IntArray? {
         val t = peek()
@@ -691,7 +707,8 @@ internal class FlowParser(private val source: String, private val mode: ParseMod
             val n = edgeCounts[key] ?: 0
             edgeCounts[key] = n + 1
             val id = "edge:" + e.from.id + "->" + e.to.id + "#" + n
-            edges.add(FlowEdge(id, e.from.id, e.to.id, e.link.stroke, e.link.head, e.link.length, e.link.label, range(e.from.start, e.to.end)))
+            val label = if (e.link.labelStart < 0) e.link.label else cleanLabel(slice(e.link.labelStart, e.link.labelEnd)).ifEmpty { null }
+            edges.add(FlowEdge(id, e.from.id, e.to.id, e.link.stroke, e.link.head, e.link.length, label, range(e.from.start, e.to.end)))
         }
         val end = if (sep.type == Tok.EOF) sep.start else sep.start + 1
         val complete = sep.type != Tok.EOF && sep.start < virtualNewline

@@ -98,3 +98,15 @@ jobs:
           -destination 'generic/platform=iOS Simulator'
           -derivedDataPath .build/xcode
           -quiet
+
+      # Builds the demo app (swift/Demo) for the iOS Simulator, reusing the package build above.
+      # Build only: its UI tests need a booted simulator and run locally (see swift/Demo/project.yml).
+      - name: Build the demo app for iOS Simulator
+        run: >-
+          xcodebuild build
+          -project swift/Demo/MerfolkDemo.xcodeproj
+          -scheme MerfolkDemo
+          -destination 'generic/platform=iOS Simulator'
+          -derivedDataPath .build/xcode
+          CODE_SIGNING_ALLOWED=NO
+          -quiet

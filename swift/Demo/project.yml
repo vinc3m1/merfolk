@@ -1,5 +1,11 @@
 # XcodeGen spec for the demo app. The generated MerfolkDemo.xcodeproj is checked in, so Xcode alone
 # can open and build it; regenerate with `xcodegen` in this folder after changing this file.
+#
+# UI tests, from the repository root, on a simulator of your choice:
+#   xcodebuild test -project swift/Demo/MerfolkDemo.xcodeproj -scheme MerfolkDemo \
+#     -destination 'platform=iOS Simulator,name=iPhone 17'
+# Library tests on the simulator (MerfolkUIKitTests, plus the core):
+#   xcodebuild test -scheme Merfolk-Package -destination 'platform=iOS Simulator,name=iPhone 17'
 name: MerfolkDemo
 options:
   bundleIdPrefix: com.makeramen.merfolk

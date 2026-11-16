@@ -262,7 +262,7 @@ All figures are engineer-week estimates (est.). The Kotlin figures reuse [PELE �
 
 | Milestone [NA §12] | Layout work |
 |---|---|
-| **1. Walking skeleton** [ADR 0008] | One simple flowchart through the real text-measurement path on both phones. Start the Kotlin port behind the differential harness. |
+| **1. Walking skeleton** [ADR 0008] | One simple flowchart through the real text-measurement path on both phones, with a simple layered layout. The Pele port starts in milestone 2. |
 | **2. Pele layout port**, **3. Full flowchart and phone fit** | Both ports finished and integrated (2); planner with tier 1 (3). **Exit:** the §8 invariants and quality metrics replace the dagre structure check of the old architecture milestone table. |
 | **4. Sequence**, **5. State, class, ER** | Sequence sticky header and transcript (4). Class, state and ER (compound-heavy); internal phases; width-bounded layering (5). |
 | **After milestone 5** | Orthogonal routing; collapsible subgraphs; streaming pins; animated transitions. The c500b fix. |
@@ -318,6 +318,7 @@ The writing subagent's flags from 2026-11-01, with their status.
 
 ## 11. History
 
+- 2026-11-16T01:12-08:00 — Milestone 1 row: a simple layered layout; the Pele port starts in milestone 2, matching the native architecture doc.
 - 2026-11-16T01:05-08:00 — Owner confirmed Pele as the starting point and the amended crossing criterion (§5). The engine choice is accepted; the adaptive planner stays Proposed. Open question 1 is answered. Milestone names and numbers now follow the native architecture doc's table ([NA §12]): the old "M0" is milestone 1, the old "M1" spans milestones 2 (Pele port) and 3 (full flowchart and phone fit).
 - 2026-11-16T01:00-08:00 — Revised after the two-native decision ([ADR 0009](../decisions/0009-two-native-implementations.md)), the owner scope decisions ([ADR 0008](../decisions/0008-owner-scope-decisions-2026-11-15.md)), the bake-off ([BAKE]) and the design review ([REV] §3.1, §3.4, §3.6 e–f, §5).
   - The Pele port targets Kotlin and Swift, not Rust; pele-rs becomes a test reference. Input validation is required.

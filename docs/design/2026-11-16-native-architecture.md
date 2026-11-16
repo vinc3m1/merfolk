@@ -86,7 +86,7 @@ source ─► parse ─► semantic model ─► plan + measure text ─► layo
 
 **Scene.** An immutable, `Sendable` in-memory object, not bytes. It holds:
 - a list of draw operations grouped by element (`group`, `path`, `rect`, `ellipse`, `text`), with arrowheads already expanded into paths;
-- a palette per colour scheme (light and dark), so operations refer to colours by index;
+- colours as theme tokens, looked up in the light or dark palette at draw time, or as literal colours from element styles such as `classDef` (the theming doc sets the rules), so a scheme switch is a repaint;
 - text runs with the measured lines, so renderers never re-wrap;
 - the **element table**: id, kind, bounds, hit shape, accessibility label and order, parent, click action (data, never executed) and source range;
 - the adaptation report (what the planner changed) and the diagram size.
@@ -305,7 +305,7 @@ view.onStateChange = { state -> … }
 
 | Concern | Rule |
 |---|---|
-| Style (v1) | `MermaidStyle`: colour scheme (automatic, light, dark), font family (system by default), base font size. Theme directives in the source give an info diagnostic and are ignored in v1. |
+| Style (v1) | `MermaidStyle`: colour scheme (automatic, light, dark), font family (system by default), base font size. Source `theme:` and `look:` give an info diagnostic and are ignored in v1; source `themeVariables` and element styles (`classDef`, `style`) are honoured as the theming doc sets out. |
 | Sizing | The diagram's own size, scaled down to fit the width, never up past 1×. Scaling is a view transform, not a re-layout. Height follows from width. |
 | Before layout | A **sync cache peek** draws a cached diagram on the first frame. Otherwise the view reports `merfolk.estimatedSize(source, width)` (a cheap guess from statement count) so list rows do not jump. The real size is applied once, without animation unless the host asks. |
 | States | placeholder (no source, header only, or first render pending), ready (maybe partial), failed (with the last good diagram, if any). Never blank and never a crash. The default error UI shows the source with the error line marked. |
@@ -382,3 +382,4 @@ All efforts are rough estimates for one experienced engineer, both languages tog
 ## History
 
 - 2026-11-16T00:58-08:00 — Proposed. Written after the owner chose two native implementations.
+- 2026-11-16T01:12-08:00 — Scene colours and source theme handling aligned with the theming doc (tokens or literals; `themeVariables` honoured, `theme:` and `look:` ignored).

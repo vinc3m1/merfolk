@@ -31,7 +31,7 @@
   - It serves every family, sequence and gantt included, with one viewport input and one adaptation report.
   - Two policies: `adaptive`, the default for native views, and `unadapted` (no adaptations) for editors, export and conformance.
   - Every adaptation is reported in the positioned layout and the scene, so hosts can offer "Show unadapted".
-  - Tier 1 at M1 (flowchart end to end): tighter spacing, label wrap to width, direction by fit, a zoom and level-of-detail policy, and outline mode [MTL §7.2].
+  - Tier 1 at milestone 3 (full flowchart and phone fit, in the native architecture doc's milestone table): tighter spacing, label wrap to width, direction by fit, a zoom and level-of-detail policy, and outline mode [MTL §7.2].
 - **Invariants.**
   - Every model element is in the scene, or is covered by a named, reversible collapse record.
   - Layout and planning are pure functions. Hysteresis is an explicit input: the view owns its previous decision and passes it in, and it is part of the cache key.
@@ -43,9 +43,8 @@
 - **The engine is ported twice.** merfolk owns two ports of about 5.8k lines of TypeScript (layout core plus routing, clipping and wrapping helpers) [PELE §5]. Every upstream fix is cherry-picked twice. Upstream's bus factor of 1 and weekly churn stop mattering [PELE §7].
 - **No mode matches Mermaid's graph geometry**, dagre or ELK. The stance is "Mermaid semantics, merfolk geometry" for graph families.
 - **Adaptive output is verified by invariants and quality metrics, not oracle diffs:** every element accounted for, a minimum text size, no horizontal scroll, determinism, and bounded change on resize.
-- **M1's exit criteria in the architecture doc's milestone table [ARCH §13] must change**, because the dagre structure check no longer applies.
 - **The compatibility decision record's engine pairing ([ADR 0006](0006-mermaid-compatibility-target-and-conformance.md)) is out of date** for graph families and needs the contract above.
-- **Effort to M1 is about 16–23.5 engineer-weeks of core layout work (Kotlin port first, then Swift), plus ~3 of view work (est.)**, against 9.5–13 plus 3 for the earlier single Rust core [design doc §7].
+- **Effort to the end of milestone 3 is about 16–23.5 engineer-weeks of core layout work (Kotlin port first, then Swift), plus ~3 of view work (est.)**, against 9.5–13 plus 3 for the earlier single Rust core [design doc §7].
 
 ## Alternatives considered
 
@@ -57,6 +56,7 @@
 
 ## History
 
+- 2026-11-16T01:12-08:00 — Milestone references aligned with the native architecture doc's milestone table; the note about changing the old milestone-1 exit criteria is removed because that table is replaced.
 - 2026-11-16T01:05-08:00 — Owner confirmed Pele as the starting point and the amended crossing criterion. The default-engine decision is Accepted; the adaptive planner stays Proposed.
 - 2026-11-16T01:00-08:00 — Revised; still Proposed.
   - The bake-off ran on 2026-11-15 [BAKE]: 4 of 5 gating criteria pass; the crossing bound fails on c500b (1.79×). An amended criterion is proposed, pending owner confirmation. The Status line no longer says the gate awaits approval to run.

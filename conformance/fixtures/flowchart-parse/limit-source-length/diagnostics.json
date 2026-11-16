@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF3001",
+      "message": "The source is 29 characters long; the limit is 20",
+      "range": {
+        "end": 29,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 20,
+        "startColumn": 8,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF3001",
+      "message": "The source is 29 characters long; the limit is 20",
+      "range": {
+        "end": 29,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 20,
+        "startColumn": 8,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "model": {
+    "direction": "TB",
+    "edges": [
+      {
+        "elementId": "edge:Start->Check#0",
+        "from": "Start",
+        "head": "arrow",
+        "label": "go",
+        "length": 1,
+        "range": {
+          "end": 51,
+          "endColumn": 39,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "stroke": "solid",
+        "to": "Check"
+      },
+      {
+        "elementId": "edge:Check->Wait#0",
+        "from": "Check",
+        "head": "arrow",
+        "label": "no",
+        "length": 1,
+        "range": {
+          "end": 72,
+          "endColumn": 60,
+          "endLine": 2,
+          "start": 38,
+          "startColumn": 26,
+          "startLine": 2
+        },
+        "stroke": "solid",
+        "to": "Wait"
+      },
+      {
+        "elementId": "edge:Wait->Check#0",
+        "from": "Wait",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "range": {
+          "end": 82,
+          "endColumn": 70,
+          "endLine": 2,
+          "start": 62,
+          "startColumn": 50,
+          "startLine": 2
+        },
+        "stroke": "solid",
+        "to": "Check"
+      },
+      {
+        "elementId": "edge:Check->Done#0",
+        "from": "Check",
+        "head": "arrow",
+        "label": "yes",
+        "length": 1,
+        "range": {
+          "end": 112,
+          "endColumn": 30,
+          "endLine": 3,
+          "start": 85,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "stroke": "solid",
+        "to": "Done"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:Start",
+        "id": "Start",
+        "label": "Start",
+        "range": {
+          "end": 29,
+          "endColumn": 17,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "shape": "stadium"
+      },
+      {
+        "elementId": "node:Check",
+        "id": "Check",
+        "label": "Ready?",
+        "range": {
+          "end": 51,
+          "endColumn": 39,
+          "endLine": 2,
+          "start": 38,
+          "startColumn": 26,
+          "startLine": 2
+        },
+        "shape": "diamond"
+      },
+      {
+        "elementId": "node:Wait",
+        "id": "Wait",
+        "label": "Wait",
+        "range": {
+          "end": 72,
+          "endColumn": 60,
+          "endLine": 2,
+          "start": 62,
+          "startColumn": 50,
+          "startLine": 2
+        },
+        "shape": "round"
+      },
+      {
+        "elementId": "node:Done",
+        "id": "Done",
+        "label": "Done",
+        "range": {
+          "end": 112,
+          "endColumn": 30,
+          "endLine": 3,
+          "start": 100,
+          "startColumn": 18,
+          "startLine": 3
+        },
+        "shape": "circle"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 83,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 113,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 85,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "description": "Edges merfolk does not support yet: cross and circle heads, both ends, invisible, edge ids.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "mermaidException": "merfolk does not support these edge types yet",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

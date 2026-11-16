@@ -1,0 +1,45 @@
+{
+  "lenient": [
+    {
+      "code": "MF2004",
+      "message": "Frontmatter is not supported yet",
+      "range": {
+        "end": 23,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2004",
+      "message": "Directives (%%{ }%%) are not supported yet",
+      "range": {
+        "end": 69,
+        "endColumn": 47,
+        "endLine": 4,
+        "start": 23,
+        "startColumn": 1,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2004",
+      "message": "Frontmatter is not supported yet",
+      "range": {
+        "end": 23,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "severity": "error"
+    }
+  ]
+}

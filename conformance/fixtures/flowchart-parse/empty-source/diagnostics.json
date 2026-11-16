@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1001",
+      "message": "Expected a 'flowchart' or 'graph' header; the source is empty",
+      "range": {
+        "end": 0,
+        "endColumn": 1,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "severity": "error"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1001",
+      "message": "Expected a 'flowchart' or 'graph' header; the source is empty",
+      "range": {
+        "end": 0,
+        "endColumn": 1,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "severity": "error"
+    }
+  ]
+}

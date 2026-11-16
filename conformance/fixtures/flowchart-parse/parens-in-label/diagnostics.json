@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected ']', found '('",
+      "range": {
+        "end": 22,
+        "endColumn": 10,
+        "endLine": 2,
+        "start": 21,
+        "startColumn": 9,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected ']', found '('",
+      "range": {
+        "end": 22,
+        "endColumn": 10,
+        "endLine": 2,
+        "start": 21,
+        "startColumn": 9,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

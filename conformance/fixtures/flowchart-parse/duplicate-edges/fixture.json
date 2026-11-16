@@ -1,0 +1,13 @@
+{
+  "description": "Edge ids count earlier edges with the same two ends in order; a self loop.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

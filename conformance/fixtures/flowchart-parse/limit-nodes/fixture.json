@@ -1,0 +1,17 @@
+{
+  "description": "With maxNodes 3, the statement that adds the fourth node is an error and parsing stops.",
+  "licence": "MIT OR Apache-2.0",
+  "limits": {
+    "maxNodes": 3
+  },
+  "mermaid": "accept",
+  "mermaidException": "Mermaid has no node limit",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

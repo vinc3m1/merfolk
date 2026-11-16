@@ -1,0 +1,110 @@
+{
+  "lenient": [
+    {
+      "code": "MF2001",
+      "message": "Subgraphs are not supported yet",
+      "range": {
+        "end": 23,
+        "endColumn": 11,
+        "endLine": 2,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2001",
+      "message": "Subgraphs are not supported yet",
+      "range": {
+        "end": 47,
+        "endColumn": 6,
+        "endLine": 4,
+        "start": 44,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2001",
+      "message": "'classDef' statements are not supported yet",
+      "range": {
+        "end": 58,
+        "endColumn": 11,
+        "endLine": 5,
+        "start": 50,
+        "startColumn": 3,
+        "startLine": 5
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2001",
+      "message": "'class' statements are not supported yet",
+      "range": {
+        "end": 81,
+        "endColumn": 8,
+        "endLine": 6,
+        "start": 76,
+        "startColumn": 3,
+        "startLine": 6
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2001",
+      "message": "'style' statements are not supported yet",
+      "range": {
+        "end": 96,
+        "endColumn": 8,
+        "endLine": 7,
+        "start": 91,
+        "startColumn": 3,
+        "startLine": 7
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2001",
+      "message": "'click' statements are not supported yet",
+      "range": {
+        "end": 118,
+        "endColumn": 8,
+        "endLine": 8,
+        "start": 113,
+        "startColumn": 3,
+        "startLine": 8
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2001",
+      "message": "'linkStyle' statements are not supported yet",
+      "range": {
+        "end": 154,
+        "endColumn": 12,
+        "endLine": 9,
+        "start": 145,
+        "startColumn": 3,
+        "startLine": 9
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2001",
+      "message": "Subgraphs are not supported yet",
+      "range": {
+        "end": 23,
+        "endColumn": 11,
+        "endLine": 2,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

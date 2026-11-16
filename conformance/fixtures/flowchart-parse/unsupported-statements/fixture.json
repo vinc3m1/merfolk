@@ -1,0 +1,14 @@
+{
+  "description": "Statements merfolk does not support yet; lenient mode keeps the nodes inside the subgraph.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "mermaidException": "merfolk does not support subgraph, classDef, class, style, click or linkStyle yet",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

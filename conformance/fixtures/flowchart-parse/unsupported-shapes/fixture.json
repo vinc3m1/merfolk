@@ -1,0 +1,14 @@
+{
+  "description": "Node shapes merfolk does not support yet.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "mermaidException": "merfolk does not support these node shapes yet",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

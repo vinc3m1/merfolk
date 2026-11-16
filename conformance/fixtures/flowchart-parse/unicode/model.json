@@ -1,0 +1,124 @@
+{
+  "model": {
+    "direction": "LR",
+    "edges": [
+      {
+        "elementId": "edge:开始->B#0",
+        "from": "开始",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "range": {
+          "end": 39,
+          "endColumn": 27,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "stroke": "solid",
+        "to": "B"
+      },
+      {
+        "elementId": "edge:B->Ωmega#0",
+        "from": "B",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "range": {
+          "end": 53,
+          "endColumn": 14,
+          "endLine": 3,
+          "start": 42,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "stroke": "solid",
+        "to": "Ωmega"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:开始",
+        "id": "开始",
+        "label": "开始",
+        "range": {
+          "end": 17,
+          "endColumn": 5,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "label": "héllo 👋 wörld",
+        "range": {
+          "end": 39,
+          "endColumn": 27,
+          "endLine": 2,
+          "start": 22,
+          "startColumn": 10,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:Ωmega",
+        "id": "Ωmega",
+        "label": "Ωmega",
+        "range": {
+          "end": 53,
+          "endColumn": 14,
+          "endLine": 3,
+          "start": 48,
+          "startColumn": 9,
+          "startLine": 3
+        },
+        "shape": "rectangle"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 40,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 54,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 42,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    }
+  ]
+}

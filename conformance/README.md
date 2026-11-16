@@ -3,6 +3,7 @@
 The shared, language-neutral test cases that are the contract between the Kotlin and the Swift implementation. Both CI jobs run every fixture here. The plan of record is section 6 of the [native architecture doc](../docs/design/2026-11-16-native-architecture.md); this file is the working spec, and records the choices made where the doc left something open.
 
 - **Date**: 2026-11-16T01:34-08:00 (first version: test measurer fixtures only)
+- **Revised**: 2026-11-16T04:10-08:00 (flowchart parser: `diagnostics` and `model` stages, the Mermaid verdict keys, limits; Kotlin first)
 
 ## Running
 
@@ -50,16 +51,19 @@ A fixture is any directory under `fixtures/` that holds a `fixture.json`. Its na
 | `description` | yes | One sentence: what the fixture pins down. |
 | `provenance` | yes | Where it came from: `hand-written for merfolk`, or the Mermaid end-to-end test file and case it was taken from. |
 | `licence` | yes | The licence of the source text, for example `MIT` for fixtures taken from Mermaid. |
+| `mermaid` | with a `diagnostics` stage | `"accept"` or `"reject"`: what `mermaid.parse` in Mermaid 12.2.0 does with `source.mmd` (see [the Mermaid verdict](#the-mermaid-verdict)). |
+| `mermaidException` | no | Why strict mode disagrees with `mermaid` on purpose, in one phrase. |
+| `limits` | no | Parser limits for this fixture: any of `maxSourceLength`, `maxNodes`, `maxEdges` (integers); the rest keep their defaults. |
 
-Later fixtures add keys for the viewport, the planner policy and the parse mode (section 6.1 of the doc); runners ignore keys they do not use.
+Later fixtures add keys for the viewport and the planner policy (section 6.1 of the doc); runners ignore keys they do not use. There is no parse-mode key: every source is parsed in both modes.
 
 ### Stages
 
 | Stage file | Input | Checked by | Status |
 |---|---|---|---|
 | `measure.json` | `request.json` | the test measurer (below) | supported in both languages |
-| `diagnostics.json` | `source.mmd` | expected codes, severities, UTF-16 ranges | not yet |
-| `model.json` | `source.mmd` | expected semantic model | not yet |
+| `diagnostics.json` | `source.mmd` | diagnostics in strict and in lenient mode | Kotlin; Swift pending |
+| `model.json` | `source.mmd` | the lenient-mode model and the statement spans | Kotlin; Swift pending |
 | `layout.json` | `source.mmd` | positioned layout under the test measurer | not yet |
 | `scene.json` | `source.mmd` | draw ops, palettes, element table | not yet |
 | `hits.json` | `source.mmd` | points and the element each should hit (optional) | not yet |
@@ -78,6 +82,40 @@ A fixture may stop at any stage. A runner that meets a stage it does not support
 ```
 
 `maxWidth` is `null` for no wrapping (+∞). The expected `measure.json` is a `TextMeasurement`: `width`, `height`, `overflowed`, and `lines`, each line with `start` and `end` (UTF-16 offsets, integers), `width`, `ascent`, `descent` and `baseline`.
+
+#### `source.mmd`, `diagnostics.json` and `model.json`
+
+`source.mmd` is the Mermaid text, read as UTF-8 with its bytes kept exactly (`.gitattributes` turns off line-ending conversion, so a CRLF fixture stays CRLF). It may be empty.
+
+The runner parses it twice, with `Merfolk(limits).parse(source, mode)` in strict and in lenient mode.
+
+`diagnostics.json` is `{"strict": [...], "lenient": [...]}`. Each diagnostic is `code` (such as `"MF1003"`, see [diagnostics.md](diagnostics.md)), `severity` (`"error"`, `"warning"`, `"info"`), `message` (compared exactly, so both languages must produce the same English) and `range`.
+
+A `range` is `start` and `end` (UTF-16 offsets into the original source, end exclusive) and `startLine`, `startColumn`, `endLine`, `endColumn` (1-based; columns in UTF-16 units; `\n`, `\r\n` and a lone `\r` each end a line).
+
+`model.json` is `{"model": ..., "statements": [...]}` for the lenient parse:
+
+- `model` is `null`, or `{"type": "flowchart", "direction", "nodes", "edges"}`. `direction` is `TB`, `BT`, `LR` or `RL` (`TD` is stored as `TB`, as Mermaid does).
+- Each node: `id` (as written), `elementId` (`node:` + id), `label`, `shape` (`rectangle`, `round`, `stadium`, `diamond`, `circle`) and `range`. Nodes are in order of first mention.
+- Each edge: `elementId` (`edge:A->B#n`), `from`, `to`, `stroke` (`solid`, `dotted`, `thick`), `head` (`arrow`, `none`), `length` (Mermaid's link length, 1 to 10), `label` (a string or `null`) and `range`.
+- Each statement: `kind` (`header`, `graph`, `skipped`), `complete` and `range`. Blank lines, extra `;` and comments are not statements.
+
+The runner also checks one rule that is not in the files: strict mode has no model after an error, and otherwise exactly the lenient model.
+
+## The Mermaid verdict
+
+Strict mode is meant to accept and reject exactly what Mermaid 12.2.0 does. Every fixture with a `diagnostics` stage records Mermaid's verdict in `mermaid`, and the runner fails the fixture when strict mode (no error diagnostics means accept) disagrees, unless `mermaidException` says why. A `mermaidException` on a fixture where the two agree also fails, so exceptions cannot go stale.
+
+How the verdicts were recorded (2026-11-16): `npm install --ignore-scripts mermaid@12.2.0 jsdom@25.0.1` in a scratch directory outside the repo; then, for each fixture, `mermaid.initialize({maxEdges})` with the fixture's `maxEdges` (default 500) and `await mermaid.parse(source)` in Node with a jsdom `window` (DOMPurify needs one). A thrown error is `reject`. Mermaid's flowchart database (`getVertices()`, `getEdges()`, `getDirection()`) was also compared with `model.json` by hand-run script for every accepted fixture without an exception: ids, order, shapes, labels (after `<br>` → `\n`), edge ends, heads, strokes, lengths and labels all matched. Mermaid is not vendored; a script under `tools/oracle/` will automate this later (section 9.1 of the 2026-11-01 architecture doc).
+
+Current exceptions, all in the `flowchart-parse` family:
+
+| Fixture | Mermaid | Strict mode | Why |
+|---|---|---|---|
+| `not-a-flowchart` | accept | reject | a valid sequence diagram; merfolk parses only flowcharts so far |
+| `unsupported-statements`, `unsupported-shapes`, `unsupported-edges`, `unsupported-node-syntax`, `unsupported-frontmatter-directive` | accept | reject | syntax merfolk does not support yet (`MF2xxx`) |
+| `limit-nodes` | accept | reject | Mermaid has no node limit |
+| `limit-source-length` | accept | reject | `mermaid.parse` does not check `maxTextSize`; only `render` does |
 
 ## Comparison rules
 
@@ -151,6 +189,23 @@ The normative rules are section 4.1 of the native architecture doc: integer adva
 10. **Box size.** `width` is the widest line. `height = Double(lineCount) * 1.25 * size` and `baseline = Double(lineIndex) * 1.25 * size + 0.8 * size`, evaluated left to right exactly as written.
 11. **Integer width.** Unit sums are 64-bit integers in both languages, so long text cannot overflow differently.
 12. **Lone surrogates** (possible only in Kotlin strings) count as one 600-unit scalar of one UTF-16 unit. Fixtures must not contain them.
+
+## The flowchart parser
+
+The parser is a hand-written port of the lexer and grammar in Mermaid 12.2.0's `flow.jison` and `flowDb.ts`, for the milestone 1 subset (header, the five shapes, solid, dotted and thick links with or without a head, edge labels in both forms, chains, `;`, comments). The implementations are `FlowSource.kt`, `FlowLexer.kt` and `FlowParser.kt`; the Swift port follows them line by line.
+
+### Choices made where the docs were open
+
+1. **Mermaid's quirks are kept.** jison takes the first matching rule, not the longest, so: `x-->y` at a line start is a link (`x` is an arrow marker) and continues the previous line; `)]` inside a rectangle label is a cylinder end; a link takes the white space around it, newlines included, so `A` newline `--> B` is one edge; a solid edge label `-- text` only ends at a solid link, so `-- a ==> b` newline `c --> d` is one edge from `A` to `d`; `end`, `style`, `graph`, `_self` and similar words cannot be ids, but `default` and `v` can; a space before a shape, an empty label, an unquoted bracket in a label and a comment after a statement are all errors. Fixtures pin each of these.
+2. **Preprocessing** follows `mermaid.parse`: line endings become `\n`; frontmatter at the start and `%%{ }%%` directives starting a line are cut out (and reported as unsupported); a line whose first non-blank text is `%%` plus at least one more character is a comment and is removed with its newline (so `%%` alone is a node id, as in Mermaid); leading white space is trimmed; one `\n` is appended. Mermaid's attribute-quote rewriting inside `<tags>`, its `}` white-space trim and its entity encoding are not ported, except that an entity code `#name;` outside a label is an error as it is in Mermaid. Entity codes inside labels stay as written.
+3. **Labels** are trimmed with JavaScript's `trim`, and `<br>`, `<br/>`, `<br />` (any case) become `\n`, which section 4.1 of the native architecture doc assumes. No other HTML is interpreted; merfolk draws text, never HTML. Mermaid's DOMPurify sanitising is not ported. An edge label that is empty after trimming is `null`.
+4. **Node redefinition** follows `FlowDB.addVertex`: a later label and shape replace earlier ones; a bare mention changes nothing; order is first mention. A node's `range` is its last definition with a label, or its first mention.
+5. **Edge ids** count earlier edges with the same `from` and the same `to` (ordered), so `B --> A` does not count towards `A --> B`. Mermaid's own ids number 0, 2, 3, … (its counter skips 1); merfolk's are 0, 1, 2.
+6. **Link length** is kept in the model (Mermaid's `length`, capped at 10) for the layout's minimum rank span. `x-->` and `<---` are plain links, as in Mermaid, because only a matching marker at both ends changes the type.
+7. **Strict mode stops at the first error and has no model.** Lenient mode applies a statement only when all of it parses, so a skipped statement leaves nothing behind. It skips to the next `;` or newline the lexer sees at the top level, but a broken statement never runs past its first line end: if it would (because a newline is inside an unclosed label, string or edge label), it is cut there, marked not complete, and parsing resumes on the next line.
+8. **Statement spans** run from the first token to one separator character. `complete` is false for the last statement when the source ends without a separator, and for a statement cut by lenient recovery. A streaming session renders up to the end of the last statement before the first incomplete one, which is the boundary rule in section 7 of the native architecture doc made exact: a newline or `;` inside quotes, brackets, `|…|` or `-- …-->` is not a boundary.
+9. **Limits** are checked before a statement is applied, so it is applied whole or not at all. The edge limit matches Mermaid's `maxEdges` (the 501st edge is the error). The node limit is merfolk's own. The source-length limit is checked before preprocessing, on the original UTF-16 length.
+10. **Header forms** `graph <`, `>`, `^` and `v` are accepted as RL, LR, BT and TB, as Mermaid's `setDirection` does. `flowchart-elk` and direction `BR` are reported as unsupported (lenient mode reads them as `flowchart` and TB).
 
 ## Not here yet
 

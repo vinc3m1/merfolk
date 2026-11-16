@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1002",
+      "message": "Unknown direction 'td'; use TB, TD, BT, LR or RL",
+      "range": {
+        "end": 8,
+        "endColumn": 9,
+        "endLine": 1,
+        "start": 6,
+        "startColumn": 7,
+        "startLine": 1
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1002",
+      "message": "Unknown direction 'td'; use TB, TD, BT, LR or RL",
+      "range": {
+        "end": 8,
+        "endColumn": 9,
+        "endLine": 1,
+        "start": 6,
+        "startColumn": 7,
+        "startLine": 1
+      },
+      "severity": "error"
+    }
+  ]
+}

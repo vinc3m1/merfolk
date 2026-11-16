@@ -1,0 +1,134 @@
+{
+  "model": {
+    "direction": "TB",
+    "edges": [
+      {
+        "elementId": "edge:A->B#0",
+        "from": "A",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "range": {
+          "end": 29,
+          "endColumn": 17,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "stroke": "solid",
+        "to": "B"
+      },
+      {
+        "elementId": "edge:B->A#0",
+        "from": "B",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "range": {
+          "end": 58,
+          "endColumn": 13,
+          "endLine": 5,
+          "start": 48,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "stroke": "solid",
+        "to": "A"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:A",
+        "id": "A",
+        "label": "Second",
+        "range": {
+          "end": 45,
+          "endColumn": 12,
+          "endLine": 4,
+          "start": 36,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "shape": "round"
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "label": "B",
+        "range": {
+          "end": 52,
+          "endColumn": 7,
+          "endLine": 5,
+          "start": 48,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "shape": "diamond"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 30,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 34,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 32,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 46,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 36,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 59,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 48,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    }
+  ]
+}

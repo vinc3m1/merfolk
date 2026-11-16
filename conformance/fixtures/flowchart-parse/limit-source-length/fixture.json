@@ -1,0 +1,17 @@
+{
+  "description": "A source longer than maxSourceLength is not parsed.",
+  "licence": "MIT OR Apache-2.0",
+  "limits": {
+    "maxSourceLength": 20
+  },
+  "mermaid": "accept",
+  "mermaidException": "mermaid.parse does not check maxTextSize; only render does",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

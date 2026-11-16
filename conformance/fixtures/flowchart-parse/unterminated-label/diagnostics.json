@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1005",
+      "message": "A label is not closed before the end of the input",
+      "range": {
+        "end": 38,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 16,
+        "startColumn": 4,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1005",
+      "message": "A label is not closed before the end of the input",
+      "range": {
+        "end": 38,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 16,
+        "startColumn": 4,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

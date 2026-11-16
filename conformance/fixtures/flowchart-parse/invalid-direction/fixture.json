@@ -1,0 +1,13 @@
+{
+  "description": "Directions are case-sensitive; lenient mode uses TB and skips the header line.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

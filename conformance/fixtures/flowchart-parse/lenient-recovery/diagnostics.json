@@ -1,0 +1,58 @@
+{
+  "lenient": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text ')'",
+      "range": {
+        "end": 32,
+        "endColumn": 10,
+        "endLine": 3,
+        "start": 31,
+        "startColumn": 9,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Expected ']', found '['",
+      "range": {
+        "end": 58,
+        "endColumn": 13,
+        "endLine": 5,
+        "start": 57,
+        "startColumn": 12,
+        "startLine": 5
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Expected label text, found ']'",
+      "range": {
+        "end": 59,
+        "endColumn": 14,
+        "endLine": 5,
+        "start": 58,
+        "startColumn": 13,
+        "startLine": 5
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text ')'",
+      "range": {
+        "end": 32,
+        "endColumn": 10,
+        "endLine": 3,
+        "start": 31,
+        "startColumn": 9,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "description": "Another diagram type is not a flowchart: an error in both modes and no model.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "mermaidException": "a valid sequence diagram; merfolk parses only flowcharts so far",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

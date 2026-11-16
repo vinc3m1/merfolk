@@ -1,0 +1,84 @@
+{
+  "lenient": [
+    {
+      "code": "MF2003",
+      "message": "Cross arrow heads (--x) are not supported yet",
+      "range": {
+        "end": 20,
+        "endColumn": 8,
+        "endLine": 2,
+        "start": 17,
+        "startColumn": 5,
+        "startLine": 2
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2003",
+      "message": "Circle arrow heads (--o) are not supported yet",
+      "range": {
+        "end": 30,
+        "endColumn": 8,
+        "endLine": 3,
+        "start": 27,
+        "startColumn": 5,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2003",
+      "message": "Arrows at both ends (<-->) are not supported yet",
+      "range": {
+        "end": 41,
+        "endColumn": 9,
+        "endLine": 4,
+        "start": 37,
+        "startColumn": 5,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2003",
+      "message": "Invisible links (~~~) are not supported yet",
+      "range": {
+        "end": 51,
+        "endColumn": 8,
+        "endLine": 5,
+        "start": 48,
+        "startColumn": 5,
+        "startLine": 5
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2003",
+      "message": "Edge ids such as 'e1@' are not supported yet",
+      "range": {
+        "end": 61,
+        "endColumn": 8,
+        "endLine": 6,
+        "start": 58,
+        "startColumn": 5,
+        "startLine": 6
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2003",
+      "message": "Cross arrow heads (--x) are not supported yet",
+      "range": {
+        "end": 20,
+        "endColumn": 8,
+        "endLine": 2,
+        "start": 17,
+        "startColumn": 5,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

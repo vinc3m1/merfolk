@@ -18,7 +18,7 @@ public enum class Severity {
 /**
  * A stable diagnostic code such as `MF1003`. Codes never change meaning; new ones may be added.
  * `MF1xxx` are syntax errors, `MF2xxx` syntax merfolk does not support yet, `MF3xxx` limits and
- * `MF9xxx` internal errors.
+ * host stops (work budget, cancellation), and `MF9xxx` internal errors.
  */
 public class DiagnosticCode private constructor(
     /** The code as written in docs and fixtures, for example `MF1003`. */
@@ -67,6 +67,12 @@ public class DiagnosticCode private constructor(
         /** The diagram has more edges than [Limits.maxEdges]. */
         public val TOO_MANY_EDGES: DiagnosticCode = DiagnosticCode("MF3003")
 
+        /** The render used more than its [Control.workBudget]. Nothing is drawn and nothing is cached. */
+        public val WORK_BUDGET_EXCEEDED: DiagnosticCode = DiagnosticCode("MF3004")
+
+        /** The host cancelled the render through its [Control]. Nothing is drawn and nothing is cached. */
+        public val CANCELLED: DiagnosticCode = DiagnosticCode("MF3005")
+
         /** A bug in merfolk. The source may be fine. */
         public val INTERNAL_ERROR: DiagnosticCode = DiagnosticCode("MF9001")
 
@@ -74,7 +80,7 @@ public class DiagnosticCode private constructor(
         public val ALL: List<DiagnosticCode> = listOf(
             NOT_A_FLOWCHART, INVALID_DIRECTION, UNEXPECTED_TOKEN, UNRECOGNIZED_TEXT, UNTERMINATED,
             UNSUPPORTED_STATEMENT, UNSUPPORTED_SHAPE, UNSUPPORTED_EDGE, UNSUPPORTED_SYNTAX,
-            SOURCE_TOO_LONG, TOO_MANY_NODES, TOO_MANY_EDGES, INTERNAL_ERROR,
+            SOURCE_TOO_LONG, TOO_MANY_NODES, TOO_MANY_EDGES, WORK_BUDGET_EXCEEDED, CANCELLED, INTERNAL_ERROR,
         )
     }
 }

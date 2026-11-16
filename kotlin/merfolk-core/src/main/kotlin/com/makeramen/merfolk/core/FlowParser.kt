@@ -12,7 +12,12 @@ package com.makeramen.merfolk.core
  *
  * Port changes line by line to `FlowParser.swift`.
  */
-internal class FlowParser(private val source: String, private val mode: ParseMode, private val limits: Limits) {
+internal class FlowParser(
+    private val source: String,
+    private val mode: ParseMode,
+    private val limits: Limits,
+    private val control: Control = Control(),
+) {
     /** A node as one statement mentions it. Offsets are in the cleaned text. */
     private class VertexRef(val id: String, val label: String?, val shape: NodeShape?, val start: Int, val end: Int)
 
@@ -34,6 +39,10 @@ internal class FlowParser(private val source: String, private val mode: ParseMod
     private var lexer = FlowLexer("\n")
     private var virtualNewline = 0
     private var peeked: Token? = null
+
+    /** Tokens lexed so far, and how many of them [control] has been charged for. */
+    private var lexed = 0L
+    private var charged = 0L
 
     private var direction = FlowDirection.TB
     private val nodes = ArrayList<NodeEntry>()
@@ -76,6 +85,12 @@ internal class FlowParser(private val source: String, private val mode: ParseMod
         }
         if (!stopped) parseHeader()
         while (!stopped) {
+            // One check per statement loop step: the tokens lexed since the last check, plus one.
+            if (!control.charge(lexed - charged + 1)) {
+                stopForControl()
+                break
+            }
+            charged = lexed
             val t = peek()
             if (t.type == Tok.EOF) break
             if (t.type == Tok.NEWLINE || t.type == Tok.SEMI || t.type == Tok.SPACE) {
@@ -100,6 +115,7 @@ internal class FlowParser(private val source: String, private val mode: ParseMod
         val t = peeked
         if (t != null) return t
         val next = lexer.next()
+        lexed++
         peeked = next
         return next
     }
@@ -147,6 +163,13 @@ internal class FlowParser(private val source: String, private val mode: ParseMod
         diagnostics.add(Diagnostic(code, Severity.ERROR, message, range(start, end)))
         stopped = true
         if (reject) rejected = true
+    }
+
+    /** [control] said stop: an error in either mode, and no model (a cut-short model is never shown). */
+    private fun stopForControl() {
+        diagnostics.add(Merfolk.stopDiagnostic(control))
+        stopped = true
+        rejected = true
     }
 
     private fun fail(code: DiagnosticCode, message: String, start: Int, end: Int): Boolean {

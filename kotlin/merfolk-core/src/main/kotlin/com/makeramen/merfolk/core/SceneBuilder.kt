@@ -10,7 +10,11 @@ public object SceneBuilder {
     /** Label text weight. Mermaid's flowchart labels use the regular weight. */
     public const val LABEL_WEIGHT: Int = 400
 
-    public fun build(planned: PlannedLayout, theme: Theme): Scene {
+    /**
+     * The scene for [planned]. Charges [control] one unit per element; once it says stop, the rest is
+     * left out, so check [Control.stopReason] before using the scene ([Merfolk.scene] does).
+     */
+    public fun build(planned: PlannedLayout, theme: Theme, control: Control = Control()): Scene {
         val model = planned.model
         val layout = planned.layout
         val g = theme.geometry
@@ -44,6 +48,7 @@ public object SceneBuilder {
         for (k in sortedReading.indices) nodeReading[sortedReading[k]] = k
 
         for (e in model.edges.indices) {
+            if (!control.charge(1)) break
             val edge = model.edges[e]
             val routed = layout.edges[e]
             val width = if (edge.stroke == EdgeStroke.THICK) g.thickStrokeWidth else g.strokeWidth
@@ -116,6 +121,7 @@ public object SceneBuilder {
         val shadow = ColorRef.Token(Tokens.SHADOW_COLOR)
         val border = Stroke(ColorRef.Token(Tokens.NODE_BORDER), g.strokeWidth, emptyList())
         for (i in model.nodes.indices) {
+            if (!control.charge(1)) break
             val node = model.nodes[i]
             val placed = layout.nodes[i]
             val input = planned.graph.nodes[i]

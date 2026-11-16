@@ -8,10 +8,13 @@ package com.makeramen.merfolk.core
 public class Merfolk(public val limits: Limits = Limits()) {
     /**
      * Parses [source]. Never throws: every problem, including a bug in merfolk, comes back as a diagnostic.
+     *
+     * [control] can stop the parse (cancelled or over its work budget); the result then has no model
+     * and one `MF3004` or `MF3005` error.
      */
-    public fun parse(source: String, mode: ParseMode = ParseMode.LENIENT): ParseResult {
+    public fun parse(source: String, mode: ParseMode = ParseMode.LENIENT, control: Control? = null): ParseResult {
         try {
-            return FlowParser(source, mode, limits).parse()
+            return FlowParser(source, mode, limits, control ?: Control()).parse()
         } catch (e: Exception) {
             return internalError(e.toString())
         } catch (e: StackOverflowError) {
@@ -22,14 +25,24 @@ public class Merfolk(public val limits: Limits = Limits()) {
     /**
      * Measures, lays out and builds the scene for [model]: one render's stages 3 to 5 (native
      * architecture doc, section 3). Never throws: a failure comes back as an internal-error diagnostic.
+     * [control] can stop it at any check (an `MF3004` or `MF3005` error, and no scene).
      */
     @MerfolkInternal
-    public fun scene(model: DiagramModel, measurer: TextMeasurer, theme: Theme = Theme.NEO_LITE): SceneResult {
+    public fun scene(
+        model: DiagramModel,
+        measurer: TextMeasurer,
+        theme: Theme = Theme.NEO_LITE,
+        control: Control? = null,
+    ): SceneResult {
+        val c = control ?: Control()
         try {
             val flowchart = model as FlowchartModel
-            val outcome = Planner(theme).run(flowchart, measurer)
+            val outcome = Planner(theme).run(flowchart, measurer, c)
+            if (c.stopReason != null) return SceneResult(null, listOf(stopDiagnostic(c)))
             val planned = outcome.planned ?: return SceneResult(null, listOf(internalErrorDiagnostic(outcome.error ?: "layout failed")))
-            return SceneResult(SceneBuilder.build(planned, theme), emptyList())
+            val scene = SceneBuilder.build(planned, theme, c)
+            if (c.stopReason != null) return SceneResult(null, listOf(stopDiagnostic(c)))
+            return SceneResult(scene, emptyList())
         } catch (e: Exception) {
             return SceneResult(null, listOf(internalErrorDiagnostic(e.toString())))
         } catch (e: StackOverflowError) {
@@ -39,9 +52,20 @@ public class Merfolk(public val limits: Limits = Limits()) {
 
     private fun internalError(detail: String): ParseResult = ParseResult(null, listOf(internalErrorDiagnostic(detail)), emptyList())
 
-    private fun internalErrorDiagnostic(detail: String): Diagnostic {
-        val range = SourceRange(0, 0, 1, 1, 1, 1)
-        return Diagnostic(DiagnosticCode.INTERNAL_ERROR, Severity.ERROR, "Internal error in merfolk: $detail", range)
+    internal companion object {
+        private val NO_RANGE = SourceRange(0, 0, 1, 1, 1, 1)
+
+        fun internalErrorDiagnostic(detail: String): Diagnostic =
+            Diagnostic(DiagnosticCode.INTERNAL_ERROR, Severity.ERROR, "Internal error in merfolk: $detail", NO_RANGE)
+
+        /** The error for a [control] that stopped work. */
+        fun stopDiagnostic(control: Control): Diagnostic = when (control.stopReason) {
+            StopReason.WORK_BUDGET -> Diagnostic(
+                DiagnosticCode.WORK_BUDGET_EXCEEDED, Severity.ERROR,
+                "Stopped after using the work budget of ${control.workBudget} units", NO_RANGE,
+            )
+            else -> Diagnostic(DiagnosticCode.CANCELLED, Severity.ERROR, "Cancelled by the host", NO_RANGE)
+        }
     }
 }
 

@@ -25,9 +25,11 @@ package com.makeramen.merfolk.core
 // only; no hash-ordered iteration; every sort has a total order.
 
 internal object LayeredLayout : LayoutEngine {
-    override fun layout(graph: LayoutGraph, options: LayoutOptions): LayoutOutcome {
+    override fun layout(graph: LayoutGraph, options: LayoutOptions, control: Control): LayoutOutcome {
         val n = graph.nodes.size
         val m = graph.edges.size
+        // Work units (Control.kt): cycle breaking and ranking are linear in the graph.
+        if (!control.charge(n.toLong() + m.toLong())) return stopped()
         val horizontal = graph.direction == FlowDirection.LR || graph.direction == FlowDirection.RL
 
         // Sizes in layout space: "order" runs along a rank (x in TB), "rank" across ranks (y in TB).
@@ -180,6 +182,7 @@ internal object LayeredLayout : LayoutEngine {
             return LayoutOutcome(null, "too many nodes and bend points to lay out ($layerNodeCount)")
         }
         val total = layerNodeCount.toInt()
+        if (!control.charge(layerNodeCount)) return stopped()
         val lnRank = IntArray(total)
         val lnOrderSize = DoubleArray(total)
         val lnRankSize = DoubleArray(total)
@@ -256,13 +259,16 @@ internal object LayeredLayout : LayoutEngine {
         val pos = IntArray(total)
         updatePositions(layers, pos)
         var best = copyLayers(layers)
-        var bestCrossings = crossings(layers, down, pos)
+        var bestCrossings = crossings(layers, down, pos, control)
+        if (bestCrossings < 0L) return stopped()
         val bary = DoubleArray(total)
         for (iteration in 0 until options.orderingIterations) {
             if (bestCrossings == 0L) break
+            if (!control.charge(total.toLong())) return stopped()
             for (r in 1 until layerCount) sortLayer(layers, r, up, pos, bary)
             for (r in layerCount - 2 downTo 0) sortLayer(layers, r, down, pos, bary)
-            val c = crossings(layers, down, pos)
+            val c = crossings(layers, down, pos, control)
+            if (c < 0L) return stopped()
             if (c < bestCrossings) {
                 bestCrossings = c
                 best = copyLayers(layers)
@@ -284,6 +290,7 @@ internal object LayeredLayout : LayoutEngine {
             }
         }
         for (iteration in 0 until options.coordinateIterations) {
+            if (!control.charge(total.toLong())) return stopped()
             for (r in 1 until layerCount) placeLayer(layers[r], up, x, lnOrderSize, lnExtraAfter, lnDummy, options)
             for (r in layerCount - 2 downTo 0) placeLayer(layers[r], down, x, lnOrderSize, lnExtraAfter, lnDummy, options)
         }
@@ -302,6 +309,7 @@ internal object LayeredLayout : LayoutEngine {
         val flip = Flip(graph.direction, extent)
 
         // 6. Routes, in final coordinates before padding.
+        if (!control.charge(n.toLong() + m.toLong())) return stopped()
         val centers = ArrayList<Point>(n)
         for (i in 0 until n) centers.add(flip.point(x[i], rankCenter[rank[i]]))
         val routes = ArrayList<List<Point>>(m)
@@ -481,8 +489,13 @@ internal object LayeredLayout : LayoutEngine {
         for (k in 0 until layer.size) pos[layer[k]] = k
     }
 
-    /** Segment crossings between all neighbouring ranks. */
-    private fun crossings(layers: List<List<Int>>, down: List<List<Int>>, pos: IntArray): Long {
+    private fun stopped(): LayoutOutcome = LayoutOutcome(null, "stopped")
+
+    /**
+     * Segment crossings between all neighbouring ranks, or -1 when [control] says stop. Each rank
+     * pair costs the square of its segment count.
+     */
+    private fun crossings(layers: List<List<Int>>, down: List<List<Int>>, pos: IntArray, control: Control): Long {
         var count = 0L
         val ends = ArrayList<Int>()
         val starts = ArrayList<Int>()
@@ -495,6 +508,7 @@ internal object LayeredLayout : LayoutEngine {
                     ends.add(pos[w])
                 }
             }
+            if (!control.charge(ends.size.toLong() * ends.size.toLong())) return -1L
             for (i in 0 until ends.size) {
                 for (j in i + 1 until ends.size) {
                     if (starts[i] < starts[j] && ends[i] > ends[j]) count++

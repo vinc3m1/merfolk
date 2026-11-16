@@ -3,6 +3,7 @@
 The stable registry of parser diagnostic codes. A code never changes meaning once released; new codes may be added. Messages are English for developers and may be improved, but the Kotlin and Swift messages must stay identical, because `diagnostics.json` compares them exactly. Hosts that show their own text should key it by code.
 
 - **Date**: 2026-11-16T04:10-08:00 (first version: flowchart parser, milestone 1)
+- **Revised**: 2026-11-16T03:42-08:00 (`MF3004` and `MF3005` for work budgets and cancellation; Kotlin first, Swift next)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Diagnostics.swift`, with the same constants in lower camel case (`NOT_A_FLOWCHART` is `.notAFlowchart`).
 
 ## Severity by mode
@@ -13,13 +14,14 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 | other `MF1xxx`, all `MF2xxx` | error; parsing stops, no model | warning; the statement is skipped and parsing goes on |
 | `MF3001` | error, no model | error, no model |
 | `MF3002`, `MF3003` | error; parsing stops, no model | error; parsing stops, the model holds the statements before |
+| `MF3004`, `MF3005` | error, no model | error, no model |
 | `MF9001` | error, no model | error, no model |
 
 Strict mode reports only the first error, as Mermaid stops at the first. Lenient mode reports every problem.
 
 ## Codes
 
-`MF1xxx` are syntax errors: Mermaid 12.2.0 rejects the source too. `MF2xxx` are syntax merfolk does not support yet: Mermaid usually accepts it. `MF3xxx` are host-configurable limits. `MF9xxx` are bugs in merfolk.
+`MF1xxx` are syntax errors: Mermaid 12.2.0 rejects the source too. `MF2xxx` are syntax merfolk does not support yet: Mermaid usually accepts it. `MF3xxx` are host-configurable limits and host stops. `MF9xxx` are bugs in merfolk.
 
 | Code | Kotlin constant | Meaning | Range |
 |---|---|---|---|
@@ -35,6 +37,8 @@ Strict mode reports only the first error, as Mermaid stops at the first. Lenient
 | `MF3001` | `SOURCE_TOO_LONG` | The source is longer than `Limits.maxSourceLength` (default 50,000 UTF-16 units). Nothing is parsed. | the part past the limit |
 | `MF3002` | `TOO_MANY_NODES` | A statement would add a node past `Limits.maxNodes` (default 2,000). The statement is not applied. | the node |
 | `MF3003` | `TOO_MANY_EDGES` | A statement would add an edge past `Limits.maxEdges` (default 500, Mermaid's `maxEdges`). The statement is not applied. | the edge |
+| `MF3004` | `WORK_BUDGET_EXCEEDED` | The render charged more than its `Control.workBudget` units (see `Control.kt` for what a unit is). Comes from `Merfolk.parse` or `Merfolk.scene`; nothing is drawn and nothing is cached. Message: `Stopped after using the work budget of <n> units`. | `0..0` |
+| `MF3005` | `CANCELLED` | The host cancelled the render through its `Control` (`cancel()` or its cancellation check). Nothing is drawn and nothing is cached. Message: `Cancelled by the host`. | `0..0` |
 | `MF9001` | `INTERNAL_ERROR` | An exception inside merfolk. The entry point catches it, so it never reaches the host. | `0..0` |
 
 All ranges are UTF-16 offsets into the original source, with 1-based lines and columns (see the README).

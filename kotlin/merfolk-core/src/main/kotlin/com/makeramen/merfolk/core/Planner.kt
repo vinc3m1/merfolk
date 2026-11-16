@@ -51,11 +51,17 @@ public class PlanOutcome(public val planned: PlannedLayout?, public val error: S
 
 @MerfolkInternal
 public class Planner(public val theme: Theme) {
-    /** Measures, sizes and lays out [model]. Calls [measurer] at most once. */
-    public fun run(model: FlowchartModel, measurer: TextMeasurer): PlanOutcome {
+    /**
+     * Measures, sizes and lays out [model]. Calls [measurer] at most once. When [control] stops the
+     * work, the outcome has no plan and [Control.stopReason] says why.
+     */
+    public fun run(model: FlowchartModel, measurer: TextMeasurer, control: Control = Control()): PlanOutcome {
         val batch = labelBatch(model, theme.metrics)
+        if (!control.charge(batch.requests.size.toLong())) return PlanOutcome(null, "stopped")
         var fallback = false
         var measurements = measureOnce(measurer, batch.requests)
+        // Measuring is the host's code and may be slow: check again before laying out.
+        if (!control.charge(0)) return PlanOutcome(null, "stopped")
         if (measurements == null) {
             fallback = true
             measurements = TestTextMeasurer().measure(batch.requests)
@@ -77,7 +83,7 @@ public class Planner(public val theme: Theme) {
         val options = layoutOptions(theme.metrics)
         val invalid = LayoutValidation.validate(graph, options)
         if (invalid != null) return PlanOutcome(null, "invalid layout input: $invalid")
-        val outcome = LayeredLayout.layout(graph, options)
+        val outcome = LayeredLayout.layout(graph, options, control)
         val layout = outcome.layout ?: return PlanOutcome(null, outcome.error ?: "layout failed")
         return PlanOutcome(PlannedLayout(model, nodeLabels, edgeLabels, graph, layout, AdaptationReport(adaptations, fallback)), null)
     }

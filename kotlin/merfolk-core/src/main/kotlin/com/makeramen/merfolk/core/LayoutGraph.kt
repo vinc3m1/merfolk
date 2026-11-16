@@ -138,8 +138,11 @@ public class LayoutOutcome(public val layout: PositionedLayout?, public val erro
 
 /** The internal seam for layout engines: the simple layered layout now, the Pele port in milestone 2. */
 internal interface LayoutEngine {
-    /** Lays out a graph that [LayoutValidation.validate] accepted. Pure: same input, same output. */
-    fun layout(graph: LayoutGraph, options: LayoutOptions): LayoutOutcome
+    /**
+     * Lays out a graph that [LayoutValidation.validate] accepted. Pure: same input, same output.
+     * Charges [control] at loop level and returns no layout once it says stop.
+     */
+    fun layout(graph: LayoutGraph, options: LayoutOptions, control: Control): LayoutOutcome
 }
 
 @MerfolkInternal

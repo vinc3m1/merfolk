@@ -1,0 +1,134 @@
+package com.makeramen.merfolk.core
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+// Cancellation and work budgets in parse, layout and scene.
+class ControlTest {
+    private val merfolk = Merfolk()
+    private val source = "flowchart TD\n  A[Start] --> B{Ok?}\n  B -->|yes| C([Done])\n  B -->|no| A\n  C --> D((End))\n"
+
+    private fun model(): DiagramModel = merfolk.parse(source).model ?: error("no model")
+
+    /** Units one whole render (parse + scene) uses. */
+    private fun renderWork(): Long {
+        val parse = Control()
+        merfolk.parse(source, control = parse)
+        val scene = Control()
+        assertNotNull(merfolk.scene(model(), TestTextMeasurer(), control = scene).scene)
+        return parse.workUsed + scene.workUsed
+    }
+
+    @Test
+    fun aCancelledParseHasNoModelAndOneError() {
+        val control = Control()
+        control.cancel()
+        val result = merfolk.parse(source, control = control)
+        assertNull(result.model)
+        assertEquals(listOf(DiagnosticCode.CANCELLED), result.diagnostics.map { it.code })
+        assertEquals(StopReason.CANCELLED, control.stopReason)
+    }
+
+    @Test
+    fun theHostCheckStopsTheParseAtTheNextStatement() {
+        var checks = 0
+        val control = Control(isCancelled = { ++checks > 2 })
+        val result = merfolk.parse(source, control = control)
+        assertNull(result.model)
+        assertEquals(DiagnosticCode.CANCELLED, result.diagnostics.single().code)
+        assertEquals(3, checks)
+    }
+
+    @Test
+    fun aBudgetCutIsAnErrorAndNoModel() {
+        val result = merfolk.parse(source, control = Control(workBudget = 3))
+        assertNull(result.model)
+        val d = result.diagnostics.single()
+        assertEquals(DiagnosticCode.WORK_BUDGET_EXCEEDED, d.code)
+        assertEquals(Severity.ERROR, d.severity)
+        assertEquals("Stopped after using the work budget of 3 units", d.message)
+    }
+
+    @Test
+    fun workUnitsAreDeterministic() {
+        val first = renderWork()
+        assertTrue(first > 0)
+        assertEquals(first, renderWork())
+    }
+
+    @Test
+    fun theBudgetIsExactlyTheWorkUsed() {
+        val parse = Control()
+        val parsed = merfolk.parse(source, control = parse)
+        assertEquals(parsed.diagnostics, merfolk.parse(source, control = Control(workBudget = parse.workUsed)).diagnostics)
+        assertEquals(DiagnosticCode.WORK_BUDGET_EXCEEDED, merfolk.parse(source, control = Control(workBudget = parse.workUsed - 1)).diagnostics.single().code)
+
+        val scene = Control()
+        merfolk.scene(model(), TestTextMeasurer(), control = scene)
+        assertNotNull(merfolk.scene(model(), TestTextMeasurer(), control = Control(workBudget = scene.workUsed)).scene)
+        // Every budget below the full cost stops somewhere in plan, layout or scene, never with a scene.
+        for (budget in 0 until scene.workUsed) {
+            val control = Control(workBudget = budget)
+            val result = merfolk.scene(model(), TestTextMeasurer(), control = control)
+            assertNull(result.scene, "budget $budget")
+            assertEquals(listOf(DiagnosticCode.WORK_BUDGET_EXCEEDED), result.diagnostics.map { it.code }, "budget $budget")
+            assertEquals(StopReason.WORK_BUDGET, control.stopReason)
+        }
+    }
+
+    @Test
+    fun cancellingDuringMeasurementStopsBeforeLayout() {
+        val control = Control()
+        val measurer = object : TextMeasurer {
+            override val fingerprint: String = "cancel-on-measure"
+
+            override fun measure(batch: List<TextRequest>): List<TextMeasurement> {
+                control.cancel()
+                return TestTextMeasurer().measure(batch)
+            }
+        }
+        val result = merfolk.scene(model(), measurer, control = control)
+        assertNull(result.scene)
+        assertEquals(DiagnosticCode.CANCELLED, result.diagnostics.single().code)
+    }
+
+    @Test
+    fun aLargeLayoutIsCutInsideTheCrossingCount() {
+        // Ten nodes all wired to ten more: each crossing count costs 100 units for the one rank pair.
+        val text = StringBuilder("flowchart TD\n")
+        for (a in 0 until 10) for (b in 0 until 10) text.append("  a$a --> b$b\n")
+        val m = merfolk.parse(text.toString()).model ?: error("no model")
+        val full = Control()
+        assertNotNull(merfolk.scene(m, TestTextMeasurer(), control = full).scene)
+        val cut = Control(workBudget = full.workUsed / 2)
+        assertNull(merfolk.scene(m, TestTextMeasurer(), control = cut).scene)
+        assertTrue(cut.workUsed > cut.workBudget)
+    }
+
+    @Test
+    fun onceStoppedAlwaysStopped() {
+        val control = Control(workBudget = 1)
+        assertTrue(control.charge(1))
+        assertTrue(!control.charge(1))
+        assertTrue(!control.charge(0))
+        assertEquals(StopReason.WORK_BUDGET, control.stopReason)
+    }
+
+    @Test
+    fun theWorkCounterSaturates() {
+        val control = Control()
+        assertTrue(control.charge(Long.MAX_VALUE - 1))
+        assertTrue(control.charge(Long.MAX_VALUE))
+        assertEquals(Control.UNLIMITED, control.workUsed)
+    }
+
+    @Test
+    fun aNegativeBudgetIsRejected() {
+        val e = assertFailsWith<IllegalArgumentException> { Control(workBudget = -1) }
+        assertEquals("workBudget must not be negative, was -1", e.message)
+    }
+}

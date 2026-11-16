@@ -117,6 +117,14 @@ internal class FlowParser(private val source: String, private val mode: ParseMod
 
     private fun slice(start: Int, end: Int): String = text.substring(start, end)
 
+    /** [end], moved back by one if it would cut a surrogate pair in [text] in half. */
+    private fun codePointEnd(start: Int, end: Int): Int {
+        if (end > start && end < text.length && Character.isHighSurrogate(text[end - 1]) && Character.isLowSurrogate(text[end])) {
+            return end - 1
+        }
+        return end
+    }
+
     // ---- Diagnostics ----
 
     /** A problem whose severity depends on the mode: an error that stops strict mode, or a lenient warning. */
@@ -172,7 +180,7 @@ internal class FlowParser(private val source: String, private val mode: ParseMod
         Tok.STR -> "a string"
         else -> {
             val r = trimmed(t)
-            val end = minOf(r[1], r[0] + 24)
+            val end = codePointEnd(r[0], minOf(r[1], r[0] + 24))
             "'" + slice(r[0], end) + (if (end < r[1]) "…" else "") + "'"
         }
     }
@@ -214,7 +222,7 @@ internal class FlowParser(private val source: String, private val mode: ParseMod
         if (!(FlowSource.startsWith(text, "graph", 0) || FlowSource.startsWith(text, "flowchart", 0)) || graph.type != Tok.GRAPH) {
             var end = 0
             while (end < text.length - 1 && text[end] != '\n') end++
-            val first = if (end > 0) "found '" + slice(0, minOf(end, 24)) + "'" else "the source is empty"
+            val first = if (end > 0) "found '" + slice(0, codePointEnd(0, minOf(end, 24))) + "'" else "the source is empty"
             fatal(DiagnosticCode.NOT_A_FLOWCHART, "Expected a 'flowchart' or 'graph' header; $first", 0, end, true)
             return
         }

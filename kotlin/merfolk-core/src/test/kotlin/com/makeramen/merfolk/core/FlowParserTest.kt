@@ -213,6 +213,14 @@ class FlowParserTest {
     }
 
     @Test
+    fun messagesNeverCutASurrogatePair() {
+        // Quoted text in a message is cut at 24 UTF-16 units; a pair across the cut is left out whole.
+        val a23 = "a".repeat(23)
+        assertEquals("Unknown direction '$a23…'; use TB, TD, BT, LR or RL", strict("graph $a23👋").diagnostics[0].message)
+        assertEquals("Expected a 'flowchart' or 'graph' header; found '$a23'", strict("$a23👋").diagnostics[0].message)
+    }
+
+    @Test
     fun deepNestingAndLongLinesDoNotOverflowTheStack() {
         val deep = "graph TD\nA" + "[".repeat(40_000)
         assertNotNull(lenient(deep).model)

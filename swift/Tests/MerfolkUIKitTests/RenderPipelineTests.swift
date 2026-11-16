@@ -196,7 +196,8 @@ struct RenderPipelineTests {
             Issue.record("not cancelled")
             return
         }
-        #expect(MermaidDebug.cancelledRenders == cancelled + 1)
+        // The counters are process-wide and other tests cancel renders in parallel.
+        #expect(MermaidDebug.cancelledRenders >= cancelled + 1)
         #expect(RenderPipeline.quick(r, key) == nil)
         let current = MermaidState.placeholder(estimate: .zero)
         #expect(MermaidRendering.next(.cancelled, isComplete: true, current: current) == current)

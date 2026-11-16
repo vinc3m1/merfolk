@@ -1,0 +1,65 @@
+# XcodeGen spec for the demo app. The generated MerfolkDemo.xcodeproj is checked in, so Xcode alone
+# can open and build it; regenerate with `xcodegen` in this folder after changing this file.
+name: MerfolkDemo
+options:
+  bundleIdPrefix: com.makeramen.merfolk
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: false
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  Merfolk:
+    # The package manifest lives at the repository root.
+    path: ../..
+targets:
+  MerfolkDemo:
+    type: application
+    platform: iOS
+    sources:
+      - MerfolkDemo
+    dependencies:
+      - package: Merfolk
+        product: MerfolkUIKit
+      - package: Merfolk
+        product: MerfolkSwiftUI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.makeramen.merfolk.demo
+        PRODUCT_NAME: MerfolkDemo
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: merfolk
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        TARGETED_DEVICE_FAMILY: "1,2"
+  MerfolkDemoUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - MerfolkDemoUITests
+    dependencies:
+      - target: MerfolkDemo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.makeramen.merfolk.demo.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: MerfolkDemo
+        # Current Xcode ships XCTest built for iOS 17; the app itself still runs on iOS 16.
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+schemes:
+  MerfolkDemo:
+    build:
+      targets:
+        MerfolkDemo: all
+        MerfolkDemoUITests: [test]
+    test:
+      targets:
+        - MerfolkDemoUITests

@@ -1,0 +1,132 @@
+package com.makeramen.merfolk.core
+
+// The scene: an immutable draw list plus the element table. Internal tier (ElementId strings are
+// stable). Port changes line by line to Scene.swift.
+
+/** A stroke. An empty [dash] is solid; otherwise dash and gap lengths, repeating from the path start. */
+@MerfolkInternal
+public class Stroke(public val color: ColorRef, public val width: Double, public val dash: List<Double>)
+
+/** One path command. Coordinates are diagram points. */
+@MerfolkInternal
+public sealed interface PathCommand {
+    public class MoveTo(public val x: Double, public val y: Double) : PathCommand
+
+    public class LineTo(public val x: Double, public val y: Double) : PathCommand
+
+    public object Close : PathCommand
+}
+
+/** One line of a text run, already wrapped and placed by the core. Renderers never re-wrap. */
+@MerfolkInternal
+public class TextLine(
+    /** UTF-16 range of the line in [DrawOp.Text.text], trailing spaces included, `\n` excluded. */
+    public val start: Int,
+    public val end: Int,
+    /** Left edge of the line (lines are centred in the box). */
+    public val x: Double,
+    /** Baseline, in diagram points. */
+    public val baseline: Double,
+    /** Width without trailing spaces, as measured. */
+    public val width: Double,
+)
+
+/** A draw operation. Fill before stroke; a null paint is not drawn. */
+@MerfolkInternal
+public sealed interface DrawOp {
+    /** The ops of one element. An element may own more than one group (an edge's line and its label). */
+    public class Group(public val elementId: String, public val ops: List<DrawOp>) : DrawOp
+
+    public class Path(public val commands: List<PathCommand>, public val fill: ColorRef?, public val stroke: Stroke?) : DrawOp
+
+    /** A rectangle, rounded when [cornerRadius] is above 0 (circular corners). */
+    public class Rect(
+        public val x: Double,
+        public val y: Double,
+        public val width: Double,
+        public val height: Double,
+        public val cornerRadius: Double,
+        public val fill: ColorRef?,
+        public val stroke: Stroke?,
+    ) : DrawOp
+
+    public class Ellipse(
+        public val centerX: Double,
+        public val centerY: Double,
+        public val radiusX: Double,
+        public val radiusY: Double,
+        public val fill: ColorRef?,
+        public val stroke: Stroke?,
+    ) : DrawOp
+
+    /**
+     * Measured text. [box] is the measured box; [lines] carry their own positions. [size] is the
+     * design size the measurer was given; the measurer applied any font scaling.
+     */
+    public class Text(
+        public val text: String,
+        public val size: Double,
+        public val weight: Int,
+        public val color: ColorRef,
+        public val box: Box,
+        public val lines: List<TextLine>,
+    ) : DrawOp
+}
+
+@MerfolkInternal
+public enum class ElementKind { NODE, EDGE }
+
+/** The area that counts as the element for taps. */
+@MerfolkInternal
+public sealed interface HitShape {
+    public class RoundedRect(public val box: Box, public val cornerRadius: Double) : HitShape
+
+    public class Ellipse(public val centerX: Double, public val centerY: Double, public val radiusX: Double, public val radiusY: Double) : HitShape
+
+    /** A closed polygon. */
+    public class Polygon(public val points: List<Point>) : HitShape
+
+    /** An open polyline, [halfWidth] either side of the line. */
+    public class Polyline(public val points: List<Point>, public val halfWidth: Double) : HitShape
+}
+
+/**
+ * One row of the element table.
+ *
+ * @property bounds the element's drawn extent, without shadow.
+ * @property labelBounds an edge's label box, hit before the edge line; null for nodes and unlabelled edges.
+ * @property accessibilityOrder reading position, 0 first.
+ * @property parent the containing element's id (a cluster, later); null in milestone 1.
+ */
+@MerfolkInternal
+public class SceneElement(
+    public val id: String,
+    public val kind: ElementKind,
+    public val bounds: Box,
+    public val hitShape: HitShape,
+    public val labelBounds: Box?,
+    public val accessibilityLabel: String,
+    public val accessibilityOrder: Int,
+    public val parent: String?,
+    public val sourceRange: SourceRange,
+)
+
+/**
+ * Everything a renderer and a view need. Colours are tokens looked up in [light] or [dark], so a
+ * scheme switch is a repaint.
+ */
+@MerfolkInternal
+public class Scene(
+    public val width: Double,
+    public val height: Double,
+    public val light: Palette,
+    public val dark: Palette,
+    /** Groups in draw order: edge lines, then edge labels, then nodes. */
+    public val ops: List<DrawOp>,
+    /** Nodes in model order, then edges in model order. */
+    public val elements: List<SceneElement>,
+    public val report: AdaptationReport,
+) {
+    /** The element at ([x], [y]), within [tolerance] diagram points; see [HitTest]. */
+    public fun hitTest(x: Double, y: Double, tolerance: Double): String? = HitTest.hitTest(elements, x, y, tolerance)
+}

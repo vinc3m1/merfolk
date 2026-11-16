@@ -1,5 +1,6 @@
 package com.makeramen.merfolk.android
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Paint
 import android.graphics.Typeface
@@ -68,6 +69,9 @@ public class StaticLayoutTextMeasurer(
         return result
     }
 
+    // Layout.BREAK_STRATEGY_SIMPLE equals LineBreaker.BREAK_STRATEGY_SIMPLE, which lint wants but
+    // which only exists from API 29.
+    @SuppressLint("WrongConstant")
     private fun measure(request: TextRequest, paint: TextPaint): TextMeasurement {
         val text = request.text
         val widthPx = if (request.maxWidth.isFinite()) {
@@ -126,7 +130,7 @@ public class StaticLayoutTextMeasurer(
             val metrics = DisplayMetrics()
             metrics.setTo(resources.displayMetrics)
             val configuration = resources.configuration
-            val locale = if (Build.VERSION.SDK_INT >= 24) configuration.locales[0] else Locale.getDefault()
+            val locale = configuration.locales[0]
             return StaticLayoutTextMeasurer(
                 font.typeface, font.key, metrics.density, configuration.fontScale, locale ?: Locale.getDefault(),
             ) { size -> TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size, metrics) }

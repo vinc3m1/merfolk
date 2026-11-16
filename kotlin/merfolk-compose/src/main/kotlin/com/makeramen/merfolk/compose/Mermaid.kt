@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.graphics.withTranslation
 import com.makeramen.merfolk.android.DiagramFit
 import com.makeramen.merfolk.android.MermaidColorScheme
 import com.makeramen.merfolk.android.MermaidDiagram
@@ -185,11 +186,10 @@ private fun MermaidDiagramContent(
                 drawIntoCanvas { canvas ->
                     val native = canvas.nativeCanvas
                     if (style.drawBackground) renderer.drawBackground(native, diagram, dark, size.width, size.height)
-                    native.save()
-                    native.translate(fit.offsetX, fit.offsetY)
-                    native.scale(fit.scale, fit.scale)
-                    renderer.draw(native, diagram, dark)
-                    native.restore()
+                    native.withTranslation(fit.offsetX, fit.offsetY) {
+                        scale(fit.scale, fit.scale)
+                        renderer.draw(this, diagram, dark)
+                    }
                 }
             }
             .pointerInput(diagram) {

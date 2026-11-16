@@ -7,6 +7,7 @@ import android.graphics.Path
 import android.graphics.PathEffect
 import android.graphics.RectF
 import android.text.TextPaint
+import androidx.core.graphics.withScale
 import com.makeramen.merfolk.core.ColorRef
 import com.makeramen.merfolk.core.DrawOp
 import com.makeramen.merfolk.core.Palette
@@ -83,11 +84,9 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
                     val paint = textPaint(op.text.size, op.text.weight)
                     paint.color = c
                     // Draw at the pixel size the measurer used, so advances match the measured widths.
-                    canvas.save()
-                    canvas.scale(1f / density, 1f / density)
-                    val text = op.text.text
-                    for (line in op.text.lines) drawLine(canvas, text, line, density, paint)
-                    canvas.restore()
+                    canvas.withScale(1f / density, 1f / density) {
+                        for (line in op.text.lines) drawLine(this, op.text.text, line, density, paint)
+                    }
                 }
             }
         }

@@ -16,6 +16,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import androidx.core.graphics.withTranslation
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.customview.widget.ExploreByTouchHelper
@@ -258,11 +259,10 @@ public class MermaidView @JvmOverloads constructor(
         if (d != null) {
             if (style.drawBackground) renderer.drawBackground(canvas, d, dark, width.toFloat(), height.toFloat())
             val fit = diagramFit() ?: return
-            canvas.save()
-            canvas.translate(paddingLeft + fit.offsetX, paddingTop + fit.offsetY)
-            canvas.scale(fit.scale, fit.scale)
-            renderer.draw(canvas, d, dark)
-            canvas.restore()
+            canvas.withTranslation(paddingLeft + fit.offsetX, paddingTop + fit.offsetY) {
+                scale(fit.scale, fit.scale)
+                renderer.draw(this, d, dark)
+            }
         } else {
             val s = state
             if (s is MermaidState.Failed) drawError(canvas, s, dark)
@@ -296,10 +296,7 @@ public class MermaidView @JvmOverloads constructor(
                 .build()
                 .also { errorLayout = it }
         }
-        canvas.save()
-        canvas.translate(paddingLeft.toFloat(), paddingTop.toFloat())
-        layout.draw(canvas)
-        canvas.restore()
+        canvas.withTranslation(paddingLeft.toFloat(), paddingTop.toFloat()) { layout.draw(this) }
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {

@@ -129,4 +129,23 @@ public class Scene(
 ) {
     /** The element at ([x], [y]), within [tolerance] diagram points; see [HitTest]. */
     public fun hitTest(x: Double, y: Double, tolerance: Double): String? = HitTest.hitTest(elements, x, y, tolerance)
+
+    /**
+     * The elements in reading order, for screen readers: by [SceneElement.accessibilityOrder], ties
+     * (none in a built scene) kept in table order. Views build their accessibility tree from this.
+     */
+    public fun accessibilityOrder(): List<SceneElement> {
+        val order = ArrayList<Int>(elements.size)
+        for (i in elements.indices) order.add(i)
+        val sorted = order.sortedWith(
+            Comparator { a, b ->
+                val oa = elements[a].accessibilityOrder
+                val ob = elements[b].accessibilityOrder
+                if (oa != ob) oa.compareTo(ob) else a.compareTo(b)
+            },
+        )
+        val result = ArrayList<SceneElement>(sorted.size)
+        for (i in sorted) result.add(elements[i])
+        return result
+    }
 }

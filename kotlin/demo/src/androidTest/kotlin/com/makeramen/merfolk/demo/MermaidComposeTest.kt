@@ -1,0 +1,131 @@
+package com.makeramen.merfolk.demo
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.makeramen.merfolk.android.DiagramFit
+import com.makeramen.merfolk.android.MermaidColorScheme
+import com.makeramen.merfolk.android.MermaidDebug
+import com.makeramen.merfolk.android.MermaidState
+import com.makeramen.merfolk.android.MermaidStyle
+import com.makeramen.merfolk.android.MermaidTapEvent
+import com.makeramen.merfolk.compose.Mermaid
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+// The Mermaid() composable with every demo sample: ready, taps, semantics, and dark mode.
+@RunWith(AndroidJUnit4::class)
+class MermaidComposeTest {
+    @get:Rule
+    val rule = createComposeRule()
+
+    private val density = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.density
+
+    private var source by mutableStateOf(Samples.all.first().source)
+    private var dark by mutableStateOf(false)
+    private var state: MermaidState? = null
+    private var tapped: MermaidTapEvent? = null
+
+    private fun setUp() {
+        rule.setContent {
+            Mermaid(
+                source = source,
+                style = MermaidStyle(colorScheme = if (dark) MermaidColorScheme.Dark else MermaidColorScheme.Light),
+                onTap = { tapped = it },
+                onStateChange = { state = it },
+                modifier = Modifier.testTag("diagram"),
+            )
+        }
+    }
+
+    private fun waitReady(id: String) {
+        rule.waitUntil(10_000) { (state as? MermaidState.Ready)?.diagram?.elements?.any { it.label.isNotEmpty() } == true && rule.onNodeWithTag("diagram").fetchSemanticsNode().size.width > 0 }
+        assertTrue(id, state is MermaidState.Ready)
+    }
+
+    @Test
+    fun everySampleRendersAndATapOnNodeAReturnsItsId() {
+        setUp()
+        for (sample in Samples.all) {
+            // Node A's label tells the samples apart, so a stale state cannot pass the wait.
+            rule.runOnIdle { source = sample.source }
+            rule.waitUntil(10_000) { (state as? MermaidState.Ready)?.diagram?.elements?.any { it.id == "node:A" && it.label == labelOfA(sample) } == true }
+            rule.waitForIdle()
+            val diagram = (state as MermaidState.Ready).diagram
+            val node = rule.onNodeWithTag("diagram").fetchSemanticsNode()
+            val fit = DiagramFit.of(diagram.width, diagram.height, density, node.size.width, node.size.height)
+            val a = diagram.elements.first { it.id == "node:A" }
+            tapped = null
+            rule.onNodeWithTag("diagram").performTouchInput {
+                click(Offset(fit.toViewX(a.left + a.width / 2), fit.toViewY(a.top + a.height / 2)))
+            }
+            rule.runOnIdle { assertEquals(sample.id, "node:A", tapped?.id) }
+        }
+    }
+
+    private fun labelOfA(sample: Sample): String = when (sample.id) {
+        "shapes" -> "Rectangle"
+        "lr" -> "Request"
+        "bt" -> "Foundation"
+        "rl" -> "Start"
+        else -> "A node label that is long enough to wrap onto more lines"
+    }
+
+    @Test
+    fun semanticsListEveryElementInReadingOrderAndClickThrough() {
+        setUp()
+        waitReady("shapes")
+        val diagram = (state as MermaidState.Ready).diagram
+        rule.onNodeWithContentDescription("Flowchart, 5 nodes, 5 connections").assertExists()
+        for (element in diagram.elements) {
+            val node = rule.onNodeWithContentDescription(element.label).fetchSemanticsNode()
+            assertEquals(element.label, element.order.toFloat(), node.config[SemanticsProperties.TraversalIndex])
+        }
+        rule.onNodeWithContentDescription("Stadium").performSemanticsAction(SemanticsActions.OnClick)
+        rule.runOnIdle { assertEquals("node:C", tapped?.id) }
+    }
+
+    @Test
+    fun theDarkToggleRedrawsWithZeroRelayouts() {
+        setUp()
+        waitReady("shapes")
+        rule.waitForIdle()
+        val builds = MermaidDebug.sceneBuilds
+        val before = state
+        rule.runOnIdle { dark = true }
+        rule.waitForIdle()
+        rule.runOnIdle { dark = false }
+        rule.waitForIdle()
+        assertEquals("scene builds (re-layouts)", builds, MermaidDebug.sceneBuilds)
+        assertTrue(before === state)
+    }
+
+    @Test
+    fun aBrokenSourceFailsAndKeepsTheLastGoodDiagram() {
+        setUp()
+        waitReady("shapes")
+        val good = (state as MermaidState.Ready).diagram
+        rule.runOnIdle { source = Samples.broken.source }
+        rule.waitUntil(10_000) { state is MermaidState.Failed }
+        val failed = state as MermaidState.Failed
+        assertTrue(failed.lastGood === good)
+        // The last good diagram is still on screen and tappable.
+        rule.onNodeWithContentDescription("Rectangle").assertExists()
+    }
+}

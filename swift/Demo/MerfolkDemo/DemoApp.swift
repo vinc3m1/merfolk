@@ -14,7 +14,8 @@ struct DemoApp: App {
 }
 
 /// Launch arguments, for UI tests and screenshots: `-variant uikit|swiftui`, `-dark YES|NO`,
-/// `-sample <id>` (show one sample only).
+/// `-sample <id>` (show one sample only; `stream` shows none but the streaming one),
+/// `-streamDelayMs <n>` (default 30), `-streamSample broken` (stream a source that is not a flowchart).
 enum DemoSettings {
     static var variant: Variant {
         UserDefaults.standard.string(forKey: "variant").flatMap(Variant.init(rawValue:)) ?? .uikit
@@ -26,6 +27,14 @@ enum DemoSettings {
     }
 
     static var onlySample: String? { UserDefaults.standard.string(forKey: "sample") }
+
+    /// Milliseconds per character when streaming.
+    static var streamDelayMs: Int {
+        let value = UserDefaults.standard.integer(forKey: "streamDelayMs")
+        return value > 0 ? value : 30
+    }
+
+    static var streamSample: String? { UserDefaults.standard.string(forKey: "streamSample") }
 }
 
 /// Which view the demo shows.
@@ -53,7 +62,49 @@ final class DemoModel: ObservableObject {
     /// Per diagram (`uikit:shapes`): its state, and how long it took to become ready.
     @Published var statuses: [String: String] = [:]
 
+    /// The Stream button: how many times it was pressed, the text typed out so far, and whether
+    /// the last character has arrived.
+    @Published var streamRuns = 0
+    @Published var streamText = ""
+    @Published var streamComplete = true
+    /// Per variant (`uikit`), what the streaming view showed so far, checked as it arrives: see `StreamCheck`.
+    @Published var streamChecks: [String: String] = [:]
+
     private var started: [String: UInt64] = [:]
+    private var streamTask: Task<Void, Never>?
+    private var checks: [String: StreamCheck] = [:]
+
+    /// Types `Samples.streamed` out again from the start, one UTF-16 unit at a time (never splitting a
+    /// surrogate pair), with `streamComplete` false until the last one.
+    func startStream() {
+        streamTask?.cancel()
+        checks = [:]
+        streamChecks = [:]
+        streamRuns += 1
+        streamComplete = false
+        streamText = ""
+        let units = Array(Samples.streamed.source.utf16)
+        let delay = UInt64(DemoSettings.streamDelayMs) * 1_000_000
+        streamTask = Task { [weak self] in
+            for end in 0...units.count {
+                if end > 0 && end < units.count && UTF16.isLeadSurrogate(units[end - 1]) { continue }
+                if Task.isCancelled { return }
+                self?.streamText = String(decoding: units[0..<end], as: UTF16.self)
+                try? await Task.sleep(nanoseconds: delay)
+            }
+            if Task.isCancelled { return }
+            self?.streamComplete = true
+        }
+    }
+
+    /// A state of the streaming view in `variant`, as reported (a turn of the run loop late, so
+    /// `streamComplete` may already be true; never false too early).
+    func streamStateChanged(_ variant: Variant, _ state: MermaidState) {
+        var check = checks[variant.rawValue] ?? StreamCheck()
+        check.add(state, isComplete: streamComplete)
+        checks[variant.rawValue] = check
+        streamChecks[variant.rawValue] = check.summary
+    }
 
     func renderStarted(_ key: String) {
         started[key] = DispatchTime.now().uptimeNanoseconds
@@ -77,5 +128,38 @@ final class DemoModel: ObservableObject {
 
     func tapped(_ variant: Variant, _ event: MermaidTapEvent) {
         lastTap = "\(variant.title): \(event.id) (\(event.label))"
+    }
+}
+
+/// The streaming rules, checked in the app as states arrive (the UI tests read `summary`): no
+/// failure before the source is complete, ids never lost while the drawing grows, partial until
+/// complete. A placeholder (the text was restarted) starts the id check over.
+struct StreamCheck {
+    var steps = 0
+    var failures = 0
+    var ids: Set<String>?
+    var partial = true
+    var violations: [String] = []
+
+    mutating func add(_ state: MermaidState, isComplete: Bool) {
+        switch state {
+        case .placeholder:
+            ids = nil
+        case .failed:
+            failures += 1
+            if !isComplete { violations.append("failed while streaming: \(state.message ?? "")") }
+        case .ready(let diagram):
+            let now = Set(diagram.elements.map(\.id))
+            if let before = ids, !before.isSubset(of: now) { violations.append("ids lost: \(before.subtracting(now).sorted())") }
+            ids = now
+            steps += 1
+            partial = diagram.isPartial
+            if !diagram.isPartial && !isComplete { violations.append("a complete diagram while streaming") }
+        }
+    }
+
+    var summary: String {
+        "steps \(steps) · ids \(ids?.count ?? 0) · partial \(partial ? "yes" : "no") · failed \(failures) · violations "
+            + (violations.isEmpty ? "none" : violations.joined(separator: "; "))
     }
 }

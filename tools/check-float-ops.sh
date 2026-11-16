@@ -1,6 +1,6 @@
 #!/bin/sh
-# Fails if layout, scene or hit-testing code calls a transcendental maths function or a fused
-# multiply-add.
+# Fails if layout, scene, hit-testing or size-estimate code calls a transcendental maths function or
+# a fused multiply-add.
 #
 # Kotlin and Swift must produce the same layout and scene to the bit (native architecture doc,
 # section 6.3). + - * / and sqrt are correctly rounded in IEEE 754, so both languages agree; sin, cos,
@@ -16,8 +16,8 @@
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 
-# The files that hold layout, scene and hit-testing code, by base name, in both languages.
-names='Layout* Layered* Planner* Scene* HitTest* Theme*'
+# The files that hold layout, scene, hit-testing and size-estimate code, by base name, in both languages.
+names='Layout* Layered* Planner* Scene* HitTest* Theme* EstimatedSize*'
 kotlin_dir="$root/kotlin/merfolk-core/src/main"
 swift_dir="$root/swift/Sources/MerfolkCore"
 

@@ -46,7 +46,10 @@ public final class MermaidUIView: UIView {
     /// Draw the default error message when a render fails with no earlier diagram to keep. The
     /// SwiftUI view turns this off when the host supplies its own error view.
     public var showsErrorMessage = true {
-        didSet { setNeedsDisplay() }
+        didSet {
+            // The SwiftUI view sets it on every update, which while streaming is every character.
+            if showsErrorMessage != oldValue { setNeedsDisplay() }
+        }
     }
 
     /// What the view shows now.

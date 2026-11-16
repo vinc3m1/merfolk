@@ -1,0 +1,16 @@
+[package]
+name = "bakeoff"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+pele = { path = "../../src/pele-rs" }
+dugong = { path = "../../src/merman/crates/dugong" }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+debug = false

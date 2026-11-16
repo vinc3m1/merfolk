@@ -14,6 +14,8 @@ kotlin {
     explicitApi()
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_11)
+        // The core's own code and tests use its preview tier freely.
+        optIn.add("com.makeramen.merfolk.core.MerfolkPreview")
     }
 }
 

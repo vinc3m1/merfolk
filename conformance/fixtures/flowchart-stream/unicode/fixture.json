@@ -1,0 +1,11 @@
+{
+  "description": "Every prefix of a chart with non-ASCII ids and a label outside the BMP, never splitting a surrogate pair.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

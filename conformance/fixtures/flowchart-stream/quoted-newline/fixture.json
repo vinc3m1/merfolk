@@ -1,0 +1,11 @@
+{
+  "description": "A newline inside a quoted label is not a statement boundary.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

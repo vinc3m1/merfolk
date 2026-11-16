@@ -15,6 +15,9 @@ import com.makeramen.merfolk.core.SceneBuilder
 import com.makeramen.merfolk.core.Severity
 import com.makeramen.merfolk.core.SourceRange
 import com.makeramen.merfolk.core.StatementKind
+import com.makeramen.merfolk.core.StreamRequest
+import com.makeramen.merfolk.core.StreamStep
+import com.makeramen.merfolk.core.StreamingSession
 import com.makeramen.merfolk.core.TestTextMeasurer
 import com.makeramen.merfolk.core.TextMeasurement
 import com.makeramen.merfolk.core.TextRequest
@@ -40,6 +43,8 @@ internal object Fixtures {
         "model" to 0L,
         "layout" to GEOMETRY_TOLERANCE,
         "scene" to GEOMETRY_TOLERANCE,
+        "stream" to 0L,
+        "estimate" to GEOMETRY_TOLERANCE,
     )
 
     /**
@@ -186,8 +191,126 @@ internal object Fixtures {
         }
         "layout" -> SceneJson.layout(plan(fixture))
         "scene" -> SceneJson.scene(SceneBuilder.build(plan(fixture), Theme.NEO_LITE))
+        "stream" -> streamJson(fixture)
+        "estimate" -> estimateJson(fixture)
         else -> throw IllegalStateException("unsupported stage $stage")
     }
+
+    /** The widths `estimate.json` is checked at: unbounded (`null`), and a phone's 320 points. */
+    private val ESTIMATE_WIDTHS = listOf<Int?>(null, 320)
+
+    /** `estimate.json`: `Merfolk(limits).estimatedSize(source, width)` at each of [ESTIMATE_WIDTHS]. */
+    private fun estimateJson(fixture: Fixture): JsonValue {
+        val source = File(fixture.dir, "source.mmd").readText(Charsets.UTF_8)
+        val merfolk = Merfolk(fixture.limits)
+        return JsonArray(
+            ESTIMATE_WIDTHS.map { w ->
+                val size = merfolk.estimatedSize(source, w?.toDouble() ?: Double.POSITIVE_INFINITY)
+                JsonObject(
+                    mapOf(
+                        "width" to (if (w == null) JsonNull else Json.integer(w)),
+                        "estimated" to JsonObject(mapOf("width" to Json.decimal(size.width), "height" to Json.decimal(size.height))),
+                    ),
+                )
+            },
+        )
+    }
+
+    /** One `update(source, isFinal)` call of a stream fixture. */
+    class StreamInput(val source: String, val isFinal: Boolean)
+
+    /**
+     * `steps.json`: `{"everyPrefix": true}` (every prefix of `source.mmd` that does not split a
+     * surrogate pair, shortest first, not final; then the whole source, final), or `{"steps": [...]}`
+     * with each step one of `{"end": n}` (the first n UTF-16 units of `source.mmd`), `{"text": "..."}`
+     * or `{}` (all of `source.mmd`), plus `"isFinal"` (default false).
+     */
+    fun readSteps(fixture: Fixture): List<StreamInput> {
+        val source = File(fixture.dir, "source.mmd").readText(Charsets.UTF_8)
+        val json = Json.parse(File(fixture.dir, "steps.json").readText(Charsets.UTF_8)) as? JsonObject
+            ?: throw JsonException("steps.json is not an object")
+        for (key in json.members.keys) {
+            if (key != "everyPrefix" && key != "steps") throw JsonException("steps.json: unknown key $key")
+        }
+        if (json.members["everyPrefix"] == JsonBool(true)) {
+            if (json.members.containsKey("steps")) throw JsonException("steps.json: everyPrefix and steps together")
+            val out = ArrayList<StreamInput>()
+            for (end in 0..source.length) {
+                if (end > 0 && end < source.length && Character.isHighSurrogate(source[end - 1])) continue
+                out.add(StreamInput(source.substring(0, end), false))
+            }
+            out.add(StreamInput(source, true))
+            return out
+        }
+        val steps = json.members["steps"] as? JsonArray ?: throw JsonException("steps.json: steps must be an array")
+        return steps.items.map { item ->
+            val step = item as? JsonObject ?: throw JsonException("steps.json: each step must be an object")
+            for (key in step.members.keys) {
+                if (key != "end" && key != "text" && key != "isFinal") throw JsonException("steps.json: unknown step key $key")
+            }
+            val end = step.members["end"]
+            val text = step.members["text"]
+            val isFinal = when (val f = step.members["isFinal"]) {
+                null -> false
+                is JsonBool -> f.value
+                else -> throw JsonException("steps.json: isFinal must be a boolean")
+            }
+            val value = when {
+                end != null && text != null -> throw JsonException("steps.json: end and text together")
+                end != null -> {
+                    val n = (end as? JsonNumber)?.token?.toIntOrNull() ?: throw JsonException("steps.json: end must be an integer")
+                    if (n < 0 || n > source.length) throw JsonException("steps.json: end $n is outside source.mmd")
+                    if (n > 0 && n < source.length && Character.isHighSurrogate(source[n - 1])) throw JsonException("steps.json: end $n splits a surrogate pair")
+                    source.substring(0, n)
+                }
+                text != null -> (text as? JsonString)?.value ?: throw JsonException("steps.json: text must be a string")
+                else -> source
+            }
+            StreamInput(value, isFinal)
+        }
+    }
+
+    /** `stream.json`: one entry per step of `steps.json`, from one `StreamingSession(Merfolk(limits))`. */
+    private fun streamJson(fixture: Fixture): JsonValue {
+        val session = StreamingSession(Merfolk(fixture.limits))
+        return JsonArray(
+            readSteps(fixture).map { input ->
+                when (val step = session.update(input.source, input.isFinal)) {
+                    StreamStep.Unchanged -> JsonObject(mapOf("step" to JsonString("unchanged")))
+                    is StreamStep.Render -> streamRequestJson(step.request)
+                }
+            },
+        )
+    }
+
+    private fun streamRequestJson(r: StreamRequest): JsonValue {
+        val model = r.model as? FlowchartModel
+        val ids = ArrayList<JsonValue>()
+        if (model != null) {
+            for (node in model.nodes) ids.add(JsonString(node.elementId))
+            for (edge in model.edges) ids.add(JsonString(edge.elementId))
+        }
+        return JsonObject(
+            mapOf(
+                "step" to JsonString("render"),
+                "isFinal" to JsonBool(r.isFinal),
+                "cut" to Json.integer(r.source.length),
+                "statements" to Json.integer(r.parse.statements.size),
+                "direction" to (if (model == null) JsonNull else JsonString(model.direction.name)),
+                "directionHeld" to JsonBool(r.directionHeld),
+                "ids" to JsonArray(ids),
+                "diagnostics" to shortDiagnosticsJson(r.diagnostics),
+                "heldBack" to shortDiagnosticsJson(r.heldBack),
+            ),
+        )
+    }
+
+    /** Diagnostics as code and UTF-16 offsets only (`diagnostics.json` pins the rest). */
+    private fun shortDiagnosticsJson(list: List<Diagnostic>): JsonValue = JsonArray(
+        list.map { d ->
+            JsonObject(mapOf("code" to JsonString(d.code.code), "start" to Json.integer(d.range.start), "end" to Json.integer(d.range.end)))
+        },
+    )
 
     /** The lenient model of `source.mmd`, measured with the test measurer and laid out in neo-lite. */
     fun plan(fixture: Fixture): PlannedLayout {

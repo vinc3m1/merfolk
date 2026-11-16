@@ -7,6 +7,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-16T02:32-08:00 (flowchart parser ported to Swift)
 - **Revised**: 2026-11-16T02:41-08:00 (layout and scene: `layout` and `scene` stages, the neo-lite theme, hit testing; Kotlin first, Swift pending)
 - **Revised**: 2026-11-16T03:00-08:00 (layout, scene and hit testing ported to Swift)
+- **Revised**: 2026-11-16T03:48-08:00 (streaming session and size estimate: `stream` and `estimate` stages; Kotlin first, Swift pending)
 
 ## Running
 
@@ -27,7 +28,7 @@ conformance/
 └── fixtures/
     └── <family>/<name>/
         ├── fixture.json          # metadata: stages checked, provenance, licence, pendingIn
-        ├── <inputs>              # source.mmd for diagram fixtures; request.json for test-measurer fixtures
+        ├── <inputs>              # source.mmd for diagram fixtures (plus steps.json for streams); request.json for test-measurer fixtures
         └── <stage>.json          # one expected file per checked stage
 ```
 
@@ -70,7 +71,8 @@ Later fixtures add keys for the viewport and the planner policy (section 6.1 of 
 | `layout.json` | `source.mmd` | positioned layout under the test measurer | both languages |
 | `scene.json` | `source.mmd` | draw ops, palettes, element table | both languages |
 | `hits.json` | `source.mmd` | points and the element each should hit (optional) | not yet |
-| `stream.json` | `source.mmd` | `update(source, isFinal)` steps and the ids after each (optional) | not yet |
+| `stream.json` | `source.mmd`, `steps.json` | `StreamingSession.update(source, isFinal)` for each step: render or not, the cut, ids, held-back diagnostics | Kotlin; Swift pending |
+| `estimate.json` | `source.mmd` | `Merfolk.estimatedSize(source, width)` at two widths | Kotlin; Swift pending |
 
 A fixture may stop at any stage. A runner that meets a stage it does not support fails that fixture, so a language that is behind marks it with `pendingIn`.
 
@@ -120,6 +122,29 @@ Both start from the lenient model of `source.mmd` (the fixture fails if there is
 - `ops`: groups in draw order (all edge lines, then all edge labels, then all nodes), each `{"op": "group", "element", "ops"}`. Inside: `path` (`commands`: `{"cmd": "M"|"L", x, y}` or `{"cmd": "Z"}`), `rect` (`x`, `y`, `width`, `height`, `cornerRadius`), `ellipse` (`centerX`, `centerY`, `radiusX`, `radiusY`), each with `fill` and `stroke`; and `text` (`text`, `size`, `weight`, `color`, `box`, `lines`, each line `start`, `end` in UTF-16, `x` of its left edge, `baseline`, `width`). A colour is `{"token": name}` or `{"literal": "#rrggbbaa"}`; a stroke is `{color, width, dash}` (`dash` empty for solid); `null` means not drawn.
 - `elements`: nodes then edges, in model order: `id`, `kind` (`node`, `edge`), `bounds`, `hitShape` (`roundedRect` with `box` and `cornerRadius`, `ellipse`, `polygon` with `points`, `polyline` with `points` and `halfWidth`), `labelBounds` (edges with a label, else `null`), `accessibilityLabel`, `accessibilityOrder`, `parent` (`null` until clusters) and `sourceRange`.
 - `report`: `{"adaptations": [], "measurerFallback": false}`.
+
+#### `steps.json` and `stream.json`
+
+`steps.json` lists the texts given to one `StreamingSession(Merfolk(limits))`, in order. It is either `{"everyPrefix": true}`, meaning every prefix of `source.mmd` that does not split a surrogate pair (shortest first, the empty one included, none of them final) and then the whole source as final; or `{"steps": [...]}`, where each step is one of:
+
+| Step | Text |
+|---|---|
+| `{"end": n}` | the first `n` UTF-16 units of `source.mmd` (must not split a surrogate pair) |
+| `{"text": "..."}` | the given text, for a rewritten stream (`source.mmd` need not start with it) |
+| `{}` | all of `source.mmd` |
+
+Each step may add `"isFinal": true` (the default is false). No other keys are allowed.
+
+`stream.json` has one entry per step. `{"step": "unchanged"}` for `StreamStep.Unchanged`; for `StreamStep.Render`:
+
+- `isFinal`; `cut`, the UTF-16 length of the request's text (a prefix of the step's text); `statements`, how many statement spans the request's parse has (the header included);
+- `direction` of the model to draw (`null` when there is none) and `directionHeld`;
+- `ids`: the element ids of the model to draw, nodes then edges, in model order (`[]` when there is none);
+- `diagnostics` (shown) and `heldBack`: each `{"code", "start", "end"}`, offsets in UTF-16 units into the request's text. Messages and lines are pinned by `diagnostics.json`, not here.
+
+#### `estimate.json`
+
+`[{"width": null, "estimated": {"width", "height"}}, {"width": 320, "estimated": {...}}]`: `Merfolk(limits).estimatedSize(source, width)` with no width limit (`null`, +∞) and at 320 points. Decimals follow the geometry tolerance.
 
 ## The Mermaid verdict
 
@@ -260,6 +285,21 @@ The milestone 1 layout is `LayeredLayout.kt` behind the internal `LayoutEngine` 
 12. **Element table.** Nodes, then edges, in model order. Reading order (`accessibilityOrder`): nodes by (rank, order, model index), then edges in model order. Accessibility labels: a node's label with line breaks as spaces; an edge's `"<from label> to <to label>"`, plus `": <label>"` when it has one (English; hosts can build their own from the ids). No click actions yet (the parser does not support `click`).
 13. **Hit testing** (`HitTest.hitTest`, also `Scene.hitTest`): a point and a tolerance in diagram points. Nodes first, then edge label boxes, then edge lines (within half the stroke width), each class taking the nearest within tolerance (inside is nearer than on the outline), ties to the earlier element. Distances are exact for boxes, rounded boxes, circles and polygons; an ellipse that is not a circle uses a scaled estimate (none exist in v1).
 14. **Swift specifics.** Label requests and node ids are compared by UTF-16 code units (and request sizes by bit pattern), as Kotlin's `equals` does, never by Swift's `String ==`. The Swift layout needs no fault flag: the planner validates the layout graph before the layout runs, every later index is built from that graph, and ranges that may be empty use `stride` (Swift's `a..<b` traps when `a > b`). A Swift `TextMeasurer` cannot throw, so only a wrong count or a bad size triggers the measurer fallback there.
+
+## Streaming session and size estimate
+
+The session is `StreamingSession.kt` (preview tier); the estimate is `EstimatedSize.kt`; cancellation and work budgets are `Control.kt`. The Swift port comes next; until then the `flowchart-stream` fixtures are `pendingIn: ["swift"]`.
+
+### Choices made where the docs were open
+
+1. **The cut.** While `isFinal` is false the session draws the source up to `range.end` of the last statement before the first one that is not `complete` (choice 8 of the parser). The incomplete tail is dropped with its diagnostics. Text before the first complete statement (an unfinished header) gives an empty request: no model, the placeholder.
+2. **Nothing changed** means the cut text is the same string as the last request's. Text appended to the previous update with no `\n`, `\r` or `;` in the new part cannot complete a statement, so the session answers `Unchanged` without parsing (unless the previous text ended with `\r`). A unit test checks that this never changes an answer.
+3. **Swallowed boundaries hold.** Mermaid's links take the white space around them, newlines included, so `A` then a line `--> B` is one statement and the cut moves back when `-->` arrives. While the new source still starts with the last request's text, a shorter cut is answered `Unchanged`; the render catches up when the merged statement completes. An edit that removes text (the source no longer starts with the last request's text) draws less.
+4. **A trailing `\r`** is not a boundary until the next unit arrives, so a CRLF stream does not render each line twice.
+5. **Held back**: while streaming, a request's `diagnostics` is empty and `heldBack` is every diagnostic of the cut text's parse (warnings for skipped statements, and errors). A cut text with no model (an internal error) leaves the last request in place. A statement that would go over a limit is never in the cut (the parser stops before it), so the limit error shows only with the final update. The final request carries every diagnostic of the whole source; whether that is an error state is the view's rule (any error, or nothing drawn with diagnostics).
+6. **Direction.** The first request of a stream with a model fixes the direction; later requests in the stream draw the source's model with that direction (`directionHeld`) until the final update. In milestone 1 only a rewritten header can flip it; the planner's direction choice (milestone 3) will go through the same hold.
+7. **Streams.** A stream ends at an update with `isFinal` true; the next update starts a new one. An exact repeat of the last update is `Unchanged`; a final update after a streaming one always renders once, even with the same text.
+8. **Estimate.** Counts and direction only, with neo-lite's metrics: one-line rectangles at the minimum width (152 × 41.5), `1 + (nodes − 1) / 6` nodes side by side, ranks 50 apart plus 17.5 (TB, BT) or 60 (LR, RL) times the share of labelled edges, nodes 50 apart, padding 8; fitted to a width by scaling down, never up. Zero when there is nothing to draw.
 
 ## Not here yet
 

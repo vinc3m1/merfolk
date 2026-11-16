@@ -1,0 +1,179 @@
+[
+  {
+    "cut": 0,
+    "diagnostics": [],
+    "direction": null,
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [],
+    "isFinal": false,
+    "statements": 0,
+    "step": "render"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "cut": 13,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [],
+    "isFinal": false,
+    "statements": 1,
+    "step": "render"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "cut": 17,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "node:A"
+    ],
+    "isFinal": false,
+    "statements": 2,
+    "step": "render"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "cut": 25,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "node:A",
+      "node:B",
+      "edge:A->B#0"
+    ],
+    "isFinal": false,
+    "statements": 2,
+    "step": "render"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "cut": 35,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "node:A",
+      "node:B",
+      "node:C",
+      "edge:A->B#0",
+      "edge:B->C#0"
+    ],
+    "isFinal": false,
+    "statements": 3,
+    "step": "render"
+  },
+  {
+    "cut": 35,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "node:A",
+      "node:B",
+      "node:C",
+      "edge:A->B#0",
+      "edge:B->C#0"
+    ],
+    "isFinal": true,
+    "statements": 3,
+    "step": "render"
+  }
+]

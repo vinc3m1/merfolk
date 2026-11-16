@@ -1,0 +1,11 @@
+{
+  "description": "A link at a line start continues the line before: the cut moves back and the last render holds.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

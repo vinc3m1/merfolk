@@ -1,0 +1,72 @@
+[
+  {
+    "cut": 13,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [],
+    "isFinal": false,
+    "statements": 1,
+    "step": "render"
+  },
+  {
+    "cut": 30,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF2002",
+        "end": 18,
+        "start": 16
+      }
+    ],
+    "ids": [],
+    "isFinal": false,
+    "statements": 2,
+    "step": "render"
+  },
+  {
+    "cut": 40,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF2002",
+        "end": 18,
+        "start": 16
+      }
+    ],
+    "ids": [
+      "node:C",
+      "node:D",
+      "edge:C->D#0"
+    ],
+    "isFinal": false,
+    "statements": 3,
+    "step": "render"
+  },
+  {
+    "cut": 40,
+    "diagnostics": [
+      {
+        "code": "MF2002",
+        "end": 18,
+        "start": 16
+      }
+    ],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "node:C",
+      "node:D",
+      "edge:C->D#0"
+    ],
+    "isFinal": true,
+    "statements": 3,
+    "step": "render"
+  }
+]

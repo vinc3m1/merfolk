@@ -1,0 +1,33 @@
+[
+  {
+    "cut": 0,
+    "diagnostics": [],
+    "direction": null,
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [],
+    "isFinal": false,
+    "statements": 0,
+    "step": "render"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "cut": 28,
+    "diagnostics": [
+      {
+        "code": "MF1001",
+        "end": 15,
+        "start": 0
+      }
+    ],
+    "direction": null,
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [],
+    "isFinal": true,
+    "statements": 0,
+    "step": "render"
+  }
+]

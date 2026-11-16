@@ -1,0 +1,12 @@
+{
+  "description": "A semicolon between pipes and a newline inside a dash label are not statement boundaries.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream",
+    "estimate"
+  ]
+}

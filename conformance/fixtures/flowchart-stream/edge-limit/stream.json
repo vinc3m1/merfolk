@@ -1,0 +1,55 @@
+[
+  {
+    "cut": 13,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [],
+    "isFinal": false,
+    "statements": 1,
+    "step": "render"
+  },
+  {
+    "cut": 23,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "node:A",
+      "node:B",
+      "edge:A->B#0"
+    ],
+    "isFinal": false,
+    "statements": 2,
+    "step": "render"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "cut": 43,
+    "diagnostics": [
+      {
+        "code": "MF3003",
+        "end": 32,
+        "start": 25
+      }
+    ],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "node:A",
+      "node:B",
+      "edge:A->B#0"
+    ],
+    "isFinal": true,
+    "statements": 2,
+    "step": "render"
+  }
+]

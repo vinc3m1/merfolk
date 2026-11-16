@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "text": "flowchart TD\n  A --> B\n"
+    },
+    {
+      "end": 23
+    },
+    {},
+    {
+      "isFinal": true
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "description": "Going over maxEdges mid-stream: the render keeps the edges that fit and the error waits for the final update.",
+  "licence": "MIT OR Apache-2.0",
+  "limits": {
+    "maxEdges": 1
+  },
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

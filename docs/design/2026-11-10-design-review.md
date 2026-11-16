@@ -17,6 +17,24 @@ Short names used below:
 | MTL | [research: mobile-tuned layout](../research/2026-11-01-mobile-tuned-layout.md) |
 | PELE | [research: Pele deep dive](../research/2026-11-01-pele-deep-dive.md) |
 
+Decision records referred to below. An ADR (architecture decision record) is a short file in [`docs/decisions/`](../decisions/) that states one decision and why. ADRs 0001 (keep decision records) and 0002 (dual MIT and Apache licence) are Accepted. The five below are Proposed: the owner has not approved any of them.
+
+| ADR | Plain name | What it proposes |
+|---|---|---|
+| [0003](../decisions/0003-core-language-and-platform-strategy.md) | Platform decision | Write the core (parser, layout, theming) once in Rust and the views natively in Swift and Kotlin. Alternatives: a Kotlin Multiplatform core, a Swift core, or two separate native cores. |
+| [0004](../decisions/0004-layered-architecture-and-public-formats.md) | Pipeline and formats | Split the work into stages (text, parsed model, layout, draw list, view) with a documented format between each. The app measures text for the core. |
+| [0005](../decisions/0005-layout-engine-strategy-and-elk-licensing.md) | Layout engine, first version | A port of dagre (Mermaid's older layout algorithm) by default, with ELK (Mermaid 12's newer one) as an optional add-on. Reopened later the same day; ELK shelved. |
+| [0006](../decisions/0006-mermaid-compatibility-target-and-conformance.md) | Compatibility | Target Mermaid 12.2.0 and test against recordings of real Mermaid output. |
+| [0007](../decisions/0007-default-layout-engine-and-adaptive-policy.md) | Layout decision, second version | Build our own layout engine, started from a Rust port of Pele (Obsidian's open-source Mermaid layout engine), plus an adaptive mode that reshapes a diagram to fit a phone's width. |
+
+Other terms:
+
+- **Spike** (S1 to S5): a small throwaway experiment that measures one risk, such as binary size. ADR 0003 lists five. None has run.
+- **Bake-off**: a side-by-side test of candidate layout engines on diagrams with nested boxes. It has not run, because it needs the owner's permission to run third-party code.
+- **Scene**: the finished draw list the core hands to a view.
+- **Job**: one render in progress inside the core.
+- **M0, M1**: the first two milestones in ARCH §13.
+
 ## 1. Verdict
 
 **The shape is sound. The detail is not ready to build from.**
@@ -437,3 +455,4 @@ Every public versioned format is a promise that outlives the code. Stabilising s
 ## History
 
 - 2026-11-10T22:45-08:00 — Written after the owner asked for a soundness review, the critical API surfaces and system diagrams.
+- 2026-11-15T16:45-08:00 — Added a plain-language table of the decision records and a short glossary, after the owner pointed out that labels such as "ADR 0007" were used without explanation.

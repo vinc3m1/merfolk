@@ -2,9 +2,7 @@
   "description": "The five supported shapes and a bare node, which is a rectangle labelled with its id.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

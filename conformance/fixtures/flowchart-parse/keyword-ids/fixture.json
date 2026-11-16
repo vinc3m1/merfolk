@@ -2,9 +2,7 @@
   "description": "`end`, `style` and `graph` are keywords and cannot be node ids.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "reject",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

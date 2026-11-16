@@ -2,9 +2,7 @@
   "description": "A line starting `x-->` is a link (the x is a marker), so it continues the previous line: B --> y.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

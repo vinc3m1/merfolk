@@ -2,9 +2,7 @@
   "description": "An unclosed label: strict mode rejects; lenient mode cuts the statement at its line end.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "reject",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

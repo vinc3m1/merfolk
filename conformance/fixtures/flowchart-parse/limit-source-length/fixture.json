@@ -6,9 +6,7 @@
   },
   "mermaid": "accept",
   "mermaidException": "mermaid.parse does not check maxTextSize; only render does",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

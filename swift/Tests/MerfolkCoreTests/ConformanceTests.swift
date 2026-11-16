@@ -50,6 +50,7 @@ struct ConformanceTests {
                 }
                 for problem in result.problems { problems.append("\(stage): \(problem)") }
             }
+            problems.append(contentsOf: Fixtures.oracleProblems(fixture))
             switch Fixtures.outcome(passed: problems.isEmpty, pending: pending) {
             case .passed: passed += 1
             case .pending: pendingCount += 1

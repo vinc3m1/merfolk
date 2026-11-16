@@ -2,9 +2,7 @@
   "description": "Several broken statements between good ones: each is skipped with a warning and the rest is kept.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "reject",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

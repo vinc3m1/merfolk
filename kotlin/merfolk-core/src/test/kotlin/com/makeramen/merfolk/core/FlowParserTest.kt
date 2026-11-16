@@ -207,6 +207,19 @@ class FlowParserTest {
     }
 
     @Test
+    fun extremeLimitsGiveErrorsNotCrashes() {
+        // A host may pass any Int. Zero and negative limits must come back as error diagnostics.
+        val source = "graph TD\nA --> B"
+        for (limit in listOf(Int.MIN_VALUE, -1, 0)) {
+            for (limits in listOf(Limits(maxSourceLength = limit), Limits(maxNodes = limit), Limits(maxEdges = limit))) {
+                assertTrue(strict(source, limits).hasErrors, "$limits")
+                assertTrue(lenient(source, limits).hasErrors, "$limits")
+            }
+        }
+        assertFalse(strict(source, Limits(Int.MAX_VALUE, Int.MAX_VALUE, Int.MAX_VALUE)).hasErrors)
+    }
+
+    @Test
     fun strictModelEqualsLenientModelWhenThereAreNoErrors() {
         val source = "graph LR\nA[a] -->|x| B((b)) -.- C([c])\nC ==> D{d}"
         assertEquals(strict(source).model, lenient(source).model)

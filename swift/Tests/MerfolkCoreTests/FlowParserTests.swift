@@ -189,6 +189,18 @@ struct FlowParserTests {
         #expect(codes(strict(ok)) == ["MF3003"])
     }
 
+    @Test func extremeLimitsGiveErrorsNotCrashes() {
+        // A host may pass any Int. Zero and negative limits must come back as error diagnostics.
+        let source = "graph TD\nA --> B"
+        for limit in [Int.min, -1, 0] {
+            for limits in [Limits(maxSourceLength: limit), Limits(maxNodes: limit), Limits(maxEdges: limit)] {
+                #expect(strict(source, limits).hasErrors, "\(limits)")
+                #expect(lenient(source, limits).hasErrors, "\(limits)")
+            }
+        }
+        #expect(!strict(source, Limits(maxSourceLength: .max, maxNodes: .max, maxEdges: .max)).hasErrors)
+    }
+
     @Test func strictModelEqualsLenientModelWhenThereAreNoErrors() {
         let source = "graph LR\nA[a] -->|x| B((b)) -.- C([c])\nC ==> D{d}"
         #expect(strict(source).model == lenient(source).model)

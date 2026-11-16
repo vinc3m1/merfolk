@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -26,7 +27,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -35,9 +38,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.makeramen.merfolk.android.MermaidColorScheme
+import com.makeramen.merfolk.android.MermaidState
 import com.makeramen.merfolk.android.MermaidStyle
 import com.makeramen.merfolk.android.MermaidView
 import com.makeramen.merfolk.compose.Mermaid
+import kotlinx.coroutines.delay
 
 /** Which variant the demo shows. */
 enum class Variant { Both, View, Compose }
@@ -50,6 +55,25 @@ class MainActivity : ComponentActivity() {
 
     /** The last tap, shown at the top. */
     var lastTap by mutableStateOf("Tap a node or an edge")
+
+    /** The Stream button: how many times it was pressed, and the text typed out so far. */
+    var streamRuns by mutableIntStateOf(0)
+    var streamText by mutableStateOf("")
+    var streamComplete by mutableStateOf(true)
+
+    /** Milliseconds per character when streaming. Tests shorten it. */
+    var streamDelayMs = 30L
+
+    /** Every state the streaming MermaidView and Mermaid() reported, in order, with the completeness at the time. Main thread. */
+    val streamViewStates = ArrayList<Pair<MermaidState, Boolean>>()
+    val streamComposeStates = ArrayList<Pair<MermaidState, Boolean>>()
+
+    /** Types [Samples.streaming] out again from the start. */
+    fun startStream() {
+        streamViewStates.clear()
+        streamComposeStates.clear()
+        streamRuns++
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -83,6 +107,8 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                     Text(lastTap, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("last-tap"))
+                    Button(onClick = { startStream() }, modifier = Modifier.testTag("stream-button")) { Text("Stream") }
+                    if (streamRuns > 0) StreamCard(style)
                     for (sample in Samples.all + Samples.broken) SampleCard(sample, style)
                 }
             }
@@ -112,6 +138,49 @@ class MainActivity : ComponentActivity() {
                 source = sample.source,
                 style = style,
                 onTap = { lastTap = "Compose: ${it.id} (${it.label})" },
+                modifier = Modifier.fillMaxWidth().testTag(composeTag(sample.id)),
+            )
+        }
+    }
+
+    /** The streaming sample in both views, fed one character at a time. */
+    @Composable
+    private fun StreamCard(style: MermaidStyle) {
+        val sample = Samples.streaming
+        LaunchedEffect(streamRuns) {
+            streamComplete = false
+            for (end in 0..sample.source.length) {
+                streamText = sample.source.substring(0, end)
+                delay(streamDelayMs)
+            }
+            streamComplete = true
+        }
+        Text(sample.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+        if (variant != Variant.Compose) {
+            Caption("MermaidView")
+            AndroidView(
+                factory = { context ->
+                    MermaidView(context).apply {
+                        tag = viewTag(sample.id)
+                        onTap = { lastTap = "View: ${it.id} (${it.label})" }
+                        onStateChange = { streamViewStates.add(it to isComplete) }
+                    }
+                },
+                update = { view ->
+                    view.style = style
+                    view.setSource(streamText, streamComplete)
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        if (variant != Variant.View) {
+            Caption("Mermaid()")
+            Mermaid(
+                source = streamText,
+                isComplete = streamComplete,
+                style = style,
+                onTap = { lastTap = "Compose: ${it.id} (${it.label})" },
+                onStateChange = { streamComposeStates.add(it to streamComplete) },
                 modifier = Modifier.fillMaxWidth().testTag(composeTag(sample.id)),
             )
         }

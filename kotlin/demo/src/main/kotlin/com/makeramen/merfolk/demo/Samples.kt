@@ -58,6 +58,20 @@ object Samples {
         ),
     )
 
+    /** Typed out character by character by the demo's Stream button. */
+    val streaming: Sample = Sample(
+        "stream", "Streaming: typed out as a chat reply would arrive",
+        """
+        flowchart TD
+          Q[User asks a question] --> R(Model drafts a reply)
+          R --> D{Needs a diagram?}
+          D -->|yes| M([Stream Mermaid text])
+          M --> V((Draw as statements complete))
+          D -- no --> T[Plain text]
+          V --> T
+        """.trimIndent() + "\n",
+    )
+
     /** A source with an error, for the failed state. */
     val broken: Sample = Sample("broken", "Failed state: not a flowchart", "sequenceDiagram\n  Alice->>Bob: Hi")
 }

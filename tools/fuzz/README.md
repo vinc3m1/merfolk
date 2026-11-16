@@ -3,6 +3,7 @@
 Fuzzers for the Kotlin and Swift cores. The core must never throw (Kotlin) or trap (Swift) on any input, never hang, and never recurse on input depth (native architecture doc, section 10). Milestone 1 asks for 30 minutes per language with no crash.
 
 - **Date**: 2026-11-16T04:00-08:00
+- **Revised**: 2026-11-16T05:05-08:00 (stack size, seeds from Jazzer's corpus, three performance bugs fixed, one open finding)
 
 Both fuzzers drive the whole pipeline on each input and check the same things (`PipelineCheck.kt` and `PipelineCheck.swift`, kept line by line):
 
@@ -79,4 +80,5 @@ A Swift trap ends the process, so `MerfolkFuzz` runs as a parent and a child. Th
 |---|---|---|---|
 | 2026-11-16 | Kotlin `structured` (one run over 2 s under Jazzer) | Lenient recovery rescanned an unclosed edge label up to a quote far ahead from every line: `A-.\n` × 12,000 then `"` took 0.55 s (Kotlin) and 2.7 s (Swift) per lenient parse. Fixed in both lexers by remembering the last text run per state. | `fuzz-regressions/unclosed-edge-label-before-quote`, and a case in `worstCaseInputsStayFast` |
 | 2026-11-16 | minimising the finding above | The parser copied and cleaned an inline edge label that ran over many lines to a link far ahead once per line that recovery revisited: `A-.x\n` × 9,900 then `.->` took about 0.95 s per run (Kotlin) and 0.33 s per lenient parse (Swift). Fixed in both parsers by cleaning the label when the statement is applied. | `fuzz-regressions/edge-label-over-lines-to-a-far-link`, and a case in `worstCaseInputsStayFast` |
+| 2026-11-16 | Swift coverage build `raw` (one run over 2 s) | A chain runs on over many lines when each link takes its line break; when it failed at its end, lenient recovery parsed it again from every line: `G -->\n` × 8,300 took about 2 s per run (Kotlin) and 22 s per lenient parse (Swift). Fixed in both parsers: a statement that reaches a node of a failed statement (with an empty lexer stack) goes straight to that failure. Parse results unchanged on the corpus and on all fuzz corpora. | `fuzz-regressions/chain-over-lines-fails-at-the-end`, and two cases in `worstCaseInputsStayFast` |
 | 2026-11-16 | Swift `structured` (failed check) | **Open.** A flowchart within the limits can need more than the layout's cap of 100,000 nodes and bend points (`LayoutOptions.maxLayerNodes`), and `Merfolk.scene` then reports MF9001 "Internal error in merfolk: too many nodes and bend points to lay out". Example: a chain of 49 links of length 10 (`n0 ---------------> n1` ...) plus each node linked five times to the last one: 50 nodes, 294 edges, 4 KB, 123,236 layer nodes. Both languages. Needs a decision: a diagnostic code of its own (public API), or a layout that degrades (the Pele port in milestone 2). | none yet |

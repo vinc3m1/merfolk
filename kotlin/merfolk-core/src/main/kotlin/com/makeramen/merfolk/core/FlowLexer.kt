@@ -81,6 +81,13 @@ internal class FlowLexer(private val text: String) {
     // re-lexes line after line, does not rescan the same long run each time.
     private val runToEndFrom = IntArray(LexState.values().size) { Int.MAX_VALUE }
 
+    // Per state, the last run scanned, [lastRunStart, lastRunEnd). Every run stops at a character
+    // that does not depend on where the run began, so a run from any position inside it ends at the
+    // same place. Without this, a run that stops far ahead but short of the end (an unclosed edge
+    // label before a quote) is rescanned from every line by lenient recovery: quadratic time.
+    private val lastRunStart = IntArray(LexState.values().size) { -1 }
+    private val lastRunEnd = IntArray(LexState.values().size) { -1 }
+
     init {
         wsEnd[n] = n
         var i = n - 1
@@ -156,11 +163,21 @@ internal class FlowLexer(private val text: String) {
     /** JavaScript `\b` after a word that ends at [i] with a word character. */
     private fun boundary(i: Int): Boolean = i >= n || !CharClasses.isWord(text[i])
 
-    /** Scans a run in [state] from [p]: returns [n] if a run from here is known to reach the end, else -1. */
-    private fun knownRunEnd(state: LexState, p: Int): Int = if (p >= runToEndFrom[state.ordinal]) n else -1
+    /** The end of a run in [state] from [p] if it is already known, else -1. */
+    private fun knownRunEnd(state: LexState, p: Int): Int {
+        val i = state.ordinal
+        if (p >= runToEndFrom[i]) return n
+        if (p >= lastRunStart[i] && p < lastRunEnd[i]) return lastRunEnd[i]
+        return -1
+    }
 
     private fun noteRun(state: LexState, p: Int, end: Int) {
-        if (end >= n && p < runToEndFrom[state.ordinal]) runToEndFrom[state.ordinal] = p
+        val i = state.ordinal
+        if (end >= n && p < runToEndFrom[i]) runToEndFrom[i] = p
+        if (end > p) {
+            lastRunStart[i] = p
+            lastRunEnd[i] = end
+        }
     }
 
     private fun keyword(word: String, p: Int): Boolean = starts(word, p) && boundary(p + word.length)

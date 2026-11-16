@@ -65,6 +65,16 @@ struct LayeredLayoutTests {
         return list
     }
 
+    @Test func randomSourcesArePinned() {
+        // Pins the generator: the Kotlin test checks the same total.
+        var total = 0
+        for source in Self.allSources().dropFirst(Self.samples.count) { total += source.utf16.count }
+        #expect(total == Self.randomSourcesTotalLength)
+    }
+
+    /// The total UTF-16 length of the 200 random flowcharts, the same in Kotlin's LayeredLayoutTest.
+    static let randomSourcesTotalLength = 35_280
+
     @Test func coordinatesAreFiniteAndInsideTheDiagram() throws {
         for source in Self.allSources() {
             let layout = try plan(source).layout

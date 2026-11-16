@@ -107,6 +107,27 @@ internal class FlowLexer(private val text: String) {
         stack.clear()
     }
 
+    /** Number of states pushed above INITIAL. */
+    val depth: Int get() = stack.size
+
+    /**
+     * The position and state stack, for [restore]. The rest of the lexer's state is caches, and
+     * `graphSeen`, which turns on at the header and stays on.
+     */
+    fun snapshot(): IntArray {
+        val s = IntArray(stack.size + 1)
+        s[0] = pos
+        for (i in stack.indices) s[i + 1] = stack[i].ordinal
+        return s
+    }
+
+    fun restore(s: IntArray) {
+        pos = s[0]
+        stack.clear()
+        val states = LexState.values()
+        for (i in 1 until s.size) stack.add(states[s[i]])
+    }
+
     private fun push(s: LexState) {
         stack.add(s)
     }

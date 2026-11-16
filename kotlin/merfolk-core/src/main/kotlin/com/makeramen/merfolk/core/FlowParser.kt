@@ -40,6 +40,12 @@ internal class FlowParser(private val source: String, private val mode: ParseMod
 
     private class Failure(val code: DiagnosticCode, val message: String, val start: Int, val end: Int)
 
+    /** Where a failed statement stood when it failed: its failure, the lexer and the peeked token. */
+    private class FailedStatement(val failure: Failure, val lexer: IntArray, val peeked: Token?)
+
+    /** A node of a failed statement: its id token, lexed with an empty lexer stack. */
+    private class FailedNode(val statement: FailedStatement, val type: Tok, val end: Int)
+
     private val diagnostics = ArrayList<Diagnostic>()
     private val statements = ArrayList<StatementSpan>()
     private var src: FlowSource? = null
@@ -65,6 +71,15 @@ internal class FlowParser(private val source: String, private val mode: ParseMod
     private val refs = ArrayList<VertexRef>()
     private val pendingEdges = ArrayList<EdgeRef>()
     private var failure: Failure? = null
+
+    // Lenient recovery cuts a failed statement at its first line end and parses the next line. A
+    // statement can run on over many lines (a link takes the line break after it), so a long chain
+    // that fails at its end would be parsed again from every one of its lines: quadratic time. But a
+    // statement that reaches a node where a failed statement had a node, with an empty lexer stack,
+    // reads the same tokens from there on and fails the same way. So the parser remembers the nodes of
+    // failed statements and, when it reaches one again, goes straight to that failure.
+    private val nodeStarts = ArrayList<Token>()
+    private val failedNodes = HashMap<Int, FailedNode>() // lookup only, never iterated
 
     fun parse(): ParseResult {
         if (source.length > limits.maxSourceLength) {
@@ -316,8 +331,14 @@ internal class FlowParser(private val source: String, private val mode: ParseMod
         failure = null
         refs.clear()
         pendingEdges.clear()
+        nodeStarts.clear()
         val sep = parseStatementBody()
         if (sep == null) {
+            val f = failure
+            if (f != null) {
+                val failed = FailedStatement(f, lexer.snapshot(), peeked)
+                for (t in nodeStarts) failedNodes[t.start] = FailedNode(failed, t.type, t.end)
+            }
             recover()
             return
         }
@@ -392,6 +413,17 @@ internal class FlowParser(private val source: String, private val mode: ParseMod
     /** `idString` and an optional shape with its label. */
     private fun parseVertex(): VertexRef? {
         val t = peek()
+        // Id tokens never change the lexer stack, so it was empty before this one too.
+        if (isIdToken(t.type) && lexer.depth == 0) {
+            val known = failedNodes[t.start]
+            if (known != null && known.type == t.type && known.end == t.end) {
+                failure = known.statement.failure
+                lexer.restore(known.statement.lexer)
+                peeked = known.statement.peeked
+                return null
+            }
+            nodeStarts.add(t)
+        }
         if (!isIdToken(t.type)) {
             if (t.type == Tok.LINK_ID) {
                 // Mermaid lexes any run of text up to an '@' as an edge id, which cannot start a node.

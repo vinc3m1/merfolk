@@ -24,6 +24,15 @@ struct RenderPipelineTests {
         #expect(d.elements.map(\.order) == [0, 1, 2])
         #expect(d.elements[2].kind == .edge)
         #expect(d.summary == "Flowchart, 2 nodes, 1 connection")
+        // The edge's label box is inside its frame; nodes have none.
+        let edge = d.elements[2]
+        let label = try #require(edge.labelFrame)
+        #expect(label.minX >= edge.frame.minX && label.maxX <= edge.frame.maxX + 1e-9)
+        #expect(label.width > 0.0 && label.height > 0.0)
+        #expect(d.elements[0].labelFrame == nil)
+        let tap = MermaidTapEvent(edge)
+        #expect(tap.labelFrame == label)
+        #expect(tap.frame == edge.frame)
     }
 
     @Test func hitTestingFindsTheNodeAtItsCentre() throws {

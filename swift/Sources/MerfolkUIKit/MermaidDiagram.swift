@@ -17,8 +17,11 @@ public struct MermaidElement: Hashable, Sendable, Identifiable, CustomStringConv
     public let kind: MermaidElementKind
     /// What a screen reader says for it.
     public let label: String
-    /// The drawn extent in diagram points, without the shadow.
+    /// The drawn extent in diagram points, label included, shadow not.
     public let frame: CGRect
+    /// An edge's label box in diagram points (hit before the edge line), or nil for nodes and edges
+    /// without a label. Hosts can anchor a popup or highlight to it.
+    public let labelFrame: CGRect?
     /// Reading position, 0 first.
     public let order: Int
     public let sourceRange: SourceRange
@@ -32,12 +35,18 @@ public struct MermaidTapEvent: Hashable, Sendable, CustomStringConvertible {
     public let kind: MermaidElementKind
     public let label: String
     public let sourceRange: SourceRange
+    /// The element's drawn extent in diagram points, unscaled.
+    public let frame: CGRect
+    /// An edge's label box in diagram points, or nil.
+    public let labelFrame: CGRect?
 
     public init(_ element: MermaidElement) {
         id = element.id
         kind = element.kind
         label = element.label
         sourceRange = element.sourceRange
+        frame = element.frame
+        labelFrame = element.labelFrame
     }
 
     public var description: String { "MermaidTapEvent(\(id), \(kind), \"\(label)\")" }
@@ -49,7 +58,7 @@ public final class MermaidDiagram: Hashable, Sendable {
     package let scene: Scene
     /// Warnings from lenient parsing (a ready diagram has no errors).
     public let diagnostics: [Diagnostic]
-    /// Every element in reading order.
+    /// Every element in reading order (the core's `Scene.accessibilityOrder()`).
     public let elements: [MermaidElement]
 
     package init(_ scene: Scene, _ diagnostics: [Diagnostic]) {
@@ -83,22 +92,20 @@ public final class MermaidDiagram: Hashable, Sendable {
     public func hash(into hasher: inout Hasher) { hasher.combine(ObjectIdentifier(self)) }
 
     private static func buildElements(_ scene: Scene) -> [MermaidElement] {
-        // A stable sort by reading order; ties keep table order.
-        let indexed = scene.elements.enumerated().sorted { a, b in
-            a.element.accessibilityOrder != b.element.accessibilityOrder
-                ? a.element.accessibilityOrder < b.element.accessibilityOrder : a.offset < b.offset
-        }
-        return indexed.map { _, e in
+        scene.accessibilityOrder().map { e in
             MermaidElement(
                 id: e.id,
                 kind: e.kind == .node ? .node : .edge,
                 label: e.accessibilityLabel,
-                frame: CGRect(x: e.bounds.x, y: e.bounds.y, width: e.bounds.width, height: e.bounds.height),
+                frame: rect(e.bounds),
+                labelFrame: e.labelBounds.map(rect),
                 order: e.accessibilityOrder,
                 sourceRange: e.sourceRange
             )
         }
     }
+
+    private static func rect(_ box: Box) -> CGRect { CGRect(x: box.x, y: box.y, width: box.width, height: box.height) }
 }
 
 /// What a Mermaid view shows (native architecture doc, section 8).

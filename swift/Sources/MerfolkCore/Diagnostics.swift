@@ -1,0 +1,128 @@
+// Diagnostics: stable tier. The code registry is conformance/diagnostics.md.
+// Port changes line by line to Diagnostics.kt.
+
+/// How serious a diagnostic is.
+public enum Severity: Hashable, Sendable {
+    /// The source was rejected (strict mode), or nothing could be drawn.
+    case error
+
+    /// Lenient mode skipped or changed something; the rest was still parsed.
+    case warning
+
+    /// Nothing was lost; the host may show it or not.
+    case info
+}
+
+/// A stable diagnostic code such as `MF1003`. Codes never change meaning; new ones may be added.
+/// `MF1xxx` are syntax errors, `MF2xxx` syntax merfolk does not support yet, `MF3xxx` limits and
+/// `MF9xxx` internal errors.
+public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
+    /// The code as written in docs and fixtures, for example `MF1003`.
+    public let code: String
+
+    private init(_ code: String) {
+        self.code = code
+    }
+
+    public var description: String { code }
+
+    /// The source does not start with a `flowchart` or `graph` header.
+    public static let notAFlowchart = DiagnosticCode("MF1001")
+
+    /// The header's direction is not one Mermaid knows.
+    public static let invalidDirection = DiagnosticCode("MF1002")
+
+    /// A token appeared where the grammar does not allow it.
+    public static let unexpectedToken = DiagnosticCode("MF1003")
+
+    /// Text no lexer rule matches, such as a stray `)` or an emoji in a node id.
+    public static let unrecognizedText = DiagnosticCode("MF1004")
+
+    /// The input ended inside a label, string or edge label.
+    public static let unterminated = DiagnosticCode("MF1005")
+
+    /// A statement merfolk does not support yet, such as `subgraph` or `classDef`.
+    public static let unsupportedStatement = DiagnosticCode("MF2001")
+
+    /// A node shape merfolk does not support yet, such as `[[ ]]`.
+    public static let unsupportedShape = DiagnosticCode("MF2002")
+
+    /// An edge merfolk does not support yet, such as `--x`, `<-->` or `~~~`.
+    public static let unsupportedEdge = DiagnosticCode("MF2003")
+
+    /// Other syntax merfolk does not support yet, such as `&`, `:::` or frontmatter.
+    public static let unsupportedSyntax = DiagnosticCode("MF2004")
+
+    /// The source is longer than ``Limits/maxSourceLength``.
+    public static let sourceTooLong = DiagnosticCode("MF3001")
+
+    /// The diagram has more nodes than ``Limits/maxNodes``.
+    public static let tooManyNodes = DiagnosticCode("MF3002")
+
+    /// The diagram has more edges than ``Limits/maxEdges``.
+    public static let tooManyEdges = DiagnosticCode("MF3003")
+
+    /// A bug in merfolk. The source may be fine.
+    public static let internalError = DiagnosticCode("MF9001")
+
+    /// Every code, in registry order.
+    public static let all: [DiagnosticCode] = [
+        notAFlowchart, invalidDirection, unexpectedToken, unrecognizedText, unterminated,
+        unsupportedStatement, unsupportedShape, unsupportedEdge, unsupportedSyntax,
+        sourceTooLong, tooManyNodes, tooManyEdges, internalError,
+    ]
+}
+
+/// A span of the source. Offsets are UTF-16 code units, the same units as iOS's `NSRange` and
+/// Android's `CharSequence`; `end` is exclusive. Lines and columns are 1-based, columns in UTF-16 units.
+/// `\n`, `\r\n` and a lone `\r` each end a line.
+public struct SourceRange: Hashable, Sendable, CustomStringConvertible {
+    public let start: Int
+    public let end: Int
+    public let startLine: Int
+    public let startColumn: Int
+    public let endLine: Int
+    public let endColumn: Int
+
+    public init(start: Int, end: Int, startLine: Int, startColumn: Int, endLine: Int, endColumn: Int) {
+        self.start = start
+        self.end = end
+        self.startLine = startLine
+        self.startColumn = startColumn
+        self.endLine = endLine
+        self.endColumn = endColumn
+    }
+
+    /// This range as indices into `source`, the string that was parsed. Nil if the offsets do not fit
+    /// `source` or fall inside a surrogate pair.
+    public func range(in source: String) -> Range<String.Index>? {
+        let utf16 = source.utf16
+        guard start >= 0, start <= end,
+              let lower = utf16.index(utf16.startIndex, offsetBy: start, limitedBy: utf16.endIndex),
+              let upper = utf16.index(lower, offsetBy: end - start, limitedBy: utf16.endIndex),
+              let lowerIndex = lower.samePosition(in: source.unicodeScalars),
+              let upperIndex = upper.samePosition(in: source.unicodeScalars)
+        else { return nil }
+        return lowerIndex..<upperIndex
+    }
+
+    public var description: String { "SourceRange(\(start)..\(end), \(startLine):\(startColumn)-\(endLine):\(endColumn))" }
+}
+
+/// One problem found in the source.
+public struct Diagnostic: Hashable, Sendable, CustomStringConvertible {
+    public let code: DiagnosticCode
+    public let severity: Severity
+    /// A short English sentence for developers. Hosts may show their own text keyed by `code`.
+    public let message: String
+    public let range: SourceRange
+
+    public init(code: DiagnosticCode, severity: Severity, message: String, range: SourceRange) {
+        self.code = code
+        self.severity = severity
+        self.message = message
+        self.range = range
+    }
+
+    public var description: String { "Diagnostic(\(code), \(severity), \"\(message)\", \(range))" }
+}

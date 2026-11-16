@@ -53,6 +53,9 @@ internal object FlowchartGenerator {
         "(", ")", "{", "}", "((", "))", "\"", "`", "@", "@{", "&", ":::", "#", "%%", "end", "<br>", "中", "👋", "\uD83D", "<", ">", "\\",
     )
 
+    private val smallRepeatCounts = listOf(2, 3, 5, 10, 30, 100)
+    private val bigRepeatCounts = listOf(499, 500, 501, 700, 1_999, 2_000, 2_001, 3_000)
+
     fun generate(c: Choices): String {
         val sb = StringBuilder()
         sb.append(c.pick(preludes))
@@ -82,7 +85,7 @@ internal object FlowchartGenerator {
                 // One long label: a long word, or many short ones.
                 val word = c.pick(textParts)
                 sb.append(c.pick(ids)).append('[')
-                val n = c.int(3_000)
+                val n = if (c.int(8) == 0) c.int(3_000) else c.int(60)
                 for (k in 0 until n) sb.append(word).append(if (c.int(4) == 0) " " else "")
                 sb.append(']')
             }
@@ -106,7 +109,8 @@ internal object FlowchartGenerator {
 
     /** Many numbered nodes or edges, to reach the node, edge and source-length limits. */
     private fun repeated(c: Choices, sb: StringBuilder) {
-        val n = c.pick(listOf(10, 100, 499, 500, 501, 700, 1_999, 2_000, 2_001, 3_000))
+        // Mostly small; one in eight reaches a limit, since those inputs are slow.
+        val n = if (c.int(8) == 0) c.pick(bigRepeatCounts) else c.pick(smallRepeatCounts)
         val edges = c.bool()
         val separator = c.pick(listOf("\n", ";", " "))
         val link = c.pick(links)

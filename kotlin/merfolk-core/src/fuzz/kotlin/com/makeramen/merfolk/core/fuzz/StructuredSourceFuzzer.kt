@@ -7,11 +7,16 @@ import com.code_intelligence.jazzer.api.FuzzedDataProvider
 // Run with ./gradlew :merfolk-core:fuzz -Pfuzz.target=structured (tools/fuzz/README.md).
 
 internal object StructuredSourceFuzzer {
+    /** When set (when replaying one finding), the generated source is written here before the checks run. */
+    private val sourceOut: String? = System.getProperty("merfolk.fuzz.sourceOut")
+
     @JvmStatic
     fun fuzzerTestOneInput(data: FuzzedDataProvider) {
         val choices = object : Choices {
             override fun int(n: Int): Int = if (n <= 1) 0 else data.consumeInt(0, n - 1)
         }
-        PipelineCheck.check(FlowchartGenerator.generate(choices))
+        val source = FlowchartGenerator.generate(choices)
+        if (sourceOut != null) java.io.File(sourceOut).writeText(source, Charsets.UTF_8)
+        PipelineCheck.check(source)
     }
 }

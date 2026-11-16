@@ -1,0 +1,253 @@
+package com.makeramen.merfolk.core
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
+import kotlin.test.fail
+
+// The streaming session (native architecture doc, section 7).
+class StreamingSessionTest {
+    private val samples = listOf(
+        "flowchart TD\n  A[Start] --> B{Ok?}\n  B -->|yes| C([Done])\n  B -- no --> D((Retry))\n  D --> A\n",
+        "graph LR;A-->B;B-->C;C-.->A;",
+        "flowchart TD\r\n  A --> B\r\n  %% a comment\r\n  B ==> C\r\n",
+        "flowchart TD\n  A\n  --> B\n  B[\"two\nlines\"] --> C\n",
+        "flowchart TD\n  A[[sub]] --> B\n  B --> C\n  C[open\n  D --> E\n",
+        "sequenceDiagram\n  A->>B: hi\n",
+        "flowchart TD\n  A -- a label\n  --> B\n  B --- C\n",
+        "flowchart RL\n  é1 --> 字 --> 😀\n",
+    )
+
+    private fun render(step: StreamStep): StreamRequest = (step as? StreamStep.Render)?.request ?: fail("expected a render, got $step")
+
+    private fun ids(request: StreamRequest): List<String> {
+        val model = request.model as? FlowchartModel ?: return emptyList()
+        return model.nodes.map { it.elementId } + model.edges.map { it.elementId }
+    }
+
+    /** Every prefix that does not split a surrogate pair, then the whole source as final. */
+    private fun prefixes(source: String): List<Pair<String, Boolean>> {
+        val out = ArrayList<Pair<String, Boolean>>()
+        for (end in 0..source.length) {
+            if (end > 0 && end < source.length && Character.isHighSurrogate(source[end - 1])) continue
+            out.add(source.substring(0, end) to false)
+        }
+        out.add(source to true)
+        return out
+    }
+
+    private fun stream(source: String, fast: Boolean = true): List<StreamStep> {
+        val session = StreamingSession()
+        session.fastPath = fast
+        return prefixes(source).map { (text, final) -> session.update(text, final) }
+    }
+
+    @Test
+    fun charByCharRendersOnlyAtStatementBoundaries() {
+        val source = "flowchart TD\nA-->B\nB-->C\n"
+        val session = StreamingSession()
+        val renders = ArrayList<StreamRequest>()
+        for ((text, final) in prefixes(source)) {
+            val step = session.update(text, final)
+            if (step is StreamStep.Render) renders.add(step.request)
+        }
+        // The empty cut first; the header; each edge line; the final update.
+        assertEquals(listOf("", "flowchart TD\n", "flowchart TD\nA-->B\n", source, source), renders.map { it.source })
+        assertEquals(listOf(false, false, false, false, true), renders.map { it.isFinal })
+        assertNull(renders[0].model)
+        assertEquals(emptyList(), ids(renders[1]))
+        assertEquals(listOf("node:A", "node:B", "edge:A->B#0"), ids(renders[2]))
+        assertEquals(listOf("node:A", "node:B", "node:C", "edge:A->B#0", "edge:B->C#0"), ids(renders[3]))
+    }
+
+    @Test
+    fun theFastPathNeverChangesTheAnswer() {
+        for (source in samples) {
+            val fast = stream(source, fast = true)
+            val slow = stream(source, fast = false)
+            assertEquals(slow.size, fast.size)
+            for (i in fast.indices) {
+                val a = fast[i]
+                val b = slow[i]
+                assertEquals(b is StreamStep.Render, a is StreamStep.Render, "$source step $i")
+                if (a is StreamStep.Render && b is StreamStep.Render) assertEquals(b.request.source, a.request.source)
+            }
+        }
+    }
+
+    @Test
+    fun whileStreamingIdsOnlyGrowAndNothingIsShownOrFailedEarly() {
+        for (source in samples) {
+            var last: List<String> = emptyList()
+            val session = StreamingSession()
+            for ((text, final) in prefixes(source)) {
+                val step = session.update(text, final)
+                if (step !is StreamStep.Render) continue
+                val r = step.request
+                if (!final) {
+                    assertTrue(r.diagnostics.isEmpty(), "$source: diagnostics shown while streaming")
+                    assertTrue(text.startsWith(r.source))
+                    val now = ids(r)
+                    assertTrue(now.containsAll(last), "$source: ids lost at '${r.source}': $last -> $now")
+                    last = now
+                } else {
+                    assertTrue(r.heldBack.isEmpty())
+                    assertEquals(Merfolk().parse(source).diagnostics, r.diagnostics)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun theCutParseAgreesWithTheFullParseUpToTheCut() {
+        for (source in samples) {
+            val session = StreamingSession()
+            for ((text, final) in prefixes(source)) {
+                val r = (session.update(text, final) as? StreamStep.Render)?.request ?: continue
+                if (final || r.source.isEmpty()) continue
+                val full = Merfolk().parse(text).statements
+                val cut = r.parse.statements
+                assertTrue(cut.size <= full.size)
+                for (i in cut.indices) assertEquals(full[i], cut[i], "$source at '${r.source}'")
+            }
+        }
+    }
+
+    @Test
+    fun aSwallowedBoundaryHoldsTheLastRender() {
+        val session = StreamingSession()
+        val a = render(session.update("flowchart TD\nA\n", false))
+        assertEquals(listOf("node:A"), ids(a))
+        // "A" then a line starting with a link is one statement: the cut moves back, but A stays.
+        assertSame(StreamStep.Unchanged, session.update("flowchart TD\nA\n-->", false))
+        assertSame(StreamStep.Unchanged, session.update("flowchart TD\nA\n--> B", false))
+        session.fastPath = false
+        assertSame(StreamStep.Unchanged, session.update("flowchart TD\nA\n--> B ", false))
+        val b = render(session.update("flowchart TD\nA\n--> B\n", false))
+        assertEquals(listOf("node:A", "node:B", "edge:A->B#0"), ids(b))
+    }
+
+    @Test
+    fun anEditThatRemovesTextDrawsLess() {
+        val session = StreamingSession()
+        render(session.update("flowchart TD\nA --> B\nB --> C\n", false))
+        val r = render(session.update("flowchart TD\nA --> B\n", false))
+        assertEquals(listOf("node:A", "node:B", "edge:A->B#0"), ids(r))
+    }
+
+    @Test
+    fun theDirectionHoldsUntilTheFinalUpdate() {
+        val session = StreamingSession()
+        val first = render(session.update("flowchart TD\nA --> B\n", false))
+        assertEquals(FlowDirection.TB, (first.model as FlowchartModel).direction)
+        val rewritten = render(session.update("flowchart LR\nA --> B\nB --> C\n", false))
+        assertEquals(FlowDirection.TB, (rewritten.model as FlowchartModel).direction)
+        assertTrue(rewritten.directionHeld)
+        assertEquals(FlowDirection.LR, (rewritten.parse.model as FlowchartModel).direction)
+        val final = render(session.update("flowchart LR\nA --> B\nB --> C\n", true))
+        assertEquals(FlowDirection.LR, (final.model as FlowchartModel).direction)
+        assertFalse(final.directionHeld)
+        // A new stream starts with its own direction.
+        val next = render(session.update("flowchart BT\nX\n", false))
+        assertEquals(FlowDirection.BT, (next.model as FlowchartModel).direction)
+        assertFalse(next.directionHeld)
+    }
+
+    @Test
+    fun problemsAreHeldBackUntilFinal() {
+        val session = StreamingSession()
+        val streaming = render(session.update("flowchart TD\nA[[sub]] --> B\nC --> D\n", false))
+        assertTrue(streaming.diagnostics.isEmpty())
+        assertEquals(listOf(DiagnosticCode.UNSUPPORTED_SHAPE), streaming.heldBack.map { it.code })
+        assertEquals(listOf("node:C", "node:D", "edge:C->D#0"), ids(streaming))
+        val final = render(session.update("flowchart TD\nA[[sub]] --> B\nC --> D\n", true))
+        assertEquals(listOf(DiagnosticCode.UNSUPPORTED_SHAPE), final.diagnostics.map { it.code })
+        assertTrue(final.heldBack.isEmpty())
+    }
+
+    @Test
+    fun anUnfinishedTailNeverShowsItsError() {
+        val session = StreamingSession()
+        val r = render(session.update("flowchart TD\nA --> B\nC[unclosed", false))
+        assertEquals(listOf("node:A", "node:B", "edge:A->B#0"), ids(r))
+        assertTrue(r.heldBack.isEmpty())
+        val fixed = render(session.update("flowchart TD\nA --> B\nC[unclosed]\n", false))
+        assertEquals(listOf("node:A", "node:B", "node:C", "edge:A->B#0"), ids(fixed))
+    }
+
+    @Test
+    fun anotherDiagramTypeFailsOnlyWhenFinal() {
+        val session = StreamingSession()
+        val r = render(session.update("sequenceDiagram\n  A->>B: hi\n", false))
+        assertNull(r.model)
+        assertTrue(r.diagnostics.isEmpty() && r.heldBack.isEmpty())
+        val final = render(session.update("sequenceDiagram\n  A->>B: hi\n", true))
+        assertNull(final.model)
+        assertEquals(listOf(DiagnosticCode.NOT_A_FLOWCHART), final.diagnostics.map { it.code })
+    }
+
+    @Test
+    fun aRepeatIsUnchangedAndFinalAlwaysRendersOnce() {
+        val session = StreamingSession()
+        val text = "flowchart TD\nA --> B\n"
+        render(session.update(text, false))
+        assertSame(StreamStep.Unchanged, session.update(text, false))
+        val final = render(session.update(text, true))
+        assertEquals(text, final.source)
+        assertSame(StreamStep.Unchanged, session.update(text, true))
+        assertSame(final, session.current)
+    }
+
+    @Test
+    fun aStreamOverTheLengthLimitKeepsItsLastRender() {
+        val session = StreamingSession(Merfolk(Limits(maxSourceLength = 30)))
+        val r = render(session.update("flowchart TD\nA --> B\n", false))
+        assertSame(StreamStep.Unchanged, session.update("flowchart TD\nA --> B\nB --> C\nC --> D\n", false))
+        assertSame(r, session.current)
+        val final = render(session.update("flowchart TD\nA --> B\nB --> C\nC --> D\n", true))
+        assertEquals(listOf(DiagnosticCode.SOURCE_TOO_LONG), final.diagnostics.map { it.code })
+    }
+
+    @Test
+    fun coloursComeFromTokensAndStayPutAsTheDiagramGrows() {
+        val source = samples[0]
+        val session = StreamingSession()
+        val paints = HashMap<String, List<String>>()
+        for ((text, final) in prefixes(source)) {
+            val r = (session.update(text, final) as? StreamStep.Render)?.request ?: continue
+            val model = r.model as? FlowchartModel ?: continue
+            if (model.nodes.isEmpty()) continue
+            val scene = assertNotNull(Merfolk().scene(model, TestTextMeasurer()).scene)
+            val byElement = HashMap<String, ArrayList<String>>()
+            fun walk(op: DrawOp, out: ArrayList<String>) {
+                when (op) {
+                    is DrawOp.Group -> for (child in op.ops) walk(child, out)
+                    is DrawOp.Path -> out.add("${paint(op.fill)}/${paint(op.stroke?.color)}")
+                    is DrawOp.Rect -> out.add("${paint(op.fill)}/${paint(op.stroke?.color)}")
+                    is DrawOp.Ellipse -> out.add("${paint(op.fill)}/${paint(op.stroke?.color)}")
+                    is DrawOp.Text -> out.add(paint(op.color))
+                }
+            }
+            for (op in scene.ops) {
+                op as DrawOp.Group
+                walk(op, byElement.getOrPut(op.elementId) { ArrayList() })
+            }
+            for ((id, list) in byElement) {
+                val before = paints[id]
+                if (before != null) assertEquals(before, list, "$id changed colour at '${r.source}'")
+                paints[id] = list
+            }
+        }
+        assertTrue(paints.isNotEmpty())
+    }
+
+    private fun paint(c: ColorRef?): String = when (c) {
+        null -> "none"
+        is ColorRef.Token -> c.name
+        is ColorRef.Literal -> fail("a literal colour in a v1 scene")
+    }
+}

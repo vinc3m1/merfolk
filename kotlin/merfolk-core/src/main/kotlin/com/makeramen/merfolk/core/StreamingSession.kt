@@ -1,0 +1,186 @@
+package com.makeramen.merfolk.core
+
+// The streaming session: preview tier. Port changes line by line to StreamingSession.swift.
+//
+// Native architecture doc, section 7. Chat apps get Mermaid text a few tokens at a time; the view
+// redraws as statements complete. The session decides what to draw for each new text; the view runs
+// the render (one in flight, newest request wins).
+
+/** What [StreamingSession.update] says to do. */
+@MerfolkPreview
+public sealed interface StreamStep {
+    /** Keep what is on screen: nothing it shows would change. Free to ignore. */
+    public object Unchanged : StreamStep {
+        override fun toString(): String = "Unchanged"
+    }
+
+    /** Render [request] (it may be a cache hit). */
+    public class Render(public val request: StreamRequest) : StreamStep {
+        override fun toString(): String = "Render($request)"
+    }
+}
+
+/**
+ * One render the session asks for.
+ *
+ * @property source the text to draw: the whole source when [isFinal], otherwise the source up to the
+ *   end of the last statement before the first incomplete one (the streaming cut). Empty when no
+ *   statement is complete yet.
+ * @property parse the lenient parse of [source]. For an empty cut it is empty: no model, no
+ *   diagnostics, no statements.
+ * @property model what to draw: the parse's model, with the held direction while streaming. Null, or
+ *   a flowchart with no nodes, means there is nothing to draw yet (the view shows its placeholder),
+ *   unless [isFinal] and [diagnostics] has errors (the view shows the error).
+ * @property diagnostics what the view may show: every diagnostic of the parse when [isFinal], none
+ *   while streaming.
+ * @property heldBack the parse's diagnostics while streaming (errors and warnings in the complete
+ *   statements, held back until the final update); empty when [isFinal].
+ * @property directionHeld true when [model]'s direction is the one this stream started with, not the
+ *   source's (a direction flip while streaming holds until the final update).
+ */
+@MerfolkPreview
+public class StreamRequest internal constructor(
+    public val source: String,
+    public val isFinal: Boolean,
+    public val parse: ParseResult,
+    public val model: DiagramModel?,
+    public val diagnostics: List<Diagnostic>,
+    public val heldBack: List<Diagnostic>,
+    public val directionHeld: Boolean,
+) {
+    override fun toString(): String =
+        "StreamRequest(${source.length} chars, isFinal=$isFinal, ${parse.statements.size} statements, " +
+            "heldBack=${heldBack.size}, directionHeld=$directionHeld)"
+}
+
+/**
+ * Turns successive texts of one diagram into render requests (native architecture doc, section 7).
+ * Views own one each. Not thread-safe: call it from one thread (views use the main thread; it parses,
+ * which is linear in the source and only happens when a statement may have completed).
+ *
+ * Rules:
+ * - **Streaming cut.** While `isFinal` is false, only the text up to the end of the last statement
+ *   before the first incomplete one is drawn (`StatementSpan.complete`). The incomplete tail is dropped,
+ *   not guessed at, and so are its diagnostics.
+ * - **Nothing changed.** If the cut text equals the last request's, the step is [StreamStep.Unchanged].
+ *   Text appended with no `\n`, `\r` or `;` cannot complete a statement, so it is answered without
+ *   parsing.
+ * - **Swallowed boundaries hold.** Mermaid lets a link take the newlines around it, so `A` and then a
+ *   line `--> B` are one statement and the cut can move back. While the text only grows, the session
+ *   keeps the last request instead of drawing less; ids never change, so nothing is renumbered.
+ * - **Errors are held back** until the final update: requests carry them in `heldBack`, not
+ *   `diagnostics`, and a cut text without a model leaves the last request in place.
+ * - **Direction holds.** The first request of a stream fixes the direction until the final update.
+ * - A stream ends at an update with `isFinal` true; the next update starts a new one.
+ */
+@MerfolkPreview
+public class StreamingSession(public val merfolk: Merfolk = Merfolk()) {
+    private var lastSource: String? = null
+    private var lastFinal = true
+    private var heldDirection: FlowDirection? = null
+
+    /** The last request returned, or null before the first. */
+    public var current: StreamRequest? = null
+        private set
+
+    /** Turns off the no-parse answer for appended text without separators. For tests. */
+    internal var fastPath: Boolean = true
+
+    /** The step for [source]. Never throws. */
+    public fun update(source: String, isFinal: Boolean): StreamStep {
+        try {
+            return step(source, isFinal)
+        } catch (e: Exception) {
+            return failed(source, isFinal, Merfolk.internalErrorDiagnostic(e.toString()))
+        } catch (e: StackOverflowError) {
+            return failed(source, isFinal, Merfolk.internalErrorDiagnostic("stack overflow"))
+        }
+    }
+
+    /** Forgets everything, as a new session. */
+    public fun reset() {
+        lastSource = null
+        lastFinal = true
+        heldDirection = null
+        current = null
+    }
+
+    private fun step(source: String, isFinal: Boolean): StreamStep {
+        val previous = lastSource
+        if (previous != null && source == previous && isFinal == lastFinal && current != null) return StreamStep.Unchanged
+        val newStream = lastFinal
+        lastSource = source
+        lastFinal = isFinal
+        if (newStream) heldDirection = null
+
+        if (!isFinal && !newStream && fastPath && previous != null && source.length > previous.length &&
+            source.startsWith(previous) && !hasSeparator(source, previous.length)
+        ) {
+            return StreamStep.Unchanged
+        }
+
+        val full = merfolk.parse(source)
+        if (isFinal) {
+            heldDirection = null
+            return emit(StreamRequest(source, true, full, full.model, full.diagnostics, emptyList(), false))
+        }
+
+        val cut = cutEnd(full.statements)
+        val text = if (cut == source.length) source else source.substring(0, cut)
+        val cur = current
+        if (!newStream && cur != null && !cur.isFinal) {
+            if (text == cur.source) return StreamStep.Unchanged
+            // A boundary was swallowed (or the source outgrew a limit): hold rather than draw less.
+            if (text.length < cur.source.length && source.startsWith(cur.source)) return StreamStep.Unchanged
+        }
+        if (cut == 0) {
+            return emit(StreamRequest("", false, ParseResult(null, emptyList(), emptyList()), null, emptyList(), emptyList(), false))
+        }
+
+        val parsed = if (cut == source.length) full else merfolk.parse(text)
+        val model = parsed.model ?: return StreamStep.Unchanged
+        var shown: DiagramModel = model
+        var held = false
+        if (model is FlowchartModel) {
+            val d = heldDirection
+            if (d == null) {
+                heldDirection = model.direction
+            } else if (d != model.direction) {
+                shown = FlowchartModel(d, model.nodes, model.edges)
+                held = true
+            }
+        }
+        return emit(StreamRequest(text, false, parsed, shown, emptyList(), parsed.diagnostics, held))
+    }
+
+    private fun emit(request: StreamRequest): StreamStep {
+        current = request
+        return StreamStep.Render(request)
+    }
+
+    private fun failed(source: String, isFinal: Boolean, d: Diagnostic): StreamStep {
+        if (!isFinal) return StreamStep.Unchanged
+        return emit(StreamRequest(source, true, ParseResult(null, listOf(d), emptyList()), null, listOf(d), emptyList(), false))
+    }
+
+    internal companion object {
+        /** The original offset where the streaming cut ends: after the last statement before the first incomplete one. */
+        fun cutEnd(statements: List<StatementSpan>): Int {
+            var end = 0
+            for (s in statements) {
+                if (!s.complete) break
+                end = s.range.end
+            }
+            return end
+        }
+
+        /** True if [source] has a `\n`, `\r` or `;` at or after [from]: a statement may have completed. */
+        fun hasSeparator(source: String, from: Int): Boolean {
+            for (i in from until source.length) {
+                val c = source[i]
+                if (c == '\n' || c == '\r' || c == ';') return true
+            }
+            return false
+        }
+    }
+}

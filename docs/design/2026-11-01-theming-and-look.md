@@ -1,505 +1,191 @@
-# Theming and look: tokens, looks, effects and graceful degradation
+# Theming and look
 
-- Date: 2026-11-01T19:08-08:00
-- Status: Proposed — awaiting owner review
+> **Rewritten 2026-11-16 to the v1 scope.** The owner cut theming v1 to one look, light and dark, solid colours and Mermaid 12's hard offset shadow (scope decisions, 2026-11-15), and chose separate Kotlin and Swift implementations with no Rust core (2026-11-16). The body is the v1 design; the rest of the 2026-11-01 proposal is summarised in the appendix "After v1".
+
+- Date: 2026-11-01T19:08-08:00 (first proposal); rewritten 2026-11-16T00:59-08:00
+- Status: Proposed. The scope follows the owner's accepted decisions; the details still need owner review.
 - Authors: coordinator + design subagent
-- Builds on: [Architecture](2026-11-01-architecture.md) §3.5 (scene), §6 (theme split), §14.3 and the owner's §15 note ("neo-first or a mobile-specific look, customizable per client, with defined graceful-degradation paths")
+- Decided elsewhere: [owner scope decisions](../decisions/0008-owner-scope-decisions-2026-11-15.md) (item 3, minimal theming), [two native implementations](../decisions/0009-two-native-implementations.md), and the [design review](2026-11-10-design-review.md) §3.6 (a), §4 and §5, which found this doc's tiers and precedence at odds with the architecture doc.
 
-**Sources.** Tags as in the architecture doc, plus one new research note:
+**Sources.** [NLE] `docs/research/2026-11-01-neo-look-and-effects.md` (Mermaid 12's neo look and the cost of effects); [RTV] `docs/research/2026-11-01-rendering-text-and-views.md`; [ARCH] `docs/design/2026-11-01-architecture.md`. "(proposed)" marks a number this doc introduces; "(uncertain)" is carried over from the research.
 
-| Tag | Source |
-|---|---|
-| [NLE] | `docs/research/2026-11-01-neo-look-and-effects.md` (this doc's research) |
-| [MI] | `docs/research/2026-11-01-mermaid-internals.md` |
-| [RTV] | `docs/research/2026-11-01-rendering-text-and-views.md` |
-| [ARCH] | `docs/design/2026-11-01-architecture.md` |
-
-"(proposed)" marks a number this doc introduces, which the owner can tune. "(uncertain)" is carried over from the research.
+**Terms.** A *token* is one named style value, such as `nodeBorder` or `fontSize`; merfolk uses Mermaid's `themeVariables` names. A *look* is the shape style: padding, corner radius, which elements get a shadow. The *scene* is the draw list handed to the platform drawing code, the *player*. *khroma* is the small MIT colour library Mermaid uses to derive about 220 colours from a few seeds.
 
 ## TL;DR
 
-- **Most of the problem goes away once you look at the code.**
-  - Mermaid 12's default, `redux-color` + `neo`, uses **no gradient and no blur**. Its shadow is a *hard* 4 px offset copy of the silhouette at 6% opacity (`feDropShadow stdDeviation=0`), and `useGradient` is false [NLE §2.1–2.2].
-  - It can be reproduced exactly, on every platform and API level, with one extra translucent fill per shape.
-  - Blur and gradients appear only when a source picks `theme: neo`/`neo-dark`/`base`/`default`/… together with `look: neo`.
-- **Model.** What gets drawn is resolved from three axes: **theme** (tokens, a light/dark/high-contrast *family*) × **look** (`classic`, `neo`, later `handDrawn`, plus a merfolk `native` look) × **colour scheme**.
-  - It then passes through a **seven-tier cascade**: merfolk defaults → host defaults → source config (frontmatter/`%%{init}%%`) → source element styles (`classDef`/`style`) → host *locks* → system adaptations → renderer effect policy.
-  - Effects degrade last, inside the renderer. Degradation never changes colours or metrics.
-- **Tokens come in three tiers.**
-  - **Metric** tokens (font, size, padding, `look`) are layout inputs.
-  - **Geometry** tokens (radius, stroke width, corner style, shadow offset) are scene-build inputs, with no relayout.
-  - **Paint** tokens (colours, gradients, shadow colour/opacity, blur) are resolved at draw time.
-  - Light↔dark↔high-contrast within a family must share metric and geometry tokens, so a switch is a repaint.
-- **Scene additions, each capability-flagged.**
-  - Paints: `Paint::LinearGradient`, `Paint::RadialGradient`.
-  - Effects: `Effect::DropShadow` on a shape or group, with an explicit shadow shape.
-  - Later: `Effect::InnerShadow`.
-  - The core precomputes a fallback for each. Renderers declare capabilities, and each effect has a fixed **degradation ladder**:
-    - shadow: blur → hard → outline → none;
-    - gradient: N-stop → 2-stop → the theme's fallback token.
-  - A renderer **policy** (`quality: full | balanced | fast`, plus auto rules for zoom gestures, large diagrams, low power, Reduce Transparency and Increase Contrast) picks the rung.
-- **Default: "neo-lite"**, which is Mermaid 12's default with four mobile changes:
-  1. the system font (SF Pro / Roboto) instead of the unbundled Recursive;
-  2. a dark-mode shadow that does not glow;
-  3. contrast-corrected high-contrast variants;
-  4. continuous corners on iOS.
-  - It is faithful to mermaid.live in geometry, palette and effects. It deviates in font metrics, as mermaid.live does itself on any browser without Recursive installed.
-- **Conformance.**
-  - Exact token equality against mermaid's own `themeVariables` output for the khroma port.
-  - Metric tests against neo padding tables.
-  - Golden images per renderer × quality rung × scheme, with a Rust reference rasterizer as the cross-renderer oracle.
-  - Contrast audits for every built-in theme.
-  - Perf budgets ("0 offscreen passes at `balanced`").
+- **One look, "neo-lite":** Mermaid 12's default (`redux-color` palette, `neo` look) with the system font, a dark-mode shadow that does not glow, and continuous corners on iOS. Every diagram family uses it.
+- **Light and dark only.** They share every size, so switching is a repaint.
+- **Solid colours and one hard shadow**, drawn as an extra translucent fill under each shape. No gradients, blur or capability checks.
+- **Three token tiers:** metric tokens cause a relayout, geometry tokens (including dash patterns) a scene rebuild, colours a repaint.
+- **One precedence order:** merfolk default → host style → source `themeVariables` → source element styles. A host can switch off the source `themeVariables` level.
+- **Resolved in-process** in Kotlin and in Swift, each with an exact khroma port checked against recorded Mermaid output.
+- **Accessibility, cheap part only:** Increase Contrast picks a strong-border palette; font scale is a layout input.
+- **Tests:** token equality, size tests, and golden images for one renderer per platform × light and dark × about 60 fixtures.
 
----
+## 1. What Mermaid 12 does
 
-## 1. What Mermaid 12 actually does (summary of [NLE])
+From Mermaid 12.2.0's source [NLE].
 
-| | `redux-color` + `neo` (v12 default for 10 families) | `neo` + `neo` | `default` + `classic` (v11 default; still default for the other ~23 families) |
-|---|---|---|---|
-| Font | `"Recursive Variable", arial` 14 px (not bundled, so arial in practice) | arial 14 px | trebuchet 16 px |
-| Node fill / border | white / `#28253D` 2 px | white / gradient 2 px | `#ECECFF` / `#9370DB` 1 px |
-| Rounded radius | 12 | 3 | 5 |
-| Shadow | **hard** 4,4 offset, 6% black (6% white on dark) | **blurred** 0,1, σ≈2, 25% black | none |
-| Gradient | none | horizontal stroke `#0042eb`→`#eb0042` | none |
-| Colour | 12-slot palette on containers, class/ER/state/actors | flat | flat |
-| Label padding (rect) | 16 × 12 | 16 × 12 | 30 × 15 |
+- **Defaults.** Ten families (flowchart, swimlane, class, ER, requirement, sequence, state, use case, venn, agentflow) default to theme `redux-color` with look `neo`. The other ~23 default to `default` with `classic`.
+- **No blur, no gradient in the default.** The `redux` shadow is `feDropShadow dx=4 dy=4 stdDeviation=0 flood-opacity=0.06`: a copy of the outline moved 4 px right and down, black on light themes, white on dark. `useGradient` is false in all four `redux` themes. Blur and gradients appear only with other themes (`neo`, `default`, `forest`, …) plus `look: neo`.
+- **What gets a shadow** under `neo`: node and cluster shapes, sequence actors, notes, blocks and activations, mindmap nodes, timeline sections. Never edges, divider lines or swimlane clusters. Sequence diagrams pick the shadow colour by theme name, wrongly for some themes, but the CSS filter wins; merfolk matches what is visible.
+- **`redux` sizes:** 14 px `"Recursive Variable", arial` (not bundled, so usually arial), weight 600 in places, rounded-node radius 12, stroke width 2 for nodes and edges. Light: node `#fff` / `#28253D`, cluster `#F9F9FB` / `#BDBCCC`. Dark (`redux-dark-color`): node `#111113` / `#FFFFFF`, cluster fill `#1E1A2E`.
+- **`neo` changes sizes, not only colours.** About 40 shape files branch on `look === 'neo'`: a rect is padded 16 × 12 instead of 30 × 15, a cylinder 24 × 24, a card 28 × 24. Sequence actors use a "band" height model and the view is 30 px taller. Edges stop short of their arrowheads through a computed `stroke-dasharray`; merfolk shortens the path instead.
+- **The 12-colour palette.** `borderColorArray` holds Tailwind 400 hues, `bkgColorArray` the 50s. Colours go to containers and participants (subgraphs, class boxes, ER entities, composite states, sequence actors, …); flowchart nodes stay white with a `#28253D` border. Slots follow declaration order, `index mod 12`. The dark palette has no fills, so items are outlined.
+- **`classDef` and `style` beat the palette**, and their literal colours do not adapt to dark mode [RTV §5.2].
+- **Precedence**, highest first: frontmatter or `%%{init}%%`, then `mermaid.initialize()`, then the per-family default, then the global default. A value scoped to one family beats a global one.
+- **Derivation.** `calculate(overrides)` copies overrides into the seeds, derives the rest with khroma, then re-applies the overrides, so users can override derived values too.
 
-**`look` and theme family are metric inputs.** They feed layout, as [ARCH §6] already says. This doc refines one part of that: geometry tokens are split out so that they do not force a relayout (§3.1).
+## 2. The v1 look: neo-lite
 
-## 2. Concept model
+neo-lite is Mermaid 12's default: `redux-color` in light mode, `redux-dark-color` in dark mode, `neo` padding tables and sequence band model, radius 12, stroke 2, shadow offset 4,4. It changes four things:
 
-### 2.1 Axes
+1. **System font:** SF Pro or Roboto, 14 pt/sp, weight 600 where `redux` uses 600. mermaid.live itself usually falls back to arial, so only font metrics differ.
+2. **Dark-mode shadow: black at 24% (proposed)** instead of white at 6%, which reads as a glow on OLED screens.
+3. **Continuous corners on iOS** at the same radius; the outline moves under 1 px (est.). Android keeps circular corners.
+4. **Every family uses it**, including the ~23 that Mermaid draws `classic`. A deliberate deviation that follows from having one look.
 
-```
-           ┌── Theme family ──────────────┐   ┌── Look ───────────┐   ┌── Colour scheme ──────┐
-resolve(   │ redux-color {light,dark,hc*} │ × │ classic | neo |   │ × │ light | dark          │
-           │ default/dark, neo/neo-dark,  │   │ native | handDrawn│   │ × contrast: std | high│
-           │ forest, neutral, base, host… │   └───────────────────┘   │ × reduceTransparency  │
-           └──────────────────────────────┘                           └───────────────────────┘
-        ) ⟶ ResolvedStyle { metric, geometry, paint }  ⟶ (renderer) EffectPolicy ⟶ pixels
-```
+Source `theme:`, `look:` and `darkMode` are ignored with an info diagnostic; the scheme comes from the system or the host.
 
-- **Theme family.** A theme family is a named set of 2–4 *variants* that **must share metric and geometry tokens**:
-  - `redux-color` = {`redux-color`, `redux-dark-color`, `redux-color-hc`, `redux-dark-color-hc`}.
-  - The `-hc` variants are merfolk additions.
-  - Mermaid's existing pairings are kept as families: `default`/`dark`, `neo`/`neo-dark`, `redux`/`redux-dark`.
-  - `forest`, `neutral` and `base` are single-variant. merfolk derives a dark variant by running the theme's own `updateColors()` with `darkMode: true` and a dark `background` seed. Treat this as an approximation and mark it as such in the docs.
-  - **Exception:** `neo-dark` has `strokeWidth: 1` against `neo`'s 2 [NLE §2.3]. merfolk normalises the family to 2 and records it as a deviation (§9 Q4).
-- **Look** sets shape and effect *style*: padding tables, corner style, which elements get shadows, edge/arrow margins and dash handling. Looks are code, not tokens, but each look reads its numbers from geometry and metric tokens where Mermaid does.
-  - `classic` and `neo` port Mermaid's.
-  - `native` is new (§6.3).
-  - `handDrawn` (RoughJS) is out of scope here. It is listed only so the axis is complete.
-- **Colour scheme** picks the variant.
-  - `light|dark` comes from the system or the host.
-  - `contrast: high` comes from iOS Increase Contrast, Android `getContrast() ≥ 0.5` (proposed), or high-contrast text (API 36).
-  - `reduceTransparency` is an adaptation flag (§2.3 tier 6), not a variant.
+**Why.** Faithful `neo` is already cheap, so cost does not decide. neo-lite keeps mermaid.live's palette and geometry, so diagrams tuned there, or previewed on GitHub, look the same apart from the font.
 
-### 2.2 Inputs and who owns them
+## 3. Token tiers
 
-| Input | Owner | Examples |
+Each token has one tier. The tier says which stage a change re-enters (design review, figure 4); earlier stages come from cache.
+
+| Tier | Tokens and inputs | A change re-runs |
 |---|---|---|
-| merfolk defaults | merfolk | per-family theme family + look (§7) |
-| Host defaults | host app, per view or app-wide | brand theme, `look: .native`, font, `quality` |
-| Source config | diagram author | frontmatter `config: {theme, look, themeVariables}`, `%%{init}%%`, family-scoped `flowchart: {look}` |
-| Source element styles | diagram author | `classDef`, `class`, `style`, `linkStyle`, `@{ … }` shape data |
-| Host locks | host app | "always our font", "never honour source `theme`", "max 3 palette colours" |
-| System adaptations | OS | dark mode, Increase Contrast, Reduce Transparency, Reduce Motion, font scale, low power |
-| Renderer capability | platform/API level | Android < 28, Canvas2D, CMP |
+| **Metric** | font family, size, weight; per-family font sizes; font scale; padding tables; node and rank spacing; wrap width; `font-size`/`font-weight` in `classDef`/`style` | layout, scene, paint |
+| **Geometry** | `radius`; `strokeWidth` and `stroke-width`; corner style; shadow offset; arrowhead margins; **dash patterns** (dotted and thick edges, `stroke-dasharray`) | scene from cached layout, paint |
+| **Paint** | every colour, including palette slots and `classDef` `fill`/`stroke`/`color`; `shadowColor`; `opacity`; colour scheme; contrast setting | paint only |
 
-### 2.3 Cascade (precedence, lowest → highest)
+- **Dash is geometry.** The architecture doc §6 and the pipeline-and-formats decision (decision record 0004) call it paint, and should follow this table. The pattern is laid along the shortened edge and aligned to the arrowhead margins, so the scene builder computes it; it never moves a node.
+- **Geometry is its own tier** because radius, stroke and offsets change scene paths but not node positions. A relayout would be waste; a repaint would make every player rebuild paths.
+- **Light and dark share all metric and geometry values**, host overrides are colours only, and source values apply to both schemes. So a scheme switch is always a repaint.
 
-The cascade follows Mermaid's own `calculate(overrides)` semantics: *seed overrides → derive → re-apply overrides* [NLE §1]. Host colours therefore flow through khroma derivation just as a Mermaid user's `themeVariables` do.
+**Scene colours.** A paint is `solid(ColorRef)`, with `ColorRef` = `token(name)` or `literal(rgba)`. Theme colours stay tokens, looked up when drawing, so scheme and contrast changes need no rebuild; palette slots are indexed tokens such as `borderColorArray[3]`. `classDef fill:#f96` becomes a literal on that element. This settles the clash between the architecture doc's "tokens, not colours" and literal colours. The scene is internal to each implementation, so gradient paints can be added later without migration.
 
-1. **merfolk defaults.** Per-family theme family and look. This mirrors Mermaid's per-diagram-type defaults, then the global default [NLE §1].
-2. **Host defaults**, from `MermaidStyle` in the SwiftUI Environment or Compose CompositionLocal (§4). These *replace* tier 1 field by field.
-3. **Source config.** A family-scoped value beats a global one within the source, as in Mermaid.
-   - The named `theme` is resolved to its **family**, and the system picks the variant. `theme: dark` in light mode means "the `default` family, dark variant pinned" only if `SourcePolicy.pinScheme` is on (§9 Q2).
-   - `themeVariables` are merged as **seed overrides**.
-4. **Source element styles.** `classDef`/`style` become scoped literal tokens [ARCH §6], exactly as in Mermaid (they beat the palette).
-5. **Host locks.** Any token, the `look`, or the font can be locked, and a lock beats tiers 3–4. `SourcePolicy` is the coarse version: `honorAll | colorsOnly | elementStylesOnly | ignore`.
-6. **System adaptations**, applied to the *resolved* tokens, in this order:
-   1. variant selection (scheme × contrast);
-   2. Reduce Transparency (flatten alpha fills over the background; mark translucent shadows `decorative`);
-   3. the optional contrast floor (§5.5), which may adjust even literal `classDef` colours if the host opts in.
-7. **Renderer effect policy.** It chooses a degradation rung per effect (§5.3–5.4). It **never** changes metrics or colours. It only swaps an effect for a cheaper rung whose fallback the core already computed.
+**merfolk-only tokens:** `shadowColor` (colour with alpha; light black 6%, dark black 24%) and `shadowOffset` (geometry, 4,4). All others are Mermaid names, so a Mermaid `themeVariables` map passes through unchanged.
 
-Derivation runs **once** over the merged seed set of tiers 1–5. Then the explicit overrides of *derived* tokens from tiers 2–5 are re-applied in tier order. This reproduces Mermaid exactly when tiers 2, 5 and 6 are empty.
+## 4. Precedence
 
-**Cache keys.** Only tiers 1–5 can change metric or geometry tokens; tier 6 changes paint only. The exception is `contrast: high`, which may bump stroke width (geometry), so it triggers a scene rebuild, not a relayout.
+One order, lowest to highest:
 
-- metric tokens → layout and scene cache key [ARCH §3.5];
-- geometry tokens → scene key only;
-- paint → neither.
+1. **merfolk default:** the neo-lite palette and sizes.
+2. **Host style:** colours and font from `MermaidStyle` (§8).
+3. **Source config:** `themeVariables` in frontmatter `config:` or `%%{init}%%`. A family-scoped value beats a global one.
+4. **Source element styles:** `classDef` with `class`, `style`, `linkStyle`, on single elements.
 
-## 3. Token set
+- **Host below source, as in Mermaid**, where `mermaid.initialize()` loses to the diagram's config. An author who sets colours expects to see them.
+- **A host that must win sets `sourceTheme = .ignore`**, which drops level 3. Per-token locks are after v1.
+- **Level 4 always applies**, because element styles usually carry meaning. Their literals have one value for both schemes, so `fill:#fff` stays white in dark mode.
+- **Scheme and contrast are not levels.** The scheme picks which value each level supplies; the contrast rule (§6) runs last, on theme tokens only.
 
-### 3.1 Three tiers
+**Derivation**, as in Mermaid: merge the seeds from levels 1–3; run the current scheme's derivation once; re-apply explicit overrides of derived tokens, level 2 then 3; apply level 4 per element when building the scene. With no host style this equals Mermaid's output, which the token tests check.
 
-| Tier | Examples | Changes trigger | In cache key |
-|---|---|---|---|
-| **Metric** | `fontFamily`, `fontSize`, `fontWeight`, per-family font sizes (`messageFontSize`, …), `look`, padding tables, `nodeSpacing`/`rankSpacing`, wrap width, font scale | relayout | layout + scene |
-| **Geometry** | `radius`, `strokeWidth`, `cornerStyle` (`circular` \| `continuous`), shadow `dx/dy/spread`, arrow margin, dash arrays | scene rebuild from cached Positioned Layout (cheap) | scene |
-| **Paint** | every colour (`mainBkg`, `nodeBorder`, `lineColor`, `cScale*`, `borderColorArray[i]`…), gradient stops, shadow colour/opacity/blur radius, opacities | repaint | none |
+## 5. Resolution and the hard shadow
 
-- **Why geometry is a separate tier.** The 12 vs 3 radius and the 2 vs 1 stroke width don't move nodes [NLE §2.3], so a whole relayout is waste. They do change the paths the core emits, such as rounded-corner cubics and shortened edges, so a pure repaint would need every renderer to rebuild geometry. The middle tier keeps renderers dumb.
-- **Blur radius is paint.** It doesn't change any emitted geometry, and the ladder may drop it.
+**In-process, in each language.** The Kotlin core (no Android dependencies) and the Swift package each hold:
 
-### 3.2 Names
+- **a khroma port:** `adjust`, `darken`, `lighten`, `invert`, `isDark`, `mix`, `transparentize`, `rgba`, plus `mkBorder` from `theme-helpers.js`. Output must be bit-exact, including the HSL round trip and rounding;
+- **ports of `theme-redux-color.js` and `theme-redux-dark-color.js`**, one to one, bugs included (for example, operator precedence in `quadrantPointFill` ignores a user value during derivation; the re-applied override fixes it). Fixes are opt-in under `compat: false`;
+- **a resolver:** `resolve(hostStyle, sourceConfig, scheme, contrast) → ResolvedTheme`, an immutable, hashable value holding every token's colour plus the metric and geometry values. Views with equal inputs share one cached result.
 
-- **Paint tokens.** These are Mermaid's `themeVariables` names (about 220), unchanged, so `themeVariables` in a source or host JSON is a pass-through [ARCH §6].
-- **New merfolk tokens:** `shadowColor`, `shadowOpacity`, `shadowBlur`, `shadowDx`, `shadowDy`, `focusRing`, `selectionFill` (for tap highlight), and `hcBorderBoost` (geometry; stroke-width delta under high contrast, default +0.5 pt (proposed)).
-- **Gradient tokens.** `useGradient`, `gradientStart` and `gradientStop` are kept. Add an optional `gradientStops: [{offset, color}]` and `gradientAngle` (default 0°, matching Mermaid's horizontal bbox gradient).
-- **Palette arrays** stay arrays (`borderColorArray`, `bkgColorArray`, `cScale0..11`), with Mermaid's `colorIndex mod len` stamping.
+The view converts platform colours (a dynamic `UIColor`, SwiftUI or Compose `Color`) to one sRGB value per scheme before calling the resolver; `CGColor` is static, so iOS must re-resolve per trait anyway [RTV §2.2].
 
-### 3.3 khroma port
+**The hard shadow is an ordinary fill.** For each element Mermaid shadows, the scene builder emits, just before the element's own fill, a `fillPath` of its outline moved by `shadowOffset` and painted with `token(shadowColor)`. No filter, blur or offscreen pass, so it draws the same on every OS version. Multi-part shapes (a cylinder and its lid, a sequence actor figure) get one covering outline, so overlaps don't darken. Turning the shadow off sets `shadowColor` to transparent; players skip zero-alpha fills, so it is a repaint.
 
-Port `adjust`, `darken`, `lighten`, `invert`, `isDark`, `mix`, `transparentize` and `rgba` from khroma (MIT), plus `mkBorder` from `theme-helpers.js`, as `merfolk-theme::khroma`.
+## 6. Accessibility and system settings
 
-- **Bit-exactness is the bar.** The HSL round-trip and rounding must match, because it is tested against mermaid's own output (§8).
-- **Each theme is a Rust struct** with `seed()` and `update_colors()` mirroring the JS class 1:1. That includes known quirks, such as `quadrantPointFill`'s operator-precedence bug, where `a || isDark(x) ? lighten : darken` ignores a user value during derivation (the override is re-applied afterwards) (`theme-redux-color.js`).
-- **Fixes need a flag.** Each fix is opt-in under `compat: false`.
+- **Dark mode** follows the system unless the host pins `colorScheme`. Repaint.
+- **Increase Contrast** (iOS `colorSchemeContrast == .increased`; Android `UiModeManager.getContrast() ≥ 0.5`, API 34+, range −1 to 1, threshold proposed) switches to a strong-border palette: `clusterBorder` and all 12 palette borders take the resolved `nodeBorder`, fills keep their hues, and the shadow turns off. Element-style literals are untouched. Reason: palette borders measure 1.5–2.7:1 against their fills and the cluster border 1.78:1, below WCAG 2.2's 3:1 for non-text graphics; `nodeBorder` is 14.8:1 on white [NLE §4]. No new colour values needed.
+- **Reduce Transparency** (iOS) turns the shadow off. Android has no direct equivalent **(uncertain)**.
+- **Font scale** is metric, so a relayout. Android uses `TypedValue.applyDimension` because Android 14+ scales nonlinearly up to 200%. Padding does not scale with the font.
+- **Reduce Motion:** v1 draws no animation; Mermaid's animated edges are static.
 
-### 3.4 Effect tokens → scene
+## 7. Tests
 
-Looks decide *which* elements get effects; tokens decide *what* they look like. The core emits effects into the scene's side tables (§5.1), each with a precomputed fallback. The renderer never re-derives colours.
+- **Token equality.** The oracle recorder [ARCH §9.1] dumps Mermaid's `getThemeVariables(overrides)` for both `redux` colour themes, with no overrides, fuzzed seed overrides and derived overrides. Both resolvers must produce identical `#rrggbb[aa]` strings. The dumps live in the shared conformance corpus.
+- **Size tests.** Node sizes against the neo padding tables, sequence band heights and edge shortening, under the deterministic test text measurer. Tolerance 0.5 px (proposed).
+- **Scene tests.** With the deterministic measurer and circular corners, Kotlin and Swift must emit the same scene per fixture, shadows and token references included. This catches drift between the two implementations without images.
+- **Golden images:** one renderer per platform (the CoreGraphics player on iOS with swift-snapshot-testing at @3x; the Canvas player on Android with Roborazzi or an on-device test **(uncertain: tool choice)**) × light and dark × about 60 shared fixtures covering every shape, palette-coloured clusters, `classDef` literals, dotted and thick edges, long labels and a large font scale. Plus about 5 with Increase Contrast (proposed). Roughly 125 images per platform. Fonts differ by platform, so images are compared within a platform only; thresholds follow [ARCH §9.2]. Nothing in v1 depends on the GPU or API level, so one Android API level suffices.
 
-## 4. Host customisation APIs
+## 8. Host style API
 
-### 4.1 Swift
+The host sets a style value. The view reads the scheme, contrast, transparency and font scale itself.
 
 ```swift
-public struct MermaidStyle: Sendable {
-    public var themeFamily: MermaidThemeFamily = .automatic   // .reduxColor, .neo, .classic, .custom(...), .system
-    public var look: MermaidLook = .automatic                 // .classic, .neo, .native, .automatic (per family default)
-    public var font: MermaidFont = .system                    // .system (SF Pro, Dynamic Type), .named("Inter"), .mermaidCompatible
-    public var tokens: MermaidTokens = [:]                    // seed or derived overrides: [.primaryColor: .dynamic(light:, dark:)]
-    public var locks: Set<MermaidTokenKey> = []
-    public var sourcePolicy: MermaidSourcePolicy = .honorAll
-    public var effects: MermaidEffectPolicy = .balanced       // .full, .balanced, .fast, .custom(...)
-    public var contrastFloor: MermaidContrastFloor = .off     // .wcagAA, .wcagAAA, .apca(lc:)
+public struct MermaidStyle: Sendable, Hashable {
+    public var font: MermaidFont = .system                  // .system, .named("Inter")
+    public var colorScheme: MermaidColorScheme = .automatic // .automatic, .light, .dark
+    public var colors: [MermaidToken: MermaidColor] = [:]   // precedence level 2
+    public var sourceTheme: MermaidSourceTheme = .honor     // .honor, .ignore (drops level 3)
+}
+public struct MermaidToken: Hashable, Sendable, RawRepresentable { // any themeVariables name
+    public static let mainBkg, nodeBorder, lineColor /* … */: MermaidToken
+    public static func borderColor(slot: Int) -> MermaidToken
+}
+public struct MermaidColor: Hashable, Sendable {
+    public init(_ color: Color)                 // dynamic colours resolved per scheme
+    public init(light: Color, dark: Color)
 }
 
-MermaidView(source)
-    .mermaidStyle(.init(themeFamily: .system, look: .native))
-    .mermaidToken(.nodeBorder, Color.accentColor)             // convenience; accepts SwiftUI Color, resolved per trait
+MermaidView(source).mermaidStyle(MermaidStyle(colors: [.nodeBorder: MermaidColor(.accentColor)]))
 ```
-
-- **Plumbing.**
-  - `.mermaidStyle` writes an `EnvironmentValues.mermaidStyle` key.
-  - The view reads `colorScheme`, `colorSchemeContrast`, `accessibilityReduceTransparency`, `accessibilityReduceMotion` and `dynamicTypeSize` from the Environment. They are not passed by hand.
-  - UIKit `MermaidUIView` has `style: MermaidStyle` and observes `traitCollectionDidChange` / `registerForTraitChanges` (iOS 17).
-- **Dynamic colours.** A token may be a `UIColor` dynamic provider. The binding resolves it per variant (`resolvedColor(with:)` for light/dark × contrast) into the 2–4 variant tables *once*, so the core still sees literals [RTV §2.2 on `CGColor` being static].
-- **`.system` family on iOS** maps seeds to semantic colours:
-
-| merfolk seed / token | iOS |
-|---|---|
-| `background` | `.systemBackground` |
-| `mainBkg` | `.secondarySystemBackground` |
-| `clusterBkg` | `.tertiarySystemBackground` (or `systemGroupedBackground`) |
-| `nodeBorder` | `.label` at 85% → flattened, or `.opaqueSeparator` for `native` |
-| `clusterBorder` | `.separator` → flattened opaque |
-| `lineColor`, `arrowheadColor` | `.secondaryLabel` → flattened |
-| `primaryTextColor`, `textColor` | `.label` |
-| `noteBkgColor` / `noteBorderColor` | `.systemYellow` tint 15% / `.systemYellow` |
-| `borderColorArray` | `systemPink, systemTeal, systemOrange, systemCyan, systemGreen, systemPurple, systemRed, systemYellow, systemIndigo, systemMint, systemBlue, systemBrown` |
-| `bkgColorArray` | same hues at 12% over `background`, flattened |
-| accent (selection, focus) | `tintColor` |
-
-"Flattened" means alpha-composited over the variant's background at resolve time. This keeps the scene opaque, which Reduce Transparency needs anyway, and avoids per-pixel blending.
-
-### 4.2 Kotlin
 
 ```kotlin
 data class MermaidStyle(
-    val themeFamily: MermaidThemeFamily = MermaidThemeFamily.Automatic,
-    val look: MermaidLook = MermaidLook.Automatic,
-    val font: MermaidFont = MermaidFont.System,
-    val tokens: MermaidTokens = MermaidTokens.Empty,
-    val locks: Set<MermaidTokenKey> = emptySet(),
-    val sourcePolicy: MermaidSourcePolicy = MermaidSourcePolicy.HonorAll,
-    val effects: MermaidEffectPolicy = MermaidEffectPolicy.Balanced,
-    val contrastFloor: MermaidContrastFloor = MermaidContrastFloor.Off,
+    val font: MermaidFont = MermaidFont.System,                          // System, Named("Inter")
+    val colorScheme: MermaidColorScheme = MermaidColorScheme.Automatic,  // Automatic, Light, Dark
+    val colors: Map<MermaidToken, MermaidColor> = emptyMap(),            // precedence level 2
+    val sourceTheme: MermaidSourceTheme = MermaidSourceTheme.Honor,      // Honor, Ignore
 )
+@JvmInline value class MermaidToken(val name: String)   // NodeBorder, borderColor(slot), any name
+data class MermaidColor(val light: Int, val dark: Int)  // ARGB; Compose helper takes Color
 
-val LocalMermaidStyle = compositionLocalOf { MermaidStyle() }
-
+val LocalMermaidStyle = staticCompositionLocalOf { MermaidStyle() }
 CompositionLocalProvider(LocalMermaidStyle provides MermaidStyle(
-    themeFamily = MermaidThemeFamily.fromColorScheme(MaterialTheme.colorScheme, darkScheme = …),
-    look = MermaidLook.Native,
-)) { Mermaid(src) }
+    colors = mapOf(MermaidToken.NodeBorder to MermaidColor(brand, brandDark)),
+)) { Mermaid(source) }
 ```
 
-- **Plain Android View hosts.** `MermaidView.style` is set from XML attributes or code. The view reads `uiMode`, `UiModeManager.getContrast()` (API 34+, with a listener) and `AccessibilityManager.isHighContrastTextEnabled()` (API 36+, with a listener). Font scale goes through `TypedValue.applyDimension` [NLE §4].
-- **`fromColorScheme`.** This works with Material You dynamic colour (API 31+) or any static M3 scheme. It needs **both** light and dark schemes to fill the family. If the host passes only one, merfolk derives the other via khroma, and the result is marked approximate.
-
-| merfolk | Material 3 role |
-|---|---|
-| `background` | `surface` |
-| `mainBkg` | `surfaceContainerLow` |
-| `clusterBkg` | `surfaceContainer` |
-| `nodeBorder` | `outline` |
-| `clusterBorder` | `outlineVariant` (checked against 3:1; bumped to `outline` under high contrast) |
-| `lineColor` / `arrowheadColor` | `onSurfaceVariant` |
-| `textColor`, `primaryTextColor` | `onSurface` |
-| `noteBkgColor` / `noteTextColor` | `tertiaryContainer` / `onTertiaryContainer` |
-| `primaryColor` (seed for derivations) | `primaryContainer` |
-| `borderColorArray` | 12 fixed hues **harmonised** toward `primary` (`MaterialColors.harmonize`-equivalent, ported to Rust so iOS can use it too) |
-| `bkgColorArray` | tone-90 (light) / tone-30 (dark) of those hues |
-
-### 4.3 Shared rules
-
-- **Two kinds of input.** Both bindings accept a raw `themeVariables`-compatible JSON / `merfolk.theme` document [ARCH §6], for parity with web Mermaid, and typed builders.
-- **Theme objects are values.** They are immutable and hashable, so a theme switch is a cheap repaint and two views with the same style share cache entries.
-- **`MermaidFont`:**
-  - `.system` measures and draws with the platform UI font at `fontSize` × Dynamic Type / font scale.
-  - `.mermaidCompatible` resolves Mermaid's family list. Arial is almost never on Android, so it measures with "Liberation Sans/Arimo-like" metrics **(uncertain availability)** and exists for golden parity.
-  - `.named(...)` uses a host-provided font.
-
-## 5. Scene primitives and degradation
-
-### 5.1 New scene entries ([ARCH §3.5] scene v0 addition)
-
-```
-paints[i] =
-  | Solid { color: ColorRef }                                   // ColorRef = Token(id) | Literal(rgba)
-  | LinearGradient { units: BBox|User, start: (x,y), end: (x,y),
-                     stops: [(offset, ColorRef)], spread: Pad|Repeat|Reflect,
-                     fallback2: [ColorRef; 2], fallbackSolid: ColorRef }
-  | RadialGradient { units, center, radius, focal?, stops, spread,
-                     fallback2, fallbackSolid }
-
-effects[i] =
-  | DropShadow { shape: SameAsOp | Path(path_id) | RRect{rect, radii},  // explicit = the "shadowPath"
-                 dx, dy, spread,                                          // geometry (pt)
-                 blur: f32,                                               // paint; sigma in pt (0 = hard)
-                 color: ColorRef, opacity: f32,
-                 knockout: bool,                                          // true: only draw outside the shape (opaque fills)
-                 sliver: Option<path_id>,                                 // core-computed visible region for rect/rrect + hard
-                 importance: Decorative | Meaningful,
-                 fallbackOutline: Option<ColorRef> }                      // for rung 2
-  | InnerShadow { … same fields, drawn clipped inside the shape … }      // v1, capability-flagged
-
-ops:  FillPath{path, paint, effect?}, StrokePath{path, stroke, paint, effect?},
-      PushGroup{…, effect?}   // a group effect applies to the union silhouette of the group
-```
-
-- **The core always emits an explicit shadow `shape`** whenever it knows the outline, which is always for nodes. It is the cross-platform analogue of `CALayer.shadowPath`, and the thing that makes shadows cheap everywhere [NLE §3.1].
-- **`fallback*` values are computed in the core.** Renderers degrade without colour maths, and every renderer degrades to the *same* colour.
-  - For gradient **strokes** on node borders, the core sets `fallbackSolid` to the theme's `nodeBorder`. That is Mermaid's own non-gradient value [NLE §2.2], not a mean.
-  - For gradient **fills**, `fallbackSolid` is the offset-weighted mean of the stops in sRGB, which matches SVG's default interpolation.
-  - `fallback2` is the first and last stop.
-- **Group effects** (mindmap nodes, sequence actor groups) use the union silhouette. The core emits it as one path, so renderers never rasterise a group to find its alpha.
-
-### 5.2 Renderer capability declaration
-
-Each renderer publishes `RendererCaps` at runtime. The values can depend on the device: Android API level, Canvas2D browser, CMP target.
-
-```rust
-pub struct RendererCaps {
-    pub linear_gradient: Support,         // Native | Approx2Stop | None
-    pub radial_gradient: Support,
-    pub gradient_stroke: Support,
-    pub shadow_hard: Support,             // practically always Native
-    pub shadow_blur: BlurSupport,         // Native{max_sigma} | Baked{max_sigma, cache_bytes} | None
-    pub inner_shadow: Support,
-    pub continuous_corners: bool,         // informational; the core emits paths anyway
-    pub offscreen_free_blur: bool,        // true if blur does not imply a per-frame offscreen pass
-}
-```
-
-| Renderer | linear / radial / stroke | shadow_blur | inner_shadow |
-|---|---|---|---|
-| iOS CoreGraphics player | Native (clip + `drawLinearGradient`; stroke via `replacePathWithStrokedPath`) | Native (`setShadow`, baked into backing store) | Native (clip + inverted-path shadow) |
-| Android Canvas player, API ≥ 28 | Native (`LinearGradient`/`RadialGradient`) | **Baked** (Alpha8 bitmap + `BlurMaskFilter` on a software canvas, cached, then drawn as an image tinted with `SRC_IN`), the Compose 1.9 technique [NLE §3.2] | Baked |
-| Android Canvas player, API 24–27 | Native | Baked (same; `setShadowLayer` is not used anywhere) | Baked |
-| Compose player | Native (`Brush`) | Baked (same cache), or `Modifier.dropShadow`'s `ShadowContext` when a per-node composable is used | Baked |
-| CMP / Skia | Native | Native (Skia mask-filter blur) **(uncertain until measured)** | Native |
-| Canvas2D (TS) | Native | Baked (offscreen canvas sprite). Never `shadowBlur` per frame | Baked |
-| Flutter | Native (`ui.Gradient`) | Native (`MaskFilter.blur`); rrect fast path | Native |
-| SVG export | Native (`<linearGradient>`) | Native (`feDropShadow`, Mermaid-identical) | Native |
-
-- **Baked-shadow cache.**
-  - Key: `(shape hash, sigma, spread, device scale bucket)`.
-  - Rrects bake **one nine-patch** per (radii, sigma) and stretch it, so a flowchart of N same-radius nodes bakes about one sprite.
-  - Paths bake per path.
-  - Budget: 4 MB per process (proposed); LRU.
-
-### 5.3 Degradation ladders
-
-The renderer starts at the policy's target rung (§5.4) and steps *down* if the effect is unsupported or over budget. It never steps up past the target.
-
-**Drop shadow**
-
-| Rung | Rendering | When |
-|---|---|---|
-| S0 blurred | full `blur`, offset, colour | `full`, or `balanced` if `offscreen_free_blur` or baked |
-| S1 hard | silhouette (or `sliver`) filled at `(dx,dy)` with colour×opacity | blur unsupported/over budget; `balanced` without cheap blur. For redux themes **S1 = S0** (blur 0), so they are always faithful |
-| S2 outline | 1 px (hairline × scale) stroke in `fallbackOutline` (shadow colour composited over the background, ≥ 3:1 if `Meaningful`) on the shadowed sides only | `fast`; Reduce Transparency |
-| S3 none | nothing | `fast` with `Decorative`; very large diagrams; Increase Contrast |
-
-**Gradient (fill or stroke)**
-
-| Rung | Rendering | When |
-|---|---|---|
-| G0 native | all stops | `Native` |
-| G1 two-stop | `fallback2` | `Approx2Stop` renderers; `balanced` with > 4 stops (proposed) |
-| G2 solid | `fallbackSolid` (strokes: `nodeBorder`) | `None`; `fast`; Increase Contrast (always, since gradients make borders harder to read) |
-
-Radial gradients without native support go G0 → G2. Faking radial with linear looks wrong.
-
-**Inner shadow:** I0 native/baked → I1 1 px inner stroke in a darkened fill (khroma `darken(fill, 8)`) → I2 none.
-
-### 5.4 Renderer policy
-
-```
-MermaidEffectPolicy {
-  quality: Full | Balanced | Fast,               // default Balanced
-  auto: {
-    duringZoomGesture: Fast,                     // pinch / programmatic zoom animation; restore on end (no fade if Reduce Motion)
-    duringFling: None,                           // don't downgrade on list scroll — see below
-    largeDiagram: { shadowedElements > 300 → shadows S1, > 1500 → S3 } (proposed),
-    lowPower: Balanced→Fast,                     // iOS isLowPowerModeEnabled; Android isPowerSaveMode; thermal ≥ serious
-    reduceTransparency: shadows ≤ S2, alpha fills flattened (tier 6),
-    increaseContrast: gradients G2, shadows S3, strokes + hcBorderBoost,
-  }
-}
-```
-
-- **No downgrade on list scroll by default.** Swapping effects mid-scroll pops visibly, and with merfolk's draw model it buys nothing:
-  - iOS bakes the diagram into a backing store, so scrolling only composites a texture.
-  - Android replays the display list, but baked shadows make a blurred shadow cost one image draw.
-  - "Downgrade while scrolling" is offered (`duringFling: Fast`) only for hosts with exotic custom renderers.
-- **Zoom is different.** Re-rasterising tiles at each scale re-pays blur on iOS, and gesture frames are where hitches show.
-- **Budget check.** Each player counts offscreen passes and blur area per frame in debug builds. The target for `balanced` is **zero offscreen passes** (proposed).
-- **Policy is per view.** It is part of `MermaidStyle.effects` and never enters the cache key.
-
-### 5.5 Accessibility and system settings
-
-- **Increase Contrast / high contrast.**
-  - Switch to the family's `-hc` variant. Its tokens are tuned so that all text is ≥ 7:1, borders and edges are ≥ 4.5:1 against both the fill and the background, and palette borders are ≥ 3:1 against their fills.
-  - Today's redux-color palette borders measure 1.5–2.7:1 against their own fills [NLE §4], so this needs new values, not a thicker stroke.
-  - Add `hcBorderBoost` (geometry). Gradients go to G2 and shadows to S3.
-- **Reduce Transparency.**
-  - Flatten every alpha fill (pie 0.7, venn 0.1, gantt section 20% bands, palette tints) over its *actual* backdrop. The core knows the backdrop for containers; otherwise it uses the diagram background.
-  - Shadows drop to ≤ S2.
-- **Reduce Motion.** Mermaid `animate`/`animation` edges render static (a solid or dashed pattern, no `dashoffset` animation). Zoom-to-fit and quality transitions don't animate.
-- **Dark mode.**
-  - A variant switch, so it is a repaint.
-  - **Deviation:** Mermaid's 6% *white* hard shadow on dark themes reads as a glow or misregistration on OLED. neo-lite uses `shadowColor` black at 24% (proposed) in dark variants. If that fails visual review, S3 is the alternative (§9 Q5).
-- **Font scale.** This is a metric input [ARCH §3.5, RTV §4]. Android uses `TypedValue.applyDimension` for nonlinear scales. Padding is *not* scaled with font (Android guidance: "don't use sp for padding").
-- **Contrast floor** (opt-in, `MermaidStyle.contrastFloor`).
-  - After tier 6, the core audits every text/fill and border/background pair against WCAG 2.2 (4.5:1 text, 3:1 non-text) or an APCA Lc target.
-  - It nudges the *foreground* L* in OKLCH until the pair passes, or picks black/white text.
-  - This also covers literal `classDef` colours in dark mode [ARCH §14.6].
-  - Off by default, because it changes author-chosen colours.
-  - `contrast_audit(scene)` is always available for tooling and tests.
-
-## 6. Looks
-
-### 6.1 `classic`
-
-Port Mermaid's: classic padding, no shadows or gradients (selectors are neo-scoped [NLE §2.1]).
-
-### 6.2 `neo`
-
-- **Port Mermaid's metric branches as data.** A per-shape padding table [NLE §2.4] and the sequence band model.
-- **Edge margins become geometry.** The core shortens the path at the marker instead of emitting Mermaid's dasharray trick.
-- **Shadows** go on the same element classes as Mermaid. Effect parameters come from the theme's shadow tokens:
-  - redux themes: `dx=dy=4, blur 0, 6%`;
-  - neo themes: `dx=0, dy=1, blur 2, 25%`;
-  - classic-family themes: `dx=1, dy=2, blur 2, rgba(185,185,185,…)`.
-- **Gradients:** node borders use `Paint::LinearGradient{units: BBox, 0°}` when `useGradient`. Fallback is `nodeBorder`.
-
-### 6.3 `native` (new, merfolk-only)
-
-This is the "even more mobile-specific" option. It uses neo metrics, so its layouts equal neo's and switching `neo` ↔ `native` costs a scene rebuild only. That works if `native` keeps neo's font metrics; when the system font differs from the theme font, it is a relayout anyway.
-
-| | iOS | Android |
-|---|---|---|
-| Font | SF Pro Text, Dynamic Type `.subheadline` (15 pt) for labels (proposed) | Roboto / Roboto Flex, M3 `bodyMedium` (14 sp) |
-| Node shape | continuous corners, radius 10 (proposed) | M3 shape "medium" 12 dp |
-| Containers | radius 14, `secondarySystemBackground`-tier fill, no border unless Increase Contrast | `surfaceContainer` fill, `outlineVariant` border |
-| Depth | **fill tiers, no shadow** (HIG) | **tonal elevation, no shadow** (M3 surface containers) |
-| Strokes | 1 pt `opaqueSeparator`; edges 1.5 pt `secondaryLabel` | 1 dp `outline`; edges 1.5 dp `onSurfaceVariant` |
-| Accent | `tintColor` on selection/focus | `primary` |
-| Palette | system hues (§4.1) | harmonised hues (§4.2) |
-
-- **Zero effects.** `native` needs no blur and no gradient, so every quality rung renders it identically. It is the cheapest and the most dark-mode-robust look.
-- **Platform-specific defaults on purpose.** An iOS and an Android app rendering the same source will differ in font and corners. Hosts wanting cross-platform identity pick `neo`.
-
-## 7. Defaults: what merfolk renders out of the box
-
-**Recommendation: "neo-lite" for the ten families Mermaid 12 defaults to `redux-color` + `neo`.** That is family `redux-color` (light/dark/hc) with look `neo`, plus four changes:
-
-1. **Font.** `MermaidFont.system` (SF Pro / Roboto) at 14 pt/sp, weight regular, and 600 where redux uses 600.
-   - The alternative is bundling Recursive (OFL-1.1; ~56 KB latin `wght` woff2, more as TTF (est.)). It would match mermaid.live only where the browser also loads Recursive, which mermaid does not do by default [NLE §2.3].
-   - Offer `.mermaidCompatible` and a downloadable Recursive font pack.
-2. **Dark-mode shadow:** black 24% instead of white 6% (§5.5).
-3. **`-hc` variants** with contrast-corrected palette borders (§5.5).
-4. **iOS: continuous corners** at the same radius. The silhouette deviates by < 1 px at r=12 (est.).
-
-**Other families** (pie, gantt, mindmap, timeline, git, …) keep Mermaid's per-family default, `default` + `classic`, with the same font change. Unifying everything under neo-lite is §9 Q1.
-
-**Why neo-lite and not neo-faithful or `native`:**
-
-- **Cost is already settled.** Faithful neo for the default themes is S1 plus no gradients, which is cheap everywhere [TL;DR]. So cost doesn't decide between faithful and lite. Fidelity and mobile ergonomics do.
-- **Fidelity.** Every geometry, palette and effect value matches mermaid.live. Authors who tuned diagrams there, and LLM-generated diagrams seen in GitHub/web previews, look the same, modulo font.
-- **The four changes target known mobile failures:**
-  - unbundled-font metric drift (1);
-  - OLED dark mode (2);
-  - accessibility (3);
-  - platform feel at no layout cost (4).
-- **Against `native` as the default.** It reads as "app UI" rather than "diagram". It also makes merfolk's output diverge per platform, which hurts the "same diagram everywhere" story and makes golden tests double. It is one line for a host to opt into.
-- **Against neo-faithful as the default.** It needs Recursive bundled and keeps the dark-mode glow. It is available as `MermaidStyle.mermaidFaithful` (family `redux-color`, look `neo`, font `.mermaidCompatible`, all deviations off) for parity testing.
-
-`quality` defaults to `balanced`. With the default themes it renders identically to `full`.
-
-## 8. Conformance
-
-1. **Token equality (khroma port).**
-   - The oracle recorder [ARCH §9.1] dumps `getThemeVariables(overrides)` for all 11 themes. Inputs: no overrides, a fuzzed set of seed overrides, and derived overrides.
-   - merfolk's `resolve()` must produce **identical strings** after colour normalisation (`#rrggbb[aa]`).
-   - This test is cheap and decisive. It runs in Rust CI.
-2. **Metric tests.**
-   - Node sizes under `look: neo` versus the padding tables, using the deterministic measurer [RTV §1].
-   - Sequence band heights.
-   - Edge shortening versus the dasharray-implied visible length. Tolerance 0.5 px (proposed).
-3. **Scene tests.** Snapshot the scene JSON per (fixture × look × family) to show the right effects and paints are emitted, with fallbacks. This is renderer-independent.
-4. **Reference rasterizer.**
-   - A Rust `merfolk-raster` (tiny-skia; dev-only; no text, or text via the deterministic font) renders scene JSON at every rung.
-   - It is the cross-renderer oracle. Native renderers are compared to it, not to each other.
-5. **Golden images per renderer.**
-   - Matrix: {iOS CG, Android Canvas, Compose, later CMP/TS/Flutter} × {S0/G0, S1/G1, S2/G2, S3} forced via a test-only `RendererCaps` override × {light, dark, hc} × {neo, classic, native} over a ~60-fixture "look corpus".
-   - Pixel diff thresholds follow [ARCH §9.2].
-   - **Android must run on real emulators** at API 24, 28, 31 and 35, because the HW gates are the point. Paparazzi/layoutlib renders in software and would hide them. Use Roborazzi or on-device screenshot tests **(uncertain: tool choice)**.
-   - iOS uses swift-snapshot-testing at @2x and @3x.
-6. **Mermaid visual parity** (informational, not gating). Compare mermaid.live SVG rasterised by resvg with the reference rasterizer for neo-faithful, using perceptual diff (SSIM) and per-node colour sampling. Font differences make pixel equality impossible.
-7. **Accessibility audits.**
-   - `contrast_audit` over every built-in family × variant × fixture. CI fails if any `-hc` variant pair is below its target.
-   - Standard variants report but don't fail, since they are Mermaid-faithful.
-8. **Performance budgets.**
-   - Scrolling-list benchmark (50 mixed diagrams): XCTest `XCTOSSignpostMetric.scrollingAndDecelerationMetric` hitch ratio, and Android Macrobenchmark `FrameTimingMetric`.
-   - Targets: 0 offscreen passes at `balanced` (Instruments "Color Offscreen-Rendered"; Android GPU overdraw ≤ 2× over diagram area) (proposed).
-   - Baked-shadow cache hit rate ≥ 95% after first frame (proposed).
+- iOS: `.mermaidStyle` sets a SwiftUI Environment value; the view reads `colorScheme`, `colorSchemeContrast`, `accessibilityReduceTransparency` and `dynamicTypeSize`. UIKit `MermaidUIView` has `var style` and re-resolves on trait changes.
+- Android: plain Views set `MermaidView.style`; the view reads `uiMode`, `UiModeManager.getContrast()` with its listener (API 34+) and the font scale.
 
 ## 9. Open questions for the owner
 
-1. **Unify families under neo-lite?** Mermaid 12 still renders ~23 families with `default` + `classic`. Should merfolk default *all* families to `redux-color` + `neo` for a consistent mobile look (a deliberate deviation), or mirror Mermaid per family?
-2. **Source `theme:` vs system dark mode.** When a source says `theme: dark` (or `forest`) and the device is in light mode, should merfolk:
-   - (a) honour it literally, as Mermaid does;
-   - (b) map it to its family and follow the system scheme (proposed default);
-   - (c) let the host decide via `SourcePolicy`?
-   This matters for chat apps rendering LLM output, where `theme: dark` is common.
-3. **Is `native` worth building in M-early,** or should it wait until hosts ask? It's cheap to render but adds a golden-test axis per platform.
-4. **The `neo-dark` stroke width** (1 vs `neo`'s 2). Normalise the family to 2 (proposed, a deviation), or keep Mermaid's value and accept that neo↔neo-dark is a scene rebuild rather than a repaint?
-5. **Dark-mode shadow deviation.** Black 24% (proposed), none, or Mermaid's white 6%?
-6. **Bundle Recursive?** A ~56 KB+ font for parity with mermaid.live sites that load it, versus the system font.
-7. **Contrast floor default.** Keep it off (faithful to author colours) or turn it on in `-hc` variants only (proposed)?
-8. **Palette stability.** Mermaid assigns palette slots by declaration order, so editing a diagram reshuffles colours. That is visible in streamed LLM output as a fence grows. Should merfolk offer a stable "hash of node id → slot" mode, a deviation that is off by default?
-9. **Android `getContrast()` threshold** for switching to `-hc`: 0.5 (proposed) or only 1.0?
-10. **InnerShadow in scene v0 or v1?** Nothing in Mermaid 12 uses it. Proposal: reserve the tag in v0 and implement it in v1.
+1. **Dark-mode shadow:** black at 24% (proposed), none, or Mermaid's white at 6%?
+2. **Host below source:** is Mermaid's order, with `sourceTheme = .ignore` as the escape, right for chat-app hosts?
+3. **Increase Contrast:** is "all borders take `nodeBorder`, no shadow" enough, or should v1 ship a tuned palette?
+4. **Android contrast threshold:** `getContrast() ≥ 0.5` (proposed) or only 1.0?
 
-## 10. History
+## Appendix: After v1
+
+Designed in the 2026-11-01 proposal; the full text is in this file's git history.
+
+- **Gradients.** Mermaid uses one horizontal two-stop gradient across each shape's box, on borders only: `neo` themes `#0042eb` → `#eb0042`, `default`-family themes `primaryBorderColor` → `secondaryBorderColor`. Fallback is `nodeBorder`, Mermaid's own no-gradient value. Needs `linear`/`radial` paints with precomputed fallbacks. CoreGraphics stroke gradients need stroke-to-path plus clip.
+- **Blurred shadows.** `neo`: 0,1 offset, 2 px blur, black 25%; `default` family: 1,2, 2 px, `rgba(185,185,185,1)`. Android hardware Canvas has no blur filter; Compose 1.9 bakes a blurred Alpha8 bitmap once and caches it. iOS needs `shadowPath`. Plan: bake per (shape, blur, scale), one nine-patch per rounded-rect radius, 4 MB LRU (proposed).
+- **Inner shadow.** Unused by Mermaid 12.
+- **Capability probing and degradation ladders.** Players declare support; shadows step blurred → hard → outline → none, gradients all stops → two → solid. Fallbacks are precomputed so every player degrades to the same colours.
+- **Effect quality policy.** `full | balanced | fast`; `fast` during zoom, no downgrade while scrolling, fewer shadows above 300 and 1500 elements (proposed), step down in low power. Budget: no offscreen passes at `balanced`.
+- **Other Mermaid themes and source `theme:`.** Port the other nine themes as light/dark families sharing sizes; decide whether `theme: dark` is honoured literally or follows the system; `neo-dark`'s stroke width (1 against `neo`'s 2) breaks a repaint-only switch.
+- **`classic` look.** Mermaid's padding (rect 2p × p, p = 15), no effects; optionally Mermaid's per-family default.
+- **Mermaid-faithful preset.** Mermaid's fonts and its white dark shadow, for parity tests. Needs a Recursive font pack (OFL-1.1, 55.9 KB latin woff2; native loading of woff2 uncertain).
+- **`native` look.** neo sizes, platform styling, no effects: iOS SF Pro 15 pt, continuous radius 10, fill tiers instead of shadows; Android Roboto 14 sp, Material 3 medium shape 12 dp, tonal surfaces.
+- **`handDrawn` look.** Mermaid's RoughJS strokes, expanded to plain paths.
+- **System colour families.** iOS semantic colours (`systemBackground`, `secondarySystemBackground`, `label`, system hues for the palette) and Material 3 roles (`surface`, `surfaceContainerLow`, `outline`, `onSurface`, `primaryContainer`; needs both schemes) mapped to theme seeds.
+- **Palette harmonisation** toward the host's Material `primary`.
+- **Tuned high-contrast palettes:** text ≥ 7:1, borders ≥ 4.5:1, palette borders ≥ 3:1 on their fills, +0.5 pt stroke (proposed); Android high-contrast text (API 36).
+- **Contrast floor and audit.** Opt-in WCAG or APCA target that nudges foreground lightness, `classDef` literals included; an audit tool for CI.
+- **Full Reduce Transparency:** composite every translucent fill (pie, venn, gantt bands) over its backdrop.
+- **Locks and finer source policies** ("colours only", "element styles only").
+- **Interaction tokens:** `focusRing`, `selectionFill`.
+- **Stable palette slots** from a hash of the element id, so streamed diagrams don't reshuffle colours.
+- **Theme document input:** a `merfolk.theme` JSON file.
+- **Large test matrix.** Renderers × degradation levels × three schemes × looks (~2,160 images per renderer); Android emulators at API 24, 28, 31, 35 once effects depend on hardware; a cross-renderer reference rasterizer (the earlier Rust plan no longer fits); visual parity with mermaid.live; scroll and offscreen performance budgets.
+- **Other renderers** (Compose Multiplatform, Canvas2D, Flutter, SVG export): each needs capability entries; Canvas2D must bake shadows.
+
+## History
 
 - 2026-11-01T19:08-08:00 — Proposed.
+- 2026-11-16T00:59-08:00 — Rewritten to the v1 scope after the owner's scope decisions (2026-11-15) and the choice of separate Kotlin and Swift implementations (2026-11-16): one look, light and dark, solid paints, the hard shadow as an extra fill. Settled the design review's clashes: dash is geometry; one precedence order with the host below source config; scene colours are theme tokens or element-style literals. Removed Rust core and byte-buffer material. Effects, ladders, extra looks, high-contrast variants, locks, harmonisation and the large test matrix moved to "After v1".

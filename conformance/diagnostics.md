@@ -5,6 +5,7 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Date**: 2026-11-16T04:10-08:00 (first version: flowchart parser, milestone 1)
 - **Revised**: 2026-11-16T03:42-08:00 (`MF3004` and `MF3005` for work budgets and cancellation; Kotlin first, then Swift)
 - **Revised**: 2026-11-16T05:32-08:00 (`MF3006` for a diagram too large to lay out, which was an `MF9001` internal error; Kotlin first, then Swift)
+- **Revised**: 2026-11-16T05:55-08:00 (`MF2005`: lenient mode keeps a `.` in a dotted edge label and an `=` in a thick one, which Mermaid rejects; Kotlin first, then Swift)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Diagnostics.swift`, with the same constants in lower camel case (`NOT_A_FLOWCHART` is `.notAFlowchart`).
 
 ## Severity by mode
@@ -12,7 +13,8 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 | Codes | Strict mode | Lenient mode (default in views) |
 |---|---|---|
 | `MF1001` | error, no model | error, no model |
-| other `MF1xxx`, all `MF2xxx` | error; parsing stops, no model | warning; the statement is skipped and parsing goes on |
+| other `MF1xxx`, `MF2001` to `MF2004` | error; parsing stops, no model | warning; the statement is skipped and parsing goes on |
+| `MF2005` | never: strict mode reports `MF1004` at the same character, as Mermaid does | warning; the statement is kept |
 | `MF3001` | error, no model | error, no model |
 | `MF3002`, `MF3003` | error; parsing stops, no model | error; parsing stops, the model holds the statements before |
 | `MF3004`, `MF3005` | error, no model | error, no model |
@@ -23,7 +25,7 @@ Strict mode reports only the first error, as Mermaid stops at the first. Lenient
 
 ## Codes
 
-`MF1xxx` are syntax errors: Mermaid 12.2.0 rejects the source too. `MF2xxx` are syntax merfolk does not support yet: Mermaid usually accepts it. `MF3xxx` are host-configurable limits and host stops. `MF9xxx` are bugs in merfolk.
+`MF1xxx` are syntax errors: Mermaid 12.2.0 rejects the source too. `MF2xxx` are where merfolk and Mermaid differ: syntax merfolk does not support yet, which Mermaid usually accepts (`MF2001` to `MF2004`), and syntax lenient mode keeps although Mermaid rejects it (`MF2005`). `MF3xxx` are host-configurable limits and host stops. `MF9xxx` are bugs in merfolk.
 
 | Code | Kotlin constant | Meaning | Range |
 |---|---|---|---|
@@ -36,6 +38,7 @@ Strict mode reports only the first error, as Mermaid stops at the first. Lenient
 | `MF2002` | `UNSUPPORTED_SHAPE` | Node shapes other than `[ ]`, `( )`, `([ ])`, `{ }`, `(( ))`: `[[ ]]`, `[( )]`, `{{ }}`, `> ]`, `((( )))`, `(- -)`, `[/ /]` and the other trapezoids, `[| ]`. | the opening bracket |
 | `MF2003` | `UNSUPPORTED_EDGE` | Cross (`--x`) and circle (`--o`) heads, arrows at both ends (`<-->`), invisible links (`~~~`), edge ids (`e1@-->`), and an edge label whose two ends do not match (`x-- a -->`). | the link |
 | `MF2004` | `UNSUPPORTED_SYNTAX` | Node lists (`A & B`), class shorthand (`A:::c`), shape data (`A@{ }`), markdown strings (`` "`…`" ``), frontmatter, `%%{ }%%` directives, the `flowchart-elk` header, direction `BR`. | the construct |
+| `MF2005` | `REJECTED_BY_MERMAID` | Lenient mode only: a `.` in an unquoted dotted edge label (`A -. v1.2 .-> B`) or an `=` in an unquoted thick one (`A == x = y ==> B`). Mermaid 12.2.0's lexer never takes these as label text (its rules compile to `\.(?!)` and `=(?!)`), so Mermaid rejects the source and strict mode reports `MF1004 Unrecognized text`; lenient mode keeps the edge and its label. One per label. Message: `Mermaid rejects '.' in an unquoted dotted edge label; put the label in quotes` (or `'='` and `thick`). | the first such character |
 | `MF3001` | `SOURCE_TOO_LONG` | The source is longer than `Limits.maxSourceLength` (default 50,000 UTF-16 units). Nothing is parsed. | the part past the limit |
 | `MF3002` | `TOO_MANY_NODES` | A statement would add a node past `Limits.maxNodes` (default 2,000). The statement is not applied. | the node |
 | `MF3003` | `TOO_MANY_EDGES` | A statement would add an edge past `Limits.maxEdges` (default 500, Mermaid's `maxEdges`). The statement is not applied. | the edge |

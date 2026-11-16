@@ -17,7 +17,8 @@ public enum class Severity {
 
 /**
  * A stable diagnostic code such as `MF1003`. Codes never change meaning; new ones may be added.
- * `MF1xxx` are syntax errors, `MF2xxx` syntax merfolk does not support yet, `MF3xxx` limits and
+ * `MF1xxx` are syntax errors, `MF2xxx` where merfolk and Mermaid differ (syntax merfolk does not
+ * support yet, and syntax lenient mode keeps that Mermaid rejects), `MF3xxx` limits and
  * host stops (work budget, cancellation), and `MF9xxx` internal errors.
  */
 public class DiagnosticCode private constructor(
@@ -58,6 +59,12 @@ public class DiagnosticCode private constructor(
         /** Other syntax merfolk does not support yet, such as `&`, `:::` or frontmatter. */
         public val UNSUPPORTED_SYNTAX: DiagnosticCode = DiagnosticCode("MF2004")
 
+        /**
+         * Syntax Mermaid 12.2.0 rejects but lenient mode keeps: a `.` in an unquoted dotted edge label,
+         * an `=` in a thick one. A lenient warning only; strict mode reports [UNRECOGNIZED_TEXT], as Mermaid does.
+         */
+        public val REJECTED_BY_MERMAID: DiagnosticCode = DiagnosticCode("MF2005")
+
         /** The source is longer than [Limits.maxSourceLength]. */
         public val SOURCE_TOO_LONG: DiagnosticCode = DiagnosticCode("MF3001")
 
@@ -85,7 +92,7 @@ public class DiagnosticCode private constructor(
         /** Every code, in registry order. */
         public val ALL: List<DiagnosticCode> = listOf(
             NOT_A_FLOWCHART, INVALID_DIRECTION, UNEXPECTED_TOKEN, UNRECOGNIZED_TEXT, UNTERMINATED,
-            UNSUPPORTED_STATEMENT, UNSUPPORTED_SHAPE, UNSUPPORTED_EDGE, UNSUPPORTED_SYNTAX,
+            UNSUPPORTED_STATEMENT, UNSUPPORTED_SHAPE, UNSUPPORTED_EDGE, UNSUPPORTED_SYNTAX, REJECTED_BY_MERMAID,
             SOURCE_TOO_LONG, TOO_MANY_NODES, TOO_MANY_EDGES, WORK_BUDGET_EXCEEDED, CANCELLED, TOO_LARGE_TO_LAY_OUT,
             INTERNAL_ERROR,
         )

@@ -25,7 +25,7 @@ internal class FlowParser(
      * A link. An inline label (`-- text -->`) is kept as its range, [labelStart] to [labelEnd], and cleaned
      * only when the statement is applied: it can run over many lines to a link far ahead, and lenient
      * recovery meets it again on every one of them. [label] is the pipe label; [labelStart] is -1 without
-     * an inline label.
+     * an inline label. [labelQuoted] is true for an inline label in quotes.
      */
     private class LinkInfo(
         val stroke: EdgeStroke,
@@ -34,6 +34,7 @@ internal class FlowParser(
         val label: String?,
         val labelStart: Int,
         val labelEnd: Int,
+        val labelQuoted: Boolean,
     )
 
     private class EdgeRef(val from: VertexRef, val to: VertexRef, val link: LinkInfo)
@@ -101,7 +102,7 @@ internal class FlowParser(
         src = s
         text = s.text
         virtualNewline = s.virtualNewline
-        lexer = FlowLexer(text)
+        lexer = FlowLexer(text, mode == ParseMode.STRICT)
 
         val fm = s.frontmatter
         if (fm != null) {
@@ -561,6 +562,7 @@ internal class FlowParser(
         var label: String? = null
         var labelStart = -1
         var labelEnd = -1
+        var labelQuoted = false
         val info: MermaidLink
         val linkEnd: Int
         if (t.type == Tok.LINK) {
@@ -573,6 +575,7 @@ internal class FlowParser(
             }
             info = destructLink(slice(t.start, t.end), null)
         } else {
+            labelQuoted = peek().type == Tok.STR
             val labelRange = parseEdgeLabel() ?: return null
             val close = peek()
             if (close.type != Tok.LINK) {
@@ -599,7 +602,7 @@ internal class FlowParser(
         val head = if (info.type == "arrow_point") EdgeHead.ARROW else EdgeHead.NONE
         val length = if (info.length > 10) 10 else info.length
         val cleaned = label
-        return LinkInfo(stroke, head, length, if (cleaned == null || cleaned.isEmpty()) null else cleaned, labelStart, labelEnd)
+        return LinkInfo(stroke, head, length, if (cleaned == null || cleaned.isEmpty()) null else cleaned, labelStart, labelEnd, labelQuoted)
     }
 
     /**
@@ -762,12 +765,32 @@ internal class FlowParser(
             val n = edgeCounts[key] ?: 0
             edgeCounts[key] = n + 1
             val id = "edge:" + e.from.id + "->" + e.to.id + "#" + n
+            if (e.link.labelStart >= 0 && !e.link.labelQuoted) warnIfMermaidRejects(e.link)
             val label = if (e.link.labelStart < 0) e.link.label else cleanLabel(slice(e.link.labelStart, e.link.labelEnd)).ifEmpty { null }
             edges.add(FlowEdge(id, e.from.id, e.to.id, e.link.stroke, e.link.head, e.link.length, label, range(e.from.start, e.to.end)))
         }
         val end = if (sep.type == Tok.EOF) sep.start else sep.start + 1
         val complete = sep.type != Tok.EOF && sep.start < virtualNewline
         addStatement(statementStart, end, StatementKind.GRAPH, complete)
+    }
+
+    /**
+     * Lenient mode keeps a `.` in an unquoted dotted edge label and an `=` in a thick one, which
+     * Mermaid 12.2.0 rejects (strict mode's lexer rejects them too), and warns at the first one.
+     */
+    private fun warnIfMermaidRejects(link: LinkInfo) {
+        val c = when (link.stroke) {
+            EdgeStroke.DOTTED -> '.'
+            EdgeStroke.THICK -> '='
+            EdgeStroke.SOLID -> return
+        }
+        for (i in link.labelStart until link.labelEnd) {
+            if (text[i] != c) continue
+            val kind = if (c == '.') "dotted" else "thick"
+            val message = "Mermaid rejects '$c' in an unquoted $kind edge label; put the label in quotes"
+            diagnostics.add(Diagnostic(DiagnosticCode.REJECTED_BY_MERMAID, Severity.WARNING, message, range(i, i + 1)))
+            return
+        }
     }
 
     // ---- Lenient recovery ----

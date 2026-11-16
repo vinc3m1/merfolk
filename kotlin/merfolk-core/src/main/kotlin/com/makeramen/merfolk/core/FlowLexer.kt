@@ -52,9 +52,11 @@ internal enum class LexState {
  *
  * Every call to [next] consumes at least one unit, changes state, or returns [Tok.EOF].
  *
+ * [strict] is strict mode: edge label text follows Mermaid's rules exactly (see [edgeTextChar]).
+ *
  * Port changes line by line to `FlowLexer.swift`.
  */
-internal class FlowLexer(private val text: String) {
+internal class FlowLexer(private val text: String, private val strict: Boolean = false) {
     private val n = text.length
     private var pos = 0
     private val stack = ArrayList<LexState>()
@@ -833,12 +835,18 @@ internal class FlowLexer(private val text: String) {
         else -> solidLinkEnd(p)
     }
 
-    /** Rules 72, 75, 78: `[^-]|-(?!-)`, `[^=]|=(?!=)`, `[^.]|\.(?!-)`. */
+    /**
+     * Rules 72, 75, 78. flow.jison writes them `[^-]|-(?!-)`, `[^=]|=(?!=)` and `[^\.]|\.(?!-)`, but
+     * Mermaid 12.2.0's compiled lexer has `[^=]|=(?!)` and `[^\.]|\.(?!)`: an empty lookahead that
+     * never matches, so no `=` is thick label text and no `.` is dotted label text (`A -. v1.2 .-> B`
+     * is a lexical error). Strict mode keeps that. Lenient mode takes the rules as written, so an `=`
+     * or `.` that does not start the closing link is text, and the parser warns (`MF2005`).
+     */
     private fun edgeTextChar(state: LexState, s: Int): Boolean {
         val ch = text[s]
         return when (state) {
-            LexState.THICK_EDGE_TEXT -> ch != '=' || at(s + 1) != '='
-            LexState.DOTTED_EDGE_TEXT -> ch != '.' || at(s + 1) != '-'
+            LexState.THICK_EDGE_TEXT -> ch != '=' || (!strict && at(s + 1) != '=')
+            LexState.DOTTED_EDGE_TEXT -> ch != '.' || (!strict && at(s + 1) != '-')
             else -> ch != '-' || at(s + 1) != '-'
         }
     }

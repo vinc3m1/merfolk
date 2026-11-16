@@ -82,6 +82,29 @@ class FlowParserTest {
     }
 
     @Test
+    fun aDotInADottedLabelOrAnEqualsSignInAThickLabelIsWhatMermaidRejects() {
+        // Mermaid 12.2.0 rejects the first three sources and accepts the rest (checked with mermaid.parse).
+        for (source in listOf("graph LR\nA -. v1.2 .-> B", "graph LR\nA == x = y ==> B", "graph LR\nA -. a.b.c .- B")) {
+            assertEquals(listOf("MF1004"), codes(strict(source)), source)
+            val r = lenient(source)
+            assertEquals(listOf("MF2005"), codes(r), source)
+            assertEquals(Severity.WARNING, r.diagnostics[0].severity)
+            assertEquals(1, model(r).edges.size)
+        }
+        assertEquals(listOf("a.b.c"), model(lenient("graph LR\nA -. a.b.c .- B")).edges.map { it.label })
+        // One warning per label, at its first '.'.
+        assertEquals(15, lenient("graph LR\nA -. a.b.c .- B").diagnostics.single().range.start)
+        // Quoted labels, other strokes, pipe labels and the closing link itself are fine in both modes.
+        for (source in listOf(
+            "graph LR\nA -. \"v1.2\" .-> B", "graph LR\nA == \"x = y\" ==> B", "graph LR\nA -- v1.2 = x --> B",
+            "graph LR\nA -.->|v1.2| B", "graph LR\nA ==>|x = y| B", "graph LR\nA -. a ..-> B", "graph LR\nA == a ===> B",
+        )) {
+            assertEquals(emptyList(), codes(strict(source)), source)
+            assertEquals(emptyList(), codes(lenient(source)), source)
+        }
+    }
+
+    @Test
     fun linkLengthIsCappedAtTen() {
         assertEquals(10, model(strict("graph LR\nA ---------------> B")).edges[0].length)
     }

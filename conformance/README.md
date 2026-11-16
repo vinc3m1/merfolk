@@ -10,6 +10,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-16T03:48-08:00 (streaming session and size estimate: `stream` and `estimate` stages; Kotlin first, Swift pending)
 - **Revised**: 2026-11-16T04:08-08:00 (streaming session, size estimate and `Control` ported to Swift)
 - **Revised**: 2026-11-16T05:32-08:00 (`sceneDiagnostics` stage, for a diagram too large to lay out; Kotlin first, then Swift)
+- **Revised**: 2026-11-16T05:55-08:00 (parser choice 14: `.` in dotted and `=` in thick edge labels; Kotlin first)
 
 ## Running
 
@@ -260,6 +261,7 @@ The parser is a hand-written port of the lexer and grammar in Mermaid 12.2.0's `
 11. **Source quoted in a message** is cut at 24 UTF-16 units (with `…` when cut), moved back by one unit when the cut would split a surrogate pair, so a message never holds a lone surrogate.
 12. **Ids are compared by UTF-16 code units**, as JavaScript and Kotlin compare strings. Swift's `String ==` treats canonically equivalent strings as equal (U+F900 and U+8C48, or a Hangul syllable and its jamo, are all letters Mermaid accepts in ids), so the Swift parser keys nodes and edges by `[UInt16]`.
 13. **No traps in Swift.** Swift cannot catch an out-of-range index, so the Swift lexer and parser read every input-derived index through checked access. An index that would make Kotlin throw sets a fault flag instead, and `Merfolk.parse` reports it as `MF9001`, as Kotlin's entry point does for an exception.
+14. **`.` in dotted and `=` in thick edge labels.** flow.jison writes the label text rules as `[^=]|=(?!=)` and `[^\.]|\.(?!-)`, but Mermaid 12.2.0's compiled lexer has `=(?!)` and `\.(?!)`, which never match: any `.` in an unquoted dotted label and any `=` in an unquoted thick one is a lexical error there. Strict mode follows the compiled rules (`MF1004` at that character). Lenient mode, which the views use, follows the rules as written, so `A -. v1.2 .-> B` draws with the label `v1.2`, and warns with `MF2005`. A quoted label is fine in both.
 
 ## Layout, theme and scene
 

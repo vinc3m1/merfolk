@@ -29,15 +29,15 @@
   ],
   "strict": [
     {
-      "code": "MF1003",
-      "message": "Expected a link such as '-->' to end the edge label, found a string",
+      "code": "MF1004",
+      "message": "Unrecognized text '.'",
       "range": {
-        "end": 46,
-        "endColumn": 12,
-        "endLine": 5,
-        "start": 40,
+        "end": 28,
+        "endColumn": 7,
+        "endLine": 3,
+        "start": 27,
         "startColumn": 6,
-        "startLine": 5
+        "startLine": 3
       },
       "severity": "error"
     }

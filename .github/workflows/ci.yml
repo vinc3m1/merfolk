@@ -17,6 +17,7 @@ on:
       - "swift/**"
       - "Package.swift"
       - "conformance/**"
+      - "tools/check-float-ops.sh"
       - ".github/workflows/ci.yml"
   pull_request:
     paths:
@@ -24,6 +25,7 @@ on:
       - "swift/**"
       - "Package.swift"
       - "conformance/**"
+      - "tools/check-float-ops.sh"
       - ".github/workflows/ci.yml"
 
 concurrency:
@@ -43,6 +45,12 @@ jobs:
         working-directory: kotlin
     steps:
       - uses: actions/checkout@v7
+
+      # Layout and scene code in both languages may use + - * / and sqrt only (native architecture
+      # doc, section 6.3). Runs here because this job is the cheap one.
+      - name: No transcendental maths in layout or scene code
+        working-directory: .
+        run: tools/check-float-ops.sh
 
       - uses: actions/setup-java@v6
         with:

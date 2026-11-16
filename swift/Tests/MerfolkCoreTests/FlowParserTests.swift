@@ -75,6 +75,28 @@ struct FlowParserTests {
         #expect(e.map(\.length) == [1, 1, 1, 1, 2])
     }
 
+    @Test func aDotInADottedLabelOrAnEqualsSignInAThickLabelIsWhatMermaidRejects() throws {
+        // Mermaid 12.2.0 rejects the first three sources and accepts the rest (checked with mermaid.parse).
+        for source in ["graph LR\nA -. v1.2 .-> B", "graph LR\nA == x = y ==> B", "graph LR\nA -. a.b.c .- B"] {
+            #expect(codes(strict(source)) == ["MF1004"], "\(source)")
+            let r = lenient(source)
+            #expect(codes(r) == ["MF2005"], "\(source)")
+            #expect(r.diagnostics.first?.severity == .warning)
+            #expect(try model(r).edges.count == 1)
+        }
+        #expect(try model(lenient("graph LR\nA -. a.b.c .- B")).edges.map(\.label) == ["a.b.c"])
+        // One warning per label, at its first '.'.
+        #expect(lenient("graph LR\nA -. a.b.c .- B").diagnostics.map(\.range.start) == [15])
+        // Quoted labels, other strokes, pipe labels and the closing link itself are fine in both modes.
+        for source in [
+            "graph LR\nA -. \"v1.2\" .-> B", "graph LR\nA == \"x = y\" ==> B", "graph LR\nA -- v1.2 = x --> B",
+            "graph LR\nA -.->|v1.2| B", "graph LR\nA ==>|x = y| B", "graph LR\nA -. a ..-> B", "graph LR\nA == a ===> B",
+        ] {
+            #expect(codes(strict(source)).isEmpty, "\(source)")
+            #expect(codes(lenient(source)).isEmpty, "\(source)")
+        }
+    }
+
     @Test func linkLengthIsCappedAtTen() throws {
         #expect(try model(strict("graph LR\nA ---------------> B")).edges[0].length == 10)
     }

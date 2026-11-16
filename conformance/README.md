@@ -10,7 +10,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-16T03:48-08:00 (streaming session and size estimate: `stream` and `estimate` stages; Kotlin first, Swift pending)
 - **Revised**: 2026-11-16T04:08-08:00 (streaming session, size estimate and `Control` ported to Swift)
 - **Revised**: 2026-11-16T05:32-08:00 (`sceneDiagnostics` stage, for a diagram too large to lay out; Kotlin first, then Swift)
-- **Revised**: 2026-11-16T05:55-08:00 (parser choice 14: `.` in dotted and `=` in thick edge labels; Kotlin first)
+- **Revised**: 2026-11-16T05:55-08:00 (parser choice 14: `.` in dotted and `=` in thick edge labels; Kotlin first, then Swift)
 
 ## Running
 

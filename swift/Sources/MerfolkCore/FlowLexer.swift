@@ -60,9 +60,12 @@ enum LexState: Int, CaseIterable {
 ///
 /// Every call to `next()` consumes at least one unit, changes state, or returns `EOF`.
 ///
+/// `strict` is strict mode: edge label text follows Mermaid's rules exactly (see `edgeTextChar`).
+///
 /// Port changes line by line to `FlowLexer.kt`.
 final class FlowLexer {
     private let text: [UInt16]
+    private let strict: Bool
     private let n: Int
     private var pos = 0
     private var stack: [LexState] = []
@@ -99,8 +102,9 @@ final class FlowLexer {
     /// An index was out of range: a bug, reported as MF9001 by the entry point.
     private(set) var faulted = false
 
-    init(_ text: [UInt16]) {
+    init(_ text: [UInt16], strict: Bool = false) {
         self.text = text
+        self.strict = strict
         n = text.count
         hasDirectionWord = FlowSource.indexOf(text, "direction", 0) >= 0
         wsEnd = [Int](repeating: 0, count: n + 1)
@@ -856,12 +860,16 @@ final class FlowLexer {
         }
     }
 
-    /// Rules 72, 75, 78: `[^-]|-(?!-)`, `[^=]|=(?!=)`, `[^.]|\.(?!-)`.
+    /// Rules 72, 75, 78. flow.jison writes them `[^-]|-(?!-)`, `[^=]|=(?!=)` and `[^\.]|\.(?!-)`, but
+    /// Mermaid 12.2.0's compiled lexer has `[^=]|=(?!)` and `[^\.]|\.(?!)`: an empty lookahead that
+    /// never matches, so no `=` is thick label text and no `.` is dotted label text (`A -. v1.2 .-> B`
+    /// is a lexical error). Strict mode keeps that. Lenient mode takes the rules as written, so an `=`
+    /// or `.` that does not start the closing link is text, and the parser warns (`MF2005`).
     private func edgeTextChar(_ state: LexState, _ s: Int) -> Bool {
         let chr = char(s)
         switch state {
-        case .THICK_EDGE_TEXT: return chr != ch("=") || at(s + 1) != ch("=")
-        case .DOTTED_EDGE_TEXT: return chr != ch(".") || at(s + 1) != ch("-")
+        case .THICK_EDGE_TEXT: return chr != ch("=") || (!strict && at(s + 1) != ch("="))
+        case .DOTTED_EDGE_TEXT: return chr != ch(".") || (!strict && at(s + 1) != ch("-"))
         default: return chr != ch("-") || at(s + 1) != ch("-")
         }
     }

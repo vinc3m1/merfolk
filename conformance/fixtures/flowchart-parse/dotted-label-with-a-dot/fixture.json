@@ -2,9 +2,7 @@
   "description": "A '.' in an unquoted dotted edge label: Mermaid's lexer never takes '.' as dotted label text, so strict mode rejects it (MF1004) and lenient mode keeps the edge with an MF2005 warning; in quotes it is fine.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "reject",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

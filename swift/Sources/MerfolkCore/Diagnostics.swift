@@ -14,7 +14,8 @@ public enum Severity: Hashable, Sendable {
 }
 
 /// A stable diagnostic code such as `MF1003`. Codes never change meaning; new ones may be added.
-/// `MF1xxx` are syntax errors, `MF2xxx` syntax merfolk does not support yet, `MF3xxx` limits and
+/// `MF1xxx` are syntax errors, `MF2xxx` where merfolk and Mermaid differ (syntax merfolk does not
+/// support yet, and syntax lenient mode keeps that Mermaid rejects), `MF3xxx` limits and
 /// host stops (work budget, cancellation), and `MF9xxx` internal errors.
 public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// The code as written in docs and fixtures, for example `MF1003`.
@@ -53,6 +54,10 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// Other syntax merfolk does not support yet, such as `&`, `:::` or frontmatter.
     public static let unsupportedSyntax = DiagnosticCode("MF2004")
 
+    /// Syntax Mermaid 12.2.0 rejects but lenient mode keeps: a `.` in an unquoted dotted edge label,
+    /// an `=` in a thick one. A lenient warning only; strict mode reports `unrecognizedText`, as Mermaid does.
+    public static let rejectedByMermaid = DiagnosticCode("MF2005")
+
     /// The source is longer than ``Limits/maxSourceLength``.
     public static let sourceTooLong = DiagnosticCode("MF3001")
 
@@ -78,7 +83,7 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// Every code, in registry order.
     public static let all: [DiagnosticCode] = [
         notAFlowchart, invalidDirection, unexpectedToken, unrecognizedText, unterminated,
-        unsupportedStatement, unsupportedShape, unsupportedEdge, unsupportedSyntax,
+        unsupportedStatement, unsupportedShape, unsupportedEdge, unsupportedSyntax, rejectedByMermaid,
         sourceTooLong, tooManyNodes, tooManyEdges, workBudgetExceeded, cancelled, tooLargeToLayOut,
         internalError,
     ]

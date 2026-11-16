@@ -26,7 +26,7 @@ final class FlowParser {
     /// A link. An inline label (`-- text -->`) is kept as its range, `labelStart` to `labelEnd`, and cleaned
     /// only when the statement is applied: it can run over many lines to a link far ahead, and lenient
     /// recovery meets it again on every one of them. `label` is the pipe label; `labelStart` is -1 without
-    /// an inline label.
+    /// an inline label. `labelQuoted` is true for an inline label in quotes.
     private struct LinkInfo {
         let stroke: EdgeStroke
         let head: EdgeHead
@@ -34,6 +34,7 @@ final class FlowParser {
         let label: String?
         let labelStart: Int
         let labelEnd: Int
+        let labelQuoted: Bool
     }
 
     private struct EdgeRef {
@@ -152,7 +153,7 @@ final class FlowParser {
         src = s
         text = s.text
         virtualNewline = s.virtualNewline
-        lexer = FlowLexer(text)
+        lexer = FlowLexer(text, strict: mode == .strict)
 
         if let fm = s.frontmatter {
             problemAt(.unsupportedSyntax, "Frontmatter is not supported yet", s.originalRange(pair(fm, 0), pair(fm, 1)))
@@ -636,6 +637,7 @@ final class FlowParser {
         var label: String?
         var labelStart = -1
         var labelEnd = -1
+        var labelQuoted = false
         let info: MermaidLink
         let linkEnd: Int
         if t.type == .LINK {
@@ -649,6 +651,7 @@ final class FlowParser {
             }
             info = destructLink(units(t.start, t.end), nil)
         } else {
+            labelQuoted = peek().type == .STR
             guard let labelRange = parseEdgeLabel() else { return nil }
             let close = peek()
             if close.type != .LINK {
@@ -676,7 +679,7 @@ final class FlowParser {
         let cleaned = label
         return LinkInfo(
             stroke: stroke, head: head, length: length, label: cleaned == nil || cleaned?.isEmpty == true ? nil : cleaned,
-            labelStart: labelStart, labelEnd: labelEnd
+            labelStart: labelStart, labelEnd: labelEnd, labelQuoted: labelQuoted
         )
     }
 
@@ -847,6 +850,7 @@ final class FlowParser {
             let n = edgeCounts[key] ?? 0
             edgeCounts[key] = n + 1
             let id = "edge:" + e.from.id + "->" + e.to.id + "#" + String(n)
+            if e.link.labelStart >= 0 && !e.link.labelQuoted { warnIfMermaidRejects(e.link) }
             var label = e.link.label
             if e.link.labelStart >= 0 {
                 let cleaned = FlowParser.cleanLabel(units(e.link.labelStart, e.link.labelEnd))
@@ -860,6 +864,24 @@ final class FlowParser {
         let end = sep.type == .EOF ? sep.start : sep.start + 1
         let complete = sep.type != .EOF && sep.start < virtualNewline
         addStatement(statementStart, end, .graph, complete)
+    }
+
+    /// Lenient mode keeps a `.` in an unquoted dotted edge label and an `=` in a thick one, which
+    /// Mermaid 12.2.0 rejects (strict mode's lexer rejects them too), and warns at the first one.
+    private func warnIfMermaidRejects(_ link: LinkInfo) {
+        let c: UInt16
+        switch link.stroke {
+        case .dotted: c = ch(".")
+        case .thick: c = ch("=")
+        case .solid: return
+        }
+        for i in stride(from: link.labelStart, to: link.labelEnd, by: 1) where char(i) == c {
+            let shown = c == ch(".") ? "." : "="
+            let kind = c == ch(".") ? "dotted" : "thick"
+            let message = "Mermaid rejects '\(shown)' in an unquoted \(kind) edge label; put the label in quotes"
+            diagnostics.append(Diagnostic(code: .rejectedByMermaid, severity: .warning, message: message, range: range(i, i + 1)))
+            return
+        }
     }
 
     // ---- Lenient recovery ----

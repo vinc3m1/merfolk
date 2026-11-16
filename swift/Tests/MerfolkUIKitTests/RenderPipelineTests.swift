@@ -203,6 +203,25 @@ struct RenderPipelineTests {
         #expect(MermaidRendering.next(.cancelled, isComplete: true, current: current) == current)
     }
 
+    @Test func aDiagramTooLargeToLayOutFailsAndIsNeverCached() throws {
+        // Within the parse limits, but the layout needs more than 100,000 nodes and bend points.
+        var source = "flowchart TD\n"
+        for i in 0..<49 { source += "  big\(i) -----------> big\(i + 1)\n" }
+        for i in 0..<49 { for _ in 0..<5 { source += "  big\(i) --> big49\n" } }
+        guard case .failed(let diagnostics) = render(source) else {
+            Issue.record("not failed")
+            return
+        }
+        #expect(diagnostics.map(\.code) == [.tooLargeToLayOut])
+        // The counters are process-wide and other tests render in parallel: check the cache directly.
+        let r = try request(source).core
+        #expect(RenderPipeline.quick(r, MermaidRendering.key(r, measurer, MermaidStyle())) == nil)
+        guard case .failed = render(source) else {
+            Issue.record("not failed the second time")
+            return
+        }
+    }
+
     @Test func cancellingTheTaskStopsTheCore() async throws {
         let r = try request("flowchart TD\n  coA --> coB\n").core
         // The measurer cancels the task that awaits the render; the core's next check sees it.

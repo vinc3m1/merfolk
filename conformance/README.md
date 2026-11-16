@@ -9,7 +9,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-16T03:00-08:00 (layout, scene and hit testing ported to Swift)
 - **Revised**: 2026-11-16T03:48-08:00 (streaming session and size estimate: `stream` and `estimate` stages; Kotlin first, Swift pending)
 - **Revised**: 2026-11-16T04:08-08:00 (streaming session, size estimate and `Control` ported to Swift)
-- **Revised**: 2026-11-16T05:32-08:00 (`sceneDiagnostics` stage, for a diagram too large to lay out; Kotlin first)
+- **Revised**: 2026-11-16T05:32-08:00 (`sceneDiagnostics` stage, for a diagram too large to lay out; Kotlin first, then Swift)
 
 ## Running
 
@@ -72,7 +72,7 @@ Later fixtures add keys for the viewport and the planner policy (section 6.1 of 
 | `model.json` | `source.mmd` | the lenient-mode model and the statement spans | both languages |
 | `layout.json` | `source.mmd` | positioned layout under the test measurer | both languages |
 | `scene.json` | `source.mmd` | draw ops, palettes, element table | both languages |
-| `sceneDiagnostics.json` | `source.mmd` | whether `Merfolk.scene` gives a scene, and its diagnostics | Kotlin |
+| `sceneDiagnostics.json` | `source.mmd` | whether `Merfolk.scene` gives a scene, and its diagnostics | both languages |
 | `hits.json` | `source.mmd` | points and the element each should hit (optional) | not yet |
 | `stream.json` | `source.mmd`, `steps.json` | `StreamingSession.update(source, isFinal)` for each step: render or not, the cut, ids, held-back diagnostics | both languages |
 | `estimate.json` | `source.mmd` | `Merfolk.estimatedSize(source, width)` at two widths | both languages |

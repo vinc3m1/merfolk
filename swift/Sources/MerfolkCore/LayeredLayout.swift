@@ -27,35 +27,44 @@
 // start above zero use `stride`, because `a..<b` traps when `a > b` where Kotlin's `a until b` is empty.
 
 struct LayeredLayout: LayoutEngine {
-    func layout(_ graph: LayoutGraph, _ options: LayoutOptions, _ control: Control) -> LayoutOutcome {
-        let n = graph.nodes.count
-        let m = graph.edges.count
-        // Work units (Control.swift): cycle breaking and ranking are linear in the graph.
-        if !control.charge(n + m) { return Self.stopped() }
-        let horizontal = graph.direction == .lr || graph.direction == .rl
+    /// Steps 1 and 2: which edges are reversed, each edge's tail and head after that, and the ranks.
+    private struct Ranking {
+        let reversed: [Bool]
+        let tail: [Int]
+        let head: [Int]
+        let rank: [Int]
+        let maxRank: Int
+    }
 
-        // Sizes in layout space: "order" runs along a rank (x in TB), "rank" across ranks (y in TB).
-        var nodeOrderSize = [Double](repeating: 0.0, count: n)
-        var nodeRankSize = [Double](repeating: 0.0, count: n)
-        for i in 0..<n {
-            let node = graph.nodes[i]
-            nodeOrderSize[i] = horizontal ? node.height : node.width
-            nodeRankSize[i] = horizontal ? node.width : node.height
+    /// How many nodes plus bend points the layer graph of `nodeCount` nodes and `edges` has, or -1 when
+    /// an edge's ends or length are out of range (validation reports those). It depends only on the
+    /// edges' ends and lengths, not on any size, so the planner checks `LayoutOptions.maxLayerNodes`
+    /// with it before measuring.
+    static func layerNodeCount(_ nodeCount: Int, _ edges: [LayoutEdgeInput]) -> Int {
+        for edge in edges {
+            if edge.from < 0 || edge.from >= nodeCount || edge.to < 0 || edge.to >= nodeCount { return -1 }
+            if edge.minLength < 1 || edge.minLength > 10 { return -1 }
         }
-        var labelOrderSize = [Double](repeating: 0.0, count: m)
-        var labelRankSize = [Double](repeating: 0.0, count: m)
-        for e in 0..<m {
-            let edge = graph.edges[e]
-            if edge.hasLabel {
-                labelOrderSize[e] = horizontal ? edge.labelHeight : edge.labelWidth
-                labelRankSize[e] = horizontal ? edge.labelWidth : edge.labelHeight
-            }
-        }
+        guard let ranking = rankNodes(nodeCount, edges) else { return -1 }
+        return layerNodeCount(nodeCount, ranking)
+    }
 
+    private static func layerNodeCount(_ n: Int, _ ranking: Ranking) -> Int {
+        var count = n
+        for e in 0..<ranking.tail.count {
+            if ranking.tail[e] == ranking.head[e] { continue }
+            count += ranking.rank[ranking.head[e]] - ranking.rank[ranking.tail[e]] - 1
+        }
+        return count
+    }
+
+    /// Steps 1 and 2 for `n` nodes and `edges`; nil if a cycle survived cycle breaking (a bug).
+    private static func rankNodes(_ n: Int, _ edges: [LayoutEdgeInput]) -> Ranking? {
+        let m = edges.count
         // 1. Break cycles.
         var outEdges = [[Int]](repeating: [], count: n)
         for e in 0..<m {
-            let edge = graph.edges[e]
+            let edge = edges[e]
             if edge.from != edge.to { outEdges[edge.from].append(e) }
         }
         var reversed = [Bool](repeating: false, count: m)
@@ -74,7 +83,7 @@ struct LayeredLayout: LayoutEngine {
                 if next < outEdges[v].count {
                     stackNext[top - 1] = next + 1
                     let e = outEdges[v][next]
-                    let w = graph.edges[e].to
+                    let w = edges[e].to
                     if state[w] == 1 {
                         reversed[e] = true
                     } else if state[w] == 0 {
@@ -92,7 +101,7 @@ struct LayeredLayout: LayoutEngine {
         var tail = [Int](repeating: 0, count: m)
         var head = [Int](repeating: 0, count: m)
         for e in 0..<m {
-            let edge = graph.edges[e]
+            let edge = edges[e]
             tail[e] = reversed[e] ? edge.to : edge.from
             head[e] = reversed[e] ? edge.from : edge.to
         }
@@ -127,13 +136,13 @@ struct LayeredLayout: LayoutEngine {
                 }
             }
         }
-        if topoCount != n { return LayoutOutcome(nil, "internal: a cycle survived cycle breaking") }
+        if topoCount != n { return nil }
         var rank = [Int](repeating: 0, count: n)
         for k in 0..<n {
             let v = topo[k]
             for e in forward[v] {
                 let w = head[e]
-                let r = rank[v] + 2 * graph.edges[e].minLength
+                let r = rank[v] + 2 * edges[e].minLength
                 if r > rank[w] { rank[w] = r }
             }
         }
@@ -143,7 +152,7 @@ struct LayeredLayout: LayoutEngine {
             if inDegree[v] != 0 || forward[v].isEmpty { continue }
             var best = Int.max
             for e in forward[v] {
-                let r = rank[head[e]] - 2 * graph.edges[e].minLength
+                let r = rank[head[e]] - 2 * edges[e].minLength
                 if r < best { best = r }
             }
             rank[v] = best
@@ -156,6 +165,43 @@ struct LayeredLayout: LayoutEngine {
             rank[i] -= minRank
             if rank[i] > maxRank { maxRank = rank[i] }
         }
+        return Ranking(reversed: reversed, tail: tail, head: head, rank: rank, maxRank: maxRank)
+    }
+
+    func layout(_ graph: LayoutGraph, _ options: LayoutOptions, _ control: Control) -> LayoutOutcome {
+        let n = graph.nodes.count
+        let m = graph.edges.count
+        // Work units (Control.swift): cycle breaking and ranking are linear in the graph.
+        if !control.charge(n + m) { return Self.stopped() }
+        let horizontal = graph.direction == .lr || graph.direction == .rl
+
+        // Sizes in layout space: "order" runs along a rank (x in TB), "rank" across ranks (y in TB).
+        var nodeOrderSize = [Double](repeating: 0.0, count: n)
+        var nodeRankSize = [Double](repeating: 0.0, count: n)
+        for i in 0..<n {
+            let node = graph.nodes[i]
+            nodeOrderSize[i] = horizontal ? node.height : node.width
+            nodeRankSize[i] = horizontal ? node.width : node.height
+        }
+        var labelOrderSize = [Double](repeating: 0.0, count: m)
+        var labelRankSize = [Double](repeating: 0.0, count: m)
+        for e in 0..<m {
+            let edge = graph.edges[e]
+            if edge.hasLabel {
+                labelOrderSize[e] = horizontal ? edge.labelHeight : edge.labelWidth
+                labelRankSize[e] = horizontal ? edge.labelWidth : edge.labelHeight
+            }
+        }
+
+        // 1 and 2. Break cycles and rank.
+        guard let ranking = Self.rankNodes(n, graph.edges) else {
+            return LayoutOutcome(nil, "internal: a cycle survived cycle breaking")
+        }
+        let reversed = ranking.reversed
+        let tail = ranking.tail
+        let head = ranking.head
+        let rank = ranking.rank
+        let maxRank = ranking.maxRank
 
         // Self-loops: drawn on the far side of their node (right in TB), nested outwards in
         // declaration order. A label is centred on its loop's far side and clears the node and the
@@ -173,13 +219,12 @@ struct LayeredLayout: LayoutEngine {
         }
 
         // 3. The layer graph: real nodes first (ids 0 until n), then bend points edge by edge.
-        var layerNodeCount = n
-        for e in 0..<m {
-            if tail[e] == head[e] { continue }
-            layerNodeCount += rank[head[e]] - rank[tail[e]] - 1
-        }
+        let layerNodeCount = Self.layerNodeCount(n, ranking)
         if layerNodeCount > options.maxLayerNodes {
-            return LayoutOutcome(nil, "too many nodes and bend points to lay out (\(layerNodeCount))")
+            return LayoutOutcome(
+                nil, "too many nodes and bend points to lay out (\(layerNodeCount))",
+                tooLarge: TooLarge(layerNodeCount, options.maxLayerNodes)
+            )
         }
         let total = layerNodeCount
         if !control.charge(layerNodeCount) { return Self.stopped() }

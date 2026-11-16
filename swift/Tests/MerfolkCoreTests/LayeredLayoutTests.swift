@@ -291,6 +291,39 @@ struct LayeredLayoutTests {
         #expect(result.diagnostics.isEmpty)
     }
 
+    @Test func aDiagramTooLargeToLayOutIsAnErrorBeforeMeasuring() throws {
+        // 49 links of length 10, then every node linked five times to the last: 50 nodes, 294 edges.
+        var source = "flowchart TD\n"
+        for i in 0..<49 { source += "  n\(i) -----------> n\(i + 1)\n" }
+        for i in 0..<49 { for _ in 0..<5 { source += "  n\(i) --> n49\n" } }
+        let counting = CountingMeasurer()
+        let control = Control()
+        let result = Merfolk().scene(.flowchart(try model(source)), counting, control: control)
+        #expect(result.scene == nil)
+        #expect(result.diagnostics.count == 1)
+        let d = try #require(result.diagnostics.first)
+        #expect(d.code == .tooLargeToLayOut)
+        #expect(d.severity == .error)
+        #expect(d.message == "The diagram needs 123236 nodes and bend points to lay out; the limit is 100000")
+        #expect(d.range == SourceRange(start: 15, end: source.utf16.count - 1, startLine: 2, startColumn: 3, endLine: 295, endColumn: 14))
+        #expect(counting.calls == 0)
+        #expect(control.workUsed == 0)
+
+        // The layout checks its cap too, before it builds the layer graph.
+        let graph = try plan("flowchart TD\n  A --> B --> C").graph
+        let options = Planner.layoutOptions(theme.metrics)
+        let tight = LayoutOptions(
+            nodeSpacing: options.nodeSpacing, rankSpacing: options.rankSpacing, edgeSpacing: options.edgeSpacing,
+            padding: options.padding, selfLoopSize: options.selfLoopSize, maxLayerNodes: 4
+        )
+        let outcome = LayeredLayout().layout(graph, tight, Control())
+        #expect(outcome.layout == nil)
+        #expect(outcome.tooLarge?.layerNodes == 5)
+        #expect(outcome.tooLarge?.limit == 4)
+        #expect(LayeredLayout.layerNodeCount(graph.nodes.count, graph.edges) == 5)
+        #expect(LayeredLayout().layout(graph, options, Control()).layout != nil)
+    }
+
     /// Liang–Barsky: does the segment pass through the box's interior (shrunk by 1e-6)?
     private func segmentEntersBox(_ a: Point, _ b: Point, _ box: Box) -> Bool {
         let eps = 1e-6

@@ -60,14 +60,16 @@ package struct PlannedLayout: Hashable, Sendable {
     }
 }
 
-/// A plan, or why there is none.
+/// A plan, or why there is none. `tooLarge` is set when the layout's size cap stopped it (`MF3006`).
 package struct PlanOutcome: Sendable {
     package let planned: PlannedLayout?
     package let error: String?
+    package let tooLarge: TooLarge?
 
-    package init(_ planned: PlannedLayout?, _ error: String?) {
+    package init(_ planned: PlannedLayout?, _ error: String?, tooLarge: TooLarge? = nil) {
         self.planned = planned
         self.error = error
+        self.tooLarge = tooLarge
     }
 }
 
@@ -81,6 +83,16 @@ package struct Planner: Sendable {
     /// Measures, sizes and lays out `model`. Calls `measurer` at most once. When `control` stops the
     /// work, the outcome has no plan and ``Control/stopReason`` says why.
     package func run(_ model: FlowchartModel, _ measurer: any TextMeasurer, _ control: Control = Control()) -> PlanOutcome {
+        // The layout's size cap depends only on the edges' ends and lengths, so it is checked before
+        // anything is measured: a diagram too large to lay out costs no measuring.
+        let options = Self.layoutOptions(theme.metrics)
+        let needed = LayeredLayout.layerNodeCount(model.nodes.count, Self.edgeInputs(model, []))
+        if needed > options.maxLayerNodes {
+            return PlanOutcome(
+                nil, "too many nodes and bend points to lay out (\(needed))",
+                tooLarge: TooLarge(needed, options.maxLayerNodes)
+            )
+        }
         let batch = Self.labelBatch(model, theme.metrics)
         if !control.charge(batch.requests.count) { return PlanOutcome(nil, "stopped") }
         var fallback = false
@@ -108,10 +120,11 @@ package struct Planner: Sendable {
             edgeLabels.append(r < 0 ? nil : measured[r])
         }
         let graph = Self.layoutGraph(model, nodeLabels, edgeLabels, theme)
-        let options = Self.layoutOptions(theme.metrics)
         if let invalid = LayoutValidation.validate(graph, options) { return PlanOutcome(nil, "invalid layout input: \(invalid)") }
         let outcome = LayeredLayout().layout(graph, options, control)
-        guard let layout = outcome.layout else { return PlanOutcome(nil, outcome.error ?? "layout failed") }
+        guard let layout = outcome.layout else {
+            return PlanOutcome(nil, outcome.error ?? "layout failed", tooLarge: outcome.tooLarge)
+        }
         return PlanOutcome(PlannedLayout(model, nodeLabels, edgeLabels, graph, layout, AdaptationReport(adaptations, fallback)), nil)
     }
 
@@ -188,19 +201,24 @@ package struct Planner: Sendable {
         _ edgeLabels: [TextMeasurement?],
         _ theme: Theme
     ) -> LayoutGraph {
-        // Keyed by UTF-16 code units, as the parser keys ids (conformance/README.md, parser choice 12).
-        var ids: [[UInt16]: Int] = [:] // lookup only, never iterated
-        for i in model.nodes.indices { ids[Array(model.nodes[i].id.utf16)] = i }
         var nodes: [LayoutNodeInput] = []
         nodes.reserveCapacity(model.nodes.count)
         for i in model.nodes.indices {
             nodes.append(nodeInput(model.nodes[i].shape, nodeLabels[i].width, nodeLabels[i].height, theme))
         }
+        return LayoutGraph(model.direction, nodes, edgeInputs(model, edgeLabels))
+    }
+
+    /// The layout's edges, between node indices. Without `edgeLabels` (empty), no edge has a label.
+    private static func edgeInputs(_ model: FlowchartModel, _ edgeLabels: [TextMeasurement?]) -> [LayoutEdgeInput] {
+        // Keyed by UTF-16 code units, as the parser keys ids (conformance/README.md, parser choice 12).
+        var ids: [[UInt16]: Int] = [:] // lookup only, never iterated
+        for i in model.nodes.indices { ids[Array(model.nodes[i].id.utf16)] = i }
         var edges: [LayoutEdgeInput] = []
         edges.reserveCapacity(model.edges.count)
         for e in model.edges.indices {
             let edge = model.edges[e]
-            let label = edgeLabels[e]
+            let label = e < edgeLabels.count ? edgeLabels[e] : nil
             let from = ids[Array(edge.from.utf16)] ?? -1
             let to = ids[Array(edge.to.utf16)] ?? -1
             edges.append(
@@ -210,7 +228,7 @@ package struct Planner: Sendable {
                 )
             )
         }
-        return LayoutGraph(model.direction, nodes, edges)
+        return edges
     }
 
     /// A node's size from its measured label, following Mermaid 12.2.0's neo-look shape code.

@@ -19,6 +19,7 @@ enum Fixtures {
         "model": 0,
         "layout": geometryTolerance,
         "scene": geometryTolerance,
+        "sceneDiagnostics": 0,
         "stream": 0,
         "estimate": geometryTolerance,
     ]
@@ -203,6 +204,8 @@ enum Fixtures {
             return try SceneJson.layout(plan(fixture))
         case "scene":
             return try SceneJson.scene(SceneBuilder.build(plan(fixture), Theme.neoLite))
+        case "sceneDiagnostics":
+            return try sceneDiagnosticsJson(fixture)
         case "stream":
             return try streamJson(fixture)
         case "estimate":
@@ -210,6 +213,14 @@ enum Fixtures {
         default:
             throw JsonError("unsupported stage \(stage)")
         }
+    }
+
+    /// `sceneDiagnostics.json`: `Merfolk(limits).scene` of the lenient model with the test measurer, for
+    /// a diagram that parses but cannot be drawn: whether there is a scene, and the diagnostics.
+    private static func sceneDiagnosticsJson(_ fixture: Fixture) throws -> JsonValue {
+        guard let model = try parseSource(fixture).lenient.model else { throw JsonError("source.mmd has no model") }
+        let result = Merfolk(limits: fixture.limits).scene(model, TestTextMeasurer())
+        return .object(["scene": .bool(result.scene != nil), "diagnostics": diagnosticsJson(result.diagnostics)])
     }
 
     /// The widths `estimate.json` is checked at: unbounded (`null`), and a phone's 320 points.

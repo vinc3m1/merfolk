@@ -31,7 +31,8 @@ public struct Merfolk: Sendable {
 
     /// Measures, lays out and builds the scene for `model`: one render's stages 3 to 5 (native
     /// architecture doc, section 3). Never traps: a failure comes back as an internal-error diagnostic.
-    /// `control` can stop it at any check (an `MF3004` or `MF3005` error, and no scene).
+    /// `control` can stop it at any check (an `MF3004` or `MF3005` error, and no scene). A diagram too
+    /// large to lay out is an `MF3006` error, before anything is measured.
     ///
     /// Internal tier. Kotlin also catches exceptions here. Swift cannot catch a trap and needs no
     /// counterpart: the planner validates the layout graph before the layout runs, and every index the
@@ -48,6 +49,9 @@ public struct Merfolk: Sendable {
             let outcome = Planner(theme).run(flowchart, measurer, c)
             if c.stopReason != nil { return SceneResult(nil, [Merfolk.stopDiagnostic(c)]) }
             guard let planned = outcome.planned else {
+                if let tooLarge = outcome.tooLarge {
+                    return SceneResult(nil, [Merfolk.tooLargeDiagnostic(flowchart, tooLarge)])
+                }
                 return SceneResult(nil, [Merfolk.internalErrorDiagnostic(outcome.error ?? "layout failed")])
             }
             let scene = SceneBuilder.build(planned, theme, c)
@@ -64,6 +68,32 @@ public struct Merfolk: Sendable {
 
     static func internalErrorDiagnostic(_ detail: String) -> Diagnostic {
         Diagnostic(code: .internalError, severity: .error, message: "Internal error in merfolk: \(detail)", range: noRange)
+    }
+
+    /// `MF3006`: `model` needs more nodes plus bend points than the layout allows. Covers the whole diagram.
+    static func tooLargeDiagnostic(_ model: FlowchartModel, _ tooLarge: TooLarge) -> Diagnostic {
+        Diagnostic(
+            code: .tooLargeToLayOut, severity: .error,
+            message: "The diagram needs \(tooLarge.layerNodes) nodes and bend points to lay out; the limit is \(tooLarge.limit)",
+            range: diagramRange(model)
+        )
+    }
+
+    /// From the start of the earliest node or edge range to the end of the latest one.
+    static func diagramRange(_ model: FlowchartModel) -> SourceRange {
+        var first: SourceRange?
+        var last: SourceRange?
+        func add(_ r: SourceRange) {
+            if r.start < (first?.start ?? Int.max) { first = r }
+            if r.end > (last?.end ?? Int.min) { last = r }
+        }
+        for node in model.nodes { add(node.range) }
+        for edge in model.edges { add(edge.range) }
+        guard let f = first, let l = last else { return noRange }
+        return SourceRange(
+            start: f.start, end: l.end, startLine: f.startLine, startColumn: f.startColumn,
+            endLine: l.endLine, endColumn: l.endColumn
+        )
     }
 
     /// The error for a `control` that stopped work.

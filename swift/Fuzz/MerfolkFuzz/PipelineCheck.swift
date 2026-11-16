@@ -17,6 +17,7 @@ struct FuzzFinding: Error {
 private struct RunOutput: Equatable {
     var parses: [ParseOutput] = []
     var scenes: [Scene] = []
+    var sceneDiagnostics: [Diagnostic] = []
     var hits: [String?] = []
 }
 
@@ -139,7 +140,15 @@ enum PipelineCheck {
         for d in result.diagnostics where d.code == .internalError {
             throw finding("scene: internal error: \(d.message)", source)
         }
-        guard let scene = result.scene else { throw finding("scene: no scene and diagnostics \(result.diagnostics)", source) }
+        guard let scene = result.scene else {
+            // A diagram too large to lay out is an MF3006 error, not a finding.
+            guard result.diagnostics.count == 1, let d = result.diagnostics.first, d.code == .tooLargeToLayOut else {
+                throw finding("scene: no scene and diagnostics \(result.diagnostics)", source)
+            }
+            try checkRange(source, source.utf16.count, d.range, "scene: diagnostic \(d.code)")
+            out.sceneDiagnostics.append(d)
+            return
+        }
         let walk = Walk(source: source)
         try walk.scene(scene)
         out.scenes.append(scene)

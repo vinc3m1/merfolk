@@ -68,6 +68,10 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// The host cancelled the render through its ``Control``. Nothing is drawn and nothing is cached.
     public static let cancelled = DiagnosticCode("MF3005")
 
+    /// The diagram needs more nodes plus bend points than the layout allows (100,000): long links
+    /// across many ranks. Comes from `Merfolk.scene`; nothing is drawn and nothing is cached.
+    public static let tooLargeToLayOut = DiagnosticCode("MF3006")
+
     /// A bug in merfolk. The source may be fine.
     public static let internalError = DiagnosticCode("MF9001")
 
@@ -75,7 +79,8 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     public static let all: [DiagnosticCode] = [
         notAFlowchart, invalidDirection, unexpectedToken, unrecognizedText, unterminated,
         unsupportedStatement, unsupportedShape, unsupportedEdge, unsupportedSyntax,
-        sourceTooLong, tooManyNodes, tooManyEdges, workBudgetExceeded, cancelled, internalError,
+        sourceTooLong, tooManyNodes, tooManyEdges, workBudgetExceeded, cancelled, tooLargeToLayOut,
+        internalError,
     ]
 }
 

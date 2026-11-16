@@ -75,7 +75,7 @@ package struct LayoutOptions: Hashable, Sendable {
     package let orderingIterations: Int
     /// Down-and-up coordinate passes.
     package let coordinateIterations: Int
-    /// Most nodes plus bend points the layout will build; above it, layout fails.
+    /// Most nodes plus bend points the layout will build; above it, layout fails with `LayoutOutcome.tooLarge`.
     package let maxLayerNodes: Int
 
     package init(
@@ -181,14 +181,27 @@ package struct PositionedLayout: Hashable, Sendable {
     }
 }
 
-/// A layout, or why there is none.
+/// A graph too large to lay out: its layer graph needs `layerNodes` nodes plus bend points, more than `limit`.
+package struct TooLarge: Hashable, Sendable {
+    package let layerNodes: Int
+    package let limit: Int
+
+    package init(_ layerNodes: Int, _ limit: Int) {
+        self.layerNodes = layerNodes
+        self.limit = limit
+    }
+}
+
+/// A layout, or why there is none. `tooLarge` is set when the graph is over `LayoutOptions.maxLayerNodes`.
 package struct LayoutOutcome: Sendable {
     package let layout: PositionedLayout?
     package let error: String?
+    package let tooLarge: TooLarge?
 
-    package init(_ layout: PositionedLayout?, _ error: String?) {
+    package init(_ layout: PositionedLayout?, _ error: String?, tooLarge: TooLarge? = nil) {
         self.layout = layout
         self.error = error
+        self.tooLarge = tooLarge
     }
 }
 

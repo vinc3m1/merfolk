@@ -22,6 +22,13 @@ public struct Merfolk: Sendable {
         return result
     }
 
+    /// A cheap guess at the drawn size of `source` in points, at most `width` wide, before any text is
+    /// measured: from the lenient parse only (node and edge counts and the direction). Deterministic.
+    /// Views use it for placeholders, so list rows do not jump. See ``EstimatedSize``.
+    public func estimatedSize(_ source: String, width: Double = .infinity) -> EstimatedSize {
+        EstimatedSize.of(parse(source).model).fitted(width)
+    }
+
     /// Measures, lays out and builds the scene for `model`: one render's stages 3 to 5 (native
     /// architecture doc, section 3). Never traps: a failure comes back as an internal-error diagnostic.
     /// `control` can stop it at any check (an `MF3004` or `MF3005` error, and no scene).

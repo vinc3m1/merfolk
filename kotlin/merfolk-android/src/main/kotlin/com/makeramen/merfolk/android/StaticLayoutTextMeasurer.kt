@@ -93,8 +93,10 @@ public class StaticLayoutTextMeasurer(
             val start = layout.getLineStart(i)
             var end = layout.getLineEnd(i)
             if (end > start && text[end - 1] == '\n') end--
-            // getLineWidth leaves out trailing whitespace, as the measurer contract asks.
-            val lineWidth = layout.getLineWidth(i) / d
+            // The contract's width leaves out trailing spaces. Layout.getLineWidth keeps them on
+            // some API levels, so measure the visible run itself, as the renderer draws it.
+            val visible = visibleEnd(text, start, end)
+            val lineWidth = if (visible > start) Layout.getDesiredWidth(text, start, visible, paint) / d else 0.0
             if (lineWidth > width) width = lineWidth
             if (lineWidth > request.maxWidth) overflowed = true
             lines.add(
@@ -128,6 +130,13 @@ public class StaticLayoutTextMeasurer(
             return StaticLayoutTextMeasurer(
                 font.typeface, font.key, metrics.density, configuration.fontScale, locale ?: Locale.getDefault(),
             ) { size -> TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size, metrics) }
+        }
+
+        /** The end of [text]'s line [start]..[end] without trailing whitespace. Shared with the renderer. */
+        internal fun visibleEnd(text: CharSequence, start: Int, end: Int): Int {
+            var e = end
+            while (e > start && Character.isWhitespace(text[e - 1])) e--
+            return e
         }
 
         private fun styled(base: Typeface, weight: Int): Typeface {

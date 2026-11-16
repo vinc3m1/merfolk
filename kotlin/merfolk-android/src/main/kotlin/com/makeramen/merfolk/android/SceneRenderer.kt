@@ -112,9 +112,8 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
     }
 
     private fun drawLine(canvas: Canvas, text: String, line: TextLine, density: Float, paint: TextPaint) {
-        var end = line.end
-        // Trailing spaces draw nothing; leave them out so a hanging space cannot shift anything.
-        while (end > line.start && text[end - 1] == ' ') end--
+        // Trailing spaces draw nothing and are not in the measured width; draw the same visible run.
+        val end = StaticLayoutTextMeasurer.visibleEnd(text, line.start, line.end)
         if (end <= line.start) return
         canvas.drawText(text, line.start, end, (line.x * density).toFloat(), (line.baseline * density).toFloat(), paint)
     }

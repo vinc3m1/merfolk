@@ -1,0 +1,12 @@
+{
+  "description": "Self-loops on the far side of their node, nested, one labelled.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "layout",
+    "scene"
+  ]
+}

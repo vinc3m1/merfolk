@@ -1,0 +1,12 @@
+{
+  "description": "One node and nothing else: the diagram is the node plus padding.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "layout",
+    "scene"
+  ]
+}

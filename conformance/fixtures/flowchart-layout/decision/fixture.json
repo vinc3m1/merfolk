@@ -1,0 +1,12 @@
+{
+  "description": "A typical decision flow with yes/no branches that rejoin, left to right.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "layout",
+    "scene"
+  ]
+}

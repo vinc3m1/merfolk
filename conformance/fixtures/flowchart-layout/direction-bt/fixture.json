@@ -1,0 +1,12 @@
+{
+  "description": "A chain of three rectangles, bottom to top: rank 0 is at the bottom.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "layout",
+    "scene"
+  ]
+}

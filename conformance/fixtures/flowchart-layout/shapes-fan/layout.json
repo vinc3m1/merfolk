@@ -1,0 +1,231 @@
+{
+  "edges": [
+    {
+      "id": "edge:hub->r#0",
+      "label": null,
+      "points": [
+        {
+          "x": 462.725,
+          "y": 43.609
+        },
+        {
+          "x": 84.000,
+          "y": 95.680
+        },
+        {
+          "x": 84.000,
+          "y": 183.680
+        }
+      ],
+      "reversed": false
+    },
+    {
+      "id": "edge:hub->o#0",
+      "label": null,
+      "points": [
+        {
+          "x": 463.515,
+          "y": 47.506
+        },
+        {
+          "x": 285.000,
+          "y": 95.680
+        },
+        {
+          "x": 285.000,
+          "y": 180.680
+        }
+      ],
+      "reversed": false
+    },
+    {
+      "id": "edge:hub->s#0",
+      "label": null,
+      "points": [
+        {
+          "x": 494.559,
+          "y": 70.671
+        },
+        {
+          "x": 495.188,
+          "y": 95.680
+        },
+        {
+          "x": 495.188,
+          "y": 183.680
+        }
+      ],
+      "reversed": false
+    },
+    {
+      "id": "edge:hub->d#0",
+      "label": null,
+      "points": [
+        {
+          "x": 524.136,
+          "y": 47.104
+        },
+        {
+          "x": 714.125,
+          "y": 95.680
+        },
+        {
+          "x": 714.125,
+          "y": 120.680
+        }
+      ],
+      "reversed": false
+    },
+    {
+      "id": "edge:hub->c#0",
+      "label": null,
+      "points": [
+        {
+          "x": 524.802,
+          "y": 43.746
+        },
+        {
+          "x": 890.551,
+          "y": 95.680
+        },
+        {
+          "x": 890.551,
+          "y": 161.755
+        }
+      ],
+      "reversed": false
+    },
+    {
+      "id": "edge:r->o2#0",
+      "label": null,
+      "points": [
+        {
+          "x": 102.830,
+          "y": 225.180
+        },
+        {
+          "x": 160.000,
+          "y": 288.180
+        },
+        {
+          "x": 542.892,
+          "y": 313.180
+        },
+        {
+          "x": 553.148,
+          "y": 338.180
+        }
+      ],
+      "reversed": false
+    },
+    {
+      "id": "edge:d->o2#0",
+      "label": null,
+      "points": [
+        {
+          "x": 665.407,
+          "y": 239.463
+        },
+        {
+          "x": 562.892,
+          "y": 313.180
+        },
+        {
+          "x": 562.892,
+          "y": 338.180
+        }
+      ],
+      "reversed": false
+    },
+    {
+      "id": "edge:c->o2#0",
+      "label": null,
+      "points": [
+        {
+          "x": 871.175,
+          "y": 242.454
+        },
+        {
+          "x": 847.875,
+          "y": 288.180
+        },
+        {
+          "x": 582.892,
+          "y": 313.180
+        },
+        {
+          "x": 572.636,
+          "y": 338.180
+        }
+      ],
+      "reversed": false
+    }
+  ],
+  "height": 393.680,
+  "nodes": [
+    {
+      "centerX": 493.773,
+      "centerY": 39.340,
+      "height": 62.680,
+      "id": "node:hub",
+      "order": 0,
+      "rank": 0,
+      "width": 62.680
+    },
+    {
+      "centerX": 84.000,
+      "centerY": 204.430,
+      "height": 41.500,
+      "id": "node:r",
+      "order": 0,
+      "rank": 1,
+      "width": 152.000
+    },
+    {
+      "centerX": 285.000,
+      "centerY": 204.430,
+      "height": 47.500,
+      "id": "node:o",
+      "order": 1,
+      "rank": 1,
+      "width": 150.000
+    },
+    {
+      "centerX": 495.188,
+      "centerY": 204.430,
+      "height": 41.500,
+      "id": "node:s",
+      "order": 2,
+      "rank": 1,
+      "width": 170.375
+    },
+    {
+      "centerX": 714.125,
+      "centerY": 204.430,
+      "height": 167.500,
+      "id": "node:d",
+      "order": 3,
+      "rank": 1,
+      "width": 167.500
+    },
+    {
+      "centerX": 890.551,
+      "centerY": 204.430,
+      "height": 85.352,
+      "id": "node:c",
+      "order": 4,
+      "rank": 1,
+      "width": 85.352
+    },
+    {
+      "centerX": 562.892,
+      "centerY": 361.930,
+      "height": 47.500,
+      "id": "node:o2",
+      "order": 0,
+      "rank": 2,
+      "width": 150.000
+    }
+  ],
+  "width": 941.227
+}

@@ -1,0 +1,6 @@
+flowchart LR
+  start([Start]) --> check{Is it valid?}
+  check -->|Yes| save[Save the record]
+  check -->|No| fix(Ask for a fix)
+  fix --> check
+  save --> done((Done))

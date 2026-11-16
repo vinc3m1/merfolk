@@ -1,0 +1,12 @@
+{
+  "description": "Each of the five shapes in a chain, top to bottom: node sizes from the neo padding tables, edge ends clipped to each outline.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "layout",
+    "scene"
+  ]
+}

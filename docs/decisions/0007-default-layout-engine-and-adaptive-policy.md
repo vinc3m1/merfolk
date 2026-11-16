@@ -1,6 +1,6 @@
 # 0007 — Default layout engine and adaptive layout policy
 
-- **Status**: Proposed. The bake-off has run; the engine choice waits on the owner confirming an amended pass criterion (see Decision).
+- **Status**: Accepted for the default engine (a Pele port), 2026-11-16T01:05-08:00. The adaptive planner details stay Proposed until the full-flowchart milestone builds them.
 - **Date**: 2026-11-01T19:20-08:00
 - **Design doc**: [docs/design/2026-11-01-layout-strategy.md](../design/2026-11-01-layout-strategy.md)
 - **Supersedes**: [ADR 0005](0005-layout-engine-strategy-and-elk-licensing.md) (layout engine strategy and ELK licensing). Its ELK reasoning is carried forward below.
@@ -24,7 +24,7 @@
   - **Input is validated before layout:** sizes finite and non-negative, edge endpoints in range. Bad input gets a diagnostic, never a hang or crash.
   - It is merfolk-owned and forked from day one, with a read-only upstream watch (manual cherry-picks, no sync obligation).
   - It evolves into the width-aware engine: internal phases, width-bounded layering, orthogonal routing and chain folding [MTL §7.4].
-- **Bake-off gate, amended (proposed, pending owner confirmation):** the crossing criterion passes on c500 and c500c. c500b-style stacked clusters are tracked as a known weakness with a target. If the owner keeps the strict reading, the fallback is a clean-room engine using Pele only as a reference (alternative D).
+- **Bake-off gate, amended (owner-confirmed 2026-11-16):** the crossing criterion passes on c500 and c500c. c500b-style stacked clusters (boxes stacked in horizontal bands) are tracked as a known weakness with a target.
 - **No parity engine for now.** dugong is Rust and cannot be used. ELK stays deferred. A source asking for `layout: dagre` or `layout: elk` gets the default engine plus an info diagnostic.
 - **Adaptive layout is a planner in the pipeline, above text measurement.**
   - It can re-measure text, and calls a plain layout function (or a family's geometry function) zero or more times.
@@ -57,6 +57,7 @@
 
 ## History
 
+- 2026-11-16T01:05-08:00 — Owner confirmed Pele as the starting point and the amended crossing criterion. The default-engine decision is Accepted; the adaptive planner stays Proposed.
 - 2026-11-16T01:00-08:00 — Revised; still Proposed.
   - The bake-off ran on 2026-11-15 [BAKE]: 4 of 5 gating criteria pass; the crossing bound fails on c500b (1.79×). An amended criterion is proposed, pending owner confirmation. The Status line no longer says the gate awaits approval to run.
   - After [ADR 0009](0009-two-native-implementations.md), the Pele port targets Kotlin and Swift instead of Rust. Input validation is added.

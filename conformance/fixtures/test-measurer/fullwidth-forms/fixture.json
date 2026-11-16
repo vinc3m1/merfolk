@@ -1,0 +1,9 @@
+{
+  "description": "U+FF00-U+FF60 are wide; U+FF61 (halfwidth) is not.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "measure"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "height": 70.000,
+  "lines": [
+    {
+      "ascent": 11.200,
+      "baseline": 11.200,
+      "descent": 2.800,
+      "end": 2,
+      "start": 0,
+      "width": 28.000
+    },
+    {
+      "ascent": 11.200,
+      "baseline": 28.700,
+      "descent": 2.800,
+      "end": 4,
+      "start": 2,
+      "width": 28.000
+    },
+    {
+      "ascent": 11.200,
+      "baseline": 46.200,
+      "descent": 2.800,
+      "end": 6,
+      "start": 4,
+      "width": 28.000
+    },
+    {
+      "ascent": 11.200,
+      "baseline": 63.700,
+      "descent": 2.800,
+      "end": 7,
+      "start": 6,
+      "width": 14.000
+    }
+  ],
+  "overflowed": false,
+  "width": 28.000
+}

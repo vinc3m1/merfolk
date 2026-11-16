@@ -26,6 +26,31 @@ dependencies {
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
+// The shared conformance corpus at the repo root (see conformance/README.md).
+val conformanceDir: File = rootDir.resolve("../conformance").normalize()
+
 tasks.test {
     useJUnitPlatform()
+    inputs.dir(conformanceDir).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("conformance")
+    systemProperty("merfolk.conformanceDir", conformanceDir.absolutePath)
+    testLogging {
+        showStandardStreams = true
+        events("failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
+}
+
+// Rewrites the corpus's expected files from this implementation. Review the diff like code.
+tasks.register<Test>("regenFixtures") {
+    description = "Rewrites the conformance corpus's expected files from the Kotlin implementation."
+    group = "verification"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform()
+    filter { includeTestsMatching("com.makeramen.merfolk.core.conformance.ConformanceTest") }
+    systemProperty("merfolk.conformanceDir", conformanceDir.absolutePath)
+    systemProperty("merfolk.regenFixtures", "true")
+    outputs.upToDateWhen { false }
+    outputs.cacheIf { false }
+    testLogging { showStandardStreams = true }
 }

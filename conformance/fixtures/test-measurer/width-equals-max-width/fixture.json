@@ -1,0 +1,9 @@
+{
+  "description": "A line exactly as wide as maxWidth fits.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "measure"
+  ]
+}

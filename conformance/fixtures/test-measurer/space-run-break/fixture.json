@@ -1,0 +1,9 @@
+{
+  "description": "A run of spaces is one break opportunity and hangs at the line end.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "measure"
+  ]
+}

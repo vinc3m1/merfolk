@@ -1,0 +1,31 @@
+{
+  "height": 45.000,
+  "lines": [
+    {
+      "ascent": 9.600,
+      "baseline": 9.600,
+      "descent": 2.400,
+      "end": 1,
+      "start": 0,
+      "width": 7.200
+    },
+    {
+      "ascent": 9.600,
+      "baseline": 24.600,
+      "descent": 2.400,
+      "end": 2,
+      "start": 2,
+      "width": 0.000
+    },
+    {
+      "ascent": 9.600,
+      "baseline": 39.600,
+      "descent": 2.400,
+      "end": 4,
+      "start": 3,
+      "width": 7.200
+    }
+  ],
+  "overflowed": false,
+  "width": 7.200
+}

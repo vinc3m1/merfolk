@@ -1,0 +1,9 @@
+{
+  "description": "Trailing spaces stay in the line's range but not its width.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "measure"
+  ]
+}

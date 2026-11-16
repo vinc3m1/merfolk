@@ -1,0 +1,9 @@
+{
+  "description": "An overlong segment in the middle takes a line of its own.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "measure"
+  ]
+}

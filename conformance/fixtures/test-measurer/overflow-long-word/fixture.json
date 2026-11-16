@@ -1,0 +1,9 @@
+{
+  "description": "A segment wider than maxWidth gets its own line and sets overflowed.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "measure"
+  ]
+}

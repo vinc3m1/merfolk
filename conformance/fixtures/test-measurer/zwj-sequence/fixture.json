@@ -1,0 +1,9 @@
+{
+  "description": "Zero-width joiners add nothing; each emoji is wide.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "measure"
+  ]
+}

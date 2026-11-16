@@ -1,0 +1,9 @@
+{
+  "description": "Two newlines in a row give an empty line between.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "measure"
+  ]
+}

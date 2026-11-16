@@ -1,0 +1,9 @@
+{
+  "description": "Breaks fall before and after each wide (1000-unit) scalar.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "measure"
+  ]
+}

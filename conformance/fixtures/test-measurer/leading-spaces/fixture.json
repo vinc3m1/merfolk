@@ -1,0 +1,9 @@
+{
+  "description": "Leading spaces count towards the width.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "measure"
+  ]
+}

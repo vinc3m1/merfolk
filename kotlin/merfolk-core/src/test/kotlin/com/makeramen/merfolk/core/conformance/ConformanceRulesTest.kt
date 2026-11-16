@@ -1,0 +1,98 @@
+package com.makeramen.merfolk.core.conformance
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+
+// The runner's own rules. Same cases, in the same order, as swift/Tests/MerfolkCoreTests/ConformanceRulesTests.swift.
+class ConformanceRulesTest {
+    @Test
+    fun pendingRule() {
+        assertEquals(Fixtures.Outcome.PASSED, Fixtures.outcome(passed = true, pending = false))
+        assertEquals(Fixtures.Outcome.FAILED, Fixtures.outcome(passed = false, pending = false))
+        assertEquals(Fixtures.Outcome.PENDING, Fixtures.outcome(passed = false, pending = true))
+        assertEquals(Fixtures.Outcome.PENDING_BUT_PASSED, Fixtures.outcome(passed = true, pending = true))
+    }
+
+    @Test
+    fun decimalRounding() {
+        assertEquals("0.000", Json.formatDecimal(0.0))
+        assertEquals("0.000", Json.formatDecimal(-0.0))
+        assertEquals("0.000", Json.formatDecimal(-0.0004))
+        assertEquals("0.125", Json.formatDecimal(0.125))
+        assertEquals("0.063", Json.formatDecimal(0.0625))
+        assertEquals("-0.063", Json.formatDecimal(-0.0625))
+        assertEquals("11.200", Json.formatDecimal(0.8 * 14.0))
+        assertEquals("17.500", Json.formatDecimal(17.5))
+        assertEquals("-3.000", Json.formatDecimal(-3.0))
+        assertEquals("1234.500", Json.formatDecimal(1234.5))
+        assertEquals("1000000.000", Json.formatDecimal(1e6))
+        assertFailsWith<JsonException> { Json.formatDecimal(Double.POSITIVE_INFINITY) }
+        assertFailsWith<JsonException> { Json.formatDecimal(Double.NaN) }
+        assertFailsWith<JsonException> { Json.formatDecimal(1e15) }
+    }
+
+    @Test
+    fun canonicalWriter() {
+        val value = JsonObject(
+            mapOf(
+                "b" to JsonArray(listOf(Json.integer(1), Json.decimal(-2.5), JsonArray(emptyList()), JsonObject(emptyMap()))),
+                "a" to JsonString("q\"\\\n\u0001é"),
+                "B" to JsonNull,
+                "c" to JsonBool(false),
+            ),
+        )
+        val expected = "{\n  \"B\": null,\n  \"a\": \"q\\\"\\\\\\n\\u0001é\",\n  \"b\": [\n    1,\n    -2.500,\n    [],\n    {}\n  ],\n  \"c\": false\n}\n"
+        assertEquals(expected, Json.write(value))
+        assertEquals(value, Json.parse(expected))
+    }
+
+    @Test
+    fun parserReadsEscapesAndSurrogatePairs() {
+        assertEquals(JsonString("a😀/\t"), Json.parse("\"a\\ud83d\\ude00\\/\\t\""))
+        assertEquals(JsonString("中😀"), Json.parse("\"中😀\""))
+        assertEquals(JsonNumber("-0.5e+3"), Json.parse(" -0.5e+3 "))
+        assertFailsWith<JsonException> { Json.parse("{\"a\": 1,}") }
+        assertFailsWith<JsonException> { Json.parse("{\"a\": 1, \"a\": 2}") }
+        assertFailsWith<JsonException> { Json.parse("[1] x") }
+    }
+
+    private fun problems(expected: String, actual: String): List<String> {
+        val problems = ArrayList<String>()
+        Fixtures.compare(Json.parse(expected), Json.parse(actual), "$", Fixtures.GEOMETRY_TOLERANCE, problems, LongArray(1))
+        return problems
+    }
+
+    @Test
+    fun comparisonRules() {
+        // Decimals: within two thousandths passes, three fails.
+        assertEquals(emptyList(), problems("""{"w": 1.000}""", """{"w": 1.002}"""))
+        assertEquals(emptyList(), problems("""{"w": -1.000}""", """{"w": -0.998}"""))
+        assertEquals(listOf("$.w: expected 1.000, got 1.003"), problems("""{"w": 1.000}""", """{"w": 1.003}"""))
+        assertEquals(emptyList(), problems("""{"w": 1.5}""", """{"w": 1.500}"""))
+        // Integers are exact, and an integer never matches a decimal.
+        assertEquals(listOf("$.n: expected 3, got 4"), problems("""{"n": 3}""", """{"n": 4}"""))
+        assertEquals(listOf("$.n: expected 3, got 3.000"), problems("""{"n": 3}""", """{"n": 3.000}"""))
+        // Decimals outside the three-decimal form are rejected.
+        assertEquals(1, problems("""{"w": 1.0004}""", """{"w": 1.000}""").size)
+        // Structure is exact.
+        assertEquals(listOf("$.a: missing", "$.b: unexpected"), problems("""{"a": true}""", """{"b": true}"""))
+        assertEquals(listOf("$.l: expected 1 items, got 2"), problems("""{"l": [1]}""", """{"l": [1, 2]}"""))
+        assertEquals(listOf("$.s: expected \"x\", got \"y\""), problems("""{"s": "x"}""", """{"s": "y"}"""))
+        // The largest difference is recorded.
+        val maxDiff = LongArray(1)
+        Fixtures.compare(Json.parse("[1.000, 2.000]"), Json.parse("[1.001, 2.002]"), "$", Fixtures.GEOMETRY_TOLERANCE, ArrayList(), maxDiff)
+        assertEquals(2L, maxDiff[0])
+    }
+
+    @Test
+    fun thousandths() {
+        assertEquals(-12500L, Fixtures.thousandths("-12.5"))
+        assertEquals(7L, Fixtures.thousandths("0.007"))
+        assertEquals(null, Fixtures.thousandths("12"))
+        assertEquals(null, Fixtures.thousandths("1.2345"))
+        assertEquals(null, Fixtures.thousandths("1e3"))
+        assertEquals(null, Fixtures.thousandths(".5"))
+        assertEquals(null, Fixtures.thousandths("1234567890123456.0"))
+    }
+}

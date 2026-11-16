@@ -6,7 +6,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.test.fail
 
-// Same cases, in the same order, as swift/Tests/MerfolkCoreTests/HitTestTests.swift (once ported).
+// Same cases, in the same order, as swift/Tests/MerfolkCoreTests/HitTestTests.swift.
 class HitTestTest {
     private fun scene(source: String): Scene {
         val model = Merfolk().parse(source, ParseMode.LENIENT).model ?: fail("no model")

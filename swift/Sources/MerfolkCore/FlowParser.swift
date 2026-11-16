@@ -577,8 +577,7 @@ final class FlowParser {
             }
             info = destructLink(units(t.start, t.end), nil)
         } else {
-            guard let l = parseEdgeLabel() else { return nil }
-            label = l
+            guard let labelRange = parseEdgeLabel() else { return nil }
             let close = peek()
             if close.type != .LINK {
                 if close.type == .EOF {
@@ -590,6 +589,7 @@ final class FlowParser {
             }
             consume()
             linkEnd = close.end
+            label = FlowParser.cleanLabel(units(labelRange.start, labelRange.end))
             info = destructLink(units(close.start, close.end), units(t.start, t.end))
         }
         if let unsupported = unsupportedLink(info) {
@@ -604,18 +604,20 @@ final class FlowParser {
         return LinkInfo(stroke: stroke, head: head, length: length, label: cleaned == nil || cleaned?.isEmpty == true ? nil : cleaned)
     }
 
-    /// The text between `--` and `-->`: EDGE_TEXT tokens or one STR.
-    private func parseEdgeLabel() -> String? {
+    /// The text between `--` and `-->`: EDGE_TEXT tokens or one STR. Returns its `[start, end)`; the caller
+    /// cleans it only once the closing link is there, because an unclosed edge label can run to the end of
+    /// the input, and lenient recovery meets it again on every following line.
+    private func parseEdgeLabel() -> (start: Int, end: Int)? {
         let t = peek()
         if t.type == .STR {
             consume()
-            return FlowParser.cleanLabel(units(t.start, t.end))
+            return (t.start, t.end)
         }
         if t.type == .EDGE_TEXT {
             let start = t.start
             var end = consume().end
             while peek().type == .EDGE_TEXT { end = consume().end }
-            return FlowParser.cleanLabel(units(start, end))
+            return (start, end)
         }
         if t.type == .EOF {
             failUnterminated(t.start)

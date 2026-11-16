@@ -1,5 +1,17 @@
 package com.makeramen.merfolk.core.conformance
 
+import com.makeramen.merfolk.core.Diagnostic
+import com.makeramen.merfolk.core.EdgeHead
+import com.makeramen.merfolk.core.EdgeStroke
+import com.makeramen.merfolk.core.FlowchartModel
+import com.makeramen.merfolk.core.Limits
+import com.makeramen.merfolk.core.Merfolk
+import com.makeramen.merfolk.core.NodeShape
+import com.makeramen.merfolk.core.ParseMode
+import com.makeramen.merfolk.core.ParseResult
+import com.makeramen.merfolk.core.Severity
+import com.makeramen.merfolk.core.SourceRange
+import com.makeramen.merfolk.core.StatementKind
 import com.makeramen.merfolk.core.TestTextMeasurer
 import com.makeramen.merfolk.core.TextMeasurement
 import com.makeramen.merfolk.core.TextRequest
@@ -18,9 +30,21 @@ internal object Fixtures {
     const val GEOMETRY_TOLERANCE = 2L
 
     /** Tolerance per stage file, in thousandths. Stages not listed here are not supported yet. */
-    private val STAGE_TOLERANCE = mapOf("measure" to GEOMETRY_TOLERANCE)
+    private val STAGE_TOLERANCE = mapOf("measure" to GEOMETRY_TOLERANCE, "diagnostics" to 0L, "model" to 0L)
 
-    class Fixture(val name: String, val dir: File, val stages: List<String>, val pendingIn: List<String>)
+    /**
+     * [mermaid] is Mermaid 12.2.0's verdict on `source.mmd` ("accept" or "reject"); [mermaidException]
+     * explains why strict mode disagrees with it on purpose.
+     */
+    class Fixture(
+        val name: String,
+        val dir: File,
+        val stages: List<String>,
+        val pendingIn: List<String>,
+        val mermaid: String?,
+        val mermaidException: String?,
+        val limits: Limits,
+    )
 
     enum class Outcome { PASSED, FAILED, PENDING, PENDING_BUT_PASSED }
 
@@ -53,7 +77,57 @@ internal object Fixtures {
         for (language in pendingIn) {
             if (language !in LANGUAGES) throw JsonException("unknown language in pendingIn: $language")
         }
-        return Fixture(name, dir, stages, pendingIn)
+        val mermaid = optionalString(meta, "mermaid")
+        if (mermaid != null && mermaid != "accept" && mermaid != "reject") throw JsonException("mermaid must be \"accept\" or \"reject\"")
+        if (mermaid == null && "diagnostics" in stages) throw JsonException("fixtures with a diagnostics stage need \"mermaid\"")
+        val mermaidException = optionalString(meta, "mermaidException")
+        return Fixture(name, dir, stages, pendingIn, mermaid, mermaidException, readLimits(meta.members["limits"]))
+    }
+
+    private fun optionalString(meta: JsonObject, key: String): String? {
+        val value = meta.members[key] ?: return null
+        return (value as? JsonString)?.value ?: throw JsonException("$key must be a string")
+    }
+
+    /** `"limits": {"maxSourceLength": 20, "maxNodes": 3, "maxEdges": 3}`, each optional. */
+    private fun readLimits(value: JsonValue?): Limits {
+        val defaults = Limits()
+        if (value == null) return defaults
+        val obj = value as? JsonObject ?: throw JsonException("limits must be an object")
+        for (key in obj.members.keys) {
+            if (key != "maxSourceLength" && key != "maxNodes" && key != "maxEdges") throw JsonException("unknown key in limits: $key")
+        }
+        fun int(key: String, default: Int): Int {
+            val v = obj.members[key] ?: return default
+            return (v as? JsonNumber)?.token?.toIntOrNull() ?: throw JsonException("limits.$key must be an integer")
+        }
+        return Limits(int("maxSourceLength", defaults.maxSourceLength), int("maxNodes", defaults.maxNodes), int("maxEdges", defaults.maxEdges))
+    }
+
+    /** Parses `source.mmd` in both modes. */
+    class Parsed(val strict: ParseResult, val lenient: ParseResult)
+
+    fun parseSource(fixture: Fixture): Parsed {
+        val source = File(fixture.dir, "source.mmd").readText(Charsets.UTF_8)
+        val merfolk = Merfolk(fixture.limits)
+        return Parsed(merfolk.parse(source, ParseMode.STRICT), merfolk.parse(source, ParseMode.LENIENT))
+    }
+
+    /** Strict mode must accept exactly when Mermaid does, unless the fixture says why not. */
+    fun oracleProblems(fixture: Fixture): List<String> {
+        val mermaid = fixture.mermaid ?: return emptyList()
+        val accepts = try {
+            !parseSource(fixture).strict.hasErrors
+        } catch (e: Exception) {
+            return listOf("oracle: parsing threw: $e")
+        }
+        val agrees = accepts == (mermaid == "accept")
+        val ours = if (accepts) "accepts" else "rejects"
+        return when {
+            agrees && fixture.mermaidException != null -> listOf("oracle: strict mode $ours, as Mermaid does; remove mermaidException")
+            !agrees && fixture.mermaidException == null -> listOf("oracle: strict mode $ours but Mermaid's verdict is \"$mermaid\"; fix it or add mermaidException")
+            else -> emptyList()
+        }
     }
 
     private fun stringList(value: JsonValue?, key: String): List<String> {
@@ -88,7 +162,120 @@ internal object Fixtures {
 
     private fun produce(fixture: Fixture, stage: String): JsonValue = when (stage) {
         "measure" -> measurementJson(TestTextMeasurer().measure(readRequest(File(fixture.dir, "request.json"))))
+        "diagnostics" -> {
+            val parsed = parseSource(fixture)
+            JsonObject(mapOf("strict" to diagnosticsJson(parsed.strict.diagnostics), "lenient" to diagnosticsJson(parsed.lenient.diagnostics)))
+        }
+        "model" -> {
+            val parsed = parseSource(fixture)
+            // Strict mode gives no model after an error, and otherwise the same model as lenient mode.
+            val strictModel = parsed.strict.model
+            if (parsed.strict.hasErrors && strictModel != null) throw IllegalStateException("strict mode has errors but a model")
+            if (!parsed.strict.hasErrors && strictModel != parsed.lenient.model) throw IllegalStateException("strict and lenient models differ")
+            parseJson(parsed.lenient)
+        }
         else -> throw IllegalStateException("unsupported stage $stage")
+    }
+
+    fun rangeJson(r: SourceRange): JsonValue = JsonObject(
+        mapOf(
+            "start" to Json.integer(r.start),
+            "end" to Json.integer(r.end),
+            "startLine" to Json.integer(r.startLine),
+            "startColumn" to Json.integer(r.startColumn),
+            "endLine" to Json.integer(r.endLine),
+            "endColumn" to Json.integer(r.endColumn),
+        ),
+    )
+
+    fun diagnosticsJson(list: List<Diagnostic>): JsonValue = JsonArray(
+        list.map { d ->
+            val severity = when (d.severity) {
+                Severity.ERROR -> "error"
+                Severity.WARNING -> "warning"
+                Severity.INFO -> "info"
+            }
+            JsonObject(
+                mapOf(
+                    "code" to JsonString(d.code.code),
+                    "severity" to JsonString(severity),
+                    "message" to JsonString(d.message),
+                    "range" to rangeJson(d.range),
+                ),
+            )
+        },
+    )
+
+    /** `model.json`: the lenient model (or null) and the statements. */
+    fun parseJson(result: ParseResult): JsonValue {
+        val model = result.model
+        val modelJson: JsonValue = if (model is FlowchartModel) {
+            JsonObject(
+                mapOf(
+                    "type" to JsonString("flowchart"),
+                    "direction" to JsonString(model.direction.name),
+                    "nodes" to JsonArray(
+                        model.nodes.map { node ->
+                            val shape = when (node.shape) {
+                                NodeShape.RECTANGLE -> "rectangle"
+                                NodeShape.ROUND -> "round"
+                                NodeShape.STADIUM -> "stadium"
+                                NodeShape.DIAMOND -> "diamond"
+                                NodeShape.CIRCLE -> "circle"
+                            }
+                            JsonObject(
+                                mapOf(
+                                    "id" to JsonString(node.id),
+                                    "elementId" to JsonString(node.elementId),
+                                    "label" to JsonString(node.label),
+                                    "shape" to JsonString(shape),
+                                    "range" to rangeJson(node.range),
+                                ),
+                            )
+                        },
+                    ),
+                    "edges" to JsonArray(
+                        model.edges.map { edge ->
+                            val stroke = when (edge.stroke) {
+                                EdgeStroke.SOLID -> "solid"
+                                EdgeStroke.DOTTED -> "dotted"
+                                EdgeStroke.THICK -> "thick"
+                            }
+                            val head = when (edge.head) {
+                                EdgeHead.ARROW -> "arrow"
+                                EdgeHead.NONE -> "none"
+                            }
+                            val label = edge.label
+                            JsonObject(
+                                mapOf(
+                                    "elementId" to JsonString(edge.elementId),
+                                    "from" to JsonString(edge.from),
+                                    "to" to JsonString(edge.to),
+                                    "stroke" to JsonString(stroke),
+                                    "head" to JsonString(head),
+                                    "length" to Json.integer(edge.length),
+                                    "label" to (if (label == null) JsonNull else JsonString(label)),
+                                    "range" to rangeJson(edge.range),
+                                ),
+                            )
+                        },
+                    ),
+                ),
+            )
+        } else {
+            JsonNull
+        }
+        val statements = JsonArray(
+            result.statements.map { s ->
+                val kind = when (s.kind) {
+                    StatementKind.HEADER -> "header"
+                    StatementKind.GRAPH -> "graph"
+                    StatementKind.SKIPPED -> "skipped"
+                }
+                JsonObject(mapOf("kind" to JsonString(kind), "complete" to JsonBool(s.complete), "range" to rangeJson(s.range)))
+            },
+        )
+        return JsonObject(mapOf("model" to modelJson, "statements" to statements))
     }
 
     private fun readRequest(file: File): TextRequest {

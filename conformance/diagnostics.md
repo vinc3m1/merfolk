@@ -1,0 +1,40 @@
+# Diagnostic codes
+
+The stable registry of parser diagnostic codes. A code never changes meaning once released; new codes may be added. Messages are English for developers and may be improved, but the Kotlin and Swift messages must stay identical, because `diagnostics.json` compares them exactly. Hosts that show their own text should key it by code.
+
+- **Date**: 2026-11-16T04:10-08:00 (first version: flowchart parser, milestone 1)
+- Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/Diagnostics.kt`. Swift: `DiagnosticCode` (to be ported).
+
+## Severity by mode
+
+| Codes | Strict mode | Lenient mode (default in views) |
+|---|---|---|
+| `MF1001` | error, no model | error, no model |
+| other `MF1xxx`, all `MF2xxx` | error; parsing stops, no model | warning; the statement is skipped and parsing goes on |
+| `MF3001` | error, no model | error, no model |
+| `MF3002`, `MF3003` | error; parsing stops, no model | error; parsing stops, the model holds the statements before |
+| `MF9001` | error, no model | error, no model |
+
+Strict mode reports only the first error, as Mermaid stops at the first. Lenient mode reports every problem.
+
+## Codes
+
+`MF1xxx` are syntax errors: Mermaid 12.2.0 rejects the source too. `MF2xxx` are syntax merfolk does not support yet: Mermaid usually accepts it. `MF3xxx` are host-configurable limits. `MF9xxx` are bugs in merfolk.
+
+| Code | Kotlin constant | Meaning | Range |
+|---|---|---|---|
+| `MF1001` | `NOT_A_FLOWCHART` | The source does not start with a `flowchart` or `graph` header (after comments, frontmatter and directives are removed). Includes the empty source and other diagram types. | the first line |
+| `MF1002` | `INVALID_DIRECTION` | The header's direction is not one Mermaid knows, such as `graph td` or `graph ;`. Lenient mode uses TB and skips the rest of the header line. | the direction |
+| `MF1003` | `UNEXPECTED_TOKEN` | A token where the grammar does not allow it: an empty label `A[]`, a space before a shape `A [x]`, a keyword as an id (`end`, `style`, `graph`), a missing separator after the header, text after a statement. | the token |
+| `MF1004` | `UNRECOGNIZED_TEXT` | Text no lexer rule matches: a stray `)`, an emoji in an id, an entity code such as `#quot;` outside a label. | the text |
+| `MF1005` | `UNTERMINATED` | The input ended inside a label, a string or an edge label. | from the opening bracket, quote or link to the end |
+| `MF2001` | `UNSUPPORTED_STATEMENT` | `subgraph` / `end`, `classDef`, `class`, `style`, `linkStyle`, `click`, `accTitle`, `accDescr`, `direction`. | the keyword |
+| `MF2002` | `UNSUPPORTED_SHAPE` | Node shapes other than `[ ]`, `( )`, `([ ])`, `{ }`, `(( ))`: `[[ ]]`, `[( )]`, `{{ }}`, `> ]`, `((( )))`, `(- -)`, `[/ /]` and the other trapezoids, `[| ]`. | the opening bracket |
+| `MF2003` | `UNSUPPORTED_EDGE` | Cross (`--x`) and circle (`--o`) heads, arrows at both ends (`<-->`), invisible links (`~~~`), edge ids (`e1@-->`), and an edge label whose two ends do not match (`x-- a -->`). | the link |
+| `MF2004` | `UNSUPPORTED_SYNTAX` | Node lists (`A & B`), class shorthand (`A:::c`), shape data (`A@{ }`), markdown strings (`` "`…`" ``), frontmatter, `%%{ }%%` directives, the `flowchart-elk` header, direction `BR`. | the construct |
+| `MF3001` | `SOURCE_TOO_LONG` | The source is longer than `Limits.maxSourceLength` (default 50,000 UTF-16 units). Nothing is parsed. | the part past the limit |
+| `MF3002` | `TOO_MANY_NODES` | A statement would add a node past `Limits.maxNodes` (default 2,000). The statement is not applied. | the node |
+| `MF3003` | `TOO_MANY_EDGES` | A statement would add an edge past `Limits.maxEdges` (default 500, Mermaid's `maxEdges`). The statement is not applied. | the edge |
+| `MF9001` | `INTERNAL_ERROR` | An exception inside merfolk. The entry point catches it, so it never reaches the host. | `0..0` |
+
+All ranges are UTF-16 offsets into the original source, with 1-based lines and columns (see the README).

@@ -44,6 +44,7 @@ class ConformanceTest {
                 }
                 for (problem in result.problems) problems.add("$stage: $problem")
             }
+            problems.addAll(Fixtures.oracleProblems(fixture))
             when (Fixtures.outcome(problems.isEmpty(), pending)) {
                 Fixtures.Outcome.PASSED -> passed++
                 Fixtures.Outcome.PENDING -> pendingCount++

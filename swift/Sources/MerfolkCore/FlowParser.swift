@@ -23,11 +23,17 @@ final class FlowParser {
         let end: Int
     }
 
+    /// A link. An inline label (`-- text -->`) is kept as its range, `labelStart` to `labelEnd`, and cleaned
+    /// only when the statement is applied: it can run over many lines to a link far ahead, and lenient
+    /// recovery meets it again on every one of them. `label` is the pipe label; `labelStart` is -1 without
+    /// an inline label.
     private struct LinkInfo {
         let stroke: EdgeStroke
         let head: EdgeHead
         let length: Int
         let label: String?
+        let labelStart: Int
+        let labelEnd: Int
     }
 
     private struct EdgeRef {
@@ -55,6 +61,26 @@ final class FlowParser {
         let code: DiagnosticCode
         let message: String
         let start: Int
+        let end: Int
+    }
+
+    /// Where a failed statement stood when it failed: its failure, the lexer and the peeked token.
+    private final class FailedStatement {
+        let failure: Failure
+        let lexer: [Int]
+        let peeked: Token?
+
+        init(_ failure: Failure, _ lexer: [Int], _ peeked: Token?) {
+            self.failure = failure
+            self.lexer = lexer
+            self.peeked = peeked
+        }
+    }
+
+    /// A node of a failed statement: its id token, lexed with an empty lexer stack.
+    private struct FailedNode {
+        let statement: FailedStatement
+        let type: Tok
         let end: Int
     }
 
@@ -92,6 +118,15 @@ final class FlowParser {
     private var refs: [VertexRef] = []
     private var pendingEdges: [EdgeRef] = []
     private var failure: Failure?
+
+    // Lenient recovery cuts a failed statement at its first line end and parses the next line. A
+    // statement can run on over many lines (a link takes the line break after it), so a long chain
+    // that fails at its end would be parsed again from every one of its lines: quadratic time. But a
+    // statement that reaches a node where a failed statement had a node, with an empty lexer stack,
+    // reads the same tokens from there on and fails the same way. So the parser remembers the nodes of
+    // failed statements and, when it reaches one again, goes straight to that failure.
+    private var nodeStarts: [Token] = []
+    private var failedNodes: [Int: FailedNode] = [:] // lookup only, never iterated
 
     /// An index was out of range here, in the lexer or in the source: a bug. Kotlin throws there and its
     /// entry point reports MF9001; ``Merfolk/parse(_:mode:)`` does the same when this is set.
@@ -387,7 +422,12 @@ final class FlowParser {
         failure = nil
         refs.removeAll()
         pendingEdges.removeAll()
+        nodeStarts.removeAll()
         guard let sep = parseStatementBody() else {
+            if let f = failure {
+                let failed = FailedStatement(f, lexer.snapshot(), peeked)
+                for t in nodeStarts { failedNodes[t.start] = FailedNode(statement: failed, type: t.type, end: t.end) }
+            }
             recover()
             return
         }
@@ -466,6 +506,16 @@ final class FlowParser {
     /// `idString` and an optional shape with its label.
     private func parseVertex() -> VertexRef? {
         let t = peek()
+        // Id tokens never change the lexer stack, so it was empty before this one too.
+        if isIdToken(t.type) && lexer.depth == 0 {
+            if let known = failedNodes[t.start], known.type == t.type, known.end == t.end {
+                failure = known.statement.failure
+                lexer.restore(known.statement.lexer)
+                peeked = known.statement.peeked
+                return nil
+            }
+            nodeStarts.append(t)
+        }
         if !isIdToken(t.type) {
             if t.type == .LINK_ID {
                 // Mermaid lexes any run of text up to an '@' as an edge id, which cannot start a node.
@@ -584,6 +634,8 @@ final class FlowParser {
     private func parseLink() -> LinkInfo? {
         let t = consume()
         var label: String?
+        var labelStart = -1
+        var labelEnd = -1
         let info: MermaidLink
         let linkEnd: Int
         if t.type == .LINK {
@@ -609,7 +661,8 @@ final class FlowParser {
             }
             consume()
             linkEnd = close.end
-            label = FlowParser.cleanLabel(units(labelRange.start, labelRange.end))
+            labelStart = labelRange.start
+            labelEnd = labelRange.end
             info = destructLink(units(close.start, close.end), units(t.start, t.end))
         }
         if let unsupported = unsupportedLink(info) {
@@ -621,12 +674,15 @@ final class FlowParser {
         let head: EdgeHead = info.type == "arrow_point" ? .arrow : .none
         let length = info.length > 10 ? 10 : info.length
         let cleaned = label
-        return LinkInfo(stroke: stroke, head: head, length: length, label: cleaned == nil || cleaned?.isEmpty == true ? nil : cleaned)
+        return LinkInfo(
+            stroke: stroke, head: head, length: length, label: cleaned == nil || cleaned?.isEmpty == true ? nil : cleaned,
+            labelStart: labelStart, labelEnd: labelEnd
+        )
     }
 
-    /// The text between `--` and `-->`: EDGE_TEXT tokens or one STR. Returns its `[start, end)`; the caller
-    /// cleans it only once the closing link is there, because an unclosed edge label can run to the end of
-    /// the input, and lenient recovery meets it again on every following line.
+    /// The text between `--` and `-->`: EDGE_TEXT tokens or one STR. Returns its `[start, end)`; it is
+    /// cleaned only when the statement is applied, because an edge label can run over many lines (to the
+    /// end of the input, or to a link far ahead), and lenient recovery meets it again on every one of them.
     private func parseEdgeLabel() -> (start: Int, end: Int)? {
         let t = peek()
         if t.type == .STR {
@@ -791,9 +847,14 @@ final class FlowParser {
             let n = edgeCounts[key] ?? 0
             edgeCounts[key] = n + 1
             let id = "edge:" + e.from.id + "->" + e.to.id + "#" + String(n)
+            var label = e.link.label
+            if e.link.labelStart >= 0 {
+                let cleaned = FlowParser.cleanLabel(units(e.link.labelStart, e.link.labelEnd))
+                label = cleaned.isEmpty ? nil : cleaned
+            }
             edges.append(FlowEdge(
                 elementId: id, from: e.from.id, to: e.to.id, stroke: e.link.stroke, head: e.link.head,
-                length: e.link.length, label: e.link.label, range: range(e.from.start, e.to.end)
+                length: e.link.length, label: label, range: range(e.from.start, e.to.end)
             ))
         }
         let end = sep.type == .EOF ? sep.start : sep.start + 1

@@ -1,0 +1,99 @@
+{
+  "model": {
+    "direction": "TB",
+    "edges": [],
+    "nodes": [
+      {
+        "elementId": "node:C",
+        "id": "C",
+        "label": "C",
+        "range": {
+          "end": 34,
+          "endColumn": 4,
+          "endLine": 4,
+          "start": 33,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:D",
+        "id": "D",
+        "label": "quoted",
+        "range": {
+          "end": 48,
+          "endColumn": 14,
+          "endLine": 5,
+          "start": 37,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "shape": "rectangle"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": false,
+      "kind": "skipped",
+      "range": {
+        "end": 22,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": false,
+      "kind": "skipped",
+      "range": {
+        "end": 31,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 24,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 35,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 33,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 49,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 37,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    }
+  ]
+}

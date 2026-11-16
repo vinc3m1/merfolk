@@ -21,7 +21,20 @@ internal class FlowParser(
     /** A node as one statement mentions it. Offsets are in the cleaned text. */
     private class VertexRef(val id: String, val label: String?, val shape: NodeShape?, val start: Int, val end: Int)
 
-    private class LinkInfo(val stroke: EdgeStroke, val head: EdgeHead, val length: Int, val label: String?)
+    /**
+     * A link. An inline label (`-- text -->`) is kept as its range, [labelStart] to [labelEnd], and cleaned
+     * only when the statement is applied: it can run over many lines to a link far ahead, and lenient
+     * recovery meets it again on every one of them. [label] is the pipe label; [labelStart] is -1 without
+     * an inline label.
+     */
+    private class LinkInfo(
+        val stroke: EdgeStroke,
+        val head: EdgeHead,
+        val length: Int,
+        val label: String?,
+        val labelStart: Int,
+        val labelEnd: Int,
+    )
 
     private class EdgeRef(val from: VertexRef, val to: VertexRef, val link: LinkInfo)
 
@@ -31,6 +44,12 @@ internal class FlowParser(
     private class MermaidLink(var type: String, var stroke: String, var length: Int)
 
     private class Failure(val code: DiagnosticCode, val message: String, val start: Int, val end: Int)
+
+    /** Where a failed statement stood when it failed: its failure, the lexer and the peeked token. */
+    private class FailedStatement(val failure: Failure, val lexer: IntArray, val peeked: Token?)
+
+    /** A node of a failed statement: its id token, lexed with an empty lexer stack. */
+    private class FailedNode(val statement: FailedStatement, val type: Tok, val end: Int)
 
     private val diagnostics = ArrayList<Diagnostic>()
     private val statements = ArrayList<StatementSpan>()
@@ -61,6 +80,15 @@ internal class FlowParser(
     private val refs = ArrayList<VertexRef>()
     private val pendingEdges = ArrayList<EdgeRef>()
     private var failure: Failure? = null
+
+    // Lenient recovery cuts a failed statement at its first line end and parses the next line. A
+    // statement can run on over many lines (a link takes the line break after it), so a long chain
+    // that fails at its end would be parsed again from every one of its lines: quadratic time. But a
+    // statement that reaches a node where a failed statement had a node, with an empty lexer stack,
+    // reads the same tokens from there on and fails the same way. So the parser remembers the nodes of
+    // failed statements and, when it reaches one again, goes straight to that failure.
+    private val nodeStarts = ArrayList<Token>()
+    private val failedNodes = HashMap<Int, FailedNode>() // lookup only, never iterated
 
     fun parse(): ParseResult {
         if (source.length > limits.maxSourceLength) {
@@ -326,8 +354,14 @@ internal class FlowParser(
         failure = null
         refs.clear()
         pendingEdges.clear()
+        nodeStarts.clear()
         val sep = parseStatementBody()
         if (sep == null) {
+            val f = failure
+            if (f != null) {
+                val failed = FailedStatement(f, lexer.snapshot(), peeked)
+                for (t in nodeStarts) failedNodes[t.start] = FailedNode(failed, t.type, t.end)
+            }
             recover()
             return
         }
@@ -402,6 +436,17 @@ internal class FlowParser(
     /** `idString` and an optional shape with its label. */
     private fun parseVertex(): VertexRef? {
         val t = peek()
+        // Id tokens never change the lexer stack, so it was empty before this one too.
+        if (isIdToken(t.type) && lexer.depth == 0) {
+            val known = failedNodes[t.start]
+            if (known != null && known.type == t.type && known.end == t.end) {
+                failure = known.statement.failure
+                lexer.restore(known.statement.lexer)
+                peeked = known.statement.peeked
+                return null
+            }
+            nodeStarts.add(t)
+        }
         if (!isIdToken(t.type)) {
             if (t.type == Tok.LINK_ID) {
                 // Mermaid lexes any run of text up to an '@' as an edge id, which cannot start a node.
@@ -514,6 +559,8 @@ internal class FlowParser(
     private fun parseLink(): LinkInfo? {
         val t = consume()
         var label: String? = null
+        var labelStart = -1
+        var labelEnd = -1
         val info: MermaidLink
         val linkEnd: Int
         if (t.type == Tok.LINK) {
@@ -538,7 +585,8 @@ internal class FlowParser(
             }
             consume()
             linkEnd = close.end
-            label = cleanLabel(slice(labelRange[0], labelRange[1]))
+            labelStart = labelRange[0]
+            labelEnd = labelRange[1]
             info = destructLink(slice(close.start, close.end), slice(t.start, t.end))
         }
         val unsupported = unsupportedLink(info)
@@ -551,13 +599,13 @@ internal class FlowParser(
         val head = if (info.type == "arrow_point") EdgeHead.ARROW else EdgeHead.NONE
         val length = if (info.length > 10) 10 else info.length
         val cleaned = label
-        return LinkInfo(stroke, head, length, if (cleaned == null || cleaned.isEmpty()) null else cleaned)
+        return LinkInfo(stroke, head, length, if (cleaned == null || cleaned.isEmpty()) null else cleaned, labelStart, labelEnd)
     }
 
     /**
-     * The text between `--` and `-->`: EDGE_TEXT tokens or one STR. Returns its `[start, end)`; the caller
-     * cleans it only once the closing link is there, because an unclosed edge label can run to the end of
-     * the input, and lenient recovery meets it again on every following line.
+     * The text between `--` and `-->`: EDGE_TEXT tokens or one STR. Returns its `[start, end)`; it is
+     * cleaned only when the statement is applied, because an edge label can run over many lines (to the
+     * end of the input, or to a link far ahead), and lenient recovery meets it again on every one of them.
      */
     private fun parseEdgeLabel(): IntArray? {
         val t = peek()
@@ -714,7 +762,8 @@ internal class FlowParser(
             val n = edgeCounts[key] ?: 0
             edgeCounts[key] = n + 1
             val id = "edge:" + e.from.id + "->" + e.to.id + "#" + n
-            edges.add(FlowEdge(id, e.from.id, e.to.id, e.link.stroke, e.link.head, e.link.length, e.link.label, range(e.from.start, e.to.end)))
+            val label = if (e.link.labelStart < 0) e.link.label else cleanLabel(slice(e.link.labelStart, e.link.labelEnd)).ifEmpty { null }
+            edges.add(FlowEdge(id, e.from.id, e.to.id, e.link.stroke, e.link.head, e.link.length, label, range(e.from.start, e.to.end)))
         }
         val end = if (sep.type == Tok.EOF) sep.start else sep.start + 1
         val complete = sep.type != Tok.EOF && sep.start < virtualNewline

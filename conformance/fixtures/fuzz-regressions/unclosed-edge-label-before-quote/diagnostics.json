@@ -1,0 +1,45 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected a link such as '-->' to end the edge label, found a string",
+      "range": {
+        "end": 46,
+        "endColumn": 12,
+        "endLine": 5,
+        "start": 40,
+        "startColumn": 6,
+        "startLine": 5
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Expected a link such as '-->' to end the edge label, found a string",
+      "range": {
+        "end": 46,
+        "endColumn": 12,
+        "endLine": 5,
+        "start": 40,
+        "startColumn": 6,
+        "startLine": 5
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected a link such as '-->' to end the edge label, found a string",
+      "range": {
+        "end": 46,
+        "endColumn": 12,
+        "endLine": 5,
+        "start": 40,
+        "startColumn": 6,
+        "startLine": 5
+      },
+      "severity": "error"
+    }
+  ]
+}

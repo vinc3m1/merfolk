@@ -1,0 +1,70 @@
+{
+  "model": {
+    "direction": "LR",
+    "edges": [],
+    "nodes": [],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": false,
+      "kind": "skipped",
+      "range": {
+        "end": 21,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": false,
+      "kind": "skipped",
+      "range": {
+        "end": 28,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 23,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": false,
+      "kind": "skipped",
+      "range": {
+        "end": 36,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 30,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": false,
+      "kind": "skipped",
+      "range": {
+        "end": 44,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 38,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    }
+  ]
+}

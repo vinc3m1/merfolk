@@ -1,0 +1,301 @@
+@_spi(Preview) import MerfolkCore
+
+// The checks every fuzz input goes through. Port of kotlin/merfolk-core/src/fuzz/.../PipelineCheck.kt;
+// port changes line by line.
+//
+// One input runs the whole pipeline: parse in strict and lenient mode, then (for each model) measure
+// with the test measurer, lay out, build the scene, and hit test at a few points. It runs twice and
+// the two runs must agree exactly. A broken invariant is returned as a finding; a trap ends the
+// process, and the parent process saves the input (main.swift).
+
+/// A broken invariant.
+struct FuzzFinding: Error {
+    let message: String
+}
+
+/// Everything one run produced, compared between the two runs.
+private struct RunOutput: Equatable {
+    var parses: [ParseOutput] = []
+    var scenes: [Scene] = []
+    var hits: [String?] = []
+}
+
+private struct ParseOutput: Equatable {
+    let model: DiagramModel?
+    let diagnostics: [Diagnostic]
+    let statements: [StatementSpan]
+}
+
+enum PipelineCheck {
+    /// Generous: the slowest corpus input takes about 50 ms for a whole run in a release build.
+    #if DEBUG
+    static let maxMillisPerRun: UInt64 = 20_000
+    #else
+    static let maxMillisPerRun: UInt64 = 2_000
+    #endif
+
+    private static let defaultMerfolk = Merfolk()
+
+    /// Small limits, so the node, edge and length limits are reached by small inputs too.
+    private static let tightMerfolk: Merfolk = {
+        // The literal limits are valid, so this cannot throw; fall back to the defaults anyway.
+        guard let limits = try? Limits(maxSourceLength: 400, maxNodes: 6, maxEdges: 4) else { return Merfolk() }
+        return Merfolk(limits: limits)
+    }()
+
+    private static let points: [Double] = [-1.0, 0.0, 0.5, 1.0, 7.25, 40.0, 100.0]
+
+    /// Runs `source` through the checks; nil when every check holds.
+    static func check(_ source: String) -> FuzzFinding? {
+        do {
+            let start = nowNanos()
+            let first = try run(source)
+            let millis = (nowNanos() - start) / 1_000_000
+            if millis > maxMillisPerRun { throw finding("one run took \(millis) ms (limit \(maxMillisPerRun))", source) }
+            let second = try run(source)
+            if first != second { throw finding("two runs differ", source) }
+            return nil
+        } catch let f as FuzzFinding {
+            return f
+        } catch {
+            return FuzzFinding(message: "unexpected error \(error)")
+        }
+    }
+
+    /// Prints how long each stage takes on `source`, with the default limits.
+    static func profile(_ source: String) {
+        var t = nowNanos()
+        func lap(_ what: String) {
+            let now = nowNanos()
+            print("  \(what): \((now - t) / 1_000_000) ms")
+            t = now
+        }
+        let strict = defaultMerfolk.parse(source, mode: .strict)
+        lap("strict parse (\(strict.diagnostics.count) diagnostics)")
+        let lenient = defaultMerfolk.parse(source, mode: .lenient)
+        lap("lenient parse (\(lenient.diagnostics.count) diagnostics, \(lenient.statements.count) statements)")
+        if case .flowchart(let f) = lenient.model {
+            let result = defaultMerfolk.scene(.flowchart(f), TestTextMeasurer())
+            lap("scene (\(f.nodes.count) nodes, \(f.edges.count) edges, \(result.scene?.ops.count ?? 0) groups)")
+        }
+    }
+
+    private static func run(_ source: String) throws -> RunOutput {
+        var out = RunOutput()
+        let length = source.utf16.count
+        let strict = defaultMerfolk.parse(source, mode: .strict)
+        let lenient = defaultMerfolk.parse(source, mode: .lenient)
+        try checkParse(source, length, strict, "strict", &out)
+        try checkParse(source, length, lenient, "lenient", &out)
+        if strict.hasErrors != (strict.model == nil) {
+            throw finding("strict mode: hasErrors=\(strict.hasErrors) but model \(strict.model == nil ? "nil" : "present")", source)
+        }
+        if let strictModel = strict.model, strictModel != lenient.model {
+            throw finding("strict model differs from the lenient model without errors", source)
+        }
+        if let model = lenient.model { try scene(source, defaultMerfolk, model, &out) }
+
+        let tight = tightMerfolk.parse(source, mode: .lenient)
+        try checkParse(source, length, tight, "tight", &out)
+        if let model = tight.model {
+            if case .flowchart(let f) = model {
+                if f.nodes.count > tightMerfolk.limits.maxNodes { throw finding("tight: \(f.nodes.count) nodes over the limit", source) }
+                if f.edges.count > tightMerfolk.limits.maxEdges { throw finding("tight: \(f.edges.count) edges over the limit", source) }
+            }
+            try scene(source, tightMerfolk, model, &out)
+        }
+        return out
+    }
+
+    private static func checkParse(_ source: String, _ length: Int, _ result: ParseResult, _ what: String, _ out: inout RunOutput) throws {
+        for d in result.diagnostics {
+            if d.code == .internalError { throw finding("\(what): internal error: \(d.message)", source) }
+            try checkRange(source, length, d.range, "\(what): diagnostic \(d.code)")
+        }
+        for s in result.statements { try checkRange(source, length, s.range, "\(what): statement") }
+        if case .flowchart(let model) = result.model {
+            var ids = Set<String>()
+            for n in model.nodes {
+                if !ids.insert(n.elementId).inserted { throw finding("\(what): duplicate node \(n.elementId)", source) }
+                try checkRange(source, length, n.range, "\(what): node \(n.elementId)")
+            }
+            for e in model.edges {
+                if !ids.insert(e.elementId).inserted { throw finding("\(what): duplicate edge \(e.elementId)", source) }
+                if e.length < 1 || e.length > 10 { throw finding("\(what): edge \(e.elementId) has length \(e.length)", source) }
+                try checkRange(source, length, e.range, "\(what): edge \(e.elementId)")
+            }
+        }
+        out.parses.append(ParseOutput(model: result.model, diagnostics: result.diagnostics, statements: result.statements))
+    }
+
+    private static func checkRange(_ source: String, _ length: Int, _ r: SourceRange, _ what: String) throws {
+        if r.start < 0 || r.end < r.start || r.end > length { throw finding("\(what): range \(r.start)..\(r.end) outside 0..\(length)", source) }
+        if r.startLine < 1 || r.startColumn < 1 || r.endLine < r.startLine || r.endColumn < 1 { throw finding("\(what): bad line or column in \(r)", source) }
+    }
+
+    private static func scene(_ source: String, _ merfolk: Merfolk, _ model: DiagramModel, _ out: inout RunOutput) throws {
+        guard case .flowchart(let flowchart) = model else { return }
+        let result = merfolk.scene(model, TestTextMeasurer())
+        for d in result.diagnostics where d.code == .internalError {
+            throw finding("scene: internal error: \(d.message)", source)
+        }
+        guard let scene = result.scene else { throw finding("scene: no scene and diagnostics \(result.diagnostics)", source) }
+        let walk = Walk(source: source)
+        try walk.scene(scene)
+        out.scenes.append(scene)
+
+        var ids = Set<String>()
+        for el in scene.elements where !ids.insert(el.id).inserted {
+            throw finding("scene: duplicate element id \(el.id)", source)
+        }
+        if scene.elements.count != flowchart.nodes.count + flowchart.edges.count {
+            throw finding("scene: \(scene.elements.count) elements for \(flowchart.nodes.count) nodes and \(flowchart.edges.count) edges", source)
+        }
+        for op in scene.ops {
+            guard case .group(let group) = op else { throw finding("scene: top-level op is not a group", source) }
+            if !ids.contains(group.elementId) { throw finding("scene: group for unknown element \(group.elementId)", source) }
+        }
+
+        // Hit testing: fixed points, each node's centre (which must hit that node: nodes do not
+        // overlap), and points that are not numbers.
+        for x in points {
+            for y in points { out.hits.append(scene.hitTest(x * scene.width / 100.0, y * scene.height / 100.0, 4.0)) }
+        }
+        for el in scene.elements where el.kind == .node {
+            let cx = el.bounds.x + el.bounds.width / 2.0
+            let cy = el.bounds.y + el.bounds.height / 2.0
+            let hit = scene.hitTest(cx, cy, 0.0)
+            if hit != el.id { throw finding("hit test at the centre of \(el.id) (\(cx), \(cy)) returned \(hit ?? "nil")", source) }
+        }
+        out.hits.append(scene.hitTest(Double.nan, 1.0, 4.0))
+        out.hits.append(scene.hitTest(1.0, 1.0, Double.nan))
+        out.hits.append(scene.hitTest(Double.infinity, -Double.infinity, Double.infinity))
+    }
+
+    static func finding(_ message: String, _ source: String) -> FuzzFinding {
+        let shown = String(source.unicodeScalars.prefix(2_000))
+        return FuzzFinding(message: "\(message)\n--- input (\(source.utf16.count) UTF-16 units): \(escape(shown))")
+    }
+
+    static func escape(_ s: String) -> String {
+        var out = ""
+        for u in s.unicodeScalars {
+            switch u {
+            case "\n": out += "\\n"
+            case "\r": out += "\\r"
+            case "\t": out += "\\t"
+            default:
+                if u.value < 0x20 || (u.value >= 0x7f && u.value <= 0x9f) {
+                    out += "\\u" + String(repeating: "0", count: 4 - String(u.value, radix: 16).count) + String(u.value, radix: 16)
+                } else {
+                    out.unicodeScalars.append(u)
+                }
+            }
+        }
+        return out
+    }
+
+    /// Checks that every number in a scene is finite and every size is not negative.
+    private struct Walk {
+        let source: String
+
+        func num(_ v: Double, _ what: String) throws {
+            if !v.isFinite { throw finding("scene: \(what) is \(v)", source) }
+        }
+
+        func scene(_ s: Scene) throws {
+            try num(s.width, "width")
+            try num(s.height, "height")
+            if s.width < 0.0 || s.height < 0.0 { throw finding("scene: negative size \(s.width) x \(s.height)", source) }
+            for op in s.ops { try self.op(op) }
+            for el in s.elements {
+                try box(el.bounds, "\(el.id) bounds")
+                try hitShape(el.hitShape, el.id)
+                if let label = el.labelBounds { try box(label, "\(el.id) label bounds") }
+            }
+        }
+
+        func op(_ op: DrawOp) throws {
+            switch op {
+            case .group(let g):
+                for child in g.ops { try self.op(child) }
+            case .path(let p):
+                for c in p.commands {
+                    switch c {
+                    case .moveTo(let x, let y), .lineTo(let x, let y):
+                        try num(x, "path x")
+                        try num(y, "path y")
+                    case .close:
+                        break
+                    }
+                }
+                try stroke(p.stroke)
+            case .rect(let r):
+                try num(r.x, "rect x")
+                try num(r.y, "rect y")
+                try num(r.width, "rect width")
+                try num(r.height, "rect height")
+                try num(r.cornerRadius, "rect corner radius")
+                try stroke(r.stroke)
+            case .ellipse(let e):
+                try num(e.centerX, "ellipse x")
+                try num(e.centerY, "ellipse y")
+                try num(e.radiusX, "ellipse radius")
+                try num(e.radiusY, "ellipse radius")
+                try stroke(e.stroke)
+            case .text(let t):
+                try num(t.size, "text size")
+                try box(t.box, "text box")
+                let length = t.text.utf16.count
+                for line in t.lines {
+                    if line.start < 0 || line.end < line.start || line.end > length {
+                        throw finding("scene: text line \(line.start)..\(line.end) outside the text", source)
+                    }
+                    try num(line.x, "line x")
+                    try num(line.baseline, "line baseline")
+                    try num(line.width, "line width")
+                }
+            }
+        }
+
+        func stroke(_ s: Stroke?) throws {
+            guard let s else { return }
+            try num(s.width, "stroke width")
+            for d in s.dash { try num(d, "dash") }
+        }
+
+        func box(_ b: Box, _ what: String) throws {
+            try num(b.x, what)
+            try num(b.y, what)
+            try num(b.width, what)
+            try num(b.height, what)
+            if b.width < 0.0 || b.height < 0.0 { throw finding("scene: \(what) has a negative size", source) }
+        }
+
+        func points(_ list: [Point], _ what: String) throws {
+            for p in list {
+                try num(p.x, what)
+                try num(p.y, what)
+            }
+        }
+
+        func hitShape(_ h: HitShape, _ id: String) throws {
+            switch h {
+            case .roundedRect(let r):
+                try box(r.box, "\(id) hit box")
+                try num(r.cornerRadius, "\(id) hit radius")
+            case .ellipse(let e):
+                try num(e.centerX, id)
+                try num(e.centerY, id)
+                try num(e.radiusX, id)
+                try num(e.radiusY, id)
+            case .polygon(let p):
+                try points(p.points, "\(id) hit polygon")
+            case .polyline(let p):
+                if p.points.count < 2 { throw finding("scene: \(id) hit polyline has \(p.points.count) points", source) }
+                try points(p.points, "\(id) hit polyline")
+                try num(p.halfWidth, "\(id) hit half width")
+            }
+        }
+    }
+}

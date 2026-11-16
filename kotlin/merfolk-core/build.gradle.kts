@@ -55,3 +55,105 @@ tasks.register<Test>("regenFixtures") {
     outputs.cacheIf { false }
     testLogging { showStandardStreams = true }
 }
+
+// Fuzzing (tools/fuzz/README.md). A source set of its own, so Jazzer is never on the main or test
+// classpath and never in the published artifact.
+val fuzz: SourceSet by sourceSets.creating {
+    compileClasspath += sourceSets.main.get().output
+    runtimeClasspath += sourceSets.main.get().output
+}
+configurations[fuzz.implementationConfigurationName].extendsFrom(configurations.implementation.get())
+
+dependencies {
+    "fuzzImplementation"(libs.jazzer.api)
+    "fuzzRuntimeOnly"(libs.jazzer)
+}
+
+val fuzzDir: Provider<Directory> = layout.buildDirectory.dir("fuzz")
+
+// Every conformance source.mmd, flattened into one directory: the fuzzers' seed corpus.
+val fuzzSeeds = tasks.register<Sync>("fuzzSeeds") {
+    description = "Copies the conformance corpus's source.mmd files into the fuzz seed directory."
+    from(conformanceDir.resolve("fixtures")) { include("**/source.mmd") }
+    into(fuzzDir.map { it.dir("seeds") })
+    includeEmptyDirs = false
+    eachFile { relativePath = RelativePath(true, relativePath.segments.dropLast(1).joinToString("__") + ".mmd") }
+}
+
+val fuzzTargets = mapOf(
+    "raw" to "com.makeramen.merfolk.core.fuzz.RawSourceFuzzer",
+    "structured" to "com.makeramen.merfolk.core.fuzz.StructuredSourceFuzzer",
+)
+
+// One Jazzer run of one target for a number of seconds. The corpus it grows is kept in
+// build/fuzz/corpus/<target>; findings go to build/fuzz/findings/<target>. With [input], runs just
+// that one input instead (Jazzer's replay mode).
+fun JavaExec.jazzer(target: String, seconds: Int, input: String? = null) {
+    val targetClass = fuzzTargets[target] ?: throw GradleException("unknown fuzz target '$target'; use one of ${fuzzTargets.keys}")
+    group = "verification"
+    dependsOn(fuzzSeeds)
+    classpath = fuzz.runtimeClasspath
+    mainClass.set("com.code_intelligence.jazzer.Jazzer")
+    val dir = fuzzDir.get().asFile
+    val corpus = dir.resolve("corpus/$target")
+    val findings = dir.resolve("findings/$target")
+    doFirst {
+        corpus.mkdirs()
+        findings.mkdirs()
+    }
+    // 512 KB: the stack of an iOS secondary thread, so deep recursion on input shows up here too.
+    jvmArgs("-Xss512k", "-Xmx2g", "-XX:+EnableDynamicAgentLoading")
+    args(
+        "--target_class=$targetClass",
+        "--instrumentation_includes=com.makeramen.merfolk.core.**",
+        "--keep_going=100",
+        "--reproducer_path=${findings.absolutePath}",
+        "-timeout=20",
+        "-rss_limit_mb=4096",
+        "-max_len=65536",
+        "-print_final_stats=1",
+        "-artifact_prefix=${findings.absolutePath}/",
+    )
+    if (input != null) {
+        args(file(input).absolutePath)
+    } else {
+        args(
+            "-max_total_time=$seconds",
+            "-dict=${rootDir.resolve("../tools/fuzz/flowchart.dict").normalize()}",
+            corpus.absolutePath,
+            dir.resolve("seeds").absolutePath,
+        )
+    }
+}
+
+tasks.register<JavaExec>("fuzz") {
+    description = "Fuzzes the core with Jazzer: -Pfuzz.target=raw|structured (default raw), -Pfuzz.seconds=N (default 1800); " +
+        "-Pfuzz.input=FILE replays one input, -Pfuzz.sourceOut=FILE also writes a structured input's source."
+    val target = providers.gradleProperty("fuzz.target").getOrElse("raw")
+    val seconds = providers.gradleProperty("fuzz.seconds").getOrElse("1800").toInt()
+    jazzer(target, seconds, providers.gradleProperty("fuzz.input").orNull)
+    providers.gradleProperty("fuzz.sourceOut").orNull?.let { systemProperty("merfolk.fuzz.sourceOut", file(it).absolutePath) }
+}
+
+// Runs sources through the fuzz checks without Jazzer, and times them.
+tasks.register<JavaExec>("fuzzRepro") {
+    description = "Runs Mermaid sources through the fuzz checks without instrumentation: -Pfuzz.input=FILE[,FILE...]."
+    group = "verification"
+    classpath = fuzz.runtimeClasspath
+    mainClass.set("com.makeramen.merfolk.core.fuzz.Repro")
+    jvmArgs("-Xss512k")
+    args(providers.gradleProperty("fuzz.input").getOrElse("").split(',').filter { it.isNotEmpty() }.map { file(it).absolutePath })
+}
+
+// About 30 seconds in all: both targets for 15 seconds each. Meant for CI.
+val fuzzShortTasks = fuzzTargets.keys.map { target ->
+    tasks.register<JavaExec>("fuzzShort${target.replaceFirstChar { it.uppercase() }}") {
+        description = "Fuzzes the $target target for 15 seconds."
+        jazzer(target, 15)
+    }
+}
+tasks.register("fuzzShort") {
+    description = "Fuzzes both targets for 15 seconds each."
+    group = "verification"
+    dependsOn(fuzzShortTasks)
+}

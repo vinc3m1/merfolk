@@ -1,0 +1,84 @@
+# Fuzzing
+
+Fuzzers for the Kotlin and Swift cores. The core must never throw (Kotlin) or trap (Swift) on any input, never hang, and never recurse on input depth (native architecture doc, section 10). Milestone 1 asks for 30 minutes per language with no crash.
+
+- **Date**: 2026-11-16T04:00-08:00
+- **Revised**: 2026-11-16T05:05-08:00 (stack size, seeds from Jazzer's corpus, three performance bugs fixed, one open finding)
+
+Both fuzzers drive the whole pipeline on each input and check the same things (`PipelineCheck.kt` and `PipelineCheck.swift`, kept line by line):
+
+- parse in strict and lenient mode with the default limits, and in lenient mode with tight limits (400 units, 6 nodes, 4 edges);
+- for each model: measure with the test measurer, lay out, build the scene, hit test at a grid of points, at each node's centre (which must hit that node) and at NaN and infinite points;
+- no internal error (MF9001), every range inside the source, strict mode has a model exactly when it has no errors and then the lenient one, edge lengths 1 to 10, node and edge counts within the limits;
+- every scene number finite, no negative sizes, element ids unique, one element per node and edge, text lines inside their text;
+- the whole run done twice gives equal results (determinism), and one run takes under 2 s.
+
+There are two targets in each language:
+
+| Target | Input |
+|---|---|
+| `raw` | the bytes, read as UTF-8, are the source; mutated with the [flowchart dictionary](flowchart.dict) |
+| `structured` | the bytes steer `FlowchartGenerator`, which builds a source from flowchart tokens: ids, shapes (supported, unsupported and unclosed), link kinds, inline and pipe labels, separators, statements merfolk does not support, numbered repeats that reach the node, edge and length limits, long labels, a cut at the end as in streaming, and unicode (emoji, ZWJ sequences, flags, combining marks, RTL text and bidi controls, CJK, NUL, and in Kotlin lone surrogates) |
+
+Both are seeded from every `conformance/fixtures/**/source.mmd`.
+
+## Kotlin (Jazzer)
+
+Jazzer 0.30.0 lives in `merfolk-core`'s own `fuzz` source set, so it is never on the main or test classpath and never in the published artifact. From `kotlin/`:
+
+| Command | What |
+|---|---|
+| `./gradlew :merfolk-core:fuzz -Pfuzz.target=raw -Pfuzz.seconds=1800` | one target for a given time (`raw` or `structured`; default `raw`, 1800 s) |
+| `./gradlew :merfolk-core:fuzzShort` | both targets for 15 s each, about 30 s in all (for CI; not in CI yet) |
+| `./gradlew :merfolk-core:fuzz -Pfuzz.target=structured -Pfuzz.input=FILE -Pfuzz.sourceOut=OUT.mmd` | replay one finding; for `structured`, also write the source it generates |
+| `./gradlew :merfolk-core:fuzzRepro -Pfuzz.input=A.mmd,B.mmd` | run sources through the checks without Jazzer's instrumentation, and time them |
+
+The corpus grows in `merfolk-core/build/fuzz/corpus/<target>` and is kept between runs; findings and Jazzer's Java reproducers go to `merfolk-core/build/fuzz/findings/<target>`. A failed check is a finding; `--keep_going=100` lets a run go on after one (Jazzer dedups them by stack trace). libFuzzer's `-timeout=20` catches hangs. The JVM runs with `-Xss512k`, the stack of an iOS secondary thread, so deep recursion on input shows up as an internal error. Paths in `-P` properties are relative to `kotlin/merfolk-core`; absolute paths are safest.
+
+Jazzer's instrumentation makes the core about ten times slower, so the 2 s per run bound is strict there: check a timing finding with `fuzzRepro` before calling it a bug.
+
+## Swift (MerfolkFuzz)
+
+Apple's Swift toolchain cannot build libFuzzer targets for macOS (`swiftc -sanitize=fuzzer` reports "unsupported option ... for target arm64-apple-macosx"), so `MerfolkFuzz` (an executable target in the root `Package.swift`, not a product) is a small fuzzer of its own: seeded, libFuzzer-style byte mutation (bit flips, inserts, deletes, repeated chunks, splices, dictionary tokens, growing length limit) plus the structure-aware generator. From the repo root:
+
+```sh
+# Release, exclusivity checks on, no coverage: fastest (about 5,000 inputs a second).
+swift build -c release --product MerfolkFuzz -Xswiftc -enforce-exclusivity=checked
+.build/release/MerfolkFuzz --seconds 1800
+
+# Release with Address Sanitizer and edge coverage: slower, but coverage-guided.
+swift build -c release --product MerfolkFuzz --sanitize=address \
+  -Xswiftc -sanitize-coverage=edge,trace-pc-guard -Xswiftc -enforce-exclusivity=checked --build-path .build/fuzz-cov
+.build/fuzz-cov/release/MerfolkFuzz --seconds 1800
+
+# Debug with Address Sanitizer (assertions on).
+swift build -c debug --product MerfolkFuzz --sanitize=address
+.build/debug/MerfolkFuzz --seconds 600
+```
+
+Options: `--seconds N` (default 1800), `--seed N` (default 1), `--target both|raw|structured` (default both, in turn), `--out DIR` (default `.build/fuzz`), `--max-len N` (default 65536), `--hang-seconds N` (default 20), `--seeds DIR` (more seeds, repeatable), `--stack-kb N` (default 512: the child fuzzes on a thread with the stack of an iOS secondary thread, so deep recursion on input traps; a stack overflow shows up as a crash with signal 10 or 11). The corpus Jazzer grows is good seed material: `--seeds kotlin/merfolk-core/build/fuzz/corpus/raw` replays all of it through the Swift core first, then mutates it.
+
+Coverage: `swiftc` accepts `-sanitize-coverage` only together with a sanitizer. With it, the compiler calls the trace-pc-guard hooks in `swift/Fuzz/MerfolkFuzzCoverage/coverage.c`, which count hits per edge; an input that reaches a new edge or a new hit-count bucket (libFuzzer's 1, 2, 3, 4-7, 8-15, 16-31, 32-127, 128+) joins the corpus and is saved to `<out>/corpus/<target>`. Without it the fuzzer runs coverage-free and the report says `cov: off`.
+
+A Swift trap ends the process, so `MerfolkFuzz` runs as a parent and a child. The child writes each input to `<out>/current.input` (one tag byte for the target, then the input) before running it. When the child dies on a signal, or the file has not changed for `--hang-seconds`, the parent kills it, saves the input as `<out>/findings/crash-*` or `hang-*` (`.raw` or `.structured` input, `.mmd` source, `.txt` reason), and starts a new child with the next seed. A failed check does not end the child; it is saved as `fail-*` (once per distinct message) and the run goes on. The exit status is 1 if anything was found.
+
+| Command | What |
+|---|---|
+| `MerfolkFuzz --repro FILE` | run one input (a `.mmd` source, a `.raw` finding, or a `.structured` finding) through the checks, timing each stage |
+| `MerfolkFuzz --seconds 30 --self-test crash` (or `hang`) | check the harness: the first child traps (or hangs) after 1,000 inputs and the parent must save it |
+
+## Turning a finding into a regression fixture
+
+1. Get the source: for Kotlin `structured`, replay with `-Pfuzz.sourceOut`; for Swift, the `.mmd` next to the finding.
+2. Minimise it by hand or with a script around `fuzzRepro` or `--repro`, keeping what makes the check fail (a performance bug can go in `worstCaseInputsStayFast` in `FlowParserTest.kt` and `FlowParserTests.swift` instead, at full size).
+3. Add `conformance/fixtures/fuzz-regressions/<name>/` with `fixture.json` and `source.mmd` (see [the corpus README](../../conformance/README.md)), record Mermaid's verdict, and regenerate the expected files with both regenerators.
+4. Fix both languages, in separate commits.
+
+## Findings so far
+
+| Date | Found by | Bug | Fixture |
+|---|---|---|---|
+| 2026-11-16 | Kotlin `structured` (one run over 2 s under Jazzer) | Lenient recovery rescanned an unclosed edge label up to a quote far ahead from every line: `A-.\n` × 12,000 then `"` took 0.55 s (Kotlin) and 2.7 s (Swift) per lenient parse. Fixed in both lexers by remembering the last text run per state. | `fuzz-regressions/unclosed-edge-label-before-quote`, and a case in `worstCaseInputsStayFast` |
+| 2026-11-16 | minimising the finding above | The parser copied and cleaned an inline edge label that ran over many lines to a link far ahead once per line that recovery revisited: `A-.x\n` × 9,900 then `.->` took about 0.95 s per run (Kotlin) and 0.33 s per lenient parse (Swift). Fixed in both parsers by cleaning the label when the statement is applied. | `fuzz-regressions/edge-label-over-lines-to-a-far-link`, and a case in `worstCaseInputsStayFast` |
+| 2026-11-16 | Swift coverage build `raw` (one run over 2 s) | A chain runs on over many lines when each link takes its line break; when it failed at its end, lenient recovery parsed it again from every line: `G -->\n` × 8,300 took about 2 s per run (Kotlin) and 22 s per lenient parse (Swift). Fixed in both parsers: a statement that reaches a node of a failed statement (with an empty lexer stack) goes straight to that failure. Parse results unchanged on the corpus and on all fuzz corpora. | `fuzz-regressions/chain-over-lines-fails-at-the-end`, and two cases in `worstCaseInputsStayFast` |
+| 2026-11-16 | Swift `structured` (failed check) | **Open.** A flowchart within the limits can need more than the layout's cap of 100,000 nodes and bend points (`LayoutOptions.maxLayerNodes`), and `Merfolk.scene` then reports MF9001 "Internal error in merfolk: too many nodes and bend points to lay out". Example: a chain of 49 links of length 10 (`n0 ---------------> n1` ...) plus each node linked five times to the last one: 50 nodes, 294 edges, 4 KB, 123,236 layer nodes. Both languages. Needs a decision: a diagnostic code of its own (public API), or a layout that degrades (the Pele port in milestone 2). | none yet |

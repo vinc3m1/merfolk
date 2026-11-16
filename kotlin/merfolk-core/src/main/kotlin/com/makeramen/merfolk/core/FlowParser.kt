@@ -503,7 +503,7 @@ internal class FlowParser(private val source: String, private val mode: ParseMod
             }
             info = destructLink(slice(t.start, t.end), null)
         } else {
-            label = parseEdgeLabel() ?: return null
+            val labelRange = parseEdgeLabel() ?: return null
             val close = peek()
             if (close.type != Tok.LINK) {
                 if (close.type == Tok.EOF) {
@@ -515,6 +515,7 @@ internal class FlowParser(private val source: String, private val mode: ParseMod
             }
             consume()
             linkEnd = close.end
+            label = cleanLabel(slice(labelRange[0], labelRange[1]))
             info = destructLink(slice(close.start, close.end), slice(t.start, t.end))
         }
         val unsupported = unsupportedLink(info)
@@ -530,18 +531,22 @@ internal class FlowParser(private val source: String, private val mode: ParseMod
         return LinkInfo(stroke, head, length, if (cleaned == null || cleaned.isEmpty()) null else cleaned)
     }
 
-    /** The text between `--` and `-->`: EDGE_TEXT tokens or one STR. */
-    private fun parseEdgeLabel(): String? {
+    /**
+     * The text between `--` and `-->`: EDGE_TEXT tokens or one STR. Returns its `[start, end)`; the caller
+     * cleans it only once the closing link is there, because an unclosed edge label can run to the end of
+     * the input, and lenient recovery meets it again on every following line.
+     */
+    private fun parseEdgeLabel(): IntArray? {
         val t = peek()
         if (t.type == Tok.STR) {
             consume()
-            return cleanLabel(slice(t.start, t.end))
+            return intArrayOf(t.start, t.end)
         }
         if (t.type == Tok.EDGE_TEXT) {
             val start = t.start
             var end = consume().end
             while (peek().type == Tok.EDGE_TEXT) end = consume().end
-            return cleanLabel(slice(start, end))
+            return intArrayOf(start, end)
         }
         if (t.type == Tok.EOF) {
             failUnterminated(t.start)

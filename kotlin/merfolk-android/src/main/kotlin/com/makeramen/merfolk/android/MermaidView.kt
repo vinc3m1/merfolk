@@ -343,7 +343,7 @@ public class MermaidView @JvmOverloads constructor(
     }
 
     private fun fireTap(element: MermaidElement) {
-        onTap?.invoke(MermaidTapEvent(element.id, element.kind, element.label, element.sourceRange))
+        onTap?.invoke(MermaidTapEvent.of(element))
     }
 
     override fun dispatchHoverEvent(event: MotionEvent): Boolean =

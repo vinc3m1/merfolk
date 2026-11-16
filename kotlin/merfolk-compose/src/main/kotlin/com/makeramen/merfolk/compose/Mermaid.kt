@@ -36,6 +36,7 @@ import androidx.core.graphics.withTranslation
 import com.makeramen.merfolk.android.DiagramFit
 import com.makeramen.merfolk.android.MermaidColorScheme
 import com.makeramen.merfolk.android.MermaidDiagram
+import com.makeramen.merfolk.android.MermaidBounds
 import com.makeramen.merfolk.android.MermaidElement
 import com.makeramen.merfolk.android.MermaidRendering
 import com.makeramen.merfolk.android.MermaidState
@@ -157,7 +158,12 @@ private fun MermaidDiagramContent(
     val density = measurer.density
     val toleranceDp = tapTolerance.value
     fun fire(element: MermaidElement) {
-        currentOnTap?.invoke(MermaidTapEvent(element.id, element.kind, element.label, element.sourceRange))
+        currentOnTap?.invoke(
+            MermaidTapEvent(
+                element.id, element.kind, element.label, element.sourceRange,
+                MermaidBounds(element.left, element.top, element.width, element.height), element.labelBounds,
+            ),
+        )
     }
 
     Layout(

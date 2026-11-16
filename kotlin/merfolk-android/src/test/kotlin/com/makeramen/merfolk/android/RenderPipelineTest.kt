@@ -28,6 +28,17 @@ class RenderPipelineTest {
         assertEquals(listOf(0, 1, 2), d.elements.map { it.order })
         assertEquals(MermaidElementKind.Edge, d.elements[2].kind)
         assertEquals("Flowchart, 2 nodes, 1 connection", d.summary)
+        // The edge's label box is inside its bounds; nodes have none.
+        val edge = d.elements[2]
+        val label = edge.labelBounds
+        assertNotNull(label)
+        label!!
+        assertTrue(label.left >= edge.left && label.left + label.width <= edge.left + edge.width + 1e-9)
+        assertTrue(label.width > 0.0 && label.height > 0.0)
+        assertNull(d.elements[0].labelBounds)
+        val tap = MermaidTapEvent.of(edge)
+        assertEquals(label, tap.labelBounds)
+        assertEquals(MermaidBounds(edge.left, edge.top, edge.width, edge.height), tap.bounds)
     }
 
     @Test

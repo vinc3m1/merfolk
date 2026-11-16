@@ -1,20 +1,43 @@
 package com.makeramen.merfolk.android
 
+import com.makeramen.merfolk.core.Box
 import com.makeramen.merfolk.core.Diagnostic
 import com.makeramen.merfolk.core.ElementKind
 import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.Scene
-import com.makeramen.merfolk.core.SceneElement
 import com.makeramen.merfolk.core.SourceRange
 
 /** What kind of element was tapped or focused. */
 public enum class MermaidElementKind { Node, Edge }
+
+/** A rectangle in diagram points (dp), unscaled; [left], [top] is the top-left corner. */
+public class MermaidBounds(public val left: Double, public val top: Double, public val width: Double, public val height: Double) {
+    override fun equals(other: Any?): Boolean =
+        other is MermaidBounds && left == other.left && top == other.top && width == other.width && height == other.height
+
+    override fun hashCode(): Int {
+        var result = left.hashCode()
+        result = 31 * result + top.hashCode()
+        result = 31 * result + width.hashCode()
+        result = 31 * result + height.hashCode()
+        return result
+    }
+
+    override fun toString(): String = "MermaidBounds($left, $top, $width x $height)"
+
+    internal companion object {
+        fun of(box: Box?): MermaidBounds? = if (box == null) null else MermaidBounds(box.x, box.y, box.width, box.height)
+    }
+}
 
 /**
  * One element of a drawn diagram, in diagram points (dp), unscaled.
  *
  * @property id the stable element id, such as `node:A` or `edge:A->B#0`.
  * @property label what a screen reader says for it.
+ * @property left the drawn extent ([left], [top], [width], [height]), label included, shadow not.
+ * @property labelBounds an edge's label box (hit before the edge line), or null for nodes and edges
+ *   without a label. Hosts can anchor a popup or highlight to it.
  * @property order reading position, 0 first.
  */
 public class MermaidElement internal constructor(
@@ -25,20 +48,35 @@ public class MermaidElement internal constructor(
     public val top: Double,
     public val width: Double,
     public val height: Double,
+    public val labelBounds: MermaidBounds?,
     public val order: Int,
     public val sourceRange: SourceRange,
 ) {
     override fun toString(): String = "MermaidElement($id, $kind, \"$label\")"
 }
 
-/** A tap on a diagram element. merfolk never acts on it; the host decides. */
+/**
+ * A tap on a diagram element. merfolk never acts on it; the host decides.
+ *
+ * @property bounds the element's drawn extent in diagram points (dp), unscaled; null when unknown.
+ * @property labelBounds an edge's label box in diagram points, or null.
+ */
 public class MermaidTapEvent(
     public val id: String,
     public val kind: MermaidElementKind,
     public val label: String,
     public val sourceRange: SourceRange,
+    public val bounds: MermaidBounds? = null,
+    public val labelBounds: MermaidBounds? = null,
 ) {
     override fun toString(): String = "MermaidTapEvent($id, $kind, \"$label\")"
+
+    internal companion object {
+        fun of(element: MermaidElement): MermaidTapEvent = MermaidTapEvent(
+            element.id, element.kind, element.label, element.sourceRange,
+            MermaidBounds(element.left, element.top, element.width, element.height), element.labelBounds,
+        )
+    }
 }
 
 /**
@@ -55,7 +93,7 @@ public class MermaidDiagram internal constructor(
     public val width: Double get() = scene.width
     public val height: Double get() = scene.height
 
-    /** Every element in reading order. */
+    /** Every element in reading order (the core's `Scene.accessibilityOrder()`). */
     public val elements: List<MermaidElement> = buildElements(scene)
 
     private val byId: Map<String, MermaidElement> = elements.associateBy { it.id }
@@ -76,18 +114,16 @@ public class MermaidDiagram internal constructor(
         }
 
     private companion object {
-        fun buildElements(scene: Scene): List<MermaidElement> {
-            val sorted = scene.elements.sortedWith(compareBy<SceneElement> { it.accessibilityOrder })
-            return sorted.map {
-                MermaidElement(
-                    it.id,
-                    if (it.kind == ElementKind.NODE) MermaidElementKind.Node else MermaidElementKind.Edge,
-                    it.accessibilityLabel,
-                    it.bounds.x, it.bounds.y, it.bounds.width, it.bounds.height,
-                    it.accessibilityOrder,
-                    it.sourceRange,
-                )
-            }
+        fun buildElements(scene: Scene): List<MermaidElement> = scene.accessibilityOrder().map {
+            MermaidElement(
+                it.id,
+                if (it.kind == ElementKind.NODE) MermaidElementKind.Node else MermaidElementKind.Edge,
+                it.accessibilityLabel,
+                it.bounds.x, it.bounds.y, it.bounds.width, it.bounds.height,
+                MermaidBounds.of(it.labelBounds),
+                it.accessibilityOrder,
+                it.sourceRange,
+            )
         }
     }
 }

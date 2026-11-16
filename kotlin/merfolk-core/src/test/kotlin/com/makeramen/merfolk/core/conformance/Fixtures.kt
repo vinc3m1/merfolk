@@ -9,12 +9,16 @@ import com.makeramen.merfolk.core.Merfolk
 import com.makeramen.merfolk.core.NodeShape
 import com.makeramen.merfolk.core.ParseMode
 import com.makeramen.merfolk.core.ParseResult
+import com.makeramen.merfolk.core.PlannedLayout
+import com.makeramen.merfolk.core.Planner
+import com.makeramen.merfolk.core.SceneBuilder
 import com.makeramen.merfolk.core.Severity
 import com.makeramen.merfolk.core.SourceRange
 import com.makeramen.merfolk.core.StatementKind
 import com.makeramen.merfolk.core.TestTextMeasurer
 import com.makeramen.merfolk.core.TextMeasurement
 import com.makeramen.merfolk.core.TextRequest
+import com.makeramen.merfolk.core.Theme
 import java.io.File
 import kotlin.math.abs
 
@@ -30,7 +34,13 @@ internal object Fixtures {
     const val GEOMETRY_TOLERANCE = 2L
 
     /** Tolerance per stage file, in thousandths. Stages not listed here are not supported yet. */
-    private val STAGE_TOLERANCE = mapOf("measure" to GEOMETRY_TOLERANCE, "diagnostics" to 0L, "model" to 0L)
+    private val STAGE_TOLERANCE = mapOf(
+        "measure" to GEOMETRY_TOLERANCE,
+        "diagnostics" to 0L,
+        "model" to 0L,
+        "layout" to GEOMETRY_TOLERANCE,
+        "scene" to GEOMETRY_TOLERANCE,
+    )
 
     /**
      * [mermaid] is Mermaid 12.2.0's verdict on `source.mmd` ("accept" or "reject"); [mermaidException]
@@ -174,7 +184,17 @@ internal object Fixtures {
             if (!parsed.strict.hasErrors && strictModel != parsed.lenient.model) throw IllegalStateException("strict and lenient models differ")
             parseJson(parsed.lenient)
         }
+        "layout" -> SceneJson.layout(plan(fixture))
+        "scene" -> SceneJson.scene(SceneBuilder.build(plan(fixture), Theme.NEO_LITE))
         else -> throw IllegalStateException("unsupported stage $stage")
+    }
+
+    /** The lenient model of `source.mmd`, measured with the test measurer and laid out in neo-lite. */
+    fun plan(fixture: Fixture): PlannedLayout {
+        val model = parseSource(fixture).lenient.model as? FlowchartModel
+            ?: throw IllegalStateException("source.mmd has no flowchart model")
+        val outcome = Planner(Theme.NEO_LITE).run(model, TestTextMeasurer())
+        return outcome.planned ?: throw IllegalStateException("layout failed: ${outcome.error}")
     }
 
     fun rangeJson(r: SourceRange): JsonValue = JsonObject(

@@ -4,6 +4,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 
 - **Date**: 2026-11-16T01:34-08:00 (first version: test measurer fixtures only)
 - **Revised**: 2026-11-16T04:10-08:00 (flowchart parser: `diagnostics` and `model` stages, the Mermaid verdict keys, limits; Kotlin first)
+- **Revised**: 2026-11-16T02:41-08:00 (layout and scene: `layout` and `scene` stages, the neo-lite theme, hit testing; Kotlin first)
 
 ## Running
 
@@ -64,8 +65,8 @@ Later fixtures add keys for the viewport and the planner policy (section 6.1 of 
 | `measure.json` | `request.json` | the test measurer (below) | supported in both languages |
 | `diagnostics.json` | `source.mmd` | diagnostics in strict and in lenient mode | Kotlin; Swift pending |
 | `model.json` | `source.mmd` | the lenient-mode model and the statement spans | Kotlin; Swift pending |
-| `layout.json` | `source.mmd` | positioned layout under the test measurer | not yet |
-| `scene.json` | `source.mmd` | draw ops, palettes, element table | not yet |
+| `layout.json` | `source.mmd` | positioned layout under the test measurer | Kotlin; Swift pending |
+| `scene.json` | `source.mmd` | draw ops, palettes, element table | Kotlin; Swift pending |
 | `hits.json` | `source.mmd` | points and the element each should hit (optional) | not yet |
 | `stream.json` | `source.mmd` | `update(source, isFinal)` steps and the ids after each (optional) | not yet |
 
@@ -101,6 +102,22 @@ A `range` is `start` and `end` (UTF-16 offsets into the original source, end exc
 - Each statement: `kind` (`header`, `graph`, `skipped`), `complete` and `range`. Blank lines, extra `;` and comments are not statements.
 
 The runner also checks one rule that is not in the files: strict mode has no model after an error, and otherwise exactly the lenient model.
+
+#### `layout.json` and `scene.json`
+
+Both start from the lenient model of `source.mmd` (the fixture fails if there is none), measured with the test measurer and laid out with the neo-lite theme: `Planner(Theme.NEO_LITE).run(model, TestTextMeasurer())`, then `SceneBuilder.build`. All geometry is in diagram points with the origin at the top left.
+
+`layout.json` is `{"width", "height", "nodes", "edges"}`:
+
+- Each node, in model order: `id` (element id), `centerX`, `centerY`, `width`, `height`, `rank` (0 first in the flow direction) and `order` (position among the real nodes of its rank, 0 = left in TB/BT, top in LR/RL).
+- Each edge, in model order: `id`, `reversed` (laid out against its direction to break a cycle), `points` (`{x, y}` from the `from` node's outline to the `to` node's outline) and `label` (`{x, y, width, height}` with `x`, `y` the top-left corner, or `null`).
+
+`scene.json` is `{"width", "height", "palettes", "ops", "elements", "report"}`:
+
+- `palettes`: `{"light": {token: "#rrggbbaa"}, "dark": {...}}`.
+- `ops`: groups in draw order (all edge lines, then all edge labels, then all nodes), each `{"op": "group", "element", "ops"}`. Inside: `path` (`commands`: `{"cmd": "M"|"L", x, y}` or `{"cmd": "Z"}`), `rect` (`x`, `y`, `width`, `height`, `cornerRadius`), `ellipse` (`centerX`, `centerY`, `radiusX`, `radiusY`), each with `fill` and `stroke`; and `text` (`text`, `size`, `weight`, `color`, `box`, `lines`, each line `start`, `end` in UTF-16, `x` of its left edge, `baseline`, `width`). A colour is `{"token": name}` or `{"literal": "#rrggbbaa"}`; a stroke is `{color, width, dash}` (`dash` empty for solid); `null` means not drawn.
+- `elements`: nodes then edges, in model order: `id`, `kind` (`node`, `edge`), `bounds`, `hitShape` (`roundedRect` with `box` and `cornerRadius`, `ellipse`, `polygon` with `points`, `polyline` with `points` and `halfWidth`), `labelBounds` (edges with a label, else `null`), `accessibilityLabel`, `accessibilityOrder`, `parent` (`null` until clusters) and `sourceRange`.
+- `report`: `{"adaptations": [], "measurerFallback": false}`.
 
 ## The Mermaid verdict
 
@@ -206,6 +223,37 @@ The parser is a hand-written port of the lexer and grammar in Mermaid 12.2.0's `
 8. **Statement spans** run from the first token to one separator character. `complete` is false for the last statement when the source ends without a separator, and for a statement cut by lenient recovery. A streaming session renders up to the end of the last statement before the first incomplete one, which is the boundary rule in section 7 of the native architecture doc made exact: a newline or `;` inside quotes, brackets, `|…|` or `-- …-->` is not a boundary.
 9. **Limits** are checked before a statement is applied, so it is applied whole or not at all. The edge limit matches Mermaid's `maxEdges` (the 501st edge is the error). The node limit is merfolk's own. The source-length limit is checked before preprocessing, on the original UTF-16 length.
 10. **Header forms** `graph <`, `>`, `^` and `v` are accepted as RL, LR, BT and TB, as Mermaid's `setDirection` does. `flowchart-elk` and direction `BR` are reported as unsupported (lenient mode reads them as `flowchart` and TB).
+
+## Layout, theme and scene
+
+The milestone 1 layout is `LayeredLayout.kt` behind the internal `LayoutEngine` interface; the Pele port replaces it in milestone 2. The measure step and planner slot are `Planner.kt`, the theme `Theme.kt`, the scene `Scene.kt` and `SceneBuilder.kt`, hit testing `HitTest.kt`. The Swift port follows them line by line. `tools/check-float-ops.sh` (run in CI) fails if any of these files calls a transcendental function; only `+ - * /`, `sqrt`, `abs`, `floor`, `ceil`, `min` and `max` are allowed.
+
+### Choices made where the docs were open
+
+1. **Measure step.** One batch: node labels in node order, then edge labels in edge order, one request per distinct (text, wrap width), at the theme's font size (14). Node labels wrap at 120 and edge labels at 200, as Mermaid 12.2.0 does (`flowchart.wrappingWidth` is 120 in 12.2.0; edge labels use `createText`'s default 200). The measurer is called once, and not at all for an empty batch. If it throws, returns the wrong count or a size that is not finite, at least 0 and at most 10⁶, every label is measured with the test measurer instead and `report.measurerFallback` is true (there is no diagnostic code for this yet). The planner slot applies no adaptations yet.
+2. **Node sizes** follow Mermaid 12.2.0's neo shape code, with the label box at least 120 wide (`flowchart.minNodeWidth`) except in circles: rectangle label + 16 × 12 each side; round label + 15 each side, radius 12; stadium height label + 24 and width `max(w + h/4 + 40, 1.5h, w + 40 + h − √(h² − labelHeight²))`, radius h/2 (Mermaid's 49-point arc is an exact circle here); diamond a square of side (w + 15) + (labelHeight + 15); circle radius √(w² + h²)/2 + 16 on the unwidened label.
+3. **Ranks.** Cycles are broken by a depth-first search from each node in model order, following edges in model order; an edge to a node on the search stack is reversed. Ranks are longest path over a topological order (Kahn's algorithm, nodes in the order they become ready), then each source moves down to just above its nearest successor. As in dagre, every edge spans at least 2 × its link length internal ranks and the internal rank gap is half of `rankSpacing` (50), so real nodes sit on even ranks and the odd ranks hold bend points and labels; `rank` in `layout.json` is the internal rank / 2. A labelled edge's label sits on its bend point at internal rank `tail + span / 2`.
+4. **Order.** Initial order is depth-first along edges from every node sorted by (rank, id); then 4 pairs of down and up barycentre sweeps, a node with no neighbours on that side keeping its position as its barycentre, ties broken by current position. The order with the fewest crossings wins; the first such order wins ties.
+5. **Coordinates.** Each rank is packed, then 4 pairs of down and up passes move every rank as close as allowed to the mean x of each node's neighbours above (or below), solved exactly by pool-adjacent-violators under the minimum gaps: half of `nodeSpacing` (50) beside a node, half of dagre's `edgesep` (20) beside a bend point. Ranks are as thick as their thickest member.
+6. **Routes** are polylines, not Mermaid's basis curves. A bend point crosses its rank straight (entering and leaving at the rank's edges), so a route meets nothing in a rank but its own column; an end segment that would pass a neighbour in its node's rank first runs to the edge of its node's column. Ends are clipped to the outline (rounded corners included) with arithmetic and `sqrt`. Interior points exactly on the line between their neighbours are dropped.
+7. **Self-loops** are drawn on the far side of their node (right in TB and BT, below in LR and RL), 20 out, nested in model order; a label sits on its loop's far side, and the node reserves the room.
+8. **Layout bounds**: nodes, routes and labels, plus `diagramPadding` (8) on every side. The shadow (4) fits inside the padding. The layout fails (an internal-error diagnostic from `Merfolk.scene`) above 100,000 nodes plus bend points.
+9. **Theme.** neo-lite's colours are Mermaid 12.2.0's resolved `themeVariables` for `redux-color` and `redux-dark-color` with no overrides, recorded 2026-11-16 with `mermaid.initialize({theme})` and `mermaidAPI.getConfig().themeVariables` under jsdom, colours converted with khroma's `toHex`. The flowchart uses `mainBkg` (node fill), `nodeBorder`, `nodeTextColor` (node and edge label text, from Mermaid's `.label text, span` rule), `lineColor` (edges and arrowheads) and `edgeLabelBackground`; `background` is in the palette for views but not drawn. `shadowColor` is merfolk's: black at 6% (Mermaid's) in light, black at 24% in dark. Porting khroma and the theme derivation, and honouring source `themeVariables`, is a later step.
+
+| Token | Light | Dark | Mermaid's value (light / dark) |
+|---|---|---|---|
+| `background` | `#ffffffff` | `#333333ff` | `#ffffff` / `#333` |
+| `mainBkg` | `#ffffffff` | `#111113ff` | `#ffffff` / `#111113` |
+| `nodeBorder` | `#28253dff` | `#ffffffff` | `#28253D` / `#FFFFFF` |
+| `nodeTextColor` | `#28253dff` | `#e0dfdfff` | `#28253D` / `#e0dfdf` |
+| `lineColor` | `#000000ff` | `#ccccccff` | `#000000` / `#cccccc` |
+| `edgeLabelBackground` | `#ccccccff` | `#474949ff` | `hsl(-120, 0%, 80%)` / `hsl(180, 1.5873015873%, 28.3529411765%)` |
+| `shadowColor` | `#0000000f` | `#0000003d` | flood-opacity 0.06 black / merfolk's choice |
+
+10. **Geometry.** Stroke 2, thick edges 3.5 (`.edge-thickness-thick`), dotted edges dash 2 gap 2 from the start of the line. Arrowheads are filled triangles 10.5 long and 12.8 wide (neo's `pointEnd-margin` marker, 11.5 × 14 drawn 10.5 long; 12.78 rounded) with the tip on the outline; the line stops 4 before the tip (neo's `arrow_point` offset). The shadow is a fill of the node's outline offset by (4, 4), drawn just before the node; edges get none. The corner radius is the one geometry token the layout reads (it clips edge ends to rounded corners), so changing it re-runs layout.
+11. **Scene.** Draw order is all edge lines, then all edge labels, then all nodes, as in Mermaid's SVG; an edge owns two groups (line and label). An edge label is an `edgeLabelBackground` rectangle of exactly the measured box, then its text. Text lines are centred in the measured box, which is centred on the node or label. Weight is 400.
+12. **Element table.** Nodes, then edges, in model order. Reading order (`accessibilityOrder`): nodes by (rank, order, model index), then edges in model order. Accessibility labels: a node's label with line breaks as spaces; an edge's `"<from label> to <to label>"`, plus `": <label>"` when it has one (English; hosts can build their own from the ids). No click actions yet (the parser does not support `click`).
+13. **Hit testing** (`HitTest.hitTest`, also `Scene.hitTest`): a point and a tolerance in diagram points. Nodes first, then edge label boxes, then edge lines (within half the stroke width), each class taking the nearest within tolerance (inside is nearer than on the outline), ties to the earlier element. Distances are exact for boxes, rounded boxes, circles and polygons; an ellipse that is not a circle uses a scaled estimate (none exist in v1).
 
 ## Not here yet
 

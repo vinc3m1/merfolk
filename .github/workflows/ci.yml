@@ -67,6 +67,10 @@ jobs:
       - name: Check
         run: ./gradlew check --console=plain
 
+      # Compiles the Jazzer fuzz harness (tools/fuzz/README.md) so it does not rot. The fuzzers do not run here.
+      - name: Compile the fuzz harness
+        run: ./gradlew :merfolk-core:compileFuzzKotlin --console=plain
+
       - name: Upload reports on failure
         if: failure()
         uses: actions/upload-artifact@v7
@@ -89,6 +93,10 @@ jobs:
       # Runs MerfolkCore's unit and conformance tests on macOS.
       - name: Test
         run: swift test
+
+      # Builds the MerfolkFuzz harness (tools/fuzz/README.md) so it does not rot. The fuzzer does not run here.
+      - name: Build the fuzz harness
+        run: swift build --target MerfolkFuzz
 
       # Builds MerfolkCore, MerfolkUIKit and MerfolkSwiftUI for the iOS Simulator.
       - name: Build for iOS Simulator

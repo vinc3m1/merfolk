@@ -1,0 +1,181 @@
+// The public diagram, element, tap and state types: stable tier. Mirrors merfolk-android's
+// MermaidDiagram.kt.
+#if canImport(UIKit)
+import CoreGraphics
+@_spi(Preview) import MerfolkCore
+
+/// What kind of element was tapped or focused.
+public enum MermaidElementKind: Hashable, Sendable {
+    case node
+    case edge
+}
+
+/// One element of a drawn diagram, in diagram points, unscaled.
+public struct MermaidElement: Hashable, Sendable, Identifiable, CustomStringConvertible {
+    /// The stable element id, such as `node:A` or `edge:A->B#0`.
+    public let id: String
+    public let kind: MermaidElementKind
+    /// What a screen reader says for it.
+    public let label: String
+    /// The drawn extent in diagram points, without the shadow.
+    public let frame: CGRect
+    /// Reading position, 0 first.
+    public let order: Int
+    public let sourceRange: SourceRange
+
+    public var description: String { "MermaidElement(\(id), \(kind), \"\(label)\")" }
+}
+
+/// A tap on a diagram element. merfolk never acts on it; the host decides.
+public struct MermaidTapEvent: Hashable, Sendable, CustomStringConvertible {
+    public let id: String
+    public let kind: MermaidElementKind
+    public let label: String
+    public let sourceRange: SourceRange
+
+    public init(_ element: MermaidElement) {
+        id = element.id
+        kind = element.kind
+        label = element.label
+        sourceRange = element.sourceRange
+    }
+
+    public var description: String { "MermaidTapEvent(\(id), \(kind), \"\(label)\")" }
+}
+
+/// A rendered diagram: the core's scene plus what a view needs to show it. Immutable; one diagram
+/// draws in light and in dark without being rebuilt. Equality is identity.
+public final class MermaidDiagram: Hashable, Sendable {
+    package let scene: Scene
+    /// Warnings from lenient parsing (a ready diagram has no errors).
+    public let diagnostics: [Diagnostic]
+    /// Every element in reading order.
+    public let elements: [MermaidElement]
+
+    package init(_ scene: Scene, _ diagnostics: [Diagnostic]) {
+        self.scene = scene
+        self.diagnostics = diagnostics
+        self.elements = Self.buildElements(scene)
+    }
+
+    /// The diagram's natural size in points. Views scale it down to fit, never up.
+    public var width: Double { scene.width }
+    public var height: Double { scene.height }
+    public var size: CGSize { CGSize(width: scene.width, height: scene.height) }
+
+    /// The element at (`x`, `y`) in diagram points, within `tolerance` points, or nil (core hit testing).
+    public func hitTest(x: Double, y: Double, tolerance: Double) -> MermaidElement? {
+        guard let id = scene.hitTest(x, y, tolerance) else { return nil }
+        // Ids compare by UTF-16 code units, as the core and Kotlin compare them.
+        return elements.first { $0.id.utf16.elementsEqual(id.utf16) }
+    }
+
+    /// A short description of the whole diagram, for the container's accessibility label.
+    public var summary: String {
+        var nodes = 0
+        for element in elements where element.kind == .node { nodes += 1 }
+        let edges = elements.count - nodes
+        return "Flowchart, \(nodes) \(nodes == 1 ? "node" : "nodes"), \(edges) \(edges == 1 ? "connection" : "connections")"
+    }
+
+    public static func == (lhs: MermaidDiagram, rhs: MermaidDiagram) -> Bool { lhs === rhs }
+
+    public func hash(into hasher: inout Hasher) { hasher.combine(ObjectIdentifier(self)) }
+
+    private static func buildElements(_ scene: Scene) -> [MermaidElement] {
+        // A stable sort by reading order; ties keep table order.
+        let indexed = scene.elements.enumerated().sorted { a, b in
+            a.element.accessibilityOrder != b.element.accessibilityOrder
+                ? a.element.accessibilityOrder < b.element.accessibilityOrder : a.offset < b.offset
+        }
+        return indexed.map { _, e in
+            MermaidElement(
+                id: e.id,
+                kind: e.kind == .node ? .node : .edge,
+                label: e.accessibilityLabel,
+                frame: CGRect(x: e.bounds.x, y: e.bounds.y, width: e.bounds.width, height: e.bounds.height),
+                order: e.accessibilityOrder,
+                sourceRange: e.sourceRange
+            )
+        }
+    }
+}
+
+/// What a Mermaid view shows (native architecture doc, section 8).
+public enum MermaidState: Hashable, Sendable, CustomStringConvertible {
+    /// Nothing to draw yet: no source, a header only, or the first render is still running.
+    /// `estimatedHeight` (points) is a guess so list rows do not jump.
+    case placeholder(estimatedHeight: Double)
+    case ready(MermaidDiagram)
+    /// The source could not be drawn. `lastGood` is the previous diagram, if any, and is still shown.
+    case failed(diagnostics: [Diagnostic], lastGood: MermaidDiagram?)
+
+    /// The diagram on screen: the ready one, or the last good one behind an error.
+    public var diagram: MermaidDiagram? {
+        switch self {
+        case .ready(let diagram): diagram
+        case .failed(_, let lastGood): lastGood
+        case .placeholder: nil
+        }
+    }
+
+    /// For `.failed`, the first error as one line; nil otherwise.
+    public var message: String? {
+        guard case .failed(let diagnostics, _) = self else { return nil }
+        guard let first = diagnostics.first else { return "Could not draw the diagram" }
+        return "\(first.code): \(first.message) (line \(first.range.startLine))"
+    }
+
+    public var description: String {
+        switch self {
+        case .placeholder(let height): "Placeholder(estimatedHeight=\(height))"
+        case .ready(let diagram): "Ready(\(diagram.width) x \(diagram.height))"
+        case .failed(_, let lastGood): "Failed(\(message ?? ""), lastGood=\(lastGood != nil))"
+        }
+    }
+}
+
+/// How a diagram sits in a view's bounds: scaled down to fit, never up past 1x, and centred.
+/// Scaling is a view transform, never a re-layout (native architecture doc, section 8, "Sizing").
+public struct DiagramFit: Hashable, Sendable {
+    /// View points per diagram point, at most 1.
+    public let scale: CGFloat
+    /// Left edge of the diagram in the view, in points.
+    public let offsetX: CGFloat
+    /// Top edge of the diagram in the view, in points.
+    public let offsetY: CGFloat
+
+    /// A view point in diagram points.
+    public func toDiagram(_ point: CGPoint) -> CGPoint {
+        let s = scale > 0 ? scale : 1
+        return CGPoint(x: (point.x - offsetX) / s, y: (point.y - offsetY) / s)
+    }
+
+    /// A diagram rectangle in view points.
+    public func toView(_ rect: CGRect) -> CGRect {
+        CGRect(x: rect.minX * scale + offsetX, y: rect.minY * scale + offsetY, width: rect.width * scale, height: rect.height * scale)
+    }
+
+    /// The fit of a `width` x `height` diagram into `bounds`.
+    public static func of(width: Double, height: Double, in bounds: CGSize) -> DiagramFit {
+        var zoom = 1.0
+        if width > 0.0 && Double(bounds.width) < width { zoom = Double(bounds.width) / width }
+        if height > 0.0 && Double(bounds.height) < height * zoom { zoom = Double(bounds.height) / height }
+        if zoom < 0.0 { zoom = 0.0 }
+        let offsetX = (Double(bounds.width) - width * zoom) / 2.0
+        let offsetY = (Double(bounds.height) - height * zoom) / 2.0
+        return DiagramFit(scale: CGFloat(zoom), offsetX: CGFloat(offsetX), offsetY: CGFloat(offsetY))
+    }
+
+    /// The size a diagram asks for: its natural width capped at `maxWidth` (unbounded when nil),
+    /// and the height that follows from that width.
+    public static func desiredSize(width: Double, height: Double, maxWidth: CGFloat?) -> CGSize {
+        var w = width
+        if let maxWidth, maxWidth.isFinite, Double(maxWidth) < w { w = Double(maxWidth) }
+        if w < 0 { w = 0 }
+        let zoom = width > 0.0 && w < width ? w / width : 1.0
+        let h = height * zoom
+        return CGSize(width: w, height: h < 0 ? 0 : h)
+    }
+}
+#endif

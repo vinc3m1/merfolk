@@ -1,6 +1,237 @@
-// MerfolkSwiftUI: MermaidView, which wraps MerfolkUIKit's MermaidUIView (later steps).
+// The SwiftUI view: stable tier. Mirrors merfolk-compose's Mermaid.kt; wraps MerfolkUIKit's
+// MermaidUIView, so both draw identically and share the scene cache.
 // iOS only. On macOS this module is empty, so `swift test` can build the whole package.
 #if canImport(UIKit)
-import SwiftUI
 import MerfolkUIKit
+import SwiftUI
+import UIKit
+
+/// Draws a Mermaid diagram (native architecture doc, section 8).
+///
+/// Rendering runs off the main thread inside the wrapped ``MermaidUIView``, and is cancelled when
+/// the source changes or the view leaves the screen. A colour-scheme change only redraws.
+///
+/// ```swift
+/// MermaidView(source, isComplete: !streaming)
+///     .mermaidStyle(.automatic)
+///     .onMermaidTap { event in print(event.id) }
+/// ```
+///
+/// The view takes the diagram's own size, scaled down to fit the proposed width (never up).
+/// `placeholder` is shown before the first diagram, given an estimated height in points; `error`
+/// when the source fails and there is no earlier diagram to keep.
+public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
+    private let source: String
+    private let isComplete: Bool
+    private let placeholder: ((Double) -> Placeholder)?
+    private let error: ((MermaidState) -> ErrorContent)?
+
+    @Environment(\.mermaidStyle) private var style
+    @Environment(\.mermaidTapAction) private var tapAction
+    @Environment(\.mermaidStateAction) private var stateAction
+    @Environment(\.mermaidTapTolerance) private var tapTolerance
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var state: MermaidState = .placeholder(estimatedHeight: 0)
+
+    /// A diagram with custom placeholder and error views.
+    public init(
+        _ source: String,
+        isComplete: Bool = true,
+        @ViewBuilder placeholder: @escaping (_ estimatedHeight: Double) -> Placeholder,
+        @ViewBuilder error: @escaping (_ failed: MermaidState) -> ErrorContent
+    ) {
+        self.source = source
+        self.isComplete = isComplete
+        self.placeholder = placeholder
+        self.error = error
+    }
+
+    public var body: some View {
+        ZStack(alignment: .topLeading) {
+            MermaidRepresentable(
+                source: source,
+                isComplete: isComplete,
+                style: resolvedStyle,
+                contentSizeCategory: UIContentSizeCategory(dynamicTypeSize),
+                tapTolerance: tapTolerance,
+                showsErrorMessage: error == nil,
+                diagramSize: state.diagram?.size,
+                onTap: tapAction,
+                onStateChange: { next in
+                    // Reported from inside a view update; apply it on the next turn of the run loop.
+                    Task { @MainActor in
+                        state = next
+                        stateAction?(next)
+                    }
+                }
+            )
+            overlay
+        }
+    }
+
+    @ViewBuilder
+    private var overlay: some View {
+        switch state {
+        case .placeholder(let estimated):
+            if let placeholder { placeholder(estimated) }
+        case .failed(_, nil):
+            if let error { error(state) }
+        default:
+            EmptyView()
+        }
+    }
+
+    /// `.automatic` follows SwiftUI's colour scheme, so the hosted view need not rely on traits.
+    private var resolvedStyle: MermaidStyle {
+        var s = style
+        if s.colorScheme == .automatic { s.colorScheme = colorScheme == .dark ? .dark : .light }
+        return s
+    }
+}
+
+extension MermaidView where Placeholder == EmptyView, ErrorContent == EmptyView {
+    /// A diagram with the default placeholder (empty space of the estimated height) and the
+    /// default error message.
+    public init(_ source: String, isComplete: Bool = true) {
+        self.source = source
+        self.isComplete = isComplete
+        self.placeholder = nil
+        self.error = nil
+    }
+}
+
+extension View {
+    /// The style for Mermaid views inside this view.
+    public func mermaidStyle(_ style: MermaidStyle) -> some View {
+        environment(\.mermaidStyle, style)
+    }
+
+    /// Called on the main thread when an element of a Mermaid view inside this view is tapped (or
+    /// activated through VoiceOver). merfolk never acts on a tap itself.
+    public func onMermaidTap(_ action: @escaping @MainActor (MermaidTapEvent) -> Void) -> some View {
+        environment(\.mermaidTapAction, MermaidTapAction(action))
+    }
+
+    /// Called on the main thread whenever a Mermaid view inside this view changes state.
+    public func onMermaidStateChange(_ action: @escaping @MainActor (MermaidState) -> Void) -> some View {
+        environment(\.mermaidStateAction, MermaidStateAction(action))
+    }
+
+    /// How far outside an element a tap still counts, in points on screen. Default 12.
+    public func mermaidTapTolerance(_ tolerance: CGFloat) -> some View {
+        environment(\.mermaidTapTolerance, tolerance)
+    }
+}
+
+struct MermaidTapAction {
+    let action: @MainActor (MermaidTapEvent) -> Void
+
+    init(_ action: @escaping @MainActor (MermaidTapEvent) -> Void) {
+        self.action = action
+    }
+}
+
+struct MermaidStateAction {
+    let action: @MainActor (MermaidState) -> Void
+
+    init(_ action: @escaping @MainActor (MermaidState) -> Void) {
+        self.action = action
+    }
+
+    @MainActor
+    func callAsFunction(_ state: MermaidState) { action(state) }
+}
+
+private struct MermaidStyleKey: EnvironmentKey {
+    static let defaultValue = MermaidStyle()
+}
+
+private struct MermaidTapActionKey: EnvironmentKey {
+    static let defaultValue: MermaidTapAction? = nil
+}
+
+private struct MermaidStateActionKey: EnvironmentKey {
+    static let defaultValue: MermaidStateAction? = nil
+}
+
+private struct MermaidTapToleranceKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 12
+}
+
+extension EnvironmentValues {
+    var mermaidStyle: MermaidStyle {
+        get { self[MermaidStyleKey.self] }
+        set { self[MermaidStyleKey.self] = newValue }
+    }
+
+    var mermaidTapAction: MermaidTapAction? {
+        get { self[MermaidTapActionKey.self] }
+        set { self[MermaidTapActionKey.self] = newValue }
+    }
+
+    var mermaidStateAction: MermaidStateAction? {
+        get { self[MermaidStateActionKey.self] }
+        set { self[MermaidStateActionKey.self] = newValue }
+    }
+
+    var mermaidTapTolerance: CGFloat {
+        get { self[MermaidTapToleranceKey.self] }
+        set { self[MermaidTapToleranceKey.self] = newValue }
+    }
+}
+
+/// Hosts a ``MermaidUIView``. SwiftUI asks `sizeThatFits` for the size; `diagramSize` changes when
+/// a new diagram arrives, so SwiftUI asks again.
+private struct MermaidRepresentable: UIViewRepresentable {
+    let source: String
+    let isComplete: Bool
+    let style: MermaidStyle
+    let contentSizeCategory: UIContentSizeCategory
+    let tapTolerance: CGFloat
+    let showsErrorMessage: Bool
+    let diagramSize: CGSize?
+    let onTap: MermaidTapAction?
+    let onStateChange: @MainActor (MermaidState) -> Void
+
+    func makeUIView(context: Context) -> MermaidUIView {
+        let view = MermaidUIView()
+        update(view)
+        return view
+    }
+
+    func updateUIView(_ view: MermaidUIView, context: Context) {
+        update(view)
+    }
+
+    private func update(_ view: MermaidUIView) {
+        view.contentSizeCategoryOverride = contentSizeCategory
+        view.style = style
+        view.tapTolerance = tapTolerance
+        view.showsErrorMessage = showsErrorMessage
+        if let onTap {
+            let action = onTap.action
+            view.onTap = { event in action(event) }
+        } else {
+            view.onTap = nil
+        }
+        let report = onStateChange
+        view.onStateChange = { state in report(state) }
+        view.setSource(source, isComplete: isComplete)
+    }
+
+    static func dismantleUIView(_ view: MermaidUIView, coordinator: ()) {
+        view.cancelRender()
+    }
+
+    /// Takes the proposed width, as Compose's `fillMaxWidth` does, with the diagram centred and
+    /// scaled down to fit; the height follows. With no proposed width (`.fixedSize()`), the
+    /// diagram's own width.
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: MermaidUIView, context: Context) -> CGSize? {
+        let width = proposal.width ?? .infinity
+        let fitted = uiView.sizeThatFits(CGSize(width: width, height: .infinity))
+        guard width.isFinite, width > 0 else { return fitted }
+        return CGSize(width: width, height: fitted.height)
+    }
+}
 #endif

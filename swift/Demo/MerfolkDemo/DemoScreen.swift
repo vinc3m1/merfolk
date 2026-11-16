@@ -1,0 +1,89 @@
+import MerfolkSwiftUI
+import MerfolkUIKit
+import SwiftUI
+
+/// The demo: a header with the dark toggle, the variant picker, the last tap and the debug
+/// counters, then every sample in the chosen variant.
+struct DemoScreen: View {
+    @ObservedObject var model: DemoModel
+    @Environment(\.colorScheme) private var systemScheme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            header
+                .padding(.horizontal, 16)
+            switch model.variant {
+            case .uikit:
+                UIKitSamples(model: model)
+                    .ignoresSafeArea(edges: .bottom)
+            case .swiftui:
+                SwiftUISamples(model: model)
+            }
+        }
+        .preferredColorScheme(model.dark.map { $0 ? .dark : .light })
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("merfolk").font(.title2.bold())
+                Spacer()
+                Toggle("Dark", isOn: darkBinding)
+                    .fixedSize()
+                    .accessibilityIdentifier("dark-switch")
+            }
+            Picker("Variant", selection: $model.variant) {
+                ForEach(Variant.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("variant")
+            Text(model.lastTap)
+                .font(.footnote)
+                .accessibilityIdentifier("last-tap")
+            DebugCounters()
+        }
+    }
+
+    private var darkBinding: Binding<Bool> {
+        Binding(get: { model.dark ?? (systemScheme == .dark) }, set: { model.dark = $0 })
+    }
+}
+
+/// merfolk's process-wide counters. A dark-mode switch adds draws and no builds.
+struct DebugCounters: View {
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 0.25)) { _ in
+            Text("builds \(MermaidDebug.sceneBuilds) · draws \(MermaidDebug.draws) · cache hits \(MermaidDebug.cacheHits)")
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(.secondary)
+                .accessibilityIdentifier("debug-counters")
+        }
+    }
+}
+
+/// The SwiftUI variant: one `MermaidView` per sample.
+struct SwiftUISamples: View {
+    @ObservedObject var model: DemoModel
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(Samples.shown) { sample in
+                    Text(sample.title).font(.headline).padding(.top, 8)
+                    let key = "swiftui:\(sample.id)"
+                    Text("MermaidView · \(model.statuses[key] ?? "placeholder")")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("status:\(key)")
+                    MermaidView(sample.source)
+                        .onMermaidTap { model.tapped(.swiftui, $0) }
+                        .onMermaidStateChange { model.stateChanged(key, $0) }
+                        .onAppear { model.renderStarted(key) }
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 16)
+        }
+    }
+}

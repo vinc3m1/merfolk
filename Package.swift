@@ -1,0 +1,40 @@
+// swift-tools-version: 6.0
+// The manifest lives at the repo root so the package can be added by URL; sources live in swift/.
+import PackageDescription
+
+let package = Package(
+    name: "Merfolk",
+    platforms: [
+        .iOS(.v16),
+        // MerfolkCore also runs on macOS so the conformance corpus runs with plain `swift test`.
+        // MerfolkUIKit and MerfolkSwiftUI compile to empty modules there (guarded by canImport(UIKit)).
+        .macOS(.v13),
+    ],
+    products: [
+        .library(name: "MerfolkCore", targets: ["MerfolkCore"]),
+        .library(name: "MerfolkUIKit", targets: ["MerfolkUIKit"]),
+        .library(name: "MerfolkSwiftUI", targets: ["MerfolkSwiftUI"]),
+    ],
+    targets: [
+        .target(
+            name: "MerfolkCore",
+            path: "swift/Sources/MerfolkCore"
+        ),
+        .target(
+            name: "MerfolkUIKit",
+            dependencies: ["MerfolkCore"],
+            path: "swift/Sources/MerfolkUIKit"
+        ),
+        .target(
+            name: "MerfolkSwiftUI",
+            dependencies: ["MerfolkUIKit"],
+            path: "swift/Sources/MerfolkSwiftUI"
+        ),
+        .testTarget(
+            name: "MerfolkCoreTests",
+            dependencies: ["MerfolkCore"],
+            path: "swift/Tests/MerfolkCoreTests"
+        ),
+    ],
+    swiftLanguageModes: [.v6]
+)

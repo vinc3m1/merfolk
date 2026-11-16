@@ -1,0 +1,89 @@
+import Testing
+@_spi(Preview) @testable import MerfolkCore
+
+// Same cases, in the same order, as kotlin/merfolk-core/src/test/.../HitTestTest.kt.
+struct HitTestTests {
+    private struct Failure: Error, CustomStringConvertible {
+        let description: String
+    }
+
+    private func scene(_ source: String) throws -> Scene {
+        guard let model = Merfolk().parse(source, mode: .lenient).model else { throw Failure(description: "no model") }
+        guard let scene = Merfolk().scene(model, TestTextMeasurer()).scene else { throw Failure(description: "no scene") }
+        return scene
+    }
+
+    private func element(_ scene: Scene, _ id: String) throws -> SceneElement {
+        try #require(scene.elements.first { $0.id == id })
+    }
+
+    private func polyline(_ element: SceneElement) throws -> [Point] {
+        guard case .polyline(let line) = element.hitShape else { throw Failure(description: "not a polyline") }
+        return line.points
+    }
+
+    @Test func nodesEdgeLabelsAndEdges() throws {
+        let s = try scene("flowchart TD\n  A -->|label| B")
+        let a = try element(s, "node:A").bounds
+        #expect(s.hitTest(a.x + a.width / 2.0, a.y + a.height / 2.0, 0.0) == "node:A")
+        let edge = try element(s, "edge:A->B#0")
+        let label = try #require(edge.labelBounds, "no label")
+        #expect(s.hitTest(label.x + 1.0, label.y + 1.0, 0.0) == "edge:A->B#0")
+        let line = try polyline(edge)
+        let start = line[0]
+        // The edge starts on A's outline: the node wins.
+        #expect(s.hitTest(start.x, start.y, 4.0) == "node:A")
+        // Just below A, on the line, outside A's tolerance band.
+        #expect(s.hitTest(start.x + 0.5, start.y + 8.0, 4.0) == "edge:A->B#0")
+        #expect(s.hitTest(-100.0, -100.0, 10.0) == nil)
+        #expect(s.hitTest(s.width - 1.0, 1.0, 0.0) == nil)
+    }
+
+    @Test func toleranceWidensTheTarget() throws {
+        let s = try scene("flowchart TD\n  A")
+        let a = try element(s, "node:A").bounds
+        let x = a.x + a.width + 3.0
+        let y = a.y + a.height / 2.0
+        #expect(s.hitTest(x, y, 2.0) == nil)
+        #expect(s.hitTest(x, y, 3.5) == "node:A")
+        #expect(s.hitTest(x, y, -5.0) == nil)
+    }
+
+    @Test func shapesHitTheirOutlineNotTheirBox() throws {
+        let s = try scene("flowchart LR\n  r(Round) --- d{Diamond} --- c((Circle))")
+        let r = try element(s, "node:r").bounds
+        // The very corner of a rounded box is outside its outline.
+        #expect(s.hitTest(r.x + 1.0, r.y + 1.0, 0.0) == nil)
+        #expect(s.hitTest(r.x + 12.0, r.y + 1.0, 0.0) == "node:r")
+        let d = try element(s, "node:d").bounds
+        #expect(s.hitTest(d.x + 2.0, d.y + 2.0, 0.0) == nil)
+        #expect(s.hitTest(d.x + d.width / 2.0, d.y + 2.0, 0.0) == "node:d")
+        let c = try element(s, "node:c").bounds
+        #expect(s.hitTest(c.x + 2.0, c.y + 2.0, 0.0) == nil)
+        #expect(s.hitTest(c.x + c.width / 2.0, c.y + 1.0, 0.0) == "node:c")
+    }
+
+    @Test func theNearestEdgeWins() throws {
+        let s = try scene("flowchart TD\n  A --> B\n  A --> C")
+        let first = try polyline(element(s, "edge:A->B#0"))
+        let second = try polyline(element(s, "edge:A->C#0"))
+        let p = first[first.count - 2]
+        let q = second[second.count - 2]
+        #expect(s.hitTest(p.x, p.y, 1.0) == "edge:A->B#0")
+        #expect(s.hitTest(q.x, q.y, 1.0) == "edge:A->C#0")
+    }
+
+    @Test func distancesAreSigned() {
+        let box = HitShape.roundedRect(HitShape.RoundedRect(Box(0.0, 0.0, 10.0, 10.0), 0.0))
+        #expect(HitTest.distance(box, 5.0, 5.0) == -5.0)
+        #expect(HitTest.distance(box, 12.0, 5.0) == 2.0)
+        let circle = HitShape.ellipse(HitShape.Ellipse(0.0, 0.0, 5.0, 5.0))
+        #expect(HitTest.distance(circle, 3.0, 4.0) == 0.0)
+        let diamond = HitShape.polygon(HitShape.Polygon([Point(0.0, -5.0), Point(5.0, 0.0), Point(0.0, 5.0), Point(-5.0, 0.0)]))
+        #expect(HitTest.distance(diamond, 0.0, 0.0) < 0.0)
+        #expect(HitTest.distance(diamond, 4.0, 4.0) > 0.0)
+        let line = HitShape.polyline(HitShape.Polyline([Point(0.0, 0.0), Point(10.0, 0.0)], 1.0))
+        #expect(HitTest.distance(line, 5.0, 3.0) == 2.0)
+        #expect(HitTest.distance(line, 15.0, 0.0) == 4.0)
+    }
+}

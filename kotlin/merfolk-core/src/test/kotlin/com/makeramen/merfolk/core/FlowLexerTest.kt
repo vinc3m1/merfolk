@@ -3,7 +3,7 @@ package com.makeramen.merfolk.core
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Same cases, in the same order, as swift/Tests/MerfolkCoreTests/FlowLexerTests.swift (once ported).
+// Same cases, in the same order, as swift/Tests/MerfolkCoreTests/FlowLexerTests.swift.
 class FlowLexerTest {
     /** Token types and texts for [text], which must end with "\n" as cleaned text does. */
     private fun lex(text: String): List<String> {

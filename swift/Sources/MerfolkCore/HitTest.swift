@@ -1,0 +1,136 @@
+// Hit testing over the element table: a pure function, internal tier (`package` access, Kotlin's
+// @MerfolkInternal). Port changes line by line to HitTest.kt. Arithmetic and sqrt only
+// (tools/check-float-ops.sh).
+
+package enum HitTest {
+    /// The id of the element at (`x`, `y`) in diagram points, or nil. `tolerance` is how far outside
+    /// an element still counts, in diagram points (a view passes its touch slop divided by its zoom).
+    ///
+    /// Priority: a node, then an edge label, then an edge line. Within one class the nearest wins
+    /// (inside counts as nearer than on the outline); ties go to the earlier element in the table.
+    package static func hitTest(_ elements: [SceneElement], _ x: Double, _ y: Double, _ tolerance: Double) -> String? {
+        let t = tolerance > 0.0 ? tolerance : 0.0
+        var bestNode = -1
+        var bestNodeDistance = 0.0
+        for i in elements.indices {
+            let element = elements[i]
+            if element.kind != .node { continue }
+            let d = distance(element.hitShape, x, y)
+            if d <= t && (bestNode < 0 || d < bestNodeDistance) {
+                bestNode = i
+                bestNodeDistance = d
+            }
+        }
+        if bestNode >= 0 { return elements[bestNode].id }
+        var bestLabel = -1
+        var bestLabelDistance = 0.0
+        for i in elements.indices {
+            guard let box = elements[i].labelBounds else { continue }
+            let d = boxDistance(box, 0.0, x, y)
+            if d <= t && (bestLabel < 0 || d < bestLabelDistance) {
+                bestLabel = i
+                bestLabelDistance = d
+            }
+        }
+        if bestLabel >= 0 { return elements[bestLabel].id }
+        var bestEdge = -1
+        var bestEdgeDistance = 0.0
+        for i in elements.indices {
+            let element = elements[i]
+            if element.kind != .edge { continue }
+            let d = distance(element.hitShape, x, y)
+            if d <= t && (bestEdge < 0 || d < bestEdgeDistance) {
+                bestEdge = i
+                bestEdgeDistance = d
+            }
+        }
+        if bestEdge >= 0 { return elements[bestEdge].id }
+        return nil
+    }
+
+    /// Signed distance from the point to the shape: negative inside, 0 on the outline.
+    package static func distance(_ shape: HitShape, _ x: Double, _ y: Double) -> Double {
+        switch shape {
+        case .roundedRect(let s): boxDistance(s.box, s.cornerRadius, x, y)
+        case .ellipse(let s): ellipseDistance(s, x, y)
+        case .polygon(let s): polygonDistance(s.points, x, y)
+        case .polyline(let s): polylineDistance(s.points, x, y) - s.halfWidth
+        }
+    }
+
+    private static func boxDistance(_ box: Box, _ cornerRadius: Double, _ x: Double, _ y: Double) -> Double {
+        let hw = box.width / 2.0
+        let hh = box.height / 2.0
+        let r = Outline.clampRadius(cornerRadius, hw, hh)
+        let qx = abs(x - (box.x + hw)) - (hw - r)
+        let qy = abs(y - (box.y + hh)) - (hh - r)
+        let ox = qx > 0.0 ? qx : 0.0
+        let oy = qy > 0.0 ? qy : 0.0
+        let outside = (ox * ox + oy * oy).squareRoot()
+        var inside = qx > qy ? qx : qy
+        if inside > 0.0 { inside = 0.0 }
+        return outside + inside - r
+    }
+
+    /// Exact for circles; for other ellipses, a scaled estimate that is exact on the outline.
+    private static func ellipseDistance(_ shape: HitShape.Ellipse, _ x: Double, _ y: Double) -> Double {
+        let dx = x - shape.centerX
+        let dy = y - shape.centerY
+        if shape.radiusX == shape.radiusY { return (dx * dx + dy * dy).squareRoot() - shape.radiusX }
+        if shape.radiusX <= 0.0 || shape.radiusY <= 0.0 { return (dx * dx + dy * dy).squareRoot() }
+        let a = dx / shape.radiusX
+        let b = dy / shape.radiusY
+        let k = (a * a + b * b).squareRoot()
+        let minRadius = shape.radiusX < shape.radiusY ? shape.radiusX : shape.radiusY
+        return (k - 1.0) * minRadius
+    }
+
+    private static func polygonDistance(_ points: [Point], _ x: Double, _ y: Double) -> Double {
+        if points.isEmpty { return Double.infinity }
+        var inside = false
+        var nearest = Double.infinity
+        var j = points.count - 1
+        for i in points.indices {
+            let a = points[j]
+            let b = points[i]
+            if (b.y > y) != (a.y > y) {
+                let crossX = b.x + (y - b.y) * (a.x - b.x) / (a.y - b.y)
+                if x < crossX { inside = !inside }
+            }
+            let d = segmentDistance(a, b, x, y)
+            if d < nearest { nearest = d }
+            j = i
+        }
+        return inside ? -nearest : nearest
+    }
+
+    private static func polylineDistance(_ points: [Point], _ x: Double, _ y: Double) -> Double {
+        if points.isEmpty { return Double.infinity }
+        if points.count == 1 {
+            let dx = x - points[0].x
+            let dy = y - points[0].y
+            return (dx * dx + dy * dy).squareRoot()
+        }
+        var nearest = Double.infinity
+        for i in stride(from: 1, to: points.count, by: 1) {
+            let d = segmentDistance(points[i - 1], points[i], x, y)
+            if d < nearest { nearest = d }
+        }
+        return nearest
+    }
+
+    private static func segmentDistance(_ a: Point, _ b: Point, _ x: Double, _ y: Double) -> Double {
+        let vx = b.x - a.x
+        let vy = b.y - a.y
+        let lengthSquared = vx * vx + vy * vy
+        var t = 0.0
+        if lengthSquared > 0.0 {
+            t = ((x - a.x) * vx + (y - a.y) * vy) / lengthSquared
+            if t < 0.0 { t = 0.0 }
+            if t > 1.0 { t = 1.0 }
+        }
+        let px = a.x + vx * t - x
+        let py = a.y + vy * t - y
+        return (px * px + py * py).squareRoot()
+    }
+}

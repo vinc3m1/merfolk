@@ -13,7 +13,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.test.fail
 
-// Layout invariants. Same cases, in the same order, as swift/Tests/MerfolkCoreTests/LayeredLayoutTests.swift (once ported).
+// Layout invariants. Same cases, in the same order, as swift/Tests/MerfolkCoreTests/LayeredLayoutTests.swift.
 class LayeredLayoutTest {
     private val theme = Theme.NEO_LITE
 
@@ -67,6 +67,14 @@ class LayeredLayoutTest {
         val list = ArrayList(samples)
         for (i in 0 until 200) list.add(randomSource(random))
         return list
+    }
+
+    @Test
+    fun randomSourcesArePinned() {
+        // Pins the generator: LayeredLayoutTests.swift checks the same total.
+        var total = 0
+        for (source in allSources().drop(samples.size)) total += source.length
+        assertEquals(RANDOM_SOURCES_TOTAL_LENGTH, total)
     }
 
     @Test
@@ -339,5 +347,10 @@ class LayeredLayoutTest {
             }
         }
         assertTrue(abs(residual) < 1e-6, "point $p is ${residual} off node $node's outline in $source")
+    }
+
+    private companion object {
+        /** The total UTF-16 length of the 200 random flowcharts, the same in LayeredLayoutTests.swift. */
+        const val RANDOM_SOURCES_TOTAL_LENGTH = 35_280
     }
 }

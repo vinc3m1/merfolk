@@ -1,0 +1,258 @@
+// The scene: an immutable draw list plus the element table. Internal tier (`package` access, Kotlin's
+// @MerfolkInternal; ElementId strings are stable). Port changes line by line to Scene.kt.
+//
+// Kotlin's sealed interfaces are enums here; a case with several fields wraps a nested struct of the
+// Kotlin class's name (`DrawOp.Rect`, `HitShape.Polyline`).
+
+/// A stroke. An empty `dash` is solid; otherwise dash and gap lengths, repeating from the path start.
+package struct Stroke: Hashable, Sendable {
+    package let color: ColorRef
+    package let width: Double
+    package let dash: [Double]
+
+    package init(_ color: ColorRef, _ width: Double, _ dash: [Double]) {
+        self.color = color
+        self.width = width
+        self.dash = dash
+    }
+}
+
+/// One path command. Coordinates are diagram points.
+package enum PathCommand: Hashable, Sendable {
+    case moveTo(x: Double, y: Double)
+    case lineTo(x: Double, y: Double)
+    case close
+}
+
+/// One line of a text run, already wrapped and placed by the core. Renderers never re-wrap.
+package struct TextLine: Hashable, Sendable {
+    /// UTF-16 range of the line in `DrawOp.Text.text`, trailing spaces included, `\n` excluded.
+    package let start: Int
+    package let end: Int
+    /// Left edge of the line (lines are centred in the box).
+    package let x: Double
+    /// Baseline, in diagram points.
+    package let baseline: Double
+    /// Width without trailing spaces, as measured.
+    package let width: Double
+
+    package init(_ start: Int, _ end: Int, _ x: Double, _ baseline: Double, _ width: Double) {
+        self.start = start
+        self.end = end
+        self.x = x
+        self.baseline = baseline
+        self.width = width
+    }
+}
+
+/// A draw operation. Fill before stroke; a nil paint is not drawn.
+package enum DrawOp: Hashable, Sendable {
+    /// The ops of one element. An element may own more than one group (an edge's line and its label).
+    case group(Group)
+    case path(Path)
+    case rect(Rect)
+    case ellipse(Ellipse)
+    case text(Text)
+
+    package struct Group: Hashable, Sendable {
+        package let elementId: String
+        package let ops: [DrawOp]
+
+        package init(_ elementId: String, _ ops: [DrawOp]) {
+            self.elementId = elementId
+            self.ops = ops
+        }
+    }
+
+    package struct Path: Hashable, Sendable {
+        package let commands: [PathCommand]
+        package let fill: ColorRef?
+        package let stroke: Stroke?
+
+        package init(_ commands: [PathCommand], _ fill: ColorRef?, _ stroke: Stroke?) {
+            self.commands = commands
+            self.fill = fill
+            self.stroke = stroke
+        }
+    }
+
+    /// A rectangle, rounded when `cornerRadius` is above 0 (circular corners).
+    package struct Rect: Hashable, Sendable {
+        package let x: Double
+        package let y: Double
+        package let width: Double
+        package let height: Double
+        package let cornerRadius: Double
+        package let fill: ColorRef?
+        package let stroke: Stroke?
+
+        package init(
+            _ x: Double, _ y: Double, _ width: Double, _ height: Double, _ cornerRadius: Double, _ fill: ColorRef?, _ stroke: Stroke?
+        ) {
+            self.x = x
+            self.y = y
+            self.width = width
+            self.height = height
+            self.cornerRadius = cornerRadius
+            self.fill = fill
+            self.stroke = stroke
+        }
+    }
+
+    package struct Ellipse: Hashable, Sendable {
+        package let centerX: Double
+        package let centerY: Double
+        package let radiusX: Double
+        package let radiusY: Double
+        package let fill: ColorRef?
+        package let stroke: Stroke?
+
+        package init(_ centerX: Double, _ centerY: Double, _ radiusX: Double, _ radiusY: Double, _ fill: ColorRef?, _ stroke: Stroke?) {
+            self.centerX = centerX
+            self.centerY = centerY
+            self.radiusX = radiusX
+            self.radiusY = radiusY
+            self.fill = fill
+            self.stroke = stroke
+        }
+    }
+
+    /// Measured text. `box` is the measured box; `lines` carry their own positions. `size` is the
+    /// design size the measurer was given; the measurer applied any font scaling.
+    package struct Text: Hashable, Sendable {
+        package let text: String
+        package let size: Double
+        package let weight: Int
+        package let color: ColorRef
+        package let box: Box
+        package let lines: [TextLine]
+
+        package init(_ text: String, _ size: Double, _ weight: Int, _ color: ColorRef, _ box: Box, _ lines: [TextLine]) {
+            self.text = text
+            self.size = size
+            self.weight = weight
+            self.color = color
+            self.box = box
+            self.lines = lines
+        }
+    }
+}
+
+package enum ElementKind: Hashable, Sendable {
+    case node
+    case edge
+}
+
+/// The area that counts as the element for taps.
+package enum HitShape: Hashable, Sendable {
+    case roundedRect(RoundedRect)
+    case ellipse(Ellipse)
+    /// A closed polygon.
+    case polygon(Polygon)
+    /// An open polyline, `halfWidth` either side of the line.
+    case polyline(Polyline)
+
+    package struct RoundedRect: Hashable, Sendable {
+        package let box: Box
+        package let cornerRadius: Double
+
+        package init(_ box: Box, _ cornerRadius: Double) {
+            self.box = box
+            self.cornerRadius = cornerRadius
+        }
+    }
+
+    package struct Ellipse: Hashable, Sendable {
+        package let centerX: Double
+        package let centerY: Double
+        package let radiusX: Double
+        package let radiusY: Double
+
+        package init(_ centerX: Double, _ centerY: Double, _ radiusX: Double, _ radiusY: Double) {
+            self.centerX = centerX
+            self.centerY = centerY
+            self.radiusX = radiusX
+            self.radiusY = radiusY
+        }
+    }
+
+    package struct Polygon: Hashable, Sendable {
+        package let points: [Point]
+
+        package init(_ points: [Point]) {
+            self.points = points
+        }
+    }
+
+    package struct Polyline: Hashable, Sendable {
+        package let points: [Point]
+        package let halfWidth: Double
+
+        package init(_ points: [Point], _ halfWidth: Double) {
+            self.points = points
+            self.halfWidth = halfWidth
+        }
+    }
+}
+
+/// One row of the element table.
+///
+/// `bounds` is the element's drawn extent, without shadow. `labelBounds` is an edge's label box, hit
+/// before the edge line; nil for nodes and unlabelled edges. `accessibilityOrder` is the reading
+/// position, 0 first. `parent` is the containing element's id (a cluster, later); nil in milestone 1.
+package struct SceneElement: Hashable, Sendable {
+    package let id: String
+    package let kind: ElementKind
+    package let bounds: Box
+    package let hitShape: HitShape
+    package let labelBounds: Box?
+    package let accessibilityLabel: String
+    package let accessibilityOrder: Int
+    package let parent: String?
+    package let sourceRange: SourceRange
+
+    package init(
+        _ id: String, _ kind: ElementKind, _ bounds: Box, _ hitShape: HitShape, _ labelBounds: Box?, _ accessibilityLabel: String,
+        _ accessibilityOrder: Int, _ parent: String?, _ sourceRange: SourceRange
+    ) {
+        self.id = id
+        self.kind = kind
+        self.bounds = bounds
+        self.hitShape = hitShape
+        self.labelBounds = labelBounds
+        self.accessibilityLabel = accessibilityLabel
+        self.accessibilityOrder = accessibilityOrder
+        self.parent = parent
+        self.sourceRange = sourceRange
+    }
+}
+
+/// Everything a renderer and a view need. Colours are tokens looked up in `light` or `dark`, so a
+/// scheme switch is a repaint.
+package struct Scene: Hashable, Sendable {
+    package let width: Double
+    package let height: Double
+    package let light: Palette
+    package let dark: Palette
+    /// Groups in draw order: edge lines, then edge labels, then nodes.
+    package let ops: [DrawOp]
+    /// Nodes in model order, then edges in model order.
+    package let elements: [SceneElement]
+    package let report: AdaptationReport
+
+    package init(
+        _ width: Double, _ height: Double, _ light: Palette, _ dark: Palette, _ ops: [DrawOp], _ elements: [SceneElement],
+        _ report: AdaptationReport
+    ) {
+        self.width = width
+        self.height = height
+        self.light = light
+        self.dark = dark
+        self.ops = ops
+        self.elements = elements
+        self.report = report
+    }
+
+    /// The element at (`x`, `y`), within `tolerance` diagram points; see ``HitTest``.
+    package func hitTest(_ x: Double, _ y: Double, _ tolerance: Double) -> String? { HitTest.hitTest(elements, x, y, tolerance) }
+}

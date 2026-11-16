@@ -24,12 +24,19 @@ public enum class ParseMode {
  * @property maxSourceLength longest source, in UTF-16 units. Longer sources are not parsed.
  * @property maxNodes most distinct nodes. The statement that would add one more is not applied and parsing stops.
  * @property maxEdges most edges, as Mermaid's `maxEdges`. The same rule as [maxNodes].
+ * @throws IllegalArgumentException if any limit is negative. Zero is allowed: nothing fits.
  */
 public class Limits(
     public val maxSourceLength: Int = 50_000,
     public val maxNodes: Int = 2_000,
     public val maxEdges: Int = 500,
 ) {
+    init {
+        require(maxSourceLength >= 0) { "maxSourceLength must not be negative, was $maxSourceLength" }
+        require(maxNodes >= 0) { "maxNodes must not be negative, was $maxNodes" }
+        require(maxEdges >= 0) { "maxEdges must not be negative, was $maxEdges" }
+    }
+
     override fun equals(other: Any?): Boolean =
         other is Limits && maxSourceLength == other.maxSourceLength && maxNodes == other.maxNodes &&
             maxEdges == other.maxEdges

@@ -164,18 +164,18 @@ struct FlowParserTests {
     }
 
     @Test func limits() throws {
-        let nodes = lenient("graph TD\nA --> B\nC --> D", Limits(maxNodes: 3))
+        let nodes = lenient("graph TD\nA --> B\nC --> D", try Limits(maxNodes: 3))
         #expect(codes(nodes) == ["MF3002"])
         #expect(nodes.diagnostics[0].severity == .error)
         #expect(try model(nodes).nodes.map(\.id) == ["A", "B"]) // the whole statement is dropped
-        #expect(strict("graph TD\nA --> B\nC --> D", Limits(maxNodes: 3)).model == nil)
+        #expect(strict("graph TD\nA --> B\nC --> D", try Limits(maxNodes: 3)).model == nil)
 
-        let edges = lenient("graph TD\nA --> B --> C --> D", Limits(maxEdges: 2))
+        let edges = lenient("graph TD\nA --> B --> C --> D", try Limits(maxEdges: 2))
         #expect(codes(edges) == ["MF3003"])
         #expect(try model(edges).edges.count == 0)
         #expect(edges.diagnostics[0].range.start == 21) // the third edge, C --> D
 
-        let long = strict("graph TD\nA --> B", Limits(maxSourceLength: 10))
+        let long = strict("graph TD\nA --> B", try Limits(maxSourceLength: 10))
         #expect(codes(long) == ["MF3001"])
         #expect(long.diagnostics[0].range.start == 10)
         #expect(long.diagnostics[0].range.startLine == 2)
@@ -189,16 +189,27 @@ struct FlowParserTests {
         #expect(codes(strict(ok)) == ["MF3003"])
     }
 
-    @Test func extremeLimitsGiveErrorsNotCrashes() {
-        // A host may pass any Int. Zero and negative limits must come back as error diagnostics.
+    @Test func extremeLimitsGiveErrorsNotCrashes() throws {
+        // Zero limits come back as the limit's own error diagnostic; the largest Int changes nothing.
         let source = "graph TD\nA --> B"
-        for limit in [Int.min, -1, 0] {
-            for limits in [Limits(maxSourceLength: limit), Limits(maxNodes: limit), Limits(maxEdges: limit)] {
-                #expect(strict(source, limits).hasErrors, "\(limits)")
-                #expect(lenient(source, limits).hasErrors, "\(limits)")
-            }
+        #expect(codes(strict(source, try Limits(maxSourceLength: 0))) == ["MF3001"])
+        #expect(codes(strict(source, try Limits(maxNodes: 0))) == ["MF3002"])
+        #expect(codes(strict(source, try Limits(maxEdges: 0))) == ["MF3003"])
+        for limits in [try Limits(maxSourceLength: 0), try Limits(maxNodes: 0), try Limits(maxEdges: 0)] {
+            #expect(lenient(source, limits).hasErrors, "\(limits)")
         }
-        #expect(!strict(source, Limits(maxSourceLength: .max, maxNodes: .max, maxEdges: .max)).hasErrors)
+        #expect(!strict(source, try Limits(maxSourceLength: .max, maxNodes: .max, maxEdges: .max)).hasErrors)
+    }
+
+    @Test func negativeLimitsAreRejected() throws {
+        // Construction validates: a negative limit never reaches the parser (it gave MF9001 before).
+        for limit in [Int(Int32.min), -1] {
+            #expect(throws: InvalidLimits("maxSourceLength must not be negative, was \(limit)")) { try Limits(maxSourceLength: limit) }
+            #expect(throws: InvalidLimits("maxNodes must not be negative, was \(limit)")) { try Limits(maxNodes: limit) }
+            #expect(throws: InvalidLimits("maxEdges must not be negative, was \(limit)")) { try Limits(maxEdges: limit) }
+        }
+        let zero = try Limits(maxSourceLength: 0, maxNodes: 0, maxEdges: 0)
+        #expect("\(zero)" == "Limits(maxSourceLength=0, maxNodes=0, maxEdges=0)")
     }
 
     @Test func strictModelEqualsLenientModelWhenThereAreNoErrors() {

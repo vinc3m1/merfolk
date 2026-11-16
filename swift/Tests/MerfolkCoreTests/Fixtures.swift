@@ -13,7 +13,13 @@ enum Fixtures {
     static let geometryTolerance: Int64 = 2
 
     /// Tolerance per stage file, in thousandths. Stages not listed here are not supported yet.
-    private static let stageTolerance: [String: Int64] = ["measure": geometryTolerance, "diagnostics": 0, "model": 0]
+    private static let stageTolerance: [String: Int64] = [
+        "measure": geometryTolerance,
+        "diagnostics": 0,
+        "model": 0,
+        "layout": geometryTolerance,
+        "scene": geometryTolerance,
+    ]
 
     /// `mermaid` is Mermaid 12.2.0's verdict on `source.mmd` ("accept" or "reject"); `mermaidException`
     /// explains why strict mode disagrees with it on purpose.
@@ -95,7 +101,7 @@ enum Fixtures {
             guard case .number(let token) = v, let n = Int32(token) else { throw JsonError("limits.\(key) must be an integer") }
             return Int(n)
         }
-        return Limits(
+        return try Limits(
             maxSourceLength: try int("maxSourceLength", defaults.maxSourceLength),
             maxNodes: try int("maxNodes", defaults.maxNodes),
             maxEdges: try int("maxEdges", defaults.maxEdges)
@@ -191,9 +197,23 @@ enum Fixtures {
             if parsed.strict.hasErrors && strictModel != nil { throw JsonError("strict mode has errors but a model") }
             if !parsed.strict.hasErrors && strictModel != parsed.lenient.model { throw JsonError("strict and lenient models differ") }
             return parseJson(parsed.lenient)
+        case "layout":
+            return try SceneJson.layout(plan(fixture))
+        case "scene":
+            return try SceneJson.scene(SceneBuilder.build(plan(fixture), Theme.neoLite))
         default:
             throw JsonError("unsupported stage \(stage)")
         }
+    }
+
+    /// The lenient model of `source.mmd`, measured with the test measurer and laid out in neo-lite.
+    static func plan(_ fixture: Fixture) throws -> PlannedLayout {
+        guard case .flowchart(let model) = try parseSource(fixture).lenient.model else {
+            throw JsonError("source.mmd has no flowchart model")
+        }
+        let outcome = Planner(Theme.neoLite).run(model, TestTextMeasurer())
+        guard let planned = outcome.planned else { throw JsonError("layout failed: \(outcome.error ?? "nil")") }
+        return planned
     }
 
     static func rangeJson(_ r: SourceRange) -> JsonValue {

@@ -6,6 +6,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-16T02:16-08:00 (flowchart parser: `diagnostics` and `model` stages, the Mermaid verdict keys, limits; Kotlin first)
 - **Revised**: 2026-11-16T02:32-08:00 (flowchart parser ported to Swift)
 - **Revised**: 2026-11-16T02:41-08:00 (layout and scene: `layout` and `scene` stages, the neo-lite theme, hit testing; Kotlin first, Swift pending)
+- **Revised**: 2026-11-16T03:00-08:00 (layout, scene and hit testing ported to Swift)
 
 ## Running
 
@@ -66,8 +67,8 @@ Later fixtures add keys for the viewport and the planner policy (section 6.1 of 
 | `measure.json` | `request.json` | the test measurer (below) | supported in both languages |
 | `diagnostics.json` | `source.mmd` | diagnostics in strict and in lenient mode | both languages |
 | `model.json` | `source.mmd` | the lenient-mode model and the statement spans | both languages |
-| `layout.json` | `source.mmd` | positioned layout under the test measurer | Kotlin; Swift pending |
-| `scene.json` | `source.mmd` | draw ops, palettes, element table | Kotlin; Swift pending |
+| `layout.json` | `source.mmd` | positioned layout under the test measurer | both languages |
+| `scene.json` | `source.mmd` | draw ops, palettes, element table | both languages |
 | `hits.json` | `source.mmd` | points and the element each should hit (optional) | not yet |
 | `stream.json` | `source.mmd` | `update(source, isFinal)` steps and the ids after each (optional) | not yet |
 
@@ -222,7 +223,7 @@ The parser is a hand-written port of the lexer and grammar in Mermaid 12.2.0's `
 6. **Link length** is kept in the model (Mermaid's `length`, capped at 10) for the layout's minimum rank span. `x-->` and `<---` are plain links, as in Mermaid, because only a matching marker at both ends changes the type.
 7. **Strict mode stops at the first error and has no model.** Lenient mode applies a statement only when all of it parses, so a skipped statement leaves nothing behind. It skips to the next `;` or newline the lexer sees at the top level, but a broken statement never runs past its first line end: if it would (because a newline is inside an unclosed label, string or edge label), it is cut there, marked not complete, and parsing resumes on the next line.
 8. **Statement spans** run from the first token to one separator character. `complete` is false for the last statement when the source ends without a separator, and for a statement cut by lenient recovery. A streaming session renders up to the end of the last statement before the first incomplete one, which is the boundary rule in section 7 of the native architecture doc made exact: a newline or `;` inside quotes, brackets, `|…|` or `-- …-->` is not a boundary.
-9. **Limits** are checked before a statement is applied, so it is applied whole or not at all. The edge limit matches Mermaid's `maxEdges` (the 501st edge is the error). The node limit is merfolk's own. The source-length limit is checked before preprocessing, on the original UTF-16 length.
+9. **Limits** are checked before a statement is applied, so it is applied whole or not at all. The edge limit matches Mermaid's `maxEdges` (the 501st edge is the error). The node limit is merfolk's own. The source-length limit is checked before preprocessing, on the original UTF-16 length. `Limits` rejects a negative value when it is made (Kotlin's constructor throws `IllegalArgumentException`, Swift's initializer throws `InvalidLimits`, with the same message); zero is allowed and nothing fits. Fixture `limits` must therefore not be negative.
 10. **Header forms** `graph <`, `>`, `^` and `v` are accepted as RL, LR, BT and TB, as Mermaid's `setDirection` does. `flowchart-elk` and direction `BR` are reported as unsupported (lenient mode reads them as `flowchart` and TB).
 11. **Source quoted in a message** is cut at 24 UTF-16 units (with `…` when cut), moved back by one unit when the cut would split a surrogate pair, so a message never holds a lone surrogate.
 12. **Ids are compared by UTF-16 code units**, as JavaScript and Kotlin compare strings. Swift's `String ==` treats canonically equivalent strings as equal (U+F900 and U+8C48, or a Hangul syllable and its jamo, are all letters Mermaid accepts in ids), so the Swift parser keys nodes and edges by `[UInt16]`.
@@ -230,7 +231,7 @@ The parser is a hand-written port of the lexer and grammar in Mermaid 12.2.0's `
 
 ## Layout, theme and scene
 
-The milestone 1 layout is `LayeredLayout.kt` behind the internal `LayoutEngine` interface; the Pele port replaces it in milestone 2. The measure step and planner slot are `Planner.kt`, the theme `Theme.kt`, the scene `Scene.kt` and `SceneBuilder.kt`, hit testing `HitTest.kt`. The Swift port follows them line by line. `tools/check-float-ops.sh` (run in CI) fails if any of these files calls a transcendental function; only `+ - * /`, `sqrt`, `abs`, `floor`, `ceil`, `min` and `max` are allowed.
+The milestone 1 layout is `LayeredLayout.kt` behind the internal `LayoutEngine` interface; the Pele port replaces it in milestone 2. The measure step and planner slot are `Planner.kt`, the theme `Theme.kt`, the scene `Scene.kt` and `SceneBuilder.kt`, hit testing `HitTest.kt`. The Swift files of the same names (`LayeredLayout.swift`, `LayoutGraph.swift`, `Planner.swift`, `Theme.swift`, `Scene.swift`, `SceneBuilder.swift`, `HitTest.swift`) follow them line by line, with `package` access as the Swift side of Kotlin's `@MerfolkInternal` tier. `tools/check-float-ops.sh` (run in CI) fails if any of these files calls a transcendental function or a fused multiply-add, or if a name is missing in either language; only `+ - * /`, `sqrt` (`squareRoot()` in Swift), `abs`, `floor`, `ceil`, `min` and `max` are allowed. Beyond the corpus, the layout and scene JSON of the 200 random flowcharts in the layout unit tests (seed 20261116), and the raw bits of every layout coordinate, were byte-identical in both languages on 2026-11-16.
 
 ### Choices made where the docs were open
 
@@ -258,6 +259,7 @@ The milestone 1 layout is `LayeredLayout.kt` behind the internal `LayoutEngine` 
 11. **Scene.** Draw order is all edge lines, then all edge labels, then all nodes, as in Mermaid's SVG; an edge owns two groups (line and label). An edge label is an `edgeLabelBackground` rectangle of exactly the measured box, then its text. Text lines are centred in the measured box, which is centred on the node or label. Weight is 400.
 12. **Element table.** Nodes, then edges, in model order. Reading order (`accessibilityOrder`): nodes by (rank, order, model index), then edges in model order. Accessibility labels: a node's label with line breaks as spaces; an edge's `"<from label> to <to label>"`, plus `": <label>"` when it has one (English; hosts can build their own from the ids). No click actions yet (the parser does not support `click`).
 13. **Hit testing** (`HitTest.hitTest`, also `Scene.hitTest`): a point and a tolerance in diagram points. Nodes first, then edge label boxes, then edge lines (within half the stroke width), each class taking the nearest within tolerance (inside is nearer than on the outline), ties to the earlier element. Distances are exact for boxes, rounded boxes, circles and polygons; an ellipse that is not a circle uses a scaled estimate (none exist in v1).
+14. **Swift specifics.** Label requests and node ids are compared by UTF-16 code units (and request sizes by bit pattern), as Kotlin's `equals` does, never by Swift's `String ==`. The Swift layout needs no fault flag: the planner validates the layout graph before the layout runs, every later index is built from that graph, and ranges that may be empty use `stride` (Swift's `a..<b` traps when `a > b`). A Swift `TextMeasurer` cannot throw, so only a wrong count or a bad size triggers the measurer fallback there.
 
 ## Not here yet
 

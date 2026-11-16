@@ -3,6 +3,7 @@ package com.makeramen.merfolk.core
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -208,15 +209,30 @@ class FlowParserTest {
 
     @Test
     fun extremeLimitsGiveErrorsNotCrashes() {
-        // A host may pass any Int. Zero and negative limits must come back as error diagnostics.
+        // Zero limits come back as the limit's own error diagnostic; the largest Int changes nothing.
         val source = "graph TD\nA --> B"
-        for (limit in listOf(Int.MIN_VALUE, -1, 0)) {
-            for (limits in listOf(Limits(maxSourceLength = limit), Limits(maxNodes = limit), Limits(maxEdges = limit))) {
-                assertTrue(strict(source, limits).hasErrors, "$limits")
-                assertTrue(lenient(source, limits).hasErrors, "$limits")
-            }
+        assertEquals(listOf("MF3001"), codes(strict(source, Limits(maxSourceLength = 0))))
+        assertEquals(listOf("MF3002"), codes(strict(source, Limits(maxNodes = 0))))
+        assertEquals(listOf("MF3003"), codes(strict(source, Limits(maxEdges = 0))))
+        for (limits in listOf(Limits(maxSourceLength = 0), Limits(maxNodes = 0), Limits(maxEdges = 0))) {
+            assertTrue(lenient(source, limits).hasErrors, "$limits")
         }
         assertFalse(strict(source, Limits(Int.MAX_VALUE, Int.MAX_VALUE, Int.MAX_VALUE)).hasErrors)
+    }
+
+    @Test
+    fun negativeLimitsAreRejected() {
+        // Construction validates: a negative limit never reaches the parser (it gave MF9001 before).
+        for (limit in listOf(Int.MIN_VALUE, -1)) {
+            val sourceLength = assertFailsWith<IllegalArgumentException> { Limits(maxSourceLength = limit) }
+            assertEquals("maxSourceLength must not be negative, was $limit", sourceLength.message)
+            val nodes = assertFailsWith<IllegalArgumentException> { Limits(maxNodes = limit) }
+            assertEquals("maxNodes must not be negative, was $limit", nodes.message)
+            val edges = assertFailsWith<IllegalArgumentException> { Limits(maxEdges = limit) }
+            assertEquals("maxEdges must not be negative, was $limit", edges.message)
+        }
+        val zero = Limits(maxSourceLength = 0, maxNodes = 0, maxEdges = 0)
+        assertEquals("Limits(maxSourceLength=0, maxNodes=0, maxEdges=0)", zero.toString())
     }
 
     @Test

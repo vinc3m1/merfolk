@@ -21,13 +21,36 @@ public struct Limits: Hashable, Sendable, CustomStringConvertible {
     /// Most edges, as Mermaid's `maxEdges`. The same rule as `maxNodes`.
     public let maxEdges: Int
 
-    public init(maxSourceLength: Int = 50_000, maxNodes: Int = 2_000, maxEdges: Int = 500) {
+    /// The defaults. Cannot fail.
+    public init() {
+        maxSourceLength = 50_000
+        maxNodes = 2_000
+        maxEdges = 500
+    }
+
+    /// Throws ``InvalidLimits`` if any limit is negative, as Kotlin's constructor throws
+    /// `IllegalArgumentException`. Zero is allowed: nothing fits.
+    public init(maxSourceLength: Int = 50_000, maxNodes: Int = 2_000, maxEdges: Int = 500) throws(InvalidLimits) {
+        if maxSourceLength < 0 { throw InvalidLimits("maxSourceLength must not be negative, was \(maxSourceLength)") }
+        if maxNodes < 0 { throw InvalidLimits("maxNodes must not be negative, was \(maxNodes)") }
+        if maxEdges < 0 { throw InvalidLimits("maxEdges must not be negative, was \(maxEdges)") }
         self.maxSourceLength = maxSourceLength
         self.maxNodes = maxNodes
         self.maxEdges = maxEdges
     }
 
     public var description: String { "Limits(maxSourceLength=\(maxSourceLength), maxNodes=\(maxNodes), maxEdges=\(maxEdges))" }
+}
+
+/// Why ``Limits`` rejected its values. `message` matches the Kotlin exception's message.
+public struct InvalidLimits: Error, Hashable, Sendable, CustomStringConvertible {
+    public let message: String
+
+    init(_ message: String) {
+        self.message = message
+    }
+
+    public var description: String { message }
 }
 
 /// What a statement turned out to be.

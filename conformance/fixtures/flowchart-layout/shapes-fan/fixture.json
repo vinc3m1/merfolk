@@ -1,9 +1,7 @@
 {
   "description": "A circle fanning out to each shape, so edges meet the outlines at slanted angles, including rounded corners.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "layout",

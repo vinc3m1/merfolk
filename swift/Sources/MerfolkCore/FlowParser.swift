@@ -736,7 +736,7 @@ final class FlowParser {
             }
         }
         if edges.count + pendingEdges.count > limits.maxEdges {
-            // Wrapping subtraction: a host may pass any Int, and an overflow must not trap.
+            // Wrapping subtraction: Limits rejects negative values, but an overflow here must never trap.
             let i = limits.maxEdges &- edges.count
             guard i >= 0 && i < pendingEdges.count else {
                 fault = true

@@ -1,0 +1,184 @@
+@_spi(Preview) @testable import MerfolkCore
+
+// `layout.json` and `scene.json` (conformance/README.md, "layout.json and scene.json").
+// Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/SceneJson.kt.
+
+enum SceneJson {
+    static func layout(_ planned: PlannedLayout) throws -> JsonValue {
+        let model = planned.model
+        let layout = planned.layout
+        var nodes: [JsonValue] = []
+        for i in model.nodes.indices {
+            let n = layout.nodes[i]
+            nodes.append(
+                .object([
+                    "id": .string(model.nodes[i].elementId),
+                    "centerX": try Json.decimal(n.centerX),
+                    "centerY": try Json.decimal(n.centerY),
+                    "width": try Json.decimal(n.width),
+                    "height": try Json.decimal(n.height),
+                    "rank": Json.integer(n.rank),
+                    "order": Json.integer(n.order),
+                ])
+            )
+        }
+        var edges: [JsonValue] = []
+        for e in model.edges.indices {
+            let edge = layout.edges[e]
+            edges.append(
+                .object([
+                    "id": .string(model.edges[e].elementId),
+                    "reversed": .bool(edge.reversed),
+                    "points": try points(edge.points),
+                    "label": try edge.label.map { try box($0) } ?? .null,
+                ])
+            )
+        }
+        return .object([
+            "width": try Json.decimal(layout.width),
+            "height": try Json.decimal(layout.height),
+            "nodes": .array(nodes),
+            "edges": .array(edges),
+        ])
+    }
+
+    static func scene(_ scene: Scene) throws -> JsonValue {
+        .object([
+            "width": try Json.decimal(scene.width),
+            "height": try Json.decimal(scene.height),
+            "palettes": .object(["light": palette(scene.light), "dark": palette(scene.dark)]),
+            "ops": .array(try scene.ops.map { try op($0) }),
+            "elements": .array(
+                try scene.elements.map { el in
+                    .object([
+                        "id": .string(el.id),
+                        "kind": .string(el.kind == .node ? "node" : "edge"),
+                        "bounds": try box(el.bounds),
+                        "hitShape": try hitShape(el.hitShape),
+                        "labelBounds": try el.labelBounds.map { try box($0) } ?? .null,
+                        "accessibilityLabel": .string(el.accessibilityLabel),
+                        "accessibilityOrder": Json.integer(el.accessibilityOrder),
+                        "parent": el.parent.map { .string($0) } ?? .null,
+                        "sourceRange": Fixtures.rangeJson(el.sourceRange),
+                    ])
+                }
+            ),
+            "report": .object([
+                "adaptations": .array(scene.report.adaptations.map { .string($0) }),
+                "measurerFallback": .bool(scene.report.measurerFallback),
+            ]),
+        ])
+    }
+
+    private static func palette(_ p: Palette) -> JsonValue {
+        var members: [String: JsonValue] = [:]
+        for entry in p.entries { members[entry.name] = .string(entry.color.hex()) }
+        return .object(members)
+    }
+
+    private static func color(_ c: ColorRef?) -> JsonValue {
+        switch c {
+        case nil: .null
+        case .token(let name): .object(["token": .string(name)])
+        case .literal(let color): .object(["literal": .string(color.hex())])
+        }
+    }
+
+    private static func stroke(_ s: Stroke?) throws -> JsonValue {
+        guard let s else { return .null }
+        return .object([
+            "color": color(s.color),
+            "width": try Json.decimal(s.width),
+            "dash": .array(try s.dash.map { try Json.decimal($0) }),
+        ])
+    }
+
+    private static func op(_ op: DrawOp) throws -> JsonValue {
+        switch op {
+        case .group(let op):
+            return .object(["op": .string("group"), "element": .string(op.elementId), "ops": .array(try op.ops.map { try self.op($0) })])
+        case .path(let op):
+            return .object([
+                "op": .string("path"),
+                "commands": .array(try op.commands.map { try command($0) }),
+                "fill": color(op.fill),
+                "stroke": try stroke(op.stroke),
+            ])
+        case .rect(let op):
+            return .object([
+                "op": .string("rect"),
+                "x": try Json.decimal(op.x),
+                "y": try Json.decimal(op.y),
+                "width": try Json.decimal(op.width),
+                "height": try Json.decimal(op.height),
+                "cornerRadius": try Json.decimal(op.cornerRadius),
+                "fill": color(op.fill),
+                "stroke": try stroke(op.stroke),
+            ])
+        case .ellipse(let op):
+            return .object([
+                "op": .string("ellipse"),
+                "centerX": try Json.decimal(op.centerX),
+                "centerY": try Json.decimal(op.centerY),
+                "radiusX": try Json.decimal(op.radiusX),
+                "radiusY": try Json.decimal(op.radiusY),
+                "fill": color(op.fill),
+                "stroke": try stroke(op.stroke),
+            ])
+        case .text(let op):
+            return .object([
+                "op": .string("text"),
+                "text": .string(op.text),
+                "size": try Json.decimal(op.size),
+                "weight": Json.integer(op.weight),
+                "color": color(op.color),
+                "box": try box(op.box),
+                "lines": .array(
+                    try op.lines.map { line in
+                        .object([
+                            "start": Json.integer(line.start),
+                            "end": Json.integer(line.end),
+                            "x": try Json.decimal(line.x),
+                            "baseline": try Json.decimal(line.baseline),
+                            "width": try Json.decimal(line.width),
+                        ])
+                    }
+                ),
+            ])
+        }
+    }
+
+    private static func command(_ c: PathCommand) throws -> JsonValue {
+        switch c {
+        case .moveTo(let x, let y): .object(["cmd": .string("M"), "x": try Json.decimal(x), "y": try Json.decimal(y)])
+        case .lineTo(let x, let y): .object(["cmd": .string("L"), "x": try Json.decimal(x), "y": try Json.decimal(y)])
+        case .close: .object(["cmd": .string("Z")])
+        }
+    }
+
+    private static func hitShape(_ h: HitShape) throws -> JsonValue {
+        switch h {
+        case .roundedRect(let h):
+            .object(["type": .string("roundedRect"), "box": try box(h.box), "cornerRadius": try Json.decimal(h.cornerRadius)])
+        case .ellipse(let h):
+            .object([
+                "type": .string("ellipse"),
+                "centerX": try Json.decimal(h.centerX),
+                "centerY": try Json.decimal(h.centerY),
+                "radiusX": try Json.decimal(h.radiusX),
+                "radiusY": try Json.decimal(h.radiusY),
+            ])
+        case .polygon(let h): .object(["type": .string("polygon"), "points": try points(h.points)])
+        case .polyline(let h):
+            .object(["type": .string("polyline"), "points": try points(h.points), "halfWidth": try Json.decimal(h.halfWidth)])
+        }
+    }
+
+    private static func points(_ list: [Point]) throws -> JsonValue {
+        .array(try list.map { .object(["x": try Json.decimal($0.x), "y": try Json.decimal($0.y)]) })
+    }
+
+    private static func box(_ b: Box) throws -> JsonValue {
+        .object(["x": try Json.decimal(b.x), "y": try Json.decimal(b.y), "width": try Json.decimal(b.width), "height": try Json.decimal(b.height)])
+    }
+}

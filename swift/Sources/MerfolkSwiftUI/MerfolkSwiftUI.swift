@@ -224,9 +224,14 @@ private struct MermaidRepresentable: UIViewRepresentable {
         view.cancelRender()
     }
 
+    /// Takes the proposed width, as Compose's `fillMaxWidth` does, with the diagram centred and
+    /// scaled down to fit; the height follows. With no proposed width (`.fixedSize()`), the
+    /// diagram's own width.
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: MermaidUIView, context: Context) -> CGSize? {
         let width = proposal.width ?? .infinity
-        return uiView.sizeThatFits(CGSize(width: width, height: .infinity))
+        let fitted = uiView.sizeThatFits(CGSize(width: width, height: .infinity))
+        guard width.isFinite, width > 0 else { return fitted }
+        return CGSize(width: width, height: fitted.height)
     }
 }
 #endif

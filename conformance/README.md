@@ -4,6 +4,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 
 - **Date**: 2026-11-16T01:34-08:00 (first version: test measurer fixtures only)
 - **Revised**: 2026-11-16T04:10-08:00 (flowchart parser: `diagnostics` and `model` stages, the Mermaid verdict keys, limits; Kotlin first)
+- **Revised**: 2026-11-16T02:32-08:00 (flowchart parser ported to Swift; no fixture is pending in either language)
 
 ## Running
 
@@ -62,8 +63,8 @@ Later fixtures add keys for the viewport and the planner policy (section 6.1 of 
 | Stage file | Input | Checked by | Status |
 |---|---|---|---|
 | `measure.json` | `request.json` | the test measurer (below) | supported in both languages |
-| `diagnostics.json` | `source.mmd` | diagnostics in strict and in lenient mode | Kotlin; Swift pending |
-| `model.json` | `source.mmd` | the lenient-mode model and the statement spans | Kotlin; Swift pending |
+| `diagnostics.json` | `source.mmd` | diagnostics in strict and in lenient mode | supported in both languages |
+| `model.json` | `source.mmd` | the lenient-mode model and the statement spans | supported in both languages |
 | `layout.json` | `source.mmd` | positioned layout under the test measurer | not yet |
 | `scene.json` | `source.mmd` | draw ops, palettes, element table | not yet |
 | `hits.json` | `source.mmd` | points and the element each should hit (optional) | not yet |
@@ -192,7 +193,7 @@ The normative rules are section 4.1 of the native architecture doc: integer adva
 
 ## The flowchart parser
 
-The parser is a hand-written port of the lexer and grammar in Mermaid 12.2.0's `flow.jison` and `flowDb.ts`, for the milestone 1 subset (header, the five shapes, solid, dotted and thick links with or without a head, edge labels in both forms, chains, `;`, comments). The implementations are `FlowSource.kt`, `FlowLexer.kt` and `FlowParser.kt`; the Swift port follows them line by line.
+The parser is a hand-written port of the lexer and grammar in Mermaid 12.2.0's `flow.jison` and `flowDb.ts`, for the milestone 1 subset (header, the five shapes, solid, dotted and thick links with or without a head, edge labels in both forms, chains, `;`, comments). The implementations are `FlowSource.kt`, `FlowLexer.kt` and `FlowParser.kt`, and `FlowSource.swift`, `FlowLexer.swift` and `FlowParser.swift`, which follow them line by line.
 
 ### Choices made where the docs were open
 
@@ -206,6 +207,9 @@ The parser is a hand-written port of the lexer and grammar in Mermaid 12.2.0's `
 8. **Statement spans** run from the first token to one separator character. `complete` is false for the last statement when the source ends without a separator, and for a statement cut by lenient recovery. A streaming session renders up to the end of the last statement before the first incomplete one, which is the boundary rule in section 7 of the native architecture doc made exact: a newline or `;` inside quotes, brackets, `|…|` or `-- …-->` is not a boundary.
 9. **Limits** are checked before a statement is applied, so it is applied whole or not at all. The edge limit matches Mermaid's `maxEdges` (the 501st edge is the error). The node limit is merfolk's own. The source-length limit is checked before preprocessing, on the original UTF-16 length.
 10. **Header forms** `graph <`, `>`, `^` and `v` are accepted as RL, LR, BT and TB, as Mermaid's `setDirection` does. `flowchart-elk` and direction `BR` are reported as unsupported (lenient mode reads them as `flowchart` and TB).
+11. **Source quoted in a message** is cut at 24 UTF-16 units (with `…` when cut), moved back by one unit when the cut would split a surrogate pair, so a message never holds a lone surrogate.
+12. **Ids are compared by UTF-16 code units**, as JavaScript and Kotlin compare strings. Swift's `String ==` treats canonically equivalent strings as equal (U+F900 and U+8C48, or a Hangul syllable and its jamo, are all letters Mermaid accepts in ids), so the Swift parser keys nodes and edges by `[UInt16]`.
+13. **No traps in Swift.** Swift cannot catch an out-of-range index, so the Swift lexer and parser read every input-derived index through checked access. An index that would make Kotlin throw sets a fault flag instead, and `Merfolk.parse` reports it as `MF9001`, as Kotlin's entry point does for an exception.
 
 ## Not here yet
 

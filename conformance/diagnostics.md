@@ -3,7 +3,7 @@
 The stable registry of parser diagnostic codes. A code never changes meaning once released; new codes may be added. Messages are English for developers and may be improved, but the Kotlin and Swift messages must stay identical, because `diagnostics.json` compares them exactly. Hosts that show their own text should key it by code.
 
 - **Date**: 2026-11-16T04:10-08:00 (first version: flowchart parser, milestone 1)
-- Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/Diagnostics.kt`. Swift: `DiagnosticCode` (to be ported).
+- Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Diagnostics.swift`, with the same constants in lower camel case (`NOT_A_FLOWCHART` is `.notAFlowchart`).
 
 ## Severity by mode
 

@@ -10,6 +10,7 @@
 // starts a new child with the next seed.
 //
 //   MerfolkFuzz [--seconds 1800] [--seed 1] [--target both|raw|structured] [--out DIR] [--max-len 65536] [--seeds DIR]...
+//               [--stack-kb 512] [--hang-seconds 20]
 //   MerfolkFuzz --repro FILE [--target raw|structured]
 //   MerfolkFuzz --seconds 30 --self-test crash|hang   (checks that a trap or a hang is caught and saved)
 
@@ -23,6 +24,8 @@ struct Options {
     var outDir = "\(Files.repoRoot)/.build/fuzz"
     var maxLen = 65_536
     var hangSeconds = 20.0
+    /// The fuzzing thread's stack: 512 KB, as an iOS secondary thread, so deep recursion on input traps here.
+    var stackKB = 512
     var child = false
     var repro: String?
     var explicitTarget: Target?
@@ -60,6 +63,7 @@ func parseOptions() -> Options {
         case "--out": o.outDir = value(arg)
         case "--max-len": o.maxLen = Int(value(arg)) ?? o.maxLen
         case "--hang-seconds": o.hangSeconds = Double(value(arg)) ?? o.hangSeconds
+        case "--stack-kb": o.stackKB = Int(value(arg)) ?? o.stackKB
         case "--child": o.child = true
         case "--seeds": o.seedDirs.append(value(arg))
         case "--repro": o.repro = value(arg)
@@ -157,10 +161,12 @@ func runParent(_ o: Options) -> Never {
         let remaining = o.seconds - Date().timeIntervalSince(start)
         if remaining <= 0.5 { break }
         try? FileManager.default.removeItem(atPath: "\(o.outDir)/child-stats")
+        try? FileManager.default.removeItem(atPath: current)
         let process = Process()
         process.executableURL = executable
         var args = ["--child", "--seconds", String(remaining), "--seed", String(seed), "--out", o.outDir, "--max-len", String(o.maxLen)]
         for dir in o.seedDirs { args += ["--seeds", dir] }
+        args += ["--stack-kb", String(o.stackKB)]
         if o.targets.count == 1 { args += ["--target", o.targets[0].rawValue] }
         if let test = o.selfTest, children == 0 { args += ["--self-test", test] }
         process.arguments = args
@@ -201,6 +207,8 @@ func runParent(_ o: Options) -> Never {
             let why = hung ? "no progress for \(o.hangSeconds) s" : "\(process.terminationReason == .uncaughtSignal ? "signal" : "exit") \(process.terminationStatus)"
             Files.write(Array("\(kind): \(why), seed \(seed)\n".utf8), to: "\(base).txt")
             print("\(kind.uppercased()) (\(target.rawValue), \(why)) saved \(base).mmd")
+        } else {
+            print("\(kind.uppercased()) before the first input (status \(process.terminationStatus)), seed \(seed)")
         }
         seed += 1
     }
@@ -213,7 +221,11 @@ let options = parseOptions()
 if let path = options.repro {
     runRepro(options, path)
 } else if options.child {
-    runChild(options)
+    // Fuzz on a thread with a small stack; the main thread only waits, and the fuzzing thread exits.
+    let thread = Thread { runChild(options) }
+    thread.stackSize = options.stackKB * 1_024
+    thread.start()
+    while true { sleep(1_000) }
 } else {
     runParent(options)
 }

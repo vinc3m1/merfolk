@@ -41,6 +41,16 @@ let package = Package(
             dependencies: ["MerfolkUIKit", "MerfolkSwiftUI"],
             path: "swift/Tests/MerfolkUIKitTests"
         ),
+        // The fuzzer (tools/fuzz/README.md). Not a product: never built for apps that use the package.
+        .executableTarget(
+            name: "MerfolkFuzz",
+            dependencies: ["MerfolkCore", "MerfolkFuzzCoverage"],
+            path: "swift/Fuzz/MerfolkFuzz"
+        ),
+        .target(
+            name: "MerfolkFuzzCoverage",
+            path: "swift/Fuzz/MerfolkFuzzCoverage"
+        ),
     ],
     swiftLanguageModes: [.v6]
 )

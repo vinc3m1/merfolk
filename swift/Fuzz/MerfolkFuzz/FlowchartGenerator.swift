@@ -1,0 +1,176 @@
+// Structure-aware input: builds a flowchart source from tokens, steered by the fuzzer's bytes, so
+// most inputs get past the header and into the statement, layout and scene code. Port of
+// kotlin/merfolk-core/src/fuzz/.../FlowchartGenerator.kt; port changes line by line. Unlike Kotlin
+// it has no lone surrogates (a Swift string cannot hold one).
+
+/// The generator's choices, read from bytes: one byte for a choice among up to 256, two for more.
+/// Returns 0 once the bytes run out, so generation ends.
+struct ByteChoices {
+    let bytes: [UInt8]
+    var position = 0
+
+    init(_ bytes: [UInt8]) {
+        self.bytes = bytes
+    }
+
+    /// A number in 0..<n; n is at least 1.
+    mutating func int(_ n: Int) -> Int {
+        if n <= 1 { return 0 }
+        var value = 0
+        let width = n <= 256 ? 1 : 2
+        for _ in 0..<width {
+            if position >= bytes.count { return value % n }
+            value = value << 8 | Int(bytes[position])
+            position += 1
+        }
+        return value % n
+    }
+
+    mutating func bool() -> Bool { int(2) == 1 }
+
+    mutating func pick<T>(_ list: [T]) -> T { list[int(list.count)] }
+}
+
+enum FlowchartGenerator {
+    private static let preludes = ["", "", "", "%% a comment\n", "---\ntitle: T\n---\n", "%%{init: {\"theme\": \"dark\"}}%%\n", "\n  \n", "\u{FEFF}", "   "]
+    private static let headers = ["flowchart", "graph", "flowchart", "graph", "flowchart", "Flowchart", "GRAPH", "flowchart-elk", "sequenceDiagram", ""]
+    private static let directions = ["TD", "TB", "BT", "LR", "RL", "TD", "LR", "", "XY", "td", "\tLR", " TB", "TD;"]
+    private static let separators = ["\n", "\n", "\n", ";", ";\n", "\r\n", "\r", "  \n", "\n\n", " ;  ", "", " "]
+    private static let ids = [
+        "A", "B", "C", "D", "A", "B", "n1", "n2", "x", "o", "v", "end", "graph", "subgraph", "a-b", "a_b", "A1", "1", "-1", "中",
+        "Ä", "e\u{301}", "😀", "x.y", "A&B", "id with space", "\u{5D0}", "A\u{200D}", "\u{661}", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    ]
+    private static let shapes: [(String, String)] = [
+        ("[", "]"), ("(", ")"), ("([", "])"), ("{", "}"), ("((", "))"), ("[", "]"), ("(", ")"),
+        ("[[", "]]"), ("[(", ")]"), ("{{", "}}"), ("[/", "/]"), ("[\\", "\\]"), (">", "]"), ("(((", ")))"), ("[/", "\\]"),
+        ("[", ""), ("(", "]"), ("{", ")"), ("((", ")"),
+    ]
+    private static let links = [
+        "-->", "-->", "---", "-.->", "-.-", "==>", "===", "--->", "---->", "-..->", "====>", "--------------->", "~~~",
+        "--x", "--o", "<-->", "x--x", "o--o", "<-.->", "<==>", "->", "-", "--", "==", "-.", ".-", "-->>", "--&gt;",
+    ]
+    private static let inlineLinks: [(String, String)] = [("--", "-->"), ("-.", ".->"), ("==", "==>"), ("--", "---"), ("-.", ".-"), ("==", "==="), ("--", "--x")]
+    private static let spaces = [" ", "", " ", "  ", "\t"]
+    private static let textParts = [
+        "Start", "a b c", "long label that wraps over several lines in a node", "", " ", "x", "end", "-->", "|", "[", "]", "(", ")", "{",
+        "}", ";", "\"", "`", "#", "%%", "&", "<br>", "<br/>", "<BR >", "<b>bold</b>", "&amp;", "#quot;", "#35;", "\\n",
+        "😀", "👩\u{200D}👩\u{200D}👧", "🇫🇷", "\u{FE0F}", "e\u{301}", "\u{301}", "\u{301}\u{302}\u{303}", "שלום", "مرحبا", "\u{200F}", "\u{202E}",
+        "\u{200B}", "中文字符", "한국어", "\u{A0}", "\t", "\u{0}", "\u{2028}", "\u{FFFD}", "\u{1F600}\u{1F600}", "\u{10FFFF}", "\u{E000}",
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    ]
+    private static let otherStatements = [
+        "subgraph X", "subgraph X [Title]", "end", "style A fill:#f00", "classDef c fill:#fff", "class A c", "click A call cb()",
+        "click A \"https://example.com\"", "linkStyle 0 stroke:#f00", "direction LR", "accTitle: t", "accDescr: d", "accDescr { x }",
+        "A:::cls", "A@{ shape: rect }", "A e1@--> B", "A --> B & C & D", "A & B --> C", "%%", "%% comment", "%%{init: {}}%%",
+        "flowchart TD", "graph LR",
+    ]
+    private static let garbage = [
+        "graph", "flowchart", " TD", "\n", "\r\n", ";", " ", "A", "B1", "-", "--", "-->", "---", "-.", ".->", "==>", "~~~", "|", "[", "]",
+        "(", ")", "{", "}", "((", "))", "\"", "`", "@", "@{", "&", ":::", "#", "%%", "end", "<br>", "中", "👋", "\u{1F44B}\u{1F3FD}", "<", ">", "\\",
+    ]
+    private static let smallRepeatCounts = [2, 3, 5, 10, 30, 100]
+    private static let bigRepeatCounts = [499, 500, 501, 700, 1_999, 2_000, 2_001, 3_000]
+    private static let repeatSeparators = ["\n", ";", " "]
+
+    static func generate(_ bytes: [UInt8]) -> String {
+        var c = ByteChoices(bytes)
+        var sb = ""
+        sb += c.pick(preludes)
+        sb += c.pick(headers)
+        let direction = c.pick(directions)
+        if !direction.isEmpty { sb += " " + direction }
+        sb += c.pick(separators)
+        let count = c.int(40)
+        for _ in 0..<count {
+            statement(&c, &sb)
+            sb += c.pick(separators)
+        }
+        // A cut, as when text is still streaming in (at a scalar boundary).
+        if c.int(5) == 0 {
+            let scalars = sb.unicodeScalars
+            sb = String(String.UnicodeScalarView(scalars.prefix(c.int(scalars.count + 1))))
+        }
+        return sb
+    }
+
+    private static func statement(_ c: inout ByteChoices, _ sb: inout String) {
+        switch c.int(12) {
+        case 0, 1, 2, 3: chain(&c, &sb)
+        case 4: node(&c, &sb)
+        case 5: sb += "%%" + text(&c)
+        case 6: sb += c.pick(otherStatements)
+        case 7: for _ in 0..<(1 + c.int(8)) { sb += c.pick(garbage) }
+        case 8: repeated(&c, &sb)
+        case 9:
+            // One long label: a long word, or many short ones.
+            let word = c.pick(textParts)
+            sb += c.pick(ids) + "["
+            let n = c.int(8) == 0 ? c.int(3_000) : c.int(60)
+            for _ in 0..<n { sb += word + (c.int(4) == 0 ? " " : "") }
+            sb += "]"
+        default:
+            node(&c, &sb)
+            sb += c.pick(spaces) + "&" + c.pick(spaces)
+            node(&c, &sb)
+            link(&c, &sb)
+            node(&c, &sb)
+        }
+    }
+
+    private static func chain(_ c: inout ByteChoices, _ sb: inout String) {
+        node(&c, &sb)
+        for _ in 0..<(1 + c.int(4)) {
+            link(&c, &sb)
+            node(&c, &sb)
+        }
+    }
+
+    /// Many numbered nodes or edges, to reach the node, edge and source-length limits.
+    private static func repeated(_ c: inout ByteChoices, _ sb: inout String) {
+        // Mostly small; one in eight reaches a limit, since those inputs are slow.
+        let n = c.int(8) == 0 ? c.pick(bigRepeatCounts) : c.pick(smallRepeatCounts)
+        let edges = c.bool()
+        let separator = c.pick(repeatSeparators)
+        let link = c.pick(links)
+        let step = 1 + c.int(3)
+        for i in 0..<n {
+            sb += "n\(i)"
+            if edges { sb += link + "n\((i + step) % n)" }
+            sb += separator
+        }
+    }
+
+    private static func node(_ c: inout ByteChoices, _ sb: inout String) {
+        sb += c.pick(ids)
+        if c.bool() {
+            let shape = c.pick(shapes)
+            sb += shape.0 + label(&c) + shape.1
+        }
+    }
+
+    private static func link(_ c: inout ByteChoices, _ sb: inout String) {
+        sb += c.pick(spaces)
+        switch c.int(5) {
+        case 0: sb += c.pick(links) + "|" + text(&c) + "|"
+        case 1:
+            let inline = c.pick(inlineLinks)
+            sb += inline.0 + " " + text(&c) + " " + inline.1
+        default: sb += c.pick(links)
+        }
+        sb += c.pick(spaces)
+    }
+
+    private static func label(_ c: inout ByteChoices) -> String {
+        switch c.int(5) {
+        case 0: return "\"" + text(&c) + "\""
+        case 1: return "\"`" + text(&c) + "`\""
+        default: return text(&c)
+        }
+    }
+
+    private static func text(_ c: inout ByteChoices) -> String {
+        var sb = ""
+        for _ in 0..<c.int(6) { sb += c.pick(textParts) }
+        return sb
+    }
+}

@@ -53,7 +53,7 @@ merfolk/
 | Swift | 6.0 tools, Swift 6 language mode | `Sendable` checking keeps the scene safe to pass between threads |
 | `MerfolkCore` hosts | also macOS 13, so the corpus runs with plain `swift test` | |
 | Android | minSdk 24 (Android 7.0) | `StaticLayout.Builder` needs 23; current Jetpack libraries ask 23 or more (unverified) |
-| Kotlin | 2.2, JVM bytecode 11 | |
+| Kotlin | current stable (2.4.x), JVM bytecode 11 | |
 
 The hard offset shadow is a second, solid copy of the shape drawn at an offset, so it needs no blur API and sets no OS floor.
 
@@ -373,13 +373,14 @@ All efforts are rough estimates for one experienced engineer, both languages tog
 
 ## 13. Open questions for the owner
 
-1. **Minimum OS versions:** iOS 16 and Android 7.0 (API 24)? *(yes / other)*
-2. **Lag between languages:** may one language trail by a few commits inside a milestone, using `pendingIn` markers, or must every change land in both at once? *(markers / strict)*
-3. **CI may download and run pinned Pele** for layout differential tests (test only, never shipped)? *(yes / no)*
-4. **Port source for Pele:** the TypeScript original, with pele-rs as a check, or pele-rs? *(TypeScript / Rust)*
-5. **Maven group id:** `dev.merfolk`, which needs the `merfolk.dev` domain, or another? *(domain name)*
+1. ~~Minimum OS versions~~ **Answered 2026-11-16: yes**, iOS 16 and Android 7.0 (API 24).
+2. ~~Lag between languages~~ **Answered 2026-11-16: markers allowed**, as in §6.4; a milestone still needs zero markers.
+3. ~~Pele in CI~~ **Answered 2026-11-16: yes**, test-only, pinned, never vendored or shipped.
+4. ~~Port source for Pele~~ **Decided 2026-11-16:** the TypeScript original at a pinned commit, with pele-rs as a cross-check.
+5. ~~Maven group id~~ **Answered 2026-11-16:** `com.makeramen` (owner's domain); Kotlin packages are `com.makeramen.merfolk.*`.
 
 ## History
 
 - 2026-11-16T00:58-08:00 — Proposed. Written after the owner chose two native implementations.
 - 2026-11-16T01:12-08:00 — Scene colours and source theme handling aligned with the theming doc (tokens or literals; `themeVariables` honoured, `theme:` and `look:` ignored).
+- 2026-11-16T01:13-08:00 — Owner answered the open questions: iOS 16 and API 24; pending markers allowed; Pele allowed in CI for tests; Maven group `com.makeramen`. Pele is ported from its TypeScript source. Kotlin set to current stable.

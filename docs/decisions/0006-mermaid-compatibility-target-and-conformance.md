@@ -2,8 +2,8 @@
 
 - **Status**: Proposed
 - **Date**: 2026-11-01T18:12-08:00
-- **Design doc**: [docs/design/2026-11-01-architecture.md](../design/2026-11-01-architecture.md) §9, §13
-- **Sources**: citation tags ([MI], [LE], [IR], …) are defined in the design doc.
+- **Design docs**: [architecture](../design/2026-11-01-architecture.md) §9 · [native architecture](../design/2026-11-16-native-architecture.md) §6 · [layout strategy](../design/2026-11-01-layout-strategy.md) §8
+- **Sources**: citation tags ([MI], [LE], [IR], …) are defined in the architecture design doc.
 
 ## Context
 
@@ -19,7 +19,7 @@ Popularity: flowchart ≫ sequence ≫ class ≈ ER ≈ state [MI §1].
 - **Family order:**
   1. flowchart;
   2. sequence;
-  3. class, state and ER, which complete `lite`.
+  3. class, state and ER.
 
   Defer `-beta` diagrams, ZenUML and KaTeX.
 - **Conformance harness** (`conformance/`):
@@ -28,17 +28,22 @@ Popularity: flowchart ≫ sequence ≫ class ≈ ER ≈ state [MI §1].
     2. **parse DB JSON** (`diagram.db`, `getData()`);
     3. **layout coordinates**, plus the browser-measured sizes;
     4. **SVG** and PNG.
-  - **Comparison.** The oracles are compared against merfolk's **semantic model**, through its Mermaid-DB projection, and against merfolk's **structural geometry**. For geometry, merfolk's layout is fed the recorded sizes, and we check ranks, order, edge topology, and coordinates within ε. SVG/raster is only a loose final gate.
-  - **Engine pairing.** The default dagre engine is compared against 12.2.0 with `layout: dagre`. The ELK module is compared against the 12.2.0 default.
+  - **Comparison**, following the conformance contract in [ADR 0007](0007-default-layout-engine-and-adaptive-policy.md):
+    - **Language conformance, all families:** accept/reject, diagnostics, and the semantic model through its Mermaid-DB projection.
+    - **Geometry conformance, only for families whose Mermaid maths is ported** (sequence, gantt, pie and the other arithmetic families): the layout is fed the recorded sizes and run without phone adaptations, and coordinates must match within ε.
+    - **Graph families** (flowchart, class, state, ER, …) use merfolk's own layout. They are judged by quality metrics (crossings, bends, edge length, area, effective text size) and invariants, not by geometry diffs against Mermaid.
+    - SVG/raster is only a loose final gate.
+  - **Kotlin and Swift must agree.** Every fixture runs in both CI pipelines under the deterministic test text measurer.
 - **Corpus.** Mermaid's ~2,150 MIT fixtures plus its parser specs are the **primary** corpus. merman's corpus is **secondary**, pending a provenance/licence check.
-- **Fuzzing.** `cargo fuzz` per family, plus **differential accept/reject testing** against pinned mermaid in CI. Accept/reject must agree. Error text need not match.
+- **Fuzzing.** Per family in each language (Jazzer on the JVM, libFuzzer through SwiftPM), plus **differential accept/reject testing** against pinned mermaid in CI. Accept/reject must agree. Error text need not match.
 
 ## Consequences
 
 - **Conformance is objective and per stage.** Replaying recorded sizes separates layout bugs from font differences [MI "Implications" §5].
+- **The corpus also catches drift between the Kotlin and Swift implementations.** It does not prevent it.
 - **Bumping the baseline is a deliberate project.** It means re-recording the oracles, and it may bring semantic-model majors (merman ADR-0011 [IR §1.12]).
 - **The harness needs Node, Playwright and Chromium in CI**, but not in the shipped artifacts.
-- **Output can differ from v12 defaults.** Default-build users see the output of Mermaid's dagre path, and pending the neo-look decision (design doc §14.1, §14.3) also its theme.
+- **Graph layouts will not match mermaid.live.** No merfolk mode reproduces Mermaid's dagre or ELK geometry; the stance is "Mermaid semantics, merfolk geometry" [ADR 0007]. The v1 look follows Mermaid 12's default palette and sizes (the [theming doc](../design/2026-11-01-theming-and-look.md)).
 - **Some mermaid behaviour stays undocumented.** The residuals (HTML labels, `themeCSS`, KaTeX) must be listed per family, with no fixture-specific hacks. That follows merman's ADR-0062 policy [MDD §1].
 
 ## Alternatives considered
@@ -51,3 +56,4 @@ Popularity: flowchart ≫ sequence ≫ class ≈ ER ≈ state [MI §1].
 ## History
 
 - 2026-11-01T18:12-08:00 — Proposed.
+- 2026-11-16T01:05-08:00 — Revised; still Proposed. The engine pairing (the dagre engine against `layout: dagre`, the ELK module against the 12.2.0 default) is replaced by the conformance contract in [ADR 0007](0007-default-layout-engine-and-adaptive-policy.md): language conformance for all families, geometry conformance only where Mermaid's maths is ported, quality metrics for graph families. Added the Kotlin-against-Swift check. `cargo fuzz` becomes Jazzer and libFuzzer after [ADR 0009](0009-two-native-implementations.md). Dropped the `lite` build flavour from the family order.

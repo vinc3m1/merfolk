@@ -1,9 +1,11 @@
 # Platform strategy: core language, bindings and packaging
 
 - Date: 2026-11-01T17:57-08:00
-- Status: Proposed — awaiting owner review
+- Status: Superseded on 2026-11-16 by [ADR 0009](../decisions/0009-two-native-implementations.md) and the [native architecture doc](2026-11-16-native-architecture.md)
 - Authors: coordinator + writing subagent
-- ADR: [0003 — Core language and platform strategy](../decisions/0003-core-language-and-platform-strategy.md)
+- ADR: [0003 — Core language and platform strategy](../decisions/0003-core-language-and-platform-strategy.md) (superseded by 0009)
+
+> **Superseded (2026-11-16).** merfolk is now two native implementations, Kotlin for Android and Swift for iOS, with no Rust ([ADR 0009](../decisions/0009-two-native-implementations.md)). The current design is the [native architecture doc](2026-11-16-native-architecture.md). This doc is kept as the record of the option analysis. Its recommendation of a Rust core, and the boundary, size, packaging and spike plans built on it, are not the plan.
 
 **Sources.** Every number below is tagged with the research note it comes from. All notes are in `docs/research/`:
 
@@ -20,7 +22,7 @@
 
 ---
 
-## 1. Summary
+## 1. Summary (the recommendation before 2026-11-16)
 
 We recommend **option (c): a Rust core (parser, model, layout, theme, scene) with thin native view layers** in Swift (CoreGraphics/SwiftUI), Kotlin (Canvas/Compose), TypeScript (Canvas/SVG) and Dart. The deciding factor is that merfolk is a *library inside someone else's app*. A Rust C ABI carries no runtime and coexists with whatever the host ships. A Kotlin/Native XCFramework does not: JetBrains advises against more than one per app, and PowerSync moved its *Swift* SDK off exactly that model in May 2026 while keeping KMP for its Kotlin SDK [CLB §4.1, §3.2]. Rust's estimated size fits the budget on all three of Android, iOS and web, and it is the only core that reaches web, Flutter and React Native with one implementation. KMP's real advantage, which is no native code on Android, is acknowledged here. We contain the Android risk with a chunky, callback-free boundary and a defined migration off JNA. KMP hosts are still served through an optional KMP-friendly Kotlin module and a CMP renderer. A Swift core (option (e), as MermaidKit has built) is the best iOS option. It loses today only on Android runtime size and toolchain maturity, and a Foundation-free spike could reopen it. The decision stays **Proposed** until spikes S1–S3 pass (S4 and S5 are optional; §10).
 
@@ -184,7 +186,7 @@ Otherwise (c) gets most of (f)'s benefits (native, idiomatic SDKs per platform, 
 
 **Verdict:** this is the **primary fallback if the Rust spikes fail**. It ranks ahead of (b) for a native-iOS-first audience, because it avoids the K/N-in-Swift-host problem entirely.
 
-## 4. Recommendation: (c) Rust core with native view layers
+## 4. Recommendation before 2026-11-16: (c) Rust core with native view layers
 
 ```
 Mermaid source ─► Rust core (parse → model → layout → theme → scene) ─► FlatBuffers Scene bytes
@@ -206,7 +208,7 @@ host renderers: MerfolkSwiftUI/UIKit (CoreGraphics+CoreText) · merfolk-compose/
   - **`merfolk-kmp`**: a thin, KMP-friendly Kotlin wrapper published as a klib. Android reuses the AAR. iOS uses cinterop to the Rust staticlib (Gobley-style or hand-written), so it folds into the host's umbrella with no extra K/N runtime [CLB §7].
   - **`merfolk-compose-mp`**: a CMP renderer that reads the same scene, for CMP-everywhere hosts [CLB §7].
 
-## 5. Android native-risk plan
+## 5. Android native-risk plan (for the Rust core; not needed under ADR 0009)
 
 This section is written for a reader who knows JNI's failure modes. The goal is to *design out* the JNI bug classes (local and global ref leaks, pending exceptions, attach/detach, callback lifetimes) rather than handle them carefully. What remains is a release-engineering obligation [CLB §2.5].
 
@@ -286,7 +288,7 @@ Once the boundary is stable and profiled (after S3 and a first public release):
 
 Either path removes `libjnidispatch.so`, the JNA DEX and the JNA keep rules. The chunky shape makes the swap mechanical. Because Kotlin callers see the same API, the change is invisible to hosts.
 
-## 6. Native performance plan
+## 6. Native performance plan (for the Rust core)
 
 - **Zero-copy scene.**
   - One layout pass writes one FlatBuffers buffer: flat op stream, shared paths, strokes, paint tokens, text runs with line boxes, and a semantic element table [RTV "Implications" §4, CLB §6].
@@ -304,7 +306,7 @@ Either path removes `libjnidispatch.so`, the JNA DEX and the JNA keep rules. The
   - For reference, merman measures `flowchart_medium` at ~1.7 ms and `flowchart_large` at ~11.5 ms on an M4 Pro desktop. The research guesses phones are 3–6× slower (est.) [MDD §5].
   - S2 replaces these estimates with measurements.
 
-## 7. Binary size budget
+## 7. Binary size budget (for the Rust core)
 
 These targets come from [CLB "Suggested size budget"] and are enforced **as a CI gate** on every PR:
 
@@ -328,7 +330,7 @@ These targets come from [CLB "Suggested size budget"] and are enforced **as a CI
   Also: no tokio, `serde_json` or `regex` in the core; `regex-lite` or hand-written lexers; no embedded fonts by default [CLB].
 - **Cautionary data.** merman's arm64 `.so` is 15.6 MB uncompressed (7.6 MB deflated), with no math, because of scope: 37 families, ELK, three layout engines, SVG/export and ASCII [MDD TL;DR, "Effect"]. Rust does not make a binary small by itself. The budget does. matrix-sdk-ffi at 64.9 MB shows what pulling in async, network and DB stacks does [CLB §1.3].
 
-## 8. Packaging
+## 8. Packaging (for the Rust core; current packages are in the native architecture doc §2)
 
 - **One native binary per platform** (Mozilla's "megazord"): `libmerfolk.so`, `Merfolk.xcframework` and `merfolk_bg.wasm`, each built from `merfolk-ffi`/`merfolk-wasm` with the chosen features [CLB §7].
   - Separate Rust binaries per layer would each carry std and could not share types. That is the Rust version of the KMP umbrella problem.
@@ -366,7 +368,7 @@ merman (Rust; MIT OR Apache-2.0; 647★; used by Zed) is the most complete headl
 - **Evaluate depending on `dugong` / `dugong-graphlib`** once the layout research lands (**pending**). They are MIT/Apache, with no `unsafe` and no dependency on the rest of merman: `dugong` is ~18k src lines plus 9k test lines, and `dugong-graphlib` ~4k plus 3.6k, with deps limited to hashbrown, rustc-hash and serde. If we use them, pin exact versions and vet them [MDD "Recommendation"]. Note that Mermaid v12 made ELK the default layout for flowchart, state, class and ER, so a dagre port alone may not give v12 parity [MI TL;DR]. The layout research must resolve this.
 - **Watch whether the DrawingList branch lands on `main`.** `refactor/renderer-neutral-drawing-list` is 402 commits ahead and 2,612 behind `main`, its last commit was 2026-09-09, and issue #114 is open [MDD §2]. If it lands with a stable schema, revisit contributing to merman or a shared scene schema. A conversation with the maintainer and the #114 requester costs little [MDD "Recommendation"].
 
-## 10. Validation spikes before Accepting
+## 10. Validation spikes before Accepting (superseded)
 
 | Spike | What it measures | Pass (supports (c)) | Fail means |
 |---|---|---|---|
@@ -384,7 +386,7 @@ merman (Rust; MIT OR Apache-2.0; 647★; used by Zed) is the most complete headl
 
 **Results that would make (e) a serious contender:** S5 passes, *and* the Swift Android toolchain (SDK, swift-java, on-device debugging) holds up through the spike without blocking issues. If both happen, re-run the (c) vs (e) comparison on the remaining axes before Accepting (§3.3 "Verdict"). Those axes are reach bindings, WASM size, Rust crate reuse and trap handling, set against iOS ergonomics and the contributor pool.
 
-## 11. Open questions
+## 11. Open questions (as of 2026-11-01)
 
 1. **Audience mix.** ~~What share of target hosts are KMP/Compose, Swift-only, Flutter, RN or web?~~ **Answered 2026-11-01T18:05-08:00 by the owner (see §11a).**
 2. **Scene encoding.** FlatBuffers vs a custom opcode stream, and whether UniFFI can return Rust-owned memory without a copy [IR §6, CLB §6].
@@ -411,5 +413,6 @@ merman (Rust; MIT OR Apache-2.0; 647★; used by Zed) is the most complete headl
 ## 12. History
 
 - 2026-11-01T17:57-08:00 — Proposed.
-- 2026-11-01T18:08-08:00 — Added option (f), a KMP-compatible Kotlin implementation plus a native Swift implementation (§3.5), at the owner's suggestion. Verified that PowerSync shares its core logic as a Rust SQLite extension under native SDKs. (f) is designated the primary fallback if spikes S1/S3 fail.
 - 2026-11-01T18:05-08:00 — Owner set the primary audience to native iOS and Android, with KMP/CMP as a market signal (§11a). The recommendation is unchanged, S4 is promoted to recommended, and the KMP/CMP modules become a planned second wave.
+- 2026-11-01T18:08-08:00 — Added option (f), a KMP-compatible Kotlin implementation plus a native Swift implementation (§3.5), at the owner's suggestion. Verified that PowerSync shares its core logic as a Rust SQLite extension under native SDKs. (f) is designated the primary fallback if spikes S1/S3 fail.
+- 2026-11-16T01:05-08:00 — Superseded by [ADR 0009](../decisions/0009-two-native-implementations.md) (two native implementations, Kotlin and Swift) and the [native architecture doc](2026-11-16-native-architecture.md). Added the note at the top and marked the recommendation and the Rust-only plans (§1, §4–§8, §10, §11) as historical; their text is unchanged. Option (f), the closest to what was chosen, is §3.5. History entries put in time order.

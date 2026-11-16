@@ -3,7 +3,7 @@
 > **Revised 2026-11-16T01:00-08:00.** Three things changed since 2026-11-01. (1) merfolk is now two native implementations, Kotlin for Android and Swift for iOS, with no Rust ([ADR 0009](../decisions/0009-two-native-implementations.md)). So Pele's layout core is ported to Kotlin and to Swift, and dugong (a Rust port of dagre) can no longer be an opt-in "parity" engine. (2) The compound-graph bake-off has run ([BAKE]): Pele passes 4 of its 5 gating criteria. (3) Adaptive layout is no longer a wrapper around the layout engine; it is a planner above text measurement, as the [design review](2026-11-10-design-review.md) asked. History is at the end.
 
 - Date: 2026-11-01T19:20-08:00, revised 2026-11-16T01:00-08:00
-- Status: Proposed. The engine choice waits on the owner confirming the amended bake-off criterion (§5).
+- Status: Engine choice accepted (a Pele port, with the amended bake-off criterion in §5), 2026-11-16T01:05-08:00. The adaptive planner stays Proposed.
 - Authors: coordinator + writing subagents
 - Decision record: [0007 — Default layout engine and adaptive layout policy](../decisions/0007-default-layout-engine-and-adaptive-policy.md)
 - Supersedes: [Architecture](2026-11-01-architecture.md) §8.2 (engines and their order), and the layout-engine decision record [0005](../decisions/0005-layout-engine-strategy-and-elk-licensing.md)
@@ -22,6 +22,7 @@
 | [ARCH] | `docs/design/2026-11-01-architecture.md` |
 | [THEME] | `docs/design/2026-11-01-theming-and-look.md` |
 | [REV] | `docs/design/2026-11-10-design-review.md` |
+| [NA] | `docs/design/2026-11-16-native-architecture.md` (milestone table in §12) |
 
 "(proposed)" marks a number this doc introduces, which the owner can tune. "(est.)" marks an estimate. Only the bake-off figures in §5 were measured.
 
@@ -158,7 +159,7 @@ This comparison was made on 2026-11-01, when the core was to be Rust. Under the 
 |---|---|---|
 | Node and edge sets; label text; shapes; `classDef`/`style`/`linkStyle`; subgraph membership and nesting; edge direction; precedence (if A→B on a non-back edge, A reads before B); model order among siblings; click actions; accessibility | Direction (LR↔TB, RL↔BT); positions; spacing; label line breaks; layer assignment (within precedence); routing style; chain folding; family chrome (sticky header, pinned column) | Dropping elements; merging nodes; truncating text without a reachable full version; collapsing without a collapse record |
 
-**Tier-1 adaptations** (M1, the flowchart-end-to-end milestone [ARCH §13]; [MTL]'s P0):
+**Tier-1 adaptations** (milestone 3, full flowchart and phone fit [NA §12]; [MTL]'s P0):
 
 1. **Tighter spacing:** a phone preset of 24–32 pt node and rank spacing, keeping at least 8 pt between tappable elements [MTL §2.5].
 2. **Label wrap to width:** a wrap width derived from the column budget, with balanced line breaking and re-measured sizes. Explicit `<br/>` is kept and text is never truncated [MTL §2.4].
@@ -203,7 +204,7 @@ Streaming draws progressively: the diagram re-renders at statement boundaries wh
 | 5 | **Deterministic** across runs and processes | **Pass.** Byte-identical. |
 | 6 | *Not gating:* owner side-by-side review, corpus target | Not done. |
 
-**Proposed amendment, pending owner confirmation:** criterion 2 passes on c500 and c500c. c500b-style stacked clusters are tracked as a known weakness with a target (§4.1). With the amendment, Pele passes and (E) stands. Without it, the strict reading sends merfolk to the clean-room fallback (D), which [BAKE] argues is a poor trade.
+**Amendment, confirmed by the owner 2026-11-16:** criterion 2 passes on c500 and c500c. c500b-style stacked clusters are tracked as a known weakness with a target (§4.1). With the amendment, Pele passes and (E) stands. Without it, the strict reading would have sent merfolk to the clean-room fallback (D), which [BAKE] argues is a poor trade.
 
 Malformed input is outside the criteria but matters: Pele hangs on NaN sizes, which is why §4.1 requires validation [BAKE].
 
@@ -250,22 +251,22 @@ enum LayoutPolicy { case unadapted, adaptive }
 
 All figures are engineer-week estimates (est.). The Kotlin figures reuse [PELE §5] and [MTL §7.2]. The Swift figures assume a second port of code already ported once, with the harness and corpus in place (proposed).
 
-| Work, to M1 | Kotlin | Swift |
+| Work, to the end of milestone 3 | Kotlin | Swift |
 |---|---|---|
 | Pele layout core port, checked against Pele | 3–5 | 2–4 |
 | Integration: validation, cancellation, caps, flowchart glue | 2–3 | 1.5–2.5 |
 | Planner and tier-1 adaptations | 4.5–5 | 3–4 |
 | View work for tier 1 | ~1.5 | ~1.5 |
 
-**Total to M1** (est.): about 16–23.5 weeks of core layout work plus about 3 of view work, against 9.5–13 plus 3 for the single Rust core planned before. Some of tier 1 overlaps Pele's existing turn-to-fit and tight variants [PELE §2.3]. Each Pele fix cherry-picked later also costs twice.
+**Total to the end of milestone 3** (est.): about 16–23.5 weeks of core layout work plus about 3 of view work, against 9.5–13 plus 3 for the single Rust core planned before. Some of tier 1 overlaps Pele's existing turn-to-fit and tight variants [PELE §2.3]. Each Pele fix cherry-picked later also costs twice.
 
-| Milestone [ARCH §13] | Layout work |
+| Milestone [NA §12] | Layout work |
 |---|---|
-| **M0** (walking skeleton [ADR 0008]) | One simple flowchart through the real text-measurement path on both phones. Start the Kotlin port behind the differential harness. |
-| **M1** (flowchart end to end) | Both ports finished and integrated; planner with tier 1. **Exit:** the §8 invariants and quality metrics replace the dagre structure check in [ARCH §13]. |
-| **M2** | Class, state and ER (compound-heavy). Internal phases; width-bounded layering. Sequence sticky header and transcript. |
-| **M3–M4** | Orthogonal routing; collapsible subgraphs; streaming pins; animated transitions. The c500b fix. |
-| **M5** | Gantt pinned column and timeline; chain folding; minimap. |
+| **1. Walking skeleton** [ADR 0008] | One simple flowchart through the real text-measurement path on both phones. Start the Kotlin port behind the differential harness. |
+| **2. Pele layout port**, **3. Full flowchart and phone fit** | Both ports finished and integrated (2); planner with tier 1 (3). **Exit:** the §8 invariants and quality metrics replace the dagre structure check of the old architecture milestone table. |
+| **4. Sequence**, **5. State, class, ER** | Sequence sticky header and transcript (4). Class, state and ER (compound-heavy); internal phases; width-bounded layering (5). |
+| **After milestone 5** | Orthogonal routing; collapsible subgraphs; streaming pins; animated transitions. The c500b fix. |
+| **Later still** | Gantt pinned column and timeline; chain folding; minimap. |
 
 ## 8. Conformance
 
@@ -296,7 +297,7 @@ This replaces the engine pairing in the compatibility decision record ([ADR 0006
 
 ## 9. Open questions for the owner
 
-1. **Confirm the amended bake-off criterion** (§5): pass on c500 and c500c, track c500b as a known weakness.
+1. ~~**Confirm the amended bake-off criterion** (§5).~~ **Confirmed by the owner 2026-11-16.**
 2. **Export default.** `unadapted` (the reader's screen is unknown) or "as shown" when the host passes the current width [MTL §6.2]?
 3. **Per-diagram source override.** Accept `config: { merfolk: { layout: unadapted } }` in frontmatter? Whether mermaid.js tolerates unknown config keys without warnings is unverified [MTL §6.2].
 4. **An always-mobile policy** that applies the phone preset even when the unadapted layout fits [MTL "Implications" §8]?
@@ -310,13 +311,14 @@ The writing subagent's flags from 2026-11-01, with their status.
 1. **Upstream fixes.** Resolved: a read-only upstream watch (§4.1).
 2. **Refactoring Pele into phases risks the tuning we're buying** [PELE §8]. Open. Keep the Pele-equivalent path as a regression baseline for every phase change.
 3. **The recommendation rested on an unrun gate.** Resolved: the bake-off ran (§5).
-4. **M1 has no Mermaid oracle for graph layout.** Still true. §8 uses quality metrics and invariants instead, which is weaker evidence than an oracle. [ARCH §13] needs an edit.
+4. **The full-flowchart milestone (3) has no Mermaid oracle for graph layout.** Still true. §8 uses quality metrics and invariants instead, which is weaker evidence than an oracle. Resolved for the milestone table: the old architecture table is replaced by [NA §12].
 5. **"Show original" was ambiguous.** Resolved: the chip says "Show unadapted".
 6. **The readability numbers use classic metrics.** Open; see §2.
 7. **Licensing paperwork.** Open: the licence decision record should name Pele as a third-party-derived component, and the repo needs a `THIRD_PARTY_NOTICES` entry [PELE §5].
 
 ## 11. History
 
+- 2026-11-16T01:05-08:00 — Owner confirmed Pele as the starting point and the amended crossing criterion (§5). The engine choice is accepted; the adaptive planner stays Proposed. Open question 1 is answered. Milestone names and numbers now follow the native architecture doc's table ([NA §12]): the old "M0" is milestone 1, the old "M1" spans milestones 2 (Pele port) and 3 (full flowchart and phone fit).
 - 2026-11-16T01:00-08:00 — Revised after the two-native decision ([ADR 0009](../decisions/0009-two-native-implementations.md)), the owner scope decisions ([ADR 0008](../decisions/0008-owner-scope-decisions-2026-11-15.md)), the bake-off ([BAKE]) and the design review ([REV] §3.1, §3.4, §3.6 e–f, §5).
   - The Pele port targets Kotlin and Swift, not Rust; pele-rs becomes a test reference. Input validation is required.
   - §5's "not run, needs approval" is replaced by the results and a proposed amendment to criterion 2, pending owner confirmation.

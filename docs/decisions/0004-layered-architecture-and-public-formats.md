@@ -1,54 +1,56 @@
-# 0004 — Layered architecture, public formats, theme split and text measurement
+# 0004 — Layered pipeline, stability tiers, theme split and text measurement
 
 - **Status**: Proposed
 - **Date**: 2026-11-01T18:12-08:00
-- **Design doc**: [docs/design/2026-11-01-architecture.md](../design/2026-11-01-architecture.md) §3–§7
-- **Sources**: citation tags ([MI], [LE], [IR], …) are defined in the design doc.
+- **Design docs**: [native architecture](../design/2026-11-16-native-architecture.md) §3, §4, §9 · [theming and look](../design/2026-11-01-theming-and-look.md) §3 · [architecture](../design/2026-11-01-architecture.md) §3
+- **Depends on**: [ADR 0009](0009-two-native-implementations.md) (two native implementations, Kotlin and Swift)
 
 ## Context
 
-Hosts must be able to adopt merfolk one layer at a time, whether that is just the parser, the parser plus layout, or a full native view [PS §2]. No existing standard covers every boundary. Each Mermaid family needs its own semantic model. ELK JSON is the closest de-facto format for compound-graph geometry. The display list is the only positioned output that every family shares [IR TL;DR]. Text sizes must be known before layout, so theme cannot sit entirely after layout [IR §5.1]. A dark/light switch should not relayout [RTV TL;DR]. ADR 0003 (Proposed) fixes a Rust core and a chunky FFI with no callbacks.
+Hosts must be able to stop at any stage, for example parse only for a linter, or go all the way to a native view. Each Mermaid family needs its own semantic model. Text sizes must be known before layout, so theme cannot sit entirely after layout. A dark/light switch should not relayout.
+
+merfolk is written twice, in Kotlin and in Swift, with no shared binary [ADR 0009]. Stages talk through in-process types, not bytes across a native boundary. The first-party views ship in the same package as the core, so there is no outside consumer of the inner stages to protect [design review §4].
 
 ## Decision
 
-- **Pipeline:** Source → Syntax (CST) → Semantic Model → Layout input → Positioned Layout → Scene → native view. Each stage's output is a documented format.
-  - **Syntax:** a rowan-style CST that is lossless, error-tolerant and spanned. **Internal and unstable.**
-  - **Semantic Model** (`merfolk.<family>`): typed, per family, with source spans and LSP-style diagnostics. **Public and versioned.** It has an optional Mermaid-DB-compatible JSON projection where that is cheap.
-  - **Layout input:**
-    - Graph families (flowchart, class, state, ER, requirement, architecture, mindmap) build a **Layout Graph** (`merfolk.layout`) that is a documented **ELK JSON profile**: compound nodes, ports, measured label sizes and absolute coordinates.
-    - Other families use family-specific layout code.
-  - **Positioned Layout:** the same profile with geometry filled in. **Public** for graph families.
-  - **Scene** (`merfolk.scene`): the universal positioned output, and the **renderer conformance contract**. **Public and versioned.** It is a flat op stream plus side tables: paths, strokes, paint *tokens*, text runs with line boxes, and a semantic element table (id, kind, bounds, hit shape, a11y label and order, click action, source span). FlatBuffers is the hot path, with a JSON mirror for debug and export.
-  - **Native views:** SwiftUI/UIKit (CoreGraphics + CoreText) and Compose/View (Canvas). Later: CMP, TS Canvas/SVG and a Flutter painter.
-- **Versioning:**
-  - Every format has a `format` + `version` envelope. Readers ignore unknown fields, and enums are open. The library ships `upgrade()` migrations.
-  - Rust types are the source of truth, and JSON Schema is generated with schemars.
-- **Theme split:**
-  - *Metric style* (font, padding, spacing, wrap width, shape, `look`) feeds measurement and layout, and is part of the cache key.
-  - *Paint style* (colours, dash, opacity) is resolved from tokens at draw time, so a dark/light switch is a repaint.
-  - Port Mermaid's built-in themes and khroma's derivation exactly.
-  - `classDef`, `style` and `linkStyle` become token overrides.
-- **Text measurement** is a pluggable service that runs as a **resumable two-phase batch**: deduplicated requests → host measures → core resumes, with further rounds when needed (sequence notes). The protocol is `merfolk.measure`.
-  - There are three providers: platform (CoreText, `StaticLayout`/`TextMeasurer`), deterministic and font-agnostic (golden tests and fallback), and an embedded shaper (Parley/skrifa/HarfRust) behind `text-embedded`.
+- **Pipeline:** source → parse (diagnostics; strict and lenient modes) → semantic model → plan and measure text → layout → scene → native view. Kotlin and Swift use the same stages, names and shapes, so fixes port line by line.
+  - **Graph families** (flowchart, class, state, ER, …) build an internal layout graph for the shared layout engine. **Other families** compute geometry in family code.
+  - **Scene:** an immutable in-memory object holding draw operations grouped by element, colours, text runs with measured lines, and an element table (id, kind, bounds, hit shape, accessibility label and order, click action, source range).
+- **Stability tiers** instead of versioned public formats:
+  - *Stable* (semantic versioning from 1.0): the views, the entry API, diagnostics and element ids.
+  - *Preview* (public, may change in a minor release): the semantic model and the text-measurer interface.
+  - *Internal:* the layout graph, the layout engine, the planner and the scene.
+  - **JSON forms** of diagnostics, model, layout and scene are written by test code for the shared conformance corpus, with fixed rounding and key order. They are a test format, not an interchange format: no envelopes, migrations or generated schemas.
+- **Theme split: three tiers**, as defined in the theming doc §3.
+  - *Metric* tokens (font, padding, spacing, wrap width) feed measurement and layout.
+  - *Geometry* tokens (radius, stroke width, shadow offset, arrowhead margins and **dash patterns**) rebuild the scene from the cached layout. Dash is geometry because the scene builder lays the pattern along the shortened edge.
+  - *Paint* tokens (colours, opacity) only repaint, so a dark/light switch never relayouts.
+  - Precedence, the Mermaid theme ports and `classDef` handling are in the theming doc.
+- **Text measurement** is an in-process interface. The core sends one deduplicated batch per render; the adaptive planner may re-measure.
+  - Two measurers: the platform one (CoreText, `StaticLayout`) and a deterministic test measurer with identical numbers in Kotlin and Swift.
+  - Font scaling belongs to the measurer, and its fingerprint is part of the cache key.
   - Measured lines are carried into the scene, so renderers never re-wrap.
-  - We borrow merman's operation taxonomy and the ADR-0086 lesson (no vendored font tables), but not its synchronous callback.
 
 ## Consequences
 
-- Every prefix of the pipeline is usable on its own. The ELK profile gives "bring your own layout/positions" and Excalidraw, draw.io and React Flow exports [IR §5.1].
-- There are three public format families to keep stable: semantic, layout and scene, plus measure and theme. Each needs schemas, migrations and fixtures.
-- Renderers stay small (≈1–2k LOC each, est. [RTV §2.1]) and do not need CSS. Per-element a11y and hit-testing come from the element table.
-- A measurer fingerprint goes into every cache key and snapshot. Platform measurement makes golden output device-dependent, so CI uses the deterministic measurer.
-- Grammar refactors stay free because the CST is unstable.
+- Each stage can be tested on its own through the corpus.
+- Only the stable tier has to stay compatible. Everything below the model can change without a migration.
+- Exports that want positioned geometry (Excalidraw, draw.io, React Flow) need an adapter later; there is no public layout format to hand out.
+- Renderers stay small (≈1–2k LOC each, est.) and do not need CSS. Per-element accessibility and hit-testing come from the element table.
+- Platform measurement makes output device-dependent, so CI uses the test measurer. Kotlin and Swift output is identical only under it.
 
 ## Alternatives considered
 
-- **Adopting Mermaid `LayoutData`** as the IR. It is unversioned, CSS-stringly and has an `any` index, so we keep it as a compat adapter only [IR §1.9].
-- **A public CST/AST.** It would freeze the grammar internals. merman's ADR-0010 rejected it for the same reason [IR §1.12].
-- **Resolved colours in the scene** [IR §4.3]. Every theme switch would then mean a rebuild. Tokens plus a core-resolved palette keep renderers CSS-free.
-- **A synchronous per-label callback** (merman). It needs re-entrant FFI, causes `BUSY` on concurrency and costs one crossing per label [MDD §2].
-- **JSON or UniFFI records for the scene hot path.** Both are the costliest options to marshal [PS §6].
+- **Public, versioned formats for every stage** (this record's 2026-11-01 text): format envelopes, `upgrade()` migrations, generated JSON Schema, an ELK-JSON layout profile and a FlatBuffers scene. Dropped: no outside consumer needs them yet, and they were costly to keep stable [design review §4].
+- **Adopting Mermaid `LayoutData`** as the internal model. It is unversioned, CSS-stringly and has an `any` index.
+- **A public syntax tree.** It would freeze the grammar internals. merman's ADR-0010 rejected it for the same reason.
+- **One resolved palette in the scene.** Every theme switch would then mean a rebuild.
 
 ## History
 
 - 2026-11-01T18:12-08:00 — Proposed.
+- 2026-11-16T01:05-08:00 — Revised after [ADR 0009](0009-two-native-implementations.md); still Proposed. Title changed from "Layered architecture, public formats, theme split and text measurement".
+  - The layered pipeline holds. Public formats with versions and migrations, the ELK-JSON layout profile, the FlatBuffers scene, the `merfolk.measure` protocol, the Rust-type source of truth and the embedded Rust text shaper are dropped. They are replaced by the stability tiers of the native architecture doc.
+  - The two-tier theme split becomes three tiers. Dash moves from paint to geometry, matching the theming doc.
+  - Text measurement is an in-process batch call, not a resumable two-phase job.
+  - The alternatives about the native boundary (per-label callbacks, JSON or UniFFI records for the scene) no longer apply and were removed.

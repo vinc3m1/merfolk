@@ -1,0 +1,228 @@
+// Draws a scene into a CGContext, for MermaidUIView and the SwiftUI MermaidView. Mirrors
+// merfolk-android's SceneRenderer.kt.
+#if canImport(UIKit)
+import CoreGraphics
+import CoreText
+import UIKit
+@_spi(Preview) import MerfolkCore
+
+/// Draws a diagram's scene with CoreGraphics (native architecture doc, section 8, "Drawing").
+///
+/// The context must be in diagram points with UIKit's orientation (origin top left, y down), as in
+/// `UIView.draw(_:)` or `UIGraphicsImageRenderer`; the caller applies any fit-to-width scale.
+/// Text is drawn line by line with `CTLine`s at the measured baselines, built from the stored line
+/// ranges with the measurer's fonts, and is never re-wrapped. Colours are looked up in the light or
+/// dark palette on every draw, so a scheme switch is a repaint; paths and lines are built once per
+/// diagram and reused. Rounded rectangles use iOS's continuous corners (theming doc, section 2).
+///
+/// Not thread-safe (it caches CoreText layout objects, which stay on the thread that made them):
+/// use one renderer per view, on one thread.
+public final class SceneRenderer {
+    public let measurer: CoreTextMeasurer
+    private var prepared: PreparedScene?
+    private var lightColors: [ColorRef: CGColor] = [:]
+    private var darkColors: [ColorRef: CGColor] = [:]
+
+    /// Times ``draw(_:in:dark:)`` ran, for tests.
+    public private(set) var drawCount = 0
+
+    /// Times this renderer built paths and lines for a new diagram, for tests.
+    public private(set) var prepareCount = 0
+
+    public init(measurer: CoreTextMeasurer) {
+        self.measurer = measurer
+    }
+
+    /// Draws `diagram` with the dark palette when `dark`, else the light one.
+    public func draw(_ diagram: MermaidDiagram, in context: CGContext, dark: Bool) {
+        drawCount += 1
+        MermaidDebug.counters.withLock { $0.draws += 1 }
+        let p = prepare(diagram)
+        let palette = dark ? diagram.scene.dark : diagram.scene.light
+        context.saveGState()
+        defer { context.restoreGState() }
+        context.setLineJoin(.miter)
+        context.setLineCap(.butt)
+        context.setMiterLimit(4)  // SVG's default
+        for op in p.ops {
+            switch op {
+            case .shape(let shape):
+                if let fill = shape.fill, let color = color(fill, palette, dark), color.alpha > 0 {
+                    context.setFillColor(color)
+                    context.addPath(shape.path)
+                    context.fillPath()
+                }
+                if let stroke = shape.stroke, stroke.width > 0, let color = color(stroke.color, palette, dark), color.alpha > 0 {
+                    context.setStrokeColor(color)
+                    context.setLineWidth(CGFloat(stroke.width))
+                    context.setLineDash(phase: 0, lengths: shape.dash)
+                    context.addPath(shape.path)
+                    context.strokePath()
+                }
+            case .text(let label):
+                guard let color = color(label.color, palette, dark), color.alpha > 0 else { continue }
+                context.setFillColor(color)
+                // UIKit contexts are flipped; CoreText draws upright with a flipped text matrix.
+                context.textMatrix = CGAffineTransform(scaleX: 1, y: -1)
+                for line in label.lines {
+                    context.textPosition = line.origin
+                    CTLineDraw(line.line, context)
+                }
+            }
+        }
+    }
+
+    /// The colour for the view background: the palette's `background` token.
+    public func backgroundColor(for diagram: MermaidDiagram, dark: Bool) -> CGColor? {
+        let palette = dark ? diagram.scene.dark : diagram.scene.light
+        return palette.color(Tokens.background).map(Self.cgColor)
+    }
+
+    /// Fills `rect` with the background colour.
+    public func drawBackground(_ diagram: MermaidDiagram, in context: CGContext, dark: Bool, rect: CGRect) {
+        guard let color = backgroundColor(for: diagram, dark: dark), color.alpha > 0 else { return }
+        context.saveGState()
+        context.setFillColor(color)
+        context.fill(rect)
+        context.restoreGState()
+    }
+
+    /// An sRGB `CGColor` for a core colour.
+    package static func cgColor(_ c: Rgba) -> CGColor {
+        CGColor(srgbRed: CGFloat(c.red) / 255.0, green: CGFloat(c.green) / 255.0, blue: CGFloat(c.blue) / 255.0, alpha: CGFloat(c.alpha) / 255.0)
+    }
+
+    private func color(_ ref: ColorRef, _ palette: Palette, _ dark: Bool) -> CGColor? {
+        if let cached = dark ? darkColors[ref] : lightColors[ref] { return cached }
+        let resolved: CGColor?
+        switch ref {
+        case .literal(let rgba): resolved = Self.cgColor(rgba)
+        case .token(let name): resolved = palette.color(name).map(Self.cgColor)
+        }
+        guard let resolved else { return nil }
+        if dark { darkColors[ref] = resolved } else { lightColors[ref] = resolved }
+        return resolved
+    }
+
+    private func prepare(_ diagram: MermaidDiagram) -> PreparedScene {
+        if let current = prepared, current.diagram === diagram { return current }
+        prepareCount += 1
+        // Palettes belong to the scene, so cached colours do too.
+        lightColors.removeAll()
+        darkColors.removeAll()
+        var ops: [PreparedOp] = []
+        var fonts: [FontKey: CTFont] = [:]
+        flatten(diagram.scene.ops, &ops, &fonts)
+        let p = PreparedScene(diagram: diagram, ops: ops)
+        prepared = p
+        return p
+    }
+
+    private func flatten(_ ops: [DrawOp], _ out: inout [PreparedOp], _ fonts: inout [FontKey: CTFont]) {
+        // Groups nest one level in milestone 1; an explicit stack keeps deeper nesting off the call stack.
+        var stack: [(ops: [DrawOp], index: Int)] = [(ops, 0)]
+        while var top = stack.popLast() {
+            guard top.index < top.ops.count else { continue }
+            let op = top.ops[top.index]
+            top.index += 1
+            stack.append(top)
+            switch op {
+            case .group(let group):
+                stack.append((group.ops, 0))
+            case .path(let path):
+                out.append(.shape(PreparedShape(path: Self.path(path.commands), fill: path.fill, stroke: path.stroke)))
+            case .rect(let rect):
+                let box = CGRect(x: rect.x, y: rect.y, width: rect.width, height: rect.height)
+                let cgPath: CGPath
+                if rect.cornerRadius > 0 {
+                    // Continuous ("squircle") corners on iOS, at the same radius.
+                    cgPath = UIBezierPath(roundedRect: box, cornerRadius: CGFloat(rect.cornerRadius)).cgPath
+                } else {
+                    cgPath = CGPath(rect: box, transform: nil)
+                }
+                out.append(.shape(PreparedShape(path: cgPath, fill: rect.fill, stroke: rect.stroke)))
+            case .ellipse(let e):
+                let box = CGRect(x: e.centerX - e.radiusX, y: e.centerY - e.radiusY, width: e.radiusX * 2.0, height: e.radiusY * 2.0)
+                out.append(.shape(PreparedShape(path: CGPath(ellipseIn: box, transform: nil), fill: e.fill, stroke: e.stroke)))
+            case .text(let text):
+                out.append(.text(prepareText(text, &fonts)))
+            }
+        }
+    }
+
+    private func prepareText(_ text: DrawOp.Text, _ fonts: inout [FontKey: CTFont]) -> PreparedText {
+        let fontKey = FontKey(size: text.size, weight: text.weight)
+        let font: CTFont
+        if let cached = fonts[fontKey] {
+            font = cached
+        } else {
+            font = measurer.ctFont(size: text.size, weight: text.weight)
+            fonts[fontKey] = font
+        }
+        let typesetter = CTTypesetterCreateWithAttributedString(measurer.attributedString(text.text, font: font))
+        let units = Array(text.text.utf16)
+        var lines: [PreparedLine] = []
+        lines.reserveCapacity(text.lines.count)
+        for line in text.lines {
+            // Trailing spaces draw nothing and are not in the measured width; draw the same visible run.
+            let start = line.start < 0 ? 0 : (line.start > units.count ? units.count : line.start)
+            let end = CoreTextMeasurer.visibleEnd(units, start, line.end)
+            if end <= start { continue }
+            let ctLine = CTTypesetterCreateLine(typesetter, CFRange(location: start, length: end - start))
+            lines.append(PreparedLine(line: ctLine, origin: CGPoint(x: line.x, y: line.baseline)))
+        }
+        return PreparedText(color: text.color, lines: lines)
+    }
+
+    static func path(_ commands: [PathCommand]) -> CGPath {
+        let path = CGMutablePath()
+        for command in commands {
+            switch command {
+            case .moveTo(let x, let y): path.move(to: CGPoint(x: x, y: y))
+            case .lineTo(let x, let y): path.addLine(to: CGPoint(x: x, y: y))
+            case .close: path.closeSubpath()
+            }
+        }
+        return path
+    }
+
+    private struct FontKey: Hashable {
+        let size: Double
+        let weight: Int
+    }
+
+    private struct PreparedShape {
+        let path: CGPath
+        let fill: ColorRef?
+        let stroke: Stroke?
+        let dash: [CGFloat]
+
+        init(path: CGPath, fill: ColorRef?, stroke: Stroke?) {
+            self.path = path
+            self.fill = fill
+            self.stroke = stroke
+            self.dash = stroke.map { $0.dash.map { CGFloat($0) } } ?? []
+        }
+    }
+
+    private struct PreparedLine {
+        let line: CTLine
+        let origin: CGPoint
+    }
+
+    private struct PreparedText {
+        let color: ColorRef
+        let lines: [PreparedLine]
+    }
+
+    private enum PreparedOp {
+        case shape(PreparedShape)
+        case text(PreparedText)
+    }
+
+    private struct PreparedScene {
+        let diagram: MermaidDiagram
+        let ops: [PreparedOp]
+    }
+}
+#endif

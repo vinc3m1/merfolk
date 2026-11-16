@@ -1,9 +1,6 @@
 {
   "description": "An unclosed label in the unfinished tail is dropped, not reported, and draws once it closes.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "stream"

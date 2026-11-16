@@ -8,6 +8,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-16T02:41-08:00 (layout and scene: `layout` and `scene` stages, the neo-lite theme, hit testing; Kotlin first, Swift pending)
 - **Revised**: 2026-11-16T03:00-08:00 (layout, scene and hit testing ported to Swift)
 - **Revised**: 2026-11-16T03:48-08:00 (streaming session and size estimate: `stream` and `estimate` stages; Kotlin first, Swift pending)
+- **Revised**: 2026-11-16T04:08-08:00 (streaming session, size estimate and `Control` ported to Swift)
 
 ## Running
 
@@ -71,8 +72,8 @@ Later fixtures add keys for the viewport and the planner policy (section 6.1 of 
 | `layout.json` | `source.mmd` | positioned layout under the test measurer | both languages |
 | `scene.json` | `source.mmd` | draw ops, palettes, element table | both languages |
 | `hits.json` | `source.mmd` | points and the element each should hit (optional) | not yet |
-| `stream.json` | `source.mmd`, `steps.json` | `StreamingSession.update(source, isFinal)` for each step: render or not, the cut, ids, held-back diagnostics | Kotlin; Swift pending |
-| `estimate.json` | `source.mmd` | `Merfolk.estimatedSize(source, width)` at two widths | Kotlin; Swift pending |
+| `stream.json` | `source.mmd`, `steps.json` | `StreamingSession.update(source, isFinal)` for each step: render or not, the cut, ids, held-back diagnostics | both languages |
+| `estimate.json` | `source.mmd` | `Merfolk.estimatedSize(source, width)` at two widths | both languages |
 
 A fixture may stop at any stage. A runner that meets a stage it does not support fails that fixture, so a language that is behind marks it with `pendingIn`.
 
@@ -288,7 +289,7 @@ The milestone 1 layout is `LayeredLayout.kt` behind the internal `LayoutEngine` 
 
 ## Streaming session and size estimate
 
-The session is `StreamingSession.kt` (preview tier); the estimate is `EstimatedSize.kt`; cancellation and work budgets are `Control.kt`. The Swift port comes next; until then the `flowchart-stream` fixtures are `pendingIn: ["swift"]`.
+The session is `StreamingSession.kt` / `StreamingSession.swift` (preview tier); the estimate is `EstimatedSize.kt` / `EstimatedSize.swift`; cancellation and work budgets are `Control.kt` / `Control.swift`.
 
 ### Choices made where the docs were open
 
@@ -300,6 +301,7 @@ The session is `StreamingSession.kt` (preview tier); the estimate is `EstimatedS
 6. **Direction.** The first request of a stream with a model fixes the direction; later requests in the stream draw the source's model with that direction (`directionHeld`) until the final update. In milestone 1 only a rewritten header can flip it; the planner's direction choice (milestone 3) will go through the same hold.
 7. **Streams.** A stream ends at an update with `isFinal` true; the next update starts a new one. An exact repeat of the last update is `Unchanged`; a final update after a streaming one always renders once, even with the same text.
 8. **Estimate.** Counts and direction only, with neo-lite's metrics: one-line rectangles at the minimum width (152 × 41.5), `1 + (nodes − 1) / 6` nodes side by side, ranks 50 apart plus 17.5 (TB, BT) or 60 (LR, RL) times the share of labelled edges, nodes 50 apart, padding 8; fitted to a width by scaling down, never up. Zero when there is nothing to draw.
+9. **Swift specifics.** The session compares, measures and cuts text by UTF-16 code units, on `[UInt16]` copies, never by Swift's `String ==` or `count`. `StreamStep` is an enum (`.unchanged`, `.render(request)`) and `StreamRequest` a value type. `Control(isCancelled:)` takes a `@Sendable` closure, so a view passes `{ Task.isCancelled }`; `cancel()` and the counters sit behind a lock, so any thread may call or read them. Work units are `Int` (Kotlin's `Long`) and match Kotlin's on every corpus source.
 
 ## Not here yet
 

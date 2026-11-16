@@ -3,13 +3,136 @@ package com.makeramen.merfolk.demo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import com.makeramen.merfolk.android.MermaidColorScheme
+import com.makeramen.merfolk.android.MermaidStyle
+import com.makeramen.merfolk.android.MermaidView
+import com.makeramen.merfolk.compose.Mermaid
+
+/** Which variant the demo shows. */
+enum class Variant { Both, View, Compose }
 
 class MainActivity : ComponentActivity() {
+    /** The dark-mode toggle; null follows the system. Tests set it on the main thread. */
+    var darkOverride by mutableStateOf<Boolean?>(null)
+
+    var variant by mutableStateOf(Variant.Both)
+
+    /** The last tap, shown at the top. */
+    var lastTap by mutableStateOf("Tap a node or an edge")
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent {
-            BasicText("merfolk")
+        intent?.getStringExtra(EXTRA_VARIANT)?.let { name -> variant = Variant.valueOf(name) }
+        if (intent?.hasExtra(EXTRA_DARK) == true) darkOverride = intent.getBooleanExtra(EXTRA_DARK, false)
+        setContent { DemoScreen() }
+    }
+
+    @Composable
+    private fun DemoScreen() {
+        val dark = darkOverride ?: isSystemInDarkTheme()
+        val style = MermaidStyle(colorScheme = if (dark) MermaidColorScheme.Dark else MermaidColorScheme.Light)
+        MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
+            Surface(Modifier.fillMaxSize()) {
+                Column(
+                    Modifier
+                        .windowInsetsPadding(WindowInsets.safeDrawing)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("merfolk", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                        Text("Dark")
+                        Spacer(Modifier.width(8.dp))
+                        Switch(checked = dark, onCheckedChange = { darkOverride = it }, modifier = Modifier.testTag("dark-switch"))
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for (v in Variant.entries) {
+                            FilterChip(selected = variant == v, onClick = { variant = v }, label = { Text(v.name) })
+                        }
+                    }
+                    Text(lastTap, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("last-tap"))
+                    for (sample in Samples.all + Samples.broken) SampleCard(sample, style)
+                }
+            }
         }
+    }
+
+    @Composable
+    private fun SampleCard(sample: Sample, style: MermaidStyle) {
+        Text(sample.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+        if (variant != Variant.Compose) {
+            Caption("MermaidView")
+            AndroidView(
+                factory = { context ->
+                    MermaidView(context).apply {
+                        tag = viewTag(sample.id)
+                        onTap = { lastTap = "View: ${it.id} (${it.label})" }
+                        setSource(sample.source)
+                    }
+                },
+                update = { view -> view.style = style },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        if (variant != Variant.View) {
+            Caption("Mermaid()")
+            Mermaid(
+                source = sample.source,
+                style = style,
+                onTap = { lastTap = "Compose: ${it.id} (${it.label})" },
+                modifier = Modifier.fillMaxWidth().testTag(composeTag(sample.id)),
+            )
+        }
+    }
+
+    @Composable
+    private fun Caption(text: String) {
+        Text(
+            text,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.background(MaterialTheme.colorScheme.surface),
+        )
+    }
+
+    companion object {
+        const val EXTRA_VARIANT = "variant"
+        const val EXTRA_DARK = "dark"
+
+        fun viewTag(id: String): String = "view:$id"
+
+        fun composeTag(id: String): String = "compose:$id"
     }
 }

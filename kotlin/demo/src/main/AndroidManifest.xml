@@ -5,9 +5,12 @@
         android:allowBackup="false"
         android:label="merfolk demo"
         android:supportsRtl="true">
+        <!-- uiMode is handled in place, so a system dark-mode switch is a repaint, not a new activity. -->
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:configChanges="uiMode"
+            android:exported="true"
+            android:theme="@android:style/Theme.Material.NoActionBar">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

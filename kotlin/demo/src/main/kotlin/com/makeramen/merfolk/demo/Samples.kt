@@ -1,0 +1,63 @@
+package com.makeramen.merfolk.demo
+
+/** A demo diagram. */
+class Sample(val id: String, val title: String, val source: String)
+
+/** The demo's diagrams: all four directions, every milestone-1 shape and edge kind, and labels. */
+object Samples {
+    val all: List<Sample> = listOf(
+        Sample(
+            "shapes", "Top down: every shape",
+            """
+            flowchart TD
+              A[Rectangle] --> B(Round)
+              B --> C([Stadium])
+              C --> D{Diamond}
+              D -->|yes| E((Circle))
+              D -.->|no| A
+            """.trimIndent(),
+        ),
+        Sample(
+            "lr", "Left to right: edge kinds",
+            """
+            flowchart LR
+              A[Request] ==> B(Validate)
+              B -->|ok| C([Store])
+              B -.->|invalid| D{Retry?}
+              D --- E[Give up]
+              D -- again --> B
+            """.trimIndent(),
+        ),
+        Sample(
+            "bt", "Bottom to top",
+            """
+            graph BT
+              A[Foundation] --> B[Walls] --> C[Roof]
+              B --> D((Windows))
+              A -.- E([Cellar])
+            """.trimIndent(),
+        ),
+        Sample(
+            "rl", "Right to left",
+            """
+            flowchart RL
+              A[Start] -->|step 1| B(Middle)
+              B -->|step 2| C([End])
+              C ==> D{Again?}
+            """.trimIndent(),
+        ),
+        Sample(
+            "labels", "Labels: wrapping and line breaks",
+            """
+            flowchart TD
+              A["A node label that is long enough to wrap onto more lines"] --> B[One<br>Two<br>Three]
+              B -- an edge label that is quite long as well --> C{Short?}
+              C -->|yes| D(Done)
+              C ==>|no| A
+            """.trimIndent(),
+        ),
+    )
+
+    /** A source with an error, for the failed state. */
+    val broken: Sample = Sample("broken", "Failed state: not a flowchart", "sequenceDiagram\n  Alice->>Bob: Hi")
+}

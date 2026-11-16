@@ -89,6 +89,13 @@ final class FlowLexer {
     // re-lexes line after line, does not rescan the same long run each time.
     private var runToEndFrom = [Int](repeating: Int.max, count: LexState.allCases.count)
 
+    // Per state, the last run scanned, [lastRunStart, lastRunEnd). Every run stops at a character
+    // that does not depend on where the run began, so a run from any position inside it ends at the
+    // same place. Without this, a run that stops far ahead but short of the end (an unclosed edge
+    // label before a quote) is rescanned from every line by lenient recovery: quadratic time.
+    private var lastRunStart = [Int](repeating: -1, count: LexState.allCases.count)
+    private var lastRunEnd = [Int](repeating: -1, count: LexState.allCases.count)
+
     /// An index was out of range: a bug, reported as MF9001 by the entry point.
     private(set) var faulted = false
 
@@ -180,14 +187,23 @@ final class FlowLexer {
     /// JavaScript `\b` after a word that ends at `i` with a word character.
     private func boundary(_ i: Int) -> Bool { i >= n || !CharClasses.isWord(char(i)) }
 
-    /// Scans a run in `state` from `p`: returns `n` if a run from here is known to reach the end, else -1.
+    /// The end of a run in `state` from `p` if it is already known, else -1.
     private func knownRunEnd(_ state: LexState, _ p: Int) -> Int {
-        p >= runToEndFrom.checked(state.rawValue, or: Int.max, fault: &faulted) ? n : -1
+        let i = state.rawValue
+        if p >= runToEndFrom.checked(i, or: Int.max, fault: &faulted) { return n }
+        let runEnd = lastRunEnd.checked(i, or: -1, fault: &faulted)
+        if p >= lastRunStart.checked(i, or: -1, fault: &faulted) && p < runEnd { return runEnd }
+        return -1
     }
 
     private func noteRun(_ state: LexState, _ p: Int, _ end: Int) {
-        if end >= n && p < runToEndFrom.checked(state.rawValue, or: Int.max, fault: &faulted) {
-            runToEndFrom.checkedSet(state.rawValue, p, fault: &faulted)
+        let i = state.rawValue
+        if end >= n && p < runToEndFrom.checked(i, or: Int.max, fault: &faulted) {
+            runToEndFrom.checkedSet(i, p, fault: &faulted)
+        }
+        if end > p {
+            lastRunStart.checkedSet(i, p, fault: &faulted)
+            lastRunEnd.checkedSet(i, end, fault: &faulted)
         }
     }
 

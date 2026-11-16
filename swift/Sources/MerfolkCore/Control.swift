@@ -1,0 +1,109 @@
+// Cancellation and work budgets: stable tier. Port changes line by line to Control.kt.
+//
+// The core never reads a clock (native architecture doc, section 5). The host enforces time by
+// cancelling; a budget caps work in deterministic units, so a budget cut falls at the same place in
+// Kotlin and Swift. Parse, layout and scene charge units at loop level:
+//
+//  - parse: one unit per token lexed plus one per statement loop step, charged once per statement;
+//  - plan: one unit per measure request, before measuring; a cancellation check after measuring;
+//  - layout: nodes + edges for cycle breaking and ranking; the layer graph's size; each ordering
+//    sweep pair the layer graph's size, and each crossing count the square of each rank pair's
+//    segment count; each coordinate pass the layer graph's size; nodes + edges for routing;
+//  - scene: one unit per element.
+//
+// Swift notes: Kotlin's `Long` is `Int` here (64-bit on every supported platform). Kotlin's
+// `@Volatile` cancel flag is a lock: `cancel()` may come from any thread, and Swift 6 has no
+// unsynchronized shared state. The lock also guards the counters, so `workUsed` and `stopReason` may
+// be read from any thread.
+
+#if canImport(os)
+import os
+#elseif canImport(Synchronization)
+import Synchronization
+#endif
+
+/// Why work stopped early.
+public enum StopReason: Hashable, Sendable {
+    /// ``Control/cancel()`` was called, or the host's cancellation check returned true.
+    case cancelled
+
+    /// More than ``Control/workBudget`` units were charged.
+    case workBudget
+}
+
+/// Lets a host stop one render: parse, then measure, layout and scene. Make one per render; it is not
+/// reusable once stopped. A result cut short is never cached.
+///
+/// ``cancel()`` may be called from any thread. `isCancelled` is called on the render thread at every
+/// check, so it must be cheap (for example `{ Task.isCancelled }`, which reads the cancellation of the
+/// task that runs the render).
+public final class Control: Sendable, CustomStringConvertible {
+    /// No work cap.
+    public static let unlimited: Int = Int.max
+
+    /// Most work units the render may use; ``unlimited`` for no cap. Units are deterministic: the same
+    /// source and inputs use the same units in Kotlin and Swift.
+    public let workBudget: Int
+
+    private let isCancelled: (@Sendable () -> Bool)?
+
+    private struct State {
+        var cancelRequested = false
+        var workUsed = 0
+        var stopReason: StopReason?
+    }
+
+    #if canImport(os)
+    private let state = OSAllocatedUnfairLock(initialState: State())
+    #else
+    private let state = Mutex(State())
+    #endif
+
+    /// - Precondition: `workBudget` is not negative (Kotlin throws `IllegalArgumentException`).
+    public init(workBudget: Int = Control.unlimited, isCancelled: (@Sendable () -> Bool)? = nil) {
+        precondition(workBudget >= 0, "workBudget must not be negative, was \(workBudget)")
+        self.workBudget = workBudget
+        self.isCancelled = isCancelled
+    }
+
+    /// Units charged so far.
+    public var workUsed: Int { state.withLock { $0.workUsed } }
+
+    /// Why work stopped, or nil while it may go on. Set by the first check that fails.
+    public var stopReason: StopReason? { state.withLock { $0.stopReason } }
+
+    /// Asks the render to stop at its next check.
+    public func cancel() {
+        state.withLock { $0.cancelRequested = true }
+    }
+
+    /// Charges `units` and checks for cancellation. Returns false, and sets ``stopReason``, when work
+    /// must stop: cancelled, or over the budget. Once false, always false.
+    package func charge(_ units: Int) -> Bool {
+        // Kotlin's order: stopped, then charge, then `cancelRequested || check()`. The host's check
+        // runs outside the lock (it is the host's code), and only when Kotlin would call it.
+        let (stopped, requested) = state.withLock { ($0.stopReason != nil, $0.cancelRequested) }
+        if stopped { return false }
+        let hostCancelled = !requested && (isCancelled?() ?? false)
+        let budget = workBudget
+        return state.withLock { s in
+            if s.stopReason != nil { return false }
+            s.workUsed = units > Control.unlimited - s.workUsed ? Control.unlimited : s.workUsed + units
+            if s.cancelRequested || hostCancelled {
+                s.stopReason = .cancelled
+                return false
+            }
+            if s.workUsed > budget {
+                s.stopReason = .workBudget
+                return false
+            }
+            return true
+        }
+    }
+
+    public var description: String {
+        let s = state.withLock { $0 }
+        let reason = s.stopReason.map { "\($0)" } ?? "nil"
+        return "Control(workBudget=\(workBudget), workUsed=\(s.workUsed), stopReason=\(reason))"
+    }
+}

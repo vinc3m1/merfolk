@@ -27,9 +27,11 @@
 // start above zero use `stride`, because `a..<b` traps when `a > b` where Kotlin's `a until b` is empty.
 
 struct LayeredLayout: LayoutEngine {
-    func layout(_ graph: LayoutGraph, _ options: LayoutOptions) -> LayoutOutcome {
+    func layout(_ graph: LayoutGraph, _ options: LayoutOptions, _ control: Control) -> LayoutOutcome {
         let n = graph.nodes.count
         let m = graph.edges.count
+        // Work units (Control.swift): cycle breaking and ranking are linear in the graph.
+        if !control.charge(n + m) { return Self.stopped() }
         let horizontal = graph.direction == .lr || graph.direction == .rl
 
         // Sizes in layout space: "order" runs along a rank (x in TB), "rank" across ranks (y in TB).
@@ -180,6 +182,7 @@ struct LayeredLayout: LayoutEngine {
             return LayoutOutcome(nil, "too many nodes and bend points to lay out (\(layerNodeCount))")
         }
         let total = layerNodeCount
+        if !control.charge(layerNodeCount) { return Self.stopped() }
         var lnRank = [Int](repeating: 0, count: total)
         var lnOrderSize = [Double](repeating: 0.0, count: total)
         var lnRankSize = [Double](repeating: 0.0, count: total)
@@ -251,13 +254,16 @@ struct LayeredLayout: LayoutEngine {
         var pos = [Int](repeating: 0, count: total)
         Self.updatePositions(layers, &pos)
         var best = Self.copyLayers(layers)
-        var bestCrossings = Self.crossings(layers, down, pos)
+        var bestCrossings = Self.crossings(layers, down, pos, control)
+        if bestCrossings < 0 { return Self.stopped() }
         var bary = [Double](repeating: 0.0, count: total)
         for _ in 0..<max(options.orderingIterations, 0) {
             if bestCrossings == 0 { break }
+            if !control.charge(total) { return Self.stopped() }
             for r in stride(from: 1, to: layerCount, by: 1) { Self.sortLayer(&layers, r, up, &pos, &bary) }
             for r in stride(from: layerCount - 2, through: 0, by: -1) { Self.sortLayer(&layers, r, down, &pos, &bary) }
-            let c = Self.crossings(layers, down, pos)
+            let c = Self.crossings(layers, down, pos, control)
+            if c < 0 { return Self.stopped() }
             if c < bestCrossings {
                 bestCrossings = c
                 best = Self.copyLayers(layers)
@@ -281,6 +287,7 @@ struct LayeredLayout: LayoutEngine {
             }
         }
         for _ in 0..<max(options.coordinateIterations, 0) {
+            if !control.charge(total) { return Self.stopped() }
             for r in stride(from: 1, to: layerCount, by: 1) {
                 Self.placeLayer(layers[r], up, &x, lnOrderSize, lnExtraAfter, lnDummy, options)
             }
@@ -305,6 +312,7 @@ struct LayeredLayout: LayoutEngine {
         let flip = Flip(direction: graph.direction, extent: extent)
 
         // 6. Routes, in final coordinates before padding.
+        if !control.charge(n + m) { return Self.stopped() }
         var centers: [Point] = []
         centers.reserveCapacity(n)
         for i in 0..<n { centers.append(flip.point(x[i], rankCenter[rank[i]])) }
@@ -508,8 +516,11 @@ struct LayeredLayout: LayoutEngine {
         for k in 0..<sorted.count { pos[sorted[k]] = k }
     }
 
-    /// Segment crossings between all neighbouring ranks.
-    private static func crossings(_ layers: [[Int]], _ down: [[Int]], _ pos: [Int]) -> Int {
+    private static func stopped() -> LayoutOutcome { LayoutOutcome(nil, "stopped") }
+
+    /// Segment crossings between all neighbouring ranks, or -1 when `control` says stop. Each rank
+    /// pair costs the square of its segment count.
+    private static func crossings(_ layers: [[Int]], _ down: [[Int]], _ pos: [Int], _ control: Control) -> Int {
         var count = 0
         var ends: [Int] = []
         var starts: [Int] = []
@@ -522,6 +533,7 @@ struct LayeredLayout: LayoutEngine {
                     ends.append(pos[w])
                 }
             }
+            if !control.charge(ends.count * ends.count) { return -1 }
             for i in 0..<ends.count {
                 for j in stride(from: i + 1, to: ends.count, by: 1) {
                     if starts[i] < starts[j] && ends[i] > ends[j] { count += 1 }

@@ -61,6 +61,7 @@ final class FlowParser {
     private let source: [UInt16]
     private let mode: ParseMode
     private let limits: Limits
+    private let control: Control
 
     private var diagnostics: [Diagnostic] = []
     private var statements: [StatementSpan] = []
@@ -69,6 +70,10 @@ final class FlowParser {
     private var lexer = FlowLexer(Array("\n".utf16))
     private var virtualNewline = 0
     private var peeked: Token?
+
+    /// Tokens lexed so far, and how many of them `control` has been charged for.
+    private var lexed = 0
+    private var charged = 0
 
     private var direction = FlowDirection.tb
     private var nodes: [NodeEntry] = []
@@ -94,10 +99,11 @@ final class FlowParser {
 
     var faulted: Bool { fault || lexer.faulted || (src?.faulted ?? false) }
 
-    init(_ source: String, _ mode: ParseMode, _ limits: Limits) {
+    init(_ source: String, _ mode: ParseMode, _ limits: Limits, _ control: Control = Control()) {
         self.source = Array(source.utf16)
         self.mode = mode
         self.limits = limits
+        self.control = control
     }
 
     func parse() -> ParseResult {
@@ -122,6 +128,12 @@ final class FlowParser {
         }
         if !stopped { parseHeader() }
         while !stopped && !faulted {
+            // One check per statement loop step: the tokens lexed since the last check, plus one.
+            if !control.charge(lexed - charged + 1) {
+                stopForControl()
+                break
+            }
+            charged = lexed
             let t = peek()
             if t.type == .EOF { break }
             if t.type == .NEWLINE || t.type == .SEMI || t.type == .SPACE {
@@ -151,6 +163,7 @@ final class FlowParser {
     private func peek() -> Token {
         if let t = peeked { return t }
         let next = lexer.next()
+        lexed += 1
         peeked = next
         return next
     }
@@ -204,6 +217,13 @@ final class FlowParser {
         diagnostics.append(Diagnostic(code: code, severity: .error, message: message, range: range(start, end)))
         stopped = true
         if reject { rejected = true }
+    }
+
+    /// `control` said stop: an error in either mode, and no model (a cut-short model is never shown).
+    private func stopForControl() {
+        diagnostics.append(Merfolk.stopDiagnostic(control))
+        stopped = true
+        rejected = true
     }
 
     @discardableResult

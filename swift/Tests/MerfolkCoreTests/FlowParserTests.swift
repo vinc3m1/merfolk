@@ -260,6 +260,8 @@ struct FlowParserTests {
             "graph TD\nA[" + String(repeating: "x\n", count: 24_000),
             // ... nor an unclosed edge label that stops at a quote far ahead (found by fuzzing).
             "graph TD\n" + String(repeating: "A-.\n", count: 12_000) + "\"",
+            // ... nor clean an edge label that runs over many lines to a link far ahead, once per line.
+            "graph TD\n" + String(repeating: "A-.x\n", count: 9_900) + ".->",
         ]
         let clock = ContinuousClock()
         for input in inputs {

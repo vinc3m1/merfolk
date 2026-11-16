@@ -23,11 +23,17 @@ final class FlowParser {
         let end: Int
     }
 
+    /// A link. An inline label (`-- text -->`) is kept as its range, `labelStart` to `labelEnd`, and cleaned
+    /// only when the statement is applied: it can run over many lines to a link far ahead, and lenient
+    /// recovery meets it again on every one of them. `label` is the pipe label; `labelStart` is -1 without
+    /// an inline label.
     private struct LinkInfo {
         let stroke: EdgeStroke
         let head: EdgeHead
         let length: Int
         let label: String?
+        let labelStart: Int
+        let labelEnd: Int
     }
 
     private struct EdgeRef {
@@ -564,6 +570,8 @@ final class FlowParser {
     private func parseLink() -> LinkInfo? {
         let t = consume()
         var label: String?
+        var labelStart = -1
+        var labelEnd = -1
         let info: MermaidLink
         let linkEnd: Int
         if t.type == .LINK {
@@ -589,7 +597,8 @@ final class FlowParser {
             }
             consume()
             linkEnd = close.end
-            label = FlowParser.cleanLabel(units(labelRange.start, labelRange.end))
+            labelStart = labelRange.start
+            labelEnd = labelRange.end
             info = destructLink(units(close.start, close.end), units(t.start, t.end))
         }
         if let unsupported = unsupportedLink(info) {
@@ -601,12 +610,15 @@ final class FlowParser {
         let head: EdgeHead = info.type == "arrow_point" ? .arrow : .none
         let length = info.length > 10 ? 10 : info.length
         let cleaned = label
-        return LinkInfo(stroke: stroke, head: head, length: length, label: cleaned == nil || cleaned?.isEmpty == true ? nil : cleaned)
+        return LinkInfo(
+            stroke: stroke, head: head, length: length, label: cleaned == nil || cleaned?.isEmpty == true ? nil : cleaned,
+            labelStart: labelStart, labelEnd: labelEnd
+        )
     }
 
-    /// The text between `--` and `-->`: EDGE_TEXT tokens or one STR. Returns its `[start, end)`; the caller
-    /// cleans it only once the closing link is there, because an unclosed edge label can run to the end of
-    /// the input, and lenient recovery meets it again on every following line.
+    /// The text between `--` and `-->`: EDGE_TEXT tokens or one STR. Returns its `[start, end)`; it is
+    /// cleaned only when the statement is applied, because an edge label can run over many lines (to the
+    /// end of the input, or to a link far ahead), and lenient recovery meets it again on every one of them.
     private func parseEdgeLabel() -> (start: Int, end: Int)? {
         let t = peek()
         if t.type == .STR {
@@ -771,9 +783,14 @@ final class FlowParser {
             let n = edgeCounts[key] ?? 0
             edgeCounts[key] = n + 1
             let id = "edge:" + e.from.id + "->" + e.to.id + "#" + String(n)
+            var label = e.link.label
+            if e.link.labelStart >= 0 {
+                let cleaned = FlowParser.cleanLabel(units(e.link.labelStart, e.link.labelEnd))
+                label = cleaned.isEmpty ? nil : cleaned
+            }
             edges.append(FlowEdge(
                 elementId: id, from: e.from.id, to: e.to.id, stroke: e.link.stroke, head: e.link.head,
-                length: e.link.length, label: e.link.label, range: range(e.from.start, e.to.end)
+                length: e.link.length, label: label, range: range(e.from.start, e.to.end)
             ))
         }
         let end = sep.type == .EOF ? sep.start : sep.start + 1

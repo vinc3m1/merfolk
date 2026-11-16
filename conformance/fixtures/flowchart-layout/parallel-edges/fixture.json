@@ -1,9 +1,7 @@
 {
   "description": "Two edges A to B and one B to A: three separate routes.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "layout",

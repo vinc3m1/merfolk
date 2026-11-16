@@ -1,0 +1,133 @@
+package com.makeramen.merfolk.core
+
+// Diagnostics: stable tier. The code registry is conformance/diagnostics.md.
+// Port changes line by line to Diagnostics.swift.
+
+/** How serious a diagnostic is. */
+public enum class Severity {
+    /** The source was rejected (strict mode), or nothing could be drawn. */
+    ERROR,
+
+    /** Lenient mode skipped or changed something; the rest was still parsed. */
+    WARNING,
+
+    /** Nothing was lost; the host may show it or not. */
+    INFO,
+}
+
+/**
+ * A stable diagnostic code such as `MF1003`. Codes never change meaning; new ones may be added.
+ * `MF1xxx` are syntax errors, `MF2xxx` syntax merfolk does not support yet, `MF3xxx` limits and
+ * `MF9xxx` internal errors.
+ */
+public class DiagnosticCode private constructor(
+    /** The code as written in docs and fixtures, for example `MF1003`. */
+    public val code: String,
+) {
+    override fun equals(other: Any?): Boolean = other is DiagnosticCode && code == other.code
+
+    override fun hashCode(): Int = code.hashCode()
+
+    override fun toString(): String = code
+
+    public companion object {
+        /** The source does not start with a `flowchart` or `graph` header. */
+        public val NOT_A_FLOWCHART: DiagnosticCode = DiagnosticCode("MF1001")
+
+        /** The header's direction is not one Mermaid knows. */
+        public val INVALID_DIRECTION: DiagnosticCode = DiagnosticCode("MF1002")
+
+        /** A token appeared where the grammar does not allow it. */
+        public val UNEXPECTED_TOKEN: DiagnosticCode = DiagnosticCode("MF1003")
+
+        /** Text no lexer rule matches, such as a stray `)` or an emoji in a node id. */
+        public val UNRECOGNIZED_TEXT: DiagnosticCode = DiagnosticCode("MF1004")
+
+        /** The input ended inside a label, string or edge label. */
+        public val UNTERMINATED: DiagnosticCode = DiagnosticCode("MF1005")
+
+        /** A statement merfolk does not support yet, such as `subgraph` or `classDef`. */
+        public val UNSUPPORTED_STATEMENT: DiagnosticCode = DiagnosticCode("MF2001")
+
+        /** A node shape merfolk does not support yet, such as `[[ ]]`. */
+        public val UNSUPPORTED_SHAPE: DiagnosticCode = DiagnosticCode("MF2002")
+
+        /** An edge merfolk does not support yet, such as `--x`, `<-->` or `~~~`. */
+        public val UNSUPPORTED_EDGE: DiagnosticCode = DiagnosticCode("MF2003")
+
+        /** Other syntax merfolk does not support yet, such as `&`, `:::` or frontmatter. */
+        public val UNSUPPORTED_SYNTAX: DiagnosticCode = DiagnosticCode("MF2004")
+
+        /** The source is longer than [Limits.maxSourceLength]. */
+        public val SOURCE_TOO_LONG: DiagnosticCode = DiagnosticCode("MF3001")
+
+        /** The diagram has more nodes than [Limits.maxNodes]. */
+        public val TOO_MANY_NODES: DiagnosticCode = DiagnosticCode("MF3002")
+
+        /** The diagram has more edges than [Limits.maxEdges]. */
+        public val TOO_MANY_EDGES: DiagnosticCode = DiagnosticCode("MF3003")
+
+        /** A bug in merfolk. The source may be fine. */
+        public val INTERNAL_ERROR: DiagnosticCode = DiagnosticCode("MF9001")
+
+        /** Every code, in registry order. */
+        public val ALL: List<DiagnosticCode> = listOf(
+            NOT_A_FLOWCHART, INVALID_DIRECTION, UNEXPECTED_TOKEN, UNRECOGNIZED_TEXT, UNTERMINATED,
+            UNSUPPORTED_STATEMENT, UNSUPPORTED_SHAPE, UNSUPPORTED_EDGE, UNSUPPORTED_SYNTAX,
+            SOURCE_TOO_LONG, TOO_MANY_NODES, TOO_MANY_EDGES, INTERNAL_ERROR,
+        )
+    }
+}
+
+/**
+ * A span of the source. Offsets are UTF-16 code units, the same units as Android's `CharSequence`
+ * and iOS's `NSRange`; [end] is exclusive. Lines and columns are 1-based, columns in UTF-16 units.
+ * `\n`, `\r\n` and a lone `\r` each end a line.
+ */
+public class SourceRange(
+    public val start: Int,
+    public val end: Int,
+    public val startLine: Int,
+    public val startColumn: Int,
+    public val endLine: Int,
+    public val endColumn: Int,
+) {
+    override fun equals(other: Any?): Boolean =
+        other is SourceRange && start == other.start && end == other.end && startLine == other.startLine &&
+            startColumn == other.startColumn && endLine == other.endLine && endColumn == other.endColumn
+
+    override fun hashCode(): Int {
+        var result = start
+        result = 31 * result + end
+        result = 31 * result + startLine
+        result = 31 * result + startColumn
+        result = 31 * result + endLine
+        result = 31 * result + endColumn
+        return result
+    }
+
+    override fun toString(): String = "SourceRange($start..$end, $startLine:$startColumn-$endLine:$endColumn)"
+}
+
+/** One problem found in the source. */
+public class Diagnostic(
+    public val code: DiagnosticCode,
+    public val severity: Severity,
+    /** A short English sentence for developers. Hosts may show their own text keyed by [code]. */
+    public val message: String,
+    public val range: SourceRange,
+) {
+    override fun equals(other: Any?): Boolean =
+        other is Diagnostic && code == other.code && severity == other.severity && message == other.message &&
+            range == other.range
+
+    override fun hashCode(): Int {
+        var result = code.hashCode()
+        result = 31 * result + severity.hashCode()
+        result = 31 * result + message.hashCode()
+        result = 31 * result + range.hashCode()
+        return result
+    }
+
+    override fun toString(): String = "Diagnostic($code, $severity, \"$message\", $range)"
+}

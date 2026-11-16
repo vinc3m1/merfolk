@@ -101,7 +101,7 @@ enum Fixtures {
             guard case .number(let token) = v, let n = Int32(token) else { throw JsonError("limits.\(key) must be an integer") }
             return Int(n)
         }
-        return Limits(
+        return try Limits(
             maxSourceLength: try int("maxSourceLength", defaults.maxSourceLength),
             maxNodes: try int("maxNodes", defaults.maxNodes),
             maxEdges: try int("maxEdges", defaults.maxEdges)

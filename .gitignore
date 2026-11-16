@@ -9,3 +9,19 @@ node_modules/
 .build/
 DerivedData/
 local.properties
+
+# Gradle / Kotlin / Android
+kotlin/**/build/
+kotlin/.gradle/
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# SwiftPM / Xcode
+xcuserdata/
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+Package.resolved

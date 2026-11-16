@@ -1,4 +1,4 @@
-// StaticLayout measurer, android.graphics.Canvas renderer and MermaidView (later steps).
+// StaticLayout measurer, android.graphics.Canvas renderer and MermaidView.
 plugins {
     alias(libs.plugins.android.library)
 }
@@ -10,6 +10,7 @@ android {
     }
     defaultConfig {
         minSdk = 24
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -17,8 +18,26 @@ android {
     }
 }
 
+kotlin {
+    explicitApi()
+    compilerOptions {
+        // The view layer is the core's intended user of its preview and internal tiers.
+        optIn.add("com.makeramen.merfolk.core.MerfolkPreview")
+        optIn.add("com.makeramen.merfolk.core.MerfolkInternal")
+    }
+}
+
 dependencies {
     api(project(":merfolk-core"))
     implementation(libs.androidx.core)
     implementation(libs.androidx.customview)
+    implementation(libs.kotlinx.coroutines.android)
+
+    testImplementation(libs.junit4)
+    testImplementation(libs.kotlinx.coroutines.test)
+
+    androidTestImplementation(libs.junit4)
+    androidTestImplementation(libs.androidx.test.core)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext.junit)
 }

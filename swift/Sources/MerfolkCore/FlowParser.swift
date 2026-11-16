@@ -64,6 +64,26 @@ final class FlowParser {
         let end: Int
     }
 
+    /// Where a failed statement stood when it failed: its failure, the lexer and the peeked token.
+    private final class FailedStatement {
+        let failure: Failure
+        let lexer: [Int]
+        let peeked: Token?
+
+        init(_ failure: Failure, _ lexer: [Int], _ peeked: Token?) {
+            self.failure = failure
+            self.lexer = lexer
+            self.peeked = peeked
+        }
+    }
+
+    /// A node of a failed statement: its id token, lexed with an empty lexer stack.
+    private struct FailedNode {
+        let statement: FailedStatement
+        let type: Tok
+        let end: Int
+    }
+
     private let source: [UInt16]
     private let mode: ParseMode
     private let limits: Limits
@@ -93,6 +113,15 @@ final class FlowParser {
     private var refs: [VertexRef] = []
     private var pendingEdges: [EdgeRef] = []
     private var failure: Failure?
+
+    // Lenient recovery cuts a failed statement at its first line end and parses the next line. A
+    // statement can run on over many lines (a link takes the line break after it), so a long chain
+    // that fails at its end would be parsed again from every one of its lines: quadratic time. But a
+    // statement that reaches a node where a failed statement had a node, with an empty lexer stack,
+    // reads the same tokens from there on and fails the same way. So the parser remembers the nodes of
+    // failed statements and, when it reaches one again, goes straight to that failure.
+    private var nodeStarts: [Token] = []
+    private var failedNodes: [Int: FailedNode] = [:] // lookup only, never iterated
 
     /// An index was out of range here, in the lexer or in the source: a bug. Kotlin throws there and its
     /// entry point reports MF9001; ``Merfolk/parse(_:mode:)`` does the same when this is set.
@@ -373,7 +402,12 @@ final class FlowParser {
         failure = nil
         refs.removeAll()
         pendingEdges.removeAll()
+        nodeStarts.removeAll()
         guard let sep = parseStatementBody() else {
+            if let f = failure {
+                let failed = FailedStatement(f, lexer.snapshot(), peeked)
+                for t in nodeStarts { failedNodes[t.start] = FailedNode(statement: failed, type: t.type, end: t.end) }
+            }
             recover()
             return
         }
@@ -452,6 +486,16 @@ final class FlowParser {
     /// `idString` and an optional shape with its label.
     private func parseVertex() -> VertexRef? {
         let t = peek()
+        // Id tokens never change the lexer stack, so it was empty before this one too.
+        if isIdToken(t.type) && lexer.depth == 0 {
+            if let known = failedNodes[t.start], known.type == t.type, known.end == t.end {
+                failure = known.statement.failure
+                lexer.restore(known.statement.lexer)
+                peeked = known.statement.peeked
+                return nil
+            }
+            nodeStarts.append(t)
+        }
         if !isIdToken(t.type) {
             if t.type == .LINK_ID {
                 // Mermaid lexes any run of text up to an '@' as an edge id, which cannot start a node.

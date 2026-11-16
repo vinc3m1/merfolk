@@ -262,6 +262,9 @@ struct FlowParserTests {
             "graph TD\n" + String(repeating: "A-.\n", count: 12_000) + "\"",
             // ... nor clean an edge label that runs over many lines to a link far ahead, once per line.
             "graph TD\n" + String(repeating: "A-.x\n", count: 9_900) + ".->",
+            // ... nor parse a chain over many lines that fails at its end again from every line.
+            "graph TD\n" + String(repeating: "G -->\n", count: 8_300),
+            "graph TD\n" + String(repeating: "G --\nG -->\n", count: 4_100),
         ]
         let clock = ContinuousClock()
         for input in inputs {

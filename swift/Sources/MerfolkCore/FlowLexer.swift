@@ -124,6 +124,25 @@ final class FlowLexer {
         stack.removeAll()
     }
 
+    /// Number of states pushed above INITIAL.
+    var depth: Int { stack.count }
+
+    /// The position and state stack, for `restore`. The rest of the lexer's state is caches, and
+    /// `graphSeen`, which turns on at the header and stays on.
+    func snapshot() -> [Int] {
+        var s = [pos]
+        for state in stack { s.append(state.rawValue) }
+        return s
+    }
+
+    func restore(_ s: [Int]) {
+        pos = s.first ?? pos
+        stack.removeAll()
+        for raw in s.dropFirst() {
+            if let state = LexState(rawValue: raw) { stack.append(state) }
+        }
+    }
+
     private func push(_ s: LexState) {
         stack.append(s)
     }

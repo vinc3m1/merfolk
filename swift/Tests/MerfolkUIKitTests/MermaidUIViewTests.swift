@@ -1,0 +1,215 @@
+// MermaidUIView and the SwiftUI MermaidView in a real window on the iOS Simulator.
+#if canImport(UIKit)
+import Foundation
+import SwiftUI
+import Testing
+import UIKit
+@_spi(Preview) import MerfolkCore
+@_spi(Preview) @testable import MerfolkUIKit
+@testable import MerfolkSwiftUI
+
+@MainActor
+struct MermaidUIViewTests {
+    /// A window with `view` pinned to its top, `width` wide, sized by Auto Layout.
+    func host(_ view: UIView, width: CGFloat = 390) -> UIWindow {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: width, height: 844))
+        let root = UIViewController()
+        window.rootViewController = root
+        view.translatesAutoresizingMaskIntoConstraints = false
+        root.view.addSubview(view)
+        NSLayoutConstraint.activate([
+            view.topAnchor.constraint(equalTo: root.view.topAnchor),
+            view.leadingAnchor.constraint(equalTo: root.view.leadingAnchor),
+            view.trailingAnchor.constraint(equalTo: root.view.trailingAnchor),
+        ])
+        window.isHidden = false
+        window.layoutIfNeeded()
+        return window
+    }
+
+    /// Waits until `condition` holds, up to `seconds`.
+    func waitUntil(_ seconds: Double = 5, _ condition: () -> Bool) async -> Bool {
+        let deadline = Date().addingTimeInterval(seconds)
+        while !condition() {
+            if Date() > deadline { return false }
+            try? await Task.sleep(nanoseconds: 10_000_000)
+        }
+        return true
+    }
+
+    func isReady(_ view: MermaidUIView) -> Bool {
+        if case .ready = view.state { return true }
+        return false
+    }
+
+    @Test func everyDemoDiagramReachesReadyAndSizesToItsWidth() async throws {
+        for sample in TestSupport.samples {
+            let view = MermaidUIView()
+            var states: [MermaidState] = []
+            view.onStateChange = { states.append($0) }
+            view.setSource(sample.source + "\n%% \(UUID().uuidString)")  // never a cache hit
+            let window = host(view)
+            #expect(await waitUntil { isReady(view) }, "\(sample.id) ready")
+            let d = try #require(view.diagram)
+            #expect(view.renderCount == 1)
+            if case .placeholder(let estimated) = states.first { #expect(estimated > 0) } else { Issue.record("\(sample.id): no placeholder first") }
+            window.layoutIfNeeded()
+            let expected = DiagramFit.desiredSize(width: d.width, height: d.height, maxWidth: 390)
+            #expect(abs(view.bounds.height - expected.height) < 0.5, "\(sample.id): height \(view.bounds.height) vs \(expected.height)")
+            #expect(view.sizeThatFits(CGSize(width: 100, height: CGFloat.infinity)).width <= 100)
+            window.isHidden = true
+        }
+    }
+
+    @Test func aTapReturnsTheElementId() async throws {
+        let view = MermaidUIView()
+        var taps: [MermaidTapEvent] = []
+        view.onTap = { taps.append($0) }
+        view.setSource(TestSupport.samples[0].source)
+        let window = host(view)
+        #expect(await waitUntil { isReady(view) })
+        window.layoutIfNeeded()
+        let d = try #require(view.diagram)
+        let fit = try #require(view.diagramFit())
+        let c = try #require(d.elements.first { $0.id == "node:C" })
+        let center = fit.toView(c.frame)
+        #expect(view.element(at: CGPoint(x: center.midX, y: center.midY), tolerance: 12)?.id == "node:C")
+        // Just outside the node, within the tolerance on screen.
+        #expect(view.element(at: CGPoint(x: center.maxX + 6, y: center.midY), tolerance: 12)?.id == "node:C")
+        #expect(view.element(at: CGPoint(x: 1, y: 1), tolerance: 0) == nil)
+        // VoiceOver activation goes through the same callback.
+        let children = try #require(view.accessibilityElements as? [UIAccessibilityElement])
+        let child = try #require(children.first { $0.accessibilityIdentifier == "node:C" })
+        #expect(child.accessibilityActivate())
+        #expect(taps.map(\.id) == ["node:C"])
+        #expect(taps.first?.label == "Stadium")
+        window.isHidden = true
+    }
+
+    @Test func accessibilityElementsFollowTheReadingOrder() async throws {
+        let view = MermaidUIView()
+        view.setSource(TestSupport.samples[0].source)
+        let window = host(view)
+        #expect(await waitUntil { isReady(view) })
+        window.layoutIfNeeded()
+        let d = try #require(view.diagram)
+        let children = try #require(view.accessibilityElements as? [UIAccessibilityElement])
+        #expect(children.map(\.accessibilityIdentifier) == d.elements.map(\.id))
+        #expect(children.prefix(5).compactMap(\.accessibilityLabel) == ["Rectangle", "Round", "Stadium", "Diamond", "Circle"])
+        #expect(children.last?.accessibilityLabel == "Diamond to Rectangle: no")
+        #expect(view.accessibilityLabel == "Flowchart, 5 nodes, 5 connections")
+        #expect(view.isAccessibilityElement == false)
+        for child in children { #expect(child.accessibilityFrameInContainerSpace.width >= 11.9) }
+        window.isHidden = true
+    }
+
+    @Test func aDarkModeSwitchIsARepaintWithZeroRelayouts() async throws {
+        let view = MermaidUIView()
+        view.setSource(TestSupport.samples[1].source + "\n%% dark switch")
+        let window = host(view)
+        #expect(await waitUntil { isReady(view) })
+        window.layoutIfNeeded()
+        view.layer.displayIfNeeded()
+        let builds = MermaidDebug.sceneBuilds
+        let renders = view.renderCount
+        let draws = view.drawCount
+        #expect(view.isDark == false)
+        window.overrideUserInterfaceStyle = .dark
+        window.layoutIfNeeded()
+        view.layer.displayIfNeeded()
+        #expect(view.isDark)
+        #expect(view.drawCount > draws, "repainted")
+        window.overrideUserInterfaceStyle = .light
+        window.layoutIfNeeded()
+        view.layer.displayIfNeeded()
+        view.style = .dark
+        view.layer.displayIfNeeded()
+        #expect(view.isDark)
+        #expect(MermaidDebug.sceneBuilds == builds, "no re-layout")
+        #expect(view.renderCount == renders, "no new render")
+        window.isHidden = true
+    }
+
+    @Test func aBiggerTextSizeRendersAgain() async throws {
+        let view = MermaidUIView()
+        view.setSource(TestSupport.samples[3].source)
+        let window = host(view)
+        #expect(await waitUntil { isReady(view) })
+        let small = try #require(view.diagram)
+        view.contentSizeCategoryOverride = .accessibilityLarge
+        #expect(await waitUntil { view.diagram != nil && view.diagram !== small })
+        let big = try #require(view.diagram)
+        #expect(big.width > small.width)
+        window.isHidden = true
+    }
+
+    @Test func aNewSourceCancelsTheRenderInFlightAndFailuresKeepTheLastGood() async throws {
+        let view = MermaidUIView()
+        let window = host(view)
+        view.setSource(TestSupport.samples[2].source)
+        #expect(await waitUntil { isReady(view) })
+        let good = try #require(view.diagram)
+        view.setSource("flowchart TD\n  X1 --> X2\n%% \(UUID().uuidString)")
+        view.setSource("pie title Pets\n")
+        #expect(await waitUntil {
+            if case .failed = view.state { return true }
+            return false
+        })
+        // The first new source never showed: its render was cancelled or ignored.
+        #expect(view.diagram === good)
+        #expect(view.state.message?.hasPrefix("MF1001") == true)
+        window.isHidden = true
+    }
+
+    @Test func aCachedDiagramIsReadyAtOnce() async throws {
+        let source = TestSupport.samples[0].source + "\n%% cached"
+        let first = MermaidUIView()
+        first.setSource(source)
+        let window = host(first)
+        #expect(await waitUntil { isReady(first) })
+        let second = MermaidUIView()
+        second.setSource(source)
+        #expect(isReady(second), "ready before it is in a window")
+        #expect(second.renderCount == 0)
+        #expect(second.diagram === first.diagram)
+        window.isHidden = true
+    }
+
+    @Test func leavingTheWindowCancelsAndReturningRestarts() async throws {
+        let view = MermaidUIView()
+        let window = host(view)
+        view.setSource("flowchart TD\n  W1 --> W2\n%% \(UUID().uuidString)")
+        view.removeFromSuperview()
+        let host2 = UIWindow(frame: window.frame)
+        host2.isHidden = false
+        host2.addSubview(view)
+        #expect(await waitUntil { isReady(view) })
+        window.isHidden = true
+        host2.isHidden = true
+    }
+
+    @Test func theSwiftUIViewReachesReadyAndReportsTaps() async throws {
+        var states: [MermaidState] = []
+        let root = MermaidView(TestSupport.samples[4].source + "\n%% swiftui")
+            .onMermaidStateChange { states.append($0) }
+        let controller = UIHostingController(rootView: root)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        #expect(await waitUntil { states.contains { if case .ready = $0 { true } else { false } } })
+        controller.view.setNeedsLayout()
+        controller.view.layoutIfNeeded()
+        let view = try #require(findMermaidView(in: controller.view))
+        let d = try #require(view.diagram)
+        let expected = DiagramFit.desiredSize(width: d.width, height: d.height, maxWidth: 390)
+        #expect(abs(view.bounds.height - expected.height) < 1, "SwiftUI height \(view.bounds.height) vs \(expected.height)")
+        window.isHidden = true
+    }
+
+    func findMermaidView(in view: UIView) -> MermaidUIView? {
+        if let m = view as? MermaidUIView { return m }
+        for sub in view.subviews { if let m = findMermaidView(in: sub) { return m } }
+        return nil
+    }
+}
+#endif

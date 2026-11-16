@@ -35,6 +35,12 @@ let package = Package(
             dependencies: ["MerfolkCore"],
             path: "swift/Tests/MerfolkCoreTests"
         ),
+        // Runs on the iOS Simulator (xcodebuild test); empty on macOS.
+        .testTarget(
+            name: "MerfolkUIKitTests",
+            dependencies: ["MerfolkUIKit", "MerfolkSwiftUI"],
+            path: "swift/Tests/MerfolkUIKitTests"
+        ),
     ],
     swiftLanguageModes: [.v6]
 )

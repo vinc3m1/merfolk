@@ -98,7 +98,7 @@ func runChild(_ o: Options) -> Never {
     func report(_ label: String) {
         let elapsed = seconds(nowNanos() - start)
         let corpus = engine.targets.map { "\($0.rawValue) \(engine.corpora[$0]?.count ?? 0)" }.joined(separator: ", ")
-        let coverage = engine.coverageEnabled ? "cov: \(engine.edges) ft: \(engine.features)" : "cov: off"
+        let coverage = engine.coverageEnabled ? "cov: \(engine.edges)/\(engine.coverageCount) ft: \(engine.features)" : "cov: off"
         print("#\(engine.execs) \(label) seed: \(o.seed) \(coverage) corp: \(corpus) exec/s: \(Int(Double(engine.execs) / max(elapsed, 0.001))) findings: \(engine.findings)")
         fflush(stdout)
         Files.write(Array("\(engine.execs) \(engine.findings) \(engine.edges) \(engine.features)\n".utf8), to: "\(o.outDir)/child-stats")

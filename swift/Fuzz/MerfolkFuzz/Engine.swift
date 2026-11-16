@@ -66,7 +66,8 @@ final class Engine {
     var findings = 0
     var newUnits = 0
 
-    private let coverageCount: Int
+    /// Instrumented edges in the whole executable (the core and the fuzzer itself).
+    let coverageCount: Int
     private var seen: [UInt8]
     private(set) var edges = 0
     private(set) var features = 0

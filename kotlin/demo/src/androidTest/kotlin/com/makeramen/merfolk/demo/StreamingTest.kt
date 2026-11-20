@@ -105,7 +105,8 @@ class StreamingTest {
             view != null
         }
         val v = view!!
-        waitFor("stream complete and drawn") {
+        // Generous: the emulator can be slow when the host is busy (it timed out at 20 s under load).
+        waitFor("stream complete and drawn", timeoutMs = 60_000) {
             a.streamComplete && v.isComplete && (v.state as? MermaidState.Ready)?.diagram?.isPartial == false &&
                 (a.streamComposeStates.lastOrNull()?.first as? MermaidState.Ready)?.diagram?.isPartial == false
         }

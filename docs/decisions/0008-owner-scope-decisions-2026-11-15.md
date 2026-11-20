@@ -28,3 +28,4 @@ The design review of 2026-11-10 found the design sound in shape but too wide to 
 
 - 2026-11-15T23:26-08:00 — Accepted (owner answers recorded).
 - 2026-11-16T01:12-08:00 — Item 1 (hand-written JNI) no longer applies: ADR 0009 chose two native implementations with no Rust core.
+- 2026-11-19T23:36-08:00 — Item 4 amended by the owner: the first milestone may finish on the iOS Simulator and the Android emulator; real devices are checked in milestone 3.

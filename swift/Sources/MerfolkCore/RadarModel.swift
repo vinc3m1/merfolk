@@ -134,11 +134,13 @@ public struct RadarModel: Hashable, Sendable, CustomStringConvertible {
     public let frontmatterTitle: String?
     public let settings: RadarSettings
     public let themeVariables: [ThemeVariable]
+    /// Whether the source has an option statement (`showLegend`, `ticks`, `max`, `min`, `graticule`).
+    let hasOptions: Bool
 
     package init(
         _ title: String?, _ axes: [RadarAxis], _ curves: [RadarCurve], showLegend: Bool = true, ticks: Double = 5.0, max: Double? = nil,
         min: Double = 0.0, graticule: RadarGraticule = .circle, accTitle: String? = nil, accDescr: String? = nil, frontmatterTitle: String? = nil,
-        settings: RadarSettings = RadarSettings(), themeVariables: [ThemeVariable] = []
+        settings: RadarSettings = RadarSettings(), themeVariables: [ThemeVariable] = [], hasOptions: Bool = false
     ) {
         self.title = title
         self.axes = axes
@@ -153,13 +155,15 @@ public struct RadarModel: Hashable, Sendable, CustomStringConvertible {
         self.frontmatterTitle = frontmatterTitle
         self.settings = settings
         self.themeVariables = themeVariables
+        self.hasOptions = hasOptions
     }
 
     /// Radar charts have no direction.
     public var direction: FlowDirection? { nil }
 
-    /// True when there is nothing to draw yet: no axes and no curves.
-    public var isEmpty: Bool { axes.isEmpty && curves.isEmpty }
+    /// True when there is nothing to draw yet: no axes, no curves, no title and no options. Mermaid draws
+    /// the rings and the title of a chart with a title or an option and nothing else, and so does merfolk.
+    public var isEmpty: Bool { axes.isEmpty && curves.isEmpty && title == nil && frontmatterTitle == nil && !hasOptions }
 
     /// The title drawn: the `title` statement's, else the frontmatter's.
     public var drawnTitle: String? { title ?? frontmatterTitle }
@@ -168,7 +172,7 @@ public struct RadarModel: Hashable, Sendable, CustomStringConvertible {
         a.title.map { Array($0.utf16) } == b.title.map { Array($0.utf16) } && a.axes == b.axes && a.curves == b.curves && a.showLegend == b.showLegend
             && a.ticks.bitPattern == b.ticks.bitPattern && a.max?.bitPattern == b.max?.bitPattern && a.min.bitPattern == b.min.bitPattern
             && a.graticule == b.graticule && a.accTitle == b.accTitle && a.accDescr == b.accDescr && a.frontmatterTitle == b.frontmatterTitle
-            && a.settings == b.settings && a.themeVariables == b.themeVariables
+            && a.settings == b.settings && a.themeVariables == b.themeVariables && a.hasOptions == b.hasOptions
     }
 
     public func hash(into hasher: inout Hasher) {

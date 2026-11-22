@@ -1,0 +1,51 @@
+{
+  "model": {
+    "axes": [],
+    "curves": [],
+    "options": {
+      "graticule": "circle",
+      "min": "0",
+      "showLegend": false,
+      "ticks": "3"
+    },
+    "type": "radar"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 11,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 21,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 13,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 40,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 23,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    }
+  ]
+}

@@ -122,12 +122,18 @@ public class RadarModel internal constructor(
     public val frontmatterTitle: String? = null,
     public val settings: RadarSettings = RadarSettings(),
     public val themeVariables: List<ThemeVariable> = emptyList(),
+    /** Whether the source has an option statement (`showLegend`, `ticks`, `max`, `min`, `graticule`). */
+    internal val hasOptions: Boolean = false,
 ) : DiagramModel {
     override val direction: FlowDirection?
         get() = null
 
+    /**
+     * True when there is nothing to draw yet: no axes, no curves, no title and no options. Mermaid draws
+     * the rings and the title of a chart with a title or an option and nothing else, and so does merfolk.
+     */
     override val isEmpty: Boolean
-        get() = axes.isEmpty() && curves.isEmpty()
+        get() = axes.isEmpty() && curves.isEmpty() && title == null && frontmatterTitle == null && !hasOptions
 
     /** The title drawn: the `title` statement's, else the frontmatter's. */
     public val drawnTitle: String?
@@ -137,7 +143,8 @@ public class RadarModel internal constructor(
         other is RadarModel && title == other.title && axes == other.axes && curves == other.curves && showLegend == other.showLegend &&
             ticks.toBits() == other.ticks.toBits() && max?.toBits() == other.max?.toBits() && min.toBits() == other.min.toBits() &&
             graticule == other.graticule && accTitle == other.accTitle && accDescr == other.accDescr &&
-            frontmatterTitle == other.frontmatterTitle && settings == other.settings && themeVariables == other.themeVariables
+            frontmatterTitle == other.frontmatterTitle && settings == other.settings && themeVariables == other.themeVariables &&
+            hasOptions == other.hasOptions
 
     override fun hashCode(): Int {
         var result = title?.hashCode() ?: 0

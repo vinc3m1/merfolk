@@ -81,6 +81,7 @@ internal class RadarParser(private val ctx: ParseContext) {
     private var maxOption: Double? = null
     private var minOption: Double? = null
     private var graticule: RadarGraticule? = null
+    private var hasOptions = false
 
     init {
         var k = ctx.virtualNewline - 1
@@ -122,7 +123,7 @@ internal class RadarParser(private val ctx: ParseContext) {
         return ctx.result(
             RadarModel(
                 title, axes, curves, showLegend ?: true, t, maxOption, minOption ?: 0.0, graticule ?: RadarGraticule.CIRCLE, accTitle, accDescr,
-                if (fmTitle.isNullOrEmpty()) null else fmTitle, section.settings(), reader?.themeVariables() ?: emptyList(),
+                if (fmTitle.isNullOrEmpty()) null else fmTitle, section.settings(), reader?.themeVariables() ?: emptyList(), hasOptions,
             ),
         )
     }
@@ -391,6 +392,7 @@ internal class RadarParser(private val ctx: ParseContext) {
         if (maxValue != null) maxOption = maxValue
         if (minValue != null) minOption = minValue
         if (rings != null) graticule = rings
+        hasOptions = true
         addStatement(s, prevEnd, StatementKind.SETTING)
     }
 

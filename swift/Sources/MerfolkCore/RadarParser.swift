@@ -80,6 +80,7 @@ final class RadarParser {
     private var maxOption: Double?
     private var minOption: Double?
     private var graticule: RadarGraticule?
+    private var hasOptions = false
 
     init(_ ctx: ParseContext) {
         self.ctx = ctx
@@ -139,7 +140,7 @@ final class RadarParser {
                 RadarModel(
                     title, axes, curves, showLegend: showLegend ?? true, ticks: t, max: maxOption, min: minOption ?? 0.0, graticule: graticule ?? .circle,
                     accTitle: accTitle, accDescr: accDescr, frontmatterTitle: (fmTitle ?? "").isEmpty ? nil : fmTitle, settings: section.settings(),
-                    themeVariables: reader?.themeVariables() ?? []
+                    themeVariables: reader?.themeVariables() ?? [], hasOptions: hasOptions
                 )
             )
         )
@@ -402,6 +403,7 @@ final class RadarParser {
         if let maxValue { maxOption = maxValue }
         if let minValue { minOption = minValue }
         if let rings { graticule = rings }
+        hasOptions = true
         addStatement(s, prevEnd, .setting)
     }
 

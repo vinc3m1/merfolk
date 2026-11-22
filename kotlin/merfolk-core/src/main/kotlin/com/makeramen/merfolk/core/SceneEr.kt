@@ -17,7 +17,9 @@ import kotlin.math.ceil
 //   Rows and the header are their text plus `er.entityPadding` (15) high. A box without attributes is
 //   its name padded 20 across and 30 down, at least `er.minEntityWidth` (100) wide. The colours are the
 //   redux-color theme's for entities: each entity takes the palette slot of its index (Mermaid's
-//   `data-color-id`), its outline `borderColorArray[i]` and its fill `bkgColorArray[i]`.
+//   `data-color-id`), its outline `borderColorArray[i]` and its fill `bkgColorArray[i]`. Subgraphs
+//   take no slot (Mermaid's ER styles: `clusterBkg` fill, `nodeBorder` outline under neo), and
+//   relationship labels sit on `erEdgeLabelBackground`.
 // - The layout is the flowchart's (LayoutFlowchart: Pele's compound layout, subgraphs as clusters, a
 //   subgraph's own direction), on a flowchart model made from the diagram, with Mermaid's ER rank
 //   spacing (80) and Pele's ER node, edge and port spacing (obsidianmd/pele@3a2f075,
@@ -501,10 +503,10 @@ internal object SceneEr {
         val clusterIndex = HashMap<String, Int>() // lookup only, never iterated
         for (j in 0 until nc) clusterIndex[flow.clusters[j].id] = j
 
-        // Subgraphs, outer before inner, as the flowchart scene draws clusters.
+        // Subgraphs, outer before inner, as the flowchart scene draws clusters. Mermaid's ER styles
+        // stamp no palette slot on them: `clusterBkg` fill and, under neo, a `nodeBorder` outline.
         val clusterOps = ArrayList<DrawOp>()
         val titleOps = ArrayList<DrawOp>()
-        val slot = SceneBuilder.colorSlots(flow)
         val depth = IntArray(nc)
         for (j in 0 until nc) {
             var d = 0
@@ -525,8 +527,8 @@ internal object SceneEr {
             val placed = layout.clusters[j]
             val box = placed.box
             val style = ElementStyles.resolve(declarations(model, s))
-            val fill = paint(style.fill, ColorRef.Token(Tokens.clusterFill(slot[j])))
-            val border = stroke(style, ColorRef.Token(Tokens.clusterBorder(slot[j])), g.clusterStrokeWidth)
+            val fill = paint(style.fill, ColorRef.Token(Tokens.CLUSTER_BKG))
+            val border = stroke(style, ColorRef.Token(Tokens.NODE_BORDER), g.clusterStrokeWidth)
             val ops = ArrayList<DrawOp>(3)
             if (fill != null) ops.add(DrawOp.Rect(box.x + g.shadowOffsetX, box.y + g.shadowOffsetY, box.width, box.height, 0.0, shadow, null))
             ops.add(DrawOp.Rect(box.x, box.y, box.width, box.height, 0.0, fill, border))
@@ -769,7 +771,7 @@ internal object SceneEr {
             val label = labelBox
             if (label != null && at >= 0) {
                 val group = ArrayList<DrawOp>(2)
-                group.add(DrawOp.Rect(label.x, label.y, label.width, label.height, 0.0, ColorRef.Token(Tokens.EDGE_LABEL_BACKGROUND), null))
+                group.add(DrawOp.Rect(label.x, label.y, label.width, label.height, 0.0, ColorRef.Token(Tokens.ER_EDGE_LABEL_BACKGROUND), null))
                 group.add(SceneText.centered(req.requests[at], measured[at], label.x + label.width / 2.0, label.y + label.height / 2.0, textColor))
                 labelOps.add(DrawOp.Group(r.elementId, group))
                 bounds.add(Point(label.x, label.y))

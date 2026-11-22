@@ -8,7 +8,9 @@
 //   Rows and the header are their text plus `er.entityPadding` (15) high. A box without attributes is
 //   its name padded 20 across and 30 down, at least `er.minEntityWidth` (100) wide. The colours are the
 //   redux-color theme's for entities: each entity takes the palette slot of its index (Mermaid's
-//   `data-color-id`), its outline `borderColorArray[i]` and its fill `bkgColorArray[i]`.
+//   `data-color-id`), its outline `borderColorArray[i]` and its fill `bkgColorArray[i]`. Subgraphs
+//   take no slot (Mermaid's ER styles: `clusterBkg` fill, `nodeBorder` outline under neo), and
+//   relationship labels sit on `erEdgeLabelBackground`.
 // - The layout is the flowchart's (LayoutFlowchart: Pele's compound layout, subgraphs as clusters, a
 //   subgraph's own direction), on a flowchart model made from the diagram, with Mermaid's ER rank
 //   spacing (80) and Pele's ER node, edge and port spacing (obsidianmd/pele@3a2f075,
@@ -512,10 +514,10 @@ enum SceneEr {
         var clusterIndex: [[UInt16]: Int] = [:] // lookup only, never iterated
         for j in 0..<nc { clusterIndex[key(flow.clusters[j].id)] = j }
 
-        // Subgraphs, outer before inner, as the flowchart scene draws clusters.
+        // Subgraphs, outer before inner, as the flowchart scene draws clusters. Mermaid's ER styles
+        // stamp no palette slot on them: `clusterBkg` fill and, under neo, a `nodeBorder` outline.
         var clusterOps: [DrawOp] = []
         var titleOps: [DrawOp] = []
-        let slot = SceneBuilder.colorSlots(flow)
         var depth = [Int](repeating: 0, count: nc)
         for j in 0..<nc {
             var d = 0
@@ -539,8 +541,8 @@ enum SceneEr {
             let placed = layout.clusters[j]
             let box = placed.box
             let style = ElementStyles.resolve(declarations(model, s))
-            let fill = paint(style.fill, ColorRef.token(Tokens.clusterFill(slot[j])))
-            let border = stroke(style, ColorRef.token(Tokens.clusterBorder(slot[j])), g.clusterStrokeWidth)
+            let fill = paint(style.fill, ColorRef.token(Tokens.clusterBkg))
+            let border = stroke(style, ColorRef.token(Tokens.nodeBorder), g.clusterStrokeWidth)
             var ops: [DrawOp] = []
             if fill != nil { ops.append(.rect(DrawOp.Rect(box.x + g.shadowOffsetX, box.y + g.shadowOffsetY, box.width, box.height, 0.0, shadow, nil))) }
             ops.append(.rect(DrawOp.Rect(box.x, box.y, box.width, box.height, 0.0, fill, border)))
@@ -787,7 +789,7 @@ enum SceneEr {
             edgeOps.append(.group(DrawOp.Group(r.elementId, ops)))
             if let label = labelBox, at >= 0 {
                 var group: [DrawOp] = []
-                group.append(.rect(DrawOp.Rect(label.x, label.y, label.width, label.height, 0.0, ColorRef.token(Tokens.edgeLabelBackground), nil)))
+                group.append(.rect(DrawOp.Rect(label.x, label.y, label.width, label.height, 0.0, ColorRef.token(Tokens.erEdgeLabelBackground), nil)))
                 group.append(
                     .text(
                         SceneText.centered(

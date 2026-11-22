@@ -442,13 +442,13 @@
         {
           "cornerRadius": 0.000,
           "fill": {
-            "token": "bkgColorArray[0]"
+            "token": "clusterBkg"
           },
           "height": 745.500,
           "op": "rect",
           "stroke": {
             "color": {
-              "token": "borderColorArray[0]"
+              "token": "nodeBorder"
             },
             "dash": [],
             "width": 1.000
@@ -502,13 +502,13 @@
         {
           "cornerRadius": 0.000,
           "fill": {
-            "token": "bkgColorArray[1]"
+            "token": "clusterBkg"
           },
           "height": 334.000,
           "op": "rect",
           "stroke": {
             "color": {
-              "token": "borderColorArray[1]"
+              "token": "nodeBorder"
             },
             "dash": [],
             "width": 1.000
@@ -999,7 +999,7 @@
         {
           "cornerRadius": 0.000,
           "fill": {
-            "token": "bkgColorArray[1]"
+            "token": "clusterBkg"
           },
           "height": 17.500,
           "op": "rect",
@@ -1041,7 +1041,7 @@
         {
           "cornerRadius": 0.000,
           "fill": {
-            "token": "edgeLabelBackground"
+            "token": "erEdgeLabelBackground"
           },
           "height": 17.500,
           "op": "rect",
@@ -1083,7 +1083,7 @@
         {
           "cornerRadius": 0.000,
           "fill": {
-            "token": "edgeLabelBackground"
+            "token": "erEdgeLabelBackground"
           },
           "height": 17.500,
           "op": "rect",
@@ -1125,7 +1125,7 @@
         {
           "cornerRadius": 0.000,
           "fill": {
-            "token": "edgeLabelBackground"
+            "token": "erEdgeLabelBackground"
           },
           "height": 17.500,
           "op": "rect",
@@ -1167,7 +1167,7 @@
         {
           "cornerRadius": 0.000,
           "fill": {
-            "token": "edgeLabelBackground"
+            "token": "erEdgeLabelBackground"
           },
           "height": 17.500,
           "op": "rect",
@@ -1530,7 +1530,9 @@
       "borderColorArray[7]": "#facc15ff",
       "borderColorArray[8]": "#818cf8ff",
       "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#1e1a2eff",
       "edgeLabelBackground": "#474949ff",
+      "erEdgeLabelBackground": "#16141fff",
       "lineColor": "#ccccccff",
       "mainBkg": "#111113ff",
       "nodeBorder": "#ffffffff",
@@ -1564,7 +1566,9 @@
       "borderColorArray[7]": "#facc15ff",
       "borderColorArray[8]": "#818cf8ff",
       "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#f9f9fbff",
       "edgeLabelBackground": "#ccccccff",
+      "erEdgeLabelBackground": "#ffffffff",
       "lineColor": "#000000ff",
       "mainBkg": "#ffffffff",
       "nodeBorder": "#28253dff",

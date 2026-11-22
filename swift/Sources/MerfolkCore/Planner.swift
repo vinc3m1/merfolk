@@ -379,6 +379,7 @@ package struct Planner: Sendable {
         let spans: [TextSpan]
         let direction: TextDirection
         let reportBreaks: Bool
+        let breakWords: Bool
 
         init(_ request: TextRequest) {
             text = Array(request.text.utf16)
@@ -388,6 +389,7 @@ package struct Planner: Sendable {
             spans = request.spans
             direction = request.direction
             reportBreaks = request.reportBreaks
+            breakWords = request.breakWords
         }
 
         private static func bits(_ v: Double) -> UInt64 { v.isNaN ? Double.nan.bitPattern : v.bitPattern }

@@ -341,7 +341,10 @@ struct PlannerAdapt {
         let pitch = m.height / Double(m.lines.count)
         let estimate = TextMeasurement(width: lines.width, height: Double(lines.count) * pitch, lines: [], overflowed: lines.overflowed)
         return Rewrapped(
-            request: TextRequest(request.text, size: request.size, maxWidth: wrapAt, weight: request.weight, spans: request.spans, direction: request.direction),
+            request: TextRequest(
+                request.text, size: request.size, maxWidth: wrapAt, weight: request.weight, spans: request.spans,
+                direction: request.direction, breakWords: request.breakWords
+            ),
             estimate: estimate
         )
     }

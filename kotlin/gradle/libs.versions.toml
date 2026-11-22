@@ -1,6 +1,8 @@
 [versions]
 agp = "9.5.1"
 kotlin = "2.4.21"
+# API docs for merfolk-core (its javadoc jar). The AARs get theirs from the Android Gradle plugin.
+dokka = "2.2.0"
 junit = "5.14.4"
 androidx-core = "1.19.1"
 androidx-customview = "1.2.0"
@@ -47,3 +49,4 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }

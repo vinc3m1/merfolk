@@ -3,11 +3,9 @@
   "licence": "MIT",
   "mermaid": "accept",
   "pendingIn": [
-    "kotlin",
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-family",
     "swift": "unsupported-family"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sankey/nightly-check/links-same-color-as-source-node.mmd (frontmatter's config kept, its test metadata removed)",

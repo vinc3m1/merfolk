@@ -200,6 +200,10 @@ public object Adaptations {
     /** A user journey's tasks stacked as cards down the width, each with its face and people, instead of Mermaid's row. */
     public const val STACK_TASKS: String = "stackTasks"
 
-    /** A quadrant chart drawn as wide as the width class instead of Mermaid's 500 points, its text sizes kept. */
+    /**
+     * A quadrant chart drawn as wide as the width class instead of Mermaid's 500 points, its text sizes
+     * kept; a Sankey diagram drawn as wide as the width class instead of its 600 points, its labels
+     * wrapped between the columns and the chart taller to hold them.
+     */
     public const val FIT_CHART: String = "fitChart"
 }

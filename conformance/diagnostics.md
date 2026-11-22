@@ -29,6 +29,7 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-11-22T10:30-08:00 (git graphs: the range `MFx580` to `MFx599`, new `MF1581` and `MF2581` (written `MFx5xx`, `MF1501` and `MF2501` on the branch); Kotlin first, then Swift)
 - **Revised**: 2026-11-22T09:34-08:00 (git graphs: an `MF2008` for a `mainBranchName` or `mainBranchOrder` value says the value is ignored, not the key; a numeric `mainBranchOrder` string, a boolean and an infinite number are now used; no new codes; both languages)
 - **Revised**: 2026-11-22T09:40-08:00 (user journeys and quadrant charts: their sections below, ranges `MFx620` to `MFx639` (journey) and `MFx600` to `MFx619` (quadrant; `MFx5xx` and `MFx6xx` on the branch); new `MF1601` for a point style Mermaid's quadrant database throws on; Kotlin first, then Swift)
+- **Revised**: 2026-11-22T13:05-08:00 (Sankey diagrams: their section below, the range `MFx740` to `MFx759` (taken on the branch, clear of the blocks other branches had claimed), new `MF2741` for a link that would close a loop; Kotlin first, then Swift)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Diagnostics.swift`, with the same constants in lower camel case (`NOT_A_FLOWCHART` is `.notAFlowchart`).
 
 ## Severity by mode
@@ -235,3 +236,20 @@ The quadrant parser (`QuadrantLexer.kt`, `QuadrantParser.kt` and the Swift files
 | Code | Constant | Meaning | Range |
 |---|---|---|---|
 | `MF1601` | `QuadrantFamily.INVALID_POINT_STYLE` | A point's or a `classDef`'s style that Mermaid's quadrant database throws on while parsing: `radius` that is not digits, `color` or `stroke-color` that is not a hex colour (`#` optional), `stroke-width` that is not digits and `px`, or any other style name. Messages are Mermaid's: `value for radius x is invalid, please use a valid number`, `style named fill is not supported.`. Lenient mode skips the statement. | the statement |
+
+### Sankey diagrams
+
+The Sankey parser (`SankeyParser.kt`, `SankeyParser.swift`, on Mermaid 12.2.0's `sankey.jison`, `sankeyUtils.ts` and `sankeyDB.ts`) reports the shared codes for syntax, with messages of its own. Strict mode accepts and rejects what Mermaid does (agreement on all 35 `mermaid-sankey` fixtures and on generated sources); lenient mode skips a bad record through its line break and goes on. Mermaid's `parse` accepts links that run in a loop, which its renderer (d3-sankey) then cannot lay out: strict mode accepts them too, and the scene reports `MF2741`.
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF2741` | `SankeyScene.CIRCULAR_LINK` | From `Merfolk.scene`, a warning with the scene: a link that would close a loop (to its own source, or to a node that already reaches its source through the links before it). d3-sankey throws `circular link` on such a diagram, so Mermaid draws its error picture; merfolk leaves the link out, as it is met in record order, and draws the rest. Message: `The link from '<source>' to '<target>' closes a loop, which Mermaid's layout (d3-sankey) cannot draw; merfolk leaves it out` (`… from '<source>' to itself …` for a self-link). | the record |
+
+| Code | When, in a Sankey diagram |
+|---|---|
+| `MF1003` | A token the grammar does not allow there: `Expected a line break and a link such as 'A,B,10' after 'sankey', found the end of the input` (a header alone: Mermaid's grammar needs a record), `Expected a line break after 'sankey-beta', found …`, `Expected a source node, found ','` (an empty field, a blank row of spaces between records reads as a field with no comma after it), `Expected ',' and the target after the source, found a line break`, `Expected ',' and the value after the target, …`, `Expected a line break after the value, found ','` (a fourth field), `A quoted field needs text between its quotes` (`""`). |
+| `MF1004` | A character no rule of Mermaid's sankey lexer reads, where Jison's empty text token fails the parse: `Unrecognized text a tab: a Sankey field holds printable ASCII only` (any character outside printable ASCII, in a field or between quotes: `é`, a tab, a no-break space), and an entity code Mermaid encodes into such characters: `Unrecognized text '#amp;': Mermaid encodes an entity code as characters a Sankey field cannot hold`. |
+| `MF1005` | `A quoted field is not closed with '"'`. |
+| `MF2008` | A `sankey:` setting merfolk does not draw with: `useMaxWidth` (the views fit the diagram to their width), any other key, or a value of the wrong kind or out of range: `width` or `height` outside 1 to 10,000, `nodeWidth` or `nodePadding` outside 0 to 1,000, a `nodeAlignment` other than `justify`, `left`, `right` or `center` (Mermaid's renderer then fails), a `labelStyle` other than `legacy` or `outlined` (Mermaid draws it as legacy, and so does merfolk), a `linkColor` that is not `gradient`, `source`, `target` or a colour, a `nodeColors` entry that is not a colour, `showValues` that is not true or false, a `prefix` or `suffix` that is not text. The setting keeps its default. |
+| `MF3002` | Nodes past `maxNodes` (`More than <limit> nodes`). |
+| `MF3003` | Links past `maxEdges` (`More than <limit> links`). |

@@ -28,6 +28,50 @@ struct CoreTextMeasurerTests {
         #expect(m.overflowed == false)
     }
 
+    /// The text of each line, with a hyphen where the line has one.
+    func texts(_ text: String, _ m: TextMeasurement) -> [String] {
+        let units = Array(text.utf16)
+        return m.lines.map { line in
+            let s = String(decoding: units[line.start..<line.end], as: UTF16.self)
+            var trimmed = s
+            while trimmed.hasSuffix(" ") { trimmed.removeLast() }
+            return trimmed + (line.hyphen ? "-" : "")
+        }
+    }
+
+    @Test func aWordWiderThanTheWidthIsNeverSplit() {
+        // The sequence guard the iOS demo drew as "[everythin / g in stock]" at a phone's width.
+        let text = "[everything in stock]"
+        let word = one("[everything").width
+        let m = one(text, maxWidth: word - 10.0)
+        #expect(texts(text, m) == ["[everything", "in stock]"])
+        #expect(m.overflowed)
+    }
+
+    @Test func breakWordsBreaksAnOverlongWordWithHyphensAsMermaid() {
+        let text = "one Supercalifragilisticexpialidocious two"
+        let maxWidth = one("Supercalifra").width
+        let m = measurer.measure([TextRequest(text, size: 14.0, maxWidth: maxWidth, breakWords: true)])[0]
+        let lines = texts(text, m)
+        #expect(lines.first == "one")
+        #expect(lines.count >= 3)
+        // The long word's pieces but its last end with a hyphen and reach the width; words that fit stay whole.
+        #expect(m.lines.count > 1 && m.lines[1].hyphen)
+        for line in m.lines where line.hyphen { #expect(line.width >= maxWidth) }
+        #expect(m.lines.last?.hyphen == false)
+        #expect(lines.last?.hasSuffix("two") == true)
+        let joined = lines.map { $0.hasSuffix("-") ? String($0.dropLast()) : $0 }.joined().replacingOccurrences(of: " ", with: "")
+        #expect(joined == text.replacingOccurrences(of: " ", with: ""))
+    }
+
+    @Test func breakWordsKeepsAWordThatFits() {
+        let text = "[everything in stock]"
+        let maxWidth = one("[everything").width + 1.0
+        let m = measurer.measure([TextRequest(text, size: 14.0, maxWidth: maxWidth, breakWords: true)])[0]
+        #expect(texts(text, m) == ["[everything", "in stock]"])
+        #expect(m.lines.allSatisfy { !$0.hyphen })
+    }
+
     @Test func trailingSpacesAreInTheRangeButNotTheWidth() {
         let bare = one("ab")
         let spaced = one("ab   ")

@@ -14,6 +14,11 @@ import UIKit
 /// ascent and descent come from a `CTLine` of its visible run, which is exactly what the renderer
 /// draws, so drawn text always has the measured widths and is never re-wrapped.
 ///
+/// CoreText splits a word that is wider than the width; this measurer never lets it. Without
+/// ``TextRequest/breakWords`` the break width is the widest word's when that is wider than the
+/// request's. With it, lines are filled between line-break units here, and a word wider than the
+/// width is broken as Mermaid's `breakString` breaks it, with a hyphen (``Line/hyphen``).
+///
 /// Spans become font attributes on each style run (the core's ``TextSpan/styleRuns(_:weight:spans:)``):
 /// system weights, italic by symbolic trait, monospace as the monospaced system font. A left-to-right
 /// or right-to-left request sets the paragraph style's base writing direction; `auto` leaves it
@@ -189,7 +194,14 @@ public struct CoreTextMeasurer: Hashable, Sendable {
         let typesetter = CTTypesetterCreateWithAttributedString(string)
         let directions = paragraphDirections(units, request.direction, font)
         var paragraph = 0
-        let breakWidth: Double = request.maxWidth.isFinite ? (request.maxWidth > 1.0 ? request.maxWidth : 1.0) : 1.0e7
+        let breakWords = request.breakWords && request.maxWidth.isFinite
+        var breakWidth: Double = request.maxWidth.isFinite ? (request.maxWidth > 1.0 ? request.maxWidth : 1.0) : 1.0e7
+        if request.maxWidth.isFinite && !breakWords {
+            // CoreText splits a word wider than the width; no word is split, so the text wraps at its
+            // widest word when that is wider (TextRequest.breakWords), with a little to spare.
+            let widest = widestWord(text, units, typesetter)
+            if widest > breakWidth { breakWidth = widest + 0.01 }
+        }
         let fontAscent = Double(CTFontGetAscent(font))
         let fontDescent = Double(CTFontGetDescent(font))
         let fontLeading = Double(CTFontGetLeading(font))
@@ -201,7 +213,7 @@ public struct CoreTextMeasurer: Hashable, Sendable {
         var start = 0
         var endedWithBreak = false
 
-        func addLine(_ lineStart: Int, _ contentEnd: Int) {
+        func addLine(_ lineStart: Int, _ contentEnd: Int, hyphen: Bool = false) {
             let visible = Self.visibleEnd(units, lineStart, contentEnd)
             var lineWidth = 0.0
             var ascent = fontAscent
@@ -218,15 +230,54 @@ public struct CoreTextMeasurer: Hashable, Sendable {
                 if Double(d) > descent { descent = Double(d) }
                 if Double(l) > leading { leading = Double(l) }
             }
+            if hyphen { lineWidth += hyphenWidth(font) }
             if lineWidth > width { width = lineWidth }
             if lineWidth > request.maxWidth + 0.001 { overflowed = true }
             // Lines come in order, so the paragraph holding this line's start only moves forward.
             while paragraph + 1 < directions.count && directions[paragraph + 1].start <= lineStart { paragraph += 1 }
             let lineRtl = paragraph < directions.count ? directions[paragraph].rtl : false
             lines.append(Line(
-                start: lineStart, end: contentEnd, width: lineWidth, ascent: ascent, descent: descent, baseline: top + ascent, rtl: lineRtl
+                start: lineStart, end: contentEnd, width: lineWidth, ascent: ascent, descent: descent, baseline: top + ascent, rtl: lineRtl,
+                hyphen: hyphen
             ))
             top += ascent + descent + leading
+        }
+
+        if breakWords {
+            // Lines filled between line-break units here, a word wider than the width broken as
+            // Mermaid's breakString breaks it: composed characters taken one at a time, a piece
+            // ending at the one that reaches the width, every piece but the last with a hyphen.
+            let cfText = text as CFString
+            for range in Self.paragraphs(units) {
+                var lineStart = range.lowerBound
+                var lineEnd = range.lowerBound
+                var last = range.lowerBound
+                for end in wordEnds(cfText, range) {
+                    if lineEnd > lineStart && self.width(typesetter, lineStart, Self.visibleEnd(units, lineStart, end)) > breakWidth {
+                        addLine(lineStart, lineEnd)
+                        lineStart = lineEnd
+                    }
+                    let wordEnd = Self.visibleEnd(units, last, end)
+                    if lineStart == last && self.width(typesetter, last, wordEnd) > breakWidth {
+                        var pieceStart = last
+                        var at = last
+                        while at < wordEnd {
+                            let composed = CFStringGetRangeOfComposedCharactersAtIndex(cfText, at)
+                            let next = composed.location + composed.length > at ? composed.location + composed.length : at + 1
+                            if next < wordEnd && self.width(typesetter, pieceStart, next) >= breakWidth {
+                                addLine(pieceStart, next, hyphen: true)
+                                pieceStart = next
+                            }
+                            at = next
+                        }
+                        lineStart = pieceStart
+                    }
+                    lineEnd = end
+                    last = end
+                }
+                addLine(lineStart, range.upperBound)
+            }
+            start = length
         }
 
         while start < length {
@@ -249,6 +300,42 @@ public struct CoreTextMeasurer: Hashable, Sendable {
         if lines.isEmpty || endedWithBreak { addLine(length, length) }
         let breaks = request.reportBreaks ? breaks(text, units, typesetter) : nil
         return TextMeasurement(width: width, height: top, lines: lines, overflowed: overflowed, breaks: breaks)
+    }
+
+    /// Where a line may end in the paragraph `range`: each line-break unit's start inside it (by
+    /// `CFStringTokenizer`, for this measurer's locale), then the paragraph's end.
+    private func wordEnds(_ string: CFString, _ range: Range<Int>) -> [Int] {
+        var ends: [Int] = []
+        if range.isEmpty { return [range.upperBound] }
+        let cfRange = CFRange(location: range.lowerBound, length: range.count)
+        if let tokenizer = CFStringTokenizerCreate(nil, string, cfRange, kCFStringTokenizerUnitLineBreak, locale as CFLocale) {
+            while CFStringTokenizerAdvanceToNextToken(tokenizer) != [] {
+                let token = CFStringTokenizerGetCurrentTokenRange(tokenizer)
+                if token.location > range.lowerBound && token.location < range.upperBound { ends.append(token.location) }
+            }
+        }
+        ends.append(range.upperBound)
+        return ends
+    }
+
+    /// The widest word of `text`: the widest run between two line-break units, without trailing white space.
+    private func widestWord(_ text: String, _ units: [UInt16], _ typesetter: CTTypesetter) -> Double {
+        var widest = 0.0
+        let string = text as CFString
+        for range in Self.paragraphs(units) {
+            var last = range.lowerBound
+            for end in wordEnds(string, range) where end > last {
+                let w = width(typesetter, last, Self.visibleEnd(units, last, end))
+                if w > widest { widest = w }
+                last = end
+            }
+        }
+        return widest
+    }
+
+    /// The width of a hyphen in `font`, drawn after a word broken across lines.
+    private func hyphenWidth(_ font: CTFont) -> Double {
+        Double(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(attributedString("-", font: font)), nil, nil, nil))
     }
 
     /// The paragraphs (text between hard line breaks) of `text`, as UTF-16 ranges.

@@ -10,22 +10,330 @@ public sealed interface DiagramModel
 @MerfolkPreview
 public enum class FlowDirection { TB, BT, LR, RL }
 
+/**
+ * A node's shape: one per shape Mermaid 12.2.0 draws (`rendering-elements/shapes.ts`), named after
+ * what it looks like. The bracket syntax gives the first fifteen; shape data (`A@{ shape: name }`)
+ * gives any of them by one of Mermaid's names ([forName]). In `model.json` a shape is its name in
+ * lower case with `-` for `_` (`LEAN_RIGHT` is `lean-right`).
+ */
 @MerfolkPreview
 public enum class NodeShape {
-    /** `A[text]`, and a node that never got a shape. */
+    /** `A[text]`, `A[|field:value|text]`, `rect`, and a node that never got a shape. */
     RECTANGLE,
 
-    /** `A(text)`: rounded corners. */
+    /** `A(text)`, `rounded`: rounded corners. */
     ROUND,
 
-    /** `A([text])`: pill. */
+    /** `A([text])`, `stadium`: pill. */
     STADIUM,
 
-    /** `A{text}`. */
+    /** `A{text}`, `diam`. */
     DIAMOND,
 
-    /** `A((text))`. */
+    /** `A((text))`, `circle`. */
     CIRCLE,
+
+    /** `A[[text]]`, `fr-rect`: a rectangle with a frame line down each side. */
+    SUBROUTINE,
+
+    /** `A[(text)]`, `cyl`: a database. */
+    CYLINDER,
+
+    /** `A(((text)))`, `dbl-circ`. */
+    DOUBLE_CIRCLE,
+
+    /** `A>text]`, `odd`: a rectangle with a notch on the left. */
+    ODD,
+
+    /** `A{{text}}`, `hex`. */
+    HEXAGON,
+
+    /** `A[/text/]`, `lean-r`: a parallelogram leaning right. */
+    LEAN_RIGHT,
+
+    /** `A[\text\]`, `lean-l`: a parallelogram leaning left. */
+    LEAN_LEFT,
+
+    /** `A[/text\]`, `trap-b`: wider at the bottom. */
+    TRAPEZOID,
+
+    /** `A[\text/]`, `trap-t`: wider at the top. */
+    INV_TRAPEZOID,
+
+    /** `A(-text-)`: an ellipse. Mermaid 12.2.0 parses it but cannot draw it (its issue 5976). */
+    ELLIPSE,
+
+    /** `datastore`: a box open at the sides. */
+    DATASTORE,
+
+    /** `folder`. */
+    FOLDER,
+
+    /** `bucket`. */
+    BUCKET,
+
+    /** `console`: a terminal window. */
+    CONSOLE,
+
+    /** `browser`: a browser window. */
+    BROWSER,
+
+    /** `person`: a head above a rounded body. */
+    PERSON,
+
+    /** `bang`: a spiky burst. */
+    BANG,
+
+    /** `cloud`. */
+    CLOUD,
+
+    /** `text`: a label with no outline. */
+    TEXT,
+
+    /** `notch-rect`: a card, a rectangle with its top left corner cut. */
+    CARD,
+
+    /** `lin-rect`: a rectangle with a second line down its left side. */
+    LINED_RECTANGLE,
+
+    /** `sm-circ`: a small filled circle, a start point. */
+    SMALL_CIRCLE,
+
+    /** `fr-circ`: a small circle in a ring, a stop point. */
+    FRAMED_CIRCLE,
+
+    /** `fork`: a filled bar. */
+    FORK,
+
+    /** `hourglass`. */
+    HOURGLASS,
+
+    /** `brace`: a comment with a curly brace on its left. */
+    BRACE_LEFT,
+
+    /** `brace-r`: a curly brace on the right. */
+    BRACE_RIGHT,
+
+    /** `braces`: curly braces on both sides. */
+    BRACES,
+
+    /** `bolt`: a lightning bolt. */
+    BOLT,
+
+    /** `doc`: a document, a rectangle with a wavy bottom. */
+    DOCUMENT,
+
+    /** `delay`: a rectangle with a round right end. */
+    DELAY,
+
+    /** `h-cyl`: a cylinder on its side. */
+    HORIZONTAL_CYLINDER,
+
+    /** `lin-cyl`: a cylinder with a second line under its top. */
+    LINED_CYLINDER,
+
+    /** `curv-trap`: a display, pointed on the left and round on the right. */
+    CURVED_TRAPEZOID,
+
+    /** `div-rect`: a rectangle with a band across its top. */
+    DIVIDED_RECTANGLE,
+
+    /** `tri`: a triangle pointing up. */
+    TRIANGLE,
+
+    /** `win-pane`: a rectangle with a line across its top and down its left. */
+    WINDOW_PANE,
+
+    /** `f-circ`: a small filled circle, a junction. */
+    FILLED_CIRCLE,
+
+    /** `notch-pent`: a loop limit, a rectangle with its top corners cut. */
+    NOTCHED_PENTAGON,
+
+    /** `flip-tri`: a triangle pointing down. */
+    FLIPPED_TRIANGLE,
+
+    /** `sl-rect`: a rectangle with a sloping top. */
+    SLOPED_RECTANGLE,
+
+    /** `docs`: a stack of documents. */
+    DOCUMENTS,
+
+    /** `st-rect`: a stack of rectangles. */
+    STACKED_RECTANGLE,
+
+    /** `bow-rect`: stored data, round on the left and hollowed on the right. */
+    BOW_TIE_RECTANGLE,
+
+    /** `cross-circ`: a circle with an X. */
+    CROSSED_CIRCLE,
+
+    /** `tag-doc`: a document with a folded corner. */
+    TAGGED_DOCUMENT,
+
+    /** `tag-rect`: a rectangle with a folded corner. */
+    TAGGED_RECTANGLE,
+
+    /** `flag`: paper tape, wavy at the top and bottom. */
+    FLAG,
+
+    /** `lin-doc`: a document with a second line down its left side. */
+    LINED_DOCUMENT,
+
+    /** `state`: a state, a rounded rectangle. */
+    STATE,
+
+    /** `choice`: a small diamond with no label. */
+    CHOICE,
+
+    /** `note`: a note, a rectangle in the note colours. */
+    NOTE,
+
+    /** `composite`: a composite state, a rounded rectangle. */
+    COMPOSITE,
+
+    /** `anchor`: a dot with no label. */
+    ANCHOR,
+
+    /** `icon`: an icon with its label below. */
+    ICON,
+    ;
+
+    /** The name `model.json` uses: lower case, `-` for `_`. */
+    public val modelName: String get() = name.lowercase().replace('_', '-')
+
+    public companion object {
+        // Every name Mermaid 12.2.0's shape data accepts (its `shapes` map: the short names, aliases and
+        // internal aliases of `shapesDefs`, and the undocumented shapes, less those its check turns away
+        // for upper case or `_`), and the shape it draws. Looked up only, never iterated for output.
+        private val NAMES: HashMap<String, NodeShape> = HashMap<String, NodeShape>().also { m ->
+            fun put(shape: NodeShape, vararg names: String) {
+                for (n in names) m[n] = shape
+            }
+            put(RECTANGLE, "rect", "proc", "process", "rectangle")
+            put(ROUND, "rounded", "event")
+            put(STADIUM, "stadium", "terminal", "pill")
+            put(SUBROUTINE, "fr-rect", "subprocess", "subproc", "framed-rectangle", "subroutine")
+            put(CYLINDER, "cyl", "db", "database", "cylinder")
+            put(DATASTORE, "datastore", "data-store")
+            put(FOLDER, "folder", "directory")
+            put(BUCKET, "bucket")
+            put(CONSOLE, "console")
+            put(BROWSER, "browser")
+            put(PERSON, "person")
+            put(CIRCLE, "circle", "circ")
+            put(BANG, "bang")
+            put(CLOUD, "cloud")
+            put(DIAMOND, "diam", "decision", "diamond", "question")
+            put(HEXAGON, "hex", "hexagon", "prepare")
+            put(LEAN_RIGHT, "lean-r", "lean-right", "in-out")
+            put(LEAN_LEFT, "lean-l", "lean-left", "out-in")
+            put(TRAPEZOID, "trap-b", "priority", "trapezoid-bottom", "trapezoid")
+            put(INV_TRAPEZOID, "trap-t", "manual", "trapezoid-top", "inv-trapezoid")
+            put(DOUBLE_CIRCLE, "dbl-circ", "double-circle", "doublecircle")
+            put(TEXT, "text")
+            put(CARD, "notch-rect", "card", "notched-rectangle")
+            put(LINED_RECTANGLE, "lin-rect", "lined-rectangle", "lined-process", "lin-proc", "shaded-process")
+            put(SMALL_CIRCLE, "sm-circ", "start", "small-circle")
+            put(FRAMED_CIRCLE, "fr-circ", "stop", "framed-circle")
+            put(FORK, "fork", "join")
+            put(HOURGLASS, "hourglass", "collate")
+            put(BRACE_LEFT, "brace", "comment", "brace-l")
+            put(BRACE_RIGHT, "brace-r")
+            put(BRACES, "braces")
+            put(BOLT, "bolt", "com-link", "lightning-bolt")
+            put(DOCUMENT, "doc", "document")
+            put(DELAY, "delay", "half-rounded-rectangle")
+            put(HORIZONTAL_CYLINDER, "h-cyl", "das", "horizontal-cylinder")
+            put(LINED_CYLINDER, "lin-cyl", "disk", "lined-cylinder")
+            put(CURVED_TRAPEZOID, "curv-trap", "curved-trapezoid", "display")
+            put(DIVIDED_RECTANGLE, "div-rect", "div-proc", "divided-rectangle", "divided-process")
+            put(TRIANGLE, "tri", "extract", "triangle")
+            put(WINDOW_PANE, "win-pane", "internal-storage", "window-pane")
+            put(FILLED_CIRCLE, "f-circ", "junction", "filled-circle")
+            put(NOTCHED_PENTAGON, "notch-pent", "loop-limit", "notched-pentagon")
+            put(FLIPPED_TRIANGLE, "flip-tri", "manual-file", "flipped-triangle")
+            put(SLOPED_RECTANGLE, "sl-rect", "manual-input", "sloped-rectangle")
+            put(DOCUMENTS, "docs", "documents", "st-doc", "stacked-document")
+            put(STACKED_RECTANGLE, "st-rect", "procs", "processes", "stacked-rectangle")
+            put(BOW_TIE_RECTANGLE, "bow-rect", "stored-data", "bow-tie-rectangle")
+            put(CROSSED_CIRCLE, "cross-circ", "summary", "crossed-circle")
+            put(TAGGED_DOCUMENT, "tag-doc", "tagged-document")
+            put(TAGGED_RECTANGLE, "tag-rect", "tagged-rectangle", "tag-proc", "tagged-process")
+            put(FLAG, "flag", "paper-tape")
+            put(ODD, "odd")
+            put(LINED_DOCUMENT, "lin-doc", "lined-document")
+            put(STATE, "state")
+            put(CHOICE, "choice")
+            put(NOTE, "note")
+            put(COMPOSITE, "composite")
+            put(ANCHOR, "anchor")
+            put(ICON, "icon")
+        }
+
+        // The vertex types Mermaid's bracket syntax sets (flow.jison), for reading its database.
+        private val BRACKET_TYPES: HashMap<String, NodeShape> = HashMap<String, NodeShape>().also { m ->
+            m["square"] = RECTANGLE
+            m["round"] = ROUND
+            m["ellipse"] = ELLIPSE
+            m["inv_trapezoid"] = INV_TRAPEZOID
+            m["lean_right"] = LEAN_RIGHT
+            m["lean_left"] = LEAN_LEFT
+        }
+
+        /** The shape shape data's `shape: [name]` gives, or null when Mermaid 12.2.0 has no such name. */
+        public fun forName(name: String): NodeShape? = NAMES[name]
+
+        /**
+         * The shape for a vertex type as Mermaid's database holds it: a bracket type such as `square`
+         * or `lean_right`, a shape data name, or null for a node with no shape.
+         */
+        public fun forMermaidType(type: String?): NodeShape? {
+            if (type == null) return RECTANGLE
+            return BRACKET_TYPES[type] ?: NAMES[type]
+        }
+    }
+}
+
+/**
+ * What shape data (`A@{ … }`) says about a node's icon or image: Mermaid's `icon`, `img`, `form`,
+ * `pos`, `constraint`, `w` and `h`, each null when not given. merfolk does not fetch icons or images;
+ * the scene draws a placeholder box where they go (conformance/README.md, layout choice 12).
+ *
+ * @property icon the icon name, such as `fa:bell`.
+ * @property image the image URL.
+ * @property form the icon's frame: `square`, `circle`, `rounded`, or anything else for none.
+ * @property pos where the label goes: `t` above, anything else below.
+ * @property constraint `on` to keep the image's aspect ratio.
+ * @property width the asset width (`w`), when given and not 0.
+ * @property height the asset height (`h`), when given and not 0.
+ */
+@MerfolkPreview
+public class NodeAsset(
+    public val icon: String? = null,
+    public val image: String? = null,
+    public val form: String? = null,
+    public val pos: String? = null,
+    public val constraint: String? = null,
+    public val width: Double? = null,
+    public val height: Double? = null,
+) {
+    override fun equals(other: Any?): Boolean =
+        other is NodeAsset && icon == other.icon && image == other.image && form == other.form && pos == other.pos &&
+            constraint == other.constraint && width == other.width && height == other.height
+
+    override fun hashCode(): Int {
+        var result = icon?.hashCode() ?: 0
+        result = 31 * result + (image?.hashCode() ?: 0)
+        result = 31 * result + (form?.hashCode() ?: 0)
+        result = 31 * result + (pos?.hashCode() ?: 0)
+        result = 31 * result + (constraint?.hashCode() ?: 0)
+        result = 31 * result + (width?.hashCode() ?: 0)
+        result = 31 * result + (height?.hashCode() ?: 0)
+        return result
+    }
+
+    override fun toString(): String = "NodeAsset(icon=$icon, image=$image, form=$form, pos=$pos, constraint=$constraint, width=$width, height=$height)"
 }
 
 @MerfolkPreview
@@ -58,6 +366,10 @@ public enum class EdgeHead {
  * @property shape the last shape given; [NodeShape.RECTANGLE] if none.
  * @property range the occurrence that last gave the node a label and shape, or its first mention if none did.
  * @property parent the id of the innermost cluster the node is in, or null when it is in none.
+ * @property markdown true when Mermaid reads the label as Markdown: a label given in shape data
+ *   (`A@{ label: "…" }`) without `labelType: text` or `string`. The text is kept as written (no
+ *   trimming), with `<br>` turned into `\n`; merfolk draws it as plain text for now.
+ * @property asset the icon or image shape data gives the node, or null.
  */
 @MerfolkPreview
 public class FlowNode(
@@ -67,10 +379,13 @@ public class FlowNode(
     public val shape: NodeShape,
     public val range: SourceRange,
     public val parent: String? = null,
+    public val markdown: Boolean = false,
+    public val asset: NodeAsset? = null,
 ) {
     override fun equals(other: Any?): Boolean =
         other is FlowNode && id == other.id && elementId == other.elementId && label == other.label &&
-            shape == other.shape && range == other.range && parent == other.parent
+            shape == other.shape && range == other.range && parent == other.parent && markdown == other.markdown &&
+            asset == other.asset
 
     override fun hashCode(): Int {
         var result = id.hashCode()
@@ -79,11 +394,14 @@ public class FlowNode(
         result = 31 * result + shape.hashCode()
         result = 31 * result + range.hashCode()
         result = 31 * result + (parent?.hashCode() ?: 0)
+        result = 31 * result + markdown.hashCode()
+        result = 31 * result + (asset?.hashCode() ?: 0)
         return result
     }
 
     override fun toString(): String =
-        "FlowNode($elementId, \"$label\", $shape, $range" + (if (parent == null) "" else ", parent=$parent") + ")"
+        "FlowNode($elementId, \"$label\", $shape, $range" + (if (parent == null) "" else ", parent=$parent") +
+            (if (markdown) ", markdown" else "") + (if (asset == null) "" else ", $asset") + ")"
 }
 
 /**

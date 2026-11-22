@@ -196,12 +196,12 @@ class StreamingSessionTest {
     @Test
     fun problemsAreHeldBackUntilFinal() {
         val session = StreamingSession()
-        val streaming = render(session.update("flowchart TD\nA[[sub]] --> B\nC --> D\n", false))
+        val streaming = render(session.update("flowchart TD\nA@{x: [1]} --> B\nC --> D\n", false))
         assertTrue(streaming.diagnostics.isEmpty())
-        assertEquals(listOf(DiagnosticCode.UNSUPPORTED_SHAPE), streaming.heldBack.map { it.code })
+        assertEquals(listOf(DiagnosticCode.UNSUPPORTED_SYNTAX), streaming.heldBack.map { it.code })
         assertEquals(listOf("node:C", "node:D", "edge:C->D#0"), ids(streaming))
-        val final = render(session.update("flowchart TD\nA[[sub]] --> B\nC --> D\n", true))
-        assertEquals(listOf(DiagnosticCode.UNSUPPORTED_SHAPE), final.diagnostics.map { it.code })
+        val final = render(session.update("flowchart TD\nA@{x: [1]} --> B\nC --> D\n", true))
+        assertEquals(listOf(DiagnosticCode.UNSUPPORTED_SYNTAX), final.diagnostics.map { it.code })
         assertTrue(final.heldBack.isEmpty())
     }
 

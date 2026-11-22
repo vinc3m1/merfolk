@@ -135,7 +135,9 @@ internal object MermaidOracle {
     }
 
     private val TOP_KEYS = listOf("classDefs", "diagramType", "direction", "edges", "subgraphs", "vertices")
-    private val VERTEX_KEYS = listOf("id", "label", "labelType", "shape")
+    private val VERTEX_KEYS = listOf(
+        "id", "label", "labelType", "shape", "icon", "img", "form", "pos", "constraint", "assetWidth", "assetHeight",
+    )
     private val EDGE_KEYS = listOf("end", "id", "label", "labelType", "length", "start", "stroke", "type")
     private val SUBGRAPH_KEYS = listOf("dir", "id", "labelType", "nodes", "title")
 
@@ -182,16 +184,20 @@ internal object MermaidOracle {
             val id = string(v, "id")
             if (id != node.id) c.bug("$path.id: Mermaid ${quote(id)}, merfolk ${quote(node.id)}")
             compareLabel("$path.label", string(v, "label"), node.label, c)
-            if (optionalString(v, "labelType") == "markdown") c.bug("$path.labelType: markdown, not modelled by merfolk")
-            val shape = optionalString(v, "shape")
-            val expected = when (node.shape) {
-                NodeShape.RECTANGLE -> shape == null || shape == "square"
-                NodeShape.ROUND -> shape == "round"
-                NodeShape.STADIUM -> shape == "stadium"
-                NodeShape.DIAMOND -> shape == "diamond"
-                NodeShape.CIRCLE -> shape == "circle"
+            val markdown = optionalString(v, "labelType") == "markdown"
+            if (markdown != node.markdown) {
+                c.bug("$path.labelType: Mermaid ${optionalString(v, "labelType") ?: "null"}, merfolk ${if (node.markdown) "markdown" else "not markdown"}")
             }
-            if (!expected) c.bug("$path.shape: Mermaid ${shape ?: "null"}, merfolk ${node.shape.name.lowercase()}")
+            val shape = optionalString(v, "shape")
+            if (NodeShape.forMermaidType(shape) != node.shape) c.bug("$path.shape: Mermaid ${shape ?: "null"}, merfolk ${node.shape.modelName}")
+            val asset = node.asset
+            compareText("$path.icon", optionalString(v, "icon"), asset?.icon, c)
+            compareText("$path.img", optionalString(v, "img"), asset?.image, c)
+            compareText("$path.form", optionalString(v, "form"), asset?.form, c)
+            compareText("$path.pos", optionalString(v, "pos"), asset?.pos, c)
+            compareText("$path.constraint", optionalString(v, "constraint"), asset?.constraint, c)
+            compareNumber("$path.assetWidth", v.members["assetWidth"], asset?.width, c)
+            compareNumber("$path.assetHeight", v.members["assetHeight"], asset?.height, c)
         }
 
         val edges = array(db, "edges")
@@ -291,6 +297,21 @@ internal object MermaidOracle {
         if (lineBreaks(mermaid) == ours) return
         val problem = "$field: Mermaid ${quote(mermaid)}, merfolk ${quote(ours)}"
         if (hasHtml(mermaid) || hasHtml(ours)) c.html(problem) else c.bug(problem)
+    }
+
+    /** An icon or image field: Mermaid's value (left out when not set) and merfolk's, exactly. */
+    private fun compareText(field: String, mermaid: String?, ours: String?, c: Comparison) {
+        if (mermaid != ours) c.bug("$field: Mermaid ${mermaid?.let { quote(it) } ?: "none"}, merfolk ${ours?.let { quote(it) } ?: "none"}")
+    }
+
+    /** `assetWidth` or `assetHeight`: Mermaid's number (left out when not set) and merfolk's, as numbers. */
+    private fun compareNumber(field: String, mermaid: JsonValue?, ours: Double?, c: Comparison) {
+        val value = when (mermaid) {
+            null, JsonNull -> null
+            is JsonNumber -> mermaid.token.toDouble()
+            else -> throw JsonException("$field must be a number or null")
+        }
+        if (value != ours) c.bug("$field: Mermaid ${value ?: "none"}, merfolk ${ours ?: "none"}")
     }
 
     private fun hasHtml(s: String): Boolean = s.indexOf('<') >= 0 || s.indexOf('>') >= 0 || s.indexOf('&') >= 0

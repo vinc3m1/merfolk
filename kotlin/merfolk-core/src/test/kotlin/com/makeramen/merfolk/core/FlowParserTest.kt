@@ -154,12 +154,12 @@ class FlowParserTest {
 
     @Test
     fun unsupportedSyntaxIsAnErrorInStrictAndAWarningInLenient() {
-        val source = "graph TD\nstyle A fill:#f00\nA --> B\nclassDef c fill:#f00\nC[[sub]]\nD --x E\nF & G\nH:::c"
+        val source = "graph TD\nstyle A fill:#f00\nA --> B\nclassDef c fill:#f00\nC@{a: [1]}\nD --x E\nF & G\nH:::c"
         val s = strict(source)
         assertEquals(listOf("MF2001"), codes(s))
         assertNull(s.model)
         val l = lenient(source)
-        assertEquals(listOf("MF2001", "MF2001", "MF2002", "MF2003", "MF2004", "MF2004"), codes(l))
+        assertEquals(listOf("MF2001", "MF2001", "MF2004", "MF2003", "MF2004", "MF2004"), codes(l))
         assertTrue(l.diagnostics.all { it.severity == Severity.WARNING })
         assertEquals(listOf("A", "B"), model(l).nodes.map { it.id })
     }

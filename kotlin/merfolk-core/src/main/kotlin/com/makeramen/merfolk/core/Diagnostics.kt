@@ -47,10 +47,16 @@ public class DiagnosticCode private constructor(
         /** The input ended inside a label, string, edge label or subgraph (a `subgraph` with no `end`). */
         public val UNTERMINATED: DiagnosticCode = DiagnosticCode("MF1005")
 
+        /** Shape data names a shape Mermaid does not have, such as `A@{ shape: nope }`. */
+        public val UNKNOWN_SHAPE: DiagnosticCode = DiagnosticCode("MF1006")
+
+        /** Shape data Mermaid's YAML reader rejects, such as a key given twice. */
+        public val INVALID_SHAPE_DATA: DiagnosticCode = DiagnosticCode("MF1007")
+
         /** A statement merfolk does not support yet, such as `classDef` or `style`. */
         public val UNSUPPORTED_STATEMENT: DiagnosticCode = DiagnosticCode("MF2001")
 
-        /** A node shape merfolk does not support yet, such as `[[ ]]`. */
+        /** Was a node shape merfolk did not support. No longer reported: every Mermaid 12.2.0 shape is drawn. */
         public val UNSUPPORTED_SHAPE: DiagnosticCode = DiagnosticCode("MF2002")
 
         /** An edge merfolk does not support yet, such as `--x`, `<-->` or `~~~`. */
@@ -108,7 +114,7 @@ public class DiagnosticCode private constructor(
         /** Every code, in registry order. */
         public val ALL: List<DiagnosticCode> = listOf(
             NOT_A_FLOWCHART, INVALID_DIRECTION, UNEXPECTED_TOKEN, UNRECOGNIZED_TEXT, UNTERMINATED,
-            UNSUPPORTED_STATEMENT, UNSUPPORTED_SHAPE, UNSUPPORTED_EDGE, UNSUPPORTED_SYNTAX, REJECTED_BY_MERMAID,
+            UNKNOWN_SHAPE, INVALID_SHAPE_DATA, UNSUPPORTED_STATEMENT, UNSUPPORTED_SHAPE, UNSUPPORTED_EDGE, UNSUPPORTED_SYNTAX, REJECTED_BY_MERMAID,
             SUBGRAPH_CYCLE, SOURCE_TOO_LONG, TOO_MANY_NODES, TOO_MANY_EDGES, WORK_BUDGET_EXCEEDED,
             CANCELLED, TOO_LARGE_TO_LAY_OUT, SUBGRAPHS_TOO_DEEP, TOO_MANY_SUBGRAPHS, INVALID_THEME_COLOR,
             INTERNAL_ERROR,

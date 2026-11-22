@@ -155,6 +155,8 @@ public class ThemeMetrics(
     public val diagramPadding: Double = 8.0,
     /** How far the first self-loop on a node reaches out from it; each further one 8 more (Pele's 26). */
     public val selfLoopSize: Double = 26.0,
+    /** `flowchart.padding` (15), which most of Mermaid's other shapes pad their labels by (NodeShapes.kt). */
+    public val nodePadding: Double = 15.0,
 )
 
 /**

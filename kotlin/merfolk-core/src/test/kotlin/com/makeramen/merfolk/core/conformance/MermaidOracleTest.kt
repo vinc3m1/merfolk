@@ -101,11 +101,10 @@ class MermaidOracleTest {
     fun rejectCategories() {
         assertEquals("unsupported-classDef", category("graph TD\nclassDef c fill:#f00\n"))
         assertEquals("unsupported-style", category("graph TD\nA\nstyle A fill:#f00\n"))
-        assertEquals("unsupported-shape", category("graph TD\nA[[x]]\n"))
         assertEquals("unsupported-edge", category("graph TD\nA --x B\n"))
         assertEquals("unsupported-node-list", category("graph TD\nA & B --> C\n"))
         assertEquals("unsupported-class", category("graph TD\nA:::c\n"))
-        assertEquals("unsupported-shape-data", category("graph TD\nA@{ shape: rect }\n"))
+        assertEquals("unsupported-shape-data", category("graph TD\nA@{ label: [x] }\n"))
         assertEquals("unsupported-frontmatter", category("---\ntitle: t\n---\ngraph TD\nA\n"))
         assertEquals("unsupported-directive", category("%%{init: {}}%%\ngraph TD\nA\n"))
         assertEquals("bug-rejects-valid", category("graph TD\nA[]\n"))

@@ -190,7 +190,7 @@
       }
     },
     {
-      "complete": false,
+      "complete": true,
       "kind": "style",
       "range": {
         "end": 225,

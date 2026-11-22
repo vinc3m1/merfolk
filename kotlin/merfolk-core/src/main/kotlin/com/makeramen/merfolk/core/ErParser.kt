@@ -362,13 +362,31 @@ internal class ErParser(private val ctx: ParseContext) {
         }
         if (isClassDef) addClass(ids, styles) else addCssStyles(ids, styles)
         hand(tokenText(i))
-        // The separator is the statement's: a `;` or a line break taken here, EOF left for the loop.
-        if (sep == ErTok.EOF) {
-            statement(i, k, StatementKind.STYLE)
-            return k
+        return separated(i, k, StatementKind.STYLE)
+    }
+
+    /**
+     * Records the statement from token [i] whose separator (`;`, a line break or EOF) is token [k],
+     * and returns the token after it. It is complete when the source holds the separator; EOF is left
+     * for the loop.
+     */
+    private fun separated(i: Int, k: Int, kind: StatementKind): Int {
+        val s = start(i)
+        when (type(k)) {
+            ErTok.SEMI -> {
+                ctx.addStatement(s, end(k), kind, true)
+                return k + 1
+            }
+            ErTok.NEWLINE -> {
+                val real = start(k) < ctx.virtualNewline
+                ctx.addStatement(s, if (real) start(k) + 1 else end(k - 1), kind, real)
+                return k + 1
+            }
+            else -> {
+                statement(i, k, kind)
+                return k
+            }
         }
-        statement(i, k + 1, StatementKind.STYLE)
-        return k + 1
     }
 
     /**
@@ -608,12 +626,7 @@ internal class ErParser(private val ctx: ParseContext) {
             return -(k + 1)
         }
         frames.add(Frame(id, title, start(i), end(k - 1)))
-        if (sep == ErTok.EOF) {
-            statement(i, k, StatementKind.SUBGRAPH)
-            return k
-        }
-        statement(i, k + 1, StatementKind.SUBGRAPH)
-        return k + 1
+        return separated(i, k, StatementKind.SUBGRAPH)
     }
 
     private fun closeSubgraph(i: Int): Int {

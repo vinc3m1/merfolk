@@ -1,5 +1,7 @@
 package com.makeramen.merfolk.core
 
+import com.makeramen.merfolk.core.layout.pele.PeleLayout
+
 // The state diagram family's entry points: internal. Port changes line by line to StateFamily.swift.
 //
 // The parser is StateLexer.kt and StateParser.kt (Mermaid 12.2.0's stateDiagram.jison and StateDB),
@@ -41,8 +43,12 @@ internal object StateFamily {
      */
     fun parse(context: ParseContext): ParseResult = StateParser(context).parse()
 
-    /** [Merfolk.scene] for [model]: measure, lay out and build the scene, or say why not. */
-    @Suppress("UNUSED_PARAMETER")
+    /**
+     * [Merfolk.scene] for [model]: measure, lay out and build the scene, or say why not. Under
+     * [LayoutPolicy.ADAPTIVE], a top level that runs across (LR, RL) and does not fit [viewport] at
+     * readable size is drawn down instead (TB, BT) when that is narrower, as Pele's `turnToFit` does;
+     * after a flip ([prior]) the narrower of the two is kept.
+     */
     fun scene(
         model: StateModel,
         measurer: TextMeasurer,
@@ -51,13 +57,109 @@ internal object StateFamily {
         viewport: Viewport,
         policy: LayoutPolicy,
         prior: AdaptationDecision?,
-    ): SceneResult = Families.notDrawnYet("State diagrams")
+    ): SceneResult {
+        val items = model.nodes.size.toLong() + model.edges.size.toLong()
+        if (items > PeleLayout.MAX_ITEMS.toLong()) {
+            val message = "The diagram has $items nodes, subgraphs and edges to lay out; the limit is ${PeleLayout.MAX_ITEMS}"
+            return SceneResult(null, listOf(Diagnostic(DiagnosticCode.TOO_LARGE_TO_LAY_OUT, Severity.ERROR, message, diagramRange(model))))
+        }
+        val budget = viewport.budget(theme.metrics.fontSize)
+        var direction = model.direction
+        val outcome = StateLayout.layout(model, measurer, theme, control, direction)
+        if (control.stopReason != null) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
+        var laidOut = outcome.laidOut ?: return SceneResult(null, listOf(Merfolk.internalErrorDiagnostic(outcome.error ?: "layout failed")))
+        var layouts = 1
+        val adaptations = ArrayList<String>()
+        var decision = AdaptationDecision.NONE
+        val across = direction == FlowDirection.LR || direction == FlowDirection.RL
+        if (policy == LayoutPolicy.ADAPTIVE && budget != Double.POSITIVE_INFINITY && across && (laidOut.width > budget || prior?.flipped == true)) {
+            val down = if (direction == FlowDirection.RL) FlowDirection.BT else FlowDirection.TB
+            val turned = StateLayout.layout(model, measurer, theme, control, down)
+            layouts++
+            if (control.stopReason != null) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
+            val t = turned.laidOut
+            if (t != null && t.width < laidOut.width) {
+                laidOut = t
+                direction = down
+                adaptations.add(Adaptations.FLIP_DIRECTION)
+                decision = AdaptationDecision.FLIPPED
+            }
+        }
+        val size = theme.metrics.fontSize
+        val floor = viewport.widthClass.floor
+        val fitTextSize = if (!viewport.widthClass.isBounded || !(laidOut.width > floor)) size else size * (floor / laidOut.width)
+        val report = AdaptationReport(
+            adaptations, laidOut.measurerFallback, policy, viewport.widthClass, direction, null, 0,
+            laidOut.width <= budget, fitTextSize, layouts, layouts, decision,
+        )
+        val scene = StateScene.build(model, laidOut, theme, report, control)
+        if (control.stopReason != null) return SceneResult(null, listOf(Merfolk.stopDiagnostic(control)))
+        return SceneResult(scene, emptyList())
+    }
 
-    /** [EstimatedSize.of] for [model], before it is fitted to a width: counts only, no text measured. */
-    @Suppress("UNUSED_PARAMETER")
-    fun estimate(model: StateModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = EstimatedSize.ZERO
+    /** From the start of the earliest node or edge range to the end of the latest. */
+    private fun diagramRange(model: StateModel): SourceRange {
+        var first: SourceRange? = null
+        var last: SourceRange? = null
+        for (n in model.nodes) {
+            if (first == null || n.range.start < first.start) first = n.range
+            if (last == null || n.range.end > last.end) last = n.range
+        }
+        for (e in model.edges) {
+            if (first == null || e.range.start < first.start) first = e.range
+            if (last == null || e.range.end > last.end) last = e.range
+        }
+        if (first == null || last == null) return SourceRange(0, 0, 1, 1, 1, 1)
+        return SourceRange(first.start, last.end, first.startLine, first.startColumn, last.endLine, last.endColumn)
+    }
+
+    /**
+     * [EstimatedSize.of] for [model], before it is fitted to a width: counts only, no text measured.
+     * States laid out in ranks of up to six, at a typical state's size and Pele's state spacing, with
+     * the composite states' padding; under [LayoutPolicy.ADAPTIVE], turned down when that fits where
+     * across does not, as the scene does.
+     */
+    fun estimate(model: StateModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize {
+        var states = 0
+        var composites = 0
+        for (node in model.nodes) {
+            if (node.isGroup) {
+                if (node.shape == StateShape.COMPOSITE) composites++
+            } else {
+                states++
+            }
+        }
+        if (states == 0 && composites == 0) return EstimatedSize.ZERO
+        val authored = guess(states, composites, model.direction)
+        if (policy != LayoutPolicy.ADAPTIVE) return authored
+        val budget = viewport.budget(Theme.NEO_LITE.metrics.fontSize)
+        if (authored.width <= budget) return authored
+        if (model.direction != FlowDirection.LR && model.direction != FlowDirection.RL) return authored
+        val turned = guess(states, composites, if (model.direction == FlowDirection.RL) FlowDirection.BT else FlowDirection.TB)
+        return if (turned.width < authored.width) turned else authored
+    }
+
+    private fun guess(states: Int, composites: Int, direction: FlowDirection): EstimatedSize {
+        val m = Theme.NEO_LITE.metrics
+        val n = if (states > 0) states else 1
+        val nodeWidth = 100.0
+        val nodeHeight = m.fontSize * 1.25 + 20.0
+        val breadth = 1 + (n - 1) / 6
+        val ranks = (n + breadth - 1) / breadth
+        val room = composites * 32.0
+        val pad = m.diagramPadding * 2.0
+        val across = breadth.toDouble()
+        val along = ranks.toDouble()
+        return if (direction == FlowDirection.LR || direction == FlowDirection.RL) {
+            EstimatedSize(pad + room + along * nodeWidth + (along - 1.0) * 44.0, pad + room + across * nodeHeight + (across - 1.0) * 40.0)
+        } else {
+            EstimatedSize(pad + room + across * nodeWidth + (across - 1.0) * 40.0, pad + room + along * nodeHeight + (along - 1.0) * 44.0)
+        }
+    }
 
     /** [model] drawn in [direction], for the streaming session's direction hold. */
-    @Suppress("UNUSED_PARAMETER")
-    fun withDirection(model: StateModel, direction: FlowDirection): StateModel = model
+    fun withDirection(model: StateModel, direction: FlowDirection): StateModel = StateModel(
+        direction, model.nodes, model.edges, model.classDefs, model.links, model.accTitle, model.accDescr, model.title,
+        model.themeVariables, model.markdownAutoWrap, model.declaredDirection,
+    )
 }

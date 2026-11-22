@@ -1,0 +1,15 @@
+stateDiagram-v2
+    direction LR
+    [*] --> First
+    state First {
+        direction TB
+        [*] --> second
+        second --> third
+    }
+    First --> Last
+    Last --> First : back
+    First --> [*]
+    classDef bad fill:#f96,stroke:#333,stroke-width:3px,color:white
+    class Last bad
+    style third fill:#9cf
+    click Last "https://example.com" "More"

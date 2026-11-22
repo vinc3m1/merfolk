@@ -288,6 +288,7 @@ struct PlannerAdaptTests {
         let sources = [
             wide,
             "stateDiagram-v2\n  direction LR\n  [*] --> Writing --> Reviewing --> Merging --> Releasing --> Shipping --> [*]\n",
+            "classDiagram\n  direction LR\n  Customer --> Order : places\n  Order *-- LineItem\n  LineItem --> Product\n  Product --> Supplier\n  Supplier --> Warehouse\n",
         ]
         for source in sources {
             let model = try #require(Merfolk().parse(source).model)

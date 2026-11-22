@@ -174,7 +174,8 @@ internal object QuadrantScene {
         val headerRange = SourceRange(0, 0, 1, 1, 1, 1)
 
         // Reading order: the axes, then each quadrant with the points in it (1 top right, 2 top left,
-        // 3 bottom left, 4 bottom right; a point on a middle line is in the quadrant above or right).
+        // 3 bottom left, 4 bottom right; a point on a middle line is in the quadrant above or right). A
+        // point has no `parent`: its label may cross its quadrant's edge.
         val quadrantOf = IntArray(model.points.size)
         for (i in model.points.indices) {
             val p = model.points[i]
@@ -253,7 +254,7 @@ internal object QuadrantScene {
             val bounds = Box(bx0, y - reach, bx1 - bx0, by1 - (y - reach))
             val spoken = p.label + ", x " + JsNumber.string(p.x) + ", y " + JsNumber.string(p.y)
             pointElements.add(
-                SceneElement(p.elementId, ElementKind.NODE, bounds, HitShape.RoundedRect(bounds, 0.0), null, spoken, pointOrder[i], "quadrant:${quadrantOf[i]}", p.range),
+                SceneElement(p.elementId, ElementKind.NODE, bounds, HitShape.RoundedRect(bounds, 0.0), null, spoken, pointOrder[i], null, p.range),
             )
         }
         for (i in model.points.indices.reversed()) pointOps[i]?.let { ops.add(it) }

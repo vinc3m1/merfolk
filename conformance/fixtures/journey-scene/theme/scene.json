@@ -22,7 +22,7 @@
       "id": "task:0",
       "kind": "node",
       "labelBounds": null,
-      "parent": "section:0",
+      "parent": null,
       "sourceRange": {
         "end": 116,
         "endColumn": 16,

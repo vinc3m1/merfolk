@@ -157,7 +157,8 @@ enum JourneyScene {
         let elements: [SceneElement]
     }
 
-    /// One run of consecutive tasks of one section, as Mermaid draws a section box over them.
+    /// One run of consecutive tasks of one section, as Mermaid draws a section box over them. The tasks
+    /// are read after their section but have no `parent`: they hang below it, not inside it.
     private struct Run {
         let first: Int
         let count: Int
@@ -295,7 +296,6 @@ enum JourneyScene {
             if !control.charge(run.count) { return nil }
             let num = run.number < 0 ? 0 : run.number % sectionFills
             let fill = ColorRef.token(fillType(num))
-            var parent: String?
             if run.number >= 0 {
                 let x = Double(run.first) * (taskMargin + taskWidth) + margin
                 let w = taskWidth * Double(run.count) + marginX * Double(run.count - 1)
@@ -314,7 +314,6 @@ enum JourneyScene {
                     )
                 )
                 readingOrder += 1
-                parent = id
                 if box.x + box.width > right { right = box.x + box.width }
             }
             for i in run.first..<(run.first + run.count) {
@@ -344,7 +343,7 @@ enum JourneyScene {
                 let boundsTop = box.y - 8.0
                 let bounds = Box(x, boundsTop, taskWidth, b - boundsTop)
                 nodeElements.append(
-                    SceneElement(t.elementId, .node, bounds, .roundedRect(HitShape.RoundedRect(box, 3.0)), nil, spoken(t), readingOrder, parent, t.range)
+                    SceneElement(t.elementId, .node, bounds, .roundedRect(HitShape.RoundedRect(box, 3.0)), nil, spoken(t), readingOrder, nil, t.range)
                 )
                 readingOrder += 1
                 if b > bottom { bottom = b }
@@ -520,7 +519,6 @@ enum JourneyScene {
             if !control.charge(run.count) { return nil }
             let num = run.number < 0 ? 0 : run.number % sectionFills
             let fill = ColorRef.token(fillType(num))
-            var parent: String?
             if run.number >= 0 {
                 let req = TextRequest(run.section, size: fontSize, maxWidth: room - 2.0 * cardPadX, weight: 700)
                 let m = try measure.one(req)
@@ -540,7 +538,6 @@ enum JourneyScene {
                     )
                 )
                 readingOrder += 1
-                parent = id
                 y += box.height + 8.0
             }
             for i in run.first..<(run.first + run.count) {
@@ -591,7 +588,7 @@ enum JourneyScene {
                 }
                 ops.append(.group(DrawOp.Group(t.elementId, groupOps)))
                 nodeElements.append(
-                    SceneElement(t.elementId, .node, box, .roundedRect(HitShape.RoundedRect(box, 3.0)), nil, spoken(t), readingOrder, parent, t.range)
+                    SceneElement(t.elementId, .node, box, .roundedRect(HitShape.RoundedRect(box, 3.0)), nil, spoken(t), readingOrder, nil, t.range)
                 )
                 readingOrder += 1
                 y += h

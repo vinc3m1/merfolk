@@ -169,7 +169,8 @@ enum QuadrantScene {
         let headerRange = SourceRange(start: 0, end: 0, startLine: 1, startColumn: 1, endLine: 1, endColumn: 1)
 
         // Reading order: the axes, then each quadrant with the points in it (1 top right, 2 top left,
-        // 3 bottom left, 4 bottom right; a point on a middle line is in the quadrant above or right).
+        // 3 bottom left, 4 bottom right; a point on a middle line is in the quadrant above or right). A
+        // point has no `parent`: its label may cross its quadrant's edge.
         var quadrantOf = [Int](repeating: 0, count: model.points.count)
         for i in model.points.indices {
             let p = model.points[i]
@@ -271,8 +272,7 @@ enum QuadrantScene {
             let spoken = p.label + ", x " + JsNumber.string(p.x) + ", y " + JsNumber.string(p.y)
             pointElements.append(
                 SceneElement(
-                    p.elementId, .node, bounds, .roundedRect(HitShape.RoundedRect(bounds, 0.0)), nil, spoken, pointOrder[i],
-                    "quadrant:" + String(quadrantOf[i]), p.range
+                    p.elementId, .node, bounds, .roundedRect(HitShape.RoundedRect(bounds, 0.0)), nil, spoken, pointOrder[i], nil, p.range
                 )
             )
         }

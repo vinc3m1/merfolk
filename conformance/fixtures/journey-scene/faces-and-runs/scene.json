@@ -54,7 +54,7 @@
       "id": "task:1",
       "kind": "node",
       "labelBounds": null,
-      "parent": "section:0",
+      "parent": null,
       "sourceRange": {
         "end": 77,
         "endColumn": 27,
@@ -86,7 +86,7 @@
       "id": "task:2",
       "kind": "node",
       "labelBounds": null,
-      "parent": "section:0",
+      "parent": null,
       "sourceRange": {
         "end": 94,
         "endColumn": 17,
@@ -118,7 +118,7 @@
       "id": "task:3",
       "kind": "node",
       "labelBounds": null,
-      "parent": "section:1",
+      "parent": null,
       "sourceRange": {
         "end": 123,
         "endColumn": 15,
@@ -150,7 +150,7 @@
       "id": "task:4",
       "kind": "node",
       "labelBounds": null,
-      "parent": "section:1",
+      "parent": null,
       "sourceRange": {
         "end": 149,
         "endColumn": 26,
@@ -182,7 +182,7 @@
       "id": "task:5",
       "kind": "node",
       "labelBounds": null,
-      "parent": "section:1",
+      "parent": null,
       "sourceRange": {
         "end": 168,
         "endColumn": 19,
@@ -214,7 +214,7 @@
       "id": "task:6",
       "kind": "node",
       "labelBounds": null,
-      "parent": "section:1",
+      "parent": null,
       "sourceRange": {
         "end": 191,
         "endColumn": 23,
@@ -246,7 +246,7 @@
       "id": "task:7",
       "kind": "node",
       "labelBounds": null,
-      "parent": "section:2",
+      "parent": null,
       "sourceRange": {
         "end": 223,
         "endColumn": 18,

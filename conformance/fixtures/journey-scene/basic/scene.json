@@ -26,7 +26,7 @@
       "id": "task:0",
       "kind": "node",
       "labelBounds": null,
-      "parent": "section:0",
+      "parent": null,
       "sourceRange": {
         "end": 71,
         "endColumn": 20,
@@ -58,7 +58,7 @@
       "id": "task:1",
       "kind": "node",
       "labelBounds": null,
-      "parent": "section:0",
+      "parent": null,
       "sourceRange": {
         "end": 94,
         "endColumn": 23,
@@ -90,7 +90,7 @@
       "id": "task:2",
       "kind": "node",
       "labelBounds": null,
-      "parent": "section:0",
+      "parent": null,
       "sourceRange": {
         "end": 118,
         "endColumn": 24,
@@ -122,7 +122,7 @@
       "id": "task:3",
       "kind": "node",
       "labelBounds": null,
-      "parent": "section:1",
+      "parent": null,
       "sourceRange": {
         "end": 161,
         "endColumn": 25,
@@ -154,7 +154,7 @@
       "id": "task:4",
       "kind": "node",
       "labelBounds": null,
-      "parent": "section:1",
+      "parent": null,
       "sourceRange": {
         "end": 181,
         "endColumn": 20,

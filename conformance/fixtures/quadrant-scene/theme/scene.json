@@ -26,7 +26,7 @@
       "id": "point:0",
       "kind": "node",
       "labelBounds": null,
-      "parent": "quadrant:1",
+      "parent": null,
       "sourceRange": {
         "end": 189,
         "endColumn": 36,

@@ -145,7 +145,10 @@ internal object JourneyScene {
 
     private class Built(val width: Double, val height: Double, val ops: List<DrawOp>, val elements: List<SceneElement>)
 
-    /** One run of consecutive tasks of one section, as Mermaid draws a section box over them. */
+    /**
+     * One run of consecutive tasks of one section, as Mermaid draws a section box over them. The tasks
+     * are read after their section but have no `parent`: they hang below it, not inside it.
+     */
     private class Run(val first: Int, val count: Int, val section: String, val number: Int)
 
     /** Mermaid's runs: a new one wherever a task's section differs from the one before's (the first compared with ""). */
@@ -273,7 +276,6 @@ internal object JourneyScene {
             if (!control.charge(run.count.toLong())) return null
             val num = if (run.number < 0) 0 else run.number % SECTION_FILLS
             val fill = ColorRef.Token(fillType(num))
-            var parent: String? = null
             if (run.number >= 0) {
                 val x = run.first * (TASK_MARGIN + TASK_WIDTH) + leftMargin
                 val w = TASK_WIDTH * run.count + MARGIN_X * (run.count - 1)
@@ -286,7 +288,6 @@ internal object JourneyScene {
                 clusterElements.add(
                     SceneElement(id, ElementKind.CLUSTER, box, HitShape.RoundedRect(box, 3.0), null, "Section: ${run.section}", readingOrder++, null, tasks[run.first].range),
                 )
-                parent = id
                 if (box.x + box.width > right) right = box.x + box.width
             }
             for (i in run.first until run.first + run.count) {
@@ -319,7 +320,7 @@ internal object JourneyScene {
                 }
                 val top = box.y - 8.0
                 val bounds = Box(x, top, TASK_WIDTH, b - top)
-                nodeElements.add(SceneElement(t.elementId, ElementKind.NODE, bounds, HitShape.RoundedRect(box, 3.0), null, spoken(t), readingOrder++, parent, t.range))
+                nodeElements.add(SceneElement(t.elementId, ElementKind.NODE, bounds, HitShape.RoundedRect(box, 3.0), null, spoken(t), readingOrder++, null, t.range))
                 if (b > bottom) bottom = b
                 if (x + TASK_WIDTH > right) right = x + TASK_WIDTH
             }
@@ -490,7 +491,6 @@ internal object JourneyScene {
             if (!control.charge(run.count.toLong())) return null
             val num = if (run.number < 0) 0 else run.number % SECTION_FILLS
             val fill = ColorRef.Token(fillType(num))
-            var parent: String? = null
             if (run.number >= 0) {
                 val req = TextRequest(run.section, fontSize, room - 2.0 * CARD_PAD_X, 700)
                 val m = measure.one(req)
@@ -498,7 +498,6 @@ internal object JourneyScene {
                 val id = "section:${run.number}"
                 ops.add(DrawOp.Group(id, listOf(DrawOp.Rect(box.x, box.y, box.width, box.height, 3.0, fill, Stroke(GREY, 1.0, emptyList())), middle(req, m, box, text))))
                 clusterElements.add(SceneElement(id, ElementKind.CLUSTER, box, HitShape.RoundedRect(box, 3.0), null, "Section: ${run.section}", readingOrder++, null, tasks[run.first].range))
-                parent = id
                 y += box.height + 8.0
             }
             for (i in run.first until run.first + run.count) {
@@ -535,7 +534,7 @@ internal object JourneyScene {
                     k++
                 }
                 ops.add(DrawOp.Group(t.elementId, groupOps))
-                nodeElements.add(SceneElement(t.elementId, ElementKind.NODE, box, HitShape.RoundedRect(box, 3.0), null, spoken(t), readingOrder++, parent, t.range))
+                nodeElements.add(SceneElement(t.elementId, ElementKind.NODE, box, HitShape.RoundedRect(box, 3.0), null, spoken(t), readingOrder++, null, t.range))
                 y += h
                 if (i + 1 < tasks.size) {
                     // The timeline, from card to card.

@@ -1,5 +1,5 @@
 // Ported from obsidianmd/pele@3a2f075 (1.13.0), src/svg/edges.ts: the route geometry only
-// (`sideReach`, `routePath`, `markerTrim`, `written`). Copyright (c) 2026 kepano. MIT License; the
+// (`sideReach`, `routePath`, `markerTrim`, `written`, `loopPath`). Copyright (c) 2026 kepano. MIT License; the
 // full notice is in THIRD_PARTY_NOTICES.md.
 //
 // Internal. Upstream builds an SVG path string; this port returns the same path as commands and
@@ -304,4 +304,46 @@ package func markerTrim(_ type: String) -> Double {
 package func written(_ v: Double) -> Double {
     let n = Js.round(v * 100)
     return n == 0.0 ? 0.0 : n / 100
+}
+
+// A self-loop beside a node of drawn size w by h: out of the side that lies across the flow and
+// back in. `k` counts the loops already on the node, so each one reaches a little further.
+// Also places the edge's label beyond the loop.
+// Upstream writes the path as a string; here it is M then one C, in [EdgePath.ops] and [EdgePath.args].
+package func loopPath(_ c: CNode, _ w: Double, _ h: Double, _ k: Int, _ sideways: Bool, _ base: Double, _ trim: Double, _ e: CEdge) -> EdgePath {
+    let half = (sideways ? w : h) / 2
+    let spread = Js.min(half - 4, 8.0 + Double(k) * 6)
+    let reach = base + Double(k) * 8
+    let len = Js.or(Js.hypotOf(reach, spread), 1.0)
+    // Local frame: `out` points away from the node, `along` runs along its side.
+    var args = [Double](repeating: 0.0, count: 8)
+    func at(_ i: Int, _ out: Double, _ along: Double) {
+        args[i] = sideways ? c.x + along : c.x + w / 2 + out
+        args[i + 1] = sideways ? c.y + h / 2 + out : c.y + along
+    }
+    let tx = (reach / len) * trim
+    let ty = (spread / len) * trim
+    if sideways {
+        e.labelX = c.x
+        e.labelY = c.y + h / 2 + reach + 4 + e.labelH / 2
+    } else {
+        e.labelX = c.x + w / 2 + reach + 4 + e.labelW / 2
+        e.labelY = c.y
+    }
+    at(0, 0.0, -spread)
+    at(2, reach, -spread * 2)
+    at(4, reach, spread * 2)
+    at(6, tx, spread + ty)
+    return EdgePath(
+        [PathOp.MOVE, PathOp.CUBIC],
+        args,
+        sideways ? c.x - spread : c.x + w / 2,
+        sideways ? c.y + h / 2 : c.y - spread,
+        sideways ? 0.0 : -1.0,
+        sideways ? -1.0 : 0.0,
+        sideways ? c.x + spread : c.x + w / 2,
+        sideways ? c.y + h / 2 : c.y + spread,
+        sideways ? -spread / len : -reach / len,
+        sideways ? -reach / len : -spread / len,
+    )
 }

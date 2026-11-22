@@ -378,4 +378,56 @@ struct PeleLayoutTests {
         #expect(written(1.005) == 1.0)
         #expect(written(-0.004).bitPattern == 0.0.bitPattern)
     }
+
+    @Test func aSelfLoopLeavesAcrossTheFlowAndComesBack() {
+        let c = cnode(80.0, 40.0)
+        c.x = 100.0
+        c.y = 50.0
+        let e = CEdge(0, 0, 1, 30.0, 14.0)
+        let path = loopPath(c, 80.0, 40.0, 0, false, 26.0, 7.0, e)
+        let len = Js.hypotOf(26.0, 8.0)
+        #expect(path.ops == [PathOp.MOVE, PathOp.CUBIC])
+        #expect(path.args == [140.0, 42.0, 166.0, 34.0, 166.0, 66.0, 140.0 + 26.0 / len * 7.0, 58.0 + 8.0 / len * 7.0])
+        #expect(path.ex == 140.0)
+        #expect(path.ey == 58.0)
+        #expect(path.edx == -26.0 / len)
+        #expect(path.edy == -8.0 / len)
+        // The label sits beyond the loop.
+        #expect(e.labelX == 140.0 + 26.0 + 4.0 + 15.0)
+        #expect(e.labelY == 50.0)
+        // Across the flow, the loop hangs below the node; a second loop reaches further.
+        let below = loopPath(c, 80.0, 40.0, 1, true, 26.0, 0.0, e)
+        #expect(below.args == [86.0, 70.0, 72.0, 104.0, 128.0, 104.0, 114.0, 70.0])
+        #expect(e.labelX == 100.0)
+        #expect(e.labelY == 70.0 + 34.0 + 4.0 + 7.0)
+    }
+
+    @Test func aClusterTitleMovesOutOfTheWayOfEdgesThroughTheTop() {
+        let c = cnode(200.0, 100.0)
+        c.x = 100.0
+        c.y = 100.0
+        let none = Crossings()
+        #expect(clusterTitleX(c, 40.0, none, 20.0) == 34.0)
+        #expect(clusterTitleX(c, 0.0, none, 20.0) == 100.0)
+        let one = Crossings()
+        markCrossings(one, [34.0, 20.0, 0.0, 34.0, 50.2, 0.0])
+        #expect(clusterTitleX(c, 40.0, one, 20.0) == 100.0)
+        #expect(!titleCrossed(c, 40.0, 100.0, one))
+        #expect(titleCrossed(c, 40.0, 34.0, one))
+        let all = Crossings()
+        markCrossings(all, [34.0, 50.0, 0.0, 100.0, 49.6, 0.0, 166.0, 50.0, 0.0])
+        #expect(clusterTitleX(c, 40.0, all, 20.0) == 34.0)
+        #expect(titleCrossed(c, 40.0, 34.0, all))
+    }
+
+    @Test func routeEndsAreOnTheSideTheyTouch() {
+        let c = cnode(100.0, 40.0)
+        c.x = 50.0
+        c.y = 20.0
+        #expect(endSide([60.0, 0.2, 0.0], 0, c) == 0)
+        #expect(endSide([0.0, 0.0, 0.0, 60.0, 40.0, 0.0], 3, c) == 2)
+        #expect(endSide([100.4, 20.0, 1.0], 0, c) == 1)
+        #expect(endSide([0.0, 10.0, 1.0], 0, c) == 3)
+        #expect(endSide([50.0, 20.0, 0.0], 0, c) == -1)
+    }
 }

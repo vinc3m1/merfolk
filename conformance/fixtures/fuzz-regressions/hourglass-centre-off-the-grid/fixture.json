@@ -1,0 +1,14 @@
+{
+  "description": "Six shapes in a row, planned for a phone: the hourglass lands at x = 498.137…, where its centre worked out from its bounds is an ulp off the point its two triangles meet at, so a tap at its centre missed it. Its hit shape is now its box (scene.json); edges still meet the bow tie.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk, from a Swift fuzzer finding",
+  "stages": [
+    "diagnostics",
+    "model",
+    "layout",
+    "scene",
+    "adapt"
+  ]
+}

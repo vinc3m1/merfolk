@@ -1,0 +1,50 @@
+{
+  "clusters": [],
+  "edges": [],
+  "height": 616.000,
+  "nodes": [
+    {
+      "centerX": 129.875,
+      "centerY": 56.438,
+      "height": 96.875,
+      "id": "node:A1",
+      "width": 243.750
+    },
+    {
+      "centerX": 129.875,
+      "centerY": 177.625,
+      "height": 65.500,
+      "id": "node:A2",
+      "width": 176.000
+    },
+    {
+      "centerX": 129.875,
+      "centerY": 299.019,
+      "height": 97.288,
+      "id": "node:A3",
+      "width": 168.750
+    },
+    {
+      "centerX": 129.875,
+      "centerY": 402.663,
+      "height": 30.000,
+      "id": "node:A4",
+      "width": 30.000
+    },
+    {
+      "centerX": 129.875,
+      "centerY": 492.663,
+      "height": 70.000,
+      "id": "node:A5",
+      "width": 35.000
+    },
+    {
+      "centerX": 129.875,
+      "centerY": 587.413,
+      "height": 39.500,
+      "id": "node:A6",
+      "width": 151.800
+    }
+  ],
+  "width": 260.000
+}

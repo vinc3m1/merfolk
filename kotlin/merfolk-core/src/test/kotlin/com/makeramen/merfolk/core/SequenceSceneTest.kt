@@ -41,4 +41,13 @@ class SequenceSceneTest {
             assertTrue(s.elements.any { it.id == "block:2" && it.kind == ElementKind.CLUSTER }, policy.name)
         }
     }
+
+    @Test
+    fun anEmptyLastBranchHasNoNegativeSize() {
+        // Mermaid ends the frame above an `else` with nothing after it; the fuzzer found the section's size.
+        val s = scene("sequenceDiagram\n  alt ok\n    A->>B: x\n  else no\n  end\n")
+        val e = assertNotNull(s.elements.firstOrNull { it.id == "block:2" })
+        assertEquals("else: no", e.accessibilityLabel)
+        assertTrue(e.bounds.height >= 0.0)
+    }
 }

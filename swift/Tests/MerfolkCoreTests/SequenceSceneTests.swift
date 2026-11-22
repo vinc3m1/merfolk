@@ -42,4 +42,12 @@ struct SequenceSceneTests {
             #expect(s.elements.contains { $0.id == "block:2" && $0.kind == .cluster }, "\(policy)")
         }
     }
+
+    @Test func anEmptyLastBranchHasNoNegativeSize() throws {
+        // Mermaid ends the frame above an `else` with nothing after it; the fuzzer found the section's size.
+        let s = try scene("sequenceDiagram\n  alt ok\n    A->>B: x\n  else no\n  end\n")
+        let e = try #require(s.elements.first { $0.id == "block:2" })
+        #expect(e.accessibilityLabel == "else: no")
+        #expect(e.bounds.height >= 0.0)
+    }
 }

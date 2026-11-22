@@ -248,7 +248,8 @@ internal object SequenceScene {
                 val d = model.events.getOrNull(loop.sectionEvents[i]) ?: continue
                 val top = sy(loop.sectionY[i])
                 val bottom = if (i + 1 < loop.sectionY.size) sy(loop.sectionY[i + 1]) else r.y + r.height
-                val dr = Box(r.x, top, r.width, bottom - top)
+                // An empty last section ends above its divider, as Mermaid draws it: no height, then.
+                val dr = Box(r.x, top, r.width, max(0.0, bottom - top))
                 elements.add(SceneElement(d.elementId ?: "", ElementKind.CLUSTER, dr, HitShape.RoundedRect(dr, 0.0), null, blockLabel(d), 0, null, d.range))
                 orderKeys.add(d.index)
             }

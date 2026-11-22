@@ -230,7 +230,8 @@ enum SequenceScene {
                 let d = model.events[ev]
                 let top = sy(loop.sectionY[i])
                 let bottom = i + 1 < loop.sectionY.count ? sy(loop.sectionY[i + 1]) : r.y + r.height
-                let dr = Box(r.x, top, r.width, bottom - top)
+                // An empty last section ends above its divider, as Mermaid draws it: no height, then.
+                let dr = Box(r.x, top, r.width, max(0.0, bottom - top))
                 elements.append(SceneElement(d.elementId ?? "", .cluster, dr, .roundedRect(HitShape.RoundedRect(dr, 0.0)), nil, blockLabel(d), 0, nil, d.range))
                 orderKeys.append(d.index)
             }

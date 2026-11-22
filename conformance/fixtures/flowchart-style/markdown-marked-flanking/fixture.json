@@ -1,0 +1,14 @@
+{
+  "description": "Emphasis next to emoji, arrows and currency signs, as marked 16 reads it: Unicode punctuation and symbols by code point.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "layout",
+    "scene"
+  ]
+}

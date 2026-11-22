@@ -859,22 +859,14 @@ public class MermaidView @JvmOverloads constructor(
         }
 
         /**
-         * The element's box in the view under the current zoom and pan. One panned out of the view
-         * keeps a sliver at the nearest edge, so swiping through the elements still reaches it (and
-         * focusing it pans it in).
+         * The element's box in the view under the current zoom and pan, clipped to the view. One
+         * panned out of the view keeps a sliver at the nearest edge, so swiping through the elements
+         * still reaches it (and focusing it pans it in).
          */
         private fun boundsOf(element: MermaidElement): Rect {
             val fit = diagramFit() ?: return Rect(0, 0, 1, 1)
-            val b = fit.viewBounds(element, MIN_A11Y_SIZE_DP)
-            val left = paddingLeft
-            val top = paddingTop
-            val right = width - paddingRight
-            val bottom = height - paddingBottom
-            val r = Rect((b[0] + left).toInt(), (b[1] + top).toInt(), (b[2] + left).toInt(), (b[3] + top).toInt())
-            if (right <= left || bottom <= top || Rect.intersects(r, Rect(left, top, right, bottom))) return r
-            val x0 = r.left.coerceIn(left, right - 1)
-            val y0 = r.top.coerceIn(top, bottom - 1)
-            return Rect(x0, y0, (r.right.coerceIn(left, right - 1)).coerceAtLeast(x0 + 1), (r.bottom.coerceIn(top, bottom - 1)).coerceAtLeast(y0 + 1))
+            val b = fit.accessibilityBox(element, MIN_A11Y_SIZE_DP, width - paddingLeft - paddingRight, height - paddingTop - paddingBottom)
+            return Rect(b[0] + paddingLeft, b[1] + paddingTop, b[2] + paddingLeft, b[3] + paddingTop)
         }
     }
 

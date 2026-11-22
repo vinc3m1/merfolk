@@ -47,6 +47,7 @@ class MermaidComposeZoomTest {
     private var state: MermaidState? = null
     private var tapped: MermaidTapEvent? = null
     private var zoom by mutableStateOf(MermaidZoom())
+    private var source by mutableStateOf(Samples.all[1].source) // the wide left-to-right sample
 
     private val diagramNode: SemanticsNodeInteraction get() = rule.onNodeWithTag("diagram")
 
@@ -54,7 +55,7 @@ class MermaidComposeZoomTest {
         rule.setContent {
             Column(Modifier.padding(16.dp)) {
                 Mermaid(
-                    source = Samples.all[1].source, // the wide left-to-right sample
+                    source = source,
                     style = MermaidStyle(colorScheme = MermaidColorScheme.Light),
                     zoom = zoom,
                     onTap = { tapped = it },
@@ -63,7 +64,7 @@ class MermaidComposeZoomTest {
                 )
             }
         }
-        rule.waitUntil(10_000) { state is MermaidState.Ready }
+        rule.waitUntil(30_000) { state is MermaidState.Ready }
         rule.waitForIdle()
     }
 
@@ -78,6 +79,13 @@ class MermaidComposeZoomTest {
         val box = rule.onNodeWithContentDescription(label).fetchSemanticsNode().boundsInRoot
         val root = diagramNode.fetchSemanticsNode().boundsInRoot
         return Offset(box.center.x - root.left, box.center.y - root.top)
+    }
+
+    private fun pinchAbout(c: Offset) {
+        diagramNode.performTouchInput {
+            pinch(c - Offset(100f, 0f), c - Offset(250f, 0f), c + Offset(100f, 0f), c + Offset(250f, 0f))
+        }
+        rule.waitForIdle()
     }
 
     private fun counters(): List<Int> = listOf(MermaidDebug.sceneBuilds, diagramNode.fetchSemanticsNode().size.height)
@@ -106,10 +114,7 @@ class MermaidComposeZoomTest {
         // Pinch about Validate: it stays under the fingers and grows (semantics bounds follow).
         val validate = widthOf("Validate")
         val c = centreOf("Validate")
-        diagramNode.performTouchInput {
-            pinch(c - Offset(100f, 0f), c - Offset(250f, 0f), c + Offset(100f, 0f), c + Offset(250f, 0f))
-        }
-        rule.waitForIdle()
+        pinchAbout(c)
         val zoomed = widthOf("Validate")
         assertTrue("$validate -> $zoomed", zoomed > validate * 2f)
         assertEquals(c.x, centreOf("Validate").x, 4f)
@@ -161,5 +166,32 @@ class MermaidComposeZoomTest {
         val root = diagramNode.fetchSemanticsNode().boundsInRoot
         diagramNode.performTouchInput { click(Offset(box.center.x - root.left, box.center.y - root.top)) }
         rule.runOnIdle { assertEquals("node:A", tapped?.id) }
+    }
+
+    @Test
+    fun zoomingALargeChartToTheMaximumKeepsEverySemanticsBoxInsideTheView() {
+        // A fan of 60 nodes, a 55-node chain and an edge from the far end of the fan to the chain's
+        // end: at 3x that edge is tens of thousands of pixels each way.
+        val fan = (0 until 60).joinToString("\n") { "  R --> C$it" }
+        val chain = (0 until 54).joinToString("\n") { "  K$it --> K${it + 1}" }
+        source = "flowchart TD\n$fan\n  C0 --> K0\n$chain\n  C59 --> K54\n"
+        setUp()
+        val actions = diagramNode.fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        val zoomIn = actions.first { it.label == "Zoom in" }
+        assertEquals(MermaidZoom().maxZoom, 3.0, 0.0)
+        repeat(6) {
+            rule.runOnIdle { zoomIn.action() }
+            rule.mainClock.advanceTimeBy(1_000)
+            rule.waitForIdle()
+        }
+        val root = diagramNode.fetchSemanticsNode().boundsInRoot
+        for (child in diagramNode.fetchSemanticsNode().children) {
+            val b = child.boundsInRoot
+            assertTrue("$b inside $root", b.left >= root.left - 0.5f && b.right <= root.right + 0.5f)
+            assertTrue("$b inside $root", b.top >= root.top - 0.5f && b.bottom <= root.bottom + 0.5f)
+        }
+        // Before the boxes were clipped, measuring this one threw (Constraints cannot hold its size).
+        val edge = (state as MermaidState.Ready).diagram.elements.first { it.id.startsWith("edge:C59->K54") }
+        assertTrue(rule.onNodeWithContentDescription(edge.label).fetchSemanticsNode().boundsInRoot.width > 0f)
     }
 }

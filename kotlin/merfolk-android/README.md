@@ -87,9 +87,10 @@ different chart) resets to the initial fit; streaming text that only grows does 
 ### Accessibility
 
 - Element nodes (View: `ExploreByTouchHelper` virtual views; Compose: semantics children) take their
-  bounds from the current transform, at least 12 dp on screen each way. An element panned fully out
-  of the view keeps a 1 px sliver at the nearest edge, so swiping through the elements still reaches
-  it. On the View, screen-reader or keyboard focus on an element pans it into view.
+  bounds from the current transform, at least 12 dp on screen each way, clipped to the view
+  (`DiagramFit.accessibilityBox`; unclipped, a long edge at 3x can pass 32767 px, past what Compose
+  constraints hold). An element panned fully out of the view keeps a 1 px sliver at the nearest
+  edge, so swiping through the elements still reaches it. On the View, screen-reader or keyboard focus on an element pans it into view.
 - The container is scrollable while the diagram overflows: scroll forward and backward (and left,
   right, up, down on the View) pan by 80 % of the view. Compose exposes the same through `scrollBy`
   and the horizontal and vertical scroll axis ranges.

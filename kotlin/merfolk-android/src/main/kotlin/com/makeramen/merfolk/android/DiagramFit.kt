@@ -54,6 +54,23 @@ public class DiagramFit(public val scale: Float, public val zoom: Float, public 
         return floatArrayOf(toViewX(left), toViewY(top), toViewX(left + w), toViewY(top + h))
     }
 
+    /**
+     * [element]'s accessibility box in a [width] x [height] px content box, in whole pixels as left,
+     * top, right, bottom: [viewBounds] clipped to the box, at least 1 px each way. An element panned
+     * fully out of the box keeps a 1 px sliver at the nearest edge, so swiping through the elements
+     * still reaches it. Clipping also keeps a zoomed-in element's box no bigger than the view, which
+     * Compose needs: its constraints cannot hold sizes much past 2^15 px.
+     */
+    public fun accessibilityBox(element: MermaidElement, minSizeDp: Float, width: Int, height: Int): IntArray {
+        if (width <= 0 || height <= 0) return intArrayOf(0, 0, 1, 1)
+        val b = viewBounds(element, minSizeDp)
+        val left = b[0].coerceIn(0f, (width - 1).toFloat()).toInt()
+        val top = b[1].coerceIn(0f, (height - 1).toFloat()).toInt()
+        val right = b[2].coerceIn(0f, width.toFloat()).toInt().coerceAtLeast(left + 1)
+        val bottom = b[3].coerceIn(0f, height.toFloat()).toInt().coerceAtLeast(top + 1)
+        return intArrayOf(left, top, right, bottom)
+    }
+
     public companion object {
         /** The fit of a [width] x [height] dp diagram into a [contentWidth] x [contentHeight] px box. */
         @JvmStatic

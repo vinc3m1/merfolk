@@ -239,4 +239,34 @@ class DiagramViewportTest {
         val b = v.fit().viewBounds(edge, 12f)
         assertTrue(b[3] - b[1] >= 12f * 2f - 1e-3f)
     }
+
+    @Test
+    fun accessibilityBoxesStayInsideTheViewAtAnyZoom() {
+        // A long chain and a long diagonal edge back to its top: at 3x the edge is far bigger than the view.
+        val chain = (0 until 40).joinToString("\n") { "  K$it --> K${it + 1}" }
+        val d = diagram("flowchart TD\n  R --> C0\n  R --> C1\n  C0 --> K0\n$chain\n  C1 --> K40\n")
+        val w = 1080
+        val h = 1800
+        val v = DiagramViewport()
+        v.update(d.width, d.height, 2.625f, w, h, 14.0, readable, 0.0, 0.0)
+        v.zoomTo(v.maxZoom, w / 2.0, h / 2.0)
+        val fit = v.fit()
+        val edge = d.elements.first { it.id.contains("C1") && it.id.contains("K40") }
+        val raw = fit.viewBounds(edge, 12f)
+        assertTrue("the raw box is taller than the view", raw[3] - raw[1] > 4f * h)
+        for (e in d.elements) {
+            val b = fit.accessibilityBox(e, 12f, w, h)
+            assertTrue("$e: $b", b[0] in 0 until w && b[1] in 0 until h)
+            assertTrue("$e", b[2] in b[0] + 1..w && b[3] in b[1] + 1..h)
+        }
+        // A visible element keeps its on-screen part; one panned out keeps a 1 px sliver at the nearest edge.
+        assertArrayEquals(intArrayOf(raw[0].coerceAtLeast(0f).toInt(), 0, raw[2].coerceAtMost(w.toFloat()).toInt(), h), fit.accessibilityBox(edge, 12f, w, h))
+        val top = d.elements.first { it.id == "node:R" }
+        val rb = fit.viewBounds(top, 12f)
+        assertTrue("R is above the view", rb[3] < 0f)
+        val sliver = fit.accessibilityBox(top, 12f, w, h)
+        assertEquals(0, sliver[1])
+        assertEquals(1, sliver[3])
+        assertArrayEquals(intArrayOf(0, 0, 1, 1), fit.accessibilityBox(top, 12f, 0, 0))
+    }
 }

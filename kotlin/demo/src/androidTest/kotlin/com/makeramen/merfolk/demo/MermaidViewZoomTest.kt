@@ -185,7 +185,13 @@ class MermaidViewZoomTest {
         assertTrue(onMain { v.accessibilityNodeProvider.performAction(View.NO_ID, zoomIn.id, null) })
         waitFor("zoomed by the action") { kotlin.math.abs(v.zoomLevel - zoom * 1.5) < 1e-6 }
         val zoomedBounds = bounds(0)
-        assertEquals(first.width() * 1.5, zoomedBounds.width().toDouble(), 3.0)
+        // Zoomed about the centre, the first node grows by 1.5 and its left part may leave the view:
+        // the node's bounds are the part on screen.
+        val raw = onMain { v.diagramFit()!!.viewBounds(v.diagram!!.elements[0], 12f) }
+        assertEquals(first.width() * 1.5, (raw[2] - raw[0]).toDouble(), 3.0)
+        val pad = onMain { v.paddingLeft }
+        assertEquals(pad + raw[0].coerceAtLeast(0f).toInt(), zoomedBounds.left)
+        assertEquals(pad + raw[2].toInt(), zoomedBounds.right)
         // Scrolling forward pans the diagram by most of a page; the first node's bounds move with it
         // until it leaves the view, where it keeps a sliver at the left edge so swiping still reaches it.
         val beforeScroll = onMain { v.diagramFit()!!.offsetX }

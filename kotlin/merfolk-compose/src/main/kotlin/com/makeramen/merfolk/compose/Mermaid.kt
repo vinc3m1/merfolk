@@ -469,7 +469,8 @@ private fun MermaidDiagramContent(
         holder.version // re-measure the semantics children on every pan and zoom (never the diagram)
         val fit = sync().fit()
         val elements = diagram.elements
-        val boxes = Array(elements.size) { accessibilityBox(fit.viewBounds(elements[it], MIN_A11Y_SIZE_DP), width, height) }
+        // Clipped to the view, so a zoomed-in element never asks for more than Constraints can hold.
+        val boxes = Array(elements.size) { fit.accessibilityBox(elements[it], MIN_A11Y_SIZE_DP, width, height) }
         val placeables = measurables.mapIndexed { i, measurable ->
             val b = boxes[i]
             measurable.measure(Constraints.fixed(b[2] - b[0], b[3] - b[1]))
@@ -478,28 +479,6 @@ private fun MermaidDiagramContent(
             placeables.forEachIndexed { i, placeable -> placeable.place(boxes[i][0], boxes[i][1]) }
         }
     }
-}
-
-/**
- * An element's semantics box in pixels: its bounds under the zoom and pan, or, when panned out of
- * the box, a sliver at the nearest edge so swiping through the elements still reaches it (as
- * `MermaidView` does). Left, top, right, bottom; at least 1 px each way.
- */
-private fun accessibilityBox(b: FloatArray, width: Int, height: Int): IntArray {
-    var left = b[0].toInt()
-    var top = b[1].toInt()
-    var right = b[2].toInt()
-    var bottom = b[3].toInt()
-    val visible = right > 0 && bottom > 0 && left < width && top < height
-    if (!visible && width > 0 && height > 0) {
-        left = left.coerceIn(0, width - 1)
-        top = top.coerceIn(0, height - 1)
-        right = right.coerceIn(0, width - 1)
-        bottom = bottom.coerceIn(0, height - 1)
-    }
-    if (right <= left) right = left + 1
-    if (bottom <= top) bottom = top + 1
-    return intArrayOf(left, top, right, bottom)
 }
 
 private const val ZOOM_ANIMATION_MS = 250

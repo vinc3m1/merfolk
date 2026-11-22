@@ -1,0 +1,118 @@
+{
+  "model": {
+    "actors": [
+      "0",
+      "07",
+      "10",
+      "2",
+      "Me"
+    ],
+    "sections": [
+      "S"
+    ],
+    "tasks": [
+      {
+        "elementId": "task:0",
+        "name": "A",
+        "people": [
+          "Me",
+          "10",
+          "2",
+          "07",
+          "0"
+        ],
+        "range": {
+          "end": 68,
+          "endColumn": 27,
+          "endLine": 4,
+          "start": 46,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "score": 5,
+        "section": "S"
+      },
+      {
+        "elementId": "task:1",
+        "name": "B",
+        "people": [
+          "2"
+        ],
+        "range": {
+          "end": 80,
+          "endColumn": 12,
+          "endLine": 5,
+          "start": 73,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "score": 3,
+        "section": "S"
+      }
+    ],
+    "title": "Numbers first",
+    "type": "journey"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 8,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 30,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 42,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 32,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 69,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 46,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 81,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 73,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    }
+  ]
+}

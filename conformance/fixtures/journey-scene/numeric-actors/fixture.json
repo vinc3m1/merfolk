@@ -1,0 +1,12 @@
+{
+  "description": "The legend in Mermaid's Object.keys order: names that are array indices first, by value (0, 2, 10), then the others sorted (07, Me); each keeps the colour of its place in the sorted names, and the legend is read in its drawn order.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

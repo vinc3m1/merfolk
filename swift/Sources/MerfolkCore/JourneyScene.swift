@@ -243,7 +243,8 @@ enum JourneyScene {
         var maxWidth = 0.0
         var yPos = 60.0
         var legendGroups: [DrawOp] = []
-        for a in actors.indices {
+        let order = legendOrder(actors)
+        for a in order {
             if !control.charge(1) { return nil }
             let person = actors[a]
             let lines = try legendLines(person, measure, fontSize)
@@ -350,10 +351,11 @@ enum JourneyScene {
                 if x + taskWidth > right { right = x + taskWidth }
             }
         }
-        // The legend is read after the tasks.
+        // The legend is read after the tasks, in its own order.
         var actorElements: [SceneElement] = []
-        for a in actors.indices {
-            let box = actorBoxes[a]
+        for slot in order.indices {
+            let a = order[slot]
+            let box = actorBoxes[slot]
             actorElements.append(
                 SceneElement(
                     "actor:" + actors[a], .node, box, .roundedRect(HitShape.RoundedRect(box, 0.0)), nil, "Actor: " + actors[a], readingOrder, nil,
@@ -405,6 +407,33 @@ enum JourneyScene {
             for p in t.people where same(p, person) { return t.range }
         }
         return model.tasks.first?.range ?? SourceRange(start: 0, end: 0, startLine: 1, startColumn: 1, endLine: 1, endColumn: 1)
+    }
+
+    /// The legend's order, as indices into the sorted `actors`: Mermaid colours the names in sorted order
+    /// but draws the legend in `Object.keys` order of an object keyed by them, where names that are
+    /// array indices (digits without a leading zero, below 2³² − 1) come first, by value, then the
+    /// others as inserted, sorted.
+    private static func legendOrder(_ actors: [String]) -> [Int] {
+        var indices: [Int] = []
+        for k in actors.indices where arrayIndex(actors[k]) >= 0 { indices.append(k) }
+        let byValue = indices.sorted { arrayIndex(actors[$0]) < arrayIndex(actors[$1]) }
+        var out: [Int] = []
+        out.reserveCapacity(actors.count)
+        for k in byValue { out.append(k) }
+        for k in actors.indices where arrayIndex(actors[k]) < 0 { out.append(k) }
+        return out
+    }
+
+    /// `name`'s value when JavaScript holds it as an array index (`0`, `7`, `10`; not `07`, `-1` or 2³² − 1), else −1.
+    private static func arrayIndex(_ name: String) -> Int64 {
+        let units = Array(name.utf16)
+        if units.isEmpty || units.count > 10 || (units.count > 1 && units[0] == 0x30) { return -1 }
+        var v: Int64 = 0
+        for c in units {
+            if c < 0x30 || c > 0x39 { return -1 }
+            v = v * 10 + Int64(c - 0x30)
+        }
+        return v < 4_294_967_295 ? v : -1
     }
 
     /// `name`'s place in the sorted `actors`: its colour slot.

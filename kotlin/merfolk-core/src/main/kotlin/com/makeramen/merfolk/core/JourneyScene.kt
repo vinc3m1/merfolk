@@ -224,7 +224,8 @@ internal object JourneyScene {
         var maxWidth = 0.0
         var yPos = 60.0
         val legendGroups = ArrayList<DrawOp>()
-        for (a in actors.indices) {
+        val order = legendOrder(actors)
+        for (a in order) {
             if (!control.charge(1)) return null
             val person = actors[a]
             val lines = legendLines(person, measure, fontSize)
@@ -325,10 +326,11 @@ internal object JourneyScene {
                 if (x + TASK_WIDTH > right) right = x + TASK_WIDTH
             }
         }
-        // The legend is read after the tasks.
+        // The legend is read after the tasks, in its own order.
         val actorElements = ArrayList<SceneElement>(actors.size)
-        for (a in actors.indices) {
-            val box = actorBoxes[a]
+        for (slot in order.indices) {
+            val a = order[slot]
+            val box = actorBoxes[slot]
             actorElements.add(
                 SceneElement("actor:${actors[a]}", ElementKind.NODE, box, HitShape.RoundedRect(box, 0.0), null, "Actor: ${actors[a]}", readingOrder++, null, actorRange(model, actors[a])),
             )
@@ -377,6 +379,34 @@ internal object JourneyScene {
     private fun actorRange(model: JourneyModel, person: String): SourceRange {
         for (t in model.tasks) for (p in t.people) if (p == person) return t.range
         return model.tasks[0].range
+    }
+
+    /**
+     * The legend's order, as indices into the sorted [actors]: Mermaid colours the names in sorted order
+     * but draws the legend in `Object.keys` order of an object keyed by them, where names that are
+     * array indices (digits without a leading zero, below 2³² − 1) come first, by value, then the
+     * others as inserted, sorted.
+     */
+    private fun legendOrder(actors: List<String>): IntArray {
+        val indices = ArrayList<Int>()
+        for (k in actors.indices) if (arrayIndex(actors[k]) >= 0L) indices.add(k)
+        val byValue = indices.sortedBy { arrayIndex(actors[it]) }
+        val out = IntArray(actors.size)
+        var n = 0
+        for (k in byValue) out[n++] = k
+        for (k in actors.indices) if (arrayIndex(actors[k]) < 0L) out[n++] = k
+        return out
+    }
+
+    /** [name]'s value when JavaScript holds it as an array index (`0`, `7`, `10`; not `07`, `-1` or 2³² − 1), else −1. */
+    private fun arrayIndex(name: String): Long {
+        if (name.isEmpty() || name.length > 10 || (name.length > 1 && name[0] == '0')) return -1L
+        var v = 0L
+        for (c in name) {
+            if (c < '0' || c > '9') return -1L
+            v = v * 10L + (c - '0')
+        }
+        return if (v < 4294967295L) v else -1L
     }
 
     /** [name]'s place in the sorted [actors]: its colour slot. */

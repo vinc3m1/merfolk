@@ -80,4 +80,18 @@ class JsNumberTest {
         )
         for ((text, expected) in cases) assertEquals(expected, JsNumber.parse(text).let { if (it.isNaN()) null else it }, text)
     }
+
+    /** `parseFloat` as V8 reads each text (recorded with Node 24). */
+    @Test
+    fun parseFloatReadsTheLongestNumberPrefix() {
+        val cases = listOf(
+            "12abc" to "12", "1e" to "1", "1e+" to "1", "1.5.5" to "1.5", "0x10" to "0", "abc" to "NaN", "." to "NaN",
+            "-" to "NaN", "" to "NaN", "  -.5e-1x" to "-0.05", "+Infinityx" to "Infinity", "Infinity" to "Infinity",
+            "-0" to "0", "1e400" to "Infinity", "1." to "1", ".5" to "0.5", "\t\n 7" to "7", " 1e-400" to "0",
+            "123456789012345678901234567890" to "1.2345678901234568e+29", "0.1e1e2" to "1", "-Infinity" to "-Infinity",
+            "infinity" to "NaN", "+.e1" to "NaN", "5e-324" to "5e-324",
+        )
+        for ((text, expected) in cases) assertEquals(expected, JsNumber.string(JsNumber.parseFloat(text)), text)
+        assertEquals(true, 1.0 / JsNumber.parseFloat("-0") < 0.0)
+    }
 }

@@ -1,0 +1,109 @@
+{
+  "model": {
+    "config": {
+      "themeVariables": [
+        {
+          "name": "lineColor",
+          "range": {
+            "end": 65,
+            "endColumn": 36,
+            "endLine": 4,
+            "start": 45,
+            "startColumn": 16,
+            "startLine": 4
+          },
+          "value": ""
+        },
+        {
+          "name": "primaryColor",
+          "range": {
+            "end": 93,
+            "endColumn": 28,
+            "endLine": 5,
+            "start": 84,
+            "startColumn": 19,
+            "startLine": 5
+          },
+          "value": "#ffcc00"
+        }
+      ]
+    },
+    "direction": "TB",
+    "edges": [
+      {
+        "elementId": "edge:A->B#0",
+        "from": "A",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "range": {
+          "end": 120,
+          "endColumn": 10,
+          "endLine": 8,
+          "start": 113,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "stroke": "solid",
+        "to": "B"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:A",
+        "id": "A",
+        "label": "A",
+        "range": {
+          "end": 114,
+          "endColumn": 4,
+          "endLine": 8,
+          "start": 113,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "label": "B",
+        "range": {
+          "end": 120,
+          "endColumn": 10,
+          "endLine": 8,
+          "start": 119,
+          "startColumn": 9,
+          "startLine": 8
+        },
+        "shape": "rectangle"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 111,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 98,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 121,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 113,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    }
+  ]
+}

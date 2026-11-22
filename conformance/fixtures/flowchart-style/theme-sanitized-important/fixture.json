@@ -1,0 +1,12 @@
+{
+  "description": "Mermaid empties a theme colour with !important; an empty lineColor falls back, so it parses, and merfolk draws its default.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

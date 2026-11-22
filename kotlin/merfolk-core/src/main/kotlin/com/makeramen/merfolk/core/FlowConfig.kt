@@ -1052,7 +1052,10 @@ internal class ConfigReader(private val source: String, private val src: FlowSou
                 // Mermaid's `if (parsed.title)`: a truthy scalar, as text.
                 if (v.kind != ConfigValue.MAP && v.kind != ConfigValue.LIST && v.truthy()) title = v.text
             } else if (key == "config") {
-                if (v.kind == ConfigValue.MAP) readConfig(v, false)
+                if (v.kind == ConfigValue.MAP) {
+                    sanitize(v, false, false)
+                    readConfig(v, false, false)
+                }
             }
         }
         return true
@@ -1069,6 +1072,7 @@ internal class ConfigReader(private val source: String, private val src: FlowSou
     private fun readDirectives() {
         val inits = ArrayList<ConfigValue>()
         var broken = false
+        var initCount = 0
         for (d in src.directives) {
             val start = d[0]
             val end = d[1]
@@ -1082,6 +1086,7 @@ internal class ConfigReader(private val source: String, private val src: FlowSou
                 problems.add(Problem(DiagnosticCode.IGNORED_CONFIG, Severity.INFO, "The '%%{$type}%%' directive is ignored", start, end))
                 continue
             }
+            initCount++
             if (d[4] != FlowSource.ARGS_BODY || p >= argsEnd) continue
             val reader = JsonConfigReader(source, p, argsEnd)
             val value = reader.read()
@@ -1095,7 +1100,13 @@ internal class ConfigReader(private val source: String, private val src: FlowSou
             if (value.kind == ConfigValue.MAP) inits.add(value)
         }
         if (broken) return
-        for (v in inits) readConfig(v, true)
+        // With two or more, Mermaid's detectInit sanitizes each before it moves `config` to `flowchart`,
+        // so `config` (not a config key) is dropped; one directive keeps it.
+        val single = initCount < 2
+        for (v in inits) {
+            sanitize(v, true, !single)
+            readConfig(v, true, single)
+        }
     }
 
     /** Mermaid's detectInit: a directive type that matches `init\b` or `initialize\b` anywhere. */
@@ -1110,8 +1121,66 @@ internal class ConfigReader(private val source: String, private val src: FlowSou
         return false
     }
 
-    /** One config object: frontmatter `config:` or a directive's (whose `config` key is the flowchart's). */
-    private fun readConfig(map: ConfigValue, directive: Boolean) {
+    /**
+     * Mermaid's sanitizeDirective on one config object, which it runs on the frontmatter and directive
+     * config merged (and on each directive first when there are two or more): every key that starts with
+     * `__`, holds `proto` or `constr`, or is not one of Mermaid's config keys is dropped, at any depth
+     * (an `MF2008` info). Dictionary objects (`nodeColors`, `filenameIcons`, `extensionIcons`) are left
+     * alone: merfolk reads none of them. A directive's top-level `config` is kept when it is the only init
+     * directive ([inDirective] and not [multi]), as Mermaid moves it to `flowchart` before it sanitizes,
+     * and dropped when there are more. Null values are handled where they are read, and
+     * `themeVariables` strings by [sanitizedTheme]. Iterative.
+     */
+    private fun sanitize(root: ConfigValue, inDirective: Boolean, multi: Boolean) {
+        val stack = ArrayList<ConfigValue>()
+        val paths = ArrayList<String>()
+        stack.add(root)
+        paths.add("")
+        while (stack.isNotEmpty()) {
+            val map = stack.removeAt(stack.size - 1)
+            val path = paths.removeAt(paths.size - 1)
+            var w = 0
+            for (i in map.keys.indices) {
+                val key = map.keys[i]
+                val v = map.values[i]
+                val name = path + key
+                val known = !key.startsWith("__") && !key.contains("proto") && !key.contains("constr") && MermaidTables.isConfigKey(key)
+                val movedConfig = inDirective && path.isEmpty() && key == "config"
+                if (!known && !(movedConfig && !multi)) {
+                    val why = if (movedConfig) {
+                        "with more than one init directive, Mermaid drops it"
+                    } else {
+                        "Mermaid does not know it"
+                    }
+                    problems.add(Problem(DiagnosticCode.IGNORED_CONFIG, Severity.INFO, "The config key '$name' is ignored: $why", map.keyStarts[i], map.keyEnds[i]))
+                    continue
+                }
+                map.keys[w] = key
+                map.values[w] = v
+                map.keyStarts[w] = map.keyStarts[i]
+                map.keyEnds[w] = map.keyEnds[i]
+                w++
+                if (v.kind == ConfigValue.MAP && key != "nodeColors" && key != "filenameIcons" && key != "extensionIcons") {
+                    stack.add(v)
+                    paths.add("$name.")
+                }
+            }
+            while (map.keys.size > w) {
+                map.keys.removeAt(map.keys.size - 1)
+                map.values.removeAt(map.values.size - 1)
+                map.keyStarts.removeAt(map.keyStarts.size - 1)
+                map.keyEnds.removeAt(map.keyEnds.size - 1)
+            }
+        }
+    }
+
+    /**
+     * One config object: frontmatter `config:` or a directive's (whose `config` key is the flowchart's,
+     * when it is the only init directive). With [clearOnNull] (the only init directive) a null value
+     * clears what the frontmatter set, as Mermaid's merge of the two does before sanitizeDirective
+     * drops the null; otherwise a null is dropped and changes nothing.
+     */
+    private fun readConfig(map: ConfigValue, directive: Boolean, clearOnNull: Boolean) {
         // A directive's `config` replaces its `flowchart` (Mermaid's detectInit moves it there).
         var flowchartIndex = -1
         for (i in map.keys.indices) {
@@ -1128,11 +1197,17 @@ internal class ConfigReader(private val source: String, private val src: FlowSou
             val ks = map.keyStarts[i]
             val ke = map.keyEnds[i]
             if (key == "themeVariables") {
-                if (v.kind == ConfigValue.MAP) readThemeVariables(v)
+                if (v.kind == ConfigValue.MAP) readThemeVariables(v, clearOnNull)
+                if (v.kind == ConfigValue.NULL && clearOnNull) clearTheme("")
                 continue
             }
             if (key == "flowchart" || (directive && key == "config")) {
-                if (i == flowchartIndex && v.kind == ConfigValue.MAP) readFlowchart(v)
+                if (i == flowchartIndex && v.kind == ConfigValue.MAP) readFlowchart(v, clearOnNull)
+                if (i == flowchartIndex && v.kind == ConfigValue.NULL && clearOnNull) clearFlowchart()
+                continue
+            }
+            if (v.kind == ConfigValue.NULL) {
+                if (key == "markdownAutoWrap" && clearOnNull) markdownAutoWrap = true
                 continue
             }
             if (key == "markdownAutoWrap") {
@@ -1143,6 +1218,14 @@ internal class ConfigReader(private val source: String, private val src: FlowSou
             if (v.kind == ConfigValue.MAP && key != "elk") continue
             problems.add(Problem(DiagnosticCode.IGNORED_CONFIG, Severity.INFO, ignoredMessage(key), ks, ke))
         }
+    }
+
+    private fun clearFlowchart() {
+        curve = null
+        nodeSpacing = null
+        rankSpacing = null
+        wrappingWidth = null
+        inheritDir = false
     }
 
     private fun ignoredMessage(key: String): String {
@@ -1159,10 +1242,21 @@ internal class ConfigReader(private val source: String, private val src: FlowSou
         return "The config key '$key' is ignored: $why"
     }
 
-    private fun readFlowchart(map: ConfigValue) {
+    private fun readFlowchart(map: ConfigValue, clearOnNull: Boolean) {
         for (i in map.keys.indices) {
             val key = map.keys[i]
             val v = map.values[i]
+            if (v.kind == ConfigValue.NULL) {
+                if (!clearOnNull) continue
+                when (key) {
+                    "curve" -> curve = null
+                    "nodeSpacing" -> nodeSpacing = null
+                    "rankSpacing" -> rankSpacing = null
+                    "wrappingWidth" -> wrappingWidth = null
+                    "inheritDir" -> inheritDir = false
+                }
+                continue
+            }
             when (key) {
                 "curve" -> if (v.kind == ConfigValue.STRING) {
                     curve = v.text
@@ -1176,9 +1270,6 @@ internal class ConfigReader(private val source: String, private val src: FlowSou
                 "rankSpacing" -> number(v)?.let { rankSpacing = it }
                 "wrappingWidth" -> number(v)?.let { wrappingWidth = it }
                 "inheritDir" -> inheritDir = v.truthy()
-                "htmlLabels", "padding", "diagramPadding", "useMaxWidth", "defaultRenderer", "titleTopMargin",
-                "subGraphTitleMargin", "arrowMarkerAbsolute", "minNodeWidth" ->
-                    problems.add(Problem(DiagnosticCode.IGNORED_CONFIG, Severity.INFO, "The config key 'flowchart.$key' is ignored: merfolk does not use it", map.keyStarts[i], map.keyEnds[i]))
                 else -> problems.add(Problem(DiagnosticCode.IGNORED_CONFIG, Severity.INFO, "The config key 'flowchart.$key' is ignored: merfolk does not use it", map.keyStarts[i], map.keyEnds[i]))
             }
         }
@@ -1194,43 +1285,82 @@ internal class ConfigReader(private val source: String, private val src: FlowSou
 
     /**
      * `themeVariables`: each member, an object's members as `object.member` and an array's items as
-     * `name[i]` (one level, as the resolver takes them); deeper values are left out.
+     * `name[i]` (one level, as the resolver takes them); deeper values are left out. A string member is
+     * as Mermaid's sanitizeDirective leaves it ([sanitizedTheme]). A null clears the member (and an
+     * object's members) when [clearOnNull], and is dropped otherwise.
      */
-    private fun readThemeVariables(map: ConfigValue) {
+    private fun readThemeVariables(map: ConfigValue, clearOnNull: Boolean) {
         for (i in map.keys.indices) {
             val key = map.keys[i]
             val v = map.values[i]
             when (v.kind) {
                 ConfigValue.MAP -> for (k in v.keys.indices) {
                     val m = v.values[k]
-                    if (m.kind != ConfigValue.MAP && m.kind != ConfigValue.LIST && m.kind != ConfigValue.NULL) addTheme("$key.${v.keys[k]}", m)
+                    if (m.kind == ConfigValue.NULL && clearOnNull) clearTheme("$key.${v.keys[k]}")
+                    if (m.kind != ConfigValue.MAP && m.kind != ConfigValue.LIST && m.kind != ConfigValue.NULL) addTheme("$key.${v.keys[k]}", m, m.text)
                 }
                 ConfigValue.LIST -> for (k in v.values.indices) {
                     val m = v.values[k]
-                    if (m.kind != ConfigValue.MAP && m.kind != ConfigValue.LIST && m.kind != ConfigValue.NULL) addTheme("$key[$k]", m)
+                    if (m.kind != ConfigValue.MAP && m.kind != ConfigValue.LIST && m.kind != ConfigValue.NULL) addTheme("$key[$k]", m, m.text)
                 }
-                ConfigValue.NULL -> {}
-                else -> addTheme(key, v)
+                ConfigValue.NULL -> if (clearOnNull) clearTheme(key)
+                ConfigValue.STRING -> addTheme(key, v, sanitizedTheme(v.text))
+                else -> addTheme(key, v, v.text)
             }
         }
     }
 
-    private fun addTheme(name: String, v: ConfigValue) {
+    private fun addTheme(name: String, v: ConfigValue, value: String) {
         for (i in themeNames.indices) {
             if (themeNames[i] == name) {
-                themeValues[i] = v.text
+                themeValues[i] = value
                 themeStarts[i] = v.start
                 themeEnds[i] = v.end
                 return
             }
         }
         themeNames.add(name)
-        themeValues.add(v.text)
+        themeValues.add(value)
         themeStarts.add(v.start)
         themeEnds.add(v.end)
     }
 
+    /** Removes the theme variable [name] and its members (`name.x`, `name[i]`); every one when [name] is empty. */
+    private fun clearTheme(name: String) {
+        var w = 0
+        for (i in themeNames.indices) {
+            val n = themeNames[i]
+            val gone = name.isEmpty() || n == name || n.startsWith("$name.") || n.startsWith("$name[")
+            if (gone) continue
+            themeNames[w] = n
+            themeValues[w] = themeValues[i]
+            themeStarts[w] = themeStarts[i]
+            themeEnds[w] = themeEnds[i]
+            w++
+        }
+        while (themeNames.size > w) {
+            themeNames.removeAt(themeNames.size - 1)
+            themeValues.removeAt(themeValues.size - 1)
+            themeStarts.removeAt(themeStarts.size - 1)
+            themeEnds.removeAt(themeEnds.size - 1)
+        }
+    }
+
     companion object {
         fun curveMessage(name: String): String = "The curve '$name' is drawn as merfolk's default curve"
+
+        /**
+         * A `themeVariables` string as Mermaid's sanitizeDirective leaves it: unchanged when it matches
+         * `/^[\d "#%(),.;A-Za-z]+$/`, else empty.
+         */
+        fun sanitizedTheme(value: String): String {
+            if (value.isEmpty()) return value
+            for (c in value) {
+                val ok = (c in '0'..'9') || (c in 'a'..'z') || (c in 'A'..'Z') || c == ' ' || c == '"' || c == '#' ||
+                    c == '%' || c == '(' || c == ')' || c == ',' || c == '.' || c == ';'
+                if (!ok) return ""
+            }
+            return value
+        }
     }
 }

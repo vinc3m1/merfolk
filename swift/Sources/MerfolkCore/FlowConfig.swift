@@ -1134,7 +1134,10 @@ final class ConfigReader {
                 // Mermaid's `if (parsed.title)`: a truthy scalar, as text.
                 if v.kind != ConfigValue.map && v.kind != ConfigValue.list && v.truthy() { title = utf16String(v.text) }
             } else if key == Array("config".utf16) {
-                if v.kind == ConfigValue.map { readConfig(v, false) }
+                if v.kind == ConfigValue.map {
+                    sanitize(v, false, false)
+                    readConfig(v, false, false)
+                }
             }
         }
         return true
@@ -1151,6 +1154,7 @@ final class ConfigReader {
     private func readDirectives() {
         var inits: [ConfigValue] = []
         var broken = false
+        var initCount = 0
         for d in src.directives where d.count == 7 {
             let start = d[0]
             let end = d[1]
@@ -1166,6 +1170,7 @@ final class ConfigReader {
                 ))
                 continue
             }
+            initCount += 1
             if d[4] != FlowSource.argsBody || p >= argsEnd { continue }
             let reader = JsonConfigReader(source, p, argsEnd)
             guard let value = reader.read() else {
@@ -1179,7 +1184,13 @@ final class ConfigReader {
             if value.kind == ConfigValue.map { inits.append(value) }
         }
         if broken { return }
-        for v in inits { readConfig(v, true) }
+        // With two or more, Mermaid's detectInit sanitizes each before it moves `config` to `flowchart`,
+        // so `config` (not a config key) is dropped; one directive keeps it.
+        let single = initCount < 2
+        for v in inits {
+            sanitize(v, true, !single)
+            readConfig(v, true, single)
+        }
     }
 
     /// Mermaid's detectInit: a directive type that matches `init\b` or `initialize\b` anywhere.
@@ -1196,8 +1207,59 @@ final class ConfigReader {
 
     private func isKey(_ key: [UInt16], _ name: String) -> Bool { key == Array(name.utf16) }
 
-    /// One config object: frontmatter `config:` or a directive's (whose `config` key is the flowchart's).
-    private func readConfig(_ map: ConfigValue, _ directive: Bool) {
+    /// Mermaid's sanitizeDirective on one config object, which it runs on the frontmatter and directive
+    /// config merged (and on each directive first when there are two or more): every key that starts with
+    /// `__`, holds `proto` or `constr`, or is not one of Mermaid's config keys is dropped, at any depth
+    /// (an `MF2008` info). Dictionary objects (`nodeColors`, `filenameIcons`, `extensionIcons`) are left
+    /// alone: merfolk reads none of them. A directive's top-level `config` is kept when it is the only init
+    /// directive (`inDirective` and not `multi`), as Mermaid moves it to `flowchart` before it sanitizes,
+    /// and dropped when there are more. Null values are handled where they are read, and
+    /// `themeVariables` strings by `sanitizedTheme`. Iterative.
+    private func sanitize(_ root: ConfigValue, _ inDirective: Bool, _ multi: Bool) {
+        var stack: [ConfigValue] = [root]
+        var paths: [[UInt16]] = [[]]
+        while let map = stack.popLast() {
+            let path = paths.popLast() ?? []
+            var keys: [[UInt16]] = []
+            var values: [ConfigValue] = []
+            var keyStarts: [Int] = []
+            var keyEnds: [Int] = []
+            for i in 0..<map.keys.count where i < map.values.count {
+                let key = map.keys[i]
+                let v = map.values[i]
+                let name = path + key
+                let known = !FlowSource.startsWith(key, "__", 0) && FlowSource.indexOf(key, "proto", 0) < 0 &&
+                    FlowSource.indexOf(key, "constr", 0) < 0 && MermaidTables.isConfigKey(utf16String(key))
+                let movedConfig = inDirective && path.isEmpty && isKey(key, "config")
+                if !known && !(movedConfig && !multi) {
+                    let why = movedConfig ? "with more than one init directive, Mermaid drops it" : "Mermaid does not know it"
+                    problems.append(Problem(
+                        code: .ignoredConfig, severity: .info, message: "The config key '\(utf16String(name))' is ignored: \(why)",
+                        start: map.keyStarts.checkedValue(i), end: map.keyEnds.checkedValue(i)
+                    ))
+                    continue
+                }
+                keys.append(key)
+                values.append(v)
+                keyStarts.append(map.keyStarts.checkedValue(i))
+                keyEnds.append(map.keyEnds.checkedValue(i))
+                if v.kind == ConfigValue.map && !isKey(key, "nodeColors") && !isKey(key, "filenameIcons") && !isKey(key, "extensionIcons") {
+                    stack.append(v)
+                    paths.append(name + [ch(".")])
+                }
+            }
+            map.keys = keys
+            map.values = values
+            map.keyStarts = keyStarts
+            map.keyEnds = keyEnds
+        }
+    }
+
+    /// One config object: frontmatter `config:` or a directive's (whose `config` key is the flowchart's,
+    /// when it is the only init directive). With `clearOnNull` (the only init directive) a null value
+    /// clears what the frontmatter set, as Mermaid's merge of the two does before sanitizeDirective
+    /// drops the null; otherwise a null is dropped and changes nothing.
+    private func readConfig(_ map: ConfigValue, _ directive: Bool, _ clearOnNull: Bool) {
         // A directive's `config` replaces its `flowchart` (Mermaid's detectInit moves it there).
         var flowchartIndex = -1
         for i in 0..<map.keys.count where isKey(map.keys[i], "flowchart") {
@@ -1214,11 +1276,17 @@ final class ConfigReader {
             let ks = map.keyStarts.checkedValue(i)
             let ke = map.keyEnds.checkedValue(i)
             if isKey(key, "themeVariables") {
-                if v.kind == ConfigValue.map { readThemeVariables(v) }
+                if v.kind == ConfigValue.map { readThemeVariables(v, clearOnNull) }
+                if v.kind == ConfigValue.null && clearOnNull { clearTheme([]) }
                 continue
             }
             if isKey(key, "flowchart") || (directive && isKey(key, "config")) {
-                if i == flowchartIndex && v.kind == ConfigValue.map { readFlowchart(v) }
+                if i == flowchartIndex && v.kind == ConfigValue.map { readFlowchart(v, clearOnNull) }
+                if i == flowchartIndex && v.kind == ConfigValue.null && clearOnNull { clearFlowchart() }
+                continue
+            }
+            if v.kind == ConfigValue.null {
+                if isKey(key, "markdownAutoWrap") && clearOnNull { markdownAutoWrap = true }
                 continue
             }
             if isKey(key, "markdownAutoWrap") {
@@ -1229,6 +1297,14 @@ final class ConfigReader {
             if v.kind == ConfigValue.map && !isKey(key, "elk") { continue }
             problems.append(Problem(code: .ignoredConfig, severity: .info, message: ignoredMessage(utf16String(key)), start: ks, end: ke))
         }
+    }
+
+    private func clearFlowchart() {
+        curve = nil
+        nodeSpacing = nil
+        rankSpacing = nil
+        wrappingWidth = nil
+        inheritDir = false
     }
 
     private func ignoredMessage(_ key: String) -> String {
@@ -1246,10 +1322,22 @@ final class ConfigReader {
         return "The config key '\(key)' is ignored: \(why)"
     }
 
-    private func readFlowchart(_ map: ConfigValue) {
+    private func readFlowchart(_ map: ConfigValue, _ clearOnNull: Bool) {
         for i in 0..<map.keys.count where i < map.values.count {
             let key = utf16String(map.keys[i])
             let v = map.values[i]
+            if v.kind == ConfigValue.null {
+                if !clearOnNull { continue }
+                switch key {
+                case "curve": curve = nil
+                case "nodeSpacing": nodeSpacing = nil
+                case "rankSpacing": rankSpacing = nil
+                case "wrappingWidth": wrappingWidth = nil
+                case "inheritDir": inheritDir = false
+                default: break
+                }
+                continue
+            }
             switch key {
             case "curve":
                 if v.kind == ConfigValue.string {
@@ -1285,8 +1373,10 @@ final class ConfigReader {
     }
 
     /// `themeVariables`: each member, an object's members as `object.member` and an array's items as
-    /// `name[i]` (one level, as the resolver takes them); deeper values are left out.
-    private func readThemeVariables(_ map: ConfigValue) {
+    /// `name[i]` (one level, as the resolver takes them); deeper values are left out. A string member is
+    /// as Mermaid's sanitizeDirective leaves it (`sanitizedTheme`). A null clears the member (and an
+    /// object's members) when `clearOnNull`, and is dropped otherwise.
+    private func readThemeVariables(_ map: ConfigValue, _ clearOnNull: Bool) {
         for i in 0..<map.keys.count where i < map.values.count {
             let key = map.keys[i]
             let v = map.values[i]
@@ -1294,36 +1384,73 @@ final class ConfigReader {
             case ConfigValue.map:
                 for k in 0..<v.keys.count where k < v.values.count {
                     let m = v.values[k]
+                    if m.kind == ConfigValue.null && clearOnNull { clearTheme(key + [ch(".")] + v.keys[k]) }
                     if m.kind != ConfigValue.map && m.kind != ConfigValue.list && m.kind != ConfigValue.null {
-                        addTheme(key + [ch(".")] + v.keys[k], m)
+                        addTheme(key + [ch(".")] + v.keys[k], m, m.text)
                     }
                 }
             case ConfigValue.list:
                 for k in 0..<v.values.count {
                     let m = v.values[k]
                     if m.kind != ConfigValue.map && m.kind != ConfigValue.list && m.kind != ConfigValue.null {
-                        addTheme(key + Array("[\(k)]".utf16), m)
+                        addTheme(key + Array("[\(k)]".utf16), m, m.text)
                     }
                 }
             case ConfigValue.null:
-                break
+                if clearOnNull { clearTheme(key) }
+            case ConfigValue.string:
+                addTheme(key, v, ConfigReader.sanitizedTheme(v.text))
             default:
-                addTheme(key, v)
+                addTheme(key, v, v.text)
             }
         }
     }
 
-    private func addTheme(_ name: [UInt16], _ v: ConfigValue) {
+    private func addTheme(_ name: [UInt16], _ v: ConfigValue, _ value: [UInt16]) {
         for i in 0..<themeNames.count where themeNames[i] == name {
-            themeValues[i] = v.text
+            themeValues[i] = value
             themeStarts[i] = v.start
             themeEnds[i] = v.end
             return
         }
         themeNames.append(name)
-        themeValues.append(v.text)
+        themeValues.append(value)
         themeStarts.append(v.start)
         themeEnds.append(v.end)
+    }
+
+    /// Removes the theme variable `name` and its members (`name.x`, `name[i]`); every one when `name` is empty.
+    private func clearTheme(_ name: [UInt16]) {
+        var names: [[UInt16]] = []
+        var values: [[UInt16]] = []
+        var starts: [Int] = []
+        var ends: [Int] = []
+        for i in 0..<themeNames.count where i < themeValues.count {
+            let n = themeNames[i]
+            let gone = name.isEmpty || n == name || FlowSource.startsWith(n, name + [ch(".")], 0) || FlowSource.startsWith(n, name + [ch("[")], 0)
+            if gone { continue }
+            names.append(n)
+            values.append(themeValues[i])
+            starts.append(themeStarts.checkedValue(i))
+            ends.append(themeEnds.checkedValue(i))
+        }
+        themeNames = names
+        themeValues = values
+        themeStarts = starts
+        themeEnds = ends
+    }
+
+    /// A `themeVariables` string as Mermaid's sanitizeDirective leaves it: unchanged when it matches
+    /// `/^[\d "#%(),.;A-Za-z]+$/`, else empty.
+    static func sanitizedTheme(_ value: [UInt16]) -> [UInt16] {
+        if value.isEmpty { return value }
+        for c in value {
+            let ok = (c >= ch("0") && c <= ch("9")) || (c >= ch("a") && c <= ch("z")) || (c >= ch("A") && c <= ch("Z")) ||
+                c == ch(" ") || c == ch("\"") || c == ch("#") || c == ch("%") || c == ch("(") || c == ch(")") || c == ch(",") ||
+                c == ch(".") || c == ch(";")
+            if !ok { return [] }
+        }
+        return value
     }
 
     static func curveMessage(_ name: String) -> String { "The curve '\(name)' is drawn as merfolk's default curve" }

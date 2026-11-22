@@ -84,9 +84,14 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
             diagramSize: state.diagram?.size,
             estimate: placeholderEstimate,
             onTap: tapAction,
-            onStateChange: { next in
-                // Reported from inside a view update; apply it on the next turn of the run loop.
+            onStateChange: { view in
+                // Reported from inside a view update; apply it on the next turn of the run loop, as the
+                // view's state then rather than the one reported: two changes in one turn (the
+                // placeholder, then a cached diagram as soon as the width is known) queue two tasks,
+                // which need not run in order.
                 Task { @MainActor in
+                    let next = view.state
+                    guard next != state else { return }
                     state = next
                     stateAction?(next)
                 }
@@ -302,7 +307,8 @@ private struct MermaidRepresentable: UIViewRepresentable {
     let diagramSize: CGSize?
     let estimate: EstimatedSize?
     let onTap: MermaidTapAction?
-    let onStateChange: @MainActor (MermaidState) -> Void
+    /// A state change of the hosted view, which the closure reads when it applies it.
+    let onStateChange: @MainActor (MermaidUIView) -> Void
 
     func makeUIView(context: Context) -> MermaidUIView {
         let view = MermaidUIView()
@@ -338,7 +344,9 @@ private struct MermaidRepresentable: UIViewRepresentable {
             view.onTap = nil
         }
         let report = onStateChange
-        view.onStateChange = { state in report(state) }
+        view.onStateChange = { [weak view] _ in
+            if let view { report(view) }
+        }
         view.setSource(source, isComplete: isComplete)
     }
 

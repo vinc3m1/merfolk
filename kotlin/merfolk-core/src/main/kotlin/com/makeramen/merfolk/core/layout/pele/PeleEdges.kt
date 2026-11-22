@@ -5,7 +5,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 // Ported from obsidianmd/pele@3a2f075 (1.13.0), src/svg/edges.ts: the route geometry only
-// (`sideReach`, `routePath`, `markerTrim`, `written`). Copyright (c) 2026 kepano. MIT License; the
+// (`sideReach`, `routePath`, `markerTrim`, `written`, `loopPath`). Copyright (c) 2026 kepano. MIT License; the
 // full notice is in THIRD_PARTY_NOTICES.md.
 //
 // Internal. Upstream builds an SVG path string; this port returns the same path as commands and
@@ -278,4 +278,46 @@ internal fun markerTrim(type: String): Double =
 internal fun written(v: Double): Double {
     val n = Js.round(v * 100)
     return if (n == 0.0) 0.0 else n / 100
+}
+
+// A self-loop beside a node of drawn size w by h: out of the side that lies across the flow and
+// back in. `k` counts the loops already on the node, so each one reaches a little further.
+// Also places the edge's label beyond the loop.
+// Upstream writes the path as a string; here it is M then one C, in [EdgePath.ops] and [EdgePath.args].
+internal fun loopPath(c: CNode, w: Double, h: Double, k: Int, sideways: Boolean, base: Double, trim: Double, e: CEdge): EdgePath {
+    val half = (if (sideways) w else h) / 2
+    val spread = min(half - 4, 8.0 + k * 6)
+    val reach = base + k * 8
+    val len = Js.or(Js.hypotOf(reach, spread), 1.0)
+    // Local frame: `out` points away from the node, `along` runs along its side.
+    val args = DoubleArray(8)
+    fun at(i: Int, out: Double, along: Double) {
+        args[i] = if (sideways) c.x + along else c.x + w / 2 + out
+        args[i + 1] = if (sideways) c.y + h / 2 + out else c.y + along
+    }
+    val tx = (reach / len) * trim
+    val ty = (spread / len) * trim
+    if (sideways) {
+        e.labelX = c.x
+        e.labelY = c.y + h / 2 + reach + 4 + e.labelH / 2
+    } else {
+        e.labelX = c.x + w / 2 + reach + 4 + e.labelW / 2
+        e.labelY = c.y
+    }
+    at(0, 0.0, -spread)
+    at(2, reach, -spread * 2)
+    at(4, reach, spread * 2)
+    at(6, tx, spread + ty)
+    return EdgePath(
+        intArrayOf(PathOp.MOVE, PathOp.CUBIC),
+        args,
+        if (sideways) c.x - spread else c.x + w / 2,
+        if (sideways) c.y + h / 2 else c.y - spread,
+        if (sideways) 0.0 else -1.0,
+        if (sideways) -1.0 else 0.0,
+        if (sideways) c.x + spread else c.x + w / 2,
+        if (sideways) c.y + h / 2 else c.y + spread,
+        if (sideways) -spread / len else -reach / len,
+        if (sideways) -reach / len else -spread / len,
+    )
 }

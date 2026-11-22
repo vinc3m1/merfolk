@@ -362,4 +362,59 @@ class PeleLayoutTest {
         assertEquals(1.0, written(1.005))
         assertEquals(0.0.toBits(), written(-0.004).toBits())
     }
+
+    @Test
+    fun aSelfLoopLeavesAcrossTheFlowAndComesBack() {
+        val c = cnode(80.0, 40.0)
+        c.x = 100.0
+        c.y = 50.0
+        val e = CEdge(0, 0, 1, 30.0, 14.0)
+        val path = loopPath(c, 80.0, 40.0, 0, false, 26.0, 7.0, e)
+        val len = Js.hypotOf(26.0, 8.0)
+        assertContentEquals(intArrayOf(PathOp.MOVE, PathOp.CUBIC), path.ops)
+        assertContentEquals(doubleArrayOf(140.0, 42.0, 166.0, 34.0, 166.0, 66.0, 140.0 + 26.0 / len * 7.0, 58.0 + 8.0 / len * 7.0), path.args)
+        assertEquals(140.0, path.ex)
+        assertEquals(58.0, path.ey)
+        assertEquals(-26.0 / len, path.edx)
+        assertEquals(-8.0 / len, path.edy)
+        // The label sits beyond the loop.
+        assertEquals(140.0 + 26.0 + 4.0 + 15.0, e.labelX)
+        assertEquals(50.0, e.labelY)
+        // Across the flow, the loop hangs below the node; a second loop reaches further.
+        val below = loopPath(c, 80.0, 40.0, 1, true, 26.0, 0.0, e)
+        assertContentEquals(doubleArrayOf(86.0, 70.0, 72.0, 104.0, 128.0, 104.0, 114.0, 70.0), below.args)
+        assertEquals(100.0, e.labelX)
+        assertEquals(70.0 + 34.0 + 4.0 + 7.0, e.labelY)
+    }
+
+    @Test
+    fun aClusterTitleMovesOutOfTheWayOfEdgesThroughTheTop() {
+        val c = cnode(200.0, 100.0)
+        c.x = 100.0
+        c.y = 100.0
+        val none = Crossings()
+        assertEquals(34.0, clusterTitleX(c, 40.0, none, 20.0))
+        assertEquals(100.0, clusterTitleX(c, 0.0, none, 20.0))
+        val one = Crossings()
+        markCrossings(one, doubleArrayOf(34.0, 20.0, 0.0, 34.0, 50.2, 0.0))
+        assertEquals(100.0, clusterTitleX(c, 40.0, one, 20.0))
+        assertFalse(titleCrossed(c, 40.0, 100.0, one))
+        assertTrue(titleCrossed(c, 40.0, 34.0, one))
+        val all = Crossings()
+        markCrossings(all, doubleArrayOf(34.0, 50.0, 0.0, 100.0, 49.6, 0.0, 166.0, 50.0, 0.0))
+        assertEquals(34.0, clusterTitleX(c, 40.0, all, 20.0))
+        assertTrue(titleCrossed(c, 40.0, 34.0, all))
+    }
+
+    @Test
+    fun routeEndsAreOnTheSideTheyTouch() {
+        val c = cnode(100.0, 40.0)
+        c.x = 50.0
+        c.y = 20.0
+        assertEquals(0, endSide(doubleArrayOf(60.0, 0.2, 0.0), 0, c))
+        assertEquals(2, endSide(doubleArrayOf(0.0, 0.0, 0.0, 60.0, 40.0, 0.0), 3, c))
+        assertEquals(1, endSide(doubleArrayOf(100.4, 20.0, 1.0), 0, c))
+        assertEquals(3, endSide(doubleArrayOf(0.0, 10.0, 1.0), 0, c))
+        assertEquals(-1, endSide(doubleArrayOf(50.0, 20.0, 0.0), 0, c))
+    }
 }

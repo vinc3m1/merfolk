@@ -1,0 +1,33 @@
+{
+  "config": {
+    "fontSize": 16,
+    "iconSize": 80,
+    "padding": 40
+  },
+  "diagramType": "architecture",
+  "edges": [],
+  "groups": [],
+  "layoutHints": [
+    {
+      "direction": "column",
+      "members": [
+        "a",
+        "b"
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "icon": "server",
+      "id": "a",
+      "title": "A",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "b",
+      "title": "B",
+      "type": "service"
+    }
+  ]
+}

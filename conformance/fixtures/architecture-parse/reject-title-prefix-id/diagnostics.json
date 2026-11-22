@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected an id after 'service', found 'title'",
+      "range": {
+        "end": 33,
+        "endColumn": 16,
+        "endLine": 2,
+        "start": 28,
+        "startColumn": 11,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected an id after 'service', found 'title'",
+      "range": {
+        "end": 33,
+        "endColumn": 16,
+        "endLine": 2,
+        "start": 28,
+        "startColumn": 11,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

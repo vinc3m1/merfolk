@@ -1,0 +1,77 @@
+{
+  "model": {
+    "edges": [],
+    "groups": [],
+    "nodes": [
+      {
+        "elementId": "node:a",
+        "icon": "server",
+        "id": "a",
+        "kind": "service",
+        "range": {
+          "end": 40,
+          "endColumn": 23,
+          "endLine": 2,
+          "start": 20,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "title": "A"
+      },
+      {
+        "elementId": "node:b",
+        "icon": "server",
+        "id": "b",
+        "kind": "service",
+        "range": {
+          "end": 68,
+          "endColumn": 28,
+          "endLine": 3,
+          "start": 43,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "title": "B"
+      }
+    ],
+    "type": "architecture"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 18,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 41,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 20,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 69,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 43,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    }
+  ]
+}

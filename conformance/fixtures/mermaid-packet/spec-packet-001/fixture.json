@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 packages/parser/tests/packet.test.ts parse call 1"
+  ],
+  "description": "Packet diagram example, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/diagrams/packet/packet.spec.ts parse call 1",
+  "stages": [
+    "mermaidDb"
+  ]
+}

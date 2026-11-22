@@ -1,0 +1,9 @@
+{
+  "description": "An unclosed '---' line holds back what follows: a later '---' would hide it in a YAML block, as Mermaid's lexer reads it.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

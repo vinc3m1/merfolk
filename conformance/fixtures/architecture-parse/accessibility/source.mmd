@@ -1,0 +1,11 @@
+architecture-beta service first(server)[First]
+  title Ignored
+  %% a comment
+  title System
+  accTitle: The system
+  accDescr {
+    Two services
+      and an edge
+  }
+  service second(server)[Second] %% after a statement
+  first:R -- L:second

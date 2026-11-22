@@ -1,0 +1,206 @@
+{
+  "config": {
+    "fontSize": 16,
+    "iconSize": 80,
+    "padding": 40
+  },
+  "diagramType": "architecture",
+  "edges": [
+    {
+      "lhsDir": "B",
+      "lhsId": "reg",
+      "rhsDir": "T",
+      "rhsId": "web",
+      "rhsInto": true
+    },
+    {
+      "lhsDir": "R",
+      "lhsId": "nsg",
+      "rhsDir": "L",
+      "rhsId": "asp",
+      "rhsInto": true
+    },
+    {
+      "lhsDir": "R",
+      "lhsId": "asp",
+      "rhsDir": "L",
+      "rhsId": "web",
+      "rhsInto": true
+    },
+    {
+      "lhsDir": "R",
+      "lhsId": "web",
+      "rhsDir": "L",
+      "rhsId": "pe1",
+      "rhsInto": true
+    },
+    {
+      "lhsDir": "R",
+      "lhsId": "pe1",
+      "rhsDir": "L",
+      "rhsId": "storage",
+      "rhsInto": true
+    },
+    {
+      "lhsDir": "B",
+      "lhsId": "storage",
+      "rhsDir": "T",
+      "rhsId": "container",
+      "rhsInto": true
+    },
+    {
+      "lhsDir": "B",
+      "lhsId": "web",
+      "rhsDir": "T",
+      "rhsId": "pe2",
+      "rhsInto": true
+    },
+    {
+      "lhsDir": "R",
+      "lhsId": "pe2",
+      "rhsDir": "L",
+      "rhsId": "bus",
+      "rhsInto": true
+    },
+    {
+      "lhsDir": "R",
+      "lhsId": "vm1",
+      "rhsDir": "L",
+      "rhsId": "pe2",
+      "rhsInto": true
+    }
+  ],
+  "groups": [
+    {
+      "icon": "cloud",
+      "id": "sub1",
+      "title": "Subscription A"
+    },
+    {
+      "icon": "cloud",
+      "id": "vnet1",
+      "in": "sub1",
+      "title": "VNet A"
+    },
+    {
+      "icon": "cloud",
+      "id": "sub2",
+      "title": "Subscription B"
+    },
+    {
+      "icon": "cloud",
+      "id": "shared",
+      "in": "sub2",
+      "title": "Shared"
+    },
+    {
+      "icon": "cloud",
+      "id": "env",
+      "in": "sub2",
+      "title": "Environment"
+    },
+    {
+      "icon": "cloud",
+      "id": "vnet",
+      "in": "env",
+      "title": "VNet"
+    },
+    {
+      "icon": "cloud",
+      "id": "snet1",
+      "in": "vnet",
+      "title": "App Subnet"
+    },
+    {
+      "icon": "cloud",
+      "id": "snet2",
+      "in": "vnet",
+      "title": "PE Subnet"
+    }
+  ],
+  "nodes": [
+    {
+      "icon": "server",
+      "id": "vm1",
+      "in": "vnet1",
+      "title": "VM",
+      "type": "service"
+    },
+    {
+      "icon": "database",
+      "id": "reg",
+      "in": "shared",
+      "title": "Registry",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "nsg",
+      "in": "snet1",
+      "title": "NSG",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "asp",
+      "in": "snet1",
+      "title": "App Plan",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "web",
+      "in": "snet1",
+      "title": "Web App",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "pe1",
+      "in": "snet2",
+      "title": "PE Blob",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "pe2",
+      "in": "snet2",
+      "title": "PE Bus",
+      "type": "service"
+    },
+    {
+      "icon": "disk",
+      "id": "storage",
+      "in": "env",
+      "title": "Storage",
+      "type": "service"
+    },
+    {
+      "icon": "disk",
+      "id": "container",
+      "in": "env",
+      "title": "Container",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "bus",
+      "in": "env",
+      "title": "Service Bus",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "dns",
+      "in": "env",
+      "title": "DNS Zone",
+      "type": "service"
+    },
+    {
+      "icon": "internet",
+      "id": "client",
+      "title": "Client",
+      "type": "service"
+    }
+  ]
+}

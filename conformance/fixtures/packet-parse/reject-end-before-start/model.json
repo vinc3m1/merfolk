@@ -1,0 +1,69 @@
+{
+  "model": {
+    "fields": [
+      {
+        "elementId": "field:0",
+        "end": "15",
+        "label": "a",
+        "range": {
+          "end": 16,
+          "endColumn": 10,
+          "endLine": 2,
+          "start": 7,
+          "startColumn": 1,
+          "startLine": 2
+        },
+        "start": "0"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "bits": "16",
+          "end": "15",
+          "field": 0,
+          "start": "0"
+        }
+      ]
+    ],
+    "type": "packet"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 7,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 17,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 7,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 28,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 17,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    }
+  ]
+}

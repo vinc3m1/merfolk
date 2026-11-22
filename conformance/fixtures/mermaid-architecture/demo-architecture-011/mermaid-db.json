@@ -1,0 +1,36 @@
+{
+  "config": {
+    "fontSize": 16,
+    "iconSize": 80,
+    "padding": 40
+  },
+  "diagramType": "architecture",
+  "edges": [],
+  "groups": [],
+  "nodes": [
+    {
+      "icon": "logos:aws-s3",
+      "id": "s3",
+      "title": "Cloud Store",
+      "type": "service"
+    },
+    {
+      "icon": "logos:aws-ec2",
+      "id": "ec2",
+      "title": "Server",
+      "type": "service"
+    },
+    {
+      "icon": "logos:aws-api-gateway",
+      "id": "api",
+      "title": "Api Gateway",
+      "type": "service"
+    },
+    {
+      "icon": "fa:image",
+      "id": "fa",
+      "title": "Font Awesome Icon",
+      "type": "service"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "config": {
+    "fontSize": 16,
+    "iconSize": 80,
+    "padding": 40
+  },
+  "diagramType": "architecture",
+  "edges": [
+    {
+      "lhsDir": "B",
+      "lhsId": "src1",
+      "rhsDir": "T",
+      "rhsId": "proc",
+      "rhsInto": true
+    },
+    {
+      "lhsDir": "B",
+      "lhsId": "src2",
+      "rhsDir": "T",
+      "rhsId": "proc",
+      "rhsInto": true
+    },
+    {
+      "lhsDir": "B",
+      "lhsId": "src3",
+      "rhsDir": "T",
+      "rhsId": "proc",
+      "rhsInto": true
+    }
+  ],
+  "groups": [],
+  "layoutHints": [
+    {
+      "direction": "row",
+      "members": [
+        "src1",
+        "src2",
+        "src3"
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "icon": "server",
+      "id": "src1",
+      "title": "Source 1",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "src2",
+      "title": "Source 2",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "src3",
+      "title": "Source 3",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "proc",
+      "title": "Processor",
+      "type": "service"
+    }
+  ]
+}

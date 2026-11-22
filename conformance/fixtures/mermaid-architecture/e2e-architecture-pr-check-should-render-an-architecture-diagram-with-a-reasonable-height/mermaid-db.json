@@ -1,0 +1,225 @@
+{
+  "config": {
+    "fontSize": 16,
+    "iconSize": 80,
+    "padding": 40
+  },
+  "diagramType": "architecture",
+  "edges": [
+    {
+      "lhsDir": "R",
+      "lhsId": "server1",
+      "rhsDir": "L",
+      "rhsId": "edge"
+    },
+    {
+      "lhsDir": "R",
+      "lhsId": "firewall",
+      "rhsDir": "L",
+      "rhsId": "server"
+    },
+    {
+      "lhsDir": "B",
+      "lhsId": "server",
+      "rhsDir": "T",
+      "rhsId": "mid"
+    },
+    {
+      "lhsDir": "R",
+      "lhsId": "1Leftofmid",
+      "rhsDir": "L",
+      "rhsId": "mid"
+    },
+    {
+      "lhsDir": "B",
+      "lhsId": "1Leftofmid",
+      "rhsDir": "T",
+      "rhsId": "db1"
+    },
+    {
+      "lhsDir": "R",
+      "lhsId": "2Leftofmid",
+      "rhsDir": "L",
+      "rhsId": "1Leftofmid"
+    },
+    {
+      "lhsDir": "B",
+      "lhsId": "2Leftofmid",
+      "rhsDir": "T",
+      "rhsId": "db2"
+    },
+    {
+      "lhsDir": "R",
+      "lhsId": "3Leftofmid",
+      "rhsDir": "L",
+      "rhsId": "2Leftofmid"
+    },
+    {
+      "lhsDir": "B",
+      "lhsId": "3Leftofmid",
+      "rhsDir": "T",
+      "rhsId": "db3"
+    },
+    {
+      "lhsDir": "R",
+      "lhsId": "mid",
+      "rhsDir": "L",
+      "rhsId": "1RightOfMid"
+    },
+    {
+      "lhsDir": "B",
+      "lhsId": "1RightOfMid",
+      "rhsDir": "T",
+      "rhsId": "db4"
+    },
+    {
+      "lhsDir": "R",
+      "lhsId": "1RightOfMid",
+      "rhsDir": "L",
+      "rhsId": "2RightOfMid"
+    },
+    {
+      "lhsDir": "B",
+      "lhsId": "2RightOfMid",
+      "rhsDir": "T",
+      "rhsId": "db5"
+    },
+    {
+      "lhsDir": "R",
+      "lhsId": "2RightOfMid",
+      "rhsDir": "L",
+      "rhsId": "3RightOfMid"
+    },
+    {
+      "lhsDir": "B",
+      "lhsId": "3RightOfMid",
+      "rhsDir": "T",
+      "rhsId": "db6"
+    },
+    {
+      "lhsDir": "R",
+      "lhsId": "edge",
+      "rhsDir": "L",
+      "rhsId": "firewall"
+    }
+  ],
+  "groups": [
+    {
+      "icon": "cloud",
+      "id": "federated",
+      "title": "Federated Environment"
+    },
+    {
+      "icon": "cloud",
+      "id": "on_prem",
+      "title": "Hub"
+    }
+  ],
+  "nodes": [
+    {
+      "icon": "server",
+      "id": "server1",
+      "in": "federated",
+      "title": "System",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "edge",
+      "in": "federated",
+      "title": "Edge Device",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "firewall",
+      "in": "on_prem",
+      "title": "Firewall Device",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "server",
+      "in": "on_prem",
+      "title": "Server",
+      "type": "service"
+    },
+    {
+      "icon": "database",
+      "id": "db1",
+      "in": "on_prem",
+      "title": "db1",
+      "type": "service"
+    },
+    {
+      "icon": "database",
+      "id": "db2",
+      "in": "on_prem",
+      "title": "db2",
+      "type": "service"
+    },
+    {
+      "icon": "database",
+      "id": "db3",
+      "in": "on_prem",
+      "title": "db3",
+      "type": "service"
+    },
+    {
+      "icon": "database",
+      "id": "db4",
+      "in": "on_prem",
+      "title": "db4",
+      "type": "service"
+    },
+    {
+      "icon": "database",
+      "id": "db5",
+      "in": "on_prem",
+      "title": "db5",
+      "type": "service"
+    },
+    {
+      "icon": "database",
+      "id": "db6",
+      "in": "on_prem",
+      "title": "db6",
+      "type": "service"
+    },
+    {
+      "id": "mid",
+      "in": "on_prem",
+      "type": "junction"
+    },
+    {
+      "id": "1Leftofmid",
+      "in": "on_prem",
+      "type": "junction"
+    },
+    {
+      "id": "2Leftofmid",
+      "in": "on_prem",
+      "type": "junction"
+    },
+    {
+      "id": "3Leftofmid",
+      "in": "on_prem",
+      "type": "junction"
+    },
+    {
+      "id": "1RightOfMid",
+      "in": "on_prem",
+      "type": "junction"
+    },
+    {
+      "id": "2RightOfMid",
+      "in": "on_prem",
+      "type": "junction"
+    },
+    {
+      "id": "3RightOfMid",
+      "in": "on_prem",
+      "type": "junction"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "config": {
+    "fontSize": 16,
+    "iconSize": 80,
+    "padding": 40
+  },
+  "diagramType": "architecture",
+  "edges": [],
+  "groups": [],
+  "nodes": []
+}

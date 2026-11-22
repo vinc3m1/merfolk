@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1721",
+      "message": "The group [inner]'s parent does not exist. Please make sure the parent is created before this group",
+      "range": {
+        "end": 47,
+        "endColumn": 30,
+        "endLine": 2,
+        "start": 20,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1721",
+      "message": "The group [inner]'s parent does not exist. Please make sure the parent is created before this group",
+      "range": {
+        "end": 47,
+        "endColumn": 30,
+        "endLine": 2,
+        "start": 20,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

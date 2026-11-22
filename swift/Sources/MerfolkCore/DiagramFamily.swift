@@ -25,6 +25,8 @@ enum DiagramFamily: String, CaseIterable {
     case radar = "radar"
     case sankey = "sankey"
     case block = "block"
+    case packet = "packet"
+    case architecture = "architecture"
 
     var modelType: String { rawValue }
 
@@ -46,6 +48,8 @@ enum DiagramFamily: String, CaseIterable {
         case .radar: ["radar"]
         case .sankey: ["sankey"]
         case .block: ["block"]
+        case .packet: ["packet"]
+        case .architecture: ["architecture"]
         }
     }
 

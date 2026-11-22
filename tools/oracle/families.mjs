@@ -749,6 +749,64 @@ function projectBlock(db, diagramType) {
   return { ...common(db), blocks, classDefs, diagramType, edges };
 }
 
+// ---- Architecture ----
+
+/**
+ * The architecture DB: `groups`, `nodes` (services, then junctions, as populateDb adds them: each
+ * `id`, `type`, `icon`, `iconText`, `title`, `in`), `edges` (each end's id, side, arrow (`lhsInto`,
+ * `rhsInto`) and `{group}` modifier, and the label `title`), the `align` hints (`layoutHints`), and
+ * the settings the renderer reads (`config`: `padding`, `iconSize`, `fontSize`).
+ */
+function projectArchitecture(db, diagramType) {
+  const groups = db.getGroups().map((g) => ({ icon: str(g.icon), id: str(g.id), in: str(g.in), title: str(g.title) }));
+  const nodes = db.getNodes().map((n) => ({
+    icon: str(n.icon),
+    iconText: str(n.iconText),
+    id: str(n.id),
+    in: str(n.in),
+    title: str(n.title),
+    type: str(n.type),
+  }));
+  const edges = db.getEdges().map((e) => ({
+    lhsDir: str(e.lhsDir),
+    lhsGroup: bool(e.lhsGroup),
+    lhsId: str(e.lhsId),
+    lhsInto: bool(e.lhsInto),
+    rhsDir: str(e.rhsDir),
+    rhsGroup: bool(e.rhsGroup),
+    rhsId: str(e.rhsId),
+    rhsInto: bool(e.rhsInto),
+    title: str(e.title),
+  }));
+  const layoutHints = db.getLayoutHints().map((h) => ({ direction: str(h.direction), members: strList(h.members) }));
+  const config = db.getConfig();
+  return {
+    ...common(db),
+    config: { fontSize: plain(config.fontSize), iconSize: plain(config.iconSize), padding: plain(config.padding) },
+    diagramType,
+    edges,
+    groups,
+    layoutHints,
+    nodes,
+  };
+}
+
+// ---- Packet ----
+
+/**
+ * The packet DB: its rows (`words`, as populate packs the blocks into rows of `bitsPerRow` bits, a
+ * block across a row's end split, each piece `start`, `end`, `bits` (one less than its width for a
+ * split piece, as Mermaid counts it) and `label`), and the settings the renderer reads (`config`, as
+ * getConfig() gives it: `paddingY` already 10 more with `showBits`).
+ */
+function projectPacket(db, diagramType) {
+  const words = db.getPacket().map((w) => w.map((b) => ({ bits: plain(b.bits), end: plain(b.end), label: str(b.label), start: plain(b.start) })));
+  const c = db.getConfig();
+  const config = {};
+  for (const k of ['bitOrder', 'bitWidth', 'bitsPerRow', 'paddingX', 'paddingY', 'rowHeight', 'showBits']) config[k] = plain(c[k]);
+  return { ...common(db), config, diagramType, words };
+}
+
 const keep = (extra) => ['diagramType', ...extra];
 
 export const FAMILIES = {
@@ -892,6 +950,21 @@ export const FAMILIES = {
     compact: (p) =>
       strip(p, keep(['blocks', 'edges', 'classDefs', 'id', 'type', 'label', 'children', 'start', 'end', 'arrowTypeStart', 'arrowTypeEnd'])),
     specs: ['packages/mermaid/src/diagrams/block'],
+  },
+  architecture: {
+    diagramTypes: ['architecture'],
+    detectorIds: ['architecture'],
+    project: projectArchitecture,
+    compact: (p) => strip(p, keep(['groups', 'nodes', 'edges', 'id', 'type', 'lhsId', 'rhsId', 'lhsDir', 'rhsDir', 'direction', 'members'])),
+    // The Langium grammar's own tests call the parser package's `architectureParse` helper.
+    specs: ['packages/mermaid/src/diagrams/architecture', 'packages/parser/tests/architecture.test.ts'],
+  },
+  packet: {
+    diagramTypes: ['packet'],
+    detectorIds: ['packet'],
+    project: projectPacket,
+    compact: (p) => strip(p, keep(['words', 'start', 'end', 'bits', 'label', 'showBits'])),
+    specs: ['packages/mermaid/src/diagrams/packet', 'packages/parser/tests/packet.test.ts'],
   },
 };
 

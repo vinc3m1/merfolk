@@ -1,0 +1,244 @@
+{
+  "model": {
+    "edges": [
+      {
+        "elementId": "edge:a-b",
+        "lhsGroup": true,
+        "lhsId": "a",
+        "lhsSide": "R",
+        "range": {
+          "end": 216,
+          "endColumn": 21,
+          "endLine": 8,
+          "start": 198,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "rhsId": "b",
+        "rhsInto": true,
+        "rhsSide": "L"
+      },
+      {
+        "elementId": "edge:b-c",
+        "lhsGroup": true,
+        "lhsId": "b",
+        "lhsSide": "R",
+        "range": {
+          "end": 237,
+          "endColumn": 21,
+          "endLine": 9,
+          "start": 219,
+          "startColumn": 3,
+          "startLine": 9
+        },
+        "rhsId": "c",
+        "rhsInto": true,
+        "rhsSide": "L"
+      }
+    ],
+    "groups": [
+      {
+        "elementId": "cluster:outer",
+        "icon": "cloud",
+        "id": "outer",
+        "range": {
+          "end": 45,
+          "endColumn": 28,
+          "endLine": 2,
+          "start": 20,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "title": "Outer"
+      },
+      {
+        "elementId": "cluster:inner",
+        "icon": "server",
+        "id": "inner",
+        "parent": "outer",
+        "range": {
+          "end": 83,
+          "endColumn": 38,
+          "endLine": 3,
+          "start": 48,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "title": "Inner"
+      },
+      {
+        "elementId": "cluster:empty",
+        "id": "empty",
+        "range": {
+          "end": 104,
+          "endColumn": 21,
+          "endLine": 4,
+          "start": 86,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "title": "Empty"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:a",
+        "icon": "server",
+        "id": "a",
+        "kind": "service",
+        "parent": "inner",
+        "range": {
+          "end": 136,
+          "endColumn": 32,
+          "endLine": 5,
+          "start": 107,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "title": "A"
+      },
+      {
+        "elementId": "node:b",
+        "icon": "database",
+        "id": "b",
+        "kind": "service",
+        "parent": "outer",
+        "range": {
+          "end": 170,
+          "endColumn": 34,
+          "endLine": 6,
+          "start": 139,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "title": "B"
+      },
+      {
+        "elementId": "node:c",
+        "icon": "internet",
+        "id": "c",
+        "kind": "service",
+        "range": {
+          "end": 195,
+          "endColumn": 25,
+          "endLine": 7,
+          "start": 173,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "title": "C"
+      }
+    ],
+    "type": "architecture"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 18,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 46,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 20,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 84,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 48,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 105,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 86,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 137,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 107,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 171,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 139,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 196,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 173,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 217,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 198,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 238,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 219,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    }
+  ]
+}

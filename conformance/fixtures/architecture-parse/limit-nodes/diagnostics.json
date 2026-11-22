@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF3002",
+      "message": "More than 2 services and junctions",
+      "range": {
+        "end": 86,
+        "endColumn": 23,
+        "endLine": 4,
+        "start": 66,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF3002",
+      "message": "More than 2 services and junctions",
+      "range": {
+        "end": 86,
+        "endColumn": 23,
+        "endLine": 4,
+        "start": 66,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ]
+}

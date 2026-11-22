@@ -1,0 +1,11 @@
+{
+  "description": "The packet keyword must be followed by white space, '%%' or the end; 'packet-beta' needs nothing after it.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

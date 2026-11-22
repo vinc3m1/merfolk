@@ -37,6 +37,8 @@ internal object Families {
             DiagramFamily.RADAR -> RadarFamily.parse(ParseContext(source, mode, limits, control, src, detected))
             DiagramFamily.SANKEY -> SankeyFamily.parse(ParseContext(source, mode, limits, control, src, detected))
             DiagramFamily.BLOCK -> BlockFamily.parse(ParseContext(source, mode, limits, control, src, detected))
+            DiagramFamily.PACKET -> PacketFamily.parse(ParseContext(source, mode, limits, control, src, detected))
+            DiagramFamily.ARCHITECTURE -> ArchitectureFamily.parse(ParseContext(source, mode, limits, control, src, detected))
             null -> {
                 // The type's own config key, if it has one, is where its settings would be.
                 val id = detected.mermaidId
@@ -72,6 +74,8 @@ internal object Families {
         is RadarModel -> RadarFamily.scene(model, measurer, theme, control, viewport, noTranscript(policy), prior)
         is SankeyModel -> SankeyFamily.scene(model, measurer, theme, control, viewport, noTranscript(policy), prior)
         is BlockModel -> BlockFamily.scene(model, measurer, theme, control, viewport, noTranscript(policy), prior)
+        is PacketModel -> PacketFamily.scene(model, measurer, theme, control, viewport, noTranscript(policy), prior)
+        is ArchitectureModel -> ArchitectureFamily.scene(model, measurer, theme, control, viewport, noTranscript(policy), prior)
     }
 
     /** The size guess for [model] laid out for [viewport] under [policy], before it is fitted to a width. */
@@ -92,6 +96,8 @@ internal object Families {
         is RadarModel -> RadarFamily.estimate(model, viewport, noTranscript(policy))
         is SankeyModel -> SankeyFamily.estimate(model, viewport, noTranscript(policy))
         is BlockModel -> BlockFamily.estimate(model, viewport, noTranscript(policy))
+        is PacketModel -> PacketFamily.estimate(model, viewport, noTranscript(policy))
+        is ArchitectureModel -> ArchitectureFamily.estimate(model, viewport, noTranscript(policy))
     }
 
     /** Only sequence diagrams have a transcript: the other families draw [LayoutPolicy.TRANSCRIPT] as [LayoutPolicy.ADAPTIVE]. */
@@ -125,6 +131,9 @@ internal object Families {
         is SankeyModel -> model
         // Nor do block diagrams.
         is BlockModel -> model
+        // Nor do packet and architecture diagrams.
+        is PacketModel -> model
+        is ArchitectureModel -> model
     }
 
     /** Whether [family] parses its diagrams yet (each stub family's `SUPPORTED`; flowcharts always). */
@@ -145,13 +154,16 @@ internal object Families {
         DiagramFamily.RADAR -> RadarFamily.SUPPORTED
         DiagramFamily.SANKEY -> SankeyFamily.SUPPORTED
         DiagramFamily.BLOCK -> BlockFamily.SUPPORTED
+        DiagramFamily.PACKET -> PacketFamily.SUPPORTED
+        DiagramFamily.ARCHITECTURE -> ArchitectureFamily.SUPPORTED
     }
 
     /** Every family's own diagnostic codes, in registry order (the shared ones are in [DiagnosticCode.ALL] first). */
     val familyCodes: List<DiagnosticCode>
         get() = SequenceFamily.CODES + StateFamily.CODES + ClassFamily.CODES + ErFamily.CODES + PieFamily.CODES +
             GanttFamily.CODES + MindmapFamily.CODES + TimelineFamily.CODES + GitGraphFamily.CODES + JourneyFamily.CODES +
-            QuadrantFamily.CODES + XyChartFamily.CODES + RadarFamily.CODES + SankeyFamily.CODES + BlockFamily.CODES
+            QuadrantFamily.CODES + XyChartFamily.CODES + RadarFamily.CODES + SankeyFamily.CODES + BlockFamily.CODES +
+            PacketFamily.CODES + ArchitectureFamily.CODES
 
     /** The flowchart's stages 3 to 5: the planner, then the scene builder. */
     private fun flowchartScene(

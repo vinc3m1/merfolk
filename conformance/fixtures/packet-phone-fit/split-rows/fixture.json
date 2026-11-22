@@ -1,0 +1,13 @@
+{
+  "description": "On a phone the fields are packed into rows of 8 bits, a whole fraction of the 32 written, so the rows fit at readable size (splitRows); as authored and wide, Mermaid's 32-bit rows.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

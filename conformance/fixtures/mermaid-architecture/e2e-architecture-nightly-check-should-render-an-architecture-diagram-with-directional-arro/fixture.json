@@ -1,0 +1,9 @@
+{
+  "description": "Five ungrouped servers in a plus/star layout, identical in structure to the edge-labels fixture, but connected with directed `-->` arrows instead of undirected/labeled edges — checking directional-arrow rendering across every compass-port combination.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/architecture/nightly-check/should-render-an-architecture-diagram-with-directional-arrows.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

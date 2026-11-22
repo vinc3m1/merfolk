@@ -1,0 +1,88 @@
+{
+  "model": {
+    "edges": [],
+    "groups": [
+      {
+        "elementId": "cluster:g",
+        "id": "g",
+        "range": {
+          "end": 53,
+          "endColumn": 13,
+          "endLine": 3,
+          "start": 43,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "title": "G"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:a",
+        "icon": "server",
+        "id": "a",
+        "kind": "service",
+        "range": {
+          "end": 40,
+          "endColumn": 23,
+          "endLine": 2,
+          "start": 20,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "title": "A"
+      }
+    ],
+    "type": "architecture"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 18,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 41,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 20,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 54,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 43,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 73,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 56,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    }
+  ]
+}

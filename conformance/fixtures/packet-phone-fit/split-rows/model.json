@@ -1,0 +1,602 @@
+{
+  "model": {
+    "fields": [
+      {
+        "elementId": "field:0",
+        "end": "15",
+        "label": "Source Port",
+        "range": {
+          "end": 43,
+          "endColumn": 20,
+          "endLine": 3,
+          "start": 24,
+          "startColumn": 1,
+          "startLine": 3
+        },
+        "start": "0"
+      },
+      {
+        "elementId": "field:1",
+        "end": "31",
+        "label": "Destination Port",
+        "range": {
+          "end": 69,
+          "endColumn": 26,
+          "endLine": 4,
+          "start": 44,
+          "startColumn": 1,
+          "startLine": 4
+        },
+        "start": "16"
+      },
+      {
+        "elementId": "field:2",
+        "end": "63",
+        "label": "Sequence Number",
+        "range": {
+          "end": 94,
+          "endColumn": 25,
+          "endLine": 5,
+          "start": 70,
+          "startColumn": 1,
+          "startLine": 5
+        },
+        "start": "32"
+      },
+      {
+        "elementId": "field:3",
+        "end": "95",
+        "label": "Acknowledgment Number",
+        "range": {
+          "end": 125,
+          "endColumn": 31,
+          "endLine": 6,
+          "start": 95,
+          "startColumn": 1,
+          "startLine": 6
+        },
+        "start": "64"
+      },
+      {
+        "elementId": "field:4",
+        "end": "99",
+        "label": "Data Offset",
+        "range": {
+          "end": 146,
+          "endColumn": 21,
+          "endLine": 7,
+          "start": 126,
+          "startColumn": 1,
+          "startLine": 7
+        },
+        "start": "96"
+      },
+      {
+        "elementId": "field:5",
+        "end": "105",
+        "label": "Reserved",
+        "range": {
+          "end": 166,
+          "endColumn": 20,
+          "endLine": 8,
+          "start": 147,
+          "startColumn": 1,
+          "startLine": 8
+        },
+        "start": "100"
+      },
+      {
+        "elementId": "field:6",
+        "end": "106",
+        "label": "URG",
+        "range": {
+          "end": 177,
+          "endColumn": 11,
+          "endLine": 9,
+          "start": 167,
+          "startColumn": 1,
+          "startLine": 9
+        },
+        "start": "106"
+      },
+      {
+        "elementId": "field:7",
+        "end": "107",
+        "label": "ACK",
+        "range": {
+          "end": 188,
+          "endColumn": 11,
+          "endLine": 10,
+          "start": 178,
+          "startColumn": 1,
+          "startLine": 10
+        },
+        "start": "107"
+      },
+      {
+        "elementId": "field:8",
+        "end": "108",
+        "label": "PSH",
+        "range": {
+          "end": 199,
+          "endColumn": 11,
+          "endLine": 11,
+          "start": 189,
+          "startColumn": 1,
+          "startLine": 11
+        },
+        "start": "108"
+      },
+      {
+        "elementId": "field:9",
+        "end": "109",
+        "label": "RST",
+        "range": {
+          "end": 210,
+          "endColumn": 11,
+          "endLine": 12,
+          "start": 200,
+          "startColumn": 1,
+          "startLine": 12
+        },
+        "start": "109"
+      },
+      {
+        "elementId": "field:10",
+        "end": "110",
+        "label": "SYN",
+        "range": {
+          "end": 221,
+          "endColumn": 11,
+          "endLine": 13,
+          "start": 211,
+          "startColumn": 1,
+          "startLine": 13
+        },
+        "start": "110"
+      },
+      {
+        "elementId": "field:11",
+        "end": "111",
+        "label": "FIN",
+        "range": {
+          "end": 232,
+          "endColumn": 11,
+          "endLine": 14,
+          "start": 222,
+          "startColumn": 1,
+          "startLine": 14
+        },
+        "start": "111"
+      },
+      {
+        "elementId": "field:12",
+        "end": "127",
+        "label": "Window",
+        "range": {
+          "end": 250,
+          "endColumn": 18,
+          "endLine": 15,
+          "start": 233,
+          "startColumn": 1,
+          "startLine": 15
+        },
+        "start": "112"
+      },
+      {
+        "elementId": "field:13",
+        "end": "143",
+        "label": "Checksum",
+        "range": {
+          "end": 270,
+          "endColumn": 20,
+          "endLine": 16,
+          "start": 251,
+          "startColumn": 1,
+          "startLine": 16
+        },
+        "start": "128"
+      },
+      {
+        "elementId": "field:14",
+        "end": "159",
+        "label": "Urgent Pointer",
+        "range": {
+          "end": 296,
+          "endColumn": 26,
+          "endLine": 17,
+          "start": 271,
+          "startColumn": 1,
+          "startLine": 17
+        },
+        "start": "144"
+      },
+      {
+        "elementId": "field:15",
+        "end": "191",
+        "label": "(Options and Padding)",
+        "range": {
+          "end": 329,
+          "endColumn": 33,
+          "endLine": 18,
+          "start": 297,
+          "startColumn": 1,
+          "startLine": 18
+        },
+        "start": "160"
+      },
+      {
+        "elementId": "field:16",
+        "end": "255",
+        "label": "Data (variable length)",
+        "range": {
+          "end": 363,
+          "endColumn": 34,
+          "endLine": 19,
+          "start": 330,
+          "startColumn": 1,
+          "startLine": 19
+        },
+        "start": "192"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "bits": "16",
+          "end": "15",
+          "field": 0,
+          "start": "0"
+        },
+        {
+          "bits": "16",
+          "end": "31",
+          "field": 1,
+          "start": "16"
+        }
+      ],
+      [
+        {
+          "bits": "32",
+          "end": "63",
+          "field": 2,
+          "start": "32"
+        }
+      ],
+      [
+        {
+          "bits": "32",
+          "end": "95",
+          "field": 3,
+          "start": "64"
+        }
+      ],
+      [
+        {
+          "bits": "4",
+          "end": "99",
+          "field": 4,
+          "start": "96"
+        },
+        {
+          "bits": "6",
+          "end": "105",
+          "field": 5,
+          "start": "100"
+        },
+        {
+          "bits": "1",
+          "end": "106",
+          "field": 6,
+          "start": "106"
+        },
+        {
+          "bits": "1",
+          "end": "107",
+          "field": 7,
+          "start": "107"
+        },
+        {
+          "bits": "1",
+          "end": "108",
+          "field": 8,
+          "start": "108"
+        },
+        {
+          "bits": "1",
+          "end": "109",
+          "field": 9,
+          "start": "109"
+        },
+        {
+          "bits": "1",
+          "end": "110",
+          "field": 10,
+          "start": "110"
+        },
+        {
+          "bits": "1",
+          "end": "111",
+          "field": 11,
+          "start": "111"
+        },
+        {
+          "bits": "16",
+          "end": "127",
+          "field": 12,
+          "start": "112"
+        }
+      ],
+      [
+        {
+          "bits": "16",
+          "end": "143",
+          "field": 13,
+          "start": "128"
+        },
+        {
+          "bits": "16",
+          "end": "159",
+          "field": 14,
+          "start": "144"
+        }
+      ],
+      [
+        {
+          "bits": "32",
+          "end": "191",
+          "field": 15,
+          "start": "160"
+        }
+      ],
+      [
+        {
+          "bits": "31",
+          "end": "223",
+          "field": 16,
+          "start": "192"
+        }
+      ],
+      [
+        {
+          "bits": "31",
+          "end": "255",
+          "field": 16,
+          "start": "224"
+        }
+      ]
+    ],
+    "title": "TCP Packet",
+    "type": "packet"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 7,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 24,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 7,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 44,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 24,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 70,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 44,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 95,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 70,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 126,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 95,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 147,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 126,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 167,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 147,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 178,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 167,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 189,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 178,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 200,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 189,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 211,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 200,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 222,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 211,
+        "startColumn": 1,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 233,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 222,
+        "startColumn": 1,
+        "startLine": 14
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 251,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 233,
+        "startColumn": 1,
+        "startLine": 15
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 271,
+        "endColumn": 1,
+        "endLine": 17,
+        "start": 251,
+        "startColumn": 1,
+        "startLine": 16
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 297,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 271,
+        "startColumn": 1,
+        "startLine": 17
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 330,
+        "endColumn": 1,
+        "endLine": 19,
+        "start": 297,
+        "startColumn": 1,
+        "startLine": 18
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 364,
+        "endColumn": 1,
+        "endLine": 20,
+        "start": 330,
+        "startColumn": 1,
+        "startLine": 19
+      }
+    }
+  ]
+}

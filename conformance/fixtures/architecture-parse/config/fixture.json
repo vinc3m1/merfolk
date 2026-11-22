@@ -1,0 +1,12 @@
+{
+  "description": "The architecture settings the renderer reads (iconSize, padding, fontSize); the force-directed layout's own are MF2008.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

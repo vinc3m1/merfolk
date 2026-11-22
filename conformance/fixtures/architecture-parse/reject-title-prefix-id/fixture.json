@@ -1,0 +1,11 @@
+{
+  "description": "'title' before an id's other letters reads as a TITLE token, so 'titles' is no id.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

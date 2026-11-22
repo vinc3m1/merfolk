@@ -1,0 +1,9 @@
+architecture-beta
+  group outer(cloud)[Outer]
+  group inner(server)[Inner] in outer
+  group empty[Empty]
+  service a(server)[A] in inner
+  service b(database)[B] in outer
+  service c(internet)[C]
+  a{group}:R --> L:b
+  b{group}:R --> L:c

@@ -1,0 +1,9 @@
+{
+  "description": "Baseline architecture-beta smoke test: one cloud group containing a database and two disk services plus a server, with an ungrouped internet gateway connected in via undirected edges on various ports.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/architecture/pr-check/should-render-a-simple-architecture-diagram-with-groups.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

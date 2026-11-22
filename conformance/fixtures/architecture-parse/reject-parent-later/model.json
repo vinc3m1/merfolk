@@ -1,0 +1,73 @@
+{
+  "model": {
+    "edges": [],
+    "groups": [
+      {
+        "elementId": "cluster:inner",
+        "id": "inner",
+        "range": {
+          "end": 47,
+          "endColumn": 30,
+          "endLine": 2,
+          "start": 20,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "title": "Inner"
+      },
+      {
+        "elementId": "cluster:outer",
+        "id": "outer",
+        "range": {
+          "end": 68,
+          "endColumn": 21,
+          "endLine": 3,
+          "start": 50,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "title": "Outer"
+      }
+    ],
+    "nodes": [],
+    "type": "architecture"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 18,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 48,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 20,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 69,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 50,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    }
+  ]
+}

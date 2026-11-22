@@ -1,0 +1,80 @@
+{
+  "config": {
+    "fontSize": 16,
+    "iconSize": 80,
+    "padding": 40
+  },
+  "diagramType": "architecture",
+  "edges": [
+    {
+      "lhsDir": "R",
+      "lhsGroup": true,
+      "lhsId": "a",
+      "rhsDir": "L",
+      "rhsGroup": true,
+      "rhsId": "b",
+      "rhsInto": true
+    },
+    {
+      "lhsDir": "B",
+      "lhsId": "a",
+      "lhsInto": true,
+      "rhsDir": "T",
+      "rhsId": "c"
+    },
+    {
+      "lhsDir": "T",
+      "lhsId": "b",
+      "lhsInto": true,
+      "rhsDir": "R",
+      "rhsId": "c",
+      "rhsInto": true,
+      "title": "two way"
+    },
+    {
+      "lhsDir": "L",
+      "lhsId": "c",
+      "rhsDir": "L",
+      "rhsId": "a"
+    },
+    {
+      "lhsDir": "B",
+      "lhsId": "c",
+      "rhsDir": "T",
+      "rhsId": "b",
+      "title": "no spaces"
+    }
+  ],
+  "groups": [
+    {
+      "id": "g1",
+      "title": "One"
+    },
+    {
+      "id": "g2",
+      "title": "Two"
+    }
+  ],
+  "nodes": [
+    {
+      "icon": "server",
+      "id": "a",
+      "in": "g1",
+      "title": "A",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "b",
+      "in": "g2",
+      "title": "B",
+      "type": "service"
+    },
+    {
+      "icon": "disk",
+      "id": "c",
+      "title": "C",
+      "type": "service"
+    }
+  ]
+}

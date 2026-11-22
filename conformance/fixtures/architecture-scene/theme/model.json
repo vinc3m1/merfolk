@@ -1,0 +1,195 @@
+{
+  "model": {
+    "edges": [
+      {
+        "elementId": "edge:a-b",
+        "lhsId": "a",
+        "lhsSide": "R",
+        "range": {
+          "end": 281,
+          "endColumn": 14,
+          "endLine": 14,
+          "start": 270,
+          "startColumn": 3,
+          "startLine": 14
+        },
+        "rhsId": "b",
+        "rhsInto": true,
+        "rhsSide": "L"
+      }
+    ],
+    "groups": [
+      {
+        "elementId": "cluster:g",
+        "id": "g",
+        "range": {
+          "end": 216,
+          "endColumn": 13,
+          "endLine": 11,
+          "start": 206,
+          "startColumn": 3,
+          "startLine": 11
+        },
+        "title": "G"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:a",
+        "icon": "server",
+        "id": "a",
+        "kind": "service",
+        "parent": "g",
+        "range": {
+          "end": 244,
+          "endColumn": 28,
+          "endLine": 12,
+          "start": 219,
+          "startColumn": 3,
+          "startLine": 12
+        },
+        "title": "A"
+      },
+      {
+        "elementId": "node:b",
+        "icon": "server",
+        "id": "b",
+        "kind": "service",
+        "range": {
+          "end": 267,
+          "endColumn": 23,
+          "endLine": 13,
+          "start": 247,
+          "startColumn": 3,
+          "startLine": 13
+        },
+        "title": "B"
+      }
+    ],
+    "themeVariables": [
+      {
+        "name": "archEdgeColor",
+        "range": {
+          "end": 58,
+          "endColumn": 29,
+          "endLine": 4,
+          "start": 49,
+          "startColumn": 20,
+          "startLine": 4
+        },
+        "value": "#ff0000"
+      },
+      {
+        "name": "archEdgeArrowColor",
+        "range": {
+          "end": 92,
+          "endColumn": 34,
+          "endLine": 5,
+          "start": 83,
+          "startColumn": 25,
+          "startLine": 5
+        },
+        "value": "#0000ff"
+      },
+      {
+        "name": "archGroupBorderColor",
+        "range": {
+          "end": 128,
+          "endColumn": 36,
+          "endLine": 6,
+          "start": 119,
+          "startColumn": 27,
+          "startLine": 6
+        },
+        "value": "#008000"
+      },
+      {
+        "name": "archEdgeWidth",
+        "range": {
+          "end": 151,
+          "endColumn": 23,
+          "endLine": 7,
+          "start": 148,
+          "startColumn": 20,
+          "startLine": 7
+        },
+        "value": "5"
+      },
+      {
+        "name": "archGroupBorderWidth",
+        "range": {
+          "end": 181,
+          "endColumn": 30,
+          "endLine": 8,
+          "start": 178,
+          "startColumn": 27,
+          "startLine": 8
+        },
+        "value": "4px"
+      }
+    ],
+    "type": "architecture"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 204,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 186,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 217,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 206,
+        "startColumn": 3,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 245,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 219,
+        "startColumn": 3,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 268,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 247,
+        "startColumn": 3,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 282,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 270,
+        "startColumn": 3,
+        "startLine": 14
+      }
+    }
+  ]
+}

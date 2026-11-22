@@ -1,0 +1,74 @@
+{
+  "config": {
+    "fontSize": 16,
+    "iconSize": 80,
+    "padding": 40
+  },
+  "diagramType": "architecture",
+  "edges": [
+    {
+      "lhsDir": "B",
+      "lhsId": "serv1",
+      "rhsDir": "T",
+      "rhsId": "serv2"
+    },
+    {
+      "lhsDir": "L",
+      "lhsId": "serv2",
+      "rhsDir": "R",
+      "rhsId": "db"
+    },
+    {
+      "lhsDir": "L",
+      "lhsId": "serv1",
+      "rhsDir": "R",
+      "rhsId": "gateway"
+    }
+  ],
+  "groups": [
+    {
+      "id": "api",
+      "title": "API"
+    },
+    {
+      "id": "public",
+      "in": "api",
+      "title": "Public API"
+    },
+    {
+      "id": "private",
+      "in": "api",
+      "title": "Private API"
+    }
+  ],
+  "nodes": [
+    {
+      "icon": "server",
+      "id": "serv1",
+      "in": "public",
+      "title": "Server",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "serv2",
+      "in": "private",
+      "title": "Server",
+      "type": "service"
+    },
+    {
+      "icon": "database",
+      "id": "db",
+      "in": "private",
+      "title": "Database",
+      "type": "service"
+    },
+    {
+      "icon": "internet",
+      "id": "gateway",
+      "in": "api",
+      "title": "Gateway",
+      "type": "service"
+    }
+  ]
+}

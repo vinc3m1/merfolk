@@ -160,4 +160,10 @@ package enum Adaptations {
 
     /// A block diagram's grids laid out fewer columns wide, down to one, so the blocks stack down the width.
     package static let reflowColumns = "reflowColumns"
+    /// A packet diagram's fields packed into rows of fewer bits (a whole fraction of `bitsPerRow`), so the rows fit the width.
+    package static let splitRows = "splitRows"
+
+    /// An architecture diagram's grid turned across its diagonal, so a row of services runs down: each
+    /// edge keeps the sides it joins, turned with the grid (left and top swap, right and bottom).
+    package static let turnGrid = "turnGrid"
 }

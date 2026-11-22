@@ -1,6 +1,7 @@
 package com.makeramen.merfolk.core.conformance
 
 import com.makeramen.merfolk.core.BlockModel
+import com.makeramen.merfolk.core.ArchitectureModel
 import com.makeramen.merfolk.core.ClassModel
 import com.makeramen.merfolk.core.DiagramModel
 import com.makeramen.merfolk.core.ErModel
@@ -9,6 +10,7 @@ import com.makeramen.merfolk.core.GanttModel
 import com.makeramen.merfolk.core.GitGraphModel
 import com.makeramen.merfolk.core.JourneyModel
 import com.makeramen.merfolk.core.MindmapModel
+import com.makeramen.merfolk.core.PacketModel
 import com.makeramen.merfolk.core.PieModel
 import com.makeramen.merfolk.core.QuadrantModel
 import com.makeramen.merfolk.core.RadarModel
@@ -26,7 +28,7 @@ import com.makeramen.merfolk.core.XyChartModel
 
 /** One family's conformance hooks. */
 internal interface FamilyConformance {
-    /** The family's `model` object in `model.json` (its `type` first: `sequence`, `state`, `class`, `er`, `pie`, `gantt`, `mindmap`, `timeline`, `gitGraph`, `journey`, `quadrant`, `xychart`, `radar`, `sankey`, `block`). */
+    /** The family's `model` object in `model.json` (its `type` first: `sequence`, `state`, `class`, `er`, `pie`, `gantt`, `mindmap`, `timeline`, `gitGraph`, `journey`, `quadrant`, `xychart`, `radar`, `sankey`, `block`, `packet`, `architecture`). */
     fun modelJson(model: DiagramModel): JsonValue
 
     /** The model's element ids in `stream.json`, in the scene's element-table order. */
@@ -58,6 +60,8 @@ internal interface FamilyConformance {
             is RadarModel -> RadarConformance
             is SankeyModel -> SankeyConformance
             is BlockModel -> BlockConformance
+            is PacketModel -> PacketConformance
+            is ArchitectureModel -> ArchitectureConformance
         }
     }
 }

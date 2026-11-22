@@ -1,0 +1,11 @@
+{
+  "description": "122,880 bits in rows of 64: 1,920 rows as authored, and at 320 points 15,360 rows of 8, past Mermaid's 10,000-row cap, which binds its own packing only: the narrower rows hold every field, so the estimate counts them all. PacketSceneTest checks that the scene draws every field; a scene this tall is too large to keep here.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "estimate"
+  ]
+}

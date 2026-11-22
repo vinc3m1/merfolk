@@ -1,0 +1,34 @@
+{
+  "accDescr": "Two services\nand an edge",
+  "accTitle": "The system",
+  "config": {
+    "fontSize": 16,
+    "iconSize": 80,
+    "padding": 40
+  },
+  "diagramType": "architecture",
+  "edges": [
+    {
+      "lhsDir": "R",
+      "lhsId": "first",
+      "rhsDir": "L",
+      "rhsId": "second"
+    }
+  ],
+  "groups": [],
+  "nodes": [
+    {
+      "icon": "server",
+      "id": "first",
+      "title": "First",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "second",
+      "title": "Second",
+      "type": "service"
+    }
+  ],
+  "title": "System"
+}

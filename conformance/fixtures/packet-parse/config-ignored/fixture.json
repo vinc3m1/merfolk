@@ -1,0 +1,11 @@
+{
+  "description": "A bitsPerRow merfolk cannot pack with (0, not whole) and settings of the wrong kind are MF2008, and the defaults are drawn.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

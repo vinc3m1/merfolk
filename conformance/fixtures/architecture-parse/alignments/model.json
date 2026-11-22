@@ -1,0 +1,214 @@
+{
+  "model": {
+    "alignments": [
+      {
+        "direction": "row",
+        "members": [
+          "a",
+          "b",
+          "c"
+        ],
+        "range": {
+          "end": 117,
+          "endColumn": 18,
+          "endLine": 6,
+          "start": 102,
+          "startColumn": 3,
+          "startLine": 6
+        }
+      },
+      {
+        "direction": "column",
+        "members": [
+          "a",
+          "j"
+        ],
+        "range": {
+          "end": 136,
+          "endColumn": 19,
+          "endLine": 7,
+          "start": 120,
+          "startColumn": 3,
+          "startLine": 7
+        }
+      }
+    ],
+    "edges": [
+      {
+        "elementId": "edge:a-b",
+        "lhsId": "a",
+        "lhsSide": "R",
+        "range": {
+          "end": 149,
+          "endColumn": 13,
+          "endLine": 8,
+          "start": 139,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "rhsId": "b",
+        "rhsSide": "L"
+      }
+    ],
+    "groups": [],
+    "nodes": [
+      {
+        "elementId": "node:a",
+        "icon": "server",
+        "id": "a",
+        "kind": "service",
+        "range": {
+          "end": 40,
+          "endColumn": 23,
+          "endLine": 2,
+          "start": 20,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "title": "A"
+      },
+      {
+        "elementId": "node:b",
+        "icon": "server",
+        "id": "b",
+        "kind": "service",
+        "range": {
+          "end": 63,
+          "endColumn": 23,
+          "endLine": 3,
+          "start": 43,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "title": "B"
+      },
+      {
+        "elementId": "node:c",
+        "icon": "server",
+        "id": "c",
+        "kind": "service",
+        "range": {
+          "end": 86,
+          "endColumn": 23,
+          "endLine": 4,
+          "start": 66,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "title": "C"
+      },
+      {
+        "elementId": "node:j",
+        "id": "j",
+        "kind": "junction",
+        "range": {
+          "end": 99,
+          "endColumn": 13,
+          "endLine": 5,
+          "start": 89,
+          "startColumn": 3,
+          "startLine": 5
+        }
+      }
+    ],
+    "type": "architecture"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 18,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 41,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 20,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 64,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 43,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 87,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 66,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 100,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 89,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 118,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 102,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 137,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 120,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 150,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 139,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    }
+  ]
+}

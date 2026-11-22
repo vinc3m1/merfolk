@@ -1,0 +1,38 @@
+[
+  {
+    "cut": 16,
+    "diagnostics": [],
+    "direction": null,
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "field:0"
+    ],
+    "isFinal": false,
+    "statements": 2,
+    "step": "render"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "cut": 30,
+    "diagnostics": [
+      {
+        "code": "MF1003",
+        "end": 17,
+        "start": 16
+      }
+    ],
+    "direction": null,
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "field:0",
+      "field:1"
+    ],
+    "isFinal": true,
+    "statements": 4,
+    "step": "render"
+  }
+]

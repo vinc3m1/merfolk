@@ -1,0 +1,9 @@
+{
+  "description": "Every prefix: a field is drawn once its line ends; ids only grow.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

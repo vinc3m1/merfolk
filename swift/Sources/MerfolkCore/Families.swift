@@ -69,6 +69,12 @@ enum Families {
         case .block:
             context = ParseContext(source, mode, limits, control, src, detected)
             result = BlockFamily.parse(context)
+        case .packet:
+            context = ParseContext(source, mode, limits, control, src, detected)
+            result = PacketFamily.parse(context)
+        case .architecture:
+            context = ParseContext(source, mode, limits, control, src, detected)
+            result = ArchitectureFamily.parse(context)
         case nil:
             // The type's own config key, if it has one, is where its settings would be.
             let id = detected.mermaidId
@@ -107,6 +113,9 @@ enum Families {
         case .radar(let m): RadarFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
         case .sankey(let m): SankeyFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
         case .block(let m): BlockFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
+        case .packet(let m): PacketFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
+        case .architecture(let m):
+            ArchitectureFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
         }
     }
 
@@ -129,6 +138,8 @@ enum Families {
         case .radar(let m): RadarFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
         case .sankey(let m): SankeyFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
         case .block(let m): BlockFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
+        case .packet(let m): PacketFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
+        case .architecture(let m): ArchitectureFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
         }
     }
 
@@ -164,6 +175,9 @@ enum Families {
         case .sankey: model
         // Nor do block diagrams.
         case .block: model
+        // Nor do packet and architecture diagrams.
+        case .packet: model
+        case .architecture: model
         }
     }
 
@@ -186,6 +200,8 @@ enum Families {
         case .radar: RadarFamily.supported
         case .sankey: SankeyFamily.supported
         case .block: BlockFamily.supported
+        case .packet: PacketFamily.supported
+        case .architecture: ArchitectureFamily.supported
         }
     }
 
@@ -194,6 +210,7 @@ enum Families {
         SequenceFamily.codes + StateFamily.codes + ClassFamily.codes + ErFamily.codes + PieFamily.codes
             + GanttFamily.codes + MindmapFamily.codes + TimelineFamily.codes + GitGraphFamily.codes + JourneyFamily.codes
             + QuadrantFamily.codes + XyChartFamily.codes + RadarFamily.codes + SankeyFamily.codes + BlockFamily.codes
+            + PacketFamily.codes + ArchitectureFamily.codes
     }
 
     /// The flowchart's stages 3 to 5: the planner, then the scene builder.

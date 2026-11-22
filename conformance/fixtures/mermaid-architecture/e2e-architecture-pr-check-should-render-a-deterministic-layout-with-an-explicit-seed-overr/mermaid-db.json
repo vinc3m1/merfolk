@@ -1,0 +1,65 @@
+{
+  "config": {
+    "fontSize": 16,
+    "iconSize": 80,
+    "padding": 40
+  },
+  "diagramType": "architecture",
+  "edges": [
+    {
+      "lhsDir": "R",
+      "lhsId": "vm1",
+      "rhsDir": "L",
+      "rhsId": "web",
+      "rhsInto": true
+    },
+    {
+      "lhsDir": "R",
+      "lhsId": "web",
+      "rhsDir": "L",
+      "rhsId": "db",
+      "rhsInto": true
+    }
+  ],
+  "groups": [
+    {
+      "icon": "cloud",
+      "id": "sub1",
+      "title": "Subscription A"
+    },
+    {
+      "icon": "cloud",
+      "id": "vnet1",
+      "in": "sub1",
+      "title": "VNet A"
+    },
+    {
+      "icon": "cloud",
+      "id": "sub2",
+      "title": "Subscription B"
+    }
+  ],
+  "nodes": [
+    {
+      "icon": "server",
+      "id": "vm1",
+      "in": "vnet1",
+      "title": "VM",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "web",
+      "in": "sub2",
+      "title": "Web App",
+      "type": "service"
+    },
+    {
+      "icon": "database",
+      "id": "db",
+      "in": "sub2",
+      "title": "Registry",
+      "type": "service"
+    }
+  ]
+}

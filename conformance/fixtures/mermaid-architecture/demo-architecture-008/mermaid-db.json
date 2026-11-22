@@ -1,0 +1,99 @@
+{
+  "config": {
+    "fontSize": 16,
+    "iconSize": 80,
+    "padding": 40
+  },
+  "diagramType": "architecture",
+  "edges": [
+    {
+      "lhsDir": "L",
+      "lhsId": "servC",
+      "rhsDir": "R",
+      "rhsId": "servL",
+      "title": "Label that is Long"
+    },
+    {
+      "lhsDir": "R",
+      "lhsId": "servC",
+      "rhsDir": "L",
+      "rhsId": "servR",
+      "title": "Label that is Long"
+    },
+    {
+      "lhsDir": "T",
+      "lhsId": "servC",
+      "rhsDir": "B",
+      "rhsId": "servT",
+      "title": "Label that is Long"
+    },
+    {
+      "lhsDir": "B",
+      "lhsId": "servC",
+      "rhsDir": "T",
+      "rhsId": "servB",
+      "title": "Label that is Long"
+    },
+    {
+      "lhsDir": "T",
+      "lhsId": "servL",
+      "rhsDir": "L",
+      "rhsId": "servT",
+      "title": "Label that is Long"
+    },
+    {
+      "lhsDir": "B",
+      "lhsId": "servL",
+      "rhsDir": "L",
+      "rhsId": "servB",
+      "title": "Label that is Long"
+    },
+    {
+      "lhsDir": "T",
+      "lhsId": "servR",
+      "rhsDir": "R",
+      "rhsId": "servT",
+      "title": "Label that is Long"
+    },
+    {
+      "lhsDir": "B",
+      "lhsId": "servR",
+      "rhsDir": "R",
+      "rhsId": "servB",
+      "title": "Label that is Long"
+    }
+  ],
+  "groups": [],
+  "nodes": [
+    {
+      "icon": "server",
+      "id": "servC",
+      "title": "Server 1",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "servL",
+      "title": "Server 2",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "servR",
+      "title": "Server 3",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "servT",
+      "title": "Server 4",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "servB",
+      "title": "Server 5",
+      "type": "service"
+    }
+  ]
+}

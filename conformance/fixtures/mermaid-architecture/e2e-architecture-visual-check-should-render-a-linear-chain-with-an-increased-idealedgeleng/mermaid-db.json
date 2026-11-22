@@ -1,0 +1,45 @@
+{
+  "config": {
+    "fontSize": 16,
+    "iconSize": 80,
+    "padding": 40
+  },
+  "diagramType": "architecture",
+  "edges": [
+    {
+      "lhsDir": "R",
+      "lhsId": "a",
+      "rhsDir": "L",
+      "rhsId": "b",
+      "rhsInto": true
+    },
+    {
+      "lhsDir": "R",
+      "lhsId": "b",
+      "rhsDir": "L",
+      "rhsId": "c",
+      "rhsInto": true
+    }
+  ],
+  "groups": [],
+  "nodes": [
+    {
+      "icon": "server",
+      "id": "a",
+      "title": "A",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "b",
+      "title": "B",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "c",
+      "title": "C",
+      "type": "service"
+    }
+  ]
+}

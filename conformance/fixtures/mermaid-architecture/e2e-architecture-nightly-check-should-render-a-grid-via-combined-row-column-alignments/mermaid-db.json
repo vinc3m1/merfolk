@@ -1,0 +1,126 @@
+{
+  "config": {
+    "fontSize": 16,
+    "iconSize": 80,
+    "padding": 40
+  },
+  "diagramType": "architecture",
+  "edges": [
+    {
+      "lhsDir": "B",
+      "lhsId": "a1",
+      "rhsDir": "T",
+      "rhsId": "b1",
+      "rhsInto": true
+    },
+    {
+      "lhsDir": "B",
+      "lhsId": "a2",
+      "rhsDir": "T",
+      "rhsId": "b2",
+      "rhsInto": true
+    },
+    {
+      "lhsDir": "B",
+      "lhsId": "a3",
+      "rhsDir": "T",
+      "rhsId": "b3",
+      "rhsInto": true
+    }
+  ],
+  "groups": [
+    {
+      "icon": "cloud",
+      "id": "tier1",
+      "title": "Tier 1"
+    },
+    {
+      "icon": "database",
+      "id": "tier2",
+      "title": "Tier 2"
+    }
+  ],
+  "layoutHints": [
+    {
+      "direction": "row",
+      "members": [
+        "a1",
+        "a2",
+        "a3"
+      ]
+    },
+    {
+      "direction": "row",
+      "members": [
+        "b1",
+        "b2",
+        "b3"
+      ]
+    },
+    {
+      "direction": "column",
+      "members": [
+        "a1",
+        "b1"
+      ]
+    },
+    {
+      "direction": "column",
+      "members": [
+        "a2",
+        "b2"
+      ]
+    },
+    {
+      "direction": "column",
+      "members": [
+        "a3",
+        "b3"
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "icon": "server",
+      "id": "a1",
+      "in": "tier1",
+      "title": "A1",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "a2",
+      "in": "tier1",
+      "title": "A2",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "a3",
+      "in": "tier1",
+      "title": "A3",
+      "type": "service"
+    },
+    {
+      "icon": "database",
+      "id": "b1",
+      "in": "tier2",
+      "title": "B1",
+      "type": "service"
+    },
+    {
+      "icon": "database",
+      "id": "b2",
+      "in": "tier2",
+      "title": "B2",
+      "type": "service"
+    },
+    {
+      "icon": "database",
+      "id": "b3",
+      "in": "tier2",
+      "title": "B3",
+      "type": "service"
+    }
+  ]
+}

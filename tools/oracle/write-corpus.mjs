@@ -22,6 +22,7 @@ if (!FAMILIES[family]) {
 }
 // The families merfolk does not parse yet: their new fixtures start pending in both languages.
 const STUB_FAMILIES = ['sequence', 'state', 'class', 'er', 'pie', 'gantt', 'journey', 'quadrant', 'sankey'];
+const STUB_FAMILIES = ['sequence', 'state', 'class', 'er', 'pie', 'gantt', 'journey', 'quadrant', 'architecture', 'packet'];
 await setup(opt.modules);
 const FAMILY = 'mermaid-' + family;
 const NOUN = {
@@ -41,6 +42,8 @@ const NOUN = {
   radar: 'Radar chart',
   sankey: 'Sankey diagram',
   block: 'Block diagram',
+  architecture: 'Architecture diagram',
+  packet: 'Packet diagram',
 }[family];
 const familyDir = path.join(path.resolve(opt.corpus), 'fixtures', FAMILY);
 fs.mkdirSync(familyDir, { recursive: true });

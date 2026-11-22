@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1722",
+      "message": "The left-hand id [a] is modified to traverse the group boundary, but the edge does not pass through two groups.",
+      "range": {
+        "end": 106,
+        "endColumn": 20,
+        "endLine": 5,
+        "start": 89,
+        "startColumn": 3,
+        "startLine": 5
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1722",
+      "message": "The left-hand id [a] is modified to traverse the group boundary, but the edge does not pass through two groups.",
+      "range": {
+        "end": 106,
+        "endColumn": 20,
+        "endLine": 5,
+        "start": 89,
+        "startColumn": 3,
+        "startLine": 5
+      },
+      "severity": "error"
+    }
+  ]
+}

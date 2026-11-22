@@ -1,0 +1,831 @@
+{
+  "elements": [
+    {
+      "accessibilityLabel": "DATA, bits 0 to 7",
+      "accessibilityOrder": 0,
+      "bounds": {
+        "height": 32.000,
+        "width": 251.000,
+        "x": 257.000,
+        "y": 15.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 32.000,
+          "width": 251.000,
+          "x": 257.000,
+          "y": 15.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "field:0",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 88,
+        "endColumn": 12,
+        "endLine": 8,
+        "start": 77,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "accessibilityLabel": "TYPE, bits 8 to 11",
+      "accessibilityOrder": 1,
+      "bounds": {
+        "height": 32.000,
+        "width": 123.000,
+        "x": 129.000,
+        "y": 15.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 32.000,
+          "width": 123.000,
+          "x": 129.000,
+          "y": 15.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "field:1",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 101,
+        "endColumn": 13,
+        "endLine": 9,
+        "start": 89,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "accessibilityLabel": "EN, bit 12",
+      "accessibilityOrder": 2,
+      "bounds": {
+        "height": 32.000,
+        "width": 27.000,
+        "x": 97.000,
+        "y": 15.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 32.000,
+          "width": 27.000,
+          "x": 97.000,
+          "y": 15.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "field:2",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 110,
+        "endColumn": 9,
+        "endLine": 10,
+        "start": 102,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "accessibilityLabel": "RESERVED, bits 13 to 19",
+      "accessibilityOrder": 3,
+      "bounds": {
+        "height": 79.000,
+        "width": 507.000,
+        "x": 1.000,
+        "y": 15.000
+      },
+      "hitShape": {
+        "points": [
+          {
+            "x": 92.000,
+            "y": 15.000
+          },
+          {
+            "x": 1.000,
+            "y": 15.000
+          },
+          {
+            "x": 1.000,
+            "y": 62.000
+          },
+          {
+            "x": 385.000,
+            "y": 62.000
+          },
+          {
+            "x": 385.000,
+            "y": 94.000
+          },
+          {
+            "x": 508.000,
+            "y": 94.000
+          },
+          {
+            "x": 508.000,
+            "y": 47.000
+          },
+          {
+            "x": 92.000,
+            "y": 47.000
+          }
+        ],
+        "type": "polygon"
+      },
+      "id": "field:3",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 128,
+        "endColumn": 18,
+        "endLine": 11,
+        "start": 111,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    },
+    {
+      "accessibilityLabel": "REST, bits 20 to 31",
+      "accessibilityOrder": 4,
+      "bounds": {
+        "height": 32.000,
+        "width": 379.000,
+        "x": 1.000,
+        "y": 62.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 32.000,
+          "width": 379.000,
+          "x": 1.000,
+          "y": 62.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "field:4",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 142,
+        "endColumn": 14,
+        "endLine": 12,
+        "start": 129,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    }
+  ],
+  "height": 109.000,
+  "ops": [
+    {
+      "element": "field:0",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "packetBlockFill"
+          },
+          "height": 32.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "packetBlockStroke"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 251.000,
+          "x": 257.000,
+          "y": 15.000
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 28.800,
+            "x": 368.100,
+            "y": 23.500
+          },
+          "color": {
+            "token": "packetLabel"
+          },
+          "lines": [
+            {
+              "baseline": 33.100,
+              "end": 4,
+              "start": 0,
+              "width": 28.800,
+              "x": 368.100
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "DATA",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 12.500,
+            "width": 6.000,
+            "x": 257.000,
+            "y": 5.000
+          },
+          "color": {
+            "token": "packetStartByte"
+          },
+          "lines": [
+            {
+              "baseline": 13.000,
+              "end": 1,
+              "start": 0,
+              "width": 6.000,
+              "x": 257.000
+            }
+          ],
+          "op": "text",
+          "size": 10.000,
+          "text": "7",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 12.500,
+            "width": 6.000,
+            "x": 502.000,
+            "y": 5.000
+          },
+          "color": {
+            "token": "packetEndByte"
+          },
+          "lines": [
+            {
+              "baseline": 13.000,
+              "end": 1,
+              "start": 0,
+              "width": 6.000,
+              "x": 502.000
+            }
+          ],
+          "op": "text",
+          "size": 10.000,
+          "text": "0",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "field:1",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "packetBlockFill"
+          },
+          "height": 32.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "packetBlockStroke"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 123.000,
+          "x": 129.000,
+          "y": 15.000
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 28.800,
+            "x": 176.100,
+            "y": 23.500
+          },
+          "color": {
+            "token": "packetLabel"
+          },
+          "lines": [
+            {
+              "baseline": 33.100,
+              "end": 4,
+              "start": 0,
+              "width": 28.800,
+              "x": 176.100
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "TYPE",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 12.500,
+            "width": 12.000,
+            "x": 129.000,
+            "y": 5.000
+          },
+          "color": {
+            "token": "packetStartByte"
+          },
+          "lines": [
+            {
+              "baseline": 13.000,
+              "end": 2,
+              "start": 0,
+              "width": 12.000,
+              "x": 129.000
+            }
+          ],
+          "op": "text",
+          "size": 10.000,
+          "text": "11",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 12.500,
+            "width": 6.000,
+            "x": 246.000,
+            "y": 5.000
+          },
+          "color": {
+            "token": "packetEndByte"
+          },
+          "lines": [
+            {
+              "baseline": 13.000,
+              "end": 1,
+              "start": 0,
+              "width": 6.000,
+              "x": 246.000
+            }
+          ],
+          "op": "text",
+          "size": 10.000,
+          "text": "8",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "field:2",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "packetBlockFill"
+          },
+          "height": 32.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "packetBlockStroke"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 27.000,
+          "x": 97.000,
+          "y": 15.000
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 14.400,
+            "x": 103.300,
+            "y": 23.500
+          },
+          "color": {
+            "token": "packetLabel"
+          },
+          "lines": [
+            {
+              "baseline": 33.100,
+              "end": 2,
+              "start": 0,
+              "width": 14.400,
+              "x": 103.300
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "EN",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 12.500,
+            "width": 12.000,
+            "x": 104.500,
+            "y": 5.000
+          },
+          "color": {
+            "token": "packetStartByte"
+          },
+          "lines": [
+            {
+              "baseline": 13.000,
+              "end": 2,
+              "start": 0,
+              "width": 12.000,
+              "x": 104.500
+            }
+          ],
+          "op": "text",
+          "size": 10.000,
+          "text": "12",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "field:3",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "packetBlockFill"
+          },
+          "height": 32.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "packetBlockStroke"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 91.000,
+          "x": 1.000,
+          "y": 15.000
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 57.600,
+            "x": 17.700,
+            "y": 23.500
+          },
+          "color": {
+            "token": "packetLabel"
+          },
+          "lines": [
+            {
+              "baseline": 33.100,
+              "end": 8,
+              "start": 0,
+              "width": 57.600,
+              "x": 17.700
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "RESERVED",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 12.500,
+            "width": 12.000,
+            "x": 1.000,
+            "y": 5.000
+          },
+          "color": {
+            "token": "packetStartByte"
+          },
+          "lines": [
+            {
+              "baseline": 13.000,
+              "end": 2,
+              "start": 0,
+              "width": 12.000,
+              "x": 1.000
+            }
+          ],
+          "op": "text",
+          "size": 10.000,
+          "text": "15",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 12.500,
+            "width": 12.000,
+            "x": 80.000,
+            "y": 5.000
+          },
+          "color": {
+            "token": "packetEndByte"
+          },
+          "lines": [
+            {
+              "baseline": 13.000,
+              "end": 2,
+              "start": 0,
+              "width": 12.000,
+              "x": 80.000
+            }
+          ],
+          "op": "text",
+          "size": 10.000,
+          "text": "13",
+          "weight": 400
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "packetBlockFill"
+          },
+          "height": 32.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "packetBlockStroke"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 123.000,
+          "x": 385.000,
+          "y": 62.000
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 57.600,
+            "x": 417.700,
+            "y": 70.500
+          },
+          "color": {
+            "token": "packetLabel"
+          },
+          "lines": [
+            {
+              "baseline": 80.100,
+              "end": 8,
+              "start": 0,
+              "width": 57.600,
+              "x": 417.700
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "RESERVED",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 12.500,
+            "width": 12.000,
+            "x": 385.000,
+            "y": 52.000
+          },
+          "color": {
+            "token": "packetStartByte"
+          },
+          "lines": [
+            {
+              "baseline": 60.000,
+              "end": 2,
+              "start": 0,
+              "width": 12.000,
+              "x": 385.000
+            }
+          ],
+          "op": "text",
+          "size": 10.000,
+          "text": "19",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 12.500,
+            "width": 12.000,
+            "x": 496.000,
+            "y": 52.000
+          },
+          "color": {
+            "token": "packetEndByte"
+          },
+          "lines": [
+            {
+              "baseline": 60.000,
+              "end": 2,
+              "start": 0,
+              "width": 12.000,
+              "x": 496.000
+            }
+          ],
+          "op": "text",
+          "size": 10.000,
+          "text": "16",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "field:4",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "packetBlockFill"
+          },
+          "height": 32.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "packetBlockStroke"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 379.000,
+          "x": 1.000,
+          "y": 62.000
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 28.800,
+            "x": 176.100,
+            "y": 70.500
+          },
+          "color": {
+            "token": "packetLabel"
+          },
+          "lines": [
+            {
+              "baseline": 80.100,
+              "end": 4,
+              "start": 0,
+              "width": 28.800,
+              "x": 176.100
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "REST",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 12.500,
+            "width": 12.000,
+            "x": 1.000,
+            "y": 52.000
+          },
+          "color": {
+            "token": "packetStartByte"
+          },
+          "lines": [
+            {
+              "baseline": 60.000,
+              "end": 2,
+              "start": 0,
+              "width": 12.000,
+              "x": 1.000
+            }
+          ],
+          "op": "text",
+          "size": 10.000,
+          "text": "31",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 12.500,
+            "width": 12.000,
+            "x": 368.000,
+            "y": 52.000
+          },
+          "color": {
+            "token": "packetEndByte"
+          },
+          "lines": [
+            {
+              "baseline": 60.000,
+              "end": 2,
+              "start": 0,
+              "width": 12.000,
+              "x": 368.000
+            }
+          ],
+          "op": "text",
+          "size": 10.000,
+          "text": "20",
+          "weight": 400
+        }
+      ]
+    }
+  ],
+  "palettes": {
+    "dark": {
+      "background": "#333333ff",
+      "bkgColorArray[0]": "#1e1a2eff",
+      "bkgColorArray[10]": "#1e1a2eff",
+      "bkgColorArray[11]": "#1e1a2eff",
+      "bkgColorArray[1]": "#1e1a2eff",
+      "bkgColorArray[2]": "#1e1a2eff",
+      "bkgColorArray[3]": "#1e1a2eff",
+      "bkgColorArray[4]": "#1e1a2eff",
+      "bkgColorArray[5]": "#1e1a2eff",
+      "bkgColorArray[6]": "#1e1a2eff",
+      "bkgColorArray[7]": "#1e1a2eff",
+      "bkgColorArray[8]": "#1e1a2eff",
+      "bkgColorArray[9]": "#1e1a2eff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#1e1a2eff",
+      "edgeLabelBackground": "#474949ff",
+      "erEdgeLabelBackground": "#16141fff",
+      "lineColor": "#ccccccff",
+      "mainBkg": "#111113ff",
+      "nodeBorder": "#ffffffff",
+      "nodeTextColor": "#e0dfdfff",
+      "packetBlockFill": "#333333ff",
+      "packetBlockStroke": "#e0dfdfff",
+      "packetEndByte": "#e0dfdfff",
+      "packetLabel": "#e0dfdfff",
+      "packetStartByte": "#e0dfdfff",
+      "packetTitle": "#e0dfdfff",
+      "shadowColor": "#0000003d",
+      "titleColor": "#dfe0e0ff"
+    },
+    "light": {
+      "background": "#ffffffff",
+      "bkgColorArray[0]": "#fdf4ffff",
+      "bkgColorArray[10]": "#f0f9ffff",
+      "bkgColorArray[11]": "#fff1f2ff",
+      "bkgColorArray[1]": "#f0fdfaff",
+      "bkgColorArray[2]": "#fff7edff",
+      "bkgColorArray[3]": "#ecfeffff",
+      "bkgColorArray[4]": "#f0fdf4ff",
+      "bkgColorArray[5]": "#f5f3ffff",
+      "bkgColorArray[6]": "#fef2f2ff",
+      "bkgColorArray[7]": "#fefce8ff",
+      "bkgColorArray[8]": "#eef2ffff",
+      "bkgColorArray[9]": "#f7fee7ff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#f9f9fbff",
+      "edgeLabelBackground": "#ccccccff",
+      "erEdgeLabelBackground": "#ffffffff",
+      "lineColor": "#000000ff",
+      "mainBkg": "#ffffffff",
+      "nodeBorder": "#28253dff",
+      "nodeTextColor": "#28253dff",
+      "packetBlockFill": "#efefefff",
+      "packetBlockStroke": "#000000ff",
+      "packetEndByte": "#000000ff",
+      "packetLabel": "#000000ff",
+      "packetStartByte": "#000000ff",
+      "packetTitle": "#000000ff",
+      "shadowColor": "#0000000f",
+      "titleColor": "#000000ff"
+    }
+  },
+  "report": {
+    "adaptations": [],
+    "measurerFallback": false
+  },
+  "width": 514.000
+}

@@ -1,0 +1,68 @@
+{
+  "accDescr": "Accessibility Description",
+  "accTitle": "Accessibility Title",
+  "config": {
+    "fontSize": 16,
+    "iconSize": 80,
+    "padding": 40
+  },
+  "diagramType": "architecture",
+  "edges": [
+    {
+      "lhsDir": "L",
+      "lhsId": "db",
+      "rhsDir": "R",
+      "rhsId": "server"
+    },
+    {
+      "lhsDir": "T",
+      "lhsId": "disk1",
+      "rhsDir": "B",
+      "rhsId": "server"
+    },
+    {
+      "lhsDir": "T",
+      "lhsId": "disk2",
+      "rhsDir": "B",
+      "rhsId": "db"
+    }
+  ],
+  "groups": [
+    {
+      "icon": "cloud",
+      "id": "api",
+      "title": "API"
+    }
+  ],
+  "nodes": [
+    {
+      "icon": "database",
+      "id": "db",
+      "in": "api",
+      "title": "Database",
+      "type": "service"
+    },
+    {
+      "icon": "disk",
+      "id": "disk1",
+      "in": "api",
+      "title": "Storage",
+      "type": "service"
+    },
+    {
+      "icon": "disk",
+      "id": "disk2",
+      "in": "api",
+      "title": "Storage",
+      "type": "service"
+    },
+    {
+      "icon": "server",
+      "id": "server",
+      "in": "api",
+      "title": "Server",
+      "type": "service"
+    }
+  ],
+  "title": "Simple Architecture Diagram"
+}

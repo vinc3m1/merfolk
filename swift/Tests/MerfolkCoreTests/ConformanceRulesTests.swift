@@ -122,6 +122,8 @@ struct ConformanceRulesTests {
             (RadarFamily.codes, 660, 20),
             (SankeyFamily.codes, 680, 20),
             (BlockFamily.codes, 700, 20),
+            (ArchitectureFamily.codes, 720, 20),
+            (PacketFamily.codes, 740, 20),
         ]
         for (codes, first, size) in families {
             for code in codes {

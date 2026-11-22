@@ -1,0 +1,65 @@
+{
+  "config": {
+    "fontSize": 16,
+    "iconSize": 80,
+    "padding": 40
+  },
+  "diagramType": "architecture",
+  "edges": [
+    {
+      "lhsDir": "L",
+      "lhsId": "db",
+      "rhsDir": "R",
+      "rhsId": "server"
+    },
+    {
+      "lhsDir": "T",
+      "lhsId": "disk1",
+      "rhsDir": "B",
+      "rhsId": "server"
+    },
+    {
+      "lhsDir": "T",
+      "lhsId": "disk2",
+      "rhsDir": "B",
+      "rhsId": "db"
+    }
+  ],
+  "groups": [
+    {
+      "icon": "logos:aws-lambda",
+      "id": "api",
+      "title": "API"
+    }
+  ],
+  "nodes": [
+    {
+      "icon": "logos:aws-aurora",
+      "id": "db",
+      "in": "api",
+      "title": "Database",
+      "type": "service"
+    },
+    {
+      "icon": "logos:aws-glacier",
+      "id": "disk1",
+      "in": "api",
+      "title": "Storage",
+      "type": "service"
+    },
+    {
+      "icon": "logos:aws-s3",
+      "id": "disk2",
+      "in": "api",
+      "title": "Storage",
+      "type": "service"
+    },
+    {
+      "icon": "logos:aws-ec2",
+      "id": "server",
+      "in": "api",
+      "title": "Server",
+      "type": "service"
+    }
+  ]
+}

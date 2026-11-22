@@ -1,0 +1,36 @@
+{
+  "config": {
+    "bitOrder": "ascending",
+    "bitWidth": 32,
+    "bitsPerRow": 8,
+    "paddingX": 5,
+    "paddingY": 15,
+    "rowHeight": 32,
+    "showBits": true
+  },
+  "diagramType": "packet",
+  "words": [
+    [
+      {
+        "bits": 4,
+        "end": 3,
+        "label": "nibble",
+        "start": 0
+      },
+      {
+        "bits": 3,
+        "end": 7,
+        "label": "byte",
+        "start": 4
+      }
+    ],
+    [
+      {
+        "bits": 3,
+        "end": 11,
+        "label": "byte",
+        "start": 8
+      }
+    ]
+  ]
+}

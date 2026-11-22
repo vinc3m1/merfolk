@@ -1,0 +1,13 @@
+{
+  "description": "showBits false: no bit numbers and rows 5 apart; no title, so the canvas ends 5 below the last row.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

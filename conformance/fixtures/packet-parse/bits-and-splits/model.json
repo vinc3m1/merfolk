@@ -1,0 +1,241 @@
+{
+  "model": {
+    "fields": [
+      {
+        "elementId": "field:0",
+        "end": "7",
+        "label": "Version",
+        "range": {
+          "end": 27,
+          "endColumn": 16,
+          "endLine": 2,
+          "start": 14,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "start": "0"
+      },
+      {
+        "elementId": "field:1",
+        "end": "23",
+        "label": "Length",
+        "range": {
+          "end": 43,
+          "endColumn": 16,
+          "endLine": 3,
+          "start": 30,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "start": "8"
+      },
+      {
+        "elementId": "field:2",
+        "end": "39",
+        "label": "Across",
+        "range": {
+          "end": 61,
+          "endColumn": 18,
+          "endLine": 4,
+          "start": 46,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "start": "24"
+      },
+      {
+        "elementId": "field:3",
+        "end": "40",
+        "label": "Flag",
+        "range": {
+          "end": 74,
+          "endColumn": 13,
+          "endLine": 5,
+          "start": 64,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "start": "40"
+      },
+      {
+        "elementId": "field:4",
+        "end": "120",
+        "label": "Long",
+        "range": {
+          "end": 91,
+          "endColumn": 17,
+          "endLine": 6,
+          "start": 77,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "start": "41"
+      },
+      {
+        "elementId": "field:5",
+        "end": "121",
+        "label": "Last",
+        "range": {
+          "end": 105,
+          "endColumn": 14,
+          "endLine": 7,
+          "start": 94,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "start": "121"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "bits": "8",
+          "end": "7",
+          "field": 0,
+          "start": "0"
+        },
+        {
+          "bits": "16",
+          "end": "23",
+          "field": 1,
+          "start": "8"
+        },
+        {
+          "bits": "7",
+          "end": "31",
+          "field": 2,
+          "start": "24"
+        }
+      ],
+      [
+        {
+          "bits": "7",
+          "end": "39",
+          "field": 2,
+          "start": "32"
+        },
+        {
+          "bits": "1",
+          "end": "40",
+          "field": 3,
+          "start": "40"
+        },
+        {
+          "bits": "22",
+          "end": "63",
+          "field": 4,
+          "start": "41"
+        }
+      ],
+      [
+        {
+          "bits": "31",
+          "end": "95",
+          "field": 4,
+          "start": "64"
+        }
+      ],
+      [
+        {
+          "bits": "24",
+          "end": "120",
+          "field": 4,
+          "start": "96"
+        },
+        {
+          "bits": "1",
+          "end": "121",
+          "field": 5,
+          "start": "121"
+        }
+      ]
+    ],
+    "type": "packet"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 12,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 28,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 14,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 44,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 30,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 62,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 46,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 75,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 64,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 92,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 77,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 106,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 94,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    }
+  ]
+}

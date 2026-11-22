@@ -84,6 +84,10 @@ public enum MermaidAdaptationKind: String, Hashable, Sendable, CaseIterable {
     case fitChart
     /// A block diagram's grids laid out fewer columns wide, down to one, so its blocks stack down the view.
     case reflowColumns
+    /// A packet diagram's fields in rows of fewer bits, so the rows fit the view.
+    case splitRows
+    /// An architecture diagram's grid turned across its diagonal, so a row of services runs down.
+    case turnGrid
 }
 
 /// What a view's width asks of the layout: its width class, the adaptation and the readable fit's

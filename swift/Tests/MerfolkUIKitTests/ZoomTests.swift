@@ -351,6 +351,25 @@ struct ZoomViewTests {
         window.isHidden = true
     }
 
+    @Test func aChartInsideASubgraphOpensAtItsEdgeToo() async throws {
+        // The subgraph spans the diagram and is first in reading order: the view opens on the first
+        // node instead, so left-to-right opens at the left edge and right-to-left at the right edge.
+        let body = Self.wide.replacingOccurrences(of: "flowchart LR\n", with: "").replacingOccurrences(of: "\n", with: "\n  ")
+        for direction in ["LR", "RL"] {
+            let (view, window) = try await ready("flowchart \(direction)\n  subgraph S[Everything]\n  \(body)\n  end\n")
+            let d = try #require(view.diagram)
+            #expect(d.elements.first?.kind == .cluster)
+            let v = try #require(view.viewport)
+            #expect(v.visibleRect.width < d.width - 1, "\(direction): the diagram overflows")
+            if direction == "LR" {
+                #expect(abs(v.visibleRect.minX) < 0.5, "LR opens at the left edge")
+            } else {
+                #expect(abs(v.visibleRect.maxX - d.width) < 0.5, "RL opens at the right edge")
+            }
+            window.isHidden = true
+        }
+    }
+
     @Test func verticalDragsGoToTheListAtTheEdges() async throws {
         let (view, window) = try await ready(Self.wide)
         let s = try scroll(view)

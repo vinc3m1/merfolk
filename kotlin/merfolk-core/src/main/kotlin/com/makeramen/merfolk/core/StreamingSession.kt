@@ -63,8 +63,13 @@ public class StreamRequest internal constructor(
  *   before the first incomplete one is drawn (`StatementSpan.complete`). The incomplete tail is dropped,
  *   not guessed at, and so are its diagnostics.
  * - **Nothing changed.** If the cut text equals the last request's, the step is [StreamStep.Unchanged].
- *   Text appended with no `\n`, `\r` or `;` cannot complete a statement, so it is answered without
- *   parsing.
+ *   Text appended with no `\n`, `\r` or `;`, and no character that could end an `end`, cannot complete
+ *   a statement, so it is answered without parsing.
+ * - **Subgraphs.** A `subgraph` line and the statements inside are drawn as they complete; the cluster
+ *   is drawn once its `end` is complete (until then the cut text has an unclosed subgraph, whose
+ *   warning is held back). Made-up `subGraph<n>` ids are numbered in closing order, which a stream
+ *   never changes, so no id is renumbered. One case does change: a node whose id a later subgraph
+ *   takes is drawn as that node until the subgraph's `end`, and then as the cluster.
  * - **Swallowed boundaries hold.** Mermaid lets a link take the newlines around it, so `A` and then a
  *   line `--> B` are one statement and the cut can move back. While the text only grows, the session
  *   keeps the last request instead of drawing less; ids never change, so nothing is renumbered.
@@ -117,7 +122,7 @@ public class StreamingSession(public val merfolk: Merfolk = Merfolk()) {
         if (newStream) heldDirection = null
 
         if (!isFinal && !newStream && fastPath && previous != null && source.length > previous.length &&
-            !previous.endsWith('\r') && source.startsWith(previous) && !hasSeparator(source, previous.length)
+            !previous.endsWith('\r') && source.startsWith(previous) && !mayComplete(source, previous.length)
         ) {
             return StreamStep.Unchanged
         }
@@ -181,11 +186,16 @@ public class StreamingSession(public val merfolk: Merfolk = Merfolk()) {
             return end
         }
 
-        /** True if [source] has a `\n`, `\r` or `;` at or after [from]: a statement may have completed. */
-        fun hasSeparator(source: String, from: Int): Boolean {
+        /**
+         * True if a statement may have completed at or after [from]: [source] has a `\n`, `\r` or `;`
+         * there, or a character that is not a word character right after `end` (an `end` statement needs
+         * no separator: it is complete once the character after it is in the source).
+         */
+        fun mayComplete(source: String, from: Int): Boolean {
             for (i in from until source.length) {
                 val c = source[i]
                 if (c == '\n' || c == '\r' || c == ';') return true
+                if (i >= 3 && !CharClasses.isWord(c) && source[i - 3] == 'e' && source[i - 2] == 'n' && source[i - 1] == 'd') return true
             }
             return false
         }

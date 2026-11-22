@@ -31,6 +31,7 @@ internal class ErParser(private val ctx: ParseContext) {
     private val entityIndex = HashMap<String, Int>() // lookup only, never iterated
     private val relationships = ArrayList<ErRelationship>()
     private val pairCount = HashMap<String, Int>() // lookup only, never iterated
+    private val relationshipIds = HashSet<String>() // lookup only, never iterated
     private val classDefIds = ArrayList<String>()
     private val classDefStyles = ArrayList<ArrayList<String>>()
     private val classDefTextStyles = ArrayList<ArrayList<String>>()
@@ -674,9 +675,16 @@ internal class ErParser(private val ctx: ParseContext) {
 
     private fun addRelationship(a: String, role: String, b: String, cardA: ErCardinality, cardB: ErCardinality, identifying: Boolean, first: Int, last: Int) {
         val pair = a + "\u0000" + b
-        val n = pairCount[pair] ?: 0
+        // Names may begin or end with '-', so two pairs can join to the same text ("A-" and "B", "A"
+        // and "-B"): raise n past the ids earlier relationships have, so each id is unique.
+        var n = pairCount[pair] ?: 0
+        var id = "edge:" + a + "--" + b + "#" + n
+        while (relationshipIds.contains(id)) {
+            n++
+            id = "edge:" + a + "--" + b + "#" + n
+        }
         pairCount[pair] = n + 1
-        val id = "edge:" + a + "--" + b + "#" + n
+        relationshipIds.add(id)
         relationships.add(ErRelationship(id, a, b, role, cardA, cardB, identifying, ctx.range(start(first), end(last - 1))))
     }
 

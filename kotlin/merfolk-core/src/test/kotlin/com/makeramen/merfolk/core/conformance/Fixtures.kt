@@ -20,6 +20,7 @@ import com.makeramen.merfolk.core.ParseMode
 import com.makeramen.merfolk.core.ParseResult
 import com.makeramen.merfolk.core.PlannedLayout
 import com.makeramen.merfolk.core.Planner
+import com.makeramen.merfolk.core.Scene
 import com.makeramen.merfolk.core.SceneBuilder
 import com.makeramen.merfolk.core.Severity
 import com.makeramen.merfolk.core.SourceRange
@@ -266,10 +267,19 @@ internal object Fixtures {
      */
     private fun sceneJson(fixture: Fixture): JsonValue {
         val model = parseSource(fixture).lenient.model ?: throw IllegalStateException("source.mmd has no model")
-        if (model is FlowchartModel) return SceneJson.scene(SceneBuilder.build(plan(fixture), Theme.NEO_LITE))
+        if (model is FlowchartModel) return SceneJson.scene(uniqueIds(SceneBuilder.build(plan(fixture), Theme.NEO_LITE)))
         val result = Merfolk(fixture.limits).scene(model, TestTextMeasurer())
         val scene = result.scene ?: throw IllegalStateException("no scene: ${result.diagnostics}")
-        return SceneJson.scene(scene)
+        return SceneJson.scene(uniqueIds(scene))
+    }
+
+    /** [scene], after checking that no two of its elements share an id (taps, accessibility and streaming key on it). */
+    private fun uniqueIds(scene: Scene): Scene {
+        val seen = HashSet<String>()
+        for (e in scene.elements) {
+            if (!seen.add(e.id)) throw IllegalStateException("two scene elements have the id ${e.id}")
+        }
+        return scene
     }
 
     /**

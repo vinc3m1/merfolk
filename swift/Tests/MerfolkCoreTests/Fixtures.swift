@@ -267,10 +267,19 @@ enum Fixtures {
     /// families); any other family's lenient model through `Merfolk(limits).scene` with the test measurer.
     private static func sceneJson(_ fixture: Fixture) throws -> JsonValue {
         guard let model = try parseSource(fixture).lenient.model else { throw JsonError("source.mmd has no model") }
-        if case .flowchart = model { return try SceneJson.scene(SceneBuilder.build(plan(fixture), Theme.neoLite)) }
+        if case .flowchart = model { return try SceneJson.scene(uniqueIds(SceneBuilder.build(plan(fixture), Theme.neoLite))) }
         let result = Merfolk(limits: fixture.limits).scene(model, TestTextMeasurer())
         guard let scene = result.scene else { throw JsonError("no scene: \(result.diagnostics)") }
-        return try SceneJson.scene(scene)
+        return try SceneJson.scene(uniqueIds(scene))
+    }
+
+    /// `scene`, after checking that no two of its elements share an id (taps, accessibility and streaming key on it).
+    private static func uniqueIds(_ scene: Scene) throws -> Scene {
+        var seen = Set<[UInt16]>()
+        for e in scene.elements where !seen.insert(Array(e.id.utf16)).inserted {
+            throw JsonError("two scene elements have the id \(e.id)")
+        }
+        return scene
     }
 
     /// `sceneDiagnostics.json`: `Merfolk(limits).scene` of the lenient model with the test measurer, for

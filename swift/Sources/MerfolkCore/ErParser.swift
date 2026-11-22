@@ -30,6 +30,7 @@ final class ErParser {
     private var entityIndex: [[UInt16]: Int] = [:] // lookup only, never iterated (UTF-16 keys: Swift's String equality is canonical, Kotlin's is not)
     private var relationships: [ErRelationship] = []
     private var pairCount: [[UInt16]: Int] = [:] // lookup only, never iterated
+    private var relationshipIds: Set<[UInt16]> = [] // lookup only, never iterated (UTF-16, as entityIndex)
     private var classDefIds: [String] = []
     private var classDefStyles: [[String]] = []
     private var classDefTextStyles: [[String]] = []
@@ -701,9 +702,16 @@ final class ErParser {
         _ a: String, _ role: String, _ b: String, _ cardA: ErCardinality, _ cardB: ErCardinality, _ identifying: Bool, _ first: Int, _ last: Int
     ) {
         let pair = Array(a.utf16) + [0] + Array(b.utf16)
-        let n = pairCount[pair] ?? 0
+        // Names may begin or end with '-', so two pairs can join to the same text ("A-" and "B", "A"
+        // and "-B"): raise n past the ids earlier relationships have, so each id is unique.
+        var n = pairCount[pair] ?? 0
+        var id = "edge:" + a + "--" + b + "#" + String(n)
+        while relationshipIds.contains(Array(id.utf16)) {
+            n += 1
+            id = "edge:" + a + "--" + b + "#" + String(n)
+        }
         pairCount[pair] = n + 1
-        let id = "edge:" + a + "--" + b + "#" + String(n)
+        relationshipIds.insert(Array(id.utf16))
         relationships.append(ErRelationship(id, a, b, role, cardA, cardB, identifying, ctx.range(start(first), end(last - 1))))
     }
 

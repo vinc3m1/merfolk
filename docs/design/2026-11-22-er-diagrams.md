@@ -36,7 +36,7 @@ The model (`ErModel`, preview tier, in `ErModel.kt` and `ErModel.swift`) holds w
 
 ## Elements and accessibility
 
-Entities are `node:` + name, relationships `edge:` + first + `--` + second + `#` + how many came before between the two, subgraphs `cluster:` + id. An entity is read as its name and its attributes ("CUSTOMER: string id (PK), string name"); a relationship as both ends, both cardinalities in words and the label ("CUSTOMER to ORDER, exactly one to zero or more: places", with ", non-identifying" for a dashed one); a subgraph as its title. Reading order is the flowchart's (`SceneBuilder.readingOrder`).
+Entities are `node:` + name, relationships `edge:` + first + `--` + second + `#` + how many came before between the two (raised past an id an earlier relationship has: names may begin or end with `-`, so `A-` with `B` and `A` with `-B` join to the same text), subgraphs `cluster:` + id. An entity is read as its name and its attributes ("CUSTOMER: string id (PK), string name"); a relationship as both ends, both cardinalities in words and the label ("CUSTOMER to ORDER, exactly one to zero or more: places", with ", non-identifying" for a dashed one); a subgraph as its title. Reading order is the flowchart's (`SceneBuilder.readingOrder`).
 
 ## Checked by
 

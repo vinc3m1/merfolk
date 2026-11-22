@@ -90,7 +90,8 @@ public class ErEntity internal constructor(
  * them (`A |o--|{ B` has `cardB` ZERO_OR_ONE and `cardA` ONE_OR_MORE). [identifying] is `--` (or
  * `to`), drawn solid; `..`, `.-`, `-.` and `optionally to` are non-identifying, drawn dashed.
  * [elementId] is `edge:` + entityA + `--` + entityB + `#` and how many relationships between the two
- * came before it.
+ * came before it, raised past any id an earlier relationship has (names may begin or end with `-`,
+ * so `A-` with `B` and `A` with `-B` join to the same text).
  */
 @MerfolkPreview
 public class ErRelationship internal constructor(

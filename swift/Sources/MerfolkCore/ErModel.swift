@@ -82,7 +82,8 @@ public struct ErEntity: Hashable, Sendable, CustomStringConvertible {
 /// them (`A |o--|{ B` has `cardB` zeroOrOne and `cardA` oneOrMore). `identifying` is `--` (or
 /// `to`), drawn solid; `..`, `.-`, `-.` and `optionally to` are non-identifying, drawn dashed.
 /// `elementId` is `edge:` + entityA + `--` + entityB + `#` and how many relationships between the two
-/// came before it.
+/// came before it, raised past any id an earlier relationship has (names may begin or end with `-`,
+/// so `A-` with `B` and `A` with `-B` join to the same text).
 @_spi(Preview)
 public struct ErRelationship: Hashable, Sendable, CustomStringConvertible {
     public let elementId: String

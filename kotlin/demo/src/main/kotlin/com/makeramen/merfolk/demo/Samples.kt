@@ -290,6 +290,42 @@ object Samples {
         ),
     )
 
+    /**
+     * Pie charts: Mermaid's docs example with its values in the legend, and a donut with its legend
+     * below, a highlighted slice and the percentages nearer the middle. Shown after [er]; not in [all].
+     */
+    val pie: List<Sample> = listOf(
+        Sample(
+            "pie", "Pie: pets adopted by volunteers",
+            """
+            pie showData
+              title Pets adopted by volunteers
+              "Dogs" : 386
+              "Cats" : 85
+              "Rats" : 15
+            """.trimIndent(),
+        ),
+        Sample(
+            "pie-donut", "Pie: a donut, its legend below and one slice highlighted",
+            """
+            ---
+            config:
+              pie:
+                donutHole: 0.45
+                legendPosition: bottom
+                textPosition: 0.72
+                highlightSlice: Sleep
+            ---
+            pie title What koalas do in a day
+              accTitle: A koala's day
+              accDescr: Most of it is sleep
+              "Sleep" : 20
+              "Eat" : 3
+              "Roam" : 1
+            """.trimIndent(),
+        ),
+    )
+
     /** Typed out character by character by the demo's Stream button. */
     val streaming: Sample = Sample(
         "stream", "Streaming: typed out as a chat reply would arrive",
@@ -360,7 +396,7 @@ object Samples {
     )
 
     /** A source with an error, for the failed state. */
-    val broken: Sample = Sample("broken", "Failed state: not a diagram merfolk draws", "pie title Pets\n  \"Dogs\" : 386\n  \"Cats\" : 85")
+    val broken: Sample = Sample("broken", "Failed state: not a diagram merfolk draws", "gantt\n  title Plan\n  section Build\n  Lay out :a1, 2024-01-01, 3d")
 
     /** The long-list screen's rows: the samples above in turn, each with a row number node so no two are alike. */
     val list: List<Sample> = (1..30).map { i ->

@@ -258,6 +258,41 @@ enum Samples {
         ),
     ]
 
+    /// Pie charts, as in the Android demo: Mermaid's docs example with its values in the legend, and a
+    /// donut with its legend below, a highlighted slice and the percentages nearer the middle. Shown
+    /// after `er`; not in `all`.
+    static let pie: [Sample] = [
+        Sample(
+            id: "pie", title: "Pie: pets adopted by volunteers",
+            source: """
+                pie showData
+                  title Pets adopted by volunteers
+                  "Dogs" : 386
+                  "Cats" : 85
+                  "Rats" : 15
+                """
+        ),
+        Sample(
+            id: "pie-donut", title: "Pie: a donut, its legend below and one slice highlighted",
+            source: """
+                ---
+                config:
+                  pie:
+                    donutHole: 0.45
+                    legendPosition: bottom
+                    textPosition: 0.72
+                    highlightSlice: Sleep
+                ---
+                pie title What koalas do in a day
+                  accTitle: A koala's day
+                  accDescr: Most of it is sleep
+                  "Sleep" : 20
+                  "Eat" : 3
+                  "Roam" : 1
+                """
+        ),
+    ]
+
     /// What the Stream button types out: `streaming`, or `broken` with `-streamSample broken`.
     static var streamed: Sample {
         DemoSettings.streamSample == "broken" ? Sample(id: "stream", title: "Streaming: not a diagram merfolk draws", source: broken.source + "\n") : streaming
@@ -317,7 +352,7 @@ enum Samples {
     ]
 
     /// A source with an error, for the failed state.
-    static let broken = Sample(id: "broken", title: "Failed state: not a diagram merfolk draws", source: "pie title Pets\n  \"Dogs\" : 386\n  \"Cats\" : 85")
+    static let broken = Sample(id: "broken", title: "Failed state: not a diagram merfolk draws", source: "gantt\n  title Plan\n  section Build\n  Lay out :a1, 2024-01-01, 3d")
 
     /// Class diagrams: classes with members and methods, generics, annotations, every relation marker,
     /// cardinalities, a namespace, a note and a lollipop interface. The Android demo's `classes`; not in
@@ -373,7 +408,7 @@ enum Samples {
 
     /// Every sample the demo shows, or only `-sample <id>` when the app is launched with it.
     static var shown: [Sample] {
-        let everything = all + styled + sequence + states + [wide] + classes + er + [broken]
+        let everything = all + styled + sequence + states + [wide] + classes + er + pie + [broken]
         guard let only = DemoSettings.onlySample else { return everything }
         return everything.filter { $0.id == only }
     }

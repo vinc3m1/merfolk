@@ -843,7 +843,8 @@ enum SceneEr {
                         )
                     )
                 )
-                // Dividers: under the header, and between the columns drawn.
+                // Dividers: under the header, between the rows (Mermaid outlines each row's rectangle,
+                // `row-rect-odd` and `row-rect-even`) and between the columns drawn.
                 if let borderColor {
                     let divider = Stroke(borderColor, g.clusterStrokeWidth, [])
                     let top = y + b.headerHeight
@@ -851,6 +852,10 @@ enum SceneEr {
                     var lines: [PathCommand] = []
                     lines.append(.moveTo(x: x, y: top))
                     lines.append(.lineTo(x: x + b.width, y: top))
+                    for r in stride(from: 1, to: b.rowTops.count, by: 1) {
+                        lines.append(.moveTo(x: x, y: top + b.rowTops[r]))
+                        lines.append(.lineTo(x: x + b.width, y: top + b.rowTops[r]))
+                    }
                     lines.append(.moveTo(x: x + b.columns[1], y: top))
                     lines.append(.lineTo(x: x + b.columns[1], y: bottom))
                     if b.keys {

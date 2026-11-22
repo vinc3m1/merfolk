@@ -809,7 +809,8 @@ internal object SceneEr {
                 ops.add(SceneText.centered(req.requests[nameAt], name, placed.centerX, placed.centerY, color))
             } else {
                 ops.add(SceneText.placed(req.requests[nameAt], name, placed.centerX - name.width / 2.0, y + TEXT_PADDING / 2.0, name.width, TextAlign.CENTER, color))
-                // Dividers: under the header, and between the columns drawn.
+                // Dividers: under the header, between the rows (Mermaid outlines each row's rectangle,
+                // `row-rect-odd` and `row-rect-even`) and between the columns drawn.
                 if (borderColor != null) {
                     val divider = Stroke(borderColor, g.clusterStrokeWidth, emptyList())
                     val top = y + b.headerHeight
@@ -817,6 +818,10 @@ internal object SceneEr {
                     val lines = ArrayList<PathCommand>()
                     lines.add(PathCommand.MoveTo(x, top))
                     lines.add(PathCommand.LineTo(x + b.width, top))
+                    for (r in 1 until b.rowTops.size) {
+                        lines.add(PathCommand.MoveTo(x, top + b.rowTops[r]))
+                        lines.add(PathCommand.LineTo(x + b.width, top + b.rowTops[r]))
+                    }
                     lines.add(PathCommand.MoveTo(x + b.columns[1], top))
                     lines.add(PathCommand.LineTo(x + b.columns[1], bottom))
                     if (b.keys) {

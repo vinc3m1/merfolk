@@ -1,0 +1,29 @@
+{
+  "breaks": [
+    {
+      "forced": false,
+      "offset": 4,
+      "trailingSpace": 6.000,
+      "widthBefore": 12.000
+    },
+    {
+      "forced": true,
+      "offset": 5,
+      "trailingSpace": 0.000,
+      "widthBefore": 24.000
+    }
+  ],
+  "height": 12.500,
+  "lines": [
+    {
+      "ascent": 8.000,
+      "baseline": 8.000,
+      "descent": 2.000,
+      "end": 5,
+      "start": 0,
+      "width": 24.000
+    }
+  ],
+  "overflowed": false,
+  "width": 24.000
+}

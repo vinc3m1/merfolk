@@ -4,6 +4,7 @@ import com.makeramen.merfolk.core.Box
 import com.makeramen.merfolk.core.ColorRef
 import com.makeramen.merfolk.core.DrawOp
 import com.makeramen.merfolk.core.ElementKind
+import com.makeramen.merfolk.core.FontRole
 import com.makeramen.merfolk.core.HitShape
 import com.makeramen.merfolk.core.Palette
 import com.makeramen.merfolk.core.PathCommand
@@ -11,6 +12,8 @@ import com.makeramen.merfolk.core.PlannedLayout
 import com.makeramen.merfolk.core.Point
 import com.makeramen.merfolk.core.Scene
 import com.makeramen.merfolk.core.Stroke
+import com.makeramen.merfolk.core.TextDirection
+import com.makeramen.merfolk.core.TextSpan
 
 // `layout.json` and `scene.json` (conformance/README.md, "layout.json and scene.json").
 // Port changes line by line to swift/Tests/MerfolkCoreTests/SceneJson.swift.
@@ -176,30 +179,51 @@ internal object SceneJson {
                 "stroke" to stroke(op.stroke),
             ),
         )
-        is DrawOp.Text -> JsonObject(
-            mapOf(
-                "op" to JsonString("text"),
-                "text" to JsonString(op.text),
-                "size" to Json.decimal(op.size),
-                "weight" to Json.integer(op.weight),
-                "color" to color(op.color),
-                "box" to box(op.box),
-                "lines" to JsonArray(
-                    op.lines.map { line ->
-                        JsonObject(
-                            mapOf(
-                                "start" to Json.integer(line.start),
-                                "end" to Json.integer(line.end),
-                                "x" to Json.decimal(line.x),
-                                "baseline" to Json.decimal(line.baseline),
-                                "width" to Json.decimal(line.width),
-                            ),
-                        )
-                    },
-                ),
-            ),
-        )
+        is DrawOp.Text -> text(op)
     }
+
+    /**
+     * A text op. `spans` is written only when there are some, `direction` only when it is not
+     * `auto` and a line's `rtl` only when true, so files from before these existed stay as they were.
+     */
+    private fun text(op: DrawOp.Text): JsonValue {
+        val members = LinkedHashMap<String, JsonValue>()
+        members["op"] = JsonString("text")
+        members["text"] = JsonString(op.text)
+        members["size"] = Json.decimal(op.size)
+        members["weight"] = Json.integer(op.weight)
+        members["color"] = color(op.color)
+        members["box"] = box(op.box)
+        members["lines"] = JsonArray(
+            op.lines.map { line ->
+                val l = LinkedHashMap<String, JsonValue>()
+                l["start"] = Json.integer(line.start)
+                l["end"] = Json.integer(line.end)
+                l["x"] = Json.decimal(line.x)
+                l["baseline"] = Json.decimal(line.baseline)
+                l["width"] = Json.decimal(line.width)
+                if (line.rtl) l["rtl"] = JsonBool(true)
+                JsonObject(l)
+            },
+        )
+        if (op.spans.isNotEmpty()) members["spans"] = JsonArray(op.spans.map { span(it) })
+        when (op.direction) {
+            TextDirection.AUTO -> {}
+            TextDirection.LTR -> members["direction"] = JsonString("ltr")
+            TextDirection.RTL -> members["direction"] = JsonString("rtl")
+        }
+        return JsonObject(members)
+    }
+
+    fun span(span: TextSpan): JsonValue = JsonObject(
+        mapOf(
+            "start" to Json.integer(span.start),
+            "end" to Json.integer(span.end),
+            "weight" to Json.integer(span.style.weight),
+            "italic" to JsonBool(span.style.italic),
+            "role" to JsonString(if (span.style.role == FontRole.MONOSPACE) "monospace" else "body"),
+        ),
+    )
 
     private fun command(c: PathCommand): JsonValue = when (c) {
         is PathCommand.MoveTo -> JsonObject(mapOf("cmd" to JsonString("M"), "x" to Json.decimal(c.x), "y" to Json.decimal(c.y)))

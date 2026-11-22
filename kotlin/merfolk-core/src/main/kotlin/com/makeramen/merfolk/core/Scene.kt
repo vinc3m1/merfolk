@@ -39,6 +39,8 @@ public class TextLine(
     public val baseline: Double,
     /** Width without trailing spaces, as measured. */
     public val width: Double,
+    /** The line's paragraph runs right to left, as measured: draw it in that direction from [x]. */
+    public val rtl: Boolean = false,
 )
 
 /** A draw operation. Fill before stroke; a null paint is not drawn. */
@@ -71,7 +73,8 @@ public sealed interface DrawOp {
 
     /**
      * Measured text. [box] is the measured box; [lines] carry their own positions. [size] is the
-     * design size the measurer was given; the measurer applied any font scaling.
+     * design size the measurer was given; the measurer applied any font scaling. [weight],
+     * [spans] and [direction] are the request's: renderers style runs with [TextSpan.styleRuns].
      */
     public class Text(
         public val text: String,
@@ -80,6 +83,8 @@ public sealed interface DrawOp {
         public val color: ColorRef,
         public val box: Box,
         public val lines: List<TextLine>,
+        public val spans: List<TextSpan> = emptyList(),
+        public val direction: TextDirection = TextDirection.AUTO,
     ) : DrawOp
 }
 

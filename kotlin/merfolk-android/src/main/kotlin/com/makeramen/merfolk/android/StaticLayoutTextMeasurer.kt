@@ -4,16 +4,28 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.icu.text.BreakIterator
+import android.icu.util.ULocale
 import android.os.Build
 import android.text.Layout
+import android.text.SpannableString
+import android.text.Spanned
 import android.text.StaticLayout
+import android.text.TextDirectionHeuristic
+import android.text.TextDirectionHeuristics
 import android.text.TextPaint
+import android.text.style.MetricAffectingSpan
 import android.util.DisplayMetrics
 import android.util.TypedValue
+import com.makeramen.merfolk.core.Break
+import com.makeramen.merfolk.core.FontRole
 import com.makeramen.merfolk.core.Line
+import com.makeramen.merfolk.core.TextDirection
 import com.makeramen.merfolk.core.TextMeasurement
 import com.makeramen.merfolk.core.TextMeasurer
 import com.makeramen.merfolk.core.TextRequest
+import com.makeramen.merfolk.core.TextSpan
+import com.makeramen.merfolk.core.TextStyle
 import java.util.Locale
 import kotlin.math.ceil
 
@@ -24,6 +36,13 @@ import kotlin.math.ceil
  * does (non-linear from Android 14) and answers in dp, the diagram's unit. Text is laid out at the
  * real pixel size and divided by the density, so the numbers match what [SceneRenderer] draws with
  * [textPaint].
+ *
+ * Spans become a [SpannableString] with one font span per style run (the core's
+ * [TextSpan.styleRuns]), so [SceneRenderer] draws exactly the runs measured here; monospace runs use
+ * [Typeface.MONOSPACE]. Directions map to [TextDirectionHeuristics] (`AUTO` is first-strong,
+ * left to right when there is none), and each line reports its paragraph's direction. Break widths
+ * come from an ICU line-break iterator over each paragraph, measured with [Layout.getDesiredWidth]
+ * on the same styled text.
  *
  * Immutable and safe to call from any thread: every call builds its own [TextPaint]s.
  *
@@ -53,17 +72,57 @@ public class StaticLayoutTextMeasurer(
      */
     public fun textPaint(size: Double, weight: Int): TextPaint {
         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG)
-        paint.typeface = styled(typeface, weight)
+        applyFont(paint, TextStyle(weight))
         paint.textSize = spToPx(size.toFloat())
         paint.textLocale = locale
         return paint
     }
 
+    /** The typeface for [style]: the label font, or [Typeface.MONOSPACE] for code, at its weight and slant. */
+    public fun typeface(style: TextStyle): Typeface {
+        val base = if (style.role == FontRole.MONOSPACE) Typeface.MONOSPACE else typeface
+        if (Build.VERSION.SDK_INT >= 28) return Typeface.create(base, style.weight, style.italic)
+        return Typeface.create(base, legacyStyle(style))
+    }
+
+    /**
+     * [text] with a font span on each style run that differs from regular body text of [weight] (the
+     * paint's own font), or [text] itself when there are no spans. Measuring and drawing both use this.
+     */
+    public fun styledText(text: String, weight: Int, spans: List<TextSpan>): CharSequence {
+        if (spans.isEmpty()) return text
+        val base = TextStyle(weight)
+        val styled = SpannableString(text)
+        for (run in TextSpan.styleRuns(text, weight, spans)) {
+            if (run.style != base) styled.setSpan(FontSpan(this, run.style), run.start, run.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        return styled
+    }
+
+    /**
+     * One line of [text] ([start] until [end], trailing spaces left out) as its own one-line layout in
+     * [rtl]'s direction, for the renderer. Its left edge is `getLineLeft(0)`, its baseline `getLineBaseline(0)`.
+     */
+    @SuppressLint("WrongConstant")
+    public fun lineLayout(text: CharSequence, start: Int, end: Int, paint: TextPaint, rtl: Boolean): StaticLayout {
+        val px = ceil(Layout.getDesiredWidth(text, start, end, paint)).toInt() + 1
+        return StaticLayout.Builder.obtain(text, start, end, paint, if (px < 1) 1 else px)
+            .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+            .setTextDirection(if (rtl) TextDirectionHeuristics.RTL else TextDirectionHeuristics.LTR)
+            .setIncludePad(false)
+            .setLineSpacing(0f, 1f)
+            .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
+            .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
+            .setMaxLines(1)
+            .build()
+    }
+
     override fun measure(batch: List<TextRequest>): List<TextMeasurement> {
-        val paints = HashMap<Double, TextPaint>()
+        val paints = HashMap<Long, TextPaint>()
         val result = ArrayList<TextMeasurement>(batch.size)
         for (request in batch) {
-            val paint = paints.getOrPut(request.size) { textPaint(request.size, LABEL_WEIGHT) }
+            val key = (request.size.toBits() * 31) xor request.weight.toLong()
+            val paint = paints.getOrPut(key) { textPaint(request.size, request.weight) }
             result.add(measure(request, paint))
         }
         return result
@@ -73,7 +132,7 @@ public class StaticLayoutTextMeasurer(
     // which only exists from API 29.
     @SuppressLint("WrongConstant")
     private fun measure(request: TextRequest, paint: TextPaint): TextMeasurement {
-        val text = request.text
+        val text = styledText(request.text, request.weight, request.spans)
         val widthPx = if (request.maxWidth.isFinite()) {
             val px = ceil(request.maxWidth * density).toInt()
             if (px < 1) 1 else px
@@ -86,6 +145,7 @@ public class StaticLayoutTextMeasurer(
             .setLineSpacing(0f, 1f)
             .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
             .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
+            .setTextDirection(heuristic(request.direction))
         if (Build.VERSION.SDK_INT >= 28) builder.setUseLineSpacingFromFallbacks(true)
         val layout = builder.build()
 
@@ -109,16 +169,67 @@ public class StaticLayoutTextMeasurer(
                     -layout.getLineAscent(i) / d,
                     layout.getLineDescent(i) / d,
                     layout.getLineBaseline(i) / d,
+                    layout.getParagraphDirection(i) == Layout.DIR_RIGHT_TO_LEFT,
                 ),
             )
         }
-        return TextMeasurement(width, layout.height / d, lines, overflowed)
+        val breaks = if (request.reportBreaks) breaks(text, paint) else null
+        return TextMeasurement(width, layout.height / d, lines, overflowed, breaks)
+    }
+
+    /**
+     * The break opportunities of each paragraph (text between `\n`s), from ICU's line-break rules for
+     * [locale], with widths from the paragraph start ([com.makeramen.merfolk.core.Break]).
+     */
+    private fun breaks(text: CharSequence, paint: TextPaint): List<Break> {
+        val d = density.toDouble()
+        val result = ArrayList<Break>()
+        val iterator = BreakIterator.getLineInstance(ULocale.forLocale(locale))
+        var paragraphStart = 0
+        while (true) {
+            var paragraphEnd = paragraphStart
+            while (paragraphEnd < text.length && text[paragraphEnd] != '\n') paragraphEnd++
+            if (paragraphEnd == paragraphStart) {
+                result.add(Break(paragraphStart, 0.0, 0.0, true))
+            } else {
+                iterator.setText(text.subSequence(paragraphStart, paragraphEnd).toString())
+                var boundary = iterator.next()
+                while (boundary != BreakIterator.DONE) {
+                    val offset = paragraphStart + boundary
+                    val visible = visibleEnd(text, paragraphStart, offset)
+                    val before = if (visible > paragraphStart) Layout.getDesiredWidth(text, paragraphStart, visible, paint) / d else 0.0
+                    val all = Layout.getDesiredWidth(text, paragraphStart, offset, paint) / d
+                    val trailing = if (all > before) all - before else 0.0
+                    result.add(Break(offset, before, trailing, offset == paragraphEnd))
+                    boundary = iterator.next()
+                }
+            }
+            if (paragraphEnd >= text.length) break
+            paragraphStart = paragraphEnd + 1
+        }
+        return result
+    }
+
+    /** Sets [style]'s font on [paint]: what [typeface] gives, made bold or slanted by hand where the font cannot be. */
+    internal fun applyFont(paint: TextPaint, style: TextStyle) {
+        val face = typeface(style)
+        paint.typeface = face
+        if (Build.VERSION.SDK_INT < 28) {
+            // As StyleSpan does: fake what the chosen font lacks.
+            val missing = legacyStyle(style) and face.style.inv()
+            paint.isFakeBoldText = (missing and Typeface.BOLD) != 0
+            paint.textSkewX = if ((missing and Typeface.ITALIC) != 0) -0.25f else 0f
+        }
+    }
+
+    /** A style run's font: changes the measured and drawn typeface, never the size or colour. */
+    private class FontSpan(private val measurer: StaticLayoutTextMeasurer, private val style: TextStyle) : MetricAffectingSpan() {
+        override fun updateMeasureState(paint: TextPaint) = measurer.applyFont(paint, style)
+
+        override fun updateDrawState(paint: TextPaint) = measurer.applyFont(paint, style)
     }
 
     public companion object {
-        /** The weight the core asks labels to be drawn in (its `SceneBuilder.LABEL_WEIGHT`). */
-        private const val LABEL_WEIGHT = 400
-
         /** Wide enough that nothing wraps; StaticLayout only uses the width for breaking and alignment. */
         private const val UNBOUNDED_WIDTH_PX = 1 shl 20
 
@@ -143,9 +254,21 @@ public class StaticLayoutTextMeasurer(
             return e
         }
 
-        private fun styled(base: Typeface, weight: Int): Typeface {
-            if (Build.VERSION.SDK_INT >= 28) return Typeface.create(base, weight, false)
-            return Typeface.create(base, if (weight >= 600) Typeface.BOLD else Typeface.NORMAL)
+        /** The four styles before API 28: bold from weight 600. */
+        private fun legacyStyle(style: TextStyle): Int {
+            val bold = style.weight >= 600
+            return when {
+                bold && style.italic -> Typeface.BOLD_ITALIC
+                bold -> Typeface.BOLD
+                style.italic -> Typeface.ITALIC
+                else -> Typeface.NORMAL
+            }
+        }
+
+        private fun heuristic(direction: TextDirection): TextDirectionHeuristic = when (direction) {
+            TextDirection.AUTO -> TextDirectionHeuristics.FIRSTSTRONG_LTR
+            TextDirection.LTR -> TextDirectionHeuristics.LTR
+            TextDirection.RTL -> TextDirectionHeuristics.RTL
         }
     }
 }

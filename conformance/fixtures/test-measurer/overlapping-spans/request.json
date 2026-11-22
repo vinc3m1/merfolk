@@ -1,0 +1,17 @@
+{
+  "maxWidth": null,
+  "size": 10,
+  "spans": [
+    {
+      "end": 4,
+      "start": 0,
+      "weight": 700
+    },
+    {
+      "end": 6,
+      "role": "monospace",
+      "start": 2
+    }
+  ],
+  "text": "abcdef"
+}

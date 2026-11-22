@@ -1,0 +1,12 @@
+{
+  "maxWidth": 50,
+  "size": 10,
+  "spans": [
+    {
+      "end": 10,
+      "role": "monospace",
+      "start": 4
+    }
+  ],
+  "text": "run npm 中文 now"
+}

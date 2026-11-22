@@ -1,0 +1,12 @@
+{
+  "maxWidth": null,
+  "size": 10,
+  "spans": [
+    {
+      "end": 6,
+      "start": 2,
+      "weight": 700
+    }
+  ],
+  "text": "a bold word"
+}

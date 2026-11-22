@@ -18,6 +18,8 @@ public struct CoreTextMeasurer : Swift::Hashable, Swift::Sendable {
   public init(font: MerfolkUIKit::MermaidFont, contentSizeCategory: UIKit::UIContentSizeCategory, locale: Foundation::Locale, fontScale: Swift::Double)
   public static func make(for traits: UIKit::UITraitCollection, font: MerfolkUIKit::MermaidFont = .system) -> MerfolkUIKit::CoreTextMeasurer
   public func ctFont(size: Swift::Double, weight: Swift::Int) -> CoreText::CTFont
+  @_spi(Preview) public func ctFont(size: Swift::Double, style: MerfolkCore::TextStyle) -> CoreText::CTFont
+  @_spi(Preview) public func attributedString(_ text: Swift::String, size: Swift::Double, weight: Swift::Int, spans: [MerfolkCore::TextSpan], direction: MerfolkCore::TextDirection) -> CoreFoundation::CFAttributedString
   public func attributedString(_ text: Swift::String, font: CoreText::CTFont) -> CoreFoundation::CFAttributedString
   @_spi(Preview) public func measure(_ batch: [MerfolkCore::TextRequest]) -> [MerfolkCore::TextMeasurement]
   public static func == (a: MerfolkUIKit::CoreTextMeasurer, b: MerfolkUIKit::CoreTextMeasurer) -> Swift::Bool

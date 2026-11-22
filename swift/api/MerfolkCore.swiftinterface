@@ -361,11 +361,58 @@ public struct ParseResult : Swift::Sendable, Swift::CustomStringConvertible {
   @_spi(Preview) var fingerprint: Swift::String { get }
   @_spi(Preview) func measure(_ batch: [MerfolkCore::TextRequest]) -> [MerfolkCore::TextMeasurement]
 }
+@_spi(Preview) public enum FontRole : Swift::Hashable, Swift::Sendable {
+  @_spi(Preview) case body
+  @_spi(Preview) case monospace
+  @_spi(Preview) public static func == (a: MerfolkCore::FontRole, b: MerfolkCore::FontRole) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public enum TextDirection : Swift::Hashable, Swift::Sendable {
+  @_spi(Preview) case auto
+  @_spi(Preview) case ltr
+  @_spi(Preview) case rtl
+  @_spi(Preview) public static func == (a: MerfolkCore::TextDirection, b: MerfolkCore::TextDirection) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct TextStyle : Swift::Hashable, Swift::Sendable {
+  @_spi(Preview) public let weight: Swift::Int
+  @_spi(Preview) public let italic: Swift::Bool
+  @_spi(Preview) public let role: MerfolkCore::FontRole
+  @_spi(Preview) public init(weight: Swift::Int = 400, italic: Swift::Bool = false, role: MerfolkCore::FontRole = .body)
+  @_spi(Preview) public static func == (a: MerfolkCore::TextStyle, b: MerfolkCore::TextStyle) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct TextSpan : Swift::Hashable, Swift::Sendable {
+  @_spi(Preview) public let start: Swift::Int
+  @_spi(Preview) public let end: Swift::Int
+  @_spi(Preview) public let style: MerfolkCore::TextStyle
+  @_spi(Preview) public init(_ start: Swift::Int, _ end: Swift::Int, _ style: MerfolkCore::TextStyle)
+  @_spi(Preview) public static func styleRuns(_ text: Swift::String, weight: Swift::Int, spans: [MerfolkCore::TextSpan]) -> [MerfolkCore::TextSpan]
+  @_spi(Preview) public static func == (a: MerfolkCore::TextSpan, b: MerfolkCore::TextSpan) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
 @_spi(Preview) public struct TextRequest : Swift::Hashable, Swift::Sendable {
   @_spi(Preview) public let text: Swift::String
   @_spi(Preview) public let size: Swift::Double
   @_spi(Preview) public let maxWidth: Swift::Double
-  @_spi(Preview) public init(_ text: Swift::String, size: Swift::Double, maxWidth: Swift::Double = .infinity)
+  @_spi(Preview) public let weight: Swift::Int
+  @_spi(Preview) public let spans: [MerfolkCore::TextSpan]
+  @_spi(Preview) public let direction: MerfolkCore::TextDirection
+  @_spi(Preview) public let reportBreaks: Swift::Bool
+  @_spi(Preview) public init(_ text: Swift::String, size: Swift::Double, maxWidth: Swift::Double = .infinity, weight: Swift::Int = 400, spans: [MerfolkCore::TextSpan] = [], direction: MerfolkCore::TextDirection = .auto, reportBreaks: Swift::Bool = false)
+  @_spi(Preview) public func styleRuns() -> [MerfolkCore::TextSpan]
   @_spi(Preview) public static func == (a: MerfolkCore::TextRequest, b: MerfolkCore::TextRequest) -> Swift::Bool
   @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
   @_spi(Preview) public var hashValue: Swift::Int {
@@ -377,7 +424,8 @@ public struct ParseResult : Swift::Sendable, Swift::CustomStringConvertible {
   @_spi(Preview) public let height: Swift::Double
   @_spi(Preview) public let lines: [MerfolkCore::Line]
   @_spi(Preview) public let overflowed: Swift::Bool
-  @_spi(Preview) public init(width: Swift::Double, height: Swift::Double, lines: [MerfolkCore::Line], overflowed: Swift::Bool)
+  @_spi(Preview) public let breaks: [MerfolkCore::Break]?
+  @_spi(Preview) public init(width: Swift::Double, height: Swift::Double, lines: [MerfolkCore::Line], overflowed: Swift::Bool, breaks: [MerfolkCore::Break]? = nil)
   @_spi(Preview) public static func == (a: MerfolkCore::TextMeasurement, b: MerfolkCore::TextMeasurement) -> Swift::Bool
   @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
   @_spi(Preview) public var hashValue: Swift::Int {
@@ -391,8 +439,21 @@ public struct ParseResult : Swift::Sendable, Swift::CustomStringConvertible {
   @_spi(Preview) public let ascent: Swift::Double
   @_spi(Preview) public let descent: Swift::Double
   @_spi(Preview) public let baseline: Swift::Double
-  @_spi(Preview) public init(start: Swift::Int, end: Swift::Int, width: Swift::Double, ascent: Swift::Double, descent: Swift::Double, baseline: Swift::Double)
+  @_spi(Preview) public let rtl: Swift::Bool
+  @_spi(Preview) public init(start: Swift::Int, end: Swift::Int, width: Swift::Double, ascent: Swift::Double, descent: Swift::Double, baseline: Swift::Double, rtl: Swift::Bool = false)
   @_spi(Preview) public static func == (a: MerfolkCore::Line, b: MerfolkCore::Line) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct Break : Swift::Hashable, Swift::Sendable {
+  @_spi(Preview) public let offset: Swift::Int
+  @_spi(Preview) public let widthBefore: Swift::Double
+  @_spi(Preview) public let trailingSpace: Swift::Double
+  @_spi(Preview) public let forced: Swift::Bool
+  @_spi(Preview) public init(offset: Swift::Int, widthBefore: Swift::Double, trailingSpace: Swift::Double, forced: Swift::Bool)
+  @_spi(Preview) public static func == (a: MerfolkCore::Break, b: MerfolkCore::Break) -> Swift::Bool
   @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
   @_spi(Preview) public var hashValue: Swift::Int {
     @_spi(Preview) get

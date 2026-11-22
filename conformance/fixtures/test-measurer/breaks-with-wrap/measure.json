@@ -1,0 +1,51 @@
+{
+  "breaks": [
+    {
+      "forced": false,
+      "offset": 6,
+      "trailingSpace": 4.200,
+      "widthBefore": 42.000
+    },
+    {
+      "forced": false,
+      "offset": 10,
+      "trailingSpace": 4.200,
+      "widthBefore": 71.400
+    },
+    {
+      "forced": true,
+      "offset": 17,
+      "trailingSpace": 0.000,
+      "widthBefore": 134.400
+    }
+  ],
+  "height": 52.500,
+  "lines": [
+    {
+      "ascent": 11.200,
+      "baseline": 11.200,
+      "descent": 2.800,
+      "end": 6,
+      "start": 0,
+      "width": 42.000
+    },
+    {
+      "ascent": 11.200,
+      "baseline": 28.700,
+      "descent": 2.800,
+      "end": 10,
+      "start": 6,
+      "width": 25.200
+    },
+    {
+      "ascent": 11.200,
+      "baseline": 46.200,
+      "descent": 2.800,
+      "end": 17,
+      "start": 10,
+      "width": 58.800
+    }
+  ],
+  "overflowed": true,
+  "width": 58.800
+}

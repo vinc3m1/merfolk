@@ -377,8 +377,11 @@ public final class com/makeramen/merfolk/android/StaticLayoutTextMeasurer : com/
 	public static final fun create (Landroid/content/Context;Lcom/makeramen/merfolk/android/MermaidFont;)Lcom/makeramen/merfolk/android/StaticLayoutTextMeasurer;
 	public final fun getDensity ()F
 	public fun getFingerprint ()Ljava/lang/String;
+	public final fun lineLayout (Ljava/lang/CharSequence;IILandroid/text/TextPaint;Z)Landroid/text/StaticLayout;
 	public fun measure (Ljava/util/List;)Ljava/util/List;
+	public final fun styledText (Ljava/lang/String;ILjava/util/List;)Ljava/lang/CharSequence;
 	public final fun textPaint (DI)Landroid/text/TextPaint;
+	public final fun typeface (Lcom/makeramen/merfolk/core/TextStyle;)Landroid/graphics/Typeface;
 }
 
 public final class com/makeramen/merfolk/android/StaticLayoutTextMeasurer$Companion {

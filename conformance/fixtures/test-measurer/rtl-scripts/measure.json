@@ -1,0 +1,87 @@
+{
+  "height": 112.500,
+  "lines": [
+    {
+      "ascent": 8.000,
+      "baseline": 8.000,
+      "descent": 2.000,
+      "end": 3,
+      "rtl": true,
+      "start": 0,
+      "width": 18.000
+    },
+    {
+      "ascent": 8.000,
+      "baseline": 20.500,
+      "descent": 2.000,
+      "end": 10,
+      "rtl": true,
+      "start": 4,
+      "width": 36.000
+    },
+    {
+      "ascent": 8.000,
+      "baseline": 33.000,
+      "descent": 2.000,
+      "end": 14,
+      "rtl": true,
+      "start": 11,
+      "width": 18.000
+    },
+    {
+      "ascent": 8.000,
+      "baseline": 45.500,
+      "descent": 2.000,
+      "end": 16,
+      "rtl": true,
+      "start": 15,
+      "width": 6.000
+    },
+    {
+      "ascent": 8.000,
+      "baseline": 58.000,
+      "descent": 2.000,
+      "end": 18,
+      "rtl": true,
+      "start": 17,
+      "width": 6.000
+    },
+    {
+      "ascent": 8.000,
+      "baseline": 70.500,
+      "descent": 2.000,
+      "end": 23,
+      "rtl": true,
+      "start": 19,
+      "width": 12.000
+    },
+    {
+      "ascent": 8.000,
+      "baseline": 83.000,
+      "descent": 2.000,
+      "end": 26,
+      "rtl": true,
+      "start": 24,
+      "width": 6.000
+    },
+    {
+      "ascent": 8.000,
+      "baseline": 95.500,
+      "descent": 2.000,
+      "end": 31,
+      "rtl": true,
+      "start": 27,
+      "width": 24.000
+    },
+    {
+      "ascent": 8.000,
+      "baseline": 108.000,
+      "descent": 2.000,
+      "end": 37,
+      "start": 32,
+      "width": 30.000
+    }
+  ],
+  "overflowed": false,
+  "width": 36.000
+}

@@ -109,5 +109,114 @@ struct CoreTextMeasurerTests {
         }
         for r in results.withLock({ $0 }) { #expect(r == expected) }
     }
+
+    private func width(_ request: TextRequest) -> Double { measurer.measure([request])[0].width }
+
+    /// `text`'s width at 14 pt in `base`, with `font` on `range` when given, measured directly.
+    private func expected(_ text: String, _ base: UIFont, _ range: NSRange? = nil, _ font: UIFont? = nil) -> Double {
+        let string = NSMutableAttributedString(string: text, attributes: [.font: base])
+        if let range, let font { string.addAttribute(.font, value: font, range: range) }
+        let line = CTLineCreateWithAttributedString(string)
+        return Double(CTLineGetTypographicBounds(line, nil, nil, nil))
+    }
+
+    @Test func weightAndSpansUseTheirFonts() {
+        // Bold need not be wider in every system font, so compare with the fonts measured directly.
+        let text = "Bold and code"
+        let regular = UIFont.systemFont(ofSize: 14)
+        let bold = UIFont.systemFont(ofSize: 14, weight: .bold)
+        let code = UIFont.monospacedSystemFont(ofSize: 14, weight: .regular)
+        #expect(abs(width(TextRequest(text, size: 14)) - expected(text, regular)) < 0.01)
+        #expect(abs(width(TextRequest(text, size: 14, weight: 700)) - expected(text, bold)) < 0.01)
+        let oneBold = width(TextRequest(text, size: 14, spans: [TextSpan(0, 4, TextStyle(weight: 700))]))
+        #expect(abs(oneBold - expected(text, regular, NSRange(location: 0, length: 4), bold)) < 0.01)
+        let oneCode = width(TextRequest(text, size: 14, spans: [TextSpan(9, 13, TextStyle(weight: 400, italic: false, role: .monospace))]))
+        #expect(abs(oneCode - expected(text, regular, NSRange(location: 9, length: 4), code)) < 0.01)
+        // A weight-400 span inside a bold request is regular again.
+        #expect(abs(width(TextRequest(text, size: 14, weight: 700, spans: [TextSpan(0, 13, TextStyle())])) - expected(text, regular)) < 0.01)
+        // Monospace: narrow letters get a full cell.
+        let mono = TextStyle(weight: 400, italic: false, role: .monospace)
+        #expect(width(TextRequest("iiii", size: 14, spans: [TextSpan(0, 4, mono)])) > width(TextRequest("iiii", size: 14)) * 1.3)
+        let italic = measurer.ctFont(size: 14, style: TextStyle(weight: 400, italic: true))
+        #expect(CTFontGetSymbolicTraits(italic).contains(.traitItalic))
+        #expect(CoreTextMeasurer.uiWeight(700) == .bold && CoreTextMeasurer.uiWeight(599) == .semibold && CoreTextMeasurer.uiWeight(400) == .regular)
+    }
+
+    @Test func styledSpansWrapByTheirOwnWidths() {
+        let text = "iiii iiii iiii"
+        let fits = one(text).width + 1.0
+        #expect(measurer.measure([TextRequest(text, size: 14, maxWidth: fits)])[0].lines.count == 1)
+        let mono = TextStyle(weight: 400, italic: false, role: .monospace)
+        let m = measurer.measure([TextRequest(text, size: 14, maxWidth: fits, spans: [TextSpan(5, 14, mono)])])[0]
+        #expect(m.lines.count > 1)
+    }
+
+    @Test func linesReportTheirParagraphDirection() {
+        func rtl(_ text: String, _ direction: TextDirection = .auto, maxWidth: Double = .infinity) -> [Bool] {
+            measurer.measure([TextRequest(text, size: 14, maxWidth: maxWidth, direction: direction)])[0].lines.map(\.rtl)
+        }
+
+        #expect(rtl("שלום עולם") == [true])
+        #expect(rtl("123 مرحبا") == [true])
+        #expect(rtl("abc שלום") == [false])
+        #expect(rtl("abc\nשלום") == [false, true])
+        #expect(rtl("abc", .rtl) == [true])
+        #expect(rtl("שלום", .ltr) == [false])
+        let wrapped = rtl("שלום עולם abc def ghi", maxWidth: 50)
+        #expect(wrapped.count > 1 && wrapped.allSatisfy { $0 }, "\(wrapped)")
+        // Strong characters that are not letters count: the marks, and digits of scripts with strong
+        // classes. An isolate's contents do not; U+2028 breaks the line but not the bidi paragraph.
+        #expect(rtl("\u{200F}abc") == [true])
+        #expect(rtl("\u{200E}שלום") == [false])
+        #expect(rtl("\u{061C}abc") == [true])
+        #expect(rtl("\u{0966}שלום") == [false])
+        #expect(rtl("\u{2067}שלום\u{2069} abc") == [false])
+        #expect(rtl("abc\u{2028}שלום") == [false, false])
+        #expect(rtl("שלום\u{2028}abc") == [true, true])
+        #expect(rtl("abc\r\nשלום\u{2029}abc") == [false, true, false])
+        // A line's width does not depend on its direction.
+        let ltr = width(TextRequest("abc def", size: 14, direction: .ltr))
+        #expect(abs(ltr - width(TextRequest("abc def", size: 14, direction: .rtl))) < 0.5)
+    }
+
+    @Test func breakWidthsWhenAsked() throws {
+        #expect(one("Start the process").breaks == nil)
+        let m = measurer.measure([TextRequest("Start the process", size: 14, reportBreaks: true)])[0]
+        let breaks = try #require(m.breaks)
+        #expect(breaks.map(\.offset) == [6, 10, 17])
+        #expect(breaks.map(\.forced) == [false, false, true])
+        try #require(breaks.count == 3)
+        #expect(breaks[0].trailingSpace > 0 && breaks[1].trailingSpace > 0)
+        #expect(abs(breaks[2].trailingSpace) < 0.01)
+        #expect(breaks[0].widthBefore < breaks[1].widthBefore && breaks[1].widthBefore < breaks[2].widthBefore)
+        #expect(abs(m.width - breaks[2].widthBefore) < 0.01)
+
+        let paragraphs = try #require(measurer.measure([TextRequest("ab\n\ncd", size: 14, reportBreaks: true)])[0].breaks)
+        #expect(paragraphs.map(\.offset) == [2, 3, 6])
+        #expect(paragraphs.map(\.forced) == [true, true, true])
+        try #require(paragraphs.count == 3)
+        #expect(paragraphs[1].widthBefore == 0)
+        #expect(abs(paragraphs[0].widthBefore - paragraphs[2].widthBefore) < 1.0)
+    }
+
+    @Test func breakWidthsRewrapLikeTheTypesetter() throws {
+        let text = "A node label that is long enough to wrap onto more lines"
+        for maxWidth in [60.0, 90.0, 120.0, 200.0] {
+            let m = measurer.measure([TextRequest(text, size: 14, maxWidth: maxWidth, reportBreaks: true)])[0]
+            // Greedy fill over the breaks, the first segment of a line always taken.
+            var ends: [Int] = []
+            var lineStartWidth = 0.0
+            var current: Break?
+            for b in try #require(m.breaks) {
+                if let c = current, b.widthBefore - lineStartWidth > maxWidth + 0.01 {
+                    ends.append(c.offset)
+                    lineStartWidth = c.widthBefore + c.trailingSpace
+                }
+                current = b
+            }
+            ends.append(text.utf16.count)
+            #expect(m.lines.map(\.end) == ends, "at \(maxWidth)")
+        }
+    }
 }
 #endif

@@ -1,0 +1,12 @@
+{
+  "maxWidth": null,
+  "size": 10,
+  "spans": [
+    {
+      "end": 9,
+      "italic": true,
+      "start": 3
+    }
+  ],
+  "text": "an italic word"
+}

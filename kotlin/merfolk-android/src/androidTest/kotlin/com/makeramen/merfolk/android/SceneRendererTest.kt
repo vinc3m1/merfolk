@@ -5,8 +5,26 @@ import android.graphics.Canvas
 import android.graphics.Color
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.makeramen.merfolk.core.AdaptationReport
+import com.makeramen.merfolk.core.Box
+import com.makeramen.merfolk.core.ColorRef
+import com.makeramen.merfolk.core.DrawOp
+import com.makeramen.merfolk.core.FlowchartModel
+import com.makeramen.merfolk.core.FontRole
+import com.makeramen.merfolk.core.LabelStyles
+import com.makeramen.merfolk.core.Merfolk
+import com.makeramen.merfolk.core.Planner
+import com.makeramen.merfolk.core.Scene
+import com.makeramen.merfolk.core.SceneBuilder
+import com.makeramen.merfolk.core.TextDirection
+import com.makeramen.merfolk.core.TextLine
+import com.makeramen.merfolk.core.TextRequest
+import com.makeramen.merfolk.core.TextSpan
+import com.makeramen.merfolk.core.TextStyle
 import com.makeramen.merfolk.core.Theme
+import com.makeramen.merfolk.core.Tokens
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -121,5 +139,182 @@ class SceneRendererTest {
         // Default colours again: still the same prepared scene.
         draw(d, false, renderer)
         assertEquals(1, renderer.prepareCount)
+    }
+
+    /** One text op measured by the platform measurer, its box at (10, 10), in nodeTextColor. */
+    private fun textDiagram(request: TextRequest): Pair<MermaidDiagram, Box> {
+        val m = measurer.measure(listOf(request))[0]
+        val box = Box(10.0, 10.0, m.width, m.height)
+        val lines = m.lines.map { TextLine(it.start, it.end, box.x + (box.width - it.width) / 2.0, box.y + it.baseline, it.width, it.rtl) }
+        val op = DrawOp.Text(
+            request.text, request.size, request.weight, ColorRef.Token(Tokens.NODE_TEXT_COLOR), box, lines, request.spans, request.direction,
+        )
+        val scene = Scene(
+            m.width + 20.0, m.height + 20.0, Theme.NEO_LITE.light, Theme.NEO_LITE.dark,
+            listOf(DrawOp.Group("node:A", listOf(op))), emptyList(), AdaptationReport(emptyList(), false),
+        )
+        return MermaidDiagram(scene, emptyList()) to box
+    }
+
+    /** Draws at the measurer's density, so text is drawn at its real pixel size; no background. */
+    private fun drawDense(d: MermaidDiagram, dark: Boolean = false): Bitmap {
+        val density = measurer.density
+        val bitmap = Bitmap.createBitmap((d.width * density).toInt() + 1, (d.height * density).toInt() + 1, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.scale(density, density)
+        SceneRenderer(measurer).draw(canvas, d, dark)
+        return bitmap
+    }
+
+    /** The ink's left and right edge in points, and how many pixels have ink. */
+    private class Ink(val left: Double, val right: Double, val count: Int)
+
+    private fun ink(bitmap: Bitmap): Ink {
+        var left = Int.MAX_VALUE
+        var right = -1
+        var count = 0
+        for (y in 0 until bitmap.height) {
+            for (x in 0 until bitmap.width) {
+                if (Color.alpha(bitmap.getPixel(x, y)) > 96) {
+                    count++
+                    if (x < left) left = x
+                    if (x > right) right = x
+                }
+            }
+        }
+        val density = measurer.density.toDouble()
+        return Ink(left / density, (right + 1) / density, count)
+    }
+
+    @Test
+    fun styledAndRightToLeftLinesDrawAtTheirMeasuredPositions() {
+        val bold = TextStyle(700)
+        val code = TextStyle(400, false, FontRole.MONOSPACE)
+        val requests = listOf(
+            TextRequest("Hello world", 14.0),
+            TextRequest("Bold and code", 14.0, spans = listOf(TextSpan(0, 4, bold), TextSpan(9, 13, code))),
+            TextRequest("שלום עולם", 14.0),
+            TextRequest("שלום abc", 14.0),
+            TextRequest("abc def", 14.0, direction = TextDirection.RTL),
+            TextRequest("مرحبا بالعالم", 14.0, weight = 700),
+        )
+        for (request in requests) {
+            val (d, box) = textDiagram(request)
+            val ink = ink(drawDense(d))
+            val where = "${request.text}: ink ${ink.left}..${ink.right}, box ${box.x}..${box.x + box.width}"
+            assertTrue(where, ink.count > 30)
+            // Glyphs may overhang their advance by a little; a line drawn from the wrong edge would be off by its width.
+            assertTrue(where, ink.left >= box.x - 2.0 && ink.right <= box.x + box.width + 2.0)
+            assertTrue(where, ink.right - ink.left >= box.width * 0.8)
+        }
+    }
+
+    /** Ink per pixel column from [from] to [to] points, all rows summed. */
+    private fun columns(d: MermaidDiagram, from: Double, to: Double): IntArray {
+        val bitmap = drawDense(d)
+        val density = measurer.density.toDouble()
+        val start = (from * density).toInt()
+        val end = (to * density).toInt()
+        return IntArray(end - start) { i ->
+            val x = start + i
+            var n = 0
+            if (x < bitmap.width) for (y in 0 until bitmap.height) if (Color.alpha(bitmap.getPixel(x, y)) > 96) n++
+            n
+        }
+    }
+
+    private fun difference(a: IntArray, b: IntArray): Int = a.indices.sumOf { if (it < b.size) Math.abs(a[it] - b[it]) else a[it] }
+
+    @Test
+    fun aRightToLeftLineDrawsItsRunsInVisualOrder() {
+        // In a right-to-left paragraph "abc" after the Hebrew word is drawn on the left, where "abc"
+        // alone would be; forced left to right, the Hebrew is there instead.
+        val latin = measurer.measure(listOf(TextRequest("abc", 20.0)))[0].width
+        val alone = columns(textDiagram(TextRequest("abc", 20.0)).first, 10.0, 10.0 + latin)
+        val rtl = columns(textDiagram(TextRequest("שלום abc", 20.0)).first, 10.0, 10.0 + latin)
+        val ltr = columns(textDiagram(TextRequest("שלום abc", 20.0, direction = TextDirection.LTR)).first, 10.0, 10.0 + latin)
+        assertTrue(measurer.measure(listOf(TextRequest("שלום abc", 20.0)))[0].lines[0].rtl)
+        assertTrue("rtl ${difference(rtl, alone)}, ltr ${difference(ltr, alone)}", difference(rtl, alone) * 4 < difference(ltr, alone))
+    }
+
+    @Test
+    fun aWrappedLeftToRightLineThatStartsRightToLeftKeepsItsOrder() {
+        // The second line, "שלום xyz", is in a left-to-right paragraph: drawn on its own it would be
+        // right to left, with its words swapped. It must draw as the forced left-to-right label does.
+        val wide = measurer.measure(listOf(TextRequest("abcdefghij", 20.0)))[0].width + 2.0
+        val auto = TextRequest("abcdefghij שלום xyz", 20.0, wide)
+        val ltr = TextRequest("abcdefghij שלום xyz", 20.0, wide, direction = TextDirection.LTR)
+        val lines = measurer.measure(listOf(auto))[0].lines
+        assertEquals(2, lines.size)
+        assertEquals(11, lines[1].start)
+        assertTrue(lines.none { it.rtl })
+        assertEquals(lines, measurer.measure(listOf(ltr))[0].lines)
+        assertTrue(SceneRenderer.hasBidi(auto.text))
+        assertFalse(SceneRenderer.hasBidi("abcdefghij klmn xyz 123 ١٢٣"))
+        val autoInk = columns(textDiagram(auto).first, 0.0, wide + 20.0)
+        val ltrInk = columns(textDiagram(ltr).first, 0.0, wide + 20.0)
+        assertEquals(0, difference(autoInk, ltrInk))
+    }
+
+    @Test
+    fun outOfRangeWeightsMeasureAndDraw() {
+        for (weight in listOf(0, -5, 5000)) {
+            val request = TextRequest("Weights", 14.0, weight = weight, spans = listOf(TextSpan(0, 3, TextStyle(weight, true))))
+            assertTrue(measurer.measure(listOf(request))[0].width > 0.0)
+            assertTrue(ink(drawDense(textDiagram(request).first)).count > 30)
+        }
+    }
+
+    @Test
+    fun boldSpansDrawMoreInk() {
+        val plain = ink(drawDense(textDiagram(TextRequest("Bold and more", 14.0)).first)).count
+        val bold = ink(drawDense(textDiagram(TextRequest("Bold and more", 14.0, spans = listOf(TextSpan(0, 13, TextStyle(800))))).first)).count
+        assertTrue("$bold > $plain", bold > plain * 1.15)
+    }
+
+    @Test
+    fun styledTextTakesThePaletteColour() {
+        val (d, _) = textDiagram(TextRequest("WWW", 20.0, spans = listOf(TextSpan(0, 3, TextStyle(700)))))
+        for (dark in listOf(false, true)) {
+            val bitmap = drawDense(d, dark)
+            val palette = if (dark) Theme.NEO_LITE.dark else Theme.NEO_LITE.light
+            val expected = SceneRenderer.argb(palette.color(Tokens.NODE_TEXT_COLOR)!!)
+            var found = false
+            for (y in 0 until bitmap.height) {
+                for (x in 0 until bitmap.width) {
+                    val p = bitmap.getPixel(x, y)
+                    if (Color.alpha(p) == 255) {
+                        near(expected, p, 2)
+                        found = true
+                    }
+                }
+            }
+            assertTrue("a fully covered pixel", found)
+        }
+    }
+
+    @Test
+    fun aStyledSceneEndToEnd() {
+        // Spans from LabelStyles, measured by the platform, built into a scene and drawn.
+        val model = Merfolk().parse("flowchart TD\n  A[Bold and code] --> B[שלום עולם]").model as FlowchartModel
+        val styles = LabelStyles(nodeSpans = listOf(listOf(TextSpan(0, 4, TextStyle(700)), TextSpan(9, 13, TextStyle(400, false, FontRole.MONOSPACE)))))
+        val planned = Planner(Theme.NEO_LITE).run(model, measurer, styles = styles).planned!!
+        assertFalse(planned.report.measurerFallback)
+        val scene = SceneBuilder.build(planned, Theme.NEO_LITE)
+        val d = MermaidDiagram(scene, emptyList())
+        val bitmap = draw(d, false)
+        val texts = scene.ops.flatMap { (it as DrawOp.Group).ops }.filterIsInstance<DrawOp.Text>().associateBy { it.text }
+        assertEquals(2, texts.getValue("Bold and code").spans.size)
+        assertTrue(texts.getValue("שלום עולם").lines.all { it.rtl })
+        for (element in d.elements) {
+            var dark = 0
+            for (x in element.left.toInt() + 4 until (element.left + element.width).toInt() - 4) {
+                for (y in element.top.toInt() + 4 until (element.top + element.height).toInt() - 4) {
+                    val p = bitmap.getPixel(x, y)
+                    if (Color.red(p) < 128) dark++
+                }
+            }
+            assertTrue("${element.id}: $dark text pixels", dark > 20)
+        }
     }
 }

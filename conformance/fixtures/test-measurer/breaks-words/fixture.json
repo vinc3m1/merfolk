@@ -1,0 +1,9 @@
+{
+  "description": "Break widths after each run of spaces, and the forced break at the end.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "measure"
+  ]
+}

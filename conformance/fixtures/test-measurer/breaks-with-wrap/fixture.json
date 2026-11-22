@@ -1,0 +1,9 @@
+{
+  "description": "Break widths do not depend on the wrap width.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "measure"
+  ]
+}

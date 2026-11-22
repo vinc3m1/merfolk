@@ -1,0 +1,9 @@
+{
+  "description": "A break after a hyphen, and one after a run of two spaces with both in its trailing space.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "measure"
+  ]
+}

@@ -1,0 +1,219 @@
+// Zoom from code: MermaidUIView's snapshot and early zoom, and the SwiftUI MermaidViewportState
+// (reset, programmatic zoom, restoration, zero re-layouts). Runs on the iOS Simulator.
+#if canImport(UIKit)
+import Foundation
+import SwiftUI
+import Testing
+import UIKit
+@_spi(Preview) import MerfolkCore
+@_spi(Preview) @testable import MerfolkUIKit
+@testable import MerfolkSwiftUI
+
+@MainActor
+struct ViewportStateTests {
+    static let wide = ZoomViewTests.wide
+    static let floor: CGFloat = 11.0 / 14.0
+    let support = ZoomViewTests()
+
+    func close(_ a: CGFloat, _ b: CGFloat, _ eps: CGFloat = 0.001) -> Bool { abs(a - b) < eps }
+
+    /// The diagram point at the centre of the view now.
+    func centre(_ view: MermaidUIView) throws -> CGPoint {
+        let fit = try #require(view.diagramFit())
+        return fit.toDiagram(CGPoint(x: view.bounds.midX, y: view.bounds.midY))
+    }
+
+    // MARK: UIKit
+
+    @Test func aZoomBeforeTheDiagramIsAppliedOnceItIsOnScreen() async throws {
+        let view = MermaidUIView()
+        view.setZoomScale(2, animated: false)
+        #expect(!view.isTransformed)
+        view.setSource(Self.wide)
+        let window = support.host(view)
+        #expect(await support.waitUntil { view.diagram != nil })
+        window.layoutIfNeeded()
+        #expect(close(view.zoomScale, 2))
+        #expect(view.isTransformed)
+        window.isHidden = true
+    }
+
+    @Test func aNewSourceDropsAWaitingZoom() async throws {
+        let view = MermaidUIView()
+        view.setSource("flowchart LR\n  A --> B")
+        view.setZoomScale(2, animated: false)
+        view.setSource(Self.wide)
+        let window = support.host(view)
+        #expect(await support.waitUntil { view.diagram != nil })
+        window.layoutIfNeeded()
+        #expect(close(view.zoomScale, Self.floor))
+        #expect(!view.isTransformed)
+        window.isHidden = true
+    }
+
+    @Test func aSnapshotRestoresTheScaleAndCentreInAnotherView() async throws {
+        let (first, window) = try await support.ready(Self.wide)
+        #expect(first.viewportSnapshot == nil, "nothing to keep at the initial fit")
+        let renders = first.renderCount
+        let size = first.bounds.size
+        first.setZoomScale(2.5, animated: false)
+        first.scrollView.setContentOffset(CGPoint(x: first.scrollView.contentOffset.x + 300, y: first.scrollView.contentOffset.y + 40), animated: false)
+        let snapshot = try #require(first.viewportSnapshot)
+        #expect(close(snapshot.scale, 2.5))
+        let centre = try self.centre(first)
+        #expect(close(snapshot.center.x, centre.x, 0.5) && close(snapshot.center.y, centre.y, 0.5))
+        #expect(first.renderCount == renders, "no re-layout")
+        #expect(first.bounds.size == size)
+        window.isHidden = true
+
+        // Through JSON, as @SceneStorage would keep it.
+        let data = try JSONEncoder().encode(snapshot)
+        let decoded = try JSONDecoder().decode(MermaidViewportSnapshot.self, from: data)
+        #expect(decoded == snapshot)
+        let second = MermaidUIView()
+        second.restoreViewport(decoded)
+        #expect(second.viewportSnapshot == decoded, "waiting for a diagram")
+        second.setSource(Self.wide)
+        let window2 = support.host(second)
+        #expect(await support.waitUntil { second.diagram != nil })
+        window2.layoutIfNeeded()
+        #expect(close(second.zoomScale, 2.5))
+        #expect(second.isTransformed)
+        let restored = try self.centre(second)
+        #expect(close(restored.x, centre.x, 0.5) && close(restored.y, centre.y, 0.5), "\(restored) vs \(centre)")
+        window2.isHidden = true
+    }
+
+    @Test func restoringIsClampedAndResetClearsIt() async throws {
+        let (view, window) = try await support.ready(Self.wide)
+        let renders = view.renderCount
+        view.restoreViewport(MermaidViewportSnapshot(scale: 40, center: CGPoint(x: -1000, y: -1000)))
+        #expect(close(view.zoomScale, 4), "clamped to the largest zoom")
+        #expect(view.viewport?.visibleRect.minX == 0, "and to the edges")
+        #expect(view.isTransformed)
+        view.resetZoom(animated: false)
+        #expect(close(view.zoomScale, Self.floor))
+        #expect(!view.isTransformed)
+        #expect(view.viewportSnapshot == nil)
+        // Zoom off: a snapshot does nothing.
+        view.isZoomEnabled = false
+        view.restoreViewport(MermaidViewportSnapshot(scale: 2, center: .zero))
+        #expect(close(view.zoomScale, Self.floor))
+        #expect(view.renderCount == renders, "no re-layout")
+        window.isHidden = true
+    }
+
+    // MARK: SwiftUI
+
+    struct Host: View {
+        let source: String
+        @ObservedObject var viewport: MermaidViewportState
+
+        var body: some View {
+            VStack {
+                MermaidView(source, viewport: viewport)
+                Spacer()
+            }
+        }
+    }
+
+    func hosted(_ viewport: MermaidViewportState, _ source: String = Self.wide) async throws -> (MermaidUIView, UIWindow) {
+        let controller = UIHostingController(rootView: Host(source: source, viewport: viewport))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        var found: MermaidUIView?
+        let ok = await support.waitUntil(10) {
+            controller.view.layoutIfNeeded()
+            found = ZoomViewTests().findMermaidViews(in: controller.view).first
+            guard let v = found, v.diagram != nil else { return false }
+            return abs(v.bounds.height - v.sizeThatFits(CGSize(width: v.bounds.width, height: .infinity)).height) < 1
+        }
+        #expect(ok)
+        return (try #require(found), window)
+    }
+
+    @Test func theSwiftUIStateZoomsResetsAndPublishes() async throws {
+        let state = MermaidViewportState()
+        let (view, window) = try await hosted(state)
+        #expect(await support.waitUntil { state.viewport != nil }, "published once the diagram settles")
+        #expect(close(state.scale, Self.floor))
+        #expect(!state.isTransformed)
+        let renders = view.renderCount
+        let height = view.bounds.height
+        state.zoom(to: 2)
+        #expect(close(view.zoomScale, 2))
+        #expect(await support.waitUntil { close(state.scale, 2) })
+        #expect(state.isTransformed)
+        state.zoom(to: 100)
+        #expect(await support.waitUntil { close(state.scale, 4) }, "clamped")
+        state.resetZoom()
+        #expect(await support.waitUntil { close(state.scale, Self.floor) })
+        #expect(!state.isTransformed)
+        #expect(state.snapshot == nil)
+        // A pan by the user shows too.
+        view.scrollView.setContentOffset(CGPoint(x: 200, y: 0), animated: false)
+        view.scrollView.delegate?.scrollViewDidEndDecelerating?(view.scrollView)
+        #expect(await support.waitUntil { (state.viewport?.visibleRect.minX ?? 0) > 100 })
+        #expect(view.renderCount == renders, "no re-layout")
+        #expect(view.bounds.height == height)
+        window.isHidden = true
+    }
+
+    @Test func theSwiftUIStateAppliesAZoomAskedBeforeTheView() async throws {
+        let state = MermaidViewportState()
+        state.zoom(to: 1.5)
+        let (view, window) = try await hosted(state)
+        #expect(await support.waitUntil { close(view.zoomScale, 1.5) })
+        #expect(await support.waitUntil { state.isTransformed })
+        window.isHidden = true
+    }
+
+    @Test func theSwiftUIStateRestoresASnapshot() async throws {
+        let first = MermaidViewportState()
+        let (view, window) = try await hosted(first)
+        first.zoom(to: 3)
+        view.scrollView.setContentOffset(CGPoint(x: view.scrollView.contentOffset.x + 500, y: view.scrollView.contentOffset.y), animated: false)
+        let saved = try #require(first.snapshot)
+        let centre = try self.centre(view)
+        window.isHidden = true
+
+        let data = try JSONEncoder().encode(saved)
+        let second = MermaidViewportState(restoring: try JSONDecoder().decode(MermaidViewportSnapshot.self, from: data))
+        #expect(second.snapshot == saved, "kept until there is a view")
+        let (view2, window2) = try await hosted(second)
+        #expect(await support.waitUntil { close(view2.zoomScale, 3) })
+        let restored = try self.centre(view2)
+        #expect(close(restored.x, centre.x, 0.5) && close(restored.y, centre.y, 0.5), "\(restored) vs \(centre)")
+        #expect(await support.waitUntil { second.isTransformed })
+        window2.isHidden = true
+    }
+
+    @Test func aViewMadeAgainGetsTheZoomBack() async throws {
+        let state = MermaidViewportState()
+        let (view, window) = try await hosted(state)
+        state.zoom(to: 2)
+        // A list row made again: the old view goes, a new one comes for the same source.
+        state.detach(view)
+        let fresh = MermaidUIView()
+        fresh.setSource(Self.wide)
+        state.attach(fresh)
+        let window2 = support.host(fresh)
+        #expect(await support.waitUntil { fresh.diagram != nil })
+        window2.layoutIfNeeded()
+        #expect(close(fresh.zoomScale, 2))
+        // But not for another source.
+        state.detach(fresh)
+        let other = MermaidUIView()
+        other.setSource(TestSupport.samples[1].source)
+        state.attach(other)
+        let window3 = support.host(other)
+        #expect(await support.waitUntil { other.diagram != nil })
+        window3.layoutIfNeeded()
+        #expect(!other.isTransformed)
+        window.isHidden = true
+        window2.isHidden = true
+        window3.isHidden = true
+    }
+}
+#endif

@@ -3,6 +3,7 @@
 How merfolk parses, lays out and draws Mermaid's entity relationship diagrams (`erDiagram`), in both cores. Part of milestone 5 of the [native architecture doc](2026-11-16-native-architecture.md); it plugs into the shared plumbing of the [diagram families design](2026-11-22-diagram-families.md).
 
 - **Date**: 2026-11-22T04:50-08:00
+- **Revised**: 2026-11-22T05:25-08:00 (review fixes: relationship ids unique when names begin or end with `-`; lines ending in `direction`, `accTitle` or `accDescr` held while streaming; subgraphs in `clusterBkg` with a `nodeBorder` outline and labels on `erEdgeLabelBackground`; a line between attribute rows; Markdown in every ER text)
 - **Status**: built in both cores; strict mode agrees with Mermaid 12.2.0 on all 671 harvested ER sources and on 13,000 generated ones.
 
 ## What is read
@@ -41,6 +42,6 @@ Entities are `node:` + name, relationships `edge:` + first + `--` + second + `#`
 ## Checked by
 
 - `conformance/fixtures/mermaid-er/`: 671 sources from Mermaid's repository with its database; all agree in both languages.
-- `er-parse` (28 fixtures, Mermaid's verdict and database), `er-scene` (8) and `er-stream` (3).
+- `er-parse` (28 fixtures: 11 with Mermaid's recorded database, 13 rejections checked by Mermaid's verdict, 4 limits with a `mermaidException`), `er-scene` (10, with a check that no two scene elements share an id) and `er-stream` (5, with a check that ids only grow).
 - A differential run, not in the repo: 13,000 generated ER sources through Mermaid 12.2.0 and both cores' strict mode; every verdict and every database agreed.
 - The fuzzers' structured generator makes ER statements of every kind.

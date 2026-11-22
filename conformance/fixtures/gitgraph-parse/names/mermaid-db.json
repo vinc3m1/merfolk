@@ -1,0 +1,37 @@
+{
+  "branches": [
+    {
+      "name": "main"
+    },
+    {
+      "name": "1.0.1"
+    },
+    {
+      "name": "a.b-c/d"
+    },
+    {
+      "name": "_x"
+    },
+    {
+      "name": "y-"
+    },
+    {
+      "name": "commits"
+    },
+    {
+      "name": "LRx"
+    }
+  ],
+  "commits": [],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "LRx",
+  "diagramType": "gitGraph",
+  "direction": "LR"
+}

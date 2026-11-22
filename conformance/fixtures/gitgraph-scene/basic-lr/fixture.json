@@ -1,0 +1,10 @@
+{
+  "description": "Two branches off main, merges with and without their own ids, tags, turned commit ids, left to right.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "scene",
+    "estimate"
+  ]
+}

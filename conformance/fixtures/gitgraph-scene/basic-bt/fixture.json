@@ -1,0 +1,10 @@
+{
+  "description": "The same graph bottom to top: the history runs up and the ids turn the other way.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "scene",
+    "estimate"
+  ]
+}

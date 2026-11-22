@@ -1,0 +1,16 @@
+{
+  "description": "Commits past maxNodes (MF3002): parsing stops.",
+  "licence": "MIT OR Apache-2.0",
+  "limits": {
+    "maxNodes": 3
+  },
+  "mermaid": "accept",
+  "mermaidException": "Mermaid has no limit on git graphs",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

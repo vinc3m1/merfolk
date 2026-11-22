@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1501",
+      "message": "Cannot merge branch 'main' into itself.",
+      "range": {
+        "end": 30,
+        "endColumn": 13,
+        "endLine": 3,
+        "start": 20,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1501",
+      "message": "Cannot merge branch 'main' into itself.",
+      "range": {
+        "end": 30,
+        "endColumn": 13,
+        "endLine": 3,
+        "start": 20,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

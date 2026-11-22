@@ -1,0 +1,61 @@
+{
+  "model": {
+    "branches": [
+      {
+        "elementId": "cluster:main",
+        "head": "0-9e3779b",
+        "name": "main",
+        "order": 0.000
+      }
+    ],
+    "commits": [
+      {
+        "branch": "main",
+        "elementId": "node:0-9e3779b",
+        "generatedId": true,
+        "id": "0-9e3779b",
+        "parents": [],
+        "range": {
+          "end": 20,
+          "endColumn": 9,
+          "endLine": 2,
+          "start": 14,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "seq": 0,
+        "type": "NORMAL"
+      }
+    ],
+    "currentBranch": "main",
+    "direction": "LR",
+    "head": "0-9e3779b",
+    "type": "gitGraph"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 12,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 21,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 14,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected NORMAL, REVERSE or HIGHLIGHT after 'type:', found 'normal'",
+      "range": {
+        "end": 30,
+        "endColumn": 22,
+        "endLine": 2,
+        "start": 24,
+        "startColumn": 16,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected NORMAL, REVERSE or HIGHLIGHT after 'type:', found 'normal'",
+      "range": {
+        "end": 30,
+        "endColumn": 22,
+        "endLine": 2,
+        "start": 24,
+        "startColumn": 16,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

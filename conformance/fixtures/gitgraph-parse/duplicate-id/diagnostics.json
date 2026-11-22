@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF2501",
+      "message": "Commit ID A already exists; Mermaid keeps only the later commit",
+      "range": {
+        "end": 59,
+        "endColumn": 17,
+        "endLine": 4,
+        "start": 45,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2501",
+      "message": "Commit ID A already exists; Mermaid keeps only the later commit",
+      "range": {
+        "end": 59,
+        "endColumn": 17,
+        "endLine": 4,
+        "start": 45,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ]
+}

@@ -1,0 +1,234 @@
+{
+  "elements": [
+    {
+      "accessibilityLabel": "Branch main",
+      "accessibilityOrder": 0,
+      "bounds": {
+        "height": 19.000,
+        "width": 87.680,
+        "x": 8.000,
+        "y": 8.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 19.000,
+          "width": 47.680,
+          "x": 8.000,
+          "y": 8.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "cluster:main",
+      "kind": "cluster",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 0,
+        "endColumn": 1,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    }
+  ],
+  "height": 35.000,
+  "ops": [
+    {
+      "element": "cluster:main",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 55.680,
+              "y": 17.500
+            },
+            {
+              "cmd": "L",
+              "x": 95.680,
+              "y": 17.500
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "commitLineColor"
+            },
+            "dash": [
+              4.000,
+              2.000
+            ],
+            "width": 2.000
+          }
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 19.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 47.680,
+          "x": 12.000,
+          "y": 12.000
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "mainBkg"
+          },
+          "height": 19.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "nodeBorder"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 47.680,
+          "x": 8.000,
+          "y": 8.000
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 31.680,
+            "x": 16.000,
+            "y": 10.000
+          },
+          "color": {
+            "token": "nodeBorder"
+          },
+          "lines": [
+            {
+              "baseline": 19.600,
+              "end": 4,
+              "start": 0,
+              "width": 31.680,
+              "x": 16.000
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "main",
+          "weight": 600
+        }
+      ]
+    }
+  ],
+  "palettes": {
+    "dark": {
+      "background": "#333333ff",
+      "bkgColorArray[0]": "#1e1a2eff",
+      "bkgColorArray[10]": "#1e1a2eff",
+      "bkgColorArray[11]": "#1e1a2eff",
+      "bkgColorArray[1]": "#1e1a2eff",
+      "bkgColorArray[2]": "#1e1a2eff",
+      "bkgColorArray[3]": "#1e1a2eff",
+      "bkgColorArray[4]": "#1e1a2eff",
+      "bkgColorArray[5]": "#1e1a2eff",
+      "bkgColorArray[6]": "#1e1a2eff",
+      "bkgColorArray[7]": "#1e1a2eff",
+      "bkgColorArray[8]": "#1e1a2eff",
+      "bkgColorArray[9]": "#1e1a2eff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#1e1a2eff",
+      "commitLineColor": "#bdbcccff",
+      "edgeLabelBackground": "#474949ff",
+      "erEdgeLabelBackground": "#16141fff",
+      "gitBranchLabelFill[0]": "#111113ff",
+      "gitBranchLabelFill[10]": "#111113ff",
+      "gitBranchLabelFill[11]": "#111113ff",
+      "gitBranchLabelFill[1]": "#111113ff",
+      "gitBranchLabelFill[2]": "#111113ff",
+      "gitBranchLabelFill[3]": "#111113ff",
+      "gitBranchLabelFill[4]": "#111113ff",
+      "gitBranchLabelFill[5]": "#111113ff",
+      "gitBranchLabelFill[6]": "#111113ff",
+      "gitBranchLabelFill[7]": "#111113ff",
+      "gitBranchLabelFill[8]": "#111113ff",
+      "gitBranchLabelFill[9]": "#111113ff",
+      "lineColor": "#ccccccff",
+      "mainBkg": "#111113ff",
+      "nodeBorder": "#ffffffff",
+      "nodeTextColor": "#e0dfdfff",
+      "shadowColor": "#0000003d",
+      "tagLabelColor": "#e0dfdfff",
+      "textColor": "#ccccccff",
+      "titleColor": "#dfe0e0ff"
+    },
+    "light": {
+      "background": "#ffffffff",
+      "bkgColorArray[0]": "#fdf4ffff",
+      "bkgColorArray[10]": "#f0f9ffff",
+      "bkgColorArray[11]": "#fff1f2ff",
+      "bkgColorArray[1]": "#f0fdfaff",
+      "bkgColorArray[2]": "#fff7edff",
+      "bkgColorArray[3]": "#ecfeffff",
+      "bkgColorArray[4]": "#f0fdf4ff",
+      "bkgColorArray[5]": "#f5f3ffff",
+      "bkgColorArray[6]": "#fef2f2ff",
+      "bkgColorArray[7]": "#fefce8ff",
+      "bkgColorArray[8]": "#eef2ffff",
+      "bkgColorArray[9]": "#f7fee7ff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#f9f9fbff",
+      "commitLineColor": "#bdbcccff",
+      "edgeLabelBackground": "#ccccccff",
+      "erEdgeLabelBackground": "#ffffffff",
+      "gitBranchLabelFill[0]": "#e879f9ff",
+      "gitBranchLabelFill[10]": "#38bdf8ff",
+      "gitBranchLabelFill[11]": "#fb7185ff",
+      "gitBranchLabelFill[1]": "#2dd4bfff",
+      "gitBranchLabelFill[2]": "#fb923cff",
+      "gitBranchLabelFill[3]": "#22d3eeff",
+      "gitBranchLabelFill[4]": "#4ade80ff",
+      "gitBranchLabelFill[5]": "#a78bfaff",
+      "gitBranchLabelFill[6]": "#f87171ff",
+      "gitBranchLabelFill[7]": "#facc15ff",
+      "gitBranchLabelFill[8]": "#818cf8ff",
+      "gitBranchLabelFill[9]": "#a3e635ff",
+      "lineColor": "#000000ff",
+      "mainBkg": "#ffffffff",
+      "nodeBorder": "#28253dff",
+      "nodeTextColor": "#28253dff",
+      "shadowColor": "#0000000f",
+      "tagLabelColor": "#28253dff",
+      "textColor": "#28253dff",
+      "titleColor": "#000000ff"
+    }
+  },
+  "report": {
+    "adaptations": [],
+    "measurerFallback": false
+  },
+  "width": 104.000
+}

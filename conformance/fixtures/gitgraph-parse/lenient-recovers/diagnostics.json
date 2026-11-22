@@ -1,0 +1,58 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected NORMAL, REVERSE or HIGHLIGHT after 'type:', found 'normal'",
+      "range": {
+        "end": 47,
+        "endColumn": 22,
+        "endLine": 3,
+        "start": 41,
+        "startColumn": 16,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1501",
+      "message": "Trying to checkout branch which is not yet created. (Help try using \"branch nowhere\")",
+      "range": {
+        "end": 66,
+        "endColumn": 19,
+        "endLine": 4,
+        "start": 50,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Expected a line break, found 'junk'",
+      "range": {
+        "end": 105,
+        "endColumn": 22,
+        "endLine": 6,
+        "start": 101,
+        "startColumn": 18,
+        "startLine": 6
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected NORMAL, REVERSE or HIGHLIGHT after 'type:', found 'normal'",
+      "range": {
+        "end": 47,
+        "endColumn": 22,
+        "endLine": 3,
+        "start": 41,
+        "startColumn": 16,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

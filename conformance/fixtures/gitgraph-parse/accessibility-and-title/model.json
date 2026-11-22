@@ -1,0 +1,100 @@
+{
+  "model": {
+    "accDescr": "First line\nsecond line\nthird",
+    "accTitle": "The history",
+    "branches": [
+      {
+        "elementId": "cluster:main",
+        "head": "0-9e3779b",
+        "name": "main",
+        "order": 0.000
+      }
+    ],
+    "commits": [
+      {
+        "branch": "main",
+        "elementId": "node:0-9e3779b",
+        "generatedId": true,
+        "id": "0-9e3779b",
+        "parents": [],
+        "range": {
+          "end": 148,
+          "endColumn": 9,
+          "endLine": 10,
+          "start": 142,
+          "startColumn": 3,
+          "startLine": 10
+        },
+        "seq": 0,
+        "type": "NORMAL"
+      }
+    ],
+    "currentBranch": "main",
+    "direction": "LR",
+    "head": "0-9e3779b",
+    "title": "Release history",
+    "type": "gitGraph"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 51,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 9,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 77,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 51,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 140,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 77,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 149,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 142,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    }
+  ]
+}

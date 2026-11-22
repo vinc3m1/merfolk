@@ -1,0 +1,10 @@
+{
+  "description": "Tags top to bottom: a row beside each commit, the first nearest.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "scene",
+    "estimate"
+  ]
+}

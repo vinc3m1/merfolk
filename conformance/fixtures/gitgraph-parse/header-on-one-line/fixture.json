@@ -1,0 +1,12 @@
+{
+  "description": "gitGraph: takes a statement on the same line, as Langium's grammar does (no line break is needed after the header).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

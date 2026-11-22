@@ -1,0 +1,9 @@
+{
+  "description": "A top-to-bottom graph is never turned.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "adapt"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "lenient": [
+    {
+      "code": "MF1501",
+      "message": "Trying to checkout branch which is not yet created. (Help try using \"branch develop\")",
+      "range": {
+        "end": 36,
+        "endColumn": 19,
+        "endLine": 3,
+        "start": 20,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Expected a string after 'id:', found 'oops'",
+      "range": {
+        "end": 54,
+        "endColumn": 18,
+        "endLine": 4,
+        "start": 50,
+        "startColumn": 14,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected a string after 'id:', found 'oops'",
+      "range": {
+        "end": 54,
+        "endColumn": 18,
+        "endLine": 4,
+        "start": 50,
+        "startColumn": 14,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ]
+}

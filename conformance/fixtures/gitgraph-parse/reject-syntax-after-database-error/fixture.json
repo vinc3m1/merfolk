@@ -1,0 +1,12 @@
+{
+  "description": "Mermaid parses the whole text before its database runs: the later syntax error is what strict mode reports, not the earlier checkout.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

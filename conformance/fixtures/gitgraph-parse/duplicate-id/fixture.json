@@ -1,0 +1,12 @@
+{
+  "description": "A commit id given twice: Mermaid keeps the later commit only, and merfolk warns (MF2501).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

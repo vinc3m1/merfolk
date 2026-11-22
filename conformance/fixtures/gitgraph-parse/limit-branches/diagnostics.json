@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF3008",
+      "message": "More than 3 branches",
+      "range": {
+        "end": 50,
+        "endColumn": 11,
+        "endLine": 5,
+        "start": 42,
+        "startColumn": 3,
+        "startLine": 5
+      },
+      "severity": "error"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF3008",
+      "message": "More than 3 branches",
+      "range": {
+        "end": 50,
+        "endColumn": 11,
+        "endLine": 5,
+        "start": 42,
+        "startColumn": 3,
+        "startLine": 5
+      },
+      "severity": "error"
+    }
+  ]
+}

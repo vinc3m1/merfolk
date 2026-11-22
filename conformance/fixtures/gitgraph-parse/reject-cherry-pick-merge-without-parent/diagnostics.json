@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1501",
+      "message": "Incorrect usage of cherry-pick: If the source commit is a merge commit, an immediate parent commit must be specified.",
+      "range": {
+        "end": 136,
+        "endColumn": 22,
+        "endLine": 8,
+        "start": 117,
+        "startColumn": 3,
+        "startLine": 8
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1501",
+      "message": "Incorrect usage of cherry-pick: If the source commit is a merge commit, an immediate parent commit must be specified.",
+      "range": {
+        "end": 136,
+        "endColumn": 22,
+        "endLine": 8,
+        "start": 117,
+        "startColumn": 3,
+        "startLine": 8
+      },
+      "severity": "error"
+    }
+  ]
+}

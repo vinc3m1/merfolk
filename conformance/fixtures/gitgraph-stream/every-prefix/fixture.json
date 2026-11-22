@@ -1,0 +1,10 @@
+{
+  "description": "Every prefix: a statement draws once its line break arrives, ids only grow, and made-up ids do not change as text is added.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream",
+    "estimate"
+  ]
+}

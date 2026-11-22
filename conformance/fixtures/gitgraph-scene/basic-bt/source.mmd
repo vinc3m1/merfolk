@@ -1,0 +1,15 @@
+gitGraph BT:
+  commit id: "init"
+  commit id: "setup" tag: "v0.1"
+  branch develop
+  checkout develop
+  commit id: "feat-a"
+  commit id: "feat-b"
+  checkout main
+  merge develop tag: "v1.0"
+  branch hotfix
+  commit id: "fix"
+  checkout main
+  merge hotfix id: "release" tag: "v1.0.1"
+  checkout develop
+  commit id: "feat-c"

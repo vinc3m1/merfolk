@@ -1,0 +1,16 @@
+gitGraph
+  commit id: "ZERO"
+  branch develop
+  commit id: "A"
+  checkout main
+  commit id: "ONE"
+  cherry-pick id: "A"
+  checkout develop
+  commit id: "B"
+  checkout main
+  cherry-pick id: "B" tag: "picked"
+  branch release
+  checkout release
+  merge develop id: "M"
+  checkout main
+  cherry-pick id: "M" parent: "B"

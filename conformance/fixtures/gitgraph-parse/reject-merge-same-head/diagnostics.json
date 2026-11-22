@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1501",
+      "message": "Incorrect usage of \"merge\". Both branches have same head",
+      "range": {
+        "end": 66,
+        "endColumn": 16,
+        "endLine": 5,
+        "start": 53,
+        "startColumn": 3,
+        "startLine": 5
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1501",
+      "message": "Incorrect usage of \"merge\". Both branches have same head",
+      "range": {
+        "end": 66,
+        "endColumn": 16,
+        "endLine": 5,
+        "start": 53,
+        "startColumn": 3,
+        "startLine": 5
+      },
+      "severity": "error"
+    }
+  ]
+}

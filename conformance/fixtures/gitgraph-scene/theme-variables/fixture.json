@@ -1,0 +1,10 @@
+{
+  "description": "Source themeVariables reach the main branch colour, the lanes and the tag text.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "scene",
+    "estimate"
+  ]
+}

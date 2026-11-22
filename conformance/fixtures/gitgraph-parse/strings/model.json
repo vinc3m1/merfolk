@@ -1,0 +1,200 @@
+{
+  "model": {
+    "branches": [
+      {
+        "elementId": "cluster:main",
+        "head": "m1",
+        "name": "main",
+        "order": 0.000
+      },
+      {
+        "elementId": "cluster:my branch",
+        "head": "#quot;",
+        "name": "my branch",
+        "order": 0.000,
+        "range": {
+          "end": 107,
+          "endColumn": 21,
+          "endLine": 4,
+          "start": 89,
+          "startColumn": 3,
+          "startLine": 4
+        }
+      }
+    ],
+    "commits": [
+      {
+        "branch": "main",
+        "elementId": "node:a\"b\tc",
+        "id": "a\"b\tc",
+        "message": "it's",
+        "parents": [],
+        "range": {
+          "end": 44,
+          "endColumn": 36,
+          "endLine": 2,
+          "start": 11,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "seq": 0,
+        "type": "NORMAL"
+      },
+      {
+        "branch": "main",
+        "elementId": "node:1-3c6ef36",
+        "generatedId": true,
+        "id": "1-3c6ef36",
+        "message": "bare message",
+        "parents": [
+          "a\"b\tc"
+        ],
+        "range": {
+          "end": 86,
+          "endColumn": 42,
+          "endLine": 3,
+          "start": 47,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "seq": 1,
+        "tags": [
+          "x",
+          "y"
+        ],
+        "type": "NORMAL"
+      },
+      {
+        "branch": "my branch",
+        "elementId": "node:#quot;",
+        "id": "#quot;",
+        "parents": [
+          "1-3c6ef36"
+        ],
+        "range": {
+          "end": 129,
+          "endColumn": 22,
+          "endLine": 5,
+          "start": 110,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "seq": 2,
+        "type": "NORMAL"
+      },
+      {
+        "branch": "main",
+        "customId": true,
+        "customType": "HIGHLIGHT",
+        "elementId": "node:m1",
+        "id": "m1",
+        "mergedBranch": "my branch",
+        "message": "merged branch my branch into main",
+        "parents": [
+          "1-3c6ef36",
+          "#quot;"
+        ],
+        "range": {
+          "end": 192,
+          "endColumn": 45,
+          "endLine": 7,
+          "start": 150,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "seq": 3,
+        "type": "MERGE"
+      }
+    ],
+    "currentBranch": "main",
+    "direction": "LR",
+    "head": "m1",
+    "type": "gitGraph"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 45,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 11,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 87,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 47,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 108,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 89,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 130,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 110,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 148,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 132,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 193,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 150,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    }
+  ]
+}

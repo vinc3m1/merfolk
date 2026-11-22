@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF3003",
+      "message": "More than 3 parent links",
+      "range": {
+        "end": 72,
+        "endColumn": 10,
+        "endLine": 7,
+        "start": 65,
+        "startColumn": 3,
+        "startLine": 7
+      },
+      "severity": "error"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF3003",
+      "message": "More than 3 parent links",
+      "range": {
+        "end": 72,
+        "endColumn": 10,
+        "endLine": 7,
+        "start": 65,
+        "startColumn": 3,
+        "startLine": 7
+      },
+      "severity": "error"
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "model": {
+    "database": [
+      0,
+      1,
+      2
+    ],
+    "edges": [
+      {
+        "arrowEnd": "arrow_point",
+        "arrowStart": "arrow_open",
+        "elementId": "edge:1-a-b",
+        "end": "b",
+        "id": "1-a-b",
+        "range": {
+          "end": 69,
+          "endColumn": 10,
+          "endLine": 5,
+          "start": 62,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "start": "a"
+      }
+    ],
+    "nodes": [
+      {
+        "children": [
+          1,
+          2
+        ],
+        "columns": "1",
+        "elementId": "block:root",
+        "id": "root",
+        "label": null,
+        "range": {
+          "end": 0,
+          "endColumn": 1,
+          "endLine": 1,
+          "start": 0,
+          "startColumn": 1,
+          "startLine": 1
+        },
+        "type": "composite"
+      },
+      {
+        "elementId": "block:a",
+        "id": "a",
+        "label": "First step",
+        "range": {
+          "end": 40,
+          "endColumn": 18,
+          "endLine": 3,
+          "start": 25,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "type": "square",
+        "widthInColumns": "1"
+      },
+      {
+        "elementId": "block:b",
+        "id": "b",
+        "label": "Second step",
+        "range": {
+          "end": 59,
+          "endColumn": 19,
+          "endLine": 4,
+          "start": 43,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "type": "square",
+        "widthInColumns": "1"
+      }
+    ],
+    "type": "block"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 10,
+        "endColumn": 11,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 22,
+        "endColumn": 12,
+        "endLine": 2,
+        "start": 13,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 40,
+        "endColumn": 18,
+        "endLine": 3,
+        "start": 25,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 59,
+        "endColumn": 19,
+        "endLine": 4,
+        "start": 43,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 69,
+        "endColumn": 10,
+        "endLine": 5,
+        "start": 62,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    }
+  ]
+}

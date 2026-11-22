@@ -1,0 +1,11 @@
+{
+  "description": "A link may follow its block on the next line (line breaks are white space): the cut moves back and the session holds.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

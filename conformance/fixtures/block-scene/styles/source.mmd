@@ -1,0 +1,14 @@
+block-beta
+  columns 3
+  a b c
+  block:g
+    d
+  end
+  e f
+  classDef hot fill:#f96,stroke:#c30,color:#300,stroke-width:3px
+  class a,g hot
+  style b fill:#9cf,stroke-dasharray:4 2
+  style c stroke:none,font-size:20px
+  a == "thick" ==> b
+  b -. "dotted" .-> c
+  d --- e

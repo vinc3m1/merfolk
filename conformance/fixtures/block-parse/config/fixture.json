@@ -1,0 +1,15 @@
+{
+  "description": "block.padding from the frontmatter is drawn with; useMaxWidth and other keys are MF2008.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "description": "Mermaid's documentation example: columns, a circle, a block arrow, a composite, a space, links and a style.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "description": "An empty accDescr { } gives no token at all in Mermaid's lexer, so it is accepted and does nothing; with text in it, it is a token no statement takes.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

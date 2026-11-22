@@ -38,8 +38,110 @@ public final class com/makeramen/merfolk/core/Adaptations {
 	public static final field LEGEND_BELOW Ljava/lang/String;
 	public static final field NARROW_NODES Ljava/lang/String;
 	public static final field PINNED_COLUMN Ljava/lang/String;
+	public static final field REFLOW_COLUMNS Ljava/lang/String;
 	public static final field STACK_TASKS Ljava/lang/String;
 	public static final field WRAP_LABELS Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/BlockArrow : java/lang/Enum {
+	public static final field CIRCLE Lcom/makeramen/merfolk/core/BlockArrow;
+	public static final field CROSS Lcom/makeramen/merfolk/core/BlockArrow;
+	public static final field NONE Lcom/makeramen/merfolk/core/BlockArrow;
+	public static final field OPEN Lcom/makeramen/merfolk/core/BlockArrow;
+	public static final field POINT Lcom/makeramen/merfolk/core/BlockArrow;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getMermaidName ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/core/BlockArrow;
+	public static fun values ()[Lcom/makeramen/merfolk/core/BlockArrow;
+}
+
+public final class com/makeramen/merfolk/core/BlockClassDef {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getStyles ()Ljava/util/List;
+	public final fun getTextStyles ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/BlockEdge {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArrowEnd ()Lcom/makeramen/merfolk/core/BlockArrow;
+	public final fun getArrowStart ()Lcom/makeramen/merfolk/core/BlockArrow;
+	public final fun getDirections ()Ljava/util/List;
+	public final fun getDotted ()Z
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getEnd ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getStart ()Ljava/lang/String;
+	public final fun getThick ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/BlockModel : com/makeramen/merfolk/core/DiagramModel {
+	public final fun classDef (Ljava/lang/String;)Lcom/makeramen/merfolk/core/BlockClassDef;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getClassDefs ()Ljava/util/List;
+	public final fun getDatabase ()Ljava/util/List;
+	public fun getDirection ()Lcom/makeramen/merfolk/core/FlowDirection;
+	public final fun getEdges ()Ljava/util/List;
+	public final fun getFrontmatterTitle ()Ljava/lang/String;
+	public final fun getNodes ()Ljava/util/List;
+	public final fun getPadding ()Ljava/lang/Double;
+	public final fun getRoot ()Lcom/makeramen/merfolk/core/BlockNode;
+	public final fun getThemeVariables ()Ljava/util/List;
+	public fun hashCode ()I
+	public final fun indexOf (Ljava/lang/String;)I
+	public fun isEmpty ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/BlockNode {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChildren ()Ljava/util/List;
+	public final fun getClasses ()Ljava/util/List;
+	public final fun getColorIndex ()Ljava/lang/Integer;
+	public final fun getColumns ()Ljava/lang/Double;
+	public final fun getDirections ()Ljava/util/List;
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getGenerated ()Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getSpaceCount ()Ljava/lang/Double;
+	public final fun getStyles ()Ljava/util/List;
+	public final fun getType ()Lcom/makeramen/merfolk/core/BlockType;
+	public final fun getWidthInColumns ()Ljava/lang/Double;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/BlockType : java/lang/Enum {
+	public static final field BLOCK_ARROW Lcom/makeramen/merfolk/core/BlockType;
+	public static final field CIRCLE Lcom/makeramen/merfolk/core/BlockType;
+	public static final field COMPOSITE Lcom/makeramen/merfolk/core/BlockType;
+	public static final field CYLINDER Lcom/makeramen/merfolk/core/BlockType;
+	public static final field DIAMOND Lcom/makeramen/merfolk/core/BlockType;
+	public static final field DOUBLE_CIRCLE Lcom/makeramen/merfolk/core/BlockType;
+	public static final field HEXAGON Lcom/makeramen/merfolk/core/BlockType;
+	public static final field INV_TRAPEZOID Lcom/makeramen/merfolk/core/BlockType;
+	public static final field LEAN_LEFT Lcom/makeramen/merfolk/core/BlockType;
+	public static final field LEAN_RIGHT Lcom/makeramen/merfolk/core/BlockType;
+	public static final field NA Lcom/makeramen/merfolk/core/BlockType;
+	public static final field ODD Lcom/makeramen/merfolk/core/BlockType;
+	public static final field ROUND Lcom/makeramen/merfolk/core/BlockType;
+	public static final field SPACE Lcom/makeramen/merfolk/core/BlockType;
+	public static final field SQUARE Lcom/makeramen/merfolk/core/BlockType;
+	public static final field STADIUM Lcom/makeramen/merfolk/core/BlockType;
+	public static final field SUBROUTINE Lcom/makeramen/merfolk/core/BlockType;
+	public static final field TRAPEZOID Lcom/makeramen/merfolk/core/BlockType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getMermaidName ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/core/BlockType;
+	public static fun values ()[Lcom/makeramen/merfolk/core/BlockType;
 }
 
 public final class com/makeramen/merfolk/core/Boundary : java/lang/Enum {

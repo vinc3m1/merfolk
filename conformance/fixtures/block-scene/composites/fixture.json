@@ -1,0 +1,15 @@
+{
+  "description": "Nested composites in their palette slots, a composite spanning two columns, children stretched to share its width, a row of different heights.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

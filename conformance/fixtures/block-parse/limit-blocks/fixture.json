@@ -1,0 +1,17 @@
+{
+  "description": "Blocks past maxNodes: MF3002, a documented difference (Mermaid has no limit); a space counts its cells.",
+  "licence": "MIT OR Apache-2.0",
+  "limits": {
+    "maxNodes": 3
+  },
+  "mermaid": "accept",
+  "mermaidException": "merfolk limits blocks to maxNodes",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

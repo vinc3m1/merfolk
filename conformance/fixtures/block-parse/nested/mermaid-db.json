@@ -1,0 +1,116 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "outer",
+        "d",
+        "generated-2-0",
+        "generated-2-1",
+        "e",
+        "t"
+      ],
+      "columns": -1,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [
+        "a",
+        "b",
+        "generated-1"
+      ],
+      "colorIndex": 0,
+      "columns": 2,
+      "id": "outer",
+      "label": "",
+      "type": "composite",
+      "widthInColumns": 2
+    },
+    {
+      "children": [],
+      "id": "a",
+      "label": "a",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "b",
+      "label": "b",
+      "type": "na",
+      "widthInColumns": 2
+    },
+    {
+      "children": [
+        "c"
+      ],
+      "colorIndex": 1,
+      "id": "generated-1",
+      "label": "",
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "id": "c",
+      "label": "c",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "d",
+      "label": "d",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "generated-2",
+      "label": "generated-2",
+      "type": "space",
+      "width": 2
+    },
+    {
+      "children": [],
+      "id": "generated-2-0",
+      "label": "generated-2",
+      "type": "space",
+      "width": 2
+    },
+    {
+      "children": [],
+      "id": "generated-2-1",
+      "label": "generated-2",
+      "type": "space",
+      "width": 2
+    },
+    {
+      "children": [],
+      "id": "e",
+      "label": "e",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [
+        "f"
+      ],
+      "colorIndex": 2,
+      "id": "t",
+      "label": "Titled",
+      "type": "composite",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "f",
+      "label": "f",
+      "type": "na",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": []
+}

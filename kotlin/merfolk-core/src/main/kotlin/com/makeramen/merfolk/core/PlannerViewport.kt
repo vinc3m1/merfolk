@@ -202,4 +202,7 @@ public object Adaptations {
 
     /** A quadrant chart drawn as wide as the width class instead of Mermaid's 500 points, its text sizes kept. */
     public const val FIT_CHART: String = "fitChart"
+
+    /** A block diagram's grids laid out fewer columns wide, down to one, so the blocks stack down the width. */
+    public const val REFLOW_COLUMNS: String = "reflowColumns"
 }

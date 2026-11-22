@@ -1,0 +1,12 @@
+block-beta
+  columns 4
+  a["Frontend"] b["API gateway"] c["Auth service"] d["Billing"]
+  block:data:4
+    columns 3
+    e[("Users")] f[("Orders")] g[("Invoices")]
+  end
+  a --> b
+  b --> c
+  b --> d
+  c --> e
+  d --> g

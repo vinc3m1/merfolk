@@ -1,0 +1,45 @@
+{
+  "lenient": [
+    {
+      "code": "MF1641",
+      "message": "There is no block 'a' to style yet",
+      "range": {
+        "end": 30,
+        "endColumn": 20,
+        "endLine": 2,
+        "start": 13,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1641",
+      "message": "There is no block 'a,b' to style yet",
+      "range": {
+        "end": 58,
+        "endColumn": 22,
+        "endLine": 4,
+        "start": 39,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1641",
+      "message": "There is no block 'a' to style yet",
+      "range": {
+        "end": 30,
+        "endColumn": 20,
+        "endLine": 2,
+        "start": 13,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

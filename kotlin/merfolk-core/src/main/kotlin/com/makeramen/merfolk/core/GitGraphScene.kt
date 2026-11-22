@@ -480,7 +480,6 @@ internal object GitGraphScene {
         val branchElements = ArrayList<SceneElement>()
 
         // Branch lanes and their labels.
-        val branchBoxes = arrayOfNulls<Box>(laneCount)
         if (model.config.showBranches) {
             for (i in 0 until laneCount) {
                 val branch = model.branches[i]
@@ -510,7 +509,6 @@ internal object GitGraphScene {
                     ops.add(SceneText.centered(name.request, name.measured, box.x + box.width / 2.0, box.y + box.height / 2.0, nodeBorder))
                     bounds = union(bounds, box)
                     hit = HitShape.RoundedRect(box, 0.0)
-                    branchBoxes[i] = box
                 }
                 laneOps.add(DrawOp.Group(branch.elementId, ops))
                 branchElements.add(

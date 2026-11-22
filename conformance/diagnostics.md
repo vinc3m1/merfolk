@@ -23,6 +23,7 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-11-22T04:16-08:00 (class diagrams: new `MF1301` and `MF1302` for what Mermaid's class database throws on; the shared codes' class cases; Kotlin first, then Swift)
 - **Revised**: 2026-11-22T05:36-08:00 (class diagrams: `MF3007` counts the depth of a dotted namespace name; both languages)
 - **Revised**: 2026-11-22T04:45-08:00 (entity relationship diagrams: the ER section below; the family reports shared codes only, `MF1400` to `MF4499` stay free)
+- **Revised**: 2026-11-22T09:40-08:00 (mindmaps and timelines: ranges `MFx5xx` and `MFx6xx`, new `MF1501`, `MF1502` and `MF1601`; Kotlin first, then Swift)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Diagnostics.swift`, with the same constants in lower camel case (`NOT_A_FLOWCHART` is `.notAFlowchart`).
 
 ## Severity by mode
@@ -94,6 +95,8 @@ The codes above are shared by every family: a sequence, state, class or ER parse
 | state | `MF1200` to `MF1299` | `MF2200` to `MF2299` | `MF3200` to `MF3299` | `MF4200` to `MF4299` |
 | class | `MF1300` to `MF1399` | `MF2300` to `MF2399` | `MF3300` to `MF3399` | `MF4300` to `MF4399` |
 | ER | `MF1400` to `MF1499` | `MF2400` to `MF2499` | `MF3400` to `MF3499` | `MF4400` to `MF4499` |
+| mindmap | `MF1500` to `MF1599` | `MF2500` to `MF2599` | `MF3500` to `MF3599` | `MF4500` to `MF4599` |
+| timeline | `MF1600` to `MF1699` | `MF2600` to `MF2699` | `MF3600` to `MF3699` | `MF4600` to `MF4699` |
 
 The severities by mode follow the shared rows: a family's `MF1xxx` and `MF2001`-like codes are strict-mode errors and lenient warnings, and so on; a family code with other rules says so in its row.
 
@@ -146,3 +149,20 @@ The ER parser (`ErParser.kt`, `ErParser.swift`, on Mermaid 12.2.0's `erDiagram.j
 | `MF3002`, `MF3003`, `MF3010` | Entities past `maxNodes` (`More than <limit> entities`), relationships past `maxEdges` (`… relationships`), attributes past `maxMembers` in all (`… attributes`). The statement that would go over is not applied. |
 | `MF3007`, `MF3008` | A `subgraph` nested past `maxSubgraphDepth`; an `end` past `maxSubgraphs` subgraphs (each `end` counts, as Mermaid adds a subgraph for each, even with an id it has). |
 | `MF4002` | A `classDef` or `style` declaration of a property merfolk draws with a value it cannot use, as for flowcharts. |
+
+### Mindmaps
+
+The mindmap parser (`MindmapParser.kt`, `MindmapParser.swift`, on Mermaid 12.2.0's `mindmap.jison` and `MindmapDB`) reports the shared codes for the grammar: `MF1003` for a token the grammar does not allow (`Expected a line break after the node, found …`, `Expected a closing bracket after the node's text, …`, `Mermaid does not allow a blank line right after 'mindmap'`, a header that is not `mindmap`), `MF1004` for a character Mermaid's lexer has no rule for (a lone `{` or `}` where a node starts, a backtick inside a `"`…`"` string), `MF1005` when the input ends inside brackets, a string or an icon, `MF2008` for `mindmap:` settings merfolk does not use (all but `maxNodeWidth` and `colorBy`), `MF3002` and `MF3003` for nodes past `maxNodes` and their links past `maxEdges`. Strict mode accepts and rejects what Mermaid does (all 84 `mermaid-mindmap` fixtures and 12,000 generated sources). Lenient mode skips the line with the problem and goes on.
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF1501` | `MindmapFamily.SECOND_ROOT` | A node no more indented than the root: it has no parent, and Mermaid's MindmapDB throws (`There can be only one root`). Lenient mode leaves the node out; the lines after it hang from the nodes before it. Message: `A mindmap has one root: '<text>' is not indented more than the root`. | the node |
+| `MF1502` | `MindmapFamily.DECORATION_WITHOUT_NODE` | `::icon(…)` or `:::class` before any node: Mermaid's decorateNode reads the missing last node and throws a TypeError. Lenient mode leaves it out. Message: `An icon needs a node before it` (or `A class …`). | the decoration |
+
+### Timelines
+
+The timeline parser (`TimelineParser.kt`, `TimelineParser.swift`, on Mermaid 12.2.0's `timeline.jison` and `timelineDb.js`) reports the shared codes for the grammar: `MF1003` for a token the grammar does not allow (`'timeline' only belongs on the first line`, a header that is not `timeline`, `timeline LR` or `timeline TD`), `MF1004` for a character Mermaid's lexer reads as `INVALID` (a `:` without white space after it at the start of a token: `Unrecognized text ':': an event needs white space after ':'`), `MF1005` for an `accDescr {` never closed and an `accTitle:` or `accDescr:` with nothing after it at the end of the input (Mermaid's lexer then gives no EOF token), `MF2008` for `timeline:` settings merfolk does not use (all but `disableMulticolor`), `MF3002` for time periods and events past `maxNodes` and `MF3008` for sections past `maxSubgraphs`. Strict mode accepts and rejects what Mermaid does (all 44 `mermaid-timeline` fixtures and 10,000 generated sources). Lenient mode skips the statement with the problem.
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF1601` | `TimelineFamily.EVENT_WITHOUT_PERIOD` | An event (`: text`) before any time period: Mermaid's addEvent reads the missing period and throws a TypeError. Lenient mode leaves the event out. Message: `An event needs a time period before it`. | the event |

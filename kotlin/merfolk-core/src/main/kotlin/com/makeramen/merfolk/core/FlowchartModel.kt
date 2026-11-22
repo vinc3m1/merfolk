@@ -3,9 +3,8 @@ package com.makeramen.merfolk.core
 // The semantic model: preview tier. Port changes line by line to FlowchartModel.swift.
 
 /**
- * A parsed diagram of any family: [FlowchartModel], [SequenceModel], [StateModel], [ClassModel] or
- * [ErModel]. Only the flowchart parser makes a model so far; the other families' models are stubs
- * until each family lands.
+ * A parsed diagram of any family: [FlowchartModel], [SequenceModel], [StateModel], [ClassModel],
+ * [ErModel], [MindmapModel] or [TimelineModel].
  */
 @MerfolkPreview
 public sealed interface DiagramModel {

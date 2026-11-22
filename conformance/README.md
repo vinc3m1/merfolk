@@ -22,6 +22,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-21T20:05-08:00 (theme colours: tokens converted as CSS reads them, CSS names khroma lacks; theme fixtures re-recorded; Kotlin first, then Swift)
 - **Revised**: 2026-11-21T20:25-08:00 (Mermaid oracle merged with both languages' subgraphs: Swift compares clusters too, and both agree with Mermaid on the same 536 `mermaid-flowchart` fixtures)
 - **Revised**: 2026-11-21T22:20-08:00 (every node shape: the bracket shapes and shape data, `markdown` and `asset` in `model.json`, the `flowchart-shapes` family, the oracle comparing shapes, label types and icon fields; Kotlin first, then Swift)
+- **Revised**: 2026-11-21T22:47-08:00 (shape data: a lone surrogate from an escape becomes U+FFFD in both languages; icon and image sizes drawn clamped to 0 through 10,000, an infinite one unset; four `flowchart-shapes` fixtures)
 
 ## Running
 

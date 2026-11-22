@@ -27,16 +27,18 @@ Why bands rather than the native architecture doc's three classes (compact, regu
 ## The ladder
 
 1. As authored.
-2. Pele's tight spacing (its own `tight` flowchart variant): node spacing × 0.5, rank spacing × 0.75, cluster padding 12.
+2. Pele's tight spacing (its own `tight` flowchart variant): node spacing × 0.5, rank spacing × 0.75, cluster padding 12 (20 above the contents of a cluster without a title, as Pele keeps).
 3. Tight spacing with labels wrapped narrower; a second, narrower wrap if the first does not fit.
 4. Only for a top-level `LR` (to `TB`) or `RL` (to `BT`): flipped, tight spacing, labels as measured.
 5. Flipped and wrapped.
 
-The first rung that fits is kept. If none fits, the narrowest of rungs 1 to 3 is kept: a flip happens only when it makes the diagram fit. `TB` and `BT` diagrams never flip; they scroll. A flip is a second layout, not a transposition of the first one's ranks: Pele has no phase hooks yet.
+The report names what the kept rung changed: `compactSpacing`, `wrapLabels` (a label was re-wrapped), `narrowNodes` (a node is narrower than Mermaid's 120-point minimum because the wrap width is below it) and `flipDirection`.
+
+The first rung that fits is kept. If none fits, the narrowest of rungs 1 to 3 is kept: a flip happens only when it makes the diagram fit. `TB` and `BT` diagrams never flip; they scroll. Nor does a diagram with a subgraph whose own `direction` an edge crossing it drops (Mermaid's rule): that subgraph is drawn as the top level, so turning the top level would turn it. A flip is a second layout, not a transposition of the first one's ranks: Pele has no phase hooks yet.
 
 **Wrap width.** From the layout that did not fit, the horizontal line through the most label width (node label boxes, at least the minimum node width, and edge labels) is the widest row. Its widest boxes are cut down to a common width until they shrink by the overflow plus 2 points (water levels); at least 5 ems (70 points at 14). Node labels and edge labels wrap at that width, and nodes may be narrower than Mermaid's 120-point minimum, down to it. Cluster titles never wrap.
 
-**No extra measure round when possible.** The first batch asks for break widths when the policy is adaptive and the width bounded. A label is re-wrapped by filling lines greedily from its breaks, as the measurers do, and balanced: the narrowest width that keeps the line count, plus 1 point of slack. Its size is estimated from the first measurement's line pitch. Only if the wrapped rung is kept are its re-wrapped labels, and only they, measured for real (the second and last round). If the measurer agrees with the arithmetic, which the test measurer always does, the layout is not run again. Spacing and flips need no second round. At most 2 measure rounds and 6 layouts plus that re-check.
+**No extra measure round when possible.** The first batch asks for break widths when the policy is adaptive and the width bounded. A label is re-wrapped by filling lines greedily from its breaks, as the measurers do, and balanced: the narrowest width that keeps the line count, plus 1 point of slack. Its size is estimated from the first measurement's line pitch. Only if the wrapped rung is kept are its re-wrapped labels, and only they, measured for real (the second and last round). If the measurer agrees with the arithmetic to the bit, the layout is not run again; the test measurer agrees except, at times, in the last bit of a line that does not start its label. Spacing and flips need no second round. At most 2 measure rounds and 6 layouts plus that re-check.
 
 ## Hysteresis and streaming
 
@@ -59,10 +61,10 @@ The phone-fit report (`PhoneFitReportTest` and `PhoneFitReportTests`) runs every
 
 | | Flowcharts | Readable as authored | Readable adapted |
 |---|---|---|---|
-| All | 776 | 565 (72.8%) | 702 (90.5%) |
-| Agreeing with Mermaid's database | 508 | 405 (79.7%) | 479 (94.3%) |
+| All | 776 | 565 (72.8%) | 700 (90.2%) |
+| Agreeing with Mermaid's database | 508 | 405 (79.7%) | 477 (93.9%) |
 
-Of the 776, 242 use tight spacing, 164 wrapped labels and 48 a flip. Kotlin and Swift give the same counts and the same plans (every `adapt.json` matches to 0.000). The rest are mostly too wide in `TB` (four or more nodes side by side) or have labels that cannot wrap, and pan at readable size as before.
+Of the 776, 242 use tight spacing, 86 wrapped labels, 166 narrower nodes and 46 a flip. Before the review fixes of 2026-11-21T23:02 it was 702 and 479 readable adapted, with 48 flips: two flowcharts flipped a subgraph whose own direction an edge crosses, which no longer happens. The 164 diagrams then reported as wrapping labels are now 86 that wrap labels and 166 with narrower nodes, many both. Kotlin and Swift give the same counts and the same plans (every `adapt.json` matches to 0.000). The rest are mostly too wide in `TB` (four or more nodes side by side) or have labels that cannot wrap, and pan at readable size as before.
 
 ## Not in tier 1 yet
 
@@ -71,3 +73,4 @@ From the layout strategy doc's tier-1 list: the zoom and level-of-detail policy 
 ## History
 
 - 2026-11-21T21:47-08:00 — First version, with the planner, the views and the phone-fit fixtures.
+- 2026-11-21T23:02-08:00 — Review fixes: no flip when a crossed subgraph's own direction follows the top level; `narrowNodes` reported apart from `wrapLabels`; Pele's 20 above an untitled cluster with tight spacing; `MermaidAdaptationKind` on both platforms; unbounded and zero widths on both platforms; host callbacks posted out of `onMeasure`.

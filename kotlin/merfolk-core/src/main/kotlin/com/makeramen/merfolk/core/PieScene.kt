@@ -140,6 +140,9 @@ internal object PieScene {
     private const val EPSILON = 1e-12
     private const val TAU = 6.283185307179586
 
+    /** The `highlightSlice` value that highlights the hovered slice instead of a named one. */
+    private const val HIGHLIGHT_HOVER = "hover"
+
     /** The scale of a highlighted slice (Mermaid's `.pieCircle.highlighted { scale: 1.05 }`). */
     private const val HIGHLIGHT_SCALE = 1.05
 
@@ -490,7 +493,9 @@ internal object PieScene {
             val a = arcs[j]
             val section = model.sections[a.index]
             val slot = a.index % Tokens.CLUSTER_SLOTS
-            val highlighted = model.highlightSlice.isNotEmpty() && model.highlightSlice == section.label
+            // `hover` asks for the slice under the pointer to grow (Mermaid's highlightedOnHover), never
+            // for the section of that name; a static scene draws no slice highlighted then.
+            val highlighted = model.highlightSlice.isNotEmpty() && model.highlightSlice != HIGHLIGHT_HOVER && model.highlightSlice == section.label
             val scale = if (highlighted) HIGHLIGHT_SCALE else 1.0
             val r1 = radius * scale
             val r0 = inner * scale

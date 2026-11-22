@@ -33,6 +33,7 @@ public final class com/makeramen/merfolk/core/Adaptations {
 	public static final field COMPACT_SPACING Ljava/lang/String;
 	public static final field FLIP_DIRECTION Ljava/lang/String;
 	public static final field INSTANCE Lcom/makeramen/merfolk/core/Adaptations;
+	public static final field NARROW_NODES Ljava/lang/String;
 	public static final field WRAP_LABELS Ljava/lang/String;
 }
 

@@ -4,7 +4,7 @@ Records what `mermaid@12.2.0` does with a source, so merfolk can be checked agai
 
 - **Date**: 2026-11-21T19:05-08:00
 - **Revised**: 2026-11-22T03:40-08:00 (diagram families: `families.mjs` with a projection for sequence, state, class and ER diagrams and Mermaid's detector order; `--family` for `harvest.mjs` and `write-corpus.mjs`; jsdom gets `Option` and `CSS.supports`; corpora `mermaid-sequence`, `mermaid-state`, `mermaid-class`, `mermaid-er`)
-- **Revised**: 2026-11-22T12:40-08:00 (Gantt charts: the `gantt` projection, recorded in a fresh process with `TZ=UTC` and a fixed clock (`isolated.mjs`); the harvest writes the gantt database spec's calls back as sources; corpus `mermaid-gantt`)
+- **Revised**: 2026-11-22T08:40-08:00 (Gantt charts: the `gantt` projection, recorded in a fresh process with `TZ=UTC` and a fixed clock (`isolated.mjs`); the harvest writes the gantt database spec's calls back as sources; corpus `mermaid-gantt`)
 
 Mermaid and jsdom are never installed in the repo. `package.json` and `package-lock.json` here pin them; install them in a scratch directory and pass that directory with `--modules`:
 

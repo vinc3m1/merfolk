@@ -595,6 +595,32 @@ function projectQuadrant(db, diagramType) {
   };
 }
 
+// ---- Sankey ----
+
+/**
+ * The sankey DB (sankeyDB.ts): `nodes` in first-mention order (each `id`, after Mermaid's
+ * sanitizeText), `links` in source order (`source`, `target`, and `value`, JavaScript's `parseFloat` of
+ * the third field as `String()` writes it: `NaN`, `Infinity`, `-0` is `0`), and `config`, the sankey
+ * settings the renderer reads (`getConfig().sankey`, after the source's frontmatter and directives:
+ * `width`, `height`, `linkColor`, `nodeAlignment`, `showValues`, `prefix`, `suffix`, `nodeWidth`,
+ * `nodePadding`, `labelStyle`, `nodeColors`, `useMaxWidth`), each as Mermaid holds it.
+ */
+function projectSankey(db, diagramType) {
+  const graph = db.getGraph();
+  const cfg = db.getConfig?.() ?? {};
+  const config = {};
+  for (const k of SANKEY_SETTINGS) config[k] = cfg[k] === undefined ? null : plain(cfg[k]);
+  return {
+    ...common(db),
+    config,
+    diagramType,
+    links: graph.links.map((l) => ({ source: str(l.source), target: str(l.target), value: String(l.value) })),
+    nodes: graph.nodes.map((n) => ({ id: str(n.id) })),
+  };
+}
+
+const SANKEY_SETTINGS = ['width', 'height', 'linkColor', 'nodeAlignment', 'showValues', 'prefix', 'suffix', 'nodeWidth', 'nodePadding', 'labelStyle', 'nodeColors', 'useMaxWidth'];
+
 const keep = (extra) => ['diagramType', ...extra];
 
 export const FAMILIES = {
@@ -696,6 +722,18 @@ export const FAMILIES = {
     compact: (p) =>
       strip(p, keep(['points', 'quadrants', 'xAxisLeft', 'xAxisRight', 'yAxisBottom', 'yAxisTop', 'text', 'x', 'y', 'name'])),
     specs: ['packages/mermaid/src/diagrams/quadrant-chart'],
+  },
+  sankey: {
+    diagramTypes: ['sankey'],
+    detectorIds: ['sankey'],
+    project: projectSankey,
+    // Every node keeps its id; every link its ends and value; the settings all of theirs but nodeColors.
+    compact: (p) => strip(p, keep(['nodes', 'links', 'config', 'id', 'source', 'target', 'value', ...SANKEY_SETTINGS.filter((k) => k !== 'nodeColors')])),
+    specs: ['packages/mermaid/src/diagrams/sankey'],
+    // The spec prepares its texts with the diagram's own helper before it calls the grammar directly.
+    passThrough: ['prepareTextForParsing'],
+    // Its e2e fixtures set what they test (alignment, colours, widths) in the frontmatter's config.
+    e2eConfig: true,
   },
 };
 

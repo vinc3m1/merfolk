@@ -70,9 +70,23 @@ for (const f of walk(path.join(root, 'e2e'), (p) => p.endsWith('.mmd'))) {
   const raw = fs.readFileSync(f, 'utf8');
   if (!looks(raw)) continue;
   const m = FRONTMATTER.exec(raw);
-  const text = m ? raw.slice(m[0].length) : raw;
+  let text = m ? raw.slice(m[0].length) : raw;
+  // A family whose e2e fixtures set what they test in the frontmatter's `config:` (sankey's
+  // nodeAlignment, nodeColors, …) keeps that key and drops the test metadata around it.
+  const config = m && FAMILIES[family].e2eConfig ? frontmatterConfig(m[1]) : null;
+  if (config) text = '---\n' + config + '---\n' + text;
   const r = rel(f).replace(/^e2e\/(diagrams\/)?/, '').replace(/\.mmd$/, '');
-  found.push({ name: 'e2e-' + slug(r), text, origin: { path: rel(f), frontmatterRemoved: !!m, note: m ? describe(m[1]) : null } });
+  found.push({ name: 'e2e-' + slug(r), text, origin: { path: rel(f), frontmatterRemoved: !!m && !config, configKept: !!config, note: m ? describe(m[1]) : null } });
+}
+
+// The `config:` key of an e2e fixture's YAML frontmatter with its indented lines, or null.
+function frontmatterConfig(yaml) {
+  const lines = yaml.split(/\r?\n/);
+  const i = lines.findIndex((l) => /^config:\s*$/.test(l));
+  if (i < 0) return null;
+  let j = i + 1;
+  while (j < lines.length && (/^\s+\S/.test(lines[j]) || lines[j].trim() === '')) j++;
+  return lines.slice(i, j).join('\n').replace(/\s+$/, '') + '\n';
 }
 
 // The first sentence of an e2e fixture's YAML `description:` (a folded block), or null.
@@ -166,6 +180,10 @@ async function recordSpec(file) {
   const fixed = { setConfig: () => {}, setSiteConfig: () => {}, cleanupComments: (s) => s, convert };
   // Named imports that are parse calls themselves (the parser package's `pieParse`): they record too.
   for (const name of FAMILIES[family].recordCalls ?? []) fixed[name] = (s) => (anything.parse(s), anything);
+  // Named helpers that prepare a text the way the diagram's own parser does before Mermaid's grammar
+  // sees it (sankey's `prepareTextForParsing`): they give the text back, so the source is recorded as
+  // written and mermaid.parse prepares it itself.
+  for (const name of FAMILIES[family].passThrough ?? []) fixed[name] = (s) => s;
   const testNames = ['describe', 'it', 'test', 'expect', 'beforeEach', 'afterEach', 'beforeAll', 'afterAll'];
   // The Langium parser's tests parse with helpers named `<diagram>Parse` (`gitGraphParse`): each
   // records its text as a `parse` call does.
@@ -185,9 +203,11 @@ async function recordSpec(file) {
       recorded.push(s);
     }
   }) : anything;
-  const modules = { flow, named };
+  const modules = { flow, named, fs, path };
   let src = fs.readFileSync(file, 'utf8');
   src = src.replace(/^import\s+type\s+[^;]*;?$/gm, '');
+  // Node's own fs and path stay real (the sankey spec reads its energy.csv next to it, from `__dirname`).
+  src = src.replace(/^import\s+\*\s+as\s+(\w+)\s+from\s+['"](?:node:)?(fs|path)['"];?/gm, 'const $1 = globalThis.__oracle.$2;');
   src = src.replace(/^import\s+(\w+)\s*,\s*\{([^}]*)\}\s+from\s+['"][^'"]+['"];?/gm, (_, def, names) =>
     `const ${def} = globalThis.__oracle.flow; const {${names.replace(/\s+as\s+/g, ': ')}} = globalThis.__oracle.named;`);
   src = src.replace(/^import\s+(\w+)\s+from\s+['"][^'"]+['"];?/gm, 'const $1 = globalThis.__oracle.flow;');
@@ -201,7 +221,8 @@ async function recordSpec(file) {
   const queue = [];
   const hooks = [[]];
   globalThis.__oracle = modules;
-  const run = (fn, argList = []) => queue.push({ fn, argList, before: hooks.flat() });
+  globalThis.__dirname = path.dirname(file);
+  const run =(fn, argList = []) => queue.push({ fn, argList, before: hooks.flat() });
   const it = (name, fn) => run(fn);
   it.skip = it;
   it.only = it;

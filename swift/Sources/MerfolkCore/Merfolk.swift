@@ -35,8 +35,8 @@ public struct Merfolk: Sendable {
     /// large to lay out is an `MF3006` error, before anything is measured.
     ///
     /// Internal tier. Kotlin also catches exceptions here. Swift cannot catch a trap and needs no
-    /// counterpart: the planner validates the layout graph before the layout runs, and every index the
-    /// layout and scene builder use is built from that graph.
+    /// counterpart: the Pele port validates its graph before it runs, and every index the layout and
+    /// scene builder use is built from the model or from that graph.
     package func scene(
         _ model: DiagramModel,
         _ measurer: any TextMeasurer,
@@ -70,16 +70,16 @@ public struct Merfolk: Sendable {
         Diagnostic(code: .internalError, severity: .error, message: "Internal error in merfolk: \(detail)", range: noRange)
     }
 
-    /// `MF3006`: `model` needs more nodes plus bend points than the layout allows. Covers the whole diagram.
+    /// `MF3006`: `model` has more nodes, clusters and edges than the layout takes. Covers the whole diagram.
     static func tooLargeDiagnostic(_ model: FlowchartModel, _ tooLarge: TooLarge) -> Diagnostic {
         Diagnostic(
             code: .tooLargeToLayOut, severity: .error,
-            message: "The diagram needs \(tooLarge.layerNodes) nodes and bend points to lay out; the limit is \(tooLarge.limit)",
+            message: "The diagram has \(tooLarge.items) nodes, subgraphs and edges to lay out; the limit is \(tooLarge.limit)",
             range: diagramRange(model)
         )
     }
 
-    /// From the start of the earliest node or edge range to the end of the latest one.
+    /// From the start of the earliest node, edge or cluster range to the end of the latest one.
     static func diagramRange(_ model: FlowchartModel) -> SourceRange {
         var first: SourceRange?
         var last: SourceRange?
@@ -89,6 +89,7 @@ public struct Merfolk: Sendable {
         }
         for node in model.nodes { add(node.range) }
         for edge in model.edges { add(edge.range) }
+        for cluster in model.clusters { add(cluster.range) }
         guard let f = first, let l = last else { return noRange }
         return SourceRange(
             start: f.start, end: l.end, startLine: f.startLine, startColumn: f.startColumn,

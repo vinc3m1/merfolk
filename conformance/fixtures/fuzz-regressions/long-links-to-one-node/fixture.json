@@ -2,9 +2,7 @@
   "description": "A chain of 49 links of length 10, with each node also linked five times to the last one (50 nodes, 294 edges): the milestone 1 layout refused it as too large to lay out (MF3006); the Pele layout draws the longest edges straight once a layer graph would have more than 20,000 bend points, so it has a scene.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk, from a Swift fuzzer finding",
   "stages": [
     "diagnostics",

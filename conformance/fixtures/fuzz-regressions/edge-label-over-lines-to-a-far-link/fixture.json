@@ -2,9 +2,7 @@
   "description": "A dotted edge label over two lines is cleaned when its statement is applied; a later unclosed one is skipped (the parser used to clean such a label on every line that recovery revisited, quadratic time).",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "reject",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk, while minimising a Kotlin fuzzer finding",
   "stages": [
     "diagnostics",

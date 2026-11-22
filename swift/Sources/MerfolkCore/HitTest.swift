@@ -6,8 +6,11 @@ package enum HitTest {
     /// The id of the element at (`x`, `y`) in diagram points, or nil. `tolerance` is how far outside
     /// an element still counts, in diagram points (a view passes its touch slop divided by its zoom).
     ///
-    /// Priority: a node, then an edge label, then an edge line. Within one class the nearest wins
-    /// (inside counts as nearer than on the outline); ties go to the earlier element in the table.
+    /// Priority: a node, then an edge label, then an edge line, then a cluster. Within the first
+    /// three the nearest wins (inside counts as nearer than on the outline). Among clusters, one the
+    /// point is inside wins over one it is only near, and of those inside, the smallest (the innermost,
+    /// since clusters nest and do not overlap otherwise); of those only near, the nearest. Ties go to
+    /// the earlier element in the table.
     package static func hitTest(_ elements: [SceneElement], _ x: Double, _ y: Double, _ tolerance: Double) -> String? {
         let t = tolerance > 0.0 ? tolerance : 0.0
         var bestNode = -1
@@ -45,6 +48,24 @@ package enum HitTest {
             }
         }
         if bestEdge >= 0 { return elements[bestEdge].id }
+        var bestCluster = -1
+        var bestInside = false
+        var bestClusterScore = 0.0
+        for i in elements.indices {
+            let element = elements[i]
+            if element.kind != .cluster { continue }
+            let d = distance(element.hitShape, x, y)
+            if !(d <= t) { continue }
+            let inside = d <= 0.0
+            // Inside: the smaller area wins. Near: the smaller distance wins.
+            let score = inside ? element.bounds.width * element.bounds.height : d
+            if bestCluster < 0 || (inside && !bestInside) || (inside == bestInside && score < bestClusterScore) {
+                bestCluster = i
+                bestInside = inside
+                bestClusterScore = score
+            }
+        }
+        if bestCluster >= 0 { return elements[bestCluster].id }
         return nil
     }
 

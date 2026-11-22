@@ -90,12 +90,14 @@ enum Fixtures {
         return s
     }
 
-    /// `"limits": {"maxSourceLength": 20, "maxNodes": 3, "maxEdges": 3}`, each optional.
+    private static let limitKeys = ["maxSourceLength", "maxNodes", "maxEdges", "maxSubgraphDepth", "maxSubgraphs"]
+
+    /// `"limits": {"maxSourceLength": 20, "maxNodes": 3, "maxEdges": 3, "maxSubgraphDepth": 2, "maxSubgraphs": 2}`, each optional.
     private static func readLimits(_ value: JsonValue?) throws -> Limits {
         let defaults = Limits()
         guard let value else { return defaults }
         guard case .object(let obj) = value else { throw JsonError("limits must be an object") }
-        for key in Json.sortedKeys(obj) where key != "maxSourceLength" && key != "maxNodes" && key != "maxEdges" {
+        for key in Json.sortedKeys(obj) where !limitKeys.contains(key) {
             throw JsonError("unknown key in limits: \(key)")
         }
         func int(_ key: String, _ defaultValue: Int) throws -> Int {
@@ -107,7 +109,9 @@ enum Fixtures {
         return try Limits(
             maxSourceLength: try int("maxSourceLength", defaults.maxSourceLength),
             maxNodes: try int("maxNodes", defaults.maxNodes),
-            maxEdges: try int("maxEdges", defaults.maxEdges)
+            maxEdges: try int("maxEdges", defaults.maxEdges),
+            maxSubgraphDepth: try int("maxSubgraphDepth", defaults.maxSubgraphDepth),
+            maxSubgraphs: try int("maxSubgraphs", defaults.maxSubgraphs)
         )
     }
 
@@ -320,6 +324,7 @@ enum Fixtures {
             direction = .string(model.direction.rawValue)
             for node in model.nodes { ids.append(.string(node.elementId)) }
             for edge in model.edges { ids.append(.string(edge.elementId)) }
+            for cluster in model.clusters { ids.append(.string(cluster.elementId)) }
         }
         return .object([
             "step": .string("render"),
@@ -379,11 +384,13 @@ enum Fixtures {
         })
     }
 
-    /// `model.json`: the lenient model (or null) and the statements.
+    /// `model.json`: the lenient model (or null) and the statements. A model with clusters also has
+    /// `clusters`, and a `parent` on every node; one without is written as before clusters existed.
     static func parseJson(_ result: ParseResult) -> JsonValue {
         let modelJson: JsonValue
         if case .flowchart(let model) = result.model {
-            modelJson = .object([
+            let hasClusters = !model.clusters.isEmpty
+            var members: [String: JsonValue] = [
                 "type": .string("flowchart"),
                 "direction": .string(model.direction.rawValue),
                 "nodes": .array(model.nodes.map { node in
@@ -395,13 +402,15 @@ enum Fixtures {
                     case .diamond: shape = "diamond"
                     case .circle: shape = "circle"
                     }
-                    return .object([
+                    var n: [String: JsonValue] = [
                         "id": .string(node.id),
                         "elementId": .string(node.elementId),
                         "label": .string(node.label),
                         "shape": .string(shape),
                         "range": rangeJson(node.range),
-                    ])
+                    ]
+                    if hasClusters { n["parent"] = node.parent.map { .string($0) } ?? .null }
+                    return .object(n)
                 }),
                 "edges": .array(model.edges.map { edge in
                     let stroke: String
@@ -426,7 +435,21 @@ enum Fixtures {
                         "range": rangeJson(edge.range),
                     ])
                 }),
-            ])
+            ]
+            if hasClusters {
+                members["clusters"] = .array(model.clusters.map { c in
+                    .object([
+                        "id": .string(c.id),
+                        "elementId": .string(c.elementId),
+                        "title": .string(c.title),
+                        "parent": c.parent.map { .string($0) } ?? .null,
+                        "direction": c.direction.map { .string($0.rawValue) } ?? .null,
+                        "children": .array(c.children.map { .string($0) }),
+                        "range": rangeJson(c.range),
+                    ])
+                })
+            }
+            modelJson = .object(members)
         } else {
             modelJson = .null
         }
@@ -435,6 +458,9 @@ enum Fixtures {
             switch s.kind {
             case .header: kind = "header"
             case .graph: kind = "graph"
+            case .subgraph: kind = "subgraph"
+            case .end: kind = "end"
+            case .direction: kind = "direction"
             case .skipped: kind = "skipped"
             }
             return .object(["kind": .string(kind), "complete": .bool(s.complete), "range": rangeJson(s.range)])

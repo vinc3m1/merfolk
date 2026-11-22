@@ -87,6 +87,10 @@ final class FlowLexer {
     private var dirLastStart = [Int](repeating: 0, count: 5)
     private var dirTokenEnd = [Int](repeating: 0, count: 5)
 
+    /// Which of rules 56–60 made the last `.DIRECTION` token: an index into `directionValues`. Read it
+    /// right after that token is lexed; the next one may change it.
+    private(set) var directionRule = -1
+
     // Per state, the earliest position from which a text run is known to reach the end of the input.
     // A run from any later position in the same state reaches it too, so lenient recovery, which
     // re-lexes line after line, does not rescan the same long run each time.
@@ -385,7 +389,10 @@ final class FlowLexer {
             }
         }
         for r in 0..<5 {
-            if dirLastStart.checked(r, or: -1, fault: &faulted) >= p { return dirTokenEnd.checked(r, or: -1, fault: &faulted) }
+            if dirLastStart.checked(r, or: -1, fault: &faulted) >= p {
+                directionRule = r
+                return dirTokenEnd.checked(r, or: -1, fault: &faulted)
+            }
         }
         return -1
     }

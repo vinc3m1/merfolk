@@ -82,8 +82,13 @@ public struct StreamRequest: Sendable, CustomStringConvertible {
 ///   before the first incomplete one is drawn (`StatementSpan.complete`). The incomplete tail is dropped,
 ///   not guessed at, and so are its diagnostics.
 /// - **Nothing changed.** If the cut text equals the last request's, the step is ``StreamStep/unchanged``.
-///   Text appended with no `\n`, `\r` or `;` cannot complete a statement, so it is answered without
-///   parsing.
+///   Text appended with no `\n`, `\r` or `;`, and no character that could end an `end`, cannot complete
+///   a statement, so it is answered without parsing.
+/// - **Subgraphs.** A `subgraph` line and the statements inside are drawn as they complete; the cluster
+///   is drawn once its `end` is complete (until then the cut text has an unclosed subgraph, whose
+///   warning is held back). Made-up `subGraph<n>` ids are numbered in closing order, which a stream
+///   never changes, so no id is renumbered. One case does change: a node whose id a later subgraph
+///   takes is drawn as that node until the subgraph's `end`, and then as the cluster.
 /// - **Swallowed boundaries hold.** Mermaid lets a link take the newlines around it, so `A` and then a
 ///   line `--> B` are one statement and the cut can move back. While the text only grows, the session
 ///   keeps the last request instead of drawing less; ids never change, so nothing is renumbered.
@@ -141,7 +146,7 @@ public final class StreamingSession {
         if newStream { heldDirection = nil }
 
         if !isFinal, !newStream, fastPath, let previous, source.count > previous.count,
-           previous.last != Self.cr, source.starts(with: previous), !Self.hasSeparator(source, previous.count) {
+           previous.last != Self.cr, source.starts(with: previous), !Self.mayComplete(source, previous.count) {
             return .unchanged
         }
 
@@ -173,7 +178,7 @@ public final class StreamingSession {
         if case .flowchart(let flowchart) = model {
             if let d = heldDirection {
                 if d != flowchart.direction {
-                    shown = .flowchart(FlowchartModel(direction: d, nodes: flowchart.nodes, edges: flowchart.edges))
+                    shown = .flowchart(FlowchartModel(direction: d, nodes: flowchart.nodes, edges: flowchart.edges, clusters: flowchart.clusters))
                     held = true
                 }
             } else {
@@ -205,11 +210,16 @@ public final class StreamingSession {
         return end
     }
 
-    /// True if `source` has a `\n`, `\r` or `;` at or after `from`: a statement may have completed.
-    static func hasSeparator(_ source: [UInt16], _ from: Int) -> Bool {
+    /// True if a statement may have completed at or after `from`: `source` has a `\n`, `\r` or `;`
+    /// there, or a character that is not a word character right after `end` (an `end` statement needs
+    /// no separator: it is complete once the character after it is in the source).
+    static func mayComplete(_ source: [UInt16], _ from: Int) -> Bool {
         for i in stride(from: max(from, 0), to: source.count, by: 1) {
             let c = source[i]
             if c == 0x0A || c == 0x0D || c == 0x3B { return true }
+            if i >= 3 && !CharClasses.isWord(c) && source[i - 3] == ch("e") && source[i - 2] == ch("n") && source[i - 1] == ch("d") {
+                return true
+            }
         }
         return false
     }

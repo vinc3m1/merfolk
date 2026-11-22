@@ -7,9 +7,9 @@
 ///
 /// The guess uses only counts and the direction, with neo-lite's metrics: every node is a one-line
 /// rectangle at its minimum width (152 × 41.5), nodes are packed into ranks of
-/// `1 + (nodes - 1) / 6` (integer division) side by side, ranks are `rankSpacing` (50) apart plus
+/// `1 + (nodes - 1) / 6` (integer division) side by side, ranks are `rankSpacing` (48) apart plus
 /// room for edge labels in proportion to the labelled edges (17.5 for TB and BT, 60 for LR and RL),
-/// nodes in a rank `nodeSpacing` (50) apart, and `diagramPadding` (8) on every side.
+/// nodes in a rank `nodeSpacing` (40) apart, and `diagramPadding` (8) on every side.
 ///
 /// Equality is Kotlin's `Double.equals`: by bit pattern, with every NaN equal.
 public struct EstimatedSize: Hashable, Sendable, CustomStringConvertible {

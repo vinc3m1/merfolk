@@ -22,6 +22,9 @@ struct StreamingSessionTests {
         "flowchart RL\n  é1 --> 字 --> 😀\n",
         "flowchart TD\r  A --> B\r  B --> C\r",
         "flowchart TD\r\n  A --> B\r  B --> C\r\n",
+        "flowchart TD\n  subgraph one [One]\n    a --> b\n    subgraph two\n      c\n    end\n  end b --> c\n  subgraph \"x y\"\n  direction LR\n  d\n  end\n",
+        "flowchart LR;subgraph A;x;end;subgraph B;y;end;A-->B;subgraph \"p q\";z;end",
+        "flowchart TD\n  subgraph S\n    endpoint --> end2\n  end\n  end\n  subgraph T\n    t\n",
     ]
 
     private func render(_ step: StreamStep) throws -> StreamRequest {
@@ -36,7 +39,37 @@ struct StreamingSessionTests {
 
     private func ids(_ request: StreamRequest) -> [String] {
         guard case .flowchart(let model) = request.model else { return [] }
-        return model.nodes.map(\.elementId) + model.edges.map(\.elementId)
+        return model.nodes.map(\.elementId) + model.edges.map(\.elementId) + model.clusters.map(\.elementId)
+    }
+
+    @Test func aClusterAppearsWhenItsEndCompletes() throws {
+        let source = "flowchart TD\nsubgraph S\na --> b\nend\nc\n"
+        let session = StreamingSession()
+        var renders: [StreamRequest] = []
+        for (text, final) in prefixes(source) {
+            if case .render(let r) = session.update(text, isFinal: final) { renders.append(r) }
+        }
+        // The empty cut; the header; the subgraph line (nothing new to draw, but a new cut); the edge
+        // inside, with no cluster yet; `end` once the newline after it arrives; c; the final update.
+        #expect(
+            renders.map(\.source)
+                == ["", "flowchart TD\n", "flowchart TD\nsubgraph S\n", "flowchart TD\nsubgraph S\na --> b\n", "flowchart TD\nsubgraph S\na --> b\nend\n", source, source]
+        )
+        guard renders.count == 7 else { return }
+        #expect(ids(renders[3]) == ["node:a", "node:b", "edge:a->b#0"])
+        #expect(renders[3].heldBack.map(\.code.code) == ["MF1005"])
+        #expect(ids(renders[4]) == ["node:a", "node:b", "edge:a->b#0", "cluster:S"])
+        guard case .flowchart(let m) = renders[4].model else { throw Failure(description: "no model") }
+        #expect(m.nodes[0].parent == "S")
+        #expect(renders[6].diagnostics == [])
+    }
+
+    @Test func aNodeWhoseIdASubgraphTakesBecomesTheCluster() throws {
+        let session = StreamingSession()
+        let first = try render(session.update("flowchart TD\nS --> x\nsubgraph S\na\n", isFinal: false))
+        #expect(ids(first) == ["node:S", "node:x", "node:a", "edge:S->x#0"])
+        let second = try render(session.update("flowchart TD\nS --> x\nsubgraph S\na\nend\n", isFinal: false))
+        #expect(ids(second) == ["node:x", "node:a", "edge:S->x#0", "cluster:S"])
     }
 
     private func direction(_ model: DiagramModel?) -> FlowDirection? {

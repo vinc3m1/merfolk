@@ -4,7 +4,7 @@
 // Pele does not check its input: it hangs on NaN sizes and throws on an edge end out of range
 // (layout bake-off, 2026-11-15). So every graph is validated before layout, and an invalid one
 // gets a message instead of a layout call (native architecture doc, section 10). After validation
-// every index the port reads is in range, so plain subscripts are safe (as in LayeredLayout.swift).
+// every index the port reads is in range, so plain subscripts are safe.
 //
 // Work units (Control.swift) are charged at loop level, deterministically, so a budget cut falls at
 // the same place in Kotlin and Swift. Where each charge goes is marked `work.charge` in

@@ -13,10 +13,10 @@ struct EstimatedSizeTests {
     }
 
     @Test func aChainIsOneColumnOfRanks() {
-        // Three nodes, one column: 8 + 152 + 8 wide; 8 + 3 × 41.5 + 2 × 50 + 8 tall.
-        #expect(merfolk.estimatedSize("flowchart TD\n  A --> B --> C\n") == EstimatedSize(width: 168.0, height: 240.5))
+        // Three nodes, one column: 8 + 152 + 8 wide; 8 + 3 × 41.5 + 2 × 48 + 8 tall.
+        #expect(merfolk.estimatedSize("flowchart TD\n  A --> B --> C\n") == EstimatedSize(width: 168.0, height: 236.5))
         // LR swaps the axes.
-        #expect(merfolk.estimatedSize("flowchart LR\n  A --> B --> C\n") == EstimatedSize(width: 572.0, height: 57.5))
+        #expect(merfolk.estimatedSize("flowchart LR\n  A --> B --> C\n") == EstimatedSize(width: 568.0, height: 57.5))
     }
 
     @Test func labelledEdgesAddRoomBetweenRanks() {
@@ -31,8 +31,8 @@ struct EstimatedSizeTests {
         for i in 0..<13 { text += "  n\(i)\n" }
         // Thirteen nodes: three side by side, five ranks.
         let size = merfolk.estimatedSize(text)
-        #expect(size.width == 8.0 + 3 * 152.0 + 2 * 50.0 + 8.0)
-        #expect(size.height == 8.0 + 5 * 41.5 + 4 * 50.0 + 8.0)
+        #expect(size.width == 8.0 + 3 * 152.0 + 2 * 40.0 + 8.0)
+        #expect(size.height == 8.0 + 5 * 41.5 + 4 * 48.0 + 8.0)
     }
 
     @Test func fittingScalesDownNeverUp() {
@@ -40,10 +40,10 @@ struct EstimatedSizeTests {
         // Kotlin checks the same instance comes back; a value type can only be equal.
         #expect(natural.fitted(1000.0) == natural)
         #expect(natural.fitted(.infinity) == natural)
-        let half = natural.fitted(286.0)
-        #expect(half.width == 286.0)
+        let half = natural.fitted(284.0)
+        #expect(half.width == 284.0)
         #expect(half.height == 28.75)
-        #expect(merfolk.estimatedSize("flowchart LR\n  A --> B --> C\n", width: 286.0) == half)
+        #expect(merfolk.estimatedSize("flowchart LR\n  A --> B --> C\n", width: 284.0) == half)
         #expect(natural.fitted(-1.0) == .zero)
         #expect(natural.fitted(.nan) == .zero)
         #expect(natural.fitted(0.0).height == 0.0)

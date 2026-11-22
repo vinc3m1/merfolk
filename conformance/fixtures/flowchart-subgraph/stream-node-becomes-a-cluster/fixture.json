@@ -2,9 +2,7 @@
   "description": "Streamed by lines: a node whose id a later subgraph takes is drawn as a node until that subgraph ends, and then as the cluster.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

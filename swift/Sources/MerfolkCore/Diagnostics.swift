@@ -39,10 +39,10 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// Text no lexer rule matches, such as a stray `)` or an emoji in a node id.
     public static let unrecognizedText = DiagnosticCode("MF1004")
 
-    /// The input ended inside a label, string or edge label.
+    /// The input ended inside a label, string, edge label or subgraph (a `subgraph` with no `end`).
     public static let unterminated = DiagnosticCode("MF1005")
 
-    /// A statement merfolk does not support yet, such as `subgraph` or `classDef`.
+    /// A statement merfolk does not support yet, such as `classDef` or `style`.
     public static let unsupportedStatement = DiagnosticCode("MF2001")
 
     /// A node shape merfolk does not support yet, such as `[[ ]]`.
@@ -57,6 +57,10 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// Syntax Mermaid 12.2.0 rejects but lenient mode keeps: a `.` in an unquoted dotted edge label,
     /// an `=` in a thick one. A lenient warning only; strict mode reports `unrecognizedText`, as Mermaid does.
     public static let rejectedByMermaid = DiagnosticCode("MF2005")
+
+    /// Two subgraphs list each other (by id), so each would be inside the other. Mermaid 12.2.0 parses
+    /// this but cannot draw it; merfolk leaves the link that closes the loop out. A warning in both modes.
+    public static let subgraphCycle = DiagnosticCode("MF2006")
 
     /// The source is longer than ``Limits/maxSourceLength``.
     public static let sourceTooLong = DiagnosticCode("MF3001")
@@ -77,6 +81,12 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// across many ranks. Comes from `Merfolk.scene`; nothing is drawn and nothing is cached.
     public static let tooLargeToLayOut = DiagnosticCode("MF3006")
 
+    /// A cluster would be nested deeper than ``Limits/maxSubgraphDepth``.
+    public static let subgraphsTooDeep = DiagnosticCode("MF3007")
+
+    /// The diagram has more clusters than ``Limits/maxSubgraphs``.
+    public static let tooManySubgraphs = DiagnosticCode("MF3008")
+
     /// A bug in merfolk. The source may be fine.
     public static let internalError = DiagnosticCode("MF9001")
 
@@ -84,8 +94,8 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     public static let all: [DiagnosticCode] = [
         notAFlowchart, invalidDirection, unexpectedToken, unrecognizedText, unterminated,
         unsupportedStatement, unsupportedShape, unsupportedEdge, unsupportedSyntax, rejectedByMermaid,
-        sourceTooLong, tooManyNodes, tooManyEdges, workBudgetExceeded, cancelled, tooLargeToLayOut,
-        internalError,
+        subgraphCycle, sourceTooLong, tooManyNodes, tooManyEdges, workBudgetExceeded,
+        cancelled, tooLargeToLayOut, subgraphsTooDeep, tooManySubgraphs, internalError,
     ]
 }
 

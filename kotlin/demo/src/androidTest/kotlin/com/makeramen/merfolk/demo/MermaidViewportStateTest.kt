@@ -369,6 +369,26 @@ class MermaidViewportStateTest {
     }
 
     @Test
+    fun aFailedRenderThatKeepsTheLastGoodDiagramKeepsTheZoom() {
+        setUp()
+        rule.runOnIdle { v().zoomTo(2f) }
+        diagramNode.performTouchInput { swipeLeft() }
+        rule.waitForIdle()
+        val offset = v().offset
+        val before = counters()
+        // A source that continues the last (so not a new chart) but fails, here past the source
+        // length limit (MF3001): the last good diagram stays.
+        rule.runOnIdle { source += "\n  %% " + "x".repeat(50_000) }
+        rule.waitUntil(10_000) { state is MermaidState.Failed }
+        rule.waitForIdle()
+        assertTrue((state as MermaidState.Failed).lastGood != null)
+        assertEquals(2f, v().scale, 0.0001f)
+        assertEquals(offset.x, v().offset.x, 0.5f)
+        assertTrue(v().isTransformed)
+        assertEquals("scene builds, height", before, counters())
+    }
+
+    @Test
     fun turningGesturesOffReturnsToTheInitialFit() {
         setUp()
         val base = v().scale

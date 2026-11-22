@@ -1,5 +1,6 @@
 package com.makeramen.merfolk.core.conformance
 
+import com.makeramen.merfolk.core.CharClasses
 import com.makeramen.merfolk.core.DiagramModel
 import com.makeramen.merfolk.core.StateModel
 import com.makeramen.merfolk.core.StateShape
@@ -139,7 +140,7 @@ internal object StateConformance : FamilyConformance {
             compareOptional("$at: type", optional(v, "type"), type, c)
             compareOptional("$at: dir", optional(v, "dir"), node.direction?.name, c)
             compareOptional("$at: position", optional(v, "position"), node.notePosition, c)
-            compareStrings("$at: cssClasses", stringList(v, "cssClasses"), node.mermaidClasses, c)
+            compareStrings("$at: cssClasses", stringList(v, "cssClasses"), splitSpaces(node.mermaidClasses), c)
             compareStrings("$at: cssStyles", stringList(v, "cssStyles"), node.styles, c)
         }
         val edges = array(db, "edges")
@@ -246,6 +247,21 @@ internal object StateConformance : FamilyConformance {
             }
             return -1
         }
+    }
+
+    /** The projection's `/\s+/` split of Mermaid's class string, which merfolk keeps split at spaces as Mermaid's renderer does. */
+    private fun splitSpaces(classes: List<String>): List<String> {
+        val out = ArrayList<String>()
+        for (c in classes) {
+            var start = 0
+            for (i in 0..c.length) {
+                if (i == c.length || CharClasses.isJsSpace(c[i])) {
+                    if (i > start) out.add(c.substring(start, i))
+                    start = i + 1
+                }
+            }
+        }
+        return out
     }
 
     private fun compareOptional(field: String, mermaid: String?, ours: String?, c: MermaidOracle.Comparison) {

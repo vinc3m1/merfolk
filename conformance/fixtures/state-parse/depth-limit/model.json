@@ -1,5 +1,47 @@
 {
-  "model": null,
+  "model": {
+    "direction": "TB",
+    "edges": [],
+    "nodes": [
+      {
+        "colorIndex": 0,
+        "direction": "TB",
+        "elementId": "cluster:A",
+        "id": "A",
+        "isGroup": true,
+        "label": "A",
+        "parent": null,
+        "range": {
+          "end": 29,
+          "endColumn": 14,
+          "endLine": 2,
+          "start": 20,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "shape": "roundedWithTitle"
+      },
+      {
+        "colorIndex": 1,
+        "direction": "TB",
+        "elementId": "cluster:B",
+        "id": "B",
+        "isGroup": true,
+        "label": "B",
+        "parent": "A",
+        "range": {
+          "end": 47,
+          "endColumn": 18,
+          "endLine": 3,
+          "start": 38,
+          "startColumn": 9,
+          "startLine": 3
+        },
+        "shape": "roundedWithTitle"
+      }
+    ],
+    "type": "state"
+  },
   "statements": [
     {
       "complete": true,

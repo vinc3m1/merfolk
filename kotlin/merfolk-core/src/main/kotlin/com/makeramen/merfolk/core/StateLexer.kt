@@ -109,7 +109,9 @@ internal class StateLexer(private val text: String) {
             }
             if (!matched) {
                 if (pos >= n) return StateToken(StateTok.EOF, pos, pos, "")
-                return StateToken(StateTok.UNRECOGNIZED, pos, pos + 1, text.substring(pos, pos + 1))
+                // A whole code point, so a message never holds half a surrogate pair.
+                val end = if (Character.isHighSurrogate(text[pos]) && pos + 1 < n && Character.isLowSurrogate(text[pos + 1])) pos + 2 else pos + 1
+                return StateToken(StateTok.UNRECOGNIZED, pos, end, text.substring(pos, end))
             }
         }
     }

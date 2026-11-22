@@ -285,13 +285,16 @@ internal object StateScene {
     }
 
     private fun endWords(model: StateModel, laidOut: StateLaidOut, view: Int): String {
-        val v = laidOut.views[view]
-        if (v.node < 0) {
-            // An anchor inside a composite state reads as the composite.
-            val parent = laidOut.nodes[view].parent
-            if (parent < 0) return ""
-            return endWords(model, laidOut, parent)
+        // An anchor inside a composite state reads as the composite.
+        var at = view
+        var hops = 0
+        while (laidOut.views[at].node < 0 && hops <= laidOut.views.size) {
+            at = laidOut.nodes[at].parent
+            if (at < 0) return ""
+            hops++
         }
+        val v = laidOut.views[at]
+        if (v.node < 0) return ""
         return spoken(model.nodes[v.node], v.kind)
     }
 

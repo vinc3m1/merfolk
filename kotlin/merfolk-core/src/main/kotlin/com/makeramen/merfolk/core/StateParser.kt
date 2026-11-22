@@ -79,7 +79,9 @@ internal class StateParser(private val ctx: ParseContext) {
         if (ctx.stopped) return ctx.result(null)
         if (!header()) return ctx.result(null)
         statements()
-        if (ctx.stopped) return ctx.result(null)
+        if (ctx.rejected) return ctx.result(null)
+        // A limit stopped lenient mode: the model holds the statements before, open composite states closed.
+        while (blocks.isNotEmpty()) add(blocks.removeAt(blocks.size - 1).state)
         val model = StateDb(ctx, rootDoc, accTitle, accDescr, reader).build() ?: return ctx.result(null)
         return ctx.result(model)
     }
@@ -1045,7 +1047,7 @@ internal class StateDb(
                 for (k in 1 until o.label.size) descriptions.add(MermaidLexing.breakLines(o.label[k]))
             }
             val mermaidClasses = ArrayList<String>()
-            for (c in o.cssClasses.split(' ')) if (c.isNotEmpty() && !isSpace(c)) mermaidClasses.add(c)
+            for (c in o.cssClasses.split(' ')) if (c.isNotEmpty()) mermaidClasses.add(c)
             val classes = ArrayList<String>()
             for (c in mermaidClasses) if (!c.startsWith("statediagram-")) classes.add(c)
             nodes.add(
@@ -1074,12 +1076,6 @@ internal class StateDb(
             direction(last ?: "TB"), nodes, modelEdges, defs, links, accTitle, accDescr, reader?.title,
             reader?.themeVariables() ?: emptyList(), reader?.markdownAutoWrap ?: true, direction(first ?: "TB"),
         )
-    }
-
-    /** JavaScript's `/\s+/` split leaves no white space in a class: a part of white space only. */
-    private fun isSpace(s: String): Boolean {
-        for (c in s) if (!CharClasses.isJsSpace(c)) return false
-        return true
     }
 }
 

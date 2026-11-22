@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/dagre-should-keep-the-entry-node-on-top-when-a-flow-recurses-with-dagre-keepentrynodeontop-true-7827.mmd (frontmatter removed)"
+  ],
+  "description": "Regression test (issue 7827) for a flowchart containing a cycle (a decision node looping back to an earlier node in the chain), verifying that with keepEntryNodeOnTop left at its default/false, the recursive flow lays out using dagre's normal (non-pinned) node placement.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/dagre-recursive-flow-with-dagre-keepentrynodeontop-false-keeps-the-default-layout-7827.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

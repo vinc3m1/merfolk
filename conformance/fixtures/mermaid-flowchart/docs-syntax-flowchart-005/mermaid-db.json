@@ -1,0 +1,32 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "Stop",
+      "id": "L_Start_Stop_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "Start",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "Start",
+      "label": "Start",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "Stop",
+      "label": "Stop",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

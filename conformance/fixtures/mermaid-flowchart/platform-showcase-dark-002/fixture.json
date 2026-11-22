@@ -1,0 +1,22 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/platform/showcase_default.html block 2",
+    "mermaid-js/mermaid@12.2.0 e2e/platform/showcase_forest.html block 2",
+    "mermaid-js/mermaid@12.2.0 e2e/platform/showcase_neutral.html block 2"
+  ],
+  "description": "Flowchart end-to-end test, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-edge",
+    "swift": "unsupported-edge"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/platform/showcase_dark.html block 2",
+  "stages": [
+    "mermaidDb"
+  ]
+}

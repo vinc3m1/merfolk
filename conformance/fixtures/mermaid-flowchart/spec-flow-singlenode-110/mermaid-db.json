@@ -1,0 +1,27 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "click.node",
+      "label": "click.node",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "click-node",
+      "label": "click-node",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "click/node",
+      "label": "click/node",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

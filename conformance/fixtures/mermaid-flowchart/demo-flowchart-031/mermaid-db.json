@@ -1,0 +1,117 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edgeDefaults": {
+    "interpolate": null,
+    "style": [
+      "color:Sienna"
+    ]
+  },
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "red<br>text",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "style": [
+        "color:red",
+        "fill:none"
+      ],
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "L_C_D_0",
+      "label": "blue<br>text",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "style": [
+        "stroke:DarkGray",
+        "stroke-width:2px",
+        "color:#0000ff",
+        "fill:none"
+      ],
+      "type": "arrow_point"
+    },
+    {
+      "end": "F",
+      "id": "L_E_F_0",
+      "label": "default<br>style",
+      "labelType": "text",
+      "length": 1,
+      "start": "E",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "red<br>text",
+      "labelType": "text",
+      "shape": "square",
+      "styles": [
+        "color:red"
+      ]
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "B",
+      "label": "blue<br>text",
+      "labelType": "text",
+      "link": "flowchart.html#link-clicked",
+      "shape": "round",
+      "styles": [
+        "color:blue"
+      ],
+      "tooltip": "link test"
+    },
+    {
+      "id": "C",
+      "label": "red<br>text",
+      "labelType": "text",
+      "shape": "lean_right",
+      "styles": [
+        "stroke:#ff0000",
+        "fill:#ffcccc",
+        "color:#ff0000"
+      ]
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "D",
+      "label": "blue<br>text",
+      "labelType": "text",
+      "shape": "diamond",
+      "styles": [
+        "stroke:#0000ff",
+        "fill:#ccccff",
+        "color:#0000ff"
+      ],
+      "tooltip": "click test"
+    },
+    {
+      "id": "E",
+      "label": "default<br>style",
+      "labelType": "text",
+      "shape": "hexagon"
+    },
+    {
+      "id": "F",
+      "label": "default<br>style",
+      "labelType": "text",
+      "shape": "stadium"
+    }
+  ]
+}

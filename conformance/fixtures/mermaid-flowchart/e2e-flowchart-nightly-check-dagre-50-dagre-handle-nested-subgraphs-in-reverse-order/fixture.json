@@ -1,0 +1,14 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/51-dagre-handle-nested-subgraphs-in-reverse-order.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/50-handle-nested-subgraphs-in-reverse-order.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/platform/dev-diagrams/layout-tests/nested-subgraphs.mmd"
+  ],
+  "description": "Regression test for nested subgraphs where a node is given the same identifier as a subgraph declared later in the source, verifying dagre resolves the reference to the correct subgraph regardless of declaration order.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/50-dagre-handle-nested-subgraphs-in-reverse-order.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

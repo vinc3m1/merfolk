@@ -31,6 +31,8 @@ struct ConformanceTests {
         var passed = 0
         var pendingCount = 0
         var regenerated = 0
+        var oracleCategories: [String] = []
+        var oracleReport = ""
         for name in names {
             let fixture: Fixtures.Fixture
             do {
@@ -51,7 +53,32 @@ struct ConformanceTests {
                 for problem in result.problems { problems.append("\(stage): \(problem)") }
             }
             problems.append(contentsOf: Fixtures.oracleProblems(fixture))
-            switch Fixtures.outcome(passed: problems.isEmpty, pending: pending) {
+            var marked = pending
+            var stale: String?
+            if fixture.stages.contains(MermaidOracle.stage) {
+                let check: MermaidOracle.Check
+                do {
+                    check = try MermaidOracle.evaluate(fixture)
+                } catch {
+                    check = MermaidOracle.Check(category: "bug-internal-error", problems: [], detail: "\(error)")
+                }
+                let category = check.category
+                oracleCategories.append(category)
+                oracleReport += name + "\t" + category + "\t" + check.detail.replacingOccurrences(of: "\n", with: " ") + "\n"
+                // Regenerating keeps this family's pendingIn markers in step with what fails.
+                if regen {
+                    if try MermaidOracle.updateMarkers(fixture, failing: !problems.isEmpty, category: category) { regenerated += 1 }
+                    marked = !problems.isEmpty
+                } else if !problems.isEmpty {
+                    // A pending fixture's recorded reason must still be its category.
+                    stale = MermaidOracle.staleReason(fixture, category: category)
+                }
+            }
+            if let stale {
+                failures.append("\(name): \(stale)")
+                continue
+            }
+            switch Fixtures.outcome(passed: problems.isEmpty, pending: marked) {
             case .passed: passed += 1
             case .pending: pendingCount += 1
             case .failed: failures.append("\(name):\n    " + problems.joined(separator: "\n    "))
@@ -65,6 +92,11 @@ struct ConformanceTests {
                 + "\(failures.count) failed; largest decimal difference \(try Json.formatDecimal(Double(maxDiff) / 1000.0))"
                 + (regen ? "; regenerated \(regenerated) files" : "")
         )
+        if !oracleCategories.isEmpty { print(MermaidOracle.summary(oracleCategories)) }
+        // MERFOLK_ORACLE_REPORT=<file>: one line per mermaidDb fixture, `name<TAB>category<TAB>detail`.
+        if let report = ProcessInfo.processInfo.environment["MERFOLK_ORACLE_REPORT"] {
+            try oracleReport.write(to: URL(fileURLWithPath: report), atomically: true, encoding: .utf8)
+        }
         if !failures.isEmpty {
             Issue.record("\(failures.count) conformance fixture(s) failed:\n\(failures.joined(separator: "\n"))")
         }

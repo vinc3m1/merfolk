@@ -1,0 +1,67 @@
+{
+  "classDefs": [
+    {
+      "id": "apa",
+      "styles": [
+        "fill:#f9f",
+        "stroke:#333",
+        "stroke-width:4px"
+      ],
+      "textStyles": []
+    }
+  ],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "b_b",
+      "id": "L_a_a_b_b_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "a_a",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "c_c",
+      "id": "L_b_b_c_c_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "b_b",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "classes": [
+        "apa"
+      ],
+      "id": "a_a",
+      "label": "a_a",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "classes": [
+        "apa"
+      ],
+      "id": "b_b",
+      "label": "b_b",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "classes": [
+        "apa"
+      ],
+      "id": "c_c",
+      "label": "c_c",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

@@ -1,0 +1,702 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "A2",
+      "id": "L_A1_A2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A3",
+      "id": "L_A2_A3_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A2",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A4",
+      "id": "L_A3_A4_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A3",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A5",
+      "id": "L_A4_A5_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A4",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A6",
+      "id": "L_A5_A6_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A5",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A7",
+      "id": "L_A6_A7_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A6",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A8",
+      "id": "L_A7_A8_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A7",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A10",
+      "id": "L_A9_A10_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A9",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A11",
+      "id": "L_A10_A11_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A10",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A12",
+      "id": "L_A11_A12_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A11",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A13",
+      "id": "L_A12_A13_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A12",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A14",
+      "id": "L_A13_A14_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A13",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A15",
+      "id": "L_A14_A15_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A14",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A16",
+      "id": "L_A15_A16_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A15",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A18",
+      "id": "L_A17_A18_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A17",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A19",
+      "id": "L_A18_A19_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A18",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A20",
+      "id": "L_A19_A20_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A19",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A21",
+      "id": "L_A20_A21_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A20",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A22",
+      "id": "L_A21_A22_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A21",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A23",
+      "id": "L_A22_A23_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A22",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A24",
+      "id": "L_A23_A24_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A23",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A26",
+      "id": "L_A25_A26_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A25",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A27",
+      "id": "L_A26_A27_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A26",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A28",
+      "id": "L_A27_A28_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A27",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A29",
+      "id": "L_A28_A29_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A28",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A30",
+      "id": "L_A29_A30_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A29",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A31",
+      "id": "L_A30_A31_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A30",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A32",
+      "id": "L_A31_A32_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A31",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A34",
+      "id": "L_A33_A34_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A33",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A35",
+      "id": "L_A34_A35_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A34",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A36",
+      "id": "L_A35_A36_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A35",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A37",
+      "id": "L_A36_A37_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A36",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A38",
+      "id": "L_A37_A38_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A37",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A39",
+      "id": "L_A38_A39_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A38",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A40",
+      "id": "L_A39_A40_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A39",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A42",
+      "id": "L_A41_A42_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A41",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A43",
+      "id": "L_A42_A43_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A42",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A44",
+      "id": "L_A43_A44_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A43",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A45",
+      "id": "L_A44_A45_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A44",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A46",
+      "id": "L_A45_A46_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A45",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A47",
+      "id": "L_A46_A47_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A46",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A1",
+      "label": "bang",
+      "labelType": "markdown",
+      "shape": "bang"
+    },
+    {
+      "id": "A2",
+      "label": "notch-rect",
+      "labelType": "markdown",
+      "shape": "notch-rect"
+    },
+    {
+      "id": "A3",
+      "label": "cloud",
+      "labelType": "markdown",
+      "shape": "cloud"
+    },
+    {
+      "id": "A4",
+      "label": "hourglass",
+      "labelType": "markdown",
+      "shape": "hourglass"
+    },
+    {
+      "id": "A5",
+      "label": "bolt",
+      "labelType": "markdown",
+      "shape": "bolt"
+    },
+    {
+      "id": "A6",
+      "label": "brace",
+      "labelType": "markdown",
+      "shape": "brace"
+    },
+    {
+      "id": "A7",
+      "label": "brace-r",
+      "labelType": "markdown",
+      "shape": "brace-r"
+    },
+    {
+      "id": "A8",
+      "label": "braces",
+      "labelType": "markdown",
+      "shape": "braces"
+    },
+    {
+      "id": "A9",
+      "label": "lean-r",
+      "labelType": "markdown",
+      "shape": "lean-r"
+    },
+    {
+      "id": "A10",
+      "label": "lean-l",
+      "labelType": "markdown",
+      "shape": "lean-l"
+    },
+    {
+      "id": "A11",
+      "label": "cyl",
+      "labelType": "markdown",
+      "shape": "cyl"
+    },
+    {
+      "id": "A12",
+      "label": "diam",
+      "labelType": "markdown",
+      "shape": "diam"
+    },
+    {
+      "id": "A13",
+      "label": "delay",
+      "labelType": "markdown",
+      "shape": "delay"
+    },
+    {
+      "id": "A14",
+      "label": "h-cyl",
+      "labelType": "markdown",
+      "shape": "h-cyl"
+    },
+    {
+      "id": "A15",
+      "label": "lin-cyl",
+      "labelType": "markdown",
+      "shape": "lin-cyl"
+    },
+    {
+      "id": "A16",
+      "label": "curv-trap",
+      "labelType": "markdown",
+      "shape": "curv-trap"
+    },
+    {
+      "id": "A17",
+      "label": "div-rect",
+      "labelType": "markdown",
+      "shape": "div-rect"
+    },
+    {
+      "id": "A18",
+      "label": "doc",
+      "labelType": "markdown",
+      "shape": "doc"
+    },
+    {
+      "id": "A19",
+      "label": "rounded",
+      "labelType": "markdown",
+      "shape": "rounded"
+    },
+    {
+      "id": "A20",
+      "label": "tri",
+      "labelType": "markdown",
+      "shape": "tri"
+    },
+    {
+      "id": "A21",
+      "label": "fork",
+      "labelType": "markdown",
+      "shape": "fork"
+    },
+    {
+      "id": "A22",
+      "label": "win-pane",
+      "labelType": "markdown",
+      "shape": "win-pane"
+    },
+    {
+      "id": "A23",
+      "label": "f-circ",
+      "labelType": "markdown",
+      "shape": "f-circ"
+    },
+    {
+      "id": "A24",
+      "label": "lin-doc",
+      "labelType": "markdown",
+      "shape": "lin-doc"
+    },
+    {
+      "id": "A25",
+      "label": "lin-rect",
+      "labelType": "markdown",
+      "shape": "lin-rect"
+    },
+    {
+      "id": "A26",
+      "label": "notch-pent",
+      "labelType": "markdown",
+      "shape": "notch-pent"
+    },
+    {
+      "id": "A27",
+      "label": "flip-tri",
+      "labelType": "markdown",
+      "shape": "flip-tri"
+    },
+    {
+      "id": "A28",
+      "label": "sl-rect",
+      "labelType": "markdown",
+      "shape": "sl-rect"
+    },
+    {
+      "id": "A29",
+      "label": "trap-t",
+      "labelType": "markdown",
+      "shape": "trap-t"
+    },
+    {
+      "id": "A30",
+      "label": "docs",
+      "labelType": "markdown",
+      "shape": "docs"
+    },
+    {
+      "id": "A31",
+      "label": "st-rect",
+      "labelType": "markdown",
+      "shape": "st-rect"
+    },
+    {
+      "id": "A32",
+      "label": "odd",
+      "labelType": "markdown",
+      "shape": "odd"
+    },
+    {
+      "id": "A33",
+      "label": "flag",
+      "labelType": "markdown",
+      "shape": "flag"
+    },
+    {
+      "id": "A34",
+      "label": "hex",
+      "labelType": "markdown",
+      "shape": "hex"
+    },
+    {
+      "id": "A35",
+      "label": "trap-b",
+      "labelType": "markdown",
+      "shape": "trap-b"
+    },
+    {
+      "id": "A36",
+      "label": "rect",
+      "labelType": "markdown",
+      "shape": "rect"
+    },
+    {
+      "id": "A37",
+      "label": "circle",
+      "labelType": "markdown",
+      "shape": "circle"
+    },
+    {
+      "id": "A38",
+      "label": "sm-circ",
+      "labelType": "markdown",
+      "shape": "sm-circ"
+    },
+    {
+      "id": "A39",
+      "label": "dbl-circ",
+      "labelType": "markdown",
+      "shape": "dbl-circ"
+    },
+    {
+      "id": "A40",
+      "label": "fr-circ",
+      "labelType": "markdown",
+      "shape": "fr-circ"
+    },
+    {
+      "id": "A41",
+      "label": "bow-rect",
+      "labelType": "markdown",
+      "shape": "bow-rect"
+    },
+    {
+      "id": "A42",
+      "label": "fr-rect",
+      "labelType": "markdown",
+      "shape": "fr-rect"
+    },
+    {
+      "id": "A43",
+      "label": "cross-circ",
+      "labelType": "markdown",
+      "shape": "cross-circ"
+    },
+    {
+      "id": "A44",
+      "label": "tag-doc",
+      "labelType": "markdown",
+      "shape": "tag-doc"
+    },
+    {
+      "id": "A45",
+      "label": "tag-rect",
+      "labelType": "markdown",
+      "shape": "tag-rect"
+    },
+    {
+      "id": "A46",
+      "label": "stadium",
+      "labelType": "markdown",
+      "shape": "stadium"
+    },
+    {
+      "id": "A47",
+      "label": "text",
+      "labelType": "markdown",
+      "shape": "text"
+    }
+  ]
+}

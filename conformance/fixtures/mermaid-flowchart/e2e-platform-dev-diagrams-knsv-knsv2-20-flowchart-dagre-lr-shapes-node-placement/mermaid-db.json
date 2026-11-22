@@ -1,0 +1,58 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "I",
+      "id": "L_D_I_0",
+      "label": "Mermaid js",
+      "labelType": "text",
+      "length": 1,
+      "start": "D",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "I",
+      "id": "L_D_I_2",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "D",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "I",
+      "id": "L_D_I_3",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "D",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "D",
+      "label": "Use the editor",
+      "labelType": "string",
+      "shape": "trap-b"
+    },
+    {
+      "id": "I",
+      "label": "fa:fa-code Text",
+      "labelType": "string",
+      "shape": "lean-l"
+    },
+    {
+      "id": "a",
+      "label": "a",
+      "labelType": "string",
+      "shape": "square"
+    }
+  ]
+}

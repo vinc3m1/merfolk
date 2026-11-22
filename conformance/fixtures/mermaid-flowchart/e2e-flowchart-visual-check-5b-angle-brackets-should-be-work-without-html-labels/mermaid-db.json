@@ -1,0 +1,21 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "a",
+      "label": "**Plain text**:\n  5 &gt; 3 &amp;&amp; 2 &lt; 4",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "b",
+      "label": "**Markdown**:<br> 5 &gt; 3 &amp;&amp; 2 &lt; 4",
+      "labelType": "markdown",
+      "shape": "square"
+    }
+  ]
+}

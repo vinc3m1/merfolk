@@ -1,0 +1,65 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "grp",
+      "id": "L_X_grp_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "X",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "Q",
+      "id": "L_P_Q_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "P",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "grp",
+      "labelType": "text",
+      "nodes": [
+        "Q",
+        "P"
+      ],
+      "title": "Hand Drawn Group"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "X",
+      "label": "X",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "grp",
+      "label": "grp",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "P",
+      "label": "P",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "Q",
+      "label": "Q",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

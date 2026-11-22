@@ -1,0 +1,9 @@
+{
+  "description": "Flowchart end-to-end test, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/8326-should-merge-repeated-subgraph-id-with-nested-subgraph.mmd",
+  "stages": [
+    "mermaidDb"
+  ]
+}

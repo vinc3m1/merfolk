@@ -1,0 +1,17 @@
+{
+  "description": "Verifies that the `div-rect`, `div-proc`, `divided-rectangle`, and `divided-process` names all render the same divided-rectangle process shape.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-shape-data",
+    "swift": "unsupported-shape-data"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/shape-alias/25-all-div-rect-div-proc-divided-rectangle-divided-process-should-render-same-shape.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

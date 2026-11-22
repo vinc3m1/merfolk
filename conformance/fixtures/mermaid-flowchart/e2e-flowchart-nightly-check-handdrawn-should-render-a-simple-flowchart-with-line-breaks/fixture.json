@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/3-should-render-a-simple-flowchart-with-line-breaks.mmd (frontmatter removed)"
+  ],
+  "description": "Checks that long node label text containing explicit <br/> line breaks wraps and renders correctly inside a rhombus node, under the hand-drawn look.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/should-render-a-simple-flowchart-with-line-breaks.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

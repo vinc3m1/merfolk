@@ -1,0 +1,100 @@
+{
+  "classDefs": [
+    {
+      "id": "class1",
+      "styles": [
+        "fill:lightblue"
+      ],
+      "textStyles": []
+    },
+    {
+      "id": "class2",
+      "styles": [
+        "fill:pink"
+      ],
+      "textStyles": []
+    },
+    {
+      "id": "larger",
+      "styles": [
+        "font-size:30px",
+        "fill:yellow"
+      ],
+      "textStyles": []
+    }
+  ],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "Node2",
+      "id": "L_Node1_Node2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "Node1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "Node3",
+      "id": "L_Node1_Node3_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "Node1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "Node4",
+      "id": "L_Node3_Node4_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "Node3",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "classes": [
+        "class1",
+        "class1"
+      ],
+      "id": "Node1",
+      "label": "Node1",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "classes": [
+        "class2"
+      ],
+      "id": "Node2",
+      "label": "Node2",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "classes": [
+        "class2"
+      ],
+      "id": "Node3",
+      "label": "Node3",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "classes": [
+        "larger"
+      ],
+      "id": "Node4",
+      "label": "I am a circle",
+      "labelType": "text",
+      "shape": "circle"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "Cloudfront",
+      "id": "L_Cloudwatch_Cloudfront_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "Cloudwatch",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "Route53",
+      "id": "L_Cloudfront_Route53_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "Cloudfront",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "icon": "aws:arch-amazon-cloudwatch",
+      "id": "Cloudwatch",
+      "label": "",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "icon": "aws:arch-amazon-route-53",
+      "id": "Cloudfront",
+      "label": "",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "icon": "aws:arch-amazon-eks-cloud",
+      "id": "Route53",
+      "label": "",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

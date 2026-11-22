@@ -1,0 +1,116 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_A_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "E",
+      "id": "L_A_E_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "L_A_D_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "@A@",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "B",
+      "label": "@for@ B@",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "C",
+      "label": "@for@ c@",
+      "labelType": "markdown",
+      "shape": null
+    },
+    {
+      "id": "E",
+      "label": "@for@ E@",
+      "labelType": "markdown",
+      "shape": "diamond"
+    },
+    {
+      "id": "D",
+      "label": "@for@ D@",
+      "labelType": "string",
+      "shape": "circle"
+    },
+    {
+      "id": "H1",
+      "label": "@for@ H@",
+      "labelType": "string",
+      "shape": "hexagon"
+    },
+    {
+      "id": "H2",
+      "label": "@for@ H@",
+      "labelType": "markdown",
+      "shape": "hexagon"
+    },
+    {
+      "id": "Q1",
+      "label": "@for@ Q@",
+      "labelType": "string",
+      "shape": "diamond"
+    },
+    {
+      "id": "Q2",
+      "label": "@for@ Q@",
+      "labelType": "markdown",
+      "shape": "diamond"
+    },
+    {
+      "id": "AS1",
+      "label": "@for@ AS@",
+      "labelType": "string",
+      "shape": "odd"
+    },
+    {
+      "id": "AS2",
+      "label": "@for@ AS@",
+      "labelType": "markdown",
+      "shape": "odd"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "node_flowchart-elk",
+      "label": "node_flowchart-elk",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "node.flowchart-elk",
+      "label": "node.flowchart-elk",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "node-flowchart-elk",
+      "label": "node-flowchart-elk",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

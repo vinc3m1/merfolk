@@ -1,0 +1,20 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/53-handle-nested-subgraphs-with-edges-in-and-out.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies dagre layout of nested subgraphs with edges entering and leaving at multiple levels, including compound edges created with the & node-list syntax that cross subgraph boundaries, plus a cycle back to a node outside the subgraphs.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-node-list",
+    "swift": "unsupported-node-list"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/53-dagre-handle-nested-subgraphs-with-edges-in-and-out.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

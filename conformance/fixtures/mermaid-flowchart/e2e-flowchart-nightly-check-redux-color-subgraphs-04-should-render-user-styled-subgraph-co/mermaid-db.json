@@ -1,0 +1,90 @@
+{
+  "classDefs": [
+    {
+      "id": "mine",
+      "styles": [
+        "fill:#ff0000",
+        "stroke:#000000"
+      ],
+      "textStyles": []
+    }
+  ],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "Y",
+      "id": "L_X_Y_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "X",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "Z",
+      "id": "L_Y_Z_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "Y",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "One",
+      "labelType": "text",
+      "nodes": [
+        "Y",
+        "X"
+      ],
+      "title": "One"
+    },
+    {
+      "dir": null,
+      "id": "Two",
+      "labelType": "text",
+      "nodes": [
+        "Z"
+      ],
+      "title": "Two"
+    }
+  ],
+  "vertices": [
+    {
+      "classes": [
+        "mine"
+      ],
+      "id": "X",
+      "label": "node",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "Y",
+      "label": "node",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "Z",
+      "label": "node",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "Two",
+      "label": "Two",
+      "labelType": "text",
+      "shape": null,
+      "styles": [
+        "fill:#00ff00",
+        "stroke:#0000ff"
+      ]
+    }
+  ]
+}

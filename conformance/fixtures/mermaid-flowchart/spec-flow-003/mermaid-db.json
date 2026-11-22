@@ -1,0 +1,32 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "sender",
+      "id": "L_endpoint_sender_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "endpoint",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "endpoint",
+      "label": "endpoint",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "sender",
+      "label": "sender",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

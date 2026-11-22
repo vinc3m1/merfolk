@@ -1,0 +1,39 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "RL",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "File Handling",
+      "labelType": "markdown",
+      "shape": "manual-file"
+    },
+    {
+      "id": "B",
+      "label": "User Input",
+      "labelType": "markdown",
+      "shape": "manual-input"
+    },
+    {
+      "id": "C",
+      "label": "Multiple Documents",
+      "labelType": "markdown",
+      "shape": "docs"
+    },
+    {
+      "id": "D",
+      "label": "Process Automation",
+      "labelType": "markdown",
+      "shape": "procs"
+    },
+    {
+      "id": "E",
+      "label": "Paper Records",
+      "labelType": "markdown",
+      "shape": "paper-tape"
+    }
+  ]
+}

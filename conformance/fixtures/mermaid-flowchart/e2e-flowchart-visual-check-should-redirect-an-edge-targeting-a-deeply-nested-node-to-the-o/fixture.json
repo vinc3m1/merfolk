@@ -1,0 +1,17 @@
+{
+  "description": "Verifies that an edge (Start --> A) targeting a node deeply nested inside two levels of subgraphs (Inner within Outer) gets redirected to point at the outermost subgraph once that outer subgraph is collapsed (outer@{ view: collapsed }), rather than pointing at a hidden internal node.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-shape-data",
+    "swift": "unsupported-shape-data"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/should-redirect-an-edge-targeting-a-deeply-nested-node-to-the-outermost-collapsed-subgraph.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

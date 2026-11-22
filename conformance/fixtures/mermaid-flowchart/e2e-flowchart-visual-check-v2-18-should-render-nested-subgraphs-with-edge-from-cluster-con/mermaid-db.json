@@ -1,0 +1,139 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "a",
+      "id": "L_bsub_a_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "bsub",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "a",
+      "id": "L_da_a_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "da",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "asub",
+      "labelType": "text",
+      "nodes": [
+        "aa"
+      ],
+      "title": "asub"
+    },
+    {
+      "dir": null,
+      "id": "dsub",
+      "labelType": "text",
+      "nodes": [
+        "da"
+      ],
+      "title": "dsub"
+    },
+    {
+      "dir": null,
+      "id": "csub",
+      "labelType": "text",
+      "nodes": [
+        "dsub"
+      ],
+      "title": "csub"
+    },
+    {
+      "dir": null,
+      "id": "gsub",
+      "labelType": "text",
+      "nodes": [
+        "ga",
+        "abc",
+        "abcd"
+      ],
+      "title": "gsub"
+    },
+    {
+      "dir": null,
+      "id": "fsub",
+      "labelType": "text",
+      "nodes": [
+        "gsub"
+      ],
+      "title": "fsub"
+    },
+    {
+      "dir": null,
+      "id": "esub",
+      "labelType": "text",
+      "nodes": [
+        "fsub"
+      ],
+      "title": "esub"
+    },
+    {
+      "dir": null,
+      "id": "bsub",
+      "labelType": "text",
+      "nodes": [
+        "csub",
+        "esub"
+      ],
+      "title": "bsub"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "aa",
+      "label": "aa",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "a",
+      "label": "a",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "da",
+      "label": "da",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "ga",
+      "label": "ga",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "abc",
+      "label": "abc",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "abcd",
+      "label": "abcd",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "bsub",
+      "label": "bsub",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

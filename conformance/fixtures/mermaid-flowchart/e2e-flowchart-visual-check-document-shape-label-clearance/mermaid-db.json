@@ -1,0 +1,64 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_B_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "L_C_D_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "aaaaaa bbbbbb cccccc dddddd eeeeee ffffff gggggg hhhhhh",
+      "labelType": "markdown",
+      "shape": "doc"
+    },
+    {
+      "id": "B",
+      "label": "aaaaaa bbbbbb cccccc dddddd eeeeee ffffff gggggg hhhhhh",
+      "labelType": "markdown",
+      "shape": "docs"
+    },
+    {
+      "id": "C",
+      "label": "aaaaaa bbbbbb cccccc dddddd eeeeee ffffff gggggg hhhhhh",
+      "labelType": "markdown",
+      "shape": "lin-doc"
+    },
+    {
+      "id": "D",
+      "label": "aaaaaa bbbbbb cccccc dddddd eeeeee ffffff gggggg hhhhhh",
+      "labelType": "markdown",
+      "shape": "tag-doc"
+    }
+  ]
+}

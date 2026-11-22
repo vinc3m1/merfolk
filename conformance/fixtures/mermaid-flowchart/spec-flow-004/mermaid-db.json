@@ -1,0 +1,32 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "monograph",
+      "id": "L_blend_monograph_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "blend",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "blend",
+      "label": "blend",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "monograph",
+      "label": "monograph",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

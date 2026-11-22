@@ -1,0 +1,41 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "BB",
+      "id": "L_AA_BB_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "AA",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "AA",
+      "label": "AA",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "BB",
+      "label": "BB",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "A",
+      "label": "A",
+      "labelType": "text",
+      "shape": null,
+      "styles": [
+        "fill:#f00"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "A",
+      "id": "L_0node_A_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "0node",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "0node",
+      "label": "0node",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "A",
+      "label": "A",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

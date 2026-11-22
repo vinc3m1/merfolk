@@ -1,0 +1,43 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "A2",
+      "id": "L_A1_A2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": "TD",
+      "id": "WithTD",
+      "labelType": "text",
+      "nodes": [
+        "A2",
+        "A1"
+      ],
+      "title": "WithTD"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "A1",
+      "label": "A1",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "A2",
+      "label": "A2",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "classDefs": [
+    {
+      "id": "default",
+      "styles": [
+        "fill:#fff",
+        "color:black",
+        "stroke:black"
+      ],
+      "textStyles": [
+        "color:black"
+      ]
+    }
+  ],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "published",
+      "id": "L_source_published_0",
+      "label": "automatic processing",
+      "labelType": "text",
+      "length": 1,
+      "start": "source",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "source",
+      "label": "Edit /packages/mermaid/src/docs",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "published",
+      "label": "View /docs which will be published on Official Website",
+      "labelType": "string",
+      "shape": "square"
+    }
+  ]
+}

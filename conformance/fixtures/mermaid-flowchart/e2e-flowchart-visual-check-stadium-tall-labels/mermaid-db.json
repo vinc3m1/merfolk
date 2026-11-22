@@ -1,0 +1,96 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_B_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "R",
+      "id": "L_B_R_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "L_C_D_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "E",
+      "id": "L_C_E_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "Short",
+      "labelType": "text",
+      "shape": "stadium"
+    },
+    {
+      "id": "B",
+      "label": "A long stadium label that wraps into many lines without losing its circular end caps or letting text cross the border",
+      "labelType": "text",
+      "shape": "stadium"
+    },
+    {
+      "id": "C",
+      "label": "One<br>Two<br>Three<br>Four<br>Five<br>Six<br>Seven<br>Eight<br>Nine<br>Ten<br>Eleven<br>Twelve",
+      "labelType": "text",
+      "shape": "stadium"
+    },
+    {
+      "id": "R",
+      "label": "A long stadium label that wraps into many lines without losing its circular end caps or letting text cross the border",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "D",
+      "label": "Done",
+      "labelType": "text",
+      "shape": "stadium"
+    },
+    {
+      "id": "E",
+      "label": "Another path",
+      "labelType": "text",
+      "shape": "stadium"
+    }
+  ]
+}

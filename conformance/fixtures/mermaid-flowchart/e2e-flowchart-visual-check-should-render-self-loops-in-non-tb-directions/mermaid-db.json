@@ -1,0 +1,97 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "A",
+      "id": "L_A_A_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "B1",
+      "id": "L_B1_B1_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C1",
+      "id": "L_C1_C1_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "C1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "B1",
+      "id": "L_A_B1_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C1",
+      "id": "L_B1_C1_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": "BT",
+      "id": "B",
+      "labelType": "text",
+      "nodes": [
+        "B1"
+      ],
+      "title": "BT subgraph"
+    },
+    {
+      "dir": "RL",
+      "id": "C",
+      "labelType": "text",
+      "nodes": [
+        "C1"
+      ],
+      "title": "RL subgraph"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "LR loop",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "B1",
+      "label": "BT loop",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "C1",
+      "label": "RL loop",
+      "labelType": "text",
+      "shape": "square"
+    }
+  ]
+}

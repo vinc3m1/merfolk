@@ -1,0 +1,20 @@
+{
+  "alsoFrom": [
+    "obsidianmd/pele@3a2f075 tests/corpus/flowchart-docs.json entry 39"
+  ],
+  "description": "Flowchart documentation example, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-shape-data",
+    "swift": "unsupported-shape-data"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/docs/syntax/flowchart.md block 39",
+  "stages": [
+    "mermaidDb"
+  ]
+}

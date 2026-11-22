@@ -1,0 +1,27 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "n0",
+      "label": "h-cyl",
+      "labelType": "markdown",
+      "shape": "h-cyl"
+    },
+    {
+      "id": "n1",
+      "label": "das",
+      "labelType": "markdown",
+      "shape": "das"
+    },
+    {
+      "id": "n2",
+      "label": "horizontal-cylinder",
+      "labelType": "markdown",
+      "shape": "horizontal-cylinder"
+    }
+  ]
+}

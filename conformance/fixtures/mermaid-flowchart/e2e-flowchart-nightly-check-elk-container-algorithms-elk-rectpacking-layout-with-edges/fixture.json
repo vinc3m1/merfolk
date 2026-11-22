@@ -1,0 +1,9 @@
+{
+  "description": "Exercises the elk.rectpacking sub-algorithm, which, like elk.box, returns no edge sections, forcing every edge onto the straight-line fallback.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/elk-container-algorithms/elk-rectpacking-layout-with-edges.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

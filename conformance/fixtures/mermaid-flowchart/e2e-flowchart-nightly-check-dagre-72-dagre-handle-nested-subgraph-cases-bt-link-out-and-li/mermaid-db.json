@@ -1,0 +1,90 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "BT",
+  "edges": [
+    {
+      "end": "sub2",
+      "id": "L_sub1_sub2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "sub1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "S2",
+      "id": "L_S1_S2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "S1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "sub4",
+      "id": "L_sub1_sub4_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "sub1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "S1",
+      "labelType": "text",
+      "nodes": [
+        "sub2",
+        "sub1"
+      ],
+      "title": "S1"
+    },
+    {
+      "dir": null,
+      "id": "S2",
+      "labelType": "text",
+      "nodes": [
+        "sub4"
+      ],
+      "title": "S2"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "sub1",
+      "label": "sub1",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "sub2",
+      "label": "sub2",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "sub4",
+      "label": "sub4",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "S1",
+      "label": "S1",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "S2",
+      "label": "S2",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

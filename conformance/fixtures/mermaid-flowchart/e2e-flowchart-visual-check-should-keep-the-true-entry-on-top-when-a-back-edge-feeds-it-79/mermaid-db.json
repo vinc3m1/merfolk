@@ -1,0 +1,106 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "new_york",
+      "id": "L_stockholm_new_york_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "stockholm",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "san_francisco",
+      "id": "L_new_york_san_francisco_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "new_york",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "decide",
+      "id": "L_san_francisco_decide_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "san_francisco",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "end_decision",
+      "id": "L_decide_end_decision_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "decide",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "format_json",
+      "id": "L_end_decision_format_json_0",
+      "label": "Yes",
+      "labelType": "text",
+      "length": 1,
+      "start": "end_decision",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "stockholm",
+      "id": "L_end_decision_stockholm_0",
+      "label": "No",
+      "labelType": "text",
+      "length": 1,
+      "start": "end_decision",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "san_francisco",
+      "label": "Check San Francisco time",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "stockholm",
+      "label": "Check the current local time in Stockholm",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "new_york",
+      "label": "Check New York time",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "decide",
+      "label": "Propose a meeting slot",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "end_decision",
+      "label": "End?",
+      "labelType": "string",
+      "shape": "diamond"
+    },
+    {
+      "id": "format_json",
+      "label": "Format JSON",
+      "labelType": "string",
+      "shape": "square"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "R",
+      "label": "R",
+      "labelType": "text",
+      "shape": null,
+      "styles": [
+        "background:#fff",
+        "border:1px solid red"
+      ]
+    }
+  ]
+}

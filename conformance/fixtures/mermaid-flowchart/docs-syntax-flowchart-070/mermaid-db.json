@@ -1,0 +1,19 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "assetHeight": 60,
+      "constraint": "on",
+      "id": "A",
+      "img": "https://mermaid.js.org/favicon.svg",
+      "label": "My example image label",
+      "labelType": "markdown",
+      "pos": "t",
+      "shape": null
+    }
+  ]
+}

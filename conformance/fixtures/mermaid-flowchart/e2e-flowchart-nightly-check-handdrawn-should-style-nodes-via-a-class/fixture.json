@@ -1,0 +1,20 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/5-should-style-nodes-via-a-class.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies that a classDef applied to several nodes via a class statement correctly sets fill, text color, font-weight, and stroke on each of them, under the hand-drawn look.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-classDef",
+    "swift": "unsupported-classDef"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/should-style-nodes-via-a-class.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

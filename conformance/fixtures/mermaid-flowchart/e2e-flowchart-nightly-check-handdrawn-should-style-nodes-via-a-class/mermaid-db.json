@@ -1,0 +1,106 @@
+{
+  "classDefs": [
+    {
+      "id": "processHead",
+      "styles": [
+        "fill:#888888",
+        "color:white",
+        "font-weight:bold",
+        "stroke-width:3px",
+        "stroke:#001f3f"
+      ],
+      "textStyles": [
+        "color:white"
+      ]
+    }
+  ],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "1B",
+      "id": "L_1A_1B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "1A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "1C",
+      "id": "L_1B_1C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "1B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "L_1C_D_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "1C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "E",
+      "id": "L_1C_E_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "1C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "classes": [
+        "processHead"
+      ],
+      "id": "1A",
+      "label": "1A",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "classes": [
+        "processHead"
+      ],
+      "id": "1B",
+      "label": "1B",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "1C",
+      "label": "1C",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "classes": [
+        "processHead"
+      ],
+      "id": "D",
+      "label": "D",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "classes": [
+        "processHead"
+      ],
+      "id": "E",
+      "label": "E",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

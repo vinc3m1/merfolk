@@ -1,0 +1,692 @@
+{
+  "classDefs": [
+    {
+      "id": "org",
+      "styles": [
+        "fill:#111827",
+        "color:#ffffff",
+        "stroke:#111827"
+      ],
+      "textStyles": [
+        "color:#ffffff"
+      ]
+    },
+    {
+      "id": "group",
+      "styles": [
+        "fill:#f9fafb",
+        "stroke:#d1d5db",
+        "color:#111827"
+      ],
+      "textStyles": [
+        "color:#111827"
+      ]
+    },
+    {
+      "id": "repo",
+      "styles": [
+        "fill:#ffffff",
+        "stroke:#6b7280",
+        "color:#111827"
+      ],
+      "textStyles": [
+        "color:#111827"
+      ]
+    }
+  ],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "product",
+      "id": "L_org_product_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "org",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "core",
+      "id": "L_org_core_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "org",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "collaboration",
+      "id": "L_org_collaboration_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "org",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "content",
+      "id": "L_org_content_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "org",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "integrations",
+      "id": "L_org_integrations_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "org",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "platform",
+      "id": "L_org_platform_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "org",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "editor",
+      "id": "L_app_editor_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "app",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "visual",
+      "id": "L_app_visual_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "app",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "ai",
+      "id": "L_app_ai_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "app",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "mermaidjs",
+      "id": "L_editor_mermaidjs_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "editor",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "parser",
+      "id": "L_visual_parser_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "visual",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "parser",
+      "id": "L_ai_parser_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "ai",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "mermaidjs",
+      "id": "L_renderer_mermaidjs_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "renderer",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "renderer",
+      "id": "L_sharing_renderer_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "sharing",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "mermaidjs",
+      "id": "L_docs_mermaidjs_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "docs",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "templates",
+      "id": "L_marketing_templates_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "marketing",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "auth",
+      "id": "L_app_auth_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "app",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "teams",
+      "id": "L_app_teams_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "app",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "billing",
+      "id": "L_app_billing_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "app",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "analytics",
+      "id": "L_app_analytics_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "app",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "publicapi",
+      "id": "L_github_publicapi_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "github",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "sharing",
+      "id": "L_slack_sharing_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "slack",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "templates",
+      "id": "L_jira_templates_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "jira",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "app",
+      "id": "L_design_app_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "design",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "marketing",
+      "id": "L_design_marketing_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "design",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "app",
+      "id": "L_infra_app_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "infra",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "renderer",
+      "id": "L_infra_renderer_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "infra",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "auth",
+      "id": "L_infra_auth_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "infra",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "product",
+      "labelType": "string",
+      "nodes": [
+        "app",
+        "editor",
+        "ai",
+        "visual"
+      ],
+      "title": "Product experience"
+    },
+    {
+      "dir": null,
+      "id": "core",
+      "labelType": "string",
+      "nodes": [
+        "mermaidjs",
+        "renderer",
+        "parser"
+      ],
+      "title": "Core diagram engine"
+    },
+    {
+      "dir": null,
+      "id": "collaboration",
+      "labelType": "string",
+      "nodes": [
+        "auth",
+        "teams",
+        "comments",
+        "sharing"
+      ],
+      "title": "Collaboration and accounts"
+    },
+    {
+      "dir": null,
+      "id": "content",
+      "labelType": "string",
+      "nodes": [
+        "marketing",
+        "docs",
+        "templates",
+        "blog"
+      ],
+      "title": "Content and growth"
+    },
+    {
+      "dir": null,
+      "id": "integrations",
+      "labelType": "string",
+      "nodes": [
+        "github",
+        "slack",
+        "jira",
+        "api"
+      ],
+      "title": "Integrations"
+    },
+    {
+      "dir": null,
+      "id": "platform",
+      "labelType": "string",
+      "nodes": [
+        "design",
+        "analytics",
+        "billing",
+        "infra"
+      ],
+      "title": "Platform and infrastructure"
+    }
+  ],
+  "vertices": [
+    {
+      "classes": [
+        "org"
+      ],
+      "id": "org",
+      "label": "GitHub org: Mermaid Chart",
+      "labelType": "string",
+      "shape": "square",
+      "styles": [
+        "fill:#111827",
+        "color:#ffffff",
+        "stroke:#111827"
+      ]
+    },
+    {
+      "classes": [
+        "repo"
+      ],
+      "id": "app",
+      "label": "mermaid-chart-app\\nMain web application",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "classes": [
+        "repo"
+      ],
+      "id": "editor",
+      "label": "editor\\nDiagram creation and editing",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "classes": [
+        "repo"
+      ],
+      "id": "ai",
+      "label": "ai-assistant\\nPrompting, generation, repair, editing",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "classes": [
+        "repo"
+      ],
+      "id": "visual",
+      "label": "visual-editor\\nCanvas and visual diagram controls",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "classes": [
+        "repo"
+      ],
+      "id": "mermaidjs",
+      "label": "mermaid-js / mermaid\\nOpen-source rendering engine",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "classes": [
+        "repo"
+      ],
+      "id": "renderer",
+      "label": "renderer-service\\nServer-side diagram rendering",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "classes": [
+        "repo"
+      ],
+      "id": "parser",
+      "label": "diagram-parser\\nSyntax validation and transformation",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "classes": [
+        "repo"
+      ],
+      "id": "auth",
+      "label": "auth-service\\nLogin, SSO, workspace access",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "classes": [
+        "repo"
+      ],
+      "id": "teams",
+      "label": "workspace-service\\nTeams, permissions, org settings",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "classes": [
+        "repo"
+      ],
+      "id": "comments",
+      "label": "comments-service\\nFeedback and review flows",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "classes": [
+        "repo"
+      ],
+      "id": "sharing",
+      "label": "sharing-service\\nLinks, embeds, exports",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "classes": [
+        "repo"
+      ],
+      "id": "marketing",
+      "label": "marketing-site\\nNew public website",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "classes": [
+        "repo"
+      ],
+      "id": "docs",
+      "label": "docs\\nProduct docs and Mermaid syntax guides",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "classes": [
+        "repo"
+      ],
+      "id": "templates",
+      "label": "templates\\nDiagram examples and starter content",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "classes": [
+        "repo"
+      ],
+      "id": "blog",
+      "label": "blog-content\\nLaunches, guides, SEO content",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "classes": [
+        "repo"
+      ],
+      "id": "github",
+      "label": "github-integration\\nRepo, PR, and markdown workflows",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "classes": [
+        "repo"
+      ],
+      "id": "slack",
+      "label": "slack-integration\\nSharing and notifications",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "classes": [
+        "repo"
+      ],
+      "id": "jira",
+      "label": "jira-integration\\nIssue and workflow diagrams",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "classes": [
+        "repo"
+      ],
+      "id": "api",
+      "label": "public-api\\nExternal diagram generation API",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "classes": [
+        "repo"
+      ],
+      "id": "design",
+      "label": "design-system\\nUI components, tokens, icons",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "classes": [
+        "repo"
+      ],
+      "id": "analytics",
+      "label": "analytics-pipeline\\nProduct usage and funnel events",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "classes": [
+        "repo"
+      ],
+      "id": "billing",
+      "label": "billing-service\\nPlans, seats, invoices",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "classes": [
+        "repo"
+      ],
+      "id": "infra",
+      "label": "infrastructure\\nIaC, CI/CD, environments",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "product",
+      "label": "product",
+      "labelType": "text",
+      "shape": null,
+      "styles": [
+        "fill:#eeeefb",
+        "stroke:#d1d5db",
+        "color:#111827"
+      ]
+    },
+    {
+      "id": "core",
+      "label": "core",
+      "labelType": "text",
+      "shape": null,
+      "styles": [
+        "fill:#eeeefb",
+        "stroke:#d1d5db",
+        "color:#111827"
+      ]
+    },
+    {
+      "id": "collaboration",
+      "label": "collaboration",
+      "labelType": "text",
+      "shape": null,
+      "styles": [
+        "fill:#eeeefb",
+        "stroke:#d1d5db",
+        "color:#111827"
+      ]
+    },
+    {
+      "id": "content",
+      "label": "content",
+      "labelType": "text",
+      "shape": null,
+      "styles": [
+        "fill:#eeeefb",
+        "stroke:#d1d5db",
+        "color:#111827"
+      ]
+    },
+    {
+      "id": "integrations",
+      "label": "integrations",
+      "labelType": "text",
+      "shape": null,
+      "styles": [
+        "fill:#eeeefb",
+        "stroke:#d1d5db",
+        "color:#111827"
+      ]
+    },
+    {
+      "id": "platform",
+      "label": "platform",
+      "labelType": "text",
+      "shape": null,
+      "styles": [
+        "fill:#eeeefb",
+        "stroke:#d1d5db",
+        "color:#111827"
+      ]
+    },
+    {
+      "classes": [
+        "repo"
+      ],
+      "id": "publicapi",
+      "label": "public-api",
+      "labelType": "string",
+      "shape": "square"
+    }
+  ]
+}

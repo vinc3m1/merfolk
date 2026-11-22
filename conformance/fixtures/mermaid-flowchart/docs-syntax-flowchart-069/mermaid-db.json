@@ -1,0 +1,19 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "assetHeight": 60,
+      "form": "square",
+      "icon": "fa:user",
+      "id": "A",
+      "label": "User Icon",
+      "labelType": "markdown",
+      "pos": "t",
+      "shape": null
+    }
+  ]
+}

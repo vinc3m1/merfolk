@@ -1,0 +1,32 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "World",
+      "id": "L_Hello_World_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "Hello",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "Hello",
+      "label": "Hello",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "World",
+      "label": "World",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

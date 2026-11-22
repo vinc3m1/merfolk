@@ -1,0 +1,21 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "n0",
+      "label": "dbl-circ",
+      "labelType": "markdown",
+      "shape": "dbl-circ"
+    },
+    {
+      "id": "n1",
+      "label": "double-circle",
+      "labelType": "markdown",
+      "shape": "double-circle"
+    }
+  ]
+}

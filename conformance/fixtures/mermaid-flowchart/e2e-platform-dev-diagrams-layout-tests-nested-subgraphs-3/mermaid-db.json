@@ -1,0 +1,133 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "b",
+      "id": "L_a_b_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "a",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "d",
+      "id": "L_c_d_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "c",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "X",
+      "id": "L_Y_X_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "Y",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "P",
+      "id": "L_X_P_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "X",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "Y",
+      "id": "L_P_Y_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "P",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "X",
+      "labelType": "text",
+      "nodes": [
+        "b",
+        "a"
+      ],
+      "title": "X"
+    },
+    {
+      "dir": null,
+      "id": "Y",
+      "labelType": "text",
+      "nodes": [
+        "d",
+        "c"
+      ],
+      "title": "Y"
+    },
+    {
+      "dir": null,
+      "id": "Z",
+      "labelType": "text",
+      "nodes": [
+        "X",
+        "Y"
+      ],
+      "title": "Z"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "a",
+      "label": "a",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "b",
+      "label": "b",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "c",
+      "label": "c",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "d",
+      "label": "d",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "Y",
+      "label": "Y",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "X",
+      "label": "X",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "P",
+      "label": "P",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

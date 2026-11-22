@@ -1,0 +1,195 @@
+{
+  "classDefs": [
+    {
+      "id": "start",
+      "styles": [
+        "fill:#eef2ff",
+        "stroke:#3730a3",
+        "color:#111827"
+      ],
+      "textStyles": [
+        "color:#111827"
+      ]
+    },
+    {
+      "id": "work",
+      "styles": [
+        "fill:#ecfeff",
+        "stroke:#0e7490",
+        "color:#0f172a"
+      ],
+      "textStyles": [
+        "color:#0f172a"
+      ]
+    },
+    {
+      "id": "error",
+      "styles": [
+        "fill:#fee2e2",
+        "stroke:#b91c1c",
+        "color:#7f1d1d"
+      ],
+      "textStyles": [
+        "color:#7f1d1d"
+      ]
+    }
+  ],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "Parse",
+      "id": "L_Start_Parse_0",
+      "label": "normal red label",
+      "labelType": "text",
+      "length": 1,
+      "start": "Start",
+      "stroke": "normal",
+      "style": [
+        "stroke:red",
+        "stroke-width:4px",
+        "color:red",
+        "fill:none"
+      ],
+      "type": "arrow_point"
+    },
+    {
+      "end": "Validate",
+      "id": "L_Start_Validate_0",
+      "label": "thick blue label",
+      "labelType": "text",
+      "length": 1,
+      "start": "Start",
+      "stroke": "thick",
+      "style": [
+        "stroke:blue",
+        "stroke-width:6px",
+        "color:blue",
+        "fill:none"
+      ],
+      "type": "arrow_point"
+    },
+    {
+      "end": "Validate",
+      "id": "L_Parse_Validate_0",
+      "label": "dashed green label",
+      "labelType": "text",
+      "length": 1,
+      "start": "Parse",
+      "stroke": "dotted",
+      "style": [
+        "stroke:green",
+        "stroke-width:3px",
+        "color:green",
+        "fill:none"
+      ],
+      "type": "arrow_point"
+    },
+    {
+      "end": "Render",
+      "id": "L_Validate_Render_0",
+      "label": "yes",
+      "labelType": "text",
+      "length": 1,
+      "start": "Validate",
+      "stroke": "normal",
+      "style": [
+        "stroke:purple",
+        "stroke-width:2px",
+        "color:purple",
+        "fill:none"
+      ],
+      "type": "arrow_point"
+    },
+    {
+      "end": "Error",
+      "id": "L_Validate_Error_0",
+      "label": "no",
+      "labelType": "text",
+      "length": 1,
+      "start": "Validate",
+      "stroke": "normal",
+      "style": [
+        "stroke:orange",
+        "stroke-width:2px",
+        "color:orange",
+        "fill:none"
+      ],
+      "type": "arrow_point"
+    },
+    {
+      "end": "Spacer",
+      "id": "L_Render_Spacer_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "Render",
+      "stroke": "invisible",
+      "type": "arrow_open"
+    },
+    {
+      "end": "Error",
+      "id": "L_Spacer_Error_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "Spacer",
+      "stroke": "invisible",
+      "type": "arrow_open"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "classes": [
+        "start"
+      ],
+      "id": "Start",
+      "label": "Start",
+      "labelType": "text",
+      "shape": "stadium"
+    },
+    {
+      "classes": [
+        "work"
+      ],
+      "id": "Parse",
+      "label": "Parse Input",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "classes": [
+        "work"
+      ],
+      "id": "Validate",
+      "label": "Valid?",
+      "labelType": "text",
+      "shape": "diamond"
+    },
+    {
+      "classes": [
+        "work"
+      ],
+      "id": "Render",
+      "label": "Render SVG",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "classes": [
+        "error"
+      ],
+      "id": "Error",
+      "label": "Show Error",
+      "labelType": "text",
+      "shape": "subroutine"
+    },
+    {
+      "id": "Spacer",
+      "label": "Layout-only Spacer",
+      "labelType": "text",
+      "shape": "square"
+    }
+  ]
+}

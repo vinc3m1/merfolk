@@ -1,0 +1,27 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "n0",
+      "label": "lean-r",
+      "labelType": "markdown",
+      "shape": "lean-r"
+    },
+    {
+      "id": "n1",
+      "label": "lean-right",
+      "labelType": "markdown",
+      "shape": "lean-right"
+    },
+    {
+      "id": "n2",
+      "label": "in-out",
+      "labelType": "markdown",
+      "shape": "in-out"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "subcontainer-sibling",
+      "id": "L_subcontainer-child_subcontainer-sibling_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "subcontainer-child",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "subcontainer",
+      "labelType": "text",
+      "nodes": [
+        "subcontainer-child"
+      ],
+      "title": "subcontainer"
+    },
+    {
+      "dir": null,
+      "id": "main",
+      "labelType": "text",
+      "nodes": [
+        "subcontainer",
+        "subcontainer-sibling"
+      ],
+      "title": "main"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "subcontainer-child",
+      "label": "subcontainer-child",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "subcontainer-sibling",
+      "label": "subcontainer-sibling",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

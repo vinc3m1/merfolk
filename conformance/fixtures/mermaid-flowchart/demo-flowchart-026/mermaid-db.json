@@ -1,0 +1,157 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "B1",
+      "id": "L_A1_B1_0",
+      "label": "Multi<br>Line",
+      "labelType": "text",
+      "length": 1,
+      "start": "A1",
+      "stroke": "normal",
+      "style": [
+        "stroke:DarkGray",
+        "stroke-width:2px",
+        "fill:none"
+      ],
+      "type": "arrow_point"
+    },
+    {
+      "end": "D1",
+      "id": "L_C1_D1_0",
+      "label": "Multi<br>Line",
+      "labelType": "text",
+      "length": 1,
+      "start": "C1",
+      "stroke": "normal",
+      "style": [
+        "stroke:DarkGray",
+        "stroke-width:2px",
+        "fill:none"
+      ],
+      "type": "arrow_point"
+    },
+    {
+      "end": "F1",
+      "id": "L_E1_F1_0",
+      "label": "Multi<br>Line",
+      "labelType": "text",
+      "length": 1,
+      "start": "E1",
+      "stroke": "normal",
+      "style": [
+        "stroke:DarkGray",
+        "stroke-width:2px",
+        "fill:none"
+      ],
+      "type": "arrow_point"
+    },
+    {
+      "end": "B2",
+      "id": "L_A2_B2_0",
+      "label": "Multi<br>Line",
+      "labelType": "text",
+      "length": 1,
+      "start": "A2",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D2",
+      "id": "L_C2_D2_0",
+      "label": "Multi<br>Line",
+      "labelType": "text",
+      "length": 1,
+      "start": "C2",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "F2",
+      "id": "L_E2_F2_0",
+      "label": "Multi<br>Line",
+      "labelType": "text",
+      "length": 1,
+      "start": "E2",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A1",
+      "label": "Multi<br>Line",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "B1",
+      "label": "Multi<br>Line",
+      "labelType": "text",
+      "shape": "round"
+    },
+    {
+      "id": "C1",
+      "label": "Multi<br>Line",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "D1",
+      "label": "Multi<br>Line",
+      "labelType": "text",
+      "shape": "round"
+    },
+    {
+      "id": "E1",
+      "label": "Multi<br>Line",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "F1",
+      "label": "Multi<br>Line",
+      "labelType": "text",
+      "shape": "round"
+    },
+    {
+      "id": "A2",
+      "label": "Multi<br>Line",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "B2",
+      "label": "Multi<br>Line",
+      "labelType": "text",
+      "shape": "round"
+    },
+    {
+      "id": "C2",
+      "label": "Multi<br>Line",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "D2",
+      "label": "Multi<br>Line",
+      "labelType": "text",
+      "shape": "round"
+    },
+    {
+      "id": "E2",
+      "label": "Multi<br>Line",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "F2",
+      "label": "Multi<br>Line",
+      "labelType": "text",
+      "shape": "round"
+    }
+  ]
+}

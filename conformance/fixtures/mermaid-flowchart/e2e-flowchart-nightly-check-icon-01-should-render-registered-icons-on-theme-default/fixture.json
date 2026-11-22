@@ -1,0 +1,15 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/icon/04-should-render-registered-icons-on-theme-forest.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/icon/05-should-render-registered-icons-on-theme-dark.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/icon/07-should-render-registered-icons-on-theme-base.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/icon/10-should-render-registered-icons-on-theme-neutral.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies that a custom icon registered via mermaid's icon-pack API (fa:fa-bell, not the live Font Awesome library) renders correctly inside a single node label under the default theme.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/icon/01-should-render-registered-icons-on-theme-default.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

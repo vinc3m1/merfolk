@@ -1,0 +1,170 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "slash",
+      "id": "L_feature_slash_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "feature",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "slash",
+      "id": "L_bug_slash_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "bug",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "slash",
+      "id": "L_chore_slash_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "chore",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "slash",
+      "id": "L_docs_slash_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "docs",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "2945",
+      "id": "L_slash_2945_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "slash",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "underscore",
+      "id": "L_2945_underscore_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "2945",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "1123",
+      "id": "L_slash_1123_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "slash",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "underscore",
+      "id": "L_1123_underscore_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "1123",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "short_description_1",
+      "id": "L_underscore_short_description_1_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "underscore",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "short_description_2",
+      "id": "L_underscore_short_description_2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "underscore",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "feature",
+      "label": "feature",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "slash",
+      "label": "/",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "bug",
+      "label": "bug",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "chore",
+      "label": "chore",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "docs",
+      "label": "docs",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "2945",
+      "label": "2945",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "underscore",
+      "label": "_",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "1123",
+      "label": "1123",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "short_description_1",
+      "label": "state-diagram-new-arrow-florbs",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "short_description_2",
+      "label": "fix_random_ugly_red_text",
+      "labelType": "string",
+      "shape": "square"
+    }
+  ]
+}

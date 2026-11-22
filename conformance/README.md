@@ -12,9 +12,12 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-16T05:32-08:00 (`sceneDiagnostics` stage, for a diagram too large to lay out; Kotlin first, then Swift)
 - **Revised**: 2026-11-16T05:55-08:00 (parser choice 14: `.` in dotted and `=` in thick edge labels; Kotlin first, then Swift)
 - **Revised**: 2026-11-21T19:04-08:00 (subgraphs: clusters in `model.json`, the `flowchart-subgraph` family, subgraph choices for the parser, the streaming session and the scene; Kotlin first, Swift pending)
+- **Revised**: 2026-11-21T19:05-08:00 (the Mermaid oracle: `mermaid-flowchart` family, `mermaidDb` stage, `pendingReason`; both languages)
 - **Revised**: 2026-11-21T19:26-08:00 (subgraphs ported to Swift: parser and streaming session)
+- **Revised**: 2026-11-21T19:30-08:00 (Mermaid oracle: `pendingReason` per language and checked on every run; subgraphs compared with clusters)
 - **Revised**: 2026-11-21T19:43-08:00 (the Pele layout and cluster drawing: new `layout.json` and `scene.json` shapes, layout and scene stages on the subgraph fixtures, every layout, scene and estimate expectation regenerated; Kotlin first, Swift pending)
 - **Revised**: 2026-11-21T20:05-08:00 (the Pele layout and cluster drawing ported to Swift; nothing in the corpus is pending)
+- **Revised**: 2026-11-21T20:25-08:00 (Mermaid oracle merged with both languages' subgraphs: Swift compares clusters too, and both agree with Mermaid on the same 536 `mermaid-flowchart` fixtures)
 
 ## Running
 
@@ -62,8 +65,10 @@ A fixture is any directory under `fixtures/` that holds a `fixture.json`. Its na
 | `description` | yes | One sentence: what the fixture pins down. |
 | `provenance` | yes | Where it came from: `hand-written for merfolk`, or the Mermaid end-to-end test file and case it was taken from. |
 | `licence` | yes | The licence of the source text, for example `MIT` for fixtures taken from Mermaid. |
-| `mermaid` | with a `diagnostics` stage | `"accept"` or `"reject"`: what `mermaid.parse` in Mermaid 12.2.0 does with `source.mmd` (see [the Mermaid verdict](#the-mermaid-verdict)). |
+| `mermaid` | with a `diagnostics` or `mermaidDb` stage | `"accept"` or `"reject"`: what `mermaid.parse` in Mermaid 12.2.0 does with `source.mmd` (see [the Mermaid verdict](#the-mermaid-verdict)). |
 | `mermaidException` | no | Why strict mode disagrees with `mermaid` on purpose, in one phrase. |
+| `pendingReason` | no | Per language, why a pending fixture fails there: `{"kotlin": "unsupported-edge", "swift": "unsupported-edge"}`, each one of [the oracle categories](#categories). Only for languages in `pendingIn`; a `mermaidDb` fixture needs one for each. |
+| `mermaidError`, `alsoFrom` | no | Written by `tools/oracle/`: the first line of Mermaid's error, and the other places the same source was found. Runners ignore them. |
 | `limits` | no | Parser limits for this fixture: any of `maxSourceLength`, `maxNodes`, `maxEdges`, `maxSubgraphDepth`, `maxSubgraphs` (integers); the rest keep their defaults. |
 
 Later fixtures add keys for the viewport and the planner policy (section 6.1 of the doc); runners ignore keys they do not use. There is no parse-mode key: every source is parsed in both modes.
@@ -81,6 +86,7 @@ Later fixtures add keys for the viewport and the planner policy (section 6.1 of 
 | `hits.json` | `source.mmd` | points and the element each should hit (optional) | not yet |
 | `stream.json` | `source.mmd`, `steps.json` | `StreamingSession.update(source, isFinal)` for each step: render or not, the cut, ids, held-back diagnostics | both languages |
 | `estimate.json` | `source.mmd` | `Merfolk.estimatedSize(source, width)` at two widths | both languages |
+| `mermaidDb` (no `mermaidDb.json`) | `source.mmd`, `mermaid-db.json` | the strict model against Mermaid's recorded database (see [the Mermaid oracle](#the-mermaid-oracle)); never regenerated | both languages |
 
 A fixture may stop at any stage. A runner that meets a stage it does not support fails that fixture, so a language that is behind marks it with `pendingIn`.
 
@@ -164,7 +170,7 @@ Each step may add `"isFinal": true` (the default is false). No other keys are al
 
 Strict mode is meant to accept and reject exactly what Mermaid 12.2.0 does. Every fixture with a `diagnostics` stage records Mermaid's verdict in `mermaid`, and the runner fails the fixture when strict mode (no error diagnostics means accept) disagrees, unless `mermaidException` says why. A `mermaidException` on a fixture where the two agree also fails, so exceptions cannot go stale.
 
-How the verdicts were recorded (2026-11-16; the `flowchart-subgraph` family on 2026-11-21 the same way): `npm install --ignore-scripts mermaid@12.2.0 jsdom@25.0.1` in a scratch directory outside the repo; then, for each fixture, `mermaid.initialize({maxEdges})` with the fixture's `maxEdges` (default 500) and `await mermaid.parse(source)` in Node with a jsdom `window` (DOMPurify needs one). A thrown error is `reject`. Mermaid's flowchart database (`getVertices()`, `getEdges()`, `getDirection()`) was also compared with `model.json` by hand-run script for every accepted fixture without an exception: ids, order, shapes, labels (after `<br>` → `\n`), edge ends, heads, strokes, lengths and labels all matched. For `flowchart-subgraph` the script also compared `getSubGraphs()`: cluster ids and order, titles (after `<br>` → `\n`), directions (`TD` as `TB`), each subgraph's `nodes` as a set against `children`, and every node's and cluster's parent (the subgraph whose `nodes` lists it, as Mermaid's `getData` works it out) with `parent`. All 24 accepted fixtures without an exception matched, except `cycle` and `cycle-through-the-parent`, where merfolk leaves out the link that closes the loop on purpose (subgraph choice 9). Mermaid is not vendored; a script under `tools/oracle/` will automate this later (section 9.1 of the 2026-11-01 architecture doc).
+How the verdicts were recorded (2026-11-16; the `flowchart-subgraph` family on 2026-11-21 the same way): `npm install --ignore-scripts mermaid@12.2.0 jsdom@25.0.1` in a scratch directory outside the repo; then, for each fixture, `mermaid.initialize({maxEdges})` with the fixture's `maxEdges` (default 500) and `await mermaid.parse(source)` in Node with a jsdom `window` (DOMPurify needs one). A thrown error is `reject`. Mermaid's flowchart database (`getVertices()`, `getEdges()`, `getDirection()`) was also compared with `model.json` by hand-run script for every accepted fixture without an exception: ids, order, shapes, labels (after `<br>` → `\n`), edge ends, heads, strokes, lengths and labels all matched. For `flowchart-subgraph` the script also compared `getSubGraphs()`: cluster ids and order, titles (after `<br>` → `\n`), directions (`TD` as `TB`), each subgraph's `nodes` as a set against `children`, and every node's and cluster's parent (the subgraph whose `nodes` lists it, as Mermaid's `getData` works it out) with `parent`. All 24 accepted fixtures without an exception matched, except `cycle` and `cycle-through-the-parent`, where merfolk leaves out the link that closes the loop on purpose (subgraph choice 9). Mermaid is not vendored. Since 2026-11-21 `node tools/oracle/verify.mjs` re-records every verdict in the corpus (see [tools/oracle/README.md](../tools/oracle/README.md)).
 
 Current exceptions:
 
@@ -175,6 +181,87 @@ Current exceptions:
 | `limit-nodes` | accept | reject | Mermaid has no node limit |
 | `limit-source-length` | accept | reject | `mermaid.parse` does not check `maxTextSize`; only `render` does |
 | `flowchart-subgraph/limit-depth`, `limit-depth-by-id`, `limit-count` | accept | reject | Mermaid has no subgraph nesting or count limit |
+
+## The Mermaid oracle
+
+`fixtures/mermaid-flowchart/` holds 1,500 flowchart sources taken from Mermaid's own repository at `mermaid@12.2.0`: its end-to-end `.mmd` fixtures, documentation examples, demo pages and parser unit tests. `tools/oracle/` harvests them, de-duplicates them and records Mermaid's behaviour; [its README](../tools/oracle/README.md) says how, and gives the shape of `mermaid-db.json`. Each fixture has `source.mmd`, `fixture.json` (the `mermaid` verdict, `provenance` naming the repository, path and block, `licence` `MIT`, `stages: ["mermaidDb"]`) and, when Mermaid accepts it, `mermaid-db.json`, a projection of Mermaid's flowchart database. These fixtures measure milestone 3's goal, "accept and reject agree with Mermaid 12.2.0 on all flowchart fixtures except listed exceptions".
+
+The `mermaidDb` stage parses `source.mmd` in strict mode. The verdict is checked as for every fixture with `mermaid` (above). When both accept, the strict model is compared with `mermaid-db.json`, field by field, for what merfolk models:
+
+| merfolk | Mermaid | Rule |
+|---|---|---|
+| `direction` | `direction` | equal; `null` counts as `TB` |
+| nodes, in order | `vertices`, in order, leaving out any whose `id` is a subgraph's (Mermaid adds one when an edge names a subgraph, and draws only the cluster) | same count; `id` equal (UTF-16); `label` equal after Mermaid's `<br>`, `<br/>`, `<br />` become `\n`; `shape` `rectangle` is `square` or `null`, the other four by name; `labelType` not `markdown` |
+| edges, in order | `edges`, in order | same count; `from`/`to` are `start`/`end`; `head` `arrow` is `arrow_point`, `none` is `arrow_open`; `stroke` `solid`/`dotted`/`thick` is `normal`/`dotted`/`thick`; `length` equal; `label` `null` is `""`, otherwise as for nodes |
+| clusters, in order | `subgraphs`, in order (both inner before outer) | same count; `id` equal; `title` as a label; `direction` equal to `dir` (`TD` counts as `TB`, `null` as none); `labelType` not `markdown`; children (without the `node:`/`cluster:` prefix) the same ids as `nodes`, in any order, since Mermaid's order follows its grammar (`a1 --> a2` lists `a2` first). A model with no clusters gets one difference, `merfolk models none`: this is all the Swift runner compares until Swift's model has clusters |
+| nothing | `classDefs` | must be empty |
+| nothing | any other key (`classes`, `styles`, `link`, `tooltip`, `style`, `interpolate`, `accTitle`, …) | must be absent |
+
+Mermaid's edge ids (`L_A_B_0`) and `diagramType` are not compared. A comparison that needs a field merfolk does not have yet is a difference until the model and this stage grow it.
+
+### Categories
+
+Every `mermaidDb` fixture gets one category per language. While the two parsers support the same syntax it is the same in both:
+
+| Category | Meaning |
+|---|---|
+| `agree` | the verdicts agree and, when both accept, the models match |
+| `exception` | the verdicts differ and `mermaidException` says why |
+| `unsupported-<what>` | strict mode rejects with `MF2xxx` (syntax merfolk does not support yet) where Mermaid accepts. `<what>` comes from the first error and the source at its range: `subgraph` (also `end`, `direction`), `classDef`, `class` (also `:::`), `style`, `linkStyle`, `click`, `accessibility`, `statement`, `shape` (`MF2002`), `edge` (`MF2003`), `node-list` (`&`), `shape-data` (`@{`), `markdown`, `frontmatter`, `directive`, `elk`, `syntax` |
+| `html-label` | the models differ only in labels where either side holds `<`, `>` or `&`: Mermaid's labels went through DOMPurify (`<` becomes `&lt;`, attribute quotes change), which merfolk does not port (parser choice 3) |
+| `limit` | strict mode stops at a limit (`MF3001` to `MF3003`) |
+| `bug-rejects-valid` | strict mode rejects with a syntax error (`MF1xxx`) a source Mermaid accepts |
+| `bug-accepts-invalid` | strict mode accepts a source Mermaid rejects |
+| `bug-model-differs` | both accept but the models differ beyond labels with HTML |
+| `bug-internal-error` | `MF9001`, or the stage could not run |
+
+Each runner prints a table after its summary line, for example `mermaid oracle (kotlin): 1500 fixtures, 536 agree` and one line per category. With `MERFOLK_ORACLE_REPORT=<file>` in the environment it also writes one line per fixture: `name`, category and a detail (strict mode's first error, or the first model difference), separated by tabs. For Kotlin run `MERFOLK_ORACLE_REPORT=/tmp/r.tsv ./gradlew :merfolk-core:test --tests '*ConformanceTest' --rerun`.
+
+### Pending markers in this family
+
+A fixture that fails is marked `pendingIn` with a `pendingReason` for that language, so CI passes while merfolk catches up, and a fixture that starts to pass fails the build until its marker goes. A normal run also fails a pending fixture whose recorded reason for the language is not the category it gets now: a fixture that moves on, to a later construct or to a `bug-*` category, cannot hide behind an old reason. The regenerators manage these markers here (they do not in other families): `./gradlew :merfolk-core:regenFixtures` sets `"kotlin"` in `pendingIn` exactly when the fixture fails in Kotlin, and `pendingReason.kotlin` to Kotlin's category while it does; the Swift regenerator does the same for `"swift"` and leaves Kotlin's entry alone, and the other way round. Each key goes once no language is left in it. So after a parser change, run both regenerators and review the `fixture.json` diff: markers that disappear are new agreement, a changed `pendingReason` is a fixture that now stops at a later construct. A `bug-*` reason is a real disagreement to fix or to turn into a `mermaidException`. Milestone 3 is done when no marker here is left.
+
+### Agreement on 2026-11-21
+
+1,500 fixtures; Mermaid accepts 1,473 and rejects 27. Strict mode rejects all 27 too. Both languages now have subgraphs and give every fixture the same category:
+
+| | Kotlin and Swift |
+|---|---|
+| strict mode accepts | 512 |
+| models match exactly | 509 |
+| verdicts agree | 539 (35.9%) |
+
+| Category | Kotlin and Swift |
+|---|---|
+| `agree` | 536 |
+| `unsupported-edge` | 290 |
+| `unsupported-shape` | 268 |
+| `unsupported-shape-data` | 163 |
+| `unsupported-directive` | 44 |
+| `unsupported-node-list` | 44 |
+| `unsupported-click` | 38 |
+| `unsupported-classDef` | 28 |
+| `unsupported-linkStyle` | 18 |
+| `unsupported-style` | 18 |
+| `unsupported-frontmatter` | 17 |
+| `unsupported-class` | 12 |
+| `unsupported-markdown` | 10 |
+| `unsupported-accessibility` | 6 |
+| `unsupported-elk` | 4 |
+| `html-label` | 3 |
+| `bug-rejects-valid` | 1 |
+
+`html-label`: `spec-flow-013` (`A(<)`, Mermaid `&lt;`), `platform-xss22-001` (DOMPurify rewrote attribute quotes) and `docs-community-e2e-tests-001` (DOMPurify dropped `<diagram-type>` from a subgraph title). `bug-rejects-valid`: `e2e-flowchart-visual-check-4023-…`, `<img src="…">` inside `[ ]`, which Mermaid's attribute-quote rewriting makes legal; not ported, parser choice 2.
+
+By origin (fixtures, of which `agree`): Mermaid's parser tests 921 (349), the flowchart e2e folders 228 (77), other e2e 93 (42), docs 140 (42), demo pages 63 (16), platform pages 55 (10).
+
+No source merfolk claims to support disagrees: every verdict difference but the last row stops at an `MF2xxx` construct, and all 107 subgraph sources strict mode accepts match Mermaid's subgraphs (`docs-community-e2e-tests-001` up to its HTML title).
+
+There is no CI job for the oracle: the recorded verdicts and databases are in the corpus, so CI checks merfolk against them on every run, and re-recording needs Node and Mermaid (`tools/oracle/README.md`; `verify.mjs` re-records and fails on any change).
+
+### Attribution
+
+The sources in `fixtures/mermaid-flowchart/` are taken from [mermaid-js/mermaid](https://github.com/mermaid-js/mermaid) at tag `mermaid@12.2.0` (commit `1fb7869`), MIT licence, Copyright (c) 2014 - 2022 Knut Sveidqvist. Pele's docs corpus ([obsidianmd/pele](https://github.com/obsidianmd/pele) at `3a2f075`, MIT licence, Copyright (c) 2026 kepano) was also harvested, but every entry is a copy of a Mermaid docs example, so none appears under its own name. `mermaid-db.json` files are Mermaid's output on those sources.
 
 ## Comparison rules
 
@@ -201,6 +288,7 @@ A feature lands in both languages in the same milestone, but either may go first
 - A fixture pending in the *other* language is run normally and must pass.
 - Unknown language names in `pendingIn` fail the build.
 - A milestone is not done while any marker remains.
+- In `mermaid-flowchart/` the markers say how far merfolk is from Mermaid, carry a `pendingReason`, and are set by the regenerators (see [pending markers in this family](#pending-markers-in-this-family)).
 
 ## Serialisation
 
@@ -222,7 +310,7 @@ Input files (`fixture.json`, `request.json`) are ordinary JSON and need not be c
 | Kotlin | `cd kotlin && ./gradlew :merfolk-core:regenFixtures` |
 | Swift | `MERFOLK_REGEN_FIXTURES=1 swift test --filter ConformanceTests` |
 
-Each rewrites `<stage>.json` for every fixture not pending in that language and every stage it supports, including missing expected files of new fixtures. Review the diff like code. Running both regenerators in turn must leave the tree unchanged.
+Each rewrites `<stage>.json` for every fixture not pending in that language and every stage it supports, including missing expected files of new fixtures, and the `pendingIn` and `pendingReason` of `mermaid-flowchart/` fixtures. Review the diff like code. Running both regenerators in turn must leave the tree unchanged.
 
 ## Adding a fixture
 

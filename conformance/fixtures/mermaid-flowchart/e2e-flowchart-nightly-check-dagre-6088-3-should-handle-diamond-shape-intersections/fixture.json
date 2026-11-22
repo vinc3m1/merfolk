@@ -1,0 +1,9 @@
+{
+  "description": "Flat (non-nested) version of the duplicate-edge diamond-intersection test: multiple parallel edges, one labeled, between two rhombus/diamond-shaped decision nodes at the top level.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/6088-3-should-handle-diamond-shape-intersections.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

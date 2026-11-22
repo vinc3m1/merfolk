@@ -1,0 +1,162 @@
+{
+  "classDefs": [
+    {
+      "id": "someclass",
+      "styles": [
+        "fill:#f96"
+      ],
+      "textStyles": []
+    }
+  ],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "B1",
+      "id": "L_A_B1_0",
+      "label": "Get money",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "B2",
+      "id": "L_A_B2_0",
+      "label": "Get money",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "B3",
+      "id": "L_A_B3_0",
+      "label": "Get money",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_B1_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_B2_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B2",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_B3_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B3",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "L_C_D_0",
+      "label": "One",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "E",
+      "id": "L_C_E_0",
+      "label": "Two",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "F",
+      "id": "L_C_F_0",
+      "label": "Three",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "classes": [
+        "clickable",
+        "someclass"
+      ],
+      "id": "A",
+      "label": "cylindrical<br>shape<br>test",
+      "labelType": "text",
+      "link": "index.html#link-clicked",
+      "shape": "cylinder",
+      "tooltip": "link test"
+    },
+    {
+      "id": "B1",
+      "label": "Go shopping 1",
+      "labelType": "text",
+      "shape": "cylinder"
+    },
+    {
+      "id": "B2",
+      "label": "Go shopping 2",
+      "labelType": "text",
+      "shape": "cylinder"
+    },
+    {
+      "id": "B3",
+      "label": "Go shopping 3",
+      "labelType": "text",
+      "shape": "cylinder"
+    },
+    {
+      "id": "C",
+      "label": "Let me think...<br>Do I want something for work,<br>something to spend every free second with,<br>or something to get around?",
+      "labelType": "text",
+      "shape": "cylinder"
+    },
+    {
+      "id": "D",
+      "label": "Laptop",
+      "labelType": "text",
+      "shape": "cylinder"
+    },
+    {
+      "id": "E",
+      "label": "iPhone",
+      "labelType": "text",
+      "shape": "cylinder"
+    },
+    {
+      "id": "F",
+      "label": "Car",
+      "labelType": "text",
+      "shape": "cylinder"
+    }
+  ]
+}

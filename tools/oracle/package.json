@@ -1,0 +1,9 @@
+{
+  "name": "merfolk-oracle",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "jsdom": "25.0.1",
+    "mermaid": "12.2.0"
+  }
+}

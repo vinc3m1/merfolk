@@ -1,0 +1,110 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "I",
+      "id": "L_D_I_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "D",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "I",
+      "id": "L_D_I_2",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "D",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "I",
+      "id": "L_D_I_3",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "D",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "s1",
+      "labelType": "string",
+      "nodes": [
+        "D",
+        "E"
+      ],
+      "title": "APA"
+    },
+    {
+      "dir": null,
+      "id": "s3",
+      "labelType": "string",
+      "nodes": [
+        "F",
+        "I"
+      ],
+      "title": "BAPA"
+    },
+    {
+      "dir": null,
+      "id": "s8",
+      "labelType": "string",
+      "nodes": [
+        "s1",
+        "s3"
+      ],
+      "title": "APA"
+    },
+    {
+      "dir": null,
+      "id": "s0",
+      "labelType": "string",
+      "nodes": [
+        "s8"
+      ],
+      "title": "APA"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "a",
+      "label": "a",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "D",
+      "label": "X",
+      "labelType": "string",
+      "shape": "diamond"
+    },
+    {
+      "id": "E",
+      "label": "Q",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "F",
+      "label": "Q",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "I",
+      "label": "X",
+      "labelType": "string",
+      "shape": "diamond"
+    }
+  ]
+}

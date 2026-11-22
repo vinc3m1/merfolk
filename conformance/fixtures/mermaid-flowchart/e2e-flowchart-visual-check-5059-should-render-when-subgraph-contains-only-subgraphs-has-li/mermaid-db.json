@@ -1,0 +1,109 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "Out1",
+      "id": "L_Main_Out1_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "Main",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "Out2",
+      "id": "L_Child2_Out2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "Child2",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "Child1",
+      "labelType": "text",
+      "nodes": [
+        "Node1",
+        "Node2"
+      ],
+      "title": "Child1"
+    },
+    {
+      "dir": null,
+      "id": "Child2",
+      "labelType": "text",
+      "nodes": [
+        "Node3",
+        "Node4"
+      ],
+      "title": "Child2"
+    },
+    {
+      "dir": null,
+      "id": "Main",
+      "labelType": "text",
+      "nodes": [
+        "Child1",
+        "Child2"
+      ],
+      "title": "Main"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "Node1",
+      "label": "Node1",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "Node2",
+      "label": "Node2",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "Node3",
+      "label": "Node3",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "Node4",
+      "label": "Node4",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "Main",
+      "label": "Main",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "Out1",
+      "label": "Out1",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "Child2",
+      "label": "Child2",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "Out2",
+      "label": "Out2",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "dot.template.js",
+      "id": "L_default-index.js_dot.template.js_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "default-index.js",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "module-utl.js",
+      "id": "L_index.js_module-utl.js_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "index.js",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "default-index.js",
+      "label": "default-index.js",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "dot.template.js",
+      "label": "dot.template.js",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "index.js",
+      "label": "index.js",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "module-utl.js",
+      "label": "module-utl.js",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

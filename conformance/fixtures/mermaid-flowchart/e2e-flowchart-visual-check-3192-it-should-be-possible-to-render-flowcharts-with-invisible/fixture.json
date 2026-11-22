@@ -1,0 +1,17 @@
+{
+  "description": "Checks that the invisible-edge link syntax (~~~) connects two nodes for layout purposes without drawing any visible line or arrowhead between them.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-edge",
+    "swift": "unsupported-edge"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/3192-it-should-be-possible-to-render-flowcharts-with-invisible-edges.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

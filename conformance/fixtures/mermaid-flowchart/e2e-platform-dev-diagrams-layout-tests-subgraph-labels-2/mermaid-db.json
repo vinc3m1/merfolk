@@ -1,0 +1,117 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "RL",
+  "edges": [
+    {
+      "end": "a2",
+      "id": "L_a1_a2_0",
+      "label": "I am a long label",
+      "labelType": "text",
+      "length": 1,
+      "start": "a1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "a2",
+      "id": "L_a1_a2_2",
+      "label": "Another long label",
+      "labelType": "text",
+      "length": 1,
+      "start": "a1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "a1",
+      "id": "L_a3_a1_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "a3",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "a2",
+      "id": "L_a3_a2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "a3",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "a3",
+      "id": "L_a3_a3_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "a3",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "a4",
+      "id": "L_a3_a4_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "a3",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "a4",
+      "id": "L_a1_a4_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "a1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "one",
+      "labelType": "text",
+      "nodes": [
+        "a2",
+        "a1",
+        "a3",
+        "a4"
+      ],
+      "title": "one"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "a1",
+      "label": "Iam a node with a super long label",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "a2",
+      "label": "I am another node with a mega long label",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "a3",
+      "label": "a3",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "a4",
+      "label": "a4",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

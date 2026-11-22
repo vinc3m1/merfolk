@@ -1,0 +1,79 @@
+{
+  "classDefs": [
+    {
+      "id": "foo",
+      "styles": [
+        "stroke:#f00"
+      ],
+      "textStyles": []
+    },
+    {
+      "id": "bar",
+      "styles": [
+        "stroke:#0f0"
+      ],
+      "textStyles": []
+    },
+    {
+      "id": "foobar",
+      "styles": [
+        "stroke:#00f"
+      ],
+      "textStyles": []
+    }
+  ],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "C",
+      "id": "L_A_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_B_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "classes": [
+        "foo"
+      ],
+      "id": "A",
+      "label": "A",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "classes": [
+        "bar"
+      ],
+      "id": "B",
+      "label": "B",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "classes": [
+        "foobar"
+      ],
+      "id": "C",
+      "label": "C",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

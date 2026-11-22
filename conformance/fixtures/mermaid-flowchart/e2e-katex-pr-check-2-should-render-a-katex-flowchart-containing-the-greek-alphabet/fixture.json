@@ -1,0 +1,9 @@
+{
+  "description": "Simple two-node flowchart whose labels are KaTeX expressions listing the full lowercase and uppercase Greek alphabet, testing Greek-letter glyph coverage in math labels.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/katex/pr-check/2-should-render-a-katex-flowchart-containing-the-greek-alphabet.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

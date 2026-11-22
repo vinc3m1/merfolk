@@ -1,0 +1,56 @@
+{
+  "classDefs": [
+    {
+      "id": "foo",
+      "styles": [
+        "fill:lightblue",
+        "color:green",
+        "stroke:#FF9E2C",
+        "font-weight:bold"
+      ],
+      "textStyles": [
+        "color:green"
+      ]
+    }
+  ],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "bar",
+      "id": "L_foo_bar_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "foo",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "foo",
+      "label": "foo",
+      "labelType": "text",
+      "shape": null,
+      "styles": [
+        "fill:#F99",
+        "stroke-width:2px",
+        "stroke:#F0F"
+      ]
+    },
+    {
+      "id": "bar",
+      "label": "bar",
+      "labelType": "text",
+      "shape": null,
+      "styles": [
+        "fill:#999",
+        "color: #00ff00",
+        " stroke-width:10px",
+        "stroke:#0F0"
+      ]
+    }
+  ]
+}

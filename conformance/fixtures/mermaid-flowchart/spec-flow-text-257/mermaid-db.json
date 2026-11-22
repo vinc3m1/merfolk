@@ -1,0 +1,32 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A_end_node_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A_end_node",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A_end_node",
+      "label": "A_end_node",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "B",
+      "label": "This node has a end as text",
+      "labelType": "text",
+      "shape": "lean_left"
+    }
+  ]
+}

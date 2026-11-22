@@ -1,0 +1,126 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "b",
+      "id": "L_a_b_0",
+      "label": "1o",
+      "labelType": "text",
+      "length": 1,
+      "start": "a",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "c",
+      "id": "L_a_c_0",
+      "label": "2o",
+      "labelType": "text",
+      "length": 1,
+      "start": "a",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "d",
+      "id": "L_a_d_0",
+      "label": "3o",
+      "labelType": "text",
+      "length": 1,
+      "start": "a",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "a",
+      "id": "L_g_a_0",
+      "label": "2i",
+      "labelType": "text",
+      "length": 1,
+      "start": "g",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "a",
+      "id": "L_d_a_0",
+      "label": "1i",
+      "labelType": "text",
+      "length": 1,
+      "start": "d",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "a",
+      "id": "L_h_a_0",
+      "label": "3i",
+      "labelType": "text",
+      "length": 1,
+      "start": "h",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "d",
+      "id": "L_b_d_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "b",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "d",
+      "id": "L_c_d_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "c",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "a",
+      "label": "The **cat** in the hat",
+      "labelType": "markdown",
+      "shape": "diamond"
+    },
+    {
+      "id": "b",
+      "label": "b",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "c",
+      "label": "c",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "d",
+      "label": "The dog in the hog",
+      "labelType": "text",
+      "shape": "round"
+    },
+    {
+      "id": "g",
+      "label": "g",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "h",
+      "label": "h",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

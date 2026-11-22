@@ -1,0 +1,122 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "web_sources",
+      "id": "L_brief_web_sources_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "brief",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "academic_sources",
+      "id": "L_web_sources_academic_sources_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "web_sources",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "expert_voices",
+      "id": "L_academic_sources_expert_voices_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "academic_sources",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "synthesize",
+      "id": "L_expert_voices_synthesize_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "expert_voices",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "decision",
+      "id": "L_synthesize_decision_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "synthesize",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "brief",
+      "id": "L_decision_brief_0",
+      "label": "Needs completion",
+      "labelType": "text",
+      "length": 1,
+      "start": "decision",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "format_output",
+      "id": "L_decision_format_output_0",
+      "label": "If complete",
+      "labelType": "text",
+      "length": 1,
+      "start": "decision",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "brief",
+      "label": "brief",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "web_sources",
+      "label": "web_sources",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "academic_sources",
+      "label": "academic_sources",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "expert_voices",
+      "label": "expert_voices",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "synthesize",
+      "label": "synthesize",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "decision",
+      "label": "decision",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "format_output",
+      "label": "format_output",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

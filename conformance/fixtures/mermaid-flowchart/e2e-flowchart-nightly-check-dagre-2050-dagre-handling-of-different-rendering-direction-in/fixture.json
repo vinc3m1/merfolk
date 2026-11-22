@@ -1,0 +1,14 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/2050-handling-of-different-rendering-direction-in-subgraphs.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/should-render-subgraphs-with-title-margins-set-lr-and-htmllabels-set-to-false.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/should-render-subgraphs-with-title-margins-set-lr.mmd (frontmatter removed)"
+  ],
+  "description": "Checks that a subgraph can declare its own layout direction independent of the parent flowchart's direction, and that dagre lays out the nested subgraph accordingly.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/2050-dagre-handling-of-different-rendering-direction-in-subgraphs.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

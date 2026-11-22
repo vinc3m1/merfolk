@@ -1,0 +1,160 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "pr_label",
+      "id": "L_start_pr_label_0",
+      "label": "PR → develop",
+      "labelType": "string",
+      "length": 1,
+      "start": "start",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "release_label",
+      "id": "L_start_release_label_0",
+      "label": "PR → master",
+      "labelType": "string",
+      "length": 1,
+      "start": "start",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "push_develop",
+      "id": "L_start_push_develop_0",
+      "label": "Push to develop<br>(e.g. a PR merge)",
+      "labelType": "string",
+      "length": 1,
+      "start": "start",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "push_master",
+      "id": "L_start_push_master_0",
+      "label": "Push to master",
+      "labelType": "string",
+      "length": 1,
+      "start": "start",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "nightly_run",
+      "id": "L_start_nightly_run_0",
+      "label": "Scheduled (daily) or<br>manual 'simulated nightly'",
+      "labelType": "string",
+      "length": 1,
+      "start": "start",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "pr_scoped",
+      "id": "L_pr_label_pr_scoped_0",
+      "label": "yes, or PR just opened",
+      "labelType": "text",
+      "length": 1,
+      "start": "pr_label",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "blocked1",
+      "id": "L_pr_label_blocked1_0",
+      "label": "no",
+      "labelType": "text",
+      "length": 1,
+      "start": "pr_label",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "gated",
+      "id": "L_release_label_gated_0",
+      "label": "yes, or PR just opened",
+      "labelType": "text",
+      "length": 1,
+      "start": "release_label",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "blocked2",
+      "id": "L_release_label_blocked2_0",
+      "label": "no",
+      "labelType": "text",
+      "length": 1,
+      "start": "release_label",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "start",
+      "label": "What triggered this run?",
+      "labelType": "string",
+      "shape": "diamond"
+    },
+    {
+      "id": "pr_label",
+      "label": "'run pr tests'<br>label set?",
+      "labelType": "string",
+      "shape": "diamond"
+    },
+    {
+      "id": "release_label",
+      "label": "'run release test'<br>label set?",
+      "labelType": "string",
+      "shape": "diamond"
+    },
+    {
+      "id": "push_develop",
+      "label": "pr-check tier only",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "push_master",
+      "label": "pr-check + nightly-check tiers",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "nightly_run",
+      "label": "pr-check + nightly-check tiers",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "pr_scoped",
+      "label": "pr-check tier only",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "blocked1",
+      "label": "e2e skipped —<br>required check fails",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "gated",
+      "label": "pr-check + nightly-check tiers<br>(visual-check excluded — see Applitools)",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "blocked2",
+      "label": "e2e skipped —<br>required check fails",
+      "labelType": "string",
+      "shape": "square"
+    }
+  ]
+}

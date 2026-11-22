@@ -1,0 +1,239 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "N01",
+      "id": "L_N00_N01_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "N00",
+      "stroke": "normal",
+      "type": "arrow_open"
+    },
+    {
+      "end": "N02",
+      "id": "L_N00_N02_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "N00",
+      "stroke": "normal",
+      "type": "arrow_open"
+    },
+    {
+      "end": "N03",
+      "id": "L_N00_N03_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "N00",
+      "stroke": "normal",
+      "type": "arrow_open"
+    },
+    {
+      "end": "N04",
+      "id": "L_N00_N04_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "N00",
+      "stroke": "normal",
+      "type": "arrow_open"
+    },
+    {
+      "end": "N05",
+      "id": "L_N00_N05_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "N00",
+      "stroke": "normal",
+      "type": "arrow_open"
+    },
+    {
+      "end": "N11",
+      "id": "L_N00_N11_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "N00",
+      "stroke": "normal",
+      "type": "arrow_open"
+    },
+    {
+      "end": "N12",
+      "id": "L_N00_N12_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "N00",
+      "stroke": "normal",
+      "type": "arrow_open"
+    },
+    {
+      "end": "N13",
+      "id": "L_N00_N13_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "N00",
+      "stroke": "normal",
+      "type": "arrow_open"
+    },
+    {
+      "end": "N22",
+      "id": "L_N00_N22_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "N00",
+      "stroke": "normal",
+      "type": "arrow_open"
+    },
+    {
+      "end": "N22",
+      "id": "L_N11_N22_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "N11",
+      "stroke": "normal",
+      "type": "arrow_open"
+    },
+    {
+      "end": "N22",
+      "id": "L_N11_N22_2",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "N11",
+      "stroke": "normal",
+      "type": "arrow_open"
+    },
+    {
+      "end": "N22",
+      "id": "L_N11_N22_3",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "N11",
+      "stroke": "normal",
+      "type": "arrow_open"
+    },
+    {
+      "end": "N22",
+      "id": "L_N11_N22_4",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "N11",
+      "stroke": "normal",
+      "type": "arrow_open"
+    },
+    {
+      "end": "N22",
+      "id": "L_N11_N22_5",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "N11",
+      "stroke": "normal",
+      "type": "arrow_open"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "G1",
+      "labelType": "text",
+      "nodes": [
+        "N00",
+        "N11",
+        "N12",
+        "N13"
+      ],
+      "title": "G1"
+    },
+    {
+      "dir": null,
+      "id": "G2",
+      "labelType": "text",
+      "nodes": [
+        "N21",
+        "N22"
+      ],
+      "title": "G2"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "N00",
+      "label": "N00",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "N11",
+      "label": "N11",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "N12",
+      "label": "N12",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "N13",
+      "label": "N13",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "N21",
+      "label": "N21",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "N22",
+      "label": "N22",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "N01",
+      "label": "N01",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "N02",
+      "label": "N02",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "N03",
+      "label": "N03",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "N04",
+      "label": "N04",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "N05",
+      "label": "N05",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

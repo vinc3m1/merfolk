@@ -1,0 +1,144 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "A",
+      "id": "L_A_A_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "B1",
+      "id": "L_B1_B1_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C2",
+      "id": "L_C2_C2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "C2",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D1",
+      "id": "L_D1_D1_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "D1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "L_D_D_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "D",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C1",
+      "id": "L_C1_C1_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "C1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "B",
+      "labelType": "text",
+      "nodes": [
+        "B1"
+      ],
+      "title": "B"
+    },
+    {
+      "dir": null,
+      "id": "D",
+      "labelType": "text",
+      "nodes": [
+        "D1"
+      ],
+      "title": "D"
+    },
+    {
+      "dir": null,
+      "id": "C1",
+      "labelType": "text",
+      "nodes": [
+        "C2",
+        "D"
+      ],
+      "title": "C1"
+    },
+    {
+      "dir": null,
+      "id": "C",
+      "labelType": "text",
+      "nodes": [
+        "C1"
+      ],
+      "title": "C"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "A",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "B1",
+      "label": "B1",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "C2",
+      "label": "C2",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "D1",
+      "label": "D1",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "D",
+      "label": "D",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "C1",
+      "label": "C1",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

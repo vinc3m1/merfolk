@@ -1,0 +1,27 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "call.node",
+      "label": "call.node",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "call-node",
+      "label": "call-node",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "call/node",
+      "label": "call/node",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

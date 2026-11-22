@@ -1,0 +1,48 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "changes",
+      "id": "L_branch_changes_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "branch",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "submit",
+      "id": "L_changes_submit_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "changes",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "branch",
+      "label": "Checkout a New Branch",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "changes",
+      "label": "Make Changes",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "submit",
+      "label": "Submit a PR",
+      "labelType": "text",
+      "shape": "square"
+    }
+  ]
+}

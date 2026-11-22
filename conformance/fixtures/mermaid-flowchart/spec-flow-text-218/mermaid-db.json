@@ -1,0 +1,32 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A__top_node_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A__top_node",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A__top_node",
+      "label": "A__top_node",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "B",
+      "label": "This node has a _top as text",
+      "labelType": "text",
+      "shape": "inv_trapezoid"
+    }
+  ]
+}

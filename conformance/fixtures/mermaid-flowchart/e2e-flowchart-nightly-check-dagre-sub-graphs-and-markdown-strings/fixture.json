@@ -1,0 +1,20 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/sub-graphs-and-markdown-strings.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies that markdown-string formatting (bold text via **) works not only in node and edge labels but also in a subgraph's own title, with htmlLabels enabled.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-directive",
+    "swift": "unsupported-directive"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/sub-graphs-and-markdown-strings.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

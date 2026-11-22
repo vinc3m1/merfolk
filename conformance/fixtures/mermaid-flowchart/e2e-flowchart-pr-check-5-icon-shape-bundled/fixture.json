@@ -1,0 +1,17 @@
+{
+  "description": "Icon-shape node using `fa:bell`, an icon name served by the static, locally-registered `fa` pack in e2e/platform/viewer.js — not a live network fetch (matching the pattern already proven in e2e/helpers/iconShapeTests.ts).",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-shape-data",
+    "swift": "unsupported-shape-data"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/pr-check/5-icon-shape-bundled.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

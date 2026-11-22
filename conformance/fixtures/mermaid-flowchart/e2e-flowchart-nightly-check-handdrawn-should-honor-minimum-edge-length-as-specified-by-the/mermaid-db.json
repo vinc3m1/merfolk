@@ -1,0 +1,176 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "L2",
+      "id": "L_L1_L2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "L1",
+      "stroke": "normal",
+      "type": "arrow_open"
+    },
+    {
+      "end": "C",
+      "id": "L_L2_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "L2",
+      "stroke": "normal",
+      "type": "arrow_open"
+    },
+    {
+      "end": "C",
+      "id": "L_M1_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 2,
+      "start": "M1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "R2",
+      "id": "L_R1_R2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "R1",
+      "stroke": "dotted",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_R2_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "R2",
+      "stroke": "dotted",
+      "type": "double_arrow_point"
+    },
+    {
+      "end": "E1",
+      "id": "L_C_E1_0",
+      "label": "Label 1",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "E2",
+      "id": "L_C_E2_0",
+      "label": "Label 2",
+      "labelType": "text",
+      "length": 2,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "E3",
+      "id": "L_C_E3_0",
+      "label": "",
+      "labelType": "text",
+      "length": 3,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "E4",
+      "id": "L_C_E4_0",
+      "label": "",
+      "labelType": "text",
+      "length": 4,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "E5",
+      "id": "L_C_E5_0",
+      "label": "",
+      "labelType": "text",
+      "length": 5,
+      "start": "C",
+      "stroke": "thick",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "L1",
+      "label": "L1",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "L2",
+      "label": "L2",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "C",
+      "label": "C",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "M1",
+      "label": "M1",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "R1",
+      "label": "R1",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "R2",
+      "label": "R2",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "E1",
+      "label": "E1",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "E2",
+      "label": "E2",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "E3",
+      "label": "E3",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "E4",
+      "label": "E4",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "E5",
+      "label": "E5",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

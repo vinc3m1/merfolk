@@ -1,0 +1,17 @@
+{
+  "description": "Verifies that a subgraph explicitly marked collapsed (g1@{ view: collapsed }) renders as a single collapsed node while a sibling subgraph (g2) renders normally expanded with its internal nodes visible, and that the connecting edge between the two subgraphs still renders correctly.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-shape-data",
+    "swift": "unsupported-shape-data"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/should-render-a-collapsed-subgraph-alongside-an-expanded-one.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

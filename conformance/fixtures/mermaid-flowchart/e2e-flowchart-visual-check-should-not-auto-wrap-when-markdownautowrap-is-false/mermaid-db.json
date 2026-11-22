@@ -1,0 +1,21 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "angular_velocity",
+      "label": "**angular_velocity**\n  *angular_displacement / duration*\n  [rad/s, 1/s]\n  {vector}",
+      "labelType": "markdown",
+      "shape": "square"
+    },
+    {
+      "id": "frequency",
+      "label": "frequency\n  (1 / period_duration)\n  [Hz, 1/s]",
+      "labelType": "string",
+      "shape": "square"
+    }
+  ]
+}

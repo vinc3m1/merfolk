@@ -1,0 +1,187 @@
+{
+  "classDefs": [
+    {
+      "id": "green",
+      "styles": [
+        "fill:#9f6",
+        "stroke:#333",
+        "stroke-width:2px"
+      ],
+      "textStyles": []
+    },
+    {
+      "id": "orange",
+      "styles": [
+        "fill:#f96",
+        "stroke:#333",
+        "stroke-width:4px"
+      ],
+      "textStyles": []
+    }
+  ],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "ci",
+      "id": "L_sq_ci_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "sq",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "ro",
+      "id": "L_od_ro_0",
+      "label": "Two line<br>edge comment",
+      "labelType": "text",
+      "length": 1,
+      "start": "od",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "ro",
+      "id": "L_di_ro_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "di",
+      "stroke": "dotted",
+      "type": "arrow_point"
+    },
+    {
+      "end": "ro2",
+      "id": "L_di_ro2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "di",
+      "stroke": "thick",
+      "type": "arrow_point"
+    },
+    {
+      "end": "od3",
+      "id": "L_e_od3_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "e",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "f",
+      "id": "L_e_f_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "e",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "cyr2",
+      "id": "L_cyr_cyr2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "cyr",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "A",
+      "labelType": "text",
+      "nodes": [
+        "ro",
+        "od",
+        "di",
+        "ro2"
+      ],
+      "title": "A"
+    }
+  ],
+  "vertices": [
+    {
+      "classes": [
+        "green"
+      ],
+      "id": "sq",
+      "label": "Square shape",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "ci",
+      "label": "Circle shape",
+      "labelType": "text",
+      "shape": "circle"
+    },
+    {
+      "id": "od",
+      "label": "Odd shape",
+      "labelType": "text",
+      "shape": "odd"
+    },
+    {
+      "id": "ro",
+      "label": "Rounded<br>square<br>shape",
+      "labelType": "text",
+      "shape": "round"
+    },
+    {
+      "classes": [
+        "orange"
+      ],
+      "id": "di",
+      "label": "Diamond with <br> line break",
+      "labelType": "text",
+      "shape": "diamond"
+    },
+    {
+      "id": "ro2",
+      "label": "Rounded square shape",
+      "labelType": "text",
+      "shape": "round"
+    },
+    {
+      "classes": [
+        "green"
+      ],
+      "id": "e",
+      "label": "Inner / circle<br>and some odd <br>special characters",
+      "labelType": "text",
+      "shape": "circle"
+    },
+    {
+      "id": "od3",
+      "label": "Really long text with linebreak<br>in an Odd shape",
+      "labelType": "text",
+      "shape": "odd"
+    },
+    {
+      "id": "f",
+      "label": ",.?!+-*ز",
+      "labelType": "text",
+      "shape": "round"
+    },
+    {
+      "id": "cyr",
+      "label": "Cyrillic",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "cyr2",
+      "label": "Circle shape Начало",
+      "labelType": "text",
+      "shape": "circle"
+    }
+  ]
+}

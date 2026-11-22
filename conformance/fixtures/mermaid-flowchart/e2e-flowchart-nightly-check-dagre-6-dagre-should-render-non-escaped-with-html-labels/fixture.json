@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/6-should-render-non-escaped-with-html-labels.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies that when htmlLabels is enabled, an HTML tag embedded in a node label (<strong>Haiya</strong>) is rendered as actual markup (bold text) rather than escaped, connected via a thick edge.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/6-dagre-should-render-non-escaped-with-html-labels.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

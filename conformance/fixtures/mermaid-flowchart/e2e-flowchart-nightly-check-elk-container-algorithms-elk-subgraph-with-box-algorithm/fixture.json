@@ -1,0 +1,17 @@
+{
+  "description": "Verifies that a subgraph can override the diagram's default ELK layout algorithm for itself using the `@{ algorithm: … }` shape-data syntax, here setting the `grp` subgraph to elk.box while the rest of the flowchart uses the default elk algorithm.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-shape-data",
+    "swift": "unsupported-shape-data"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/elk-container-algorithms/elk-subgraph-with-box-algorithm.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

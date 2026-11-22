@@ -1,0 +1,110 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "P1.5",
+      "id": "L_P1_P1.5_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "P1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "P4",
+      "id": "L_P2_P4_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "P2",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "P6",
+      "id": "L_P3_P6_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "P3",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "P5",
+      "id": "L_P1.5_P5_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "P1.5",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "P1.5",
+      "labelType": "text",
+      "nodes": [
+        "P2",
+        "P2.5",
+        "P3"
+      ],
+      "title": "P1.5"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "P1",
+      "label": "P1",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "P1.5",
+      "label": "P1.5",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "P2",
+      "label": "P2",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "P2.5",
+      "label": "A",
+      "labelType": "text",
+      "shape": "circle"
+    },
+    {
+      "id": "P3",
+      "label": "P3",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "P4",
+      "label": "P4",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "P6",
+      "label": "P6",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "P5",
+      "label": "P5",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

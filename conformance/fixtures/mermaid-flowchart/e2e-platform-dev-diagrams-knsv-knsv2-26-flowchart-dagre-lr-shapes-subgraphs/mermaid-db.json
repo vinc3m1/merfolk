@@ -1,0 +1,229 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "Some text",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_B_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "L_C_D_0",
+      "label": "One",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "E",
+      "id": "L_C_E_0",
+      "label": "Two",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "F",
+      "id": "L_C_F_0",
+      "label": "Three",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n2",
+      "id": "L_n1_n2_0",
+      "label": "One",
+      "labelType": "text",
+      "length": 1,
+      "start": "n1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n3",
+      "id": "L_n1_n3_0",
+      "label": "Two",
+      "labelType": "text",
+      "length": 1,
+      "start": "n1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n4",
+      "id": "L_n1_n4_0",
+      "label": "Three",
+      "labelType": "text",
+      "length": 1,
+      "start": "n1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n6",
+      "id": "L_n5_n6_0",
+      "label": "One",
+      "labelType": "text",
+      "length": 1,
+      "start": "n5",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n7",
+      "id": "L_n5_n7_0",
+      "label": "Two",
+      "labelType": "text",
+      "length": 1,
+      "start": "n5",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n8",
+      "id": "L_n5_n8_0",
+      "label": "Three",
+      "labelType": "text",
+      "length": 1,
+      "start": "n5",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "s1",
+      "labelType": "string",
+      "nodes": [
+        "n1",
+        "n2",
+        "n3",
+        "n4"
+      ],
+      "title": "Untitled subgraph"
+    },
+    {
+      "dir": null,
+      "id": "s2",
+      "labelType": "string",
+      "nodes": [
+        "n5",
+        "n6",
+        "n7",
+        "n8"
+      ],
+      "title": "Untitled subgraph"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "n1",
+      "label": "Evaluate",
+      "labelType": "string",
+      "shape": "diam"
+    },
+    {
+      "id": "n2",
+      "label": "Option 1",
+      "labelType": "string",
+      "shape": "rect"
+    },
+    {
+      "id": "n3",
+      "label": "Option 2",
+      "labelType": "string",
+      "shape": "rect"
+    },
+    {
+      "id": "n4",
+      "label": "fa:fa-car Option 3",
+      "labelType": "string",
+      "shape": "rect"
+    },
+    {
+      "id": "n5",
+      "label": "Evaluate",
+      "labelType": "string",
+      "shape": "diam"
+    },
+    {
+      "id": "n6",
+      "label": "Option 1",
+      "labelType": "string",
+      "shape": "rect"
+    },
+    {
+      "id": "n7",
+      "label": "Option 2",
+      "labelType": "string",
+      "shape": "rect"
+    },
+    {
+      "id": "n8",
+      "label": "fa:fa-car Option 3",
+      "labelType": "string",
+      "shape": "rect"
+    },
+    {
+      "id": "A",
+      "label": "Start",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "B",
+      "label": "Continue",
+      "labelType": "string",
+      "shape": "round"
+    },
+    {
+      "id": "C",
+      "label": "Evaluate",
+      "labelType": "string",
+      "shape": "diamond"
+    },
+    {
+      "id": "D",
+      "label": "Option 1",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "E",
+      "label": "Option 2",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "F",
+      "label": "fa:fa-car Option 3",
+      "labelType": "string",
+      "shape": "square"
+    }
+  ]
+}

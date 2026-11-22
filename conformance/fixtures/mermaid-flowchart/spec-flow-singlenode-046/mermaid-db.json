@@ -1,0 +1,15 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "a.interpolate.node",
+      "label": "a.interpolate.node",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

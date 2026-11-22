@@ -1,0 +1,64 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "C",
+      "id": "L_B_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "L_B_D_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "E",
+      "id": "L_B_E_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "B",
+      "label": "<img src=\"https://mermaid.js.org/mermaid-logo.svg\">",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "C",
+      "label": "<img src=\"https://mermaid.js.org/mermaid-logo.svg\"> more text <img src=\"https://mermaid.js.org/mermaid-logo.svg\">",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "D",
+      "label": "<img src=\"https://mermaid.js.org/mermaid-logo.svg\"> some text",
+      "labelType": "text",
+      "shape": "round"
+    },
+    {
+      "id": "E",
+      "label": "plain",
+      "labelType": "text",
+      "shape": "round"
+    }
+  ]
+}

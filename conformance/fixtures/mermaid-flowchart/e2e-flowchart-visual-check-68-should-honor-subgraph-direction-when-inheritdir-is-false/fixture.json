@@ -1,0 +1,17 @@
+{
+  "description": "Verifies that when the flowchart.inheritDir config is set to false, a subgraph without its own explicit `direction` statement (subgraph B) does not inherit the parent flowchart's overridden direction (LR), while a subgraph that does declare its own direction (subgraph A, TB) uses that instead.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-directive",
+    "swift": "unsupported-directive"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/68-should-honor-subgraph-direction-when-inheritdir-is-false.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

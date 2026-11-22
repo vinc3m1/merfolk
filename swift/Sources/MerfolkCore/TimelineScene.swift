@@ -574,32 +574,54 @@ enum TimelineScene {
 
     private static func build(_ model: TimelineModel, _ laid: Laid, _ theme: Theme, _ report: AdaptationReport) -> Scene {
         var ops: [DrawOp] = []
-        ops.append(contentsOf: laid.axis)
         if let title = laid.title {
             ops.append(.text(SceneText.centered(title.request, title.measured, centerX: title.cx, centerY: title.cy, color: .token(Tokens.titleColor))))
         }
         let text = ColorRef.token(Tokens.nodeBorder)
-        // Reading order: as drawn (each section, then its periods, each followed by its events).
+        // Reading order: as drawn (each section, then its periods, each followed by its events). The
+        // axis is drawn first, in the first item's group, so every top-level op is an element's.
         var order: [String: Int] = [:] // lookup only, never iterated
         var byId: [String: Int] = [:] // lookup only, never iterated
         for k in 0..<laid.items.count {
             let item = laid.items[k]
             order[item.elementId] = k
             byId[item.elementId] = k
-            var group: [DrawOp] = item.extra
+            var group: [DrawOp] = k == 0 ? laid.axis : []
+            group.append(contentsOf: item.extra)
             let s = Stroke(.token(item.stroke), lineWidth, [])
             group.append(.rect(DrawOp.Rect(item.box.x, item.box.y, item.box.width, item.box.height, 0.0, .token(item.fill), s)))
             group.append(.text(SceneText.centered(item.text.request, item.text.measured, centerX: item.text.cx, centerY: item.text.cy, color: text)))
             ops.append(.group(DrawOp.Group(item.elementId, group)))
+        }
+        // A section's extent: its header and everything in it (its hit shape is the header alone).
+        var extent: [String: Box] = [:] // lookup only, never iterated
+        for item in laid.items {
+            let key: String
+            if item.kind == .cluster {
+                key = item.elementId
+            } else if let p = item.parent {
+                key = p
+            } else {
+                continue
+            }
+            let b = item.box
+            if let e = extent[key] {
+                let x0 = mn(e.x, b.x)
+                let y0 = mn(e.y, b.y)
+                extent[key] = Box(x0, y0, mx(e.x + e.width, b.x + b.width) - x0, mx(e.y + e.height, b.y + b.height) - y0)
+            } else {
+                extent[key] = b
+            }
         }
         // The element table: the periods, each followed by its events, then the sections.
         var elements: [SceneElement] = []
         for id in TimelineFamily.elementIds(model) {
             guard let k = byId[id] else { continue }
             let item = laid.items[k]
+            let bounds = item.kind == .cluster ? extent[item.elementId] ?? item.box : item.box
             elements.append(
                 SceneElement(
-                    item.elementId, item.kind, item.box, .roundedRect(HitShape.RoundedRect(item.box, 0.0)), nil, item.spoken,
+                    item.elementId, item.kind, bounds, .roundedRect(HitShape.RoundedRect(item.box, 0.0)), nil, item.spoken,
                     order[item.elementId] ?? 0, item.parent, item.range
                 )
             )

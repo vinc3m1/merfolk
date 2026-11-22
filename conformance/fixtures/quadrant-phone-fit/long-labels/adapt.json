@@ -1,0 +1,2734 @@
+[
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "axis:x",
+      "axis:y",
+      "quadrant:1",
+      "quadrant:2",
+      "quadrant:3",
+      "quadrant:4"
+    ],
+    "report": {
+      "adaptations": [
+        "fitChart"
+      ],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 14.000,
+      "fits": true,
+      "layouts": 1,
+      "measureRounds": 2,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "accessibility": {
+        "description": null,
+        "title": "Reach and engagement of the spring campaign"
+      },
+      "elements": [
+        {
+          "accessibilityLabel": "x-axis: Very low reach of the ads to Very high reach of the ads",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 100.000,
+            "width": 122.800,
+            "x": 103.600,
+            "y": 100.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 100.000,
+              "width": 122.800,
+              "x": 103.600,
+              "y": 100.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "axis:x",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 0,
+            "endColumn": 1,
+            "endLine": 1,
+            "start": 0,
+            "startColumn": 1,
+            "startLine": 1
+          }
+        },
+        {
+          "accessibilityLabel": "y-axis: Low to High interest over a long label",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 192.400,
+            "width": 80.000,
+            "x": 5.000,
+            "y": 227.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 192.400,
+              "width": 80.000,
+              "x": 5.000,
+              "y": 227.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "axis:y",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 0,
+            "endColumn": 1,
+            "endLine": 1,
+            "start": 0,
+            "startColumn": 1,
+            "startLine": 1
+          }
+        },
+        {
+          "accessibilityLabel": "Quadrant 1: We should expand right now please",
+          "accessibilityOrder": 2,
+          "bounds": {
+            "height": 130.000,
+            "width": 70.000,
+            "x": 165.000,
+            "y": 210.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 130.000,
+              "width": 70.000,
+              "x": 165.000,
+              "y": 210.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "quadrant:1",
+          "kind": "cluster",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 0,
+            "endColumn": 1,
+            "endLine": 1,
+            "start": 0,
+            "startColumn": 1,
+            "startLine": 1
+          }
+        },
+        {
+          "accessibilityLabel": "Quadrant 2: Promote it a bit more",
+          "accessibilityOrder": 3,
+          "bounds": {
+            "height": 130.000,
+            "width": 70.000,
+            "x": 95.000,
+            "y": 210.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 130.000,
+              "width": 70.000,
+              "x": 95.000,
+              "y": 210.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "quadrant:2",
+          "kind": "cluster",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 0,
+            "endColumn": 1,
+            "endLine": 1,
+            "start": 0,
+            "startColumn": 1,
+            "startLine": 1
+          }
+        },
+        {
+          "accessibilityLabel": "Quadrant 3: Look at it again",
+          "accessibilityOrder": 4,
+          "bounds": {
+            "height": 130.000,
+            "width": 70.000,
+            "x": 95.000,
+            "y": 340.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 130.000,
+              "width": 70.000,
+              "x": 95.000,
+              "y": 340.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "quadrant:3",
+          "kind": "cluster",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 0,
+            "endColumn": 1,
+            "endLine": 1,
+            "start": 0,
+            "startColumn": 1,
+            "startLine": 1
+          }
+        },
+        {
+          "accessibilityLabel": "Quadrant 4: May be made better",
+          "accessibilityOrder": 5,
+          "bounds": {
+            "height": 130.000,
+            "width": 70.000,
+            "x": 165.000,
+            "y": 340.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 130.000,
+              "width": 70.000,
+              "x": 165.000,
+              "y": 340.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "quadrant:4",
+          "kind": "cluster",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 0,
+            "endColumn": 1,
+            "endLine": 1,
+            "start": 0,
+            "startColumn": 1,
+            "startLine": 1
+          }
+        }
+      ],
+      "height": 475.000,
+      "ops": [
+        {
+          "element": "quadrant:1",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "quadrant1Fill"
+              },
+              "height": 130.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 70.000,
+              "x": 165.000,
+              "y": 210.000
+            },
+            {
+              "box": {
+                "height": 120.000,
+                "width": 57.600,
+                "x": 171.200,
+                "y": 215.000
+              },
+              "color": {
+                "token": "quadrant1TextFill"
+              },
+              "lines": [
+                {
+                  "baseline": 227.800,
+                  "end": 3,
+                  "start": 0,
+                  "width": 19.200,
+                  "x": 190.400
+                },
+                {
+                  "baseline": 247.800,
+                  "end": 10,
+                  "start": 3,
+                  "width": 57.600,
+                  "x": 171.200
+                },
+                {
+                  "baseline": 267.800,
+                  "end": 17,
+                  "start": 10,
+                  "width": 57.600,
+                  "x": 171.200
+                },
+                {
+                  "baseline": 287.800,
+                  "end": 23,
+                  "start": 17,
+                  "width": 48.000,
+                  "x": 176.000
+                },
+                {
+                  "baseline": 307.800,
+                  "end": 27,
+                  "start": 23,
+                  "width": 28.800,
+                  "x": 185.600
+                },
+                {
+                  "baseline": 327.800,
+                  "end": 33,
+                  "start": 27,
+                  "width": 57.600,
+                  "x": 171.200
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "We should expand right now please",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "quadrant:2",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "quadrant2Fill"
+              },
+              "height": 130.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 70.000,
+              "x": 95.000,
+              "y": 210.000
+            },
+            {
+              "box": {
+                "height": 80.000,
+                "width": 67.200,
+                "x": 96.400,
+                "y": 235.000
+              },
+              "color": {
+                "token": "quadrant2TextFill"
+              },
+              "lines": [
+                {
+                  "baseline": 247.800,
+                  "end": 8,
+                  "start": 0,
+                  "width": 67.200,
+                  "x": 96.400
+                },
+                {
+                  "baseline": 267.800,
+                  "end": 13,
+                  "start": 8,
+                  "width": 33.600,
+                  "x": 113.200
+                },
+                {
+                  "baseline": 287.800,
+                  "end": 17,
+                  "start": 13,
+                  "width": 28.800,
+                  "x": 115.600
+                },
+                {
+                  "baseline": 307.800,
+                  "end": 21,
+                  "start": 17,
+                  "width": 38.400,
+                  "x": 110.800
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "Promote it a bit more",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "quadrant:3",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "quadrant3Fill"
+              },
+              "height": 130.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 70.000,
+              "x": 95.000,
+              "y": 340.000
+            },
+            {
+              "box": {
+                "height": 60.000,
+                "width": 48.000,
+                "x": 106.000,
+                "y": 375.000
+              },
+              "color": {
+                "token": "quadrant3TextFill"
+              },
+              "lines": [
+                {
+                  "baseline": 387.800,
+                  "end": 5,
+                  "start": 0,
+                  "width": 38.400,
+                  "x": 110.800
+                },
+                {
+                  "baseline": 407.800,
+                  "end": 11,
+                  "start": 5,
+                  "width": 43.200,
+                  "x": 108.400
+                },
+                {
+                  "baseline": 427.800,
+                  "end": 16,
+                  "start": 11,
+                  "width": 48.000,
+                  "x": 106.000
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "Look at it again",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "quadrant:4",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "quadrant4Fill"
+              },
+              "height": 130.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 70.000,
+              "x": 165.000,
+              "y": 340.000
+            },
+            {
+              "box": {
+                "height": 60.000,
+                "width": 57.600,
+                "x": 171.200,
+                "y": 375.000
+              },
+              "color": {
+                "token": "quadrant4TextFill"
+              },
+              "lines": [
+                {
+                  "baseline": 387.800,
+                  "end": 7,
+                  "start": 0,
+                  "width": 52.800,
+                  "x": 173.600
+                },
+                {
+                  "baseline": 407.800,
+                  "end": 12,
+                  "start": 7,
+                  "width": 38.400,
+                  "x": 180.800
+                },
+                {
+                  "baseline": 427.800,
+                  "end": 18,
+                  "start": 12,
+                  "width": 57.600,
+                  "x": 171.200
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "May be made better",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 94.000,
+              "y": 210.000
+            },
+            {
+              "cmd": "L",
+              "x": 236.000,
+              "y": 210.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "quadrantExternalBorderStrokeFill"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 235.000,
+              "y": 211.000
+            },
+            {
+              "cmd": "L",
+              "x": 235.000,
+              "y": 469.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "quadrantExternalBorderStrokeFill"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 94.000,
+              "y": 470.000
+            },
+            {
+              "cmd": "L",
+              "x": 236.000,
+              "y": 470.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "quadrantExternalBorderStrokeFill"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 95.000,
+              "y": 211.000
+            },
+            {
+              "cmd": "L",
+              "x": 95.000,
+              "y": 469.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "quadrantExternalBorderStrokeFill"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 165.000,
+              "y": 211.000
+            },
+            {
+              "cmd": "L",
+              "x": 165.000,
+              "y": 469.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "quadrantInternalBorderStrokeFill"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 96.000,
+              "y": 340.000
+            },
+            {
+              "cmd": "L",
+              "x": 234.000,
+              "y": 340.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "quadrantInternalBorderStrokeFill"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "element": "axis:x",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 100.000,
+                "width": 52.800,
+                "x": 103.600,
+                "y": 100.000
+              },
+              "color": {
+                "token": "quadrantXAxisTextFill"
+              },
+              "lines": [
+                {
+                  "baseline": 112.800,
+                  "end": 5,
+                  "start": 0,
+                  "width": 38.400,
+                  "x": 110.800
+                },
+                {
+                  "baseline": 132.800,
+                  "end": 9,
+                  "start": 5,
+                  "width": 28.800,
+                  "x": 115.600
+                },
+                {
+                  "baseline": 152.800,
+                  "end": 15,
+                  "start": 9,
+                  "width": 48.000,
+                  "x": 106.000
+                },
+                {
+                  "baseline": 172.800,
+                  "end": 22,
+                  "start": 15,
+                  "width": 52.800,
+                  "x": 103.600
+                },
+                {
+                  "baseline": 192.800,
+                  "end": 25,
+                  "start": 22,
+                  "width": 28.800,
+                  "x": 115.600
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "Very low reach of the ads",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 100.000,
+                "width": 52.800,
+                "x": 173.600,
+                "y": 100.000
+              },
+              "color": {
+                "token": "quadrantXAxisTextFill"
+              },
+              "lines": [
+                {
+                  "baseline": 112.800,
+                  "end": 5,
+                  "start": 0,
+                  "width": 38.400,
+                  "x": 180.800
+                },
+                {
+                  "baseline": 132.800,
+                  "end": 10,
+                  "start": 5,
+                  "width": 38.400,
+                  "x": 180.800
+                },
+                {
+                  "baseline": 152.800,
+                  "end": 16,
+                  "start": 10,
+                  "width": 48.000,
+                  "x": 176.000
+                },
+                {
+                  "baseline": 172.800,
+                  "end": 23,
+                  "start": 16,
+                  "width": 52.800,
+                  "x": 173.600
+                },
+                {
+                  "baseline": 192.800,
+                  "end": 26,
+                  "start": 23,
+                  "width": 28.800,
+                  "x": 185.600
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "Very high reach of the ads",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "axis:y",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 20.000,
+                "width": 28.800,
+                "x": 0.600,
+                "y": 395.000
+              },
+              "color": {
+                "token": "quadrantYAxisTextFill"
+              },
+              "lines": [
+                {
+                  "baseline": 407.800,
+                  "end": 3,
+                  "start": 0,
+                  "width": 28.800,
+                  "x": 0.600
+                }
+              ],
+              "op": "text",
+              "rotation": -90.000,
+              "size": 16.000,
+              "text": "Low",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 80.000,
+                "width": 96.000,
+                "x": -3.000,
+                "y": 235.000
+              },
+              "color": {
+                "token": "quadrantYAxisTextFill"
+              },
+              "lines": [
+                {
+                  "baseline": 247.800,
+                  "end": 5,
+                  "start": 0,
+                  "width": 38.400,
+                  "x": 25.800
+                },
+                {
+                  "baseline": 267.800,
+                  "end": 14,
+                  "start": 5,
+                  "width": 76.800,
+                  "x": 6.600
+                },
+                {
+                  "baseline": 287.800,
+                  "end": 26,
+                  "start": 14,
+                  "width": 96.000,
+                  "x": -3.000
+                },
+                {
+                  "baseline": 307.800,
+                  "end": 31,
+                  "start": 26,
+                  "width": 48.000,
+                  "x": 21.000
+                }
+              ],
+              "op": "text",
+              "rotation": -90.000,
+              "size": 16.000,
+              "text": "High interest over a long label",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "box": {
+            "height": 75.000,
+            "width": 192.000,
+            "x": 24.000,
+            "y": 10.000
+          },
+          "color": {
+            "token": "quadrantTitleFill"
+          },
+          "lines": [
+            {
+              "baseline": 26.000,
+              "end": 10,
+              "start": 0,
+              "width": 102.000,
+              "x": 69.000
+            },
+            {
+              "baseline": 51.000,
+              "end": 28,
+              "start": 10,
+              "width": 192.000,
+              "x": 24.000
+            },
+            {
+              "baseline": 76.000,
+              "end": 43,
+              "start": 28,
+              "width": 174.000,
+              "x": 33.000
+            }
+          ],
+          "op": "text",
+          "size": 20.000,
+          "text": "Reach and engagement of the spring campaign",
+          "weight": 400
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#1e1a2eff",
+          "edgeLabelBackground": "#474949ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "quadrant1Fill": "#1f2020ff",
+          "quadrant1TextFill": "#e0dfdfff",
+          "quadrant2Fill": "#242525ff",
+          "quadrant2TextFill": "#dbdadaff",
+          "quadrant3Fill": "#292a2aff",
+          "quadrant3TextFill": "#d6d5d5ff",
+          "quadrant4Fill": "#2e2f2fff",
+          "quadrant4TextFill": "#d1d0d0ff",
+          "quadrantExternalBorderStrokeFill": "#ccccccff",
+          "quadrantInternalBorderStrokeFill": "#ccccccff",
+          "quadrantPointFill": "#ccccccff",
+          "quadrantPointStroke": "#00000000",
+          "quadrantPointTextFill": "#e0dfdfff",
+          "quadrantTitleFill": "#e0dfdfff",
+          "quadrantXAxisTextFill": "#e0dfdfff",
+          "quadrantYAxisTextFill": "#e0dfdfff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#f9f9fbff",
+          "edgeLabelBackground": "#ccccccff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "quadrant1Fill": "#ececfeff",
+          "quadrant1TextFill": "#28253dff",
+          "quadrant2Fill": "#f1f1ffff",
+          "quadrant2TextFill": "#232038ff",
+          "quadrant3Fill": "#f6f6ffff",
+          "quadrant3TextFill": "#1e1b33ff",
+          "quadrant4Fill": "#fbfbffff",
+          "quadrant4TextFill": "#19162eff",
+          "quadrantExternalBorderStrokeFill": "#171717ff",
+          "quadrantInternalBorderStrokeFill": "#171717ff",
+          "quadrantPointFill": "#28253dff",
+          "quadrantPointStroke": "#00000000",
+          "quadrantPointTextFill": "#28253dff",
+          "quadrantTitleFill": "#28253dff",
+          "quadrantXAxisTextFill": "#28253dff",
+          "quadrantYAxisTextFill": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [
+          "fitChart"
+        ],
+        "measurerFallback": false
+      },
+      "width": 240.000
+    },
+    "streaming": false,
+    "widthClass": "w240"
+  },
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "axis:x",
+      "axis:y",
+      "quadrant:1",
+      "quadrant:2",
+      "quadrant:3",
+      "quadrant:4"
+    ],
+    "report": {
+      "adaptations": [
+        "fitChart"
+      ],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 14.000,
+      "fits": true,
+      "layouts": 1,
+      "measureRounds": 2,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "accessibility": {
+        "description": null,
+        "title": "Reach and engagement of the spring campaign"
+      },
+      "elements": [
+        {
+          "accessibilityLabel": "x-axis: Very low reach of the ads to Very high reach of the ads",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 60.000,
+            "width": 176.800,
+            "x": 89.000,
+            "y": 75.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 60.000,
+              "width": 176.800,
+              "x": 89.000,
+              "y": 75.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "axis:x",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 0,
+            "endColumn": 1,
+            "endLine": 1,
+            "start": 0,
+            "startColumn": 1,
+            "startLine": 1
+          }
+        },
+        {
+          "accessibilityLabel": "y-axis: Low to High interest over a long label",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 196.400,
+            "width": 60.000,
+            "x": 5.000,
+            "y": 146.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 196.400,
+              "width": 60.000,
+              "x": 5.000,
+              "y": 146.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "axis:y",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 0,
+            "endColumn": 1,
+            "endLine": 1,
+            "start": 0,
+            "startColumn": 1,
+            "startLine": 1
+          }
+        },
+        {
+          "accessibilityLabel": "Quadrant 1: We should expand right now please",
+          "accessibilityOrder": 2,
+          "bounds": {
+            "height": 122.000,
+            "width": 100.000,
+            "x": 175.000,
+            "y": 145.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 122.000,
+              "width": 100.000,
+              "x": 175.000,
+              "y": 145.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "quadrant:1",
+          "kind": "cluster",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 0,
+            "endColumn": 1,
+            "endLine": 1,
+            "start": 0,
+            "startColumn": 1,
+            "startLine": 1
+          }
+        },
+        {
+          "accessibilityLabel": "Quadrant 2: Promote it a bit more",
+          "accessibilityOrder": 3,
+          "bounds": {
+            "height": 122.000,
+            "width": 100.000,
+            "x": 75.000,
+            "y": 145.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 122.000,
+              "width": 100.000,
+              "x": 75.000,
+              "y": 145.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "quadrant:2",
+          "kind": "cluster",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 0,
+            "endColumn": 1,
+            "endLine": 1,
+            "start": 0,
+            "startColumn": 1,
+            "startLine": 1
+          }
+        },
+        {
+          "accessibilityLabel": "Quadrant 3: Look at it again",
+          "accessibilityOrder": 4,
+          "bounds": {
+            "height": 122.000,
+            "width": 100.000,
+            "x": 75.000,
+            "y": 267.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 122.000,
+              "width": 100.000,
+              "x": 75.000,
+              "y": 267.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "quadrant:3",
+          "kind": "cluster",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 0,
+            "endColumn": 1,
+            "endLine": 1,
+            "start": 0,
+            "startColumn": 1,
+            "startLine": 1
+          }
+        },
+        {
+          "accessibilityLabel": "Quadrant 4: May be made better",
+          "accessibilityOrder": 5,
+          "bounds": {
+            "height": 122.000,
+            "width": 100.000,
+            "x": 175.000,
+            "y": 267.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 122.000,
+              "width": 100.000,
+              "x": 175.000,
+              "y": 267.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "quadrant:4",
+          "kind": "cluster",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 0,
+            "endColumn": 1,
+            "endLine": 1,
+            "start": 0,
+            "startColumn": 1,
+            "startLine": 1
+          }
+        }
+      ],
+      "height": 394.000,
+      "ops": [
+        {
+          "element": "quadrant:1",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "quadrant1Fill"
+              },
+              "height": 122.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 100.000,
+              "x": 175.000,
+              "y": 145.000
+            },
+            {
+              "box": {
+                "height": 80.000,
+                "width": 81.600,
+                "x": 184.200,
+                "y": 166.000
+              },
+              "color": {
+                "token": "quadrant1TextFill"
+              },
+              "lines": [
+                {
+                  "baseline": 178.800,
+                  "end": 10,
+                  "start": 0,
+                  "width": 81.600,
+                  "x": 184.200
+                },
+                {
+                  "baseline": 198.800,
+                  "end": 17,
+                  "start": 10,
+                  "width": 57.600,
+                  "x": 196.200
+                },
+                {
+                  "baseline": 218.800,
+                  "end": 27,
+                  "start": 17,
+                  "width": 81.600,
+                  "x": 184.200
+                },
+                {
+                  "baseline": 238.800,
+                  "end": 33,
+                  "start": 27,
+                  "width": 57.600,
+                  "x": 196.200
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "We should expand right now please",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "quadrant:2",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "quadrant2Fill"
+              },
+              "height": 122.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 100.000,
+              "x": 75.000,
+              "y": 145.000
+            },
+            {
+              "box": {
+                "height": 60.000,
+                "width": 67.200,
+                "x": 91.400,
+                "y": 176.000
+              },
+              "color": {
+                "token": "quadrant2TextFill"
+              },
+              "lines": [
+                {
+                  "baseline": 188.800,
+                  "end": 8,
+                  "start": 0,
+                  "width": 67.200,
+                  "x": 91.400
+                },
+                {
+                  "baseline": 208.800,
+                  "end": 17,
+                  "start": 8,
+                  "width": 67.200,
+                  "x": 91.400
+                },
+                {
+                  "baseline": 228.800,
+                  "end": 21,
+                  "start": 17,
+                  "width": 38.400,
+                  "x": 105.800
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "Promote it a bit more",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "quadrant:3",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "quadrant3Fill"
+              },
+              "height": 122.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 100.000,
+              "x": 75.000,
+              "y": 267.000
+            },
+            {
+              "box": {
+                "height": 40.000,
+                "width": 86.400,
+                "x": 81.800,
+                "y": 308.000
+              },
+              "color": {
+                "token": "quadrant3TextFill"
+              },
+              "lines": [
+                {
+                  "baseline": 320.800,
+                  "end": 11,
+                  "start": 0,
+                  "width": 86.400,
+                  "x": 81.800
+                },
+                {
+                  "baseline": 340.800,
+                  "end": 16,
+                  "start": 11,
+                  "width": 48.000,
+                  "x": 101.000
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "Look at it again",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "quadrant:4",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "quadrant4Fill"
+              },
+              "height": 122.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 100.000,
+              "x": 175.000,
+              "y": 267.000
+            },
+            {
+              "box": {
+                "height": 60.000,
+                "width": 57.600,
+                "x": 196.200,
+                "y": 298.000
+              },
+              "color": {
+                "token": "quadrant4TextFill"
+              },
+              "lines": [
+                {
+                  "baseline": 310.800,
+                  "end": 7,
+                  "start": 0,
+                  "width": 52.800,
+                  "x": 198.600
+                },
+                {
+                  "baseline": 330.800,
+                  "end": 12,
+                  "start": 7,
+                  "width": 38.400,
+                  "x": 205.800
+                },
+                {
+                  "baseline": 350.800,
+                  "end": 18,
+                  "start": 12,
+                  "width": 57.600,
+                  "x": 196.200
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "May be made better",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 74.000,
+              "y": 145.000
+            },
+            {
+              "cmd": "L",
+              "x": 276.000,
+              "y": 145.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "quadrantExternalBorderStrokeFill"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 275.000,
+              "y": 146.000
+            },
+            {
+              "cmd": "L",
+              "x": 275.000,
+              "y": 388.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "quadrantExternalBorderStrokeFill"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 74.000,
+              "y": 389.000
+            },
+            {
+              "cmd": "L",
+              "x": 276.000,
+              "y": 389.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "quadrantExternalBorderStrokeFill"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 75.000,
+              "y": 146.000
+            },
+            {
+              "cmd": "L",
+              "x": 75.000,
+              "y": 388.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "quadrantExternalBorderStrokeFill"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 175.000,
+              "y": 146.000
+            },
+            {
+              "cmd": "L",
+              "x": 175.000,
+              "y": 388.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "quadrantInternalBorderStrokeFill"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 76.000,
+              "y": 267.000
+            },
+            {
+              "cmd": "L",
+              "x": 274.000,
+              "y": 267.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "quadrantInternalBorderStrokeFill"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "element": "axis:x",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 60.000,
+                "width": 72.000,
+                "x": 89.000,
+                "y": 75.000
+              },
+              "color": {
+                "token": "quadrantXAxisTextFill"
+              },
+              "lines": [
+                {
+                  "baseline": 87.800,
+                  "end": 9,
+                  "start": 0,
+                  "width": 72.000,
+                  "x": 89.000
+                },
+                {
+                  "baseline": 107.800,
+                  "end": 18,
+                  "start": 9,
+                  "width": 72.000,
+                  "x": 89.000
+                },
+                {
+                  "baseline": 127.800,
+                  "end": 25,
+                  "start": 18,
+                  "width": 62.400,
+                  "x": 93.800
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "Very low reach of the ads",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 60.000,
+                "width": 81.600,
+                "x": 184.200,
+                "y": 75.000
+              },
+              "color": {
+                "token": "quadrantXAxisTextFill"
+              },
+              "lines": [
+                {
+                  "baseline": 87.800,
+                  "end": 10,
+                  "start": 0,
+                  "width": 81.600,
+                  "x": 184.200
+                },
+                {
+                  "baseline": 107.800,
+                  "end": 19,
+                  "start": 10,
+                  "width": 72.000,
+                  "x": 189.000
+                },
+                {
+                  "baseline": 127.800,
+                  "end": 26,
+                  "start": 19,
+                  "width": 62.400,
+                  "x": 193.800
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "Very high reach of the ads",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "axis:y",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 20.000,
+                "width": 28.800,
+                "x": 0.600,
+                "y": 318.000
+              },
+              "color": {
+                "token": "quadrantYAxisTextFill"
+              },
+              "lines": [
+                {
+                  "baseline": 330.800,
+                  "end": 3,
+                  "start": 0,
+                  "width": 28.800,
+                  "x": 0.600
+                }
+              ],
+              "op": "text",
+              "rotation": -90.000,
+              "size": 16.000,
+              "text": "Low",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 60.000,
+                "width": 120.000,
+                "x": -25.000,
+                "y": 176.000
+              },
+              "color": {
+                "token": "quadrantYAxisTextFill"
+              },
+              "lines": [
+                {
+                  "baseline": 188.800,
+                  "end": 14,
+                  "start": 0,
+                  "width": 120.000,
+                  "x": -25.000
+                },
+                {
+                  "baseline": 208.800,
+                  "end": 26,
+                  "start": 14,
+                  "width": 96.000,
+                  "x": -13.000
+                },
+                {
+                  "baseline": 228.800,
+                  "end": 31,
+                  "start": 26,
+                  "width": 48.000,
+                  "x": 11.000
+                }
+              ],
+              "op": "text",
+              "rotation": -90.000,
+              "size": 16.000,
+              "text": "High interest over a long label",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "box": {
+            "height": 50.000,
+            "width": 258.000,
+            "x": 11.000,
+            "y": 10.000
+          },
+          "color": {
+            "token": "quadrantTitleFill"
+          },
+          "lines": [
+            {
+              "baseline": 26.000,
+              "end": 24,
+              "start": 0,
+              "width": 258.000,
+              "x": 11.000
+            },
+            {
+              "baseline": 51.000,
+              "end": 43,
+              "start": 24,
+              "width": 216.000,
+              "x": 32.000
+            }
+          ],
+          "op": "text",
+          "size": 20.000,
+          "text": "Reach and engagement of the spring campaign",
+          "weight": 400
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#1e1a2eff",
+          "edgeLabelBackground": "#474949ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "quadrant1Fill": "#1f2020ff",
+          "quadrant1TextFill": "#e0dfdfff",
+          "quadrant2Fill": "#242525ff",
+          "quadrant2TextFill": "#dbdadaff",
+          "quadrant3Fill": "#292a2aff",
+          "quadrant3TextFill": "#d6d5d5ff",
+          "quadrant4Fill": "#2e2f2fff",
+          "quadrant4TextFill": "#d1d0d0ff",
+          "quadrantExternalBorderStrokeFill": "#ccccccff",
+          "quadrantInternalBorderStrokeFill": "#ccccccff",
+          "quadrantPointFill": "#ccccccff",
+          "quadrantPointStroke": "#00000000",
+          "quadrantPointTextFill": "#e0dfdfff",
+          "quadrantTitleFill": "#e0dfdfff",
+          "quadrantXAxisTextFill": "#e0dfdfff",
+          "quadrantYAxisTextFill": "#e0dfdfff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#f9f9fbff",
+          "edgeLabelBackground": "#ccccccff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "quadrant1Fill": "#ececfeff",
+          "quadrant1TextFill": "#28253dff",
+          "quadrant2Fill": "#f1f1ffff",
+          "quadrant2TextFill": "#232038ff",
+          "quadrant3Fill": "#f6f6ffff",
+          "quadrant3TextFill": "#1e1b33ff",
+          "quadrant4Fill": "#fbfbffff",
+          "quadrant4TextFill": "#19162eff",
+          "quadrantExternalBorderStrokeFill": "#171717ff",
+          "quadrantInternalBorderStrokeFill": "#171717ff",
+          "quadrantPointFill": "#28253dff",
+          "quadrantPointStroke": "#00000000",
+          "quadrantPointTextFill": "#28253dff",
+          "quadrantTitleFill": "#28253dff",
+          "quadrantXAxisTextFill": "#28253dff",
+          "quadrantYAxisTextFill": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [
+          "fitChart"
+        ],
+        "measurerFallback": false
+      },
+      "width": 280.000
+    },
+    "streaming": false,
+    "widthClass": "w280"
+  },
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "axis:x",
+      "axis:y",
+      "quadrant:1",
+      "quadrant:2",
+      "quadrant:3",
+      "quadrant:4"
+    ],
+    "report": {
+      "adaptations": [
+        "fitChart"
+      ],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 14.000,
+      "fits": true,
+      "layouts": 1,
+      "measureRounds": 2,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "accessibility": {
+        "description": null,
+        "title": "Reach and engagement of the spring campaign"
+      },
+      "elements": [
+        {
+          "accessibilityLabel": "x-axis: Very low reach of the ads to Very high reach of the ads",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 60.000,
+            "width": 225.600,
+            "x": 82.200,
+            "y": 75.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 60.000,
+              "width": 225.600,
+              "x": 82.200,
+              "y": 75.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "axis:x",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 0,
+            "endColumn": 1,
+            "endLine": 1,
+            "start": 0,
+            "startColumn": 1,
+            "startLine": 1
+          }
+        },
+        {
+          "accessibilityLabel": "y-axis: Low to High interest over a long label",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 216.400,
+            "width": 60.000,
+            "x": 5.000,
+            "y": 156.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 216.400,
+              "width": 60.000,
+              "x": 5.000,
+              "y": 156.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "axis:y",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 0,
+            "endColumn": 1,
+            "endLine": 1,
+            "start": 0,
+            "startColumn": 1,
+            "startLine": 1
+          }
+        },
+        {
+          "accessibilityLabel": "Quadrant 1: We should expand right now please",
+          "accessibilityOrder": 2,
+          "bounds": {
+            "height": 142.000,
+            "width": 120.000,
+            "x": 195.000,
+            "y": 145.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 142.000,
+              "width": 120.000,
+              "x": 195.000,
+              "y": 145.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "quadrant:1",
+          "kind": "cluster",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 0,
+            "endColumn": 1,
+            "endLine": 1,
+            "start": 0,
+            "startColumn": 1,
+            "startLine": 1
+          }
+        },
+        {
+          "accessibilityLabel": "Quadrant 2: Promote it a bit more",
+          "accessibilityOrder": 3,
+          "bounds": {
+            "height": 142.000,
+            "width": 120.000,
+            "x": 75.000,
+            "y": 145.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 142.000,
+              "width": 120.000,
+              "x": 75.000,
+              "y": 145.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "quadrant:2",
+          "kind": "cluster",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 0,
+            "endColumn": 1,
+            "endLine": 1,
+            "start": 0,
+            "startColumn": 1,
+            "startLine": 1
+          }
+        },
+        {
+          "accessibilityLabel": "Quadrant 3: Look at it again",
+          "accessibilityOrder": 4,
+          "bounds": {
+            "height": 142.000,
+            "width": 120.000,
+            "x": 75.000,
+            "y": 287.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 142.000,
+              "width": 120.000,
+              "x": 75.000,
+              "y": 287.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "quadrant:3",
+          "kind": "cluster",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 0,
+            "endColumn": 1,
+            "endLine": 1,
+            "start": 0,
+            "startColumn": 1,
+            "startLine": 1
+          }
+        },
+        {
+          "accessibilityLabel": "Quadrant 4: May be made better",
+          "accessibilityOrder": 5,
+          "bounds": {
+            "height": 142.000,
+            "width": 120.000,
+            "x": 195.000,
+            "y": 287.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 142.000,
+              "width": 120.000,
+              "x": 195.000,
+              "y": 287.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "quadrant:4",
+          "kind": "cluster",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 0,
+            "endColumn": 1,
+            "endLine": 1,
+            "start": 0,
+            "startColumn": 1,
+            "startLine": 1
+          }
+        }
+      ],
+      "height": 434.000,
+      "ops": [
+        {
+          "element": "quadrant:1",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "quadrant1Fill"
+              },
+              "height": 142.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 120.000,
+              "x": 195.000,
+              "y": 145.000
+            },
+            {
+              "box": {
+                "height": 80.000,
+                "width": 81.600,
+                "x": 214.200,
+                "y": 176.000
+              },
+              "color": {
+                "token": "quadrant1TextFill"
+              },
+              "lines": [
+                {
+                  "baseline": 188.800,
+                  "end": 10,
+                  "start": 0,
+                  "width": 81.600,
+                  "x": 214.200
+                },
+                {
+                  "baseline": 208.800,
+                  "end": 17,
+                  "start": 10,
+                  "width": 57.600,
+                  "x": 226.200
+                },
+                {
+                  "baseline": 228.800,
+                  "end": 27,
+                  "start": 17,
+                  "width": 81.600,
+                  "x": 214.200
+                },
+                {
+                  "baseline": 248.800,
+                  "end": 33,
+                  "start": 27,
+                  "width": 57.600,
+                  "x": 226.200
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "We should expand right now please",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "quadrant:2",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "quadrant2Fill"
+              },
+              "height": 142.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 120.000,
+              "x": 75.000,
+              "y": 145.000
+            },
+            {
+              "box": {
+                "height": 40.000,
+                "width": 105.600,
+                "x": 82.200,
+                "y": 196.000
+              },
+              "color": {
+                "token": "quadrant2TextFill"
+              },
+              "lines": [
+                {
+                  "baseline": 208.800,
+                  "end": 13,
+                  "start": 0,
+                  "width": 105.600,
+                  "x": 82.200
+                },
+                {
+                  "baseline": 228.800,
+                  "end": 21,
+                  "start": 13,
+                  "width": 72.000,
+                  "x": 99.000
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "Promote it a bit more",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "quadrant:3",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "quadrant3Fill"
+              },
+              "height": 142.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 120.000,
+              "x": 75.000,
+              "y": 287.000
+            },
+            {
+              "box": {
+                "height": 40.000,
+                "width": 86.400,
+                "x": 91.800,
+                "y": 338.000
+              },
+              "color": {
+                "token": "quadrant3TextFill"
+              },
+              "lines": [
+                {
+                  "baseline": 350.800,
+                  "end": 11,
+                  "start": 0,
+                  "width": 86.400,
+                  "x": 91.800
+                },
+                {
+                  "baseline": 370.800,
+                  "end": 16,
+                  "start": 11,
+                  "width": 48.000,
+                  "x": 111.000
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "Look at it again",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "quadrant:4",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "quadrant4Fill"
+              },
+              "height": 142.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 120.000,
+              "x": 195.000,
+              "y": 287.000
+            },
+            {
+              "box": {
+                "height": 40.000,
+                "width": 96.000,
+                "x": 207.000,
+                "y": 338.000
+              },
+              "color": {
+                "token": "quadrant4TextFill"
+              },
+              "lines": [
+                {
+                  "baseline": 350.800,
+                  "end": 12,
+                  "start": 0,
+                  "width": 96.000,
+                  "x": 207.000
+                },
+                {
+                  "baseline": 370.800,
+                  "end": 18,
+                  "start": 12,
+                  "width": 57.600,
+                  "x": 226.200
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "May be made better",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 74.000,
+              "y": 145.000
+            },
+            {
+              "cmd": "L",
+              "x": 316.000,
+              "y": 145.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "quadrantExternalBorderStrokeFill"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 315.000,
+              "y": 146.000
+            },
+            {
+              "cmd": "L",
+              "x": 315.000,
+              "y": 428.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "quadrantExternalBorderStrokeFill"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 74.000,
+              "y": 429.000
+            },
+            {
+              "cmd": "L",
+              "x": 316.000,
+              "y": 429.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "quadrantExternalBorderStrokeFill"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 75.000,
+              "y": 146.000
+            },
+            {
+              "cmd": "L",
+              "x": 75.000,
+              "y": 428.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "quadrantExternalBorderStrokeFill"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 195.000,
+              "y": 146.000
+            },
+            {
+              "cmd": "L",
+              "x": 195.000,
+              "y": 428.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "quadrantInternalBorderStrokeFill"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 76.000,
+              "y": 287.000
+            },
+            {
+              "cmd": "L",
+              "x": 314.000,
+              "y": 287.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "quadrantInternalBorderStrokeFill"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "element": "axis:x",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 60.000,
+                "width": 105.600,
+                "x": 82.200,
+                "y": 75.000
+              },
+              "color": {
+                "token": "quadrantXAxisTextFill"
+              },
+              "lines": [
+                {
+                  "baseline": 87.800,
+                  "end": 9,
+                  "start": 0,
+                  "width": 72.000,
+                  "x": 99.000
+                },
+                {
+                  "baseline": 107.800,
+                  "end": 22,
+                  "start": 9,
+                  "width": 105.600,
+                  "x": 82.200
+                },
+                {
+                  "baseline": 127.800,
+                  "end": 25,
+                  "start": 22,
+                  "width": 28.800,
+                  "x": 120.600
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "Very low reach of the ads",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 60.000,
+                "width": 105.600,
+                "x": 202.200,
+                "y": 75.000
+              },
+              "color": {
+                "token": "quadrantXAxisTextFill"
+              },
+              "lines": [
+                {
+                  "baseline": 87.800,
+                  "end": 10,
+                  "start": 0,
+                  "width": 81.600,
+                  "x": 214.200
+                },
+                {
+                  "baseline": 107.800,
+                  "end": 23,
+                  "start": 10,
+                  "width": 105.600,
+                  "x": 202.200
+                },
+                {
+                  "baseline": 127.800,
+                  "end": 26,
+                  "start": 23,
+                  "width": 28.800,
+                  "x": 240.600
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "Very high reach of the ads",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "axis:y",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 20.000,
+                "width": 28.800,
+                "x": 0.600,
+                "y": 348.000
+              },
+              "color": {
+                "token": "quadrantYAxisTextFill"
+              },
+              "lines": [
+                {
+                  "baseline": 360.800,
+                  "end": 3,
+                  "start": 0,
+                  "width": 28.800,
+                  "x": 0.600
+                }
+              ],
+              "op": "text",
+              "rotation": -90.000,
+              "size": 16.000,
+              "text": "Low",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 60.000,
+                "width": 120.000,
+                "x": -25.000,
+                "y": 186.000
+              },
+              "color": {
+                "token": "quadrantYAxisTextFill"
+              },
+              "lines": [
+                {
+                  "baseline": 198.800,
+                  "end": 14,
+                  "start": 0,
+                  "width": 120.000,
+                  "x": -25.000
+                },
+                {
+                  "baseline": 218.800,
+                  "end": 26,
+                  "start": 14,
+                  "width": 96.000,
+                  "x": -13.000
+                },
+                {
+                  "baseline": 238.800,
+                  "end": 31,
+                  "start": 26,
+                  "width": 48.000,
+                  "x": 11.000
+                }
+              ],
+              "op": "text",
+              "rotation": -90.000,
+              "size": 16.000,
+              "text": "High interest over a long label",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "box": {
+            "height": 50.000,
+            "width": 300.000,
+            "x": 10.000,
+            "y": 10.000
+          },
+          "color": {
+            "token": "quadrantTitleFill"
+          },
+          "lines": [
+            {
+              "baseline": 26.000,
+              "end": 28,
+              "start": 0,
+              "width": 300.000,
+              "x": 10.000
+            },
+            {
+              "baseline": 51.000,
+              "end": 43,
+              "start": 28,
+              "width": 174.000,
+              "x": 73.000
+            }
+          ],
+          "op": "text",
+          "size": 20.000,
+          "text": "Reach and engagement of the spring campaign",
+          "weight": 400
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#1e1a2eff",
+          "edgeLabelBackground": "#474949ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "quadrant1Fill": "#1f2020ff",
+          "quadrant1TextFill": "#e0dfdfff",
+          "quadrant2Fill": "#242525ff",
+          "quadrant2TextFill": "#dbdadaff",
+          "quadrant3Fill": "#292a2aff",
+          "quadrant3TextFill": "#d6d5d5ff",
+          "quadrant4Fill": "#2e2f2fff",
+          "quadrant4TextFill": "#d1d0d0ff",
+          "quadrantExternalBorderStrokeFill": "#ccccccff",
+          "quadrantInternalBorderStrokeFill": "#ccccccff",
+          "quadrantPointFill": "#ccccccff",
+          "quadrantPointStroke": "#00000000",
+          "quadrantPointTextFill": "#e0dfdfff",
+          "quadrantTitleFill": "#e0dfdfff",
+          "quadrantXAxisTextFill": "#e0dfdfff",
+          "quadrantYAxisTextFill": "#e0dfdfff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#f9f9fbff",
+          "edgeLabelBackground": "#ccccccff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "quadrant1Fill": "#ececfeff",
+          "quadrant1TextFill": "#28253dff",
+          "quadrant2Fill": "#f1f1ffff",
+          "quadrant2TextFill": "#232038ff",
+          "quadrant3Fill": "#f6f6ffff",
+          "quadrant3TextFill": "#1e1b33ff",
+          "quadrant4Fill": "#fbfbffff",
+          "quadrant4TextFill": "#19162eff",
+          "quadrantExternalBorderStrokeFill": "#171717ff",
+          "quadrantInternalBorderStrokeFill": "#171717ff",
+          "quadrantPointFill": "#28253dff",
+          "quadrantPointStroke": "#00000000",
+          "quadrantPointTextFill": "#28253dff",
+          "quadrantTitleFill": "#28253dff",
+          "quadrantXAxisTextFill": "#28253dff",
+          "quadrantYAxisTextFill": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [
+          "fitChart"
+        ],
+        "measurerFallback": false
+      },
+      "width": 320.000
+    },
+    "streaming": false,
+    "widthClass": "w320"
+  }
+]

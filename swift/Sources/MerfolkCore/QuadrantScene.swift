@@ -13,7 +13,10 @@
 // drawing's `textColor` (the SVG's own fill) unless the source sets it.
 //
 // Adaptive, for a bounded width the 500-point chart does not fit at readable size: the chart is drawn
-// as wide (and as tall) as the width class, its text sizes kept (Adaptations.fitChart).
+// as wide as the width class, its text sizes kept and its labels wrapped at the plot's room, the
+// others measured again once the y-axis labels have set their band; the plot square, or taller to
+// hold the y-axis and quadrant labels (Adaptations.fitChart). A plot that would be under 120 a side
+// or a word wider than its room stays as authored.
 
 enum QuadrantScene {
     private static let chartSize = 500.0
@@ -30,6 +33,9 @@ enum QuadrantScene {
     private static let innerBorder = 1.0
     private static let outerBorder = 2.0
     private static let maxRadius = 1000.0
+
+    /// Fitted, the smallest plot side kept; a narrower one stays as authored.
+    private static let minPlot = 120.0
 
     static func fill(_ q: Int) -> String { "quadrant" + String(q) + "Fill" }
 
@@ -104,8 +110,8 @@ enum QuadrantScene {
         _ policy: LayoutPolicy
     ) throws -> Scene? {
         let fontSize = theme.metrics.fontSize
-        let chart = side(viewport, policy, fontSize)
-        let adapted = chart != chartSize
+        var chart = side(viewport, policy, fontSize)
+        var adapted = chart != chartSize
         if !control.charge(model.points.count + 8) { return nil }
 
         let title = model.drawnTitle ?? ""
@@ -115,39 +121,59 @@ enum QuadrantScene {
         let xBottom = !model.points.isEmpty
         let middleX = !model.xAxisRight.isEmpty
         let middleY = !model.yAxisTop.isEmpty
+        guard model.quadrants.count == 4 else { throw MeasurerFailed() }
 
-        // The texts, measured in one batch: title, quadrants, axes, points. As authored nothing wraps,
-        // as in Mermaid; fitted to a narrow width, the title, quadrant and axis labels wrap at the room
-        // Mermaid's spacing leaves them, and the bands grow to hold them.
+        // The texts, measured in a batch: title, quadrants, axes, points. As authored nothing wraps,
+        // as in Mermaid. Fitted to a narrow width, the title, quadrant and axis labels wrap at the room
+        // the plot leaves them, and the bands grow to hold them: the y-axis labels at the plot's height
+        // as Mermaid's 26 band would leave it (the plot is at least that tall), then, once their band is
+        // known, the others again at the plot's width that band leaves. A plot under minPlot a side or a
+        // word wider than its room keeps Mermaid's 500 (as authored; the view pans).
         let band = axisPadding * 2.0 + axisSize
         let bandTitle = titleSize + titlePadding * 2.0
-        let roomAcross = chart - quadrantPadding * 2.0 - (showY ? band : 0.0)
-        // Fitted, the plot stays square and the chart grows down to hold the bands.
-        let roomDown = adapted ? roomAcross : chart - quadrantPadding * 2.0 - (showX ? band : 0.0) - (showTitle ? bandTitle : 0.0)
-        let inf = Double.infinity
-        var requests: [TextRequest] = []
-        requests.append(TextRequest(title, size: titleSize, maxWidth: adapted ? chart - titlePadding * 2.0 : inf))
-        for q in model.quadrants { requests.append(TextRequest(q, size: quadrantSize, maxWidth: adapted ? roomAcross / 2.0 - quadrantTextTop * 2.0 : inf)) }
-        let xRoom = adapted ? (middleX ? roomAcross / 2.0 : roomAcross) : inf
-        let yRoom = adapted ? (middleY ? roomDown / 2.0 : roomDown) : inf
-        requests.append(TextRequest(model.xAxisLeft, size: axisSize, maxWidth: xRoom))
-        requests.append(TextRequest(model.xAxisRight, size: axisSize, maxWidth: xRoom))
-        requests.append(TextRequest(model.yAxisBottom, size: axisSize, maxWidth: yRoom))
-        requests.append(TextRequest(model.yAxisTop, size: axisSize, maxWidth: yRoom))
-        for p in model.points { requests.append(TextRequest(p.label, size: pointSize)) }
-        guard let measured = Planner.measureOnce(measurer, requests), measured.count == requests.count, model.quadrants.count == 4 else {
-            throw MeasurerFailed()
+        var ySpace = band
+        let down = chart - quadrantPadding * 2.0 - (showY ? band : 0.0)
+        var requests = Self.requests(model, title, chart, adapted, down, down, middleX, middleY)
+        guard var measured = Planner.measureOnce(measurer, requests), measured.count == requests.count else { throw MeasurerFailed() }
+        var rounds = 1
+        if adapted {
+            var held = down >= minPlot
+            if held && showY {
+                let yh = measured[7].height > measured[8].height ? measured[7].height : measured[8].height
+                if yh > axisSize { ySpace = axisPadding * 2.0 + yh }
+                if ySpace != band {
+                    let across = chart - quadrantPadding * 2.0 - ySpace
+                    held = across >= minPlot
+                    if held {
+                        requests = Self.requests(model, title, chart, adapted, across, down, middleX, middleY)
+                        guard let again = Planner.measureOnce(measurer, requests), again.count == requests.count else { throw MeasurerFailed() }
+                        rounds += 1
+                        // The y-axis labels' requests are the same: their first measures, which set the band, stay.
+                        var kept: [TextMeasurement] = []
+                        kept.reserveCapacity(again.count)
+                        for k in again.indices { kept.append(k == 7 || k == 8 ? measured[k] : again[k]) }
+                        measured = kept
+                    }
+                }
+            }
+            if held { held = inRoom(requests, measured) }
+            if !held {
+                chart = chartSize
+                adapted = false
+                ySpace = band
+                requests = Self.requests(model, title, chart, adapted, chart, chart, middleX, middleY)
+                guard let authored = Planner.measureOnce(measurer, requests), authored.count == requests.count else { throw MeasurerFailed() }
+                measured = authored
+                rounds += 1
+            }
         }
 
         // calculateSpace, with the bands as tall as their wrapped labels when fitted.
         var xSpace = band
-        var ySpace = band
         var titleTop = showTitle ? bandTitle : 0.0
         if adapted {
             let xh = measured[5].height > measured[6].height ? measured[5].height : measured[6].height
-            let yh = measured[7].height > measured[8].height ? measured[7].height : measured[8].height
             if xh > axisSize { xSpace = axisPadding * 2.0 + xh }
-            if yh > axisSize { ySpace = axisPadding * 2.0 + yh }
             if showTitle && measured[0].height > titleSize { titleTop = measured[0].height + titlePadding * 2.0 }
         }
         let xTop = !xBottom && showX ? xSpace : 0.0
@@ -156,7 +182,17 @@ enum QuadrantScene {
         let left = quadrantPadding + yLeft
         let top = quadrantPadding + xTop + titleTop
         let width = chart - quadrantPadding * 2.0 - yLeft
-        let height = adapted ? width : chart - quadrantPadding * 2.0 - xTop - xBelow - titleTop
+        var height = adapted ? width : chart - quadrantPadding * 2.0 - xTop - xBelow - titleTop
+        if adapted {
+            // Square, or as tall as the y-axis labels' room, or taller when a wrapped quadrant label
+            // needs it (5 above and below it).
+            if down > height { height = down }
+            for k in 0..<4 {
+                if model.quadrants[k].isEmpty { continue }
+                let need = (measured[1 + k].height + quadrantTextTop * 2.0) * 2.0
+                if need > height { height = need }
+            }
+        }
         let sceneHeight = adapted ? top + height + quadrantPadding + xBelow : chart
         let halfWidth = width / 2.0
         let halfHeight = height / 2.0
@@ -361,12 +397,44 @@ enum QuadrantScene {
         let fits = !viewport.widthClass.isBounded || chart <= budget
         let fitScale = viewport.widthClass.isBounded && chart > viewport.widthClass.floor ? viewport.widthClass.floor / chart : 1.0
         let report = AdaptationReport(
-            adapted ? [Adaptations.fitChart] : [], fallback, policy, widthClass, nil, nil, 0, fits, fontSize * fitScale, 1, 1, .none
+            adapted ? [Adaptations.fitChart] : [], fallback, policy, widthClass, nil, nil, 0, fits, fontSize * fitScale, rounds, 1, .none
         )
         return Scene(
             chart, sceneHeight, light, dark, ops, elements, report, accessibilityTitle: model.accTitle ?? model.drawnTitle,
             accessibilityDescription: model.accDescr, sourceTheme: source
         )
+    }
+
+    /// The texts to measure: title, quadrants, axes, points. Fitted (`adapted`), the title wraps at the
+    /// chart less its padding, a quadrant label at its quadrant less 5 each side, an x-axis label at its
+    /// half of the plot's width `across` (or all of it, alone), a y-axis label at its half of `down`.
+    private static func requests(
+        _ model: QuadrantModel, _ title: String, _ chart: Double, _ adapted: Bool, _ across: Double, _ down: Double, _ middleX: Bool,
+        _ middleY: Bool
+    ) -> [TextRequest] {
+        let inf = Double.infinity
+        var requests: [TextRequest] = []
+        requests.reserveCapacity(9 + model.points.count)
+        requests.append(TextRequest(title, size: titleSize, maxWidth: adapted ? chart - titlePadding * 2.0 : inf))
+        for q in model.quadrants { requests.append(TextRequest(q, size: quadrantSize, maxWidth: adapted ? across / 2.0 - quadrantTextTop * 2.0 : inf)) }
+        let xRoom = adapted ? (middleX ? across / 2.0 : across) : inf
+        let yRoom = adapted ? (middleY ? down / 2.0 : down) : inf
+        requests.append(TextRequest(model.xAxisLeft, size: axisSize, maxWidth: xRoom))
+        requests.append(TextRequest(model.xAxisRight, size: axisSize, maxWidth: xRoom))
+        requests.append(TextRequest(model.yAxisBottom, size: axisSize, maxWidth: yRoom))
+        requests.append(TextRequest(model.yAxisTop, size: axisSize, maxWidth: yRoom))
+        for p in model.points { requests.append(TextRequest(p.label, size: pointSize)) }
+        return requests
+    }
+
+    /// Whether each fitted label is no wider than its room: a word wider than its line spills out. The
+    /// title may take its padding, and a quadrant label its 5 each side, still in the chart and its quadrant.
+    private static func inRoom(_ requests: [TextRequest], _ measured: [TextMeasurement]) -> Bool {
+        for k in 0..<9 {
+            let slack = k == 0 ? titlePadding * 2.0 : k < 5 ? quadrantTextTop * 2.0 : 0.0
+            if measured[k].width > requests[k].maxWidth + slack { return false }
+        }
+        return true
     }
 
     private static func axisSpoken(_ axis: String, _ from: String, _ to: String) -> String {

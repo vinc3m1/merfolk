@@ -38,7 +38,7 @@ public class AdaptationReport(
      * the font size times the fit scale (at most 1). The font size itself when unbounded.
      */
     public val fitTextSize: Double = 0.0,
-    /** How many times the measurer was called: 1, or 2 when wrapped labels were measured again. */
+    /** How many times the measurer was called: 1, or more when labels were measured again (2 for wrapped graph labels, up to 3 for a fitted quadrant chart). */
     public val measureRounds: Int = 1,
     /** How many layouts the planner ran, the one kept included. */
     public val layouts: Int = 1,

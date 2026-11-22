@@ -22,7 +22,7 @@
       "fitTextSize": 14.000,
       "fits": true,
       "layouts": 1,
-      "measureRounds": 1,
+      "measureRounds": 2,
       "measurerFallback": false,
       "wrapWidth": null,
       "wrappedLabels": 0
@@ -65,17 +65,17 @@
           "accessibilityLabel": "y-axis: Not Important to Important ❤",
           "accessibilityOrder": 1,
           "bounds": {
-            "height": 250.400,
+            "height": 252.400,
             "width": 20.000,
             "x": 5.000,
-            "y": 54.600
+            "y": 55.600
           },
           "hitShape": {
             "box": {
-              "height": 250.400,
+              "height": 252.400,
               "width": 20.000,
               "x": 5.000,
-              "y": 54.600
+              "y": 55.600
             },
             "cornerRadius": 0.000,
             "type": "roundedRect"
@@ -97,14 +97,14 @@
           "accessibilityLabel": "Quadrant 1: Plan",
           "accessibilityOrder": 2,
           "bounds": {
-            "height": 140.000,
+            "height": 142.000,
             "width": 140.000,
             "x": 175.000,
             "y": 35.000
           },
           "hitShape": {
             "box": {
-              "height": 140.000,
+              "height": 142.000,
               "width": 140.000,
               "x": 175.000,
               "y": 35.000
@@ -129,14 +129,14 @@
           "accessibilityLabel": "Quadrant 2: Do",
           "accessibilityOrder": 3,
           "bounds": {
-            "height": 140.000,
+            "height": 142.000,
             "width": 140.000,
             "x": 35.000,
             "y": 35.000
           },
           "hitShape": {
             "box": {
-              "height": 140.000,
+              "height": 142.000,
               "width": 140.000,
               "x": 35.000,
               "y": 35.000
@@ -161,17 +161,17 @@
           "accessibilityLabel": "Quadrant 3: Delegate",
           "accessibilityOrder": 4,
           "bounds": {
-            "height": 140.000,
+            "height": 142.000,
             "width": 140.000,
             "x": 35.000,
-            "y": 175.000
+            "y": 177.000
           },
           "hitShape": {
             "box": {
-              "height": 140.000,
+              "height": 142.000,
               "width": 140.000,
               "x": 35.000,
-              "y": 175.000
+              "y": 177.000
             },
             "cornerRadius": 0.000,
             "type": "roundedRect"
@@ -193,17 +193,17 @@
           "accessibilityLabel": "Quadrant 4: Delete",
           "accessibilityOrder": 5,
           "bounds": {
-            "height": 140.000,
+            "height": 142.000,
             "width": 140.000,
             "x": 175.000,
-            "y": 175.000
+            "y": 177.000
           },
           "hitShape": {
             "box": {
-              "height": 140.000,
+              "height": 142.000,
               "width": 140.000,
               "x": 175.000,
-              "y": 175.000
+              "y": 177.000
             },
             "cornerRadius": 0.000,
             "type": "roundedRect"
@@ -222,7 +222,7 @@
           }
         }
       ],
-      "height": 320.000,
+      "height": 324.000,
       "ops": [
         {
           "element": "quadrant:1",
@@ -233,7 +233,7 @@
               "fill": {
                 "token": "quadrant1Fill"
               },
-              "height": 140.000,
+              "height": 142.000,
               "op": "rect",
               "stroke": null,
               "width": 140.000,
@@ -245,14 +245,14 @@
                 "height": 20.000,
                 "width": 38.400,
                 "x": 225.800,
-                "y": 95.000
+                "y": 96.000
               },
               "color": {
                 "token": "quadrant1TextFill"
               },
               "lines": [
                 {
-                  "baseline": 107.800,
+                  "baseline": 108.800,
                   "end": 4,
                   "start": 0,
                   "width": 38.400,
@@ -275,7 +275,7 @@
               "fill": {
                 "token": "quadrant2Fill"
               },
-              "height": 140.000,
+              "height": 142.000,
               "op": "rect",
               "stroke": null,
               "width": 140.000,
@@ -287,14 +287,14 @@
                 "height": 20.000,
                 "width": 19.200,
                 "x": 95.400,
-                "y": 95.000
+                "y": 96.000
               },
               "color": {
                 "token": "quadrant2TextFill"
               },
               "lines": [
                 {
-                  "baseline": 107.800,
+                  "baseline": 108.800,
                   "end": 2,
                   "start": 0,
                   "width": 19.200,
@@ -317,26 +317,26 @@
               "fill": {
                 "token": "quadrant3Fill"
               },
-              "height": 140.000,
+              "height": 142.000,
               "op": "rect",
               "stroke": null,
               "width": 140.000,
               "x": 35.000,
-              "y": 175.000
+              "y": 177.000
             },
             {
               "box": {
                 "height": 20.000,
                 "width": 76.800,
                 "x": 66.600,
-                "y": 235.000
+                "y": 238.000
               },
               "color": {
                 "token": "quadrant3TextFill"
               },
               "lines": [
                 {
-                  "baseline": 247.800,
+                  "baseline": 250.800,
                   "end": 8,
                   "start": 0,
                   "width": 76.800,
@@ -359,26 +359,26 @@
               "fill": {
                 "token": "quadrant4Fill"
               },
-              "height": 140.000,
+              "height": 142.000,
               "op": "rect",
               "stroke": null,
               "width": 140.000,
               "x": 175.000,
-              "y": 175.000
+              "y": 177.000
             },
             {
               "box": {
                 "height": 20.000,
                 "width": 57.600,
                 "x": 216.200,
-                "y": 235.000
+                "y": 238.000
               },
               "color": {
                 "token": "quadrant4TextFill"
               },
               "lines": [
                 {
-                  "baseline": 247.800,
+                  "baseline": 250.800,
                   "end": 6,
                   "start": 0,
                   "width": 57.600,
@@ -425,7 +425,7 @@
             {
               "cmd": "L",
               "x": 315.000,
-              "y": 314.000
+              "y": 318.000
             }
           ],
           "fill": null,
@@ -443,12 +443,12 @@
             {
               "cmd": "M",
               "x": 34.000,
-              "y": 315.000
+              "y": 319.000
             },
             {
               "cmd": "L",
               "x": 316.000,
-              "y": 315.000
+              "y": 319.000
             }
           ],
           "fill": null,
@@ -471,7 +471,7 @@
             {
               "cmd": "L",
               "x": 35.000,
-              "y": 314.000
+              "y": 318.000
             }
           ],
           "fill": null,
@@ -494,7 +494,7 @@
             {
               "cmd": "L",
               "x": 175.000,
-              "y": 314.000
+              "y": 318.000
             }
           ],
           "fill": null,
@@ -512,12 +512,12 @@
             {
               "cmd": "M",
               "x": 36.000,
-              "y": 175.000
+              "y": 177.000
             },
             {
               "cmd": "L",
               "x": 314.000,
-              "y": 175.000
+              "y": 177.000
             }
           ],
           "fill": null,
@@ -593,14 +593,14 @@
                 "height": 20.000,
                 "width": 120.000,
                 "x": -45.000,
-                "y": 235.000
+                "y": 238.000
               },
               "color": {
                 "token": "quadrantYAxisTextFill"
               },
               "lines": [
                 {
-                  "baseline": 247.800,
+                  "baseline": 250.800,
                   "end": 13,
                   "start": 0,
                   "width": 120.000,
@@ -618,14 +618,14 @@
                 "height": 20.000,
                 "width": 100.800,
                 "x": -35.400,
-                "y": 95.000
+                "y": 96.000
               },
               "color": {
                 "token": "quadrantYAxisTextFill"
               },
               "lines": [
                 {
-                  "baseline": 107.800,
+                  "baseline": 108.800,
                   "end": 11,
                   "start": 0,
                   "width": 100.800,

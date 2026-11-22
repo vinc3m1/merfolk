@@ -15,7 +15,10 @@ package com.makeramen.merfolk.core
 // drawing's `textColor` (the SVG's own fill) unless the source sets it.
 //
 // Adaptive, for a bounded width the 500-point chart does not fit at readable size: the chart is drawn
-// as wide (and as tall) as the width class, its text sizes kept (Adaptations.FIT_CHART).
+// as wide as the width class, its text sizes kept and its labels wrapped at the plot's room, the
+// others measured again once the y-axis labels have set their band; the plot square, or taller to
+// hold the y-axis and quadrant labels (Adaptations.FIT_CHART). A plot that would be under 120 a side
+// or a word wider than its room stays as authored.
 
 internal object QuadrantScene {
     private const val CHART = 500.0
@@ -32,6 +35,9 @@ internal object QuadrantScene {
     private const val INNER_BORDER = 1.0
     private const val OUTER_BORDER = 2.0
     private const val MAX_RADIUS = 1000.0
+
+    /** Fitted, the smallest plot side kept; a narrower one stays as authored. */
+    private const val MIN_PLOT = 120.0
 
     fun fill(q: Int): String = "quadrant${q}Fill"
 
@@ -111,8 +117,8 @@ internal object QuadrantScene {
         policy: LayoutPolicy,
     ): Scene? {
         val fontSize = theme.metrics.fontSize
-        val chart = side(viewport, policy, fontSize)
-        val adapted = chart != CHART
+        var chart = side(viewport, policy, fontSize)
+        var adapted = chart != CHART
         if (!control.charge(model.points.size.toLong() + 8)) return null
 
         val title = model.drawnTitle ?: ""
@@ -123,36 +129,55 @@ internal object QuadrantScene {
         val middleX = model.xAxisRight.isNotEmpty()
         val middleY = model.yAxisTop.isNotEmpty()
 
-        // The texts, measured in one batch: title, quadrants, axes, points. As authored nothing wraps,
-        // as in Mermaid; fitted to a narrow width, the title, quadrant and axis labels wrap at the room
-        // Mermaid's spacing leaves them, and the bands grow to hold them.
+        // The texts, measured in a batch: title, quadrants, axes, points. As authored nothing wraps,
+        // as in Mermaid. Fitted to a narrow width, the title, quadrant and axis labels wrap at the room
+        // the plot leaves them, and the bands grow to hold them: the y-axis labels at the plot's height
+        // as Mermaid's 26 band would leave it (the plot is at least that tall), then, once their band is
+        // known, the others again at the plot's width that band leaves. A plot under MIN_PLOT a side or a
+        // word wider than its room keeps Mermaid's 500 (as authored; the view pans).
         val band = AXIS_PADDING * 2.0 + AXIS_SIZE
         val bandTitle = TITLE_SIZE + TITLE_PADDING * 2.0
-        val roomAcross = chart - QUADRANT_PADDING * 2.0 - (if (showY) band else 0.0)
-        // Fitted, the plot stays square and the chart grows down to hold the bands.
-        val roomDown = if (adapted) roomAcross else chart - QUADRANT_PADDING * 2.0 - (if (showX) band else 0.0) - (if (showTitle) bandTitle else 0.0)
-        val inf = Double.POSITIVE_INFINITY
-        val requests = ArrayList<TextRequest>()
-        requests.add(TextRequest(title, TITLE_SIZE, if (adapted) chart - TITLE_PADDING * 2.0 else inf))
-        for (q in model.quadrants) requests.add(TextRequest(q, QUADRANT_SIZE, if (adapted) roomAcross / 2.0 - QUADRANT_TEXT_TOP * 2.0 else inf))
-        val xRoom = if (adapted) (if (middleX) roomAcross / 2.0 else roomAcross) else inf
-        val yRoom = if (adapted) (if (middleY) roomDown / 2.0 else roomDown) else inf
-        requests.add(TextRequest(model.xAxisLeft, AXIS_SIZE, xRoom))
-        requests.add(TextRequest(model.xAxisRight, AXIS_SIZE, xRoom))
-        requests.add(TextRequest(model.yAxisBottom, AXIS_SIZE, yRoom))
-        requests.add(TextRequest(model.yAxisTop, AXIS_SIZE, yRoom))
-        for (p in model.points) requests.add(TextRequest(p.label, POINT_SIZE))
-        val measured = Planner.measureOnce(measurer, requests) ?: throw MeasurerFailed()
+        var ySpace = band
+        val down = chart - QUADRANT_PADDING * 2.0 - (if (showY) band else 0.0)
+        var requests = requests(model, title, chart, adapted, down, down, middleX, middleY)
+        var measured = Planner.measureOnce(measurer, requests) ?: throw MeasurerFailed()
+        var rounds = 1
+        if (adapted) {
+            var held = down >= MIN_PLOT
+            if (held && showY) {
+                val yh = if (measured[7].height > measured[8].height) measured[7].height else measured[8].height
+                if (yh > AXIS_SIZE) ySpace = AXIS_PADDING * 2.0 + yh
+                if (ySpace != band) {
+                    val across = chart - QUADRANT_PADDING * 2.0 - ySpace
+                    held = across >= MIN_PLOT
+                    if (held) {
+                        requests = requests(model, title, chart, adapted, across, down, middleX, middleY)
+                        val again = Planner.measureOnce(measurer, requests) ?: throw MeasurerFailed()
+                        rounds++
+                        // The y-axis labels' requests are the same: their first measures, which set the band, stay.
+                        val kept = ArrayList<TextMeasurement>(again.size)
+                        for (k in again.indices) kept.add(if (k == 7 || k == 8) measured[k] else again[k])
+                        measured = kept
+                    }
+                }
+            }
+            if (held) held = inRoom(requests, measured)
+            if (!held) {
+                chart = CHART
+                adapted = false
+                ySpace = band
+                requests = requests(model, title, chart, adapted, chart, chart, middleX, middleY)
+                measured = Planner.measureOnce(measurer, requests) ?: throw MeasurerFailed()
+                rounds++
+            }
+        }
 
         // calculateSpace, with the bands as tall as their wrapped labels when fitted.
         var xSpace = band
-        var ySpace = band
         var titleTop = if (showTitle) bandTitle else 0.0
         if (adapted) {
             val xh = if (measured[5].height > measured[6].height) measured[5].height else measured[6].height
-            val yh = if (measured[7].height > measured[8].height) measured[7].height else measured[8].height
             if (xh > AXIS_SIZE) xSpace = AXIS_PADDING * 2.0 + xh
-            if (yh > AXIS_SIZE) ySpace = AXIS_PADDING * 2.0 + yh
             if (showTitle && measured[0].height > TITLE_SIZE) titleTop = measured[0].height + TITLE_PADDING * 2.0
         }
         val xTop = if (!xBottom && showX) xSpace else 0.0
@@ -161,7 +186,17 @@ internal object QuadrantScene {
         val left = QUADRANT_PADDING + yLeft
         val top = QUADRANT_PADDING + xTop + titleTop
         val width = chart - QUADRANT_PADDING * 2.0 - yLeft
-        val height = if (adapted) width else chart - QUADRANT_PADDING * 2.0 - xTop - xBelow - titleTop
+        var height = if (adapted) width else chart - QUADRANT_PADDING * 2.0 - xTop - xBelow - titleTop
+        if (adapted) {
+            // Square, or as tall as the y-axis labels' room, or taller when a wrapped quadrant label
+            // needs it (5 above and below it).
+            if (down > height) height = down
+            for (k in 0 until 4) {
+                if (model.quadrants[k].isEmpty()) continue
+                val need = (measured[1 + k].height + QUADRANT_TEXT_TOP * 2.0) * 2.0
+                if (need > height) height = need
+            }
+        }
         val sceneHeight = if (adapted) top + height + QUADRANT_PADDING + xBelow else chart
         val halfWidth = width / 2.0
         val halfHeight = height / 2.0
@@ -325,9 +360,50 @@ internal object QuadrantScene {
         val fitScale = if (viewport.widthClass.isBounded && chart > viewport.widthClass.floor) viewport.widthClass.floor / chart else 1.0
         val report = AdaptationReport(
             if (adapted) listOf(Adaptations.FIT_CHART) else emptyList(), fallback, policy, widthClass, null, null, 0, fits,
-            fontSize * fitScale, 1, 1, AdaptationDecision.NONE,
+            fontSize * fitScale, rounds, 1, AdaptationDecision.NONE,
         )
         return Scene(chart, sceneHeight, light, dark, ops, elements, report, model.accTitle ?: model.drawnTitle, model.accDescr, source)
+    }
+
+    /**
+     * The texts to measure: title, quadrants, axes, points. Fitted ([adapted]), the title wraps at the
+     * chart less its padding, a quadrant label at its quadrant less 5 each side, an x-axis label at its
+     * half of the plot's width [across] (or all of it, alone), a y-axis label at its half of [down].
+     */
+    private fun requests(
+        model: QuadrantModel,
+        title: String,
+        chart: Double,
+        adapted: Boolean,
+        across: Double,
+        down: Double,
+        middleX: Boolean,
+        middleY: Boolean,
+    ): List<TextRequest> {
+        val inf = Double.POSITIVE_INFINITY
+        val requests = ArrayList<TextRequest>(9 + model.points.size)
+        requests.add(TextRequest(title, TITLE_SIZE, if (adapted) chart - TITLE_PADDING * 2.0 else inf))
+        for (q in model.quadrants) requests.add(TextRequest(q, QUADRANT_SIZE, if (adapted) across / 2.0 - QUADRANT_TEXT_TOP * 2.0 else inf))
+        val xRoom = if (adapted) (if (middleX) across / 2.0 else across) else inf
+        val yRoom = if (adapted) (if (middleY) down / 2.0 else down) else inf
+        requests.add(TextRequest(model.xAxisLeft, AXIS_SIZE, xRoom))
+        requests.add(TextRequest(model.xAxisRight, AXIS_SIZE, xRoom))
+        requests.add(TextRequest(model.yAxisBottom, AXIS_SIZE, yRoom))
+        requests.add(TextRequest(model.yAxisTop, AXIS_SIZE, yRoom))
+        for (p in model.points) requests.add(TextRequest(p.label, POINT_SIZE))
+        return requests
+    }
+
+    /**
+     * Whether each fitted label is no wider than its room: a word wider than its line spills out. The
+     * title may take its padding, and a quadrant label its 5 each side, still in the chart and its quadrant.
+     */
+    private fun inRoom(requests: List<TextRequest>, measured: List<TextMeasurement>): Boolean {
+        for (k in 0 until 9) {
+            val slack = if (k == 0) TITLE_PADDING * 2.0 else if (k < 5) QUADRANT_TEXT_TOP * 2.0 else 0.0
+            if (measured[k].width > requests[k].maxWidth + slack) return false
+        }
+        return true
     }
 
     private fun axisSpoken(axis: String, from: String, to: String): String =

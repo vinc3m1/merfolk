@@ -297,6 +297,7 @@ class MainActivity : ComponentActivity() {
             MermaidAdaptationKind.NarrowNodes -> "narrower nodes"
             MermaidAdaptationKind.FlipDirection -> "runs down"
             MermaidAdaptationKind.HideFooter -> "participants pinned on top"
+            MermaidAdaptationKind.LegendBelow -> "legend below"
         }
 
         fun viewTag(id: String): String = "view:$id"

@@ -51,6 +51,9 @@ public enum class MermaidAdaptationKind(public val id: String) {
 
     /** A sequence diagram without its bottom row of participants: the top row stays in sight instead. */
     HideFooter("hideFooter"),
+
+    /** A pie chart's legend below the pie instead of beside it. */
+    LegendBelow("legendBelow"),
     ;
 
     public companion object {

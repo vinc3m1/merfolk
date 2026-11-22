@@ -131,6 +131,60 @@ object Samples {
         """.trimIndent(),
     )
 
+    /**
+     * Class diagrams: classes with members and methods, generics, annotations, every relation marker,
+     * cardinalities, a namespace, a note and a lollipop interface. Not in [all], which the list
+     * screen's rows and the tests index; shown after [wide], as in the iOS demo.
+     */
+    val classes: List<Sample> = listOf(
+        Sample(
+            "classes", "Class diagram: members, generics, relations and a namespace",
+            """
+            classDiagram
+              namespace Shapes {
+                class Shape {
+                  <<interface>>
+                  +area() double
+                  +name String
+                }
+                class Circle {
+                  -double radius
+                  +area() double
+                }
+              }
+              class Square~T~ {
+                -List~T~ points$
+                +add(T point) bool*
+              }
+              Shape <|.. Circle : implements
+              Shape <|.. Square
+              Canvas "1" *-- "many" Shape : draws
+              Canvas o-- Layer
+              Canvas ..> Renderer : uses
+              Renderer --() Drawable
+              note for Canvas "Owns every shape\nit draws"
+            """.trimIndent(),
+        ),
+        Sample(
+            "classes-lr", "Class diagram left to right: a domain model",
+            """
+            classDiagram
+              direction LR
+              Customer "1" --> "*" Order : places
+              Order *-- "1..*" LineItem
+              LineItem --> Product
+              Order --> Payment
+              class Payment {
+                <<abstract>>
+                +amount Money
+                +pay()*
+              }
+              CardPayment --|> Payment
+              Invoice ..> Order : bills
+            """.trimIndent(),
+        ),
+    )
+
     /** Typed out character by character by the demo's Stream button. */
     val streaming: Sample = Sample(
         "stream", "Streaming: typed out as a chat reply would arrive",

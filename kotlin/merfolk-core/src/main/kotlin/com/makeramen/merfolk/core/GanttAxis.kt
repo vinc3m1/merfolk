@@ -9,7 +9,7 @@ import kotlin.math.sqrt
 // changes line by line to GanttAxis.swift. Arithmetic, sqrt and floor only (tools/check-float-ops.sh):
 // d3's floor of log10 of the step, and its 10 to the k, are worked out with exact powers of ten.
 //
-// d3 is Copyright 2010-2023 Mike Bostock, ISC licence; after obsidianmd/pele@3a2f075,
+// d3 is Copyright 2010-2026 Mike Bostock, ISC licence; after obsidianmd/pele@3a2f075,
 // src/diagrams/gantt/axis.ts (Copyright (c) 2026 kepano, MIT). See THIRD_PARTY_NOTICES.md.
 
 internal object GanttAxis {

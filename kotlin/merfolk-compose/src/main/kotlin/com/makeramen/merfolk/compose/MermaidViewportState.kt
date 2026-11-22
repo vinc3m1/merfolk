@@ -170,9 +170,14 @@ public class MermaidViewportState private constructor(restored: Pending?) {
         if (last != null && !source.startsWith(last)) resetZoom()
     }
 
-    /** The diagram left the screen: calls wait for the next layout. The transform is kept. */
+    /**
+     * The diagram left the screen: calls wait for the next layout. The transform is kept as a
+     * restore waiting for that layout, so it is also saved while no `Mermaid()` shows this state
+     * (a hoisted state whose row scrolled off, a tab not shown), as SwiftUI's state keeps it.
+     */
     internal fun detach() {
         stopZoomAnimation()
+        if (laidOut && pending == null) pending = current()
         laidOut = false
         restoredTo = null
         animationScope = null
@@ -217,7 +222,7 @@ public class MermaidViewportState private constructor(restored: Pending?) {
 
     /** [p]'s zoom, clamped, with its centre point at the centre of the view, clamped. True when it moved. */
     private fun place(p: Pending.Restore): Boolean {
-        val zoomed = viewport.zoomTo(p.scale.toDouble(), 0.0, 0.0)
+        val zoomed = viewport.zoomTo(p.scale, 0.0, 0.0)
         val s = viewport.scale
         val panned = viewport.panTo(width / 2.0 - p.centreX * s, height / 2.0 - p.centreY * s)
         return zoomed || panned
@@ -236,26 +241,34 @@ public class MermaidViewportState private constructor(restored: Pending?) {
         if (pansVertically != vert) pansVertically = vert
     }
 
-    /** What is saved: nothing at the initial fit; else the zoom and the diagram point at the view's centre. */
-    private fun saved(): List<Float> {
-        when (val p = pending) {
-            is Pending.Restore -> return listOf(p.scale, p.centreX, p.centreY)
-            is Pending.Zoom -> return listOf(p.scale)
-            null -> {}
-        }
+    /** The transform on screen as a restore, or null at the initial fit (nothing to keep). */
+    private fun current(): Pending.Restore? {
         val v = viewport
-        if (!laidOut || !v.isUserTransformed || !(v.scale > 0.0) || !v.zoom.isFinite()) return emptyList()
         val s = v.scale
-        return listOf(v.zoom.toFloat(), ((width / 2.0 - v.panX) / s).toFloat(), ((height / 2.0 - v.panY) / s).toFloat())
+        if (!v.isUserTransformed || width <= 0 || height <= 0 || !(s > 0.0) || !v.zoom.isFinite()) return null
+        return Pending.Restore(v.zoom, (width / 2.0 - v.panX) / s, (height / 2.0 - v.panY) / s)
+    }
+
+    /**
+     * What is saved: nothing at the initial fit; else the zoom and the diagram point at the view's
+     * centre. A zoom still waiting for the first layout is not saved, as on iOS (it has no centre).
+     */
+    private fun saved(): List<Float> {
+        val p = when (val waiting = pending) {
+            is Pending.Restore -> waiting
+            is Pending.Zoom -> null
+            null -> if (laidOut) current() else null
+        } ?: return emptyList()
+        return listOf(p.scale.toFloat(), p.centreX.toFloat(), p.centreY.toFloat())
     }
 
     private sealed interface Pending {
         class Zoom(val scale: Float) : Pending
 
         /** [scale], with diagram point ([centreX], [centreY]) at the centre of the view. */
-        class Restore(val scale: Float, val centreX: Float, val centreY: Float) : Pending {
+        class Restore(val scale: Double, val centreX: Double, val centreY: Double) : Pending {
             /** A scale above 0 and a finite centre: anything else (a corrupt Bundle) is dropped. */
-            val isValid: Boolean get() = scale > 0f && !scale.isNaN() && centreX.isFinite() && centreY.isFinite()
+            val isValid: Boolean get() = scale > 0.0 && centreX.isFinite() && centreY.isFinite()
         }
     }
 
@@ -264,11 +277,8 @@ public class MermaidViewportState private constructor(restored: Pending?) {
         public val Saver: Saver<MermaidViewportState, *> = listSaver(
             save = { it.saved() },
             restore = {
-                when (it.size) {
-                    1 -> MermaidViewportState(Pending.Zoom(it[0]).takeIf { z -> !z.scale.isNaN() })
-                    3 -> MermaidViewportState(Pending.Restore(it[0], it[1], it[2]).takeIf { r -> r.isValid })
-                    else -> MermaidViewportState()
-                }
+                val p = if (it.size == 3) Pending.Restore(it[0].toDouble(), it[1].toDouble(), it[2].toDouble()) else null
+                MermaidViewportState(p?.takeIf { r -> r.isValid })
             },
         )
 

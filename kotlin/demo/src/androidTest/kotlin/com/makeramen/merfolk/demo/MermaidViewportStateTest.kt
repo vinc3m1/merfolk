@@ -53,6 +53,7 @@ class MermaidViewportStateTest {
     private var source by mutableStateOf(Samples.all[1].source) // the wide left-to-right sample
     private var zoom by mutableStateOf(MermaidZoom())
     private var padding by mutableStateOf(16.dp)
+    private var shown by mutableStateOf(true)
 
     private val diagramNode: SemanticsNodeInteraction get() = rule.onNodeWithTag("diagram")
 
@@ -62,14 +63,17 @@ class MermaidViewportStateTest {
         viewport = v
         scope = rememberCoroutineScope()
         Column(Modifier.padding(padding)) {
-            Mermaid(
-                source = source,
-                style = MermaidStyle(colorScheme = MermaidColorScheme.Light),
-                zoom = zoom,
-                viewportState = v,
-                onStateChange = { state = it },
-                modifier = Modifier.fillMaxWidth().testTag("diagram"),
-            )
+            // The state is hoisted above the `if`: it outlives the Mermaid() it belongs to.
+            if (shown) {
+                Mermaid(
+                    source = source,
+                    style = MermaidStyle(colorScheme = MermaidColorScheme.Light),
+                    zoom = zoom,
+                    viewportState = v,
+                    onStateChange = { state = it },
+                    modifier = Modifier.fillMaxWidth().testTag("diagram"),
+                )
+            }
         }
     }
 
@@ -265,6 +269,7 @@ class MermaidViewportStateTest {
         assertFalse(v().isTransformed)
         assertEquals(v().minScale, v().maxScale, 0.0001f)
     }
+
     @Test
     fun aNaNZoomIsIgnored() {
         setUp()
@@ -287,6 +292,79 @@ class MermaidViewportStateTest {
         early.zoomTo(2f)
         early.zoomTo(Float.NaN)
         assertFalse(early.isTransformed)
+    }
+
+    @Test
+    fun aHoistedStateIsSavedWhileItsMermaidIsNotShown() {
+        val tester = StateRestorationTester(rule)
+        tester.setContent { Content() }
+        awaitReady()
+        rule.runOnIdle { v().zoomTo(2.5f) }
+        diagramNode.performTouchInput { swipeLeft() }
+        rule.waitForIdle()
+        val centre = centre()
+        // The Mermaid() leaves (a tab not shown, a row scrolled off) with the state hoisted above it.
+        rule.runOnIdle { shown = false }
+        rule.waitForIdle()
+        assertTrue(v().isTransformed)
+        tester.emulateSavedInstanceStateRestore()
+        rule.waitForIdle()
+        rule.runOnIdle { shown = true }
+        awaitReady()
+        assertEquals(2.5f, v().scale, 0.0001f)
+        assertTrue(v().isTransformed)
+        assertEquals(centre.x, centre().x, 0.5f)
+        assertEquals(centre.y, centre().y, 0.5f)
+    }
+
+    @Test
+    fun comingBackWithoutRecreationKeepsTheZoomAndCentre() {
+        setUp()
+        val before = MermaidDebug.sceneBuilds
+        rule.runOnIdle { v().zoomTo(3f) }
+        diagramNode.performTouchInput { swipeLeft() }
+        rule.waitForIdle()
+        val centre = centre()
+        val offset = v().offset
+        rule.runOnIdle { shown = false }
+        rule.waitForIdle()
+        rule.runOnIdle { shown = true }
+        rule.waitForIdle()
+        assertEquals(3f, v().scale, 0.0001f)
+        assertEquals(offset.x, v().offset.x, 0.5f)
+        assertEquals(centre.x, centre().x, 0.5f)
+        assertEquals("scene builds", before, MermaidDebug.sceneBuilds)
+    }
+
+    @Test
+    fun aNewSourceDropsAWaitingZoomOrRestore() {
+        setUp()
+        rule.runOnIdle { v().zoomTo(2f) }
+        rule.waitForIdle()
+        // Off screen, the zoom waits as a restore; a different chart when it comes back drops it.
+        rule.runOnIdle { shown = false }
+        rule.waitForIdle()
+        rule.runOnIdle {
+            source = Samples.all[0].source
+            shown = true
+        }
+        rule.waitUntil(10_000) { runCatching { rule.onNodeWithContentDescription("Rectangle").fetchSemanticsNode() }.isSuccess }
+        rule.waitForIdle()
+        assertFalse(v().isTransformed)
+        val base = v().scale
+        // A zoom asked while off screen is dropped the same way.
+        rule.runOnIdle { shown = false }
+        rule.waitForIdle()
+        rule.runOnIdle { v().zoomTo(3f) }
+        rule.runOnIdle {
+            source = Samples.all[1].source
+            shown = true
+        }
+        rule.waitUntil(10_000) { runCatching { rule.onNodeWithContentDescription("Validate").fetchSemanticsNode() }.isSuccess }
+        rule.waitForIdle()
+        assertFalse(v().isTransformed)
+        assertTrue(v().scale < 3f)
+        assertTrue(base > 0f)
     }
 
     @Test

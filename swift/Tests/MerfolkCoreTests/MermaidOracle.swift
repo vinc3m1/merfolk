@@ -17,6 +17,7 @@ enum MermaidOracle {
     static let families = [
         family, "mermaid-sequence", "mermaid-state", "mermaid-class", "mermaid-er", "mermaid-pie", "mermaid-gantt",
         "mermaid-mindmap", "mermaid-timeline", "mermaid-gitgraph", "mermaid-journey", "mermaid-quadrant",
+        "mermaid-packet", "mermaid-architecture",
     ]
 
     /// The harvested corpus fixture `name` is in, or nil for a fixture in no oracle folder.

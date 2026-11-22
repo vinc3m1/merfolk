@@ -1,0 +1,13 @@
+{
+  "description": "A radar curve over one axis is a single point: its hit shape is a box, not a one-point polyline (the Swift fuzzer's scene check found the polyline).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk, from a Swift fuzzer finding",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "scene"
+  ]
+}

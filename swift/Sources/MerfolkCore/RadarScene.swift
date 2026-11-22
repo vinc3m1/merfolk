@@ -488,7 +488,7 @@ enum RadarScene {
             if let pts = curvePoints[k], finite(pts), curveCommands[k] != nil {
                 let moved = pts.map { Point($0.x + ox, $0.y + oy) }
                 bounds = boundsOf(moved)
-                hit = moved.count >= 3 ? .polygon(HitShape.Polygon(moved)) : .polyline(HitShape.Polyline(moved, style.curveStroke / 2.0))
+                hit = moved.count >= 3 ? .polygon(HitShape.Polygon(moved)) : moved.count == 2 ? .polyline(HitShape.Polyline(moved, style.curveStroke / 2.0)) : nil
             }
             let b = bounds ?? legendRow ?? Box(ox, oy, 0.0, 0.0)
             var parts: [String] = []

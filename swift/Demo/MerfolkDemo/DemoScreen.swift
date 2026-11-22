@@ -12,12 +12,17 @@ struct DemoScreen: View {
         VStack(alignment: .leading, spacing: 8) {
             header
                 .padding(.horizontal, 16)
-            switch model.variant {
-            case .uikit:
+            switch (model.variant, model.showsList) {
+            case (.uikit, false):
                 UIKitSamples(model: model)
                     .ignoresSafeArea(edges: .bottom)
-            case .swiftui:
+            case (.swiftui, false):
                 SwiftUISamples(model: model)
+            case (.uikit, true):
+                UIKitList(model: model)
+                    .ignoresSafeArea(edges: .bottom)
+            case (.swiftui, true):
+                SwiftUIList(model: model)
             }
         }
         .preferredColorScheme(model.dark.map { $0 ? .dark : .light })
@@ -28,6 +33,9 @@ struct DemoScreen: View {
             HStack {
                 Text("merfolk").font(.title2.bold())
                 Spacer()
+                Toggle("List", isOn: $model.showsList)
+                    .fixedSize()
+                    .accessibilityIdentifier("list-switch")
                 Toggle("Dark", isOn: darkBinding)
                     .fixedSize()
                     .accessibilityIdentifier("dark-switch")
@@ -40,6 +48,12 @@ struct DemoScreen: View {
             Text(model.lastTap)
                 .font(.footnote)
                 .accessibilityIdentifier("last-tap")
+            if model.showsList {
+                Text(model.viewports["last"] ?? "Pinch, double-tap or pan a diagram")
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("last-viewport")
+            }
             HStack {
                 Button("Stream") { model.startStream() }
                     .buttonStyle(.bordered)
@@ -100,11 +114,18 @@ struct SwiftUISamples: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("status:\(key)")
+                    Text(model.viewports[key] ?? "")
+                        .font(.caption2.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("zoom:\(key)")
                     MermaidView(sample.source)
                         .onMermaidTap { model.tapped(.swiftui, $0) }
                         .onMermaidStateChange { model.stateChanged(key, $0) }
+                        .onMermaidViewportChange { model.viewportChanged(key, $0) }
                         .onAppear { model.renderStarted(key) }
                         .frame(maxWidth: .infinity)
+                        .accessibilityElement(children: .contain)
+                        .accessibilityIdentifier("diagram:\(key)")
                 }
             }
             .padding(.horizontal, 16)

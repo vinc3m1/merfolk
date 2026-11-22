@@ -1,0 +1,59 @@
+{
+  "model": {
+    "sections": [
+      {
+        "elementId": "node:bat",
+        "label": "bat",
+        "range": {
+          "end": 36,
+          "endColumn": 16,
+          "endLine": 3,
+          "start": 23,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "value": "40.12"
+      }
+    ],
+    "showData": false,
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 4,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 21,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 6,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 37,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 23,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    }
+  ]
+}

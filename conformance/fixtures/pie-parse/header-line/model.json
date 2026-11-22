@@ -1,0 +1,72 @@
+{
+  "model": {
+    "sections": [
+      {
+        "elementId": "node:GitHub",
+        "label": "GitHub",
+        "range": {
+          "end": 26,
+          "endColumn": 27,
+          "endLine": 1,
+          "start": 13,
+          "startColumn": 14,
+          "startLine": 1
+        },
+        "value": "100"
+      },
+      {
+        "elementId": "node:GitLab",
+        "label": "GitLab",
+        "range": {
+          "end": 39,
+          "endColumn": 13,
+          "endLine": 2,
+          "start": 27,
+          "startColumn": 1,
+          "startLine": 2
+        },
+        "value": "50"
+      }
+    ],
+    "showData": true,
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 12,
+        "endColumn": 13,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 27,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 13,
+        "startColumn": 14,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 40,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 27,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    }
+  ]
+}

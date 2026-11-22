@@ -1,0 +1,17 @@
+{
+  "description": "A `;` after a section: no rule of Mermaid's lexer reads it.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

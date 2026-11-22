@@ -1,0 +1,133 @@
+{
+  "model": {
+    "sections": [
+      {
+        "elementId": "node:good",
+        "label": "good",
+        "range": {
+          "end": 33,
+          "endColumn": 13,
+          "endLine": 2,
+          "start": 23,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "value": "1"
+      },
+      {
+        "elementId": "node:also good",
+        "label": "also good",
+        "range": {
+          "end": 122,
+          "endColumn": 18,
+          "endLine": 7,
+          "start": 107,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "value": "2"
+      }
+    ],
+    "showData": false,
+    "title": "Recovering",
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 3,
+        "endColumn": 4,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 21,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 4,
+        "startColumn": 5,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 34,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 23,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 54,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 36,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 74,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 56,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 87,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 76,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 105,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 89,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 123,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 107,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    }
+  ]
+}

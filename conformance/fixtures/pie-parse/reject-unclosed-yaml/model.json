@@ -1,0 +1,84 @@
+{
+  "model": {
+    "sections": [
+      {
+        "elementId": "node:a",
+        "label": "a",
+        "range": {
+          "end": 13,
+          "endColumn": 10,
+          "endLine": 2,
+          "start": 6,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "value": "1"
+      },
+      {
+        "elementId": "node:b",
+        "label": "b",
+        "range": {
+          "end": 27,
+          "endColumn": 10,
+          "endLine": 4,
+          "start": 20,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "value": "2"
+      }
+    ],
+    "showData": false,
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 4,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 14,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 6,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 18,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 14,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 28,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 20,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    }
+  ]
+}

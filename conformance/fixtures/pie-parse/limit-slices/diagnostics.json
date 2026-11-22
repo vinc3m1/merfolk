@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF3002",
+      "message": "More than 2 slices",
+      "range": {
+        "end": 43,
+        "endColumn": 10,
+        "endLine": 5,
+        "start": 36,
+        "startColumn": 3,
+        "startLine": 5
+      },
+      "severity": "error"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF3002",
+      "message": "More than 2 slices",
+      "range": {
+        "end": 43,
+        "endColumn": 10,
+        "endLine": 5,
+        "start": 36,
+        "startColumn": 3,
+        "startLine": 5
+      },
+      "severity": "error"
+    }
+  ]
+}

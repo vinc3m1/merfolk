@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The config key 'pie.legendPosition' is ignored: merfolk does not use it",
+      "range": {
+        "end": 55,
+        "endColumn": 56,
+        "endLine": 1,
+        "start": 39,
+        "startColumn": 40,
+        "startLine": 1
+      },
+      "severity": "info"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The config key 'pie.legendPosition' is ignored: merfolk does not use it",
+      "range": {
+        "end": 55,
+        "endColumn": 56,
+        "endLine": 1,
+        "start": 39,
+        "startColumn": 40,
+        "startLine": 1
+      },
+      "severity": "info"
+    }
+  ]
+}

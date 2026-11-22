@@ -1,0 +1,132 @@
+{
+  "model": {
+    "accDescr": "b",
+    "sections": [
+      {
+        "elementId": "node:a",
+        "label": "a",
+        "range": {
+          "end": 112,
+          "endColumn": 10,
+          "endLine": 9,
+          "start": 105,
+          "startColumn": 3,
+          "startLine": 9
+        },
+        "value": "1"
+      }
+    ],
+    "showData": false,
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 4,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 18,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 6,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 39,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 20,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 47,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 41,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 63,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 49,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 75,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 65,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 89,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 77,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 103,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 91,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 113,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 105,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    }
+  ]
+}

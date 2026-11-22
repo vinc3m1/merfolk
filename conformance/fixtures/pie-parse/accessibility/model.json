@@ -1,0 +1,98 @@
+{
+  "model": {
+    "accDescr": "first line\nsecond line",
+    "accTitle": "My Pie",
+    "sections": [
+      {
+        "elementId": "node:a",
+        "label": "a",
+        "range": {
+          "end": 107,
+          "endColumn": 10,
+          "endLine": 9,
+          "start": 100,
+          "startColumn": 3,
+          "startLine": 9
+        },
+        "value": "1"
+      },
+      {
+        "elementId": "node:b",
+        "label": "b",
+        "range": {
+          "end": 150,
+          "endColumn": 10,
+          "endLine": 11,
+          "start": 143,
+          "startColumn": 3,
+          "startLine": 11
+        },
+        "value": "2"
+      }
+    ],
+    "showData": false,
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 4,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 43,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 6,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 98,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 45,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 121,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 100,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 151,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 143,
+        "startColumn": 3,
+        "startLine": 11
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "zero",
+      "value": "0"
+    },
+    {
+      "label": "negative zero",
+      "value": "0"
+    },
+    {
+      "label": "leading",
+      "value": "0.5"
+    },
+    {
+      "label": "decimal",
+      "value": "60.67"
+    },
+    {
+      "label": "huge",
+      "value": "1.2345678901234568e+29"
+    },
+    {
+      "label": "past",
+      "value": "Infinity"
+    }
+  ],
+  "showData": true
+}

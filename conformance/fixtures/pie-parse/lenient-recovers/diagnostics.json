@@ -1,0 +1,71 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected ':' after the label, found '2'",
+      "range": {
+        "end": 53,
+        "endColumn": 20,
+        "endLine": 3,
+        "start": 52,
+        "startColumn": 19,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text '1.'",
+      "range": {
+        "end": 73,
+        "endColumn": 20,
+        "endLine": 4,
+        "start": 71,
+        "startColumn": 18,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text 'bare'",
+      "range": {
+        "end": 80,
+        "endColumn": 7,
+        "endLine": 5,
+        "start": 76,
+        "startColumn": 3,
+        "startLine": 5
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1501",
+      "message": "\"negative\" has invalid value: -3. Negative values are not allowed in pie charts. All slice values must be >= 0.",
+      "range": {
+        "end": 104,
+        "endColumn": 18,
+        "endLine": 6,
+        "start": 102,
+        "startColumn": 16,
+        "startLine": 6
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected ':' after the label, found '2'",
+      "range": {
+        "end": 53,
+        "endColumn": 20,
+        "endLine": 3,
+        "start": 52,
+        "startColumn": 19,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

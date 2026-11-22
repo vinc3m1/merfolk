@@ -7,8 +7,9 @@ package com.makeramen.merfolk.core
 // Copyright (c) 2026 kepano; see THIRD_PARTY_NOTICES.md): commits along the main axis, one step apart
 // or further where their labels and tags need room (with `parallelCommits`, one step after their
 // furthest parent), lanes across it spaced by what hangs off each, branch labels before the lanes,
-// curves between lanes that keep off the lanes they cross, commit ids turned 45 degrees, tags as
-// notched flags. The colours and symbols are Mermaid 12.2.0's for the redux-color themes
+// curves between lanes that keep off the lanes they cross, commit ids turned 45 degrees (-45 as in
+// Mermaid, except BT, which Pele draws as TB reflected, ids turned +45; Mermaid turns them -45 there
+// too: see the git graph design, choice 5), tags as notched flags. The colours and symbols are Mermaid 12.2.0's for the redux-color themes
 // (diagrams/git/styles.js and gitGraphRenderer.ts; MIT, Copyright (c) 2014 - 2022 Knut Sveidqvist):
 // the main branch in `nodeBorder` and branch k in `borderColorArray[(k - 1) mod 7 + 1]`, branch
 // labels filled with `borderColorArray[(k - 1) mod 11 + 1]` (`mainBkg` in dark), lanes dashed in

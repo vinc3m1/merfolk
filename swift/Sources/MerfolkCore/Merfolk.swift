@@ -34,6 +34,10 @@ public struct Merfolk: Sendable {
     /// `control` can stop it at any check (an `MF3004` or `MF3005` error, and no scene). A diagram too
     /// large to lay out is an `MF3006` error, before anything is measured.
     ///
+    /// Clusters are not drawn yet: a model with clusters is laid out as its nodes and the edges between
+    /// nodes alone, and the scene comes with one `MF2007` info diagnostic. The milestone 2 layout
+    /// replaces this.
+    ///
     /// Internal tier. Kotlin also catches exceptions here. Swift cannot catch a trap and needs no
     /// counterpart: the planner validates the layout graph before the layout runs, and every index the
     /// layout and scene builder use is built from that graph.
@@ -45,7 +49,9 @@ public struct Merfolk: Sendable {
     ) -> SceneResult {
         let c = control ?? Control()
         switch model {
-        case .flowchart(let flowchart):
+        case .flowchart(let full):
+            let flowchart = Merfolk.withoutClusters(full)
+            let notes = full.clusters.isEmpty ? [] : [Merfolk.clustersNotDrawn(full, flowchart)]
             let outcome = Planner(theme).run(flowchart, measurer, c)
             if c.stopReason != nil { return SceneResult(nil, [Merfolk.stopDiagnostic(c)]) }
             guard let planned = outcome.planned else {
@@ -56,7 +62,7 @@ public struct Merfolk: Sendable {
             }
             let scene = SceneBuilder.build(planned, theme, c)
             if c.stopReason != nil { return SceneResult(nil, [Merfolk.stopDiagnostic(c)]) }
-            return SceneResult(scene, [])
+            return SceneResult(scene, notes)
         }
     }
 
@@ -76,6 +82,30 @@ public struct Merfolk: Sendable {
             code: .tooLargeToLayOut, severity: .error,
             message: "The diagram needs \(tooLarge.layerNodes) nodes and bend points to lay out; the limit is \(tooLarge.limit)",
             range: diagramRange(model)
+        )
+    }
+
+    /// `model` as the milestone 1 layout can draw it: no clusters, and no edges to or from one. The
+    /// same model when it has no clusters. Nodes keep their `parent`; the layout does not read it.
+    /// Cluster ids are compared by UTF-16 code units.
+    static func withoutClusters(_ model: FlowchartModel) -> FlowchartModel {
+        if model.clusters.isEmpty { return model }
+        var clusterIds = Set<[UInt16]>()
+        for cluster in model.clusters { clusterIds.insert(Array(cluster.id.utf16)) }
+        var edges: [FlowEdge] = []
+        edges.reserveCapacity(model.edges.count)
+        for edge in model.edges where !clusterIds.contains(Array(edge.from.utf16)) && !clusterIds.contains(Array(edge.to.utf16)) {
+            edges.append(edge)
+        }
+        return FlowchartModel(direction: model.direction, nodes: model.nodes, edges: edges, clusters: [])
+    }
+
+    /// `MF2007`: what `withoutClusters` left out of `full` to get `drawn`. At the first cluster.
+    static func clustersNotDrawn(_ full: FlowchartModel, _ drawn: FlowchartModel) -> Diagnostic {
+        Diagnostic(
+            code: .subgraphsNotDrawn, severity: .info,
+            message: "Subgraphs are not drawn yet; left out: \(full.clusters.count) subgraphs, \(full.edges.count - drawn.edges.count) edges to or from them",
+            range: full.clusters.first?.range ?? noRange
         )
     }
 

@@ -2,9 +2,7 @@
   "description": "Two subgraphs with an edge between their nodes; each node is in the subgraph that mentions it.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

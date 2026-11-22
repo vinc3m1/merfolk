@@ -1,0 +1,137 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "platform",
+      "id": "L_org_platform_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "org",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "product",
+      "id": "L_org_product_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "org",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "shared",
+      "id": "L_org_shared_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "org",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "infra",
+      "id": "L_app_infra_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "app",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "app",
+      "id": "L_design_app_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "design",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "platform",
+      "labelType": "string",
+      "nodes": [
+        "infra"
+      ],
+      "title": "Platform and infrastructure services"
+    },
+    {
+      "dir": null,
+      "id": "product",
+      "labelType": "string",
+      "nodes": [
+        "app"
+      ],
+      "title": "Product experience and onboarding"
+    },
+    {
+      "dir": null,
+      "id": "shared",
+      "labelType": "string",
+      "nodes": [
+        "design",
+        "icons"
+      ],
+      "title": "Shared design system and tokens"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "org",
+      "label": "Org",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "infra",
+      "label": "infra",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "app",
+      "label": "app",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "design",
+      "label": "design",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "icons",
+      "label": "icons",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "platform",
+      "label": "platform",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "product",
+      "label": "product",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "shared",
+      "label": "shared",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 demos/flowchart.html block 58"
+  ],
+  "description": "Flowchart demo page example, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-linkStyle",
+  "provenance": "mermaid-js/mermaid@12.2.0 demos/flowchart.html block 27",
+  "stages": [
+    "mermaidDb"
+  ]
+}

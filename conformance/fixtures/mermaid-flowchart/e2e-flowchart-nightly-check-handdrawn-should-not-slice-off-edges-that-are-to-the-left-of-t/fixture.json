@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/31-should-not-slice-off-edges-that-are-to-the-left-of-the-left-most-vertex.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies that edges routed to the left of the left-most node in a small cyclic graph are not clipped by the diagram's bounding box, under the hand-drawn look.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/should-not-slice-off-edges-that-are-to-the-left-of-the-left-most-vertex.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

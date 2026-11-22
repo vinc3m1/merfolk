@@ -1,0 +1,14 @@
+{
+  "description": "Current \"flowchart TD\" syntax with an accTitle/accDescr pair, rendered under the \"dark\" theme via an in-body %%{init}%% directive (rather than frontmatter config) — companion to the legacy-graph-syntax variant of the same theme.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-directive",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/dark-theme-new-syntax.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

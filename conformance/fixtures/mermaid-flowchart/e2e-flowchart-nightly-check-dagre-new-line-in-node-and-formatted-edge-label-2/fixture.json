@@ -1,0 +1,17 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/new-line-in-node-and-formatted-edge-label-2.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies that markdown-string node and edge labels (backtick-delimited, supporting **bold** text and an explicit newline) render correctly when htmlLabels is disabled.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-directive",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/new-line-in-node-and-formatted-edge-label-2.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

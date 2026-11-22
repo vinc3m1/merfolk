@@ -1,0 +1,94 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "n11",
+      "id": "L_n00_n11_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n00",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n22",
+      "id": "L_n00_n22_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n00",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n33",
+      "id": "L_n00_n33_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n00",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n22",
+      "id": "L_n11_n22_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n11",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n33",
+      "id": "L_n11_n33_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n11",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n33",
+      "id": "L_n22_n33_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n22",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "n00",
+      "label": "This is a label for rounded shape",
+      "labelType": "markdown",
+      "shape": "rounded"
+    },
+    {
+      "id": "n11",
+      "label": "This is a label for rect shape",
+      "labelType": "markdown",
+      "shape": "rect"
+    },
+    {
+      "id": "n22",
+      "label": "This is a label for start shape",
+      "labelType": "markdown",
+      "shape": "start"
+    },
+    {
+      "id": "n33",
+      "label": "This is a label for stop shape",
+      "labelType": "markdown",
+      "shape": "stop"
+    }
+  ]
+}

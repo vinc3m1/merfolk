@@ -1,0 +1,48 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "requirements",
+      "id": "L_source_requirements_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "source",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "setup",
+      "id": "L_requirements_setup_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "requirements",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "source",
+      "label": "Get the Source Code",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "requirements",
+      "label": "Install the Requirements",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "setup",
+      "label": "Install Packages",
+      "labelType": "text",
+      "shape": "square"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/pr-check/3-layout-elk-subgraphs.mmd (frontmatter removed)"
+  ],
+  "description": "Cross-boundary subgraph layout under dagre — three subgraphs (Frontend, Backend, Auth) where Frontend has an edge crossing into each of the other two.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-subgraph",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/pr-check/2-layout-dagre-subgraphs.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

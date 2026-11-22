@@ -1,0 +1,14 @@
+{
+  "description": "Verifies that the `docs`, `documents`, `st-doc`, and `stacked-document` names all render the same stacked-document multi-document shape.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-shape-data",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/shape-alias/33-all-docs-documents-st-doc-stacked-document-should-render-same-shape.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

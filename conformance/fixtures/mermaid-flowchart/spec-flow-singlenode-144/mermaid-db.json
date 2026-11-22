@@ -1,0 +1,32 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "A",
+      "id": "L_nodev_A_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "nodev",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "nodev",
+      "label": "nodev",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "A",
+      "label": "A",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

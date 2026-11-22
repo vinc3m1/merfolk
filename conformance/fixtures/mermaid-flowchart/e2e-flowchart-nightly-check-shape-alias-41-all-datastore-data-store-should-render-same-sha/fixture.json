@@ -1,0 +1,14 @@
+{
+  "description": "Verifies that the `datastore` and `data-store` names render the same data-store shape used in data-flow diagrams.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-shape-data",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/shape-alias/41-all-datastore-data-store-should-render-same-shape.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

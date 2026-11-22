@@ -1,0 +1,67 @@
+{
+  "classDefs": [
+    {
+      "id": "dark",
+      "styles": [
+        "fill:#000",
+        "stroke:#000",
+        "stroke-width:4px",
+        "color:#fff"
+      ],
+      "textStyles": [
+        "color:#fff"
+      ]
+    }
+  ],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "Ipsum",
+      "id": "L_Lorem_Ipsum_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "Lorem",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "Dolor",
+      "id": "L_Ipsum_Dolor_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "Ipsum",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "classes": [
+        "dark"
+      ],
+      "id": "Lorem",
+      "label": "Lorem",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "Ipsum",
+      "label": "Ipsum",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "classes": [
+        "dark"
+      ],
+      "id": "Dolor",
+      "label": "Dolor",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

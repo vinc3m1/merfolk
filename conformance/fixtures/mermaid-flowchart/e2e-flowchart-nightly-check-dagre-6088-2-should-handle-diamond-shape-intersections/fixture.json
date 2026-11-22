@@ -1,0 +1,14 @@
+{
+  "description": "Regression test for a node that is first referenced as a plain node inside one nested subgraph and then given an explicit diamond shape in an enclosing subgraph, verifying dagre resolves it to a single diamond-shaped node and routes multiple duplicate edges into it correctly despite the deep nesting.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-subgraph",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/6088-2-should-handle-diamond-shape-intersections.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "a2",
+      "id": "L_c1_a2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "c1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "a2",
+      "id": "L_a1_a2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "a1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "b2",
+      "id": "L_b1_b2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "b1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "c2",
+      "id": "L_c1_c2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "c1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "one",
+      "labelType": "text",
+      "nodes": [
+        "a2",
+        "a1"
+      ],
+      "title": "one"
+    },
+    {
+      "dir": null,
+      "id": "two",
+      "labelType": "text",
+      "nodes": [
+        "b2",
+        "b1"
+      ],
+      "title": "two"
+    },
+    {
+      "dir": null,
+      "id": "three",
+      "labelType": "text",
+      "nodes": [
+        "c2",
+        "c1"
+      ],
+      "title": "three"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "c1",
+      "label": "c1",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "a2",
+      "label": "a2",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "a1",
+      "label": "a1",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "b1",
+      "label": "b1",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "b2",
+      "label": "b2",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "c2",
+      "label": "c2",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "description": "Verifies basic rendering of the stadium shape (rounded-end pill created with ([...]) node syntax) as a starting node feeding into two plain rectangular nodes.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/should-render-a-stadium-shaped-node.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

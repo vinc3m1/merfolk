@@ -1,0 +1,78 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "grp",
+      "id": "L_start_grp_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "start",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "done",
+      "id": "L_grp_done_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "grp",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "grp",
+      "labelType": "text",
+      "nodes": [
+        "a",
+        "b",
+        "c"
+      ],
+      "title": "Grouped"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "start",
+      "label": "Start",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "grp",
+      "label": "grp",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "a",
+      "label": "One",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "b",
+      "label": "Two",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "c",
+      "label": "Three",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "done",
+      "label": "Done",
+      "labelType": "text",
+      "shape": "square"
+    }
+  ]
+}

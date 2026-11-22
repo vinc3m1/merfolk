@@ -1,0 +1,14 @@
+{
+  "description": "Verifies that the `lin-cyl`, `disk`, and `lined-cylinder` names all render the same lined-cylinder disk-storage shape.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-shape-data",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/shape-alias/23-all-lin-cyl-disk-lined-cylinder-should-render-same-shape.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

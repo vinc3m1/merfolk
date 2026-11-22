@@ -1,0 +1,9 @@
+{
+  "description": "Verifies that setting flowchart.curve to 'rounded' produces smoothly rounded corners on edges that make right-angle turns, including the branching edges from a decision node that later reconverge at a shared end node.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/7213-should-render-edges-with-rounded-curve-right-angles-with-rounded-corners.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

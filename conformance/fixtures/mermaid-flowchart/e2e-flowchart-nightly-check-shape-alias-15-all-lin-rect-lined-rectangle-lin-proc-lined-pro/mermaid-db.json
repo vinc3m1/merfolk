@@ -1,0 +1,39 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "n0",
+      "label": "lin-rect",
+      "labelType": "markdown",
+      "shape": "lin-rect"
+    },
+    {
+      "id": "n1",
+      "label": "lined-rectangle",
+      "labelType": "markdown",
+      "shape": "lined-rectangle"
+    },
+    {
+      "id": "n2",
+      "label": "lin-proc",
+      "labelType": "markdown",
+      "shape": "lin-proc"
+    },
+    {
+      "id": "n3",
+      "label": "lined-process",
+      "labelType": "markdown",
+      "shape": "lined-process"
+    },
+    {
+      "id": "n4",
+      "label": "shaded-process",
+      "labelType": "markdown",
+      "shape": "shaded-process"
+    }
+  ]
+}

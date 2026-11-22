@@ -1,0 +1,157 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "routeur",
+      "id": "L_internet_routeur_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "internet",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "subnet1",
+      "id": "L_routeur_subnet1_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "routeur",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "subnet2",
+      "id": "L_routeur_subnet2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "routeur",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "nat",
+      "id": "L_subnet1_nat_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "subnet1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "nat",
+      "id": "L_subnet2_nat_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "subnet2",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "internet",
+      "id": "L_nat_internet_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "nat",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "subnet1",
+      "labelType": "text",
+      "nodes": [
+        "compute1",
+        "lb1"
+      ],
+      "title": "subnet1"
+    },
+    {
+      "dir": null,
+      "id": "subnet2",
+      "labelType": "text",
+      "nodes": [
+        "compute2",
+        "lb2"
+      ],
+      "title": "subnet2"
+    },
+    {
+      "dir": null,
+      "id": "project",
+      "labelType": "text",
+      "nodes": [
+        "routeur",
+        "nat",
+        "subnet1",
+        "subnet2"
+      ],
+      "title": "project"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "internet",
+      "label": "internet",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "nat",
+      "label": "nat",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "routeur",
+      "label": "routeur",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "lb1",
+      "label": "lb1",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "lb2",
+      "label": "lb2",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "compute1",
+      "label": "compute1",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "compute2",
+      "label": "compute2",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "subnet1",
+      "label": "subnet1",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "subnet2",
+      "label": "subnet2",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

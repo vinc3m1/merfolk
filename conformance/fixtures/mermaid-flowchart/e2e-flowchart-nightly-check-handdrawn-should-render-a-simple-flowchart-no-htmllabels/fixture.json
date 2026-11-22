@@ -1,0 +1,14 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/should-render-a-simple-flowchart-with-htmllabels.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/1-should-render-a-simple-flowchart-no-htmllabels.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/2-should-render-a-simple-flowchart-with-htmllabels.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies that a simple flowchart with several node shapes and a FontAwesome icon in a node label renders correctly with HTML labels disabled, under the hand-drawn look.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/should-render-a-simple-flowchart-no-htmllabels.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

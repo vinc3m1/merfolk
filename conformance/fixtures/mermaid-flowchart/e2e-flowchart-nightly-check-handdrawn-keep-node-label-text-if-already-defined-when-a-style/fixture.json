@@ -1,0 +1,17 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/24-keep-node-label-text-if-already-defined-when-a-style-is-applied.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies that a node's shape and label are preserved across repeated references (via chained edges, style, and linkStyle) rather than being reset, under the hand-drawn look.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-linkStyle",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/keep-node-label-text-if-already-defined-when-a-style-is-applied.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

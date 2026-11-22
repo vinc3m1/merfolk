@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/7-should-render-a-flowchart-full-of-icons.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies that a large, densely connected flowchart with many different FontAwesome icons embedded in node labels renders correctly, under the hand-drawn look.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/should-render-a-flowchart-full-of-icons.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

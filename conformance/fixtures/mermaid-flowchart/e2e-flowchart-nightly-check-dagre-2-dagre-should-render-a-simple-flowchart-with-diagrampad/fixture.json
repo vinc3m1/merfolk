@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/2-should-render-a-simple-flowchart-with-diagrampadding-set-to-0.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies that a dagre flowchart renders correctly with flowchart.diagramPadding set to 0, and that a %% comment line embedded in the diagram source is correctly ignored during parsing.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/2-dagre-should-render-a-simple-flowchart-with-diagrampadding-set-to-0.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

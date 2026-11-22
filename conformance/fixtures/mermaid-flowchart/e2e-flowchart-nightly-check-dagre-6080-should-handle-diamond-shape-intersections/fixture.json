@@ -1,0 +1,17 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/6088-4-should-handle-diamond-shape-intersections.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies that nodes using the new @{shape: diam} diamond shape syntax compute correct edge-intersection points with their diamond boundary under dagre layout, alongside the legacy {} rhombus shape used for the same decision-node pattern.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-subgraph",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/6080-should-handle-diamond-shape-intersections.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

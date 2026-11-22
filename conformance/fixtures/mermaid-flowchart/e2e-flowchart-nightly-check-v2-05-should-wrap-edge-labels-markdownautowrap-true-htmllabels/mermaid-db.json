@@ -1,0 +1,48 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "Plain text **labels** in flowcharts will autowrap,like node labels. \\n Newline characters work too.",
+      "labelType": "string",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_B_C_0",
+      "label": "**Markdown** edge labels will autowrap, unless markdownAutoWrap: false is set",
+      "labelType": "markdown",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "This is a really long line of plain text that will autowrap and support \\n newlines too.",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "B",
+      "label": "This is a really long line of **markdown** text that will autowrap, unless markdownAutoWrap:false is set.",
+      "labelType": "markdown",
+      "shape": "square"
+    },
+    {
+      "id": "C",
+      "label": "C",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

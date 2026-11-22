@@ -1,0 +1,14 @@
+{
+  "description": "Flowchart end-to-end test, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-shape-data",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/platform/dev-diagrams/knsv/knsv2-34-flowchart-lr-icons-shapes.mmd",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "Prepare conditional",
+      "labelType": "markdown",
+      "shape": "hex"
+    }
+  ]
+}

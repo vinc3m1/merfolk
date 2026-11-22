@@ -1,0 +1,14 @@
+{
+  "description": "Checks that a node (In) inside a subgraph (Sub) can simultaneously receive an edge from an outside node (Out --> In) and an edge from its own parent subgraph container (Sub --> In) without layout errors.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-subgraph",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/5064-should-render-when-subgraph-child-has-links-to-outside-node-and-subgraph.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

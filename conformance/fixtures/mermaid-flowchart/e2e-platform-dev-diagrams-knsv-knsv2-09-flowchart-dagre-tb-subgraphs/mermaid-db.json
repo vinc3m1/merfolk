@@ -1,0 +1,48 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "container_Beta",
+      "id": "L_process_B_container_Beta_0",
+      "label": "via_AWSBatch",
+      "labelType": "text",
+      "length": 1,
+      "start": "process_B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "container_Beta",
+      "labelType": "text",
+      "nodes": [
+        "process_C"
+      ],
+      "title": "container_Beta"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "process_C",
+      "label": "process_C",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "process_B",
+      "label": "process_B",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "container_Beta",
+      "label": "container_Beta",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

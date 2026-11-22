@@ -1,0 +1,14 @@
+{
+  "description": "Regression test for GitHub issue #6369: applies linkStyle stroke color to two specific edges by index and verifies that each edge's arrowhead marker inherits that custom stroke color instead of remaining the default/black arrowhead.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-linkStyle",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/6369-edge-color-should-affect-arrow-head.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

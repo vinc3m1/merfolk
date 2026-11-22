@@ -1,0 +1,14 @@
+{
+  "description": "Regression test (issue 7659) verifying dagre's edge-merging behavior for converging edges created via the & shorthand, checking that shared edge segments are merged consistently both inside and outside a subgraph.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-subgraph",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/dagre-should-merge-edges-within-subgraphs-when-dagre-mergeedges-is-true-7659.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

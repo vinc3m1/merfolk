@@ -1,0 +1,9 @@
+{
+  "description": "Flowchart testing a single label containing two separate KaTeX equations separated by plain text (\"From $$x(t)$$ to $$y(t)$$\"), alongside a simpler single-equation label, to verify multiple consecutive LaTeX expressions render correctly within one node label.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/katex/pr-check/4-should-render-consecutive-latex-equations-separated-by-text.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

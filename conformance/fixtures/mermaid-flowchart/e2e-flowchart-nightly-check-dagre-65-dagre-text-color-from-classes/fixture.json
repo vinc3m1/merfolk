@@ -1,0 +1,18 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/text-color-from-classes.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/65-1-text-color-from-classes.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies that a classDef's color property correctly sets node label text color for the specific nodes assigned that class, while other nodes in the same chain keep default styling.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-classDef",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/65-dagre-text-color-from-classes.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

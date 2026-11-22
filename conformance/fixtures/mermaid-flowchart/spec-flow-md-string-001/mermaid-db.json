@@ -1,0 +1,48 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "The *bat* in the chat",
+      "labelType": "markdown",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_B_C_0",
+      "label": "The rat in the mat",
+      "labelType": "string",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "The cat in **the** hat",
+      "labelType": "markdown",
+      "shape": "square"
+    },
+    {
+      "id": "B",
+      "label": "The dog in the hog",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "C",
+      "label": "C",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/icon/03-should-render-icons-from-fontawesome-library-on-theme-dark.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/icon/06-should-render-icons-from-fontawesome-library-on-theme-base.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/icon/08-should-render-icons-from-fontawesome-library-on-theme-forest.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/icon/09-should-render-icons-from-fontawesome-library-on-theme-neutral.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies that Font Awesome brand/solid icons (fab:/fa: syntax) embedded in node labels render correctly under the default theme, across a chain of five icon-labeled nodes (Twitter, Facebook, Coffee, Car, GitHub).",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/icon/02-should-render-icons-from-fontawesome-library-on-theme-default.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

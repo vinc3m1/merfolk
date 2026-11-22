@@ -1,0 +1,127 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "L_C_D_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "F",
+      "id": "L_E_F_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "E",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_B_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "E",
+      "id": "L_B_E_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "Frontend",
+      "labelType": "text",
+      "nodes": [
+        "B",
+        "A"
+      ],
+      "title": "Frontend"
+    },
+    {
+      "dir": null,
+      "id": "Backend",
+      "labelType": "text",
+      "nodes": [
+        "D",
+        "C"
+      ],
+      "title": "Backend"
+    },
+    {
+      "dir": null,
+      "id": "Auth",
+      "labelType": "text",
+      "nodes": [
+        "F",
+        "E"
+      ],
+      "title": "Auth"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "Client",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "B",
+      "label": "Cache",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "C",
+      "label": "API",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "D",
+      "label": "Database",
+      "labelType": "text",
+      "shape": "cylinder"
+    },
+    {
+      "id": "E",
+      "label": "Auth Service",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "F",
+      "label": "Sessions",
+      "labelType": "text",
+      "shape": "cylinder"
+    }
+  ]
+}

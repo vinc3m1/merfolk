@@ -1,0 +1,17 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/58-handle-styling-with-style-expressions.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies that per-node style directives (fill, stroke, stroke-width, dash pattern) are applied correctly to individual nodes in a dagre-layout flowchart.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-style",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/58-dagre-handle-styling-with-style-expressions.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

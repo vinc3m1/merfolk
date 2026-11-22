@@ -1,0 +1,137 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "API",
+      "id": "L_UI_API_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "UI",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "Cache",
+      "id": "L_UI_Cache_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "UI",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "Auth",
+      "id": "L_API_Auth_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "API",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "Orders",
+      "id": "L_API_Orders_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "API",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "DB",
+      "id": "L_Orders_DB_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "Orders",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "UI",
+      "id": "L_Auth_UI_0",
+      "label": "token",
+      "labelType": "text",
+      "length": 1,
+      "start": "Auth",
+      "stroke": "dotted",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "Client",
+      "labelType": "text",
+      "nodes": [
+        "UI",
+        "Cache"
+      ],
+      "title": "Client"
+    },
+    {
+      "dir": null,
+      "id": "Services",
+      "labelType": "text",
+      "nodes": [
+        "API",
+        "Auth",
+        "Orders"
+      ],
+      "title": "Services"
+    },
+    {
+      "dir": null,
+      "id": "Storage",
+      "labelType": "text",
+      "nodes": [
+        "DB"
+      ],
+      "title": "Storage"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "UI",
+      "label": "Web app",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "Cache",
+      "label": "Local cache",
+      "labelType": "text",
+      "shape": "cylinder"
+    },
+    {
+      "id": "API",
+      "label": "API gateway",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "Auth",
+      "label": "Auth service",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "Orders",
+      "label": "Order service",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "DB",
+      "label": "Orders DB",
+      "labelType": "text",
+      "shape": "cylinder"
+    }
+  ]
+}

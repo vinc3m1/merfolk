@@ -1,0 +1,248 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "b",
+      "id": "L_a_b_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "a",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "c",
+      "id": "L_b_c_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "b",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "d",
+      "id": "L_c_d_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "c",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "f",
+      "id": "L_e_f_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "e",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "g",
+      "id": "L_f_g_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "f",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "h",
+      "id": "L_g_h_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "g",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "j",
+      "id": "L_i_j_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "i",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "k",
+      "id": "L_j_k_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "j",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "l",
+      "id": "L_k_l_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "k",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n",
+      "id": "L_m_n_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "m",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "o",
+      "id": "L_n_o_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "p",
+      "id": "L_o_p_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "o",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "r",
+      "id": "L_q_r_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "q",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "a",
+      "label": "Short",
+      "labelType": "markdown",
+      "shape": "cyl"
+    },
+    {
+      "id": "b",
+      "label": "kl lk kla lka lka lka lkas klasj kla klas",
+      "labelType": "markdown",
+      "shape": "cyl"
+    },
+    {
+      "id": "c",
+      "label": "Short",
+      "labelType": "markdown",
+      "shape": "lin-cyl"
+    },
+    {
+      "id": "d",
+      "label": "A longer label that wraps around",
+      "labelType": "markdown",
+      "shape": "h-cyl"
+    },
+    {
+      "id": "e",
+      "label": "Short",
+      "labelType": "markdown",
+      "shape": "docs"
+    },
+    {
+      "id": "f",
+      "label": "A longer label that wraps around",
+      "labelType": "markdown",
+      "shape": "st-rect"
+    },
+    {
+      "id": "g",
+      "label": "Short",
+      "labelType": "markdown",
+      "shape": "div-rect"
+    },
+    {
+      "id": "h",
+      "label": "A longer label that wraps around",
+      "labelType": "markdown",
+      "shape": "braces"
+    },
+    {
+      "id": "i",
+      "label": "Short",
+      "labelType": "markdown",
+      "shape": "brace-l"
+    },
+    {
+      "id": "j",
+      "label": "Short",
+      "labelType": "markdown",
+      "shape": "tag-doc"
+    },
+    {
+      "id": "k",
+      "label": "A longer label that wraps around",
+      "labelType": "markdown",
+      "shape": "win-pane"
+    },
+    {
+      "id": "l",
+      "label": "Short",
+      "labelType": "markdown",
+      "shape": "lin-rect"
+    },
+    {
+      "id": "m",
+      "label": "Short",
+      "labelType": "markdown",
+      "shape": "sl-rect"
+    },
+    {
+      "id": "n",
+      "label": "Short",
+      "labelType": "markdown",
+      "shape": "flip-tri"
+    },
+    {
+      "id": "o",
+      "label": "A longer label that wraps around",
+      "labelType": "markdown",
+      "shape": "delay"
+    },
+    {
+      "id": "p",
+      "label": "Short",
+      "labelType": "markdown",
+      "shape": "text"
+    },
+    {
+      "id": "q",
+      "label": "Short",
+      "labelType": "markdown",
+      "shape": "notch-rect"
+    },
+    {
+      "id": "r",
+      "label": "Short",
+      "labelType": "markdown",
+      "shape": "doc"
+    }
+  ]
+}

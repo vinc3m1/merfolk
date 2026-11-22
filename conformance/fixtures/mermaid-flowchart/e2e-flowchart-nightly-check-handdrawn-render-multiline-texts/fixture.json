@@ -1,0 +1,17 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/17-render-multiline-texts.mmd (frontmatter removed)"
+  ],
+  "description": "Checks that node and edge labels containing line breaks written as <br>, <br/>, and <br /> all render correctly across rectangle and round node shapes, with custom link colors, under the hand-drawn look.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-linkStyle",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/render-multiline-texts.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

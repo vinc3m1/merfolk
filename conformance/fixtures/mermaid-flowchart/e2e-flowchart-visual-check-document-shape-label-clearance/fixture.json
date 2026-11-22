@@ -1,0 +1,14 @@
+{
+  "description": "Regression test ensuring that long word-wrapped labels with no explicit line breaks, where every wrapped line fills the configured width, are not clipped by the wavy bottom edge of doc, docs, lin-doc, and tag-doc shapes, whose wave dips a full amplitude below the shape's bounding box.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-shape-data",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/document-shape-label-clearance.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/4-length-of-edges.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/platform/dev-diagrams/layout-tests/edge-types.mmd"
+  ],
+  "description": "Exercises many flowchart edge syntax variants together (differing dash/dot counts, bidirectional arrows, thick and dotted lines, and both prefix- and infix-style labels), checking that dagre lays out edges of varying rendered length correctly.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-edge",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/4-dagre-length-of-edges.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

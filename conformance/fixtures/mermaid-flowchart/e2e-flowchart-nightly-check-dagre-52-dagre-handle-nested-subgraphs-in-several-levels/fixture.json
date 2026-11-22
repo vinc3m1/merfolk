@@ -1,0 +1,17 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/pr-check/52-handle-nested-subgraphs-in-several-levels.mmd (frontmatter removed)"
+  ],
+  "description": "Regression test for multi-level nested subgraphs where node identifiers collide with subgraph identifiers, verifying dagre correctly nests and connects nodes and subgraphs across three levels of containment.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-subgraph",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/52-dagre-handle-nested-subgraphs-in-several-levels.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

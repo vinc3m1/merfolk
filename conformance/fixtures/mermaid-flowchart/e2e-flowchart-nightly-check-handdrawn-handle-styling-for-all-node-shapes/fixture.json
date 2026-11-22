@@ -1,0 +1,17 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/pr-check/60-handle-styling-for-all-node-shapes.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies that per-node stroke, fill, and text-color styling plus a default link color apply correctly across all basic node shapes (rectangle, round, stadium, subroutine, cylinder, circle, asymmetric, rhombus, hexagon, and parallelogram), under the hand-drawn look.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-shape",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/handle-styling-for-all-node-shapes.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

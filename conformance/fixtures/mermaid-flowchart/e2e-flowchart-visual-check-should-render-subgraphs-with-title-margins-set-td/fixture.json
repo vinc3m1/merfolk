@@ -1,0 +1,14 @@
+{
+  "description": "Verifies that the subGraphTitleMargin config (here with distinct top:8/bottom:16 values) renders correctly for a top-down flowchart containing nested subgraphs with mixed inner directions (LR, RL, BT).",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-subgraph",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/should-render-subgraphs-with-title-margins-set-td.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/55-handle-nested-subgraphs-with-outgoing-links-2.mmd (frontmatter removed)"
+  ],
+  "description": "Regression test for an edge drawn directly between two sibling subgraphs nested inside a parent subgraph, alongside an edge from a node inside the subgraph to a node declared only outside it, checking that dagre routes both unambiguously.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-subgraph",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/55-dagre-handle-nested-subgraphs-with-outgoing-links-2.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

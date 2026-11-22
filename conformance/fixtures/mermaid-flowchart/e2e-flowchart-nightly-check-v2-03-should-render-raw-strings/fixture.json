@@ -1,0 +1,17 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/v2/04-should-render-raw-strings-with-htmllabels-false.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies that node labels containing characters and syntax markdown does not support (multi-line curly-brace labels, literal \"<\" comparisons, GitHub issue URLs, markdown-styled subgraph titles, and unordered/ordered list syntax in backtick labels) render as raw/plain text instead of being misinterpreted, with default htmlLabels enabled.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-markdown",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/v2/03-should-render-raw-strings.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

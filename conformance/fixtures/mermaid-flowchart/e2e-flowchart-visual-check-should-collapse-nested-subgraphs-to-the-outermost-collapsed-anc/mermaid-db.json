@@ -1,0 +1,80 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "inner",
+      "id": "L_Start_inner_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "Start",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "inner",
+      "labelType": "text",
+      "nodes": [
+        "B",
+        "A"
+      ],
+      "title": "Inner"
+    },
+    {
+      "dir": null,
+      "id": "outer",
+      "labelType": "text",
+      "nodes": [
+        "inner"
+      ],
+      "title": "Outer"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "Start",
+      "label": "Start",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "inner",
+      "label": "inner",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "A",
+      "label": "A",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "B",
+      "label": "B",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "outer",
+      "label": "outer",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "description": "Checks that <img> tags inside HTML node labels render correctly whether used alone, combined with surrounding text, mixed with another image, or omitted entirely in favor of plain text.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "bug-rejects-valid",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/4023-should-render-html-labels-with-images-and-or-text-correctly.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

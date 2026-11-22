@@ -1,0 +1,27 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "n0",
+      "label": "stadium",
+      "labelType": "markdown",
+      "shape": "stadium"
+    },
+    {
+      "id": "n1",
+      "label": "pill",
+      "labelType": "markdown",
+      "shape": "pill"
+    },
+    {
+      "id": "n2",
+      "label": "terminal",
+      "labelType": "markdown",
+      "shape": "terminal"
+    }
+  ]
+}

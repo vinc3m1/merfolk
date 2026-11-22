@@ -1,0 +1,17 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/10-should-render-subgraphs-with-a-title-starting-with-a-digit.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies that a subgraph whose title starts with a digit is parsed and rendered correctly, under the hand-drawn look.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-subgraph",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/should-render-subgraphs-with-a-title-starting-with-a-digit.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

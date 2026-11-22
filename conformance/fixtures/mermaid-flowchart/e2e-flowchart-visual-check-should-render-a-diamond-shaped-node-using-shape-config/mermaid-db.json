@@ -1,0 +1,32 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "BT",
+  "edges": [
+    {
+      "end": "n1",
+      "id": "L_n2_n1_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n2",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "n2",
+      "label": "Untitled Node",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "n1",
+      "label": "Diamond",
+      "labelType": "string",
+      "shape": "diam"
+    }
+  ]
+}

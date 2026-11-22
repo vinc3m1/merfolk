@@ -1,0 +1,19 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/shape-themes/20-connect-all-shapes-with-each-other.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/shape-themes/30-connect-all-shapes-with-each-other.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/shape-themes/40-connect-all-shapes-with-each-other.mmd (frontmatter removed)"
+  ],
+  "description": "Fully interconnects the anchor, lean-r, lean-l, trap-t, and trap-b node shapes (every shape linked to every other) under the 'neo' theme with the 'neo' look, verifying this batch of 5 shapes renders correctly and stays visually distinct under this theme/look combination.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-shape-data",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/shape-themes/10-connect-all-shapes-with-each-other.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "newLines",
+      "id": "L_markdown_newLines_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "markdown",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "markdown",
+      "label": "This **is** _Markdown_",
+      "labelType": "markdown",
+      "shape": "square"
+    },
+    {
+      "id": "newLines",
+      "label": "Line1\n    Line 2\n    Line 3",
+      "labelType": "markdown",
+      "shape": "square"
+    }
+  ]
+}

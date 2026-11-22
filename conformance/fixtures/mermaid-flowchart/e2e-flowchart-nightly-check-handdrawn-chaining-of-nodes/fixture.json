@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/18-chaining-of-nodes.mmd (frontmatter removed)"
+  ],
+  "description": "Checks that chained edge definitions (a --> b --> c) parse and render as a linear sequence of nodes, under the hand-drawn look.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/chaining-of-nodes.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

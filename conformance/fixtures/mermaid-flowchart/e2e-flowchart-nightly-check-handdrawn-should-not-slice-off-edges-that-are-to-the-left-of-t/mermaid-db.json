@@ -1,0 +1,68 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "sleep",
+      "id": "L_work_sleep_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "work",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "work",
+      "id": "L_sleep_work_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "sleep",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "sleep",
+      "id": "L_eat_sleep_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "eat",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "eat",
+      "id": "L_work_eat_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "work",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "work",
+      "label": "work",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "sleep",
+      "label": "sleep",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "eat",
+      "label": "eat",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

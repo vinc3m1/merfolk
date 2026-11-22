@@ -1,0 +1,17 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/59-handle-styling-of-subgraphs-and-links.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies that classDef-based styling can be applied to both a regular node and a subgraph via the class statement, and that linkStyle can target edges by numeric index to override their stroke and text color.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-subgraph",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/59-dagre-handle-styling-of-subgraphs-and-links.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

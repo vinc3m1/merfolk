@@ -1,0 +1,144 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "D",
+      "id": "L_B_D_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "E",
+      "id": "L_B_E_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "F",
+      "id": "L_B_F_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "L",
+      "id": "L_D_L_0",
+      "label": "RNA Sequencing",
+      "labelType": "text",
+      "length": 1,
+      "start": "D",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "J",
+      "id": "L_E_J_0",
+      "label": "Lentiviral-mediated RNA interference",
+      "labelType": "string",
+      "length": 1,
+      "start": "E",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "O",
+      "id": "L_J_O_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "J",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "P",
+      "id": "L_J_P_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "J",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "K",
+      "id": "L_F_K_0",
+      "label": "Transwell/Wound Healing Assay",
+      "labelType": "text",
+      "length": 1,
+      "start": "F",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "B",
+      "label": "B: Investigate how SOX2 is implicated in endothelial to mesenchymal transition and how expression affects the migration of GBM cells",
+      "labelType": "string",
+      "shape": "round"
+    },
+    {
+      "id": "D",
+      "label": "D: Investigate and isolate migratory glioblastoma with regards to phenotype",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "E",
+      "label": "E: Investigate the effect of SOX2 on EMT in GBM",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "F",
+      "label": "F: Investigate the effect of SOX2 downregulation on migratory/invasive phenotype in the in vitro model and the effect on metastasis formation in the in vivo model",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "L",
+      "label": "L: Expression of markers for stemness, EMT and invasion pattern",
+      "labelType": "string",
+      "shape": "round"
+    },
+    {
+      "id": "J",
+      "label": "J:Sox2 Knock-Down",
+      "labelType": "string",
+      "shape": "round"
+    },
+    {
+      "id": "O",
+      "label": "O: Up/downregulation of stemness markers",
+      "labelType": "string",
+      "shape": "round"
+    },
+    {
+      "id": "P",
+      "label": "P: Up/downregulation of EMT markers",
+      "labelType": "string",
+      "shape": "round"
+    },
+    {
+      "id": "K",
+      "label": "K: In Vitro m",
+      "labelType": "string",
+      "shape": "round"
+    }
+  ]
+}

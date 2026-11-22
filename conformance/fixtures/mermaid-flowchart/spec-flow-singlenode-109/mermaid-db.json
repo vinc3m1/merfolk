@@ -1,0 +1,27 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "href.node",
+      "label": "href.node",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "href-node",
+      "label": "href-node",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "href/node",
+      "label": "href/node",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

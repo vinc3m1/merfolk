@@ -1,0 +1,128 @@
+{
+  "accDescr": "This is a description",
+  "accTitle": "This is a title",
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "Get money",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_B_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "G",
+      "id": "L_B_G_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "L_C_D_0",
+      "label": "One",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "thick",
+      "type": "arrow_point"
+    },
+    {
+      "end": "E",
+      "id": "L_C_E_0",
+      "label": "Two",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "double_arrow_cross"
+    },
+    {
+      "end": "F",
+      "id": "L_C_F_0",
+      "label": "Three",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "double_arrow_circle"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "section",
+      "labelType": "text",
+      "nodes": [
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "title": "section"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "Christmas",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "B",
+      "label": "Go shopping",
+      "labelType": "text",
+      "shape": "round"
+    },
+    {
+      "id": "C",
+      "label": "Let me think",
+      "labelType": "text",
+      "shape": "diamond"
+    },
+    {
+      "id": "G",
+      "label": "Another",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "D",
+      "label": "Laptop",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "E",
+      "label": "iPhone",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "F",
+      "label": "fa:fa-car Car",
+      "labelType": "text",
+      "shape": "square"
+    }
+  ]
+}

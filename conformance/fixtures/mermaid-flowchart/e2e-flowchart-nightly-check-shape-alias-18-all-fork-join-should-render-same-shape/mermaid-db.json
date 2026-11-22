@@ -1,0 +1,21 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "n0",
+      "label": "fork",
+      "labelType": "markdown",
+      "shape": "fork"
+    },
+    {
+      "id": "n1",
+      "label": "join",
+      "labelType": "markdown",
+      "shape": "join"
+    }
+  ]
+}

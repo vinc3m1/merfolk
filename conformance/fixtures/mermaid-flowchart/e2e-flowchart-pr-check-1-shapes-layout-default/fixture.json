@@ -1,0 +1,14 @@
+{
+  "description": "Smoke test covering all 14 classic flowchart shapes in a single diagram, rendered under the default layout.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-shape",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/pr-check/1-shapes-layout-default.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

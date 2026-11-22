@@ -1,0 +1,54 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "L_C_D_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "From $$x(t)$$",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "B",
+      "label": "$$\\tilde{x}(t)$$",
+      "labelType": "string",
+      "shape": "diamond"
+    },
+    {
+      "id": "C",
+      "label": "From $$x(t)$$ to $$y(t)$$",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "D",
+      "label": "$$\\tilde{x}(t)$$",
+      "labelType": "string",
+      "shape": "diamond"
+    }
+  ]
+}

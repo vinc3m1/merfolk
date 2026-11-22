@@ -1,0 +1,17 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/3258-should-render-subgraphs-with-main-graph-nodespacing-and-rankspacing.mmd (frontmatter removed)"
+  ],
+  "description": "Checks that a large nodeSpacing/rankSpacing config value (250) is honored for layout of nodes inside subgraphs that declare their own direction (LR) nested within an LR flowchart.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-subgraph",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/3258-should-render-subgraphs-with-large-nodespacing-and-rankspacing.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

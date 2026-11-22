@@ -1,0 +1,14 @@
+{
+  "description": "Exercises automatic text wrapping (via wrappingWidth/minNodeWidth) versus manual <br/> line breaks for the same long label text across a wide variety of node shapes, including classic shapes (rounded rectangle, stadium, circle, diamond, triple-circle) and new @{ shape: ...",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-shape-data",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/selected-shape-wrapping.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

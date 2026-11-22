@@ -1,0 +1,19 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/default-theme-legacy-graph.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/forest-theme-legacy-graph.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/neutral-theme-legacy-graph.mmd (frontmatter removed)"
+  ],
+  "description": "Legacy \"graph TD\" flowchart syntax (not \"flowchart TD\") with an accTitle/accDescr pair, rendered under the \"dark\" theme via config; the in-body directive only sets logLevel, not theme — verifying legacy-syntax diagrams still pick up a config-supplied theme.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-directive",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/dark-theme-legacy-graph.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

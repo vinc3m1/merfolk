@@ -1,0 +1,42 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "20URL",
+      "id": "L_10Function_20URL_0",
+      "label": "",
+      "labelType": "text",
+      "length": 2,
+      "start": "10Function",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "10Function",
+      "label": "10Function",
+      "labelType": "text",
+      "shape": null,
+      "tooltip": "Add a div"
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "20URL",
+      "label": "20URL",
+      "labelType": "text",
+      "link": "/empty.html",
+      "linkTarget": "_self",
+      "shape": null,
+      "tooltip": "Visit <strong>mermaid docs</strong>"
+    }
+  ]
+}

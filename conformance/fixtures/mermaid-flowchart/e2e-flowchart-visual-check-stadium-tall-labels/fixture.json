@@ -1,0 +1,9 @@
+{
+  "description": "Verifies that stadium-shaped nodes correctly wrap very long or multi-line (via <br/>) text labels onto many lines, growing tall, without the wrapped text crossing the shape's rounded end-cap border, using non-html (SVG text) labels and a monospace font.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/stadium-tall-labels.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

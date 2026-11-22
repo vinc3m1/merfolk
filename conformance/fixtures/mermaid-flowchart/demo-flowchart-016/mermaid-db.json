@@ -1,0 +1,68 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "f7f580e11d00a75814d2ded41fe8e8fe",
+      "id": "L_456ac9b0d15a8b7f1e71073221059886_f7f580e11d00a75814d2ded41fe8e8fe_0",
+      "label": "Node",
+      "labelType": "text",
+      "length": 1,
+      "start": "456ac9b0d15a8b7f1e71073221059886",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "81dc9bdb52d04dc20036dbd8313ed055",
+      "id": "L_f7f580e11d00a75814d2ded41fe8e8fe_81dc9bdb52d04dc20036dbd8313ed055_0",
+      "label": "Node",
+      "labelType": "text",
+      "length": 1,
+      "start": "f7f580e11d00a75814d2ded41fe8e8fe",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "456ac9b0d15a8b7f1e71073221059886",
+      "label": "1051 AAA fa:fa-check",
+      "labelType": "text",
+      "link": "/admin/user/view?id=1051",
+      "shape": "square",
+      "styles": [
+        "fill:#f9f",
+        "stroke:#333",
+        "stroke-width:4px"
+      ],
+      "tooltip": "AAA\n6000"
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "f7f580e11d00a75814d2ded41fe8e8fe",
+      "label": "1141 BBB fa:fa-check",
+      "labelType": "text",
+      "link": "/admin/user/view?id=1141",
+      "shape": "square",
+      "tooltip": "BBB\n600"
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "81dc9bdb52d04dc20036dbd8313ed055",
+      "label": "1234 CCC fa:fa-check",
+      "labelType": "text",
+      "link": "/admin/user/view?id=1234",
+      "shape": "square",
+      "tooltip": "CCC\n3000"
+    }
+  ]
+}

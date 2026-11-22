@@ -1,0 +1,14 @@
+{
+  "description": "Verifies that the subGraphTitleMargin config (top/bottom spacing reserved for subgraph titles) renders correctly alongside labeled edges that cross subgraph boundaries and connect nested subgraphs with differing directions (TB, RL, BT) to each other.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-subgraph",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/should-render-subgraphs-with-title-margins-and-edge-labels.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

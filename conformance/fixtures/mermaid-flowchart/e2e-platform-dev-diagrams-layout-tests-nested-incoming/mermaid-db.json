@@ -1,0 +1,96 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "sub_two",
+      "id": "L_sub_one_sub_two_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "sub_one",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "b",
+      "id": "L__one_b_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "_one",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "sub_one",
+      "labelType": "text",
+      "nodes": [
+        "_sub_one"
+      ],
+      "title": "Sub One"
+    },
+    {
+      "dir": null,
+      "id": "sub_two",
+      "labelType": "text",
+      "nodes": [
+        "_sub_two"
+      ],
+      "title": "Sub Two"
+    },
+    {
+      "dir": null,
+      "id": "one",
+      "labelType": "text",
+      "nodes": [
+        "sub_one",
+        "sub_two",
+        "_one"
+      ],
+      "title": "One"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "_sub_one",
+      "label": "_sub_one",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "_sub_two",
+      "label": "_sub_two",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "_one",
+      "label": "_one",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "sub_one",
+      "label": "sub_one",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "sub_two",
+      "label": "sub_two",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "b",
+      "label": "b",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/should-be-possible-to-use-syntax-to-add-labels-with-trail-spaces-and.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies that the '&' multi-node chain syntax tolerates irregular extra spacing around the '&' separators when mixing a classic bracket-labeled node (n2[\"label for n2\"]) with nodes using the newer @{ label: ...",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-node-list",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/should-be-possible-to-use-syntax-to-add-labels-on-multi-nodes.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "description": "Verifies that the shape-data directives @{ shape: rounded } and @{ shape: rect } correctly render a rounded-corner rectangle and a plain square-corner rectangle side by side, distinguishing the two rectangle variants introduced by the new shape config syntax.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-shape-data",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/should-render-a-rounded-rectangle-and-a-normal-rectangle.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

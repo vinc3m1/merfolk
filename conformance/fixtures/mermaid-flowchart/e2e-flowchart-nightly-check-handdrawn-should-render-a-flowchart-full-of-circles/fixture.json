@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/6-should-render-a-flowchart-full-of-circles.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies that a large flowchart made up entirely of circular nodes with many interconnecting edges lays out and renders correctly, under the hand-drawn look.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/should-render-a-flowchart-full-of-circles.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

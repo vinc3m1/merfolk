@@ -1,0 +1,9 @@
+{
+  "description": "Simple two-node flowchart whose labels are KaTeX expressions listing a large set of set-theory and logic symbols (union/intersection-adjacent operators, quantifiers, implication arrows, number-set symbols, etc.), testing that symbol coverage in math labels.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/katex/pr-check/3-should-render-a-katex-flowchart-containing-set-theory-symbols.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "n0",
+      "label": "flag",
+      "labelType": "markdown",
+      "shape": "flag"
+    },
+    {
+      "id": "n1",
+      "label": "paper-tape",
+      "labelType": "markdown",
+      "shape": "paper-tape"
+    }
+  ]
+}

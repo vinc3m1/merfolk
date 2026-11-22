@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/2388-handling-default-in-the-node-name.mmd (frontmatter removed)"
+  ],
+  "description": "Regression test ensuring that node identifiers which merely contain the substring \\\"default\\\" (e.g.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/2388-dagre-handling-default-in-the-node-name.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

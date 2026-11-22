@@ -1,0 +1,14 @@
+{
+  "description": "Baseline flowchart with no frontmatter and no config/directive at all, confirming the default theme is used.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-shape",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/conf-and-directives/pr-check/no-config-use-default.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

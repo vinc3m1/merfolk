@@ -1,0 +1,17 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/66-apply-class-called-default-on-node-called-default.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies that a classDef named default applies to all unstyled nodes, including one whose node id is literally 'default', without an id/class naming collision, under the hand-drawn look.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-classDef",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/apply-class-called-default-on-node-called-default.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "z",
+      "id": "L_X_z_0",
+      "label": "a label",
+      "labelType": "string",
+      "length": 1,
+      "start": "X",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "X",
+      "label": "X",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "z",
+      "label": "z",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "description": "Verifies that a diagram-level title set via frontmatter is rendered above a left-to-right dagre-layout flowchart.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/06-should-render-a-flowchart-with-title.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

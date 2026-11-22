@@ -1,0 +1,424 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "n0",
+      "id": "L_B_n0_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "nl",
+      "id": "L_B_nl_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "nm",
+      "id": "L_B_nm_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n3",
+      "id": "L_B_n3_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n4",
+      "id": "L_nl_n4_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "nl",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "no",
+      "id": "L_n4_no_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n4",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "nr",
+      "id": "L_n4_nr_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n4",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "nh",
+      "id": "L_nr_nh_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "nr",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n6",
+      "id": "L_no_n6_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "no",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "nj",
+      "id": "L_n0_nj_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n0",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "nw",
+      "id": "L_n0_nw_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n0",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n1",
+      "id": "L_nm_n1_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "nm",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "nb",
+      "id": "L_n3_nb_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n3",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "ne",
+      "id": "L_nh_ne_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "nh",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "ne",
+      "id": "L_n6_ne_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n6",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "ni",
+      "id": "L_nj_ni_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "nj",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "ni",
+      "id": "L_nw_ni_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "nw",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "ns",
+      "id": "L_ni_ns_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "ni",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n2",
+      "id": "L_ns_n2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "ns",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "ne",
+      "id": "L_n2_ne_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n2",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "nq",
+      "id": "L_n1_nq_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n8",
+      "id": "L_nq_n8_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "nq",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "nk",
+      "id": "L_n8_nk_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n8",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "nv",
+      "id": "L_nb_nv_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "nb",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "np",
+      "id": "L_nv_np_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "nv",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n5",
+      "id": "L_np_n5_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "np",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "ne",
+      "id": "L_n5_ne_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n5",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "B",
+      "label": "What am I going to do today?",
+      "labelType": "string",
+      "shape": "hexagon"
+    },
+    {
+      "id": "n0",
+      "label": "Train",
+      "labelType": "string",
+      "shape": "round"
+    },
+    {
+      "id": "nl",
+      "label": "Job",
+      "labelType": "string",
+      "shape": "round"
+    },
+    {
+      "id": "nm",
+      "label": "Go shopping",
+      "labelType": "string",
+      "shape": "round"
+    },
+    {
+      "id": "n3",
+      "label": "Sleep / chill at home",
+      "labelType": "string",
+      "shape": "round"
+    },
+    {
+      "id": "n4",
+      "label": "Productive! Progress in workprojects",
+      "labelType": "string",
+      "shape": "stadium"
+    },
+    {
+      "id": "no",
+      "label": "Go home earlier tomorrow",
+      "labelType": "string",
+      "shape": "stadium"
+    },
+    {
+      "id": "nr",
+      "label": "Happy co-workers",
+      "labelType": "string",
+      "shape": "stadium"
+    },
+    {
+      "id": "nh",
+      "label": "Better work enviroment",
+      "labelType": "string",
+      "shape": "stadium"
+    },
+    {
+      "id": "n6",
+      "label": "Spare time for hobbies",
+      "labelType": "string",
+      "shape": "stadium"
+    },
+    {
+      "id": "nj",
+      "label": "Build muscles",
+      "labelType": "string",
+      "shape": "stadium"
+    },
+    {
+      "id": "nw",
+      "label": "Build up cardio",
+      "labelType": "string",
+      "shape": "stadium"
+    },
+    {
+      "id": "n1",
+      "label": "Spend money",
+      "labelType": "string",
+      "shape": "stadium"
+    },
+    {
+      "id": "nb",
+      "label": "Rest and get energised",
+      "labelType": "string",
+      "shape": "stadium"
+    },
+    {
+      "id": "ne",
+      "label": "Happy life",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "ni",
+      "label": "Better physique",
+      "labelType": "string",
+      "shape": "stadium"
+    },
+    {
+      "id": "ns",
+      "label": "Healthier body",
+      "labelType": "string",
+      "shape": "stadium"
+    },
+    {
+      "id": "n2",
+      "label": "Higher life expectancy",
+      "labelType": "string",
+      "shape": "stadium"
+    },
+    {
+      "id": "nq",
+      "label": "No money saved for the future",
+      "labelType": "string",
+      "shape": "stadium"
+    },
+    {
+      "id": "n8",
+      "label": "No money for rent",
+      "labelType": "string",
+      "shape": "stadium"
+    },
+    {
+      "id": "nk",
+      "label": "Homeless",
+      "labelType": "string",
+      "shape": "stadium"
+    },
+    {
+      "id": "nv",
+      "label": "Good for both mental and physical health",
+      "labelType": "string",
+      "shape": "stadium"
+    },
+    {
+      "id": "np",
+      "label": "Can do a better job tomorrow",
+      "labelType": "string",
+      "shape": "stadium"
+    },
+    {
+      "id": "n5",
+      "label": "Risk for stress decreases",
+      "labelType": "string",
+      "shape": "stadium"
+    }
+  ]
+}

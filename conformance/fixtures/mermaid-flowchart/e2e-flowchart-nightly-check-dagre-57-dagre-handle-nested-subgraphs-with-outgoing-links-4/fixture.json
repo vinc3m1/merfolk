@@ -1,0 +1,18 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/57-handle-nested-subgraphs-with-outgoing-links-4.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/platform/dev-diagrams/layout-tests/nested-sg-outgoing-4.mmd"
+  ],
+  "description": "Regression test for a node that is referenced inside one subgraph's internal edge and also explicitly declared as a member of a different subgraph, verifying dagre assigns it consistently to a single subgraph.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-subgraph",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/57-dagre-handle-nested-subgraphs-with-outgoing-links-4.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

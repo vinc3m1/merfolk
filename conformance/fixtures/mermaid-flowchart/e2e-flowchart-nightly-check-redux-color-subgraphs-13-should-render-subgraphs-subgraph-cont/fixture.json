@@ -1,0 +1,14 @@
+{
+  "description": "Five sequential subgraphs (Ingest/Transform/Store/Serve/Observe), each expected to take a distinct colour slot, rendered under the \"redux-dark\" theme.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-subgraph",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/redux-color-subgraphs/13-should-render-subgraphs-subgraph-containers.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

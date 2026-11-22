@@ -1,0 +1,131 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "v10",
+      "id": "L_mermaid_v10_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "mermaid",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "fine",
+      "id": "L_v10_fine_0",
+      "label": "&lt;**1**1",
+      "labelType": "markdown",
+      "length": 1,
+      "start": "v10",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "v11",
+      "id": "L_mermaid_v11_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "mermaid",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "broken",
+      "id": "L_v11_broken_0",
+      "label": ">= v11",
+      "labelType": "string",
+      "length": 1,
+      "start": "v11",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "B",
+      "id": "L_broken_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "broken",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "subgraph1",
+      "labelType": "markdown",
+      "nodes": [
+        "B",
+        "broken"
+      ],
+      "title": "How to fix **fix**"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "mermaid",
+      "label": "What is\nyourmermaid version?",
+      "labelType": "string",
+      "shape": "diamond"
+    },
+    {
+      "id": "v10",
+      "label": "&lt;11",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "fine",
+      "label": "No bug",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "v11",
+      "label": ">= v11",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "broken",
+      "label": "Affected by https://github.com/mermaid-js/mermaid/issues/5824",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "B",
+      "label": "B",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "githost",
+      "label": "Github, Gitlab, BitBucket, etc.",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "githost2",
+      "label": "Github, Gitlab, BitBucket, etc.",
+      "labelType": "markdown",
+      "shape": "square"
+    },
+    {
+      "id": "a",
+      "label": "1.",
+      "labelType": "markdown",
+      "shape": "square"
+    },
+    {
+      "id": "b",
+      "label": "- x",
+      "labelType": "markdown",
+      "shape": "square"
+    }
+  ]
+}

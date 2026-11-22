@@ -1,0 +1,14 @@
+{
+  "description": "Verifies that the `stadium`, `pill`, and `terminal` names all render the same stadium-shaped terminal point.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": "unsupported-shape-data",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/shape-alias/03-all-stadium-pill-terminal-should-render-same-shape.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

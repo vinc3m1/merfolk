@@ -1,0 +1,21 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "n0",
+      "label": "event",
+      "labelType": "markdown",
+      "shape": "event"
+    },
+    {
+      "id": "n1",
+      "label": "rounded",
+      "labelType": "markdown",
+      "shape": "rounded"
+    }
+  ]
+}

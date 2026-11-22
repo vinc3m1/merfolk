@@ -1,0 +1,43 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "n2",
+      "id": "L_n1_n2_0",
+      "label": "One",
+      "labelType": "text",
+      "length": 1,
+      "start": "n1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "s1",
+      "labelType": "string",
+      "nodes": [
+        "n1",
+        "n2"
+      ],
+      "title": "Untitled subgraph"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "n1",
+      "label": "Evaluate",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "n2",
+      "label": "Option 1",
+      "labelType": "string",
+      "shape": "square"
+    }
+  ]
+}

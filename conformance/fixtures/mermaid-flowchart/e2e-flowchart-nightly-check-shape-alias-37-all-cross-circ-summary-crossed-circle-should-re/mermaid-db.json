@@ -1,0 +1,27 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "n0",
+      "label": "cross-circ",
+      "labelType": "markdown",
+      "shape": "cross-circ"
+    },
+    {
+      "id": "n1",
+      "label": "summary",
+      "labelType": "markdown",
+      "shape": "summary"
+    },
+    {
+      "id": "n2",
+      "label": "crossed-circle",
+      "labelType": "markdown",
+      "shape": "crossed-circle"
+    }
+  ]
+}

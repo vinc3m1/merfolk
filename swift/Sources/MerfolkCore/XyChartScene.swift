@@ -20,7 +20,10 @@
 // Adaptive, for a bounded width the 700-point chart does not fit at readable size: the chart is laid
 // out by the same arithmetic at the width class's floor, its text sizes kept, and when the x-axis
 // labels at the bottom would run into each other they are turned −90° (Mermaid's own
-// `xAxis.labelRotation`), the axis growing to hold them (Adaptations.fitChart).
+// `xAxis.labelRotation`), the axis growing to hold them (Adaptations.fitChart). When labels still
+// meet (the values along the top of a horizontal chart, or turned labels taller than their step), the
+// chart is laid out at the narrowest whole width up to the authored one at which they stand apart,
+// found by halving, for the view to scale down; when only the authored width does, it is as authored.
 
 enum XyChartScene {
     /// The redux themes' plot colours (`xyChart.plotColorPalette`).
@@ -305,6 +308,21 @@ enum XyChartScene {
 
         func labelDimension() -> (Double, Double) { texts.max(tickLabels(), cfg.labelFontSize) }
 
+        /// Fitted, whether two neighbouring tick labels come within `gap` of each other along the axis:
+        /// each label takes its width about its tick, or its height when `turned`.
+        func crowded(_ turned: Bool, _ gap: Double) -> Bool {
+            let labels = tickLabels()
+            var k = 1
+            while k < labels.count {
+                let a = texts.get(labels[k - 1], cfg.labelFontSize)
+                let b = texts.get(labels[k], cfg.labelFontSize)
+                let extent = turned ? (a.height + b.height) / 2.0 : (a.width + b.width) / 2.0
+                if abs(tickPosition(k) - tickPosition(k - 1)) < extent + gap { return true }
+                k += 1
+            }
+            return false
+        }
+
         func recalculateOuterPaddingToDrawBar() {
             // No ticks (a range too large for a double) give an infinite distance, which Mermaid draws as NaN.
             let distance = tickDistance()
@@ -470,21 +488,46 @@ enum XyChartScene {
         let cfg = Cfg(model.settings, model)
         let authored = cfg.width
         cfg.width = width(viewport, policy, fontSize, authored)
-        let adapted = cfg.width != authored
+        let fitted = cfg.width != authored
         let title = model.drawnTitle ?? ""
         wantTexts(model, cfg, title, texts)
         try texts.measure()
         var layout = Self.layout(model, cfg, title, texts)
+        var layouts = 1
         var turned = false
-        if adapted && !cfg.horizontal && layout.xAxis.showLabel && layout.xAxis.rotation == 0.0 && model.settings.xAxis.labelRotation == nil {
+        if fitted && !cfg.horizontal && layout.xAxis.showLabel && layout.xAxis.rotation == 0.0 && model.settings.xAxis.labelRotation == nil {
             // The labels at the bottom run into each other: turn them as Mermaid's labelRotation does.
             let d = layout.xAxis.labelDimension()
             if d.0 + labelGap > layout.xAxis.tickDistance() {
                 cfg.xAxis.labelRotation = -90.0
                 layout = Self.layout(model, cfg, title, texts)
+                layouts += 1
                 turned = true
             }
         }
+        if fitted && crowded(layout, turned) {
+            // Still too close (the values along the top of a horizontal chart, or turned labels thicker
+            // than their step): the narrowest whole width up to the authored one at which they part,
+            // found by halving; when only the authored width does, the chart as authored.
+            var lo = cfg.width
+            var hi = authored
+            while hi - lo > 1.0 {
+                if !control.charge(points + model.xAxis.categories.count + 16) { return nil }
+                let mid = ((lo + hi) / 2.0).rounded(.down)
+                if !(mid > lo && mid < hi) { break }
+                cfg.width = mid
+                layouts += 1
+                if crowded(Self.layout(model, cfg, title, texts), turned) { lo = mid } else { hi = mid }
+            }
+            cfg.width = hi
+            if hi == authored {
+                cfg.xAxis.labelRotation = model.settings.xAxis.labelRotation ?? 0.0
+                turned = false
+            }
+            layout = Self.layout(model, cfg, title, texts)
+            layouts += 1
+        }
+        let adapted = cfg.width != authored
         var elements: [SceneElement] = []
         let ops = try draw(model, layout, title, texts, &elements)
 
@@ -497,13 +540,20 @@ enum XyChartScene {
         let fits = !viewport.widthClass.isBounded || cfg.width <= budget
         let fitScale = viewport.widthClass.isBounded && cfg.width > viewport.widthClass.floor ? viewport.widthClass.floor / cfg.width : 1.0
         let report = AdaptationReport(
-            adapted ? [Adaptations.fitChart] : [], fallback, policy, widthClass, nil, nil, 0, fits, fontSize * fitScale, texts.rounds, turned ? 2 : 1,
-            .none
+            adapted ? [Adaptations.fitChart] : [], fallback, policy, widthClass, nil, nil, 0, fits, fontSize * fitScale, texts.rounds, layouts, .none
         )
         return Scene(
             cfg.width, cfg.height, light, dark, ops, elements, report, accessibilityTitle: model.accTitle ?? model.drawnTitle,
             accessibilityDescription: model.accDescr, sourceTheme: source
         )
+    }
+
+    /// Fitted, whether `l`'s labels run into each other where narrowing the chart brings them closer: the
+    /// values along the top of a horizontal chart (`labelGap` apart, as the turn test wants), or the
+    /// bottom labels once `turned` (their heights side by side).
+    private static func crowded(_ l: Layout, _ turned: Bool) -> Bool {
+        if l.cfg.horizontal { return l.yAxis.showLabel && l.yAxis.crowded(false, labelGap) }
+        return turned && l.xAxis.showLabel && l.xAxis.crowded(true, 0.0)
     }
 
     private static func xAxisOf(_ model: XyChartModel, _ cfg: Cfg, _ texts: Texts) -> Axis {
@@ -1023,10 +1073,73 @@ enum XyChartScene {
     }
 
     /// `EstimatedSize.of` for `model`: the chart's settings (700 × 500); fitted to a narrow width, the
-    /// width class's floor by the same height.
+    /// width class's floor by the same height, or for a horizontal chart the width its values along the
+    /// top need (`widened`).
     static func estimate(_ model: XyChartModel, _ viewport: Viewport, _ policy: LayoutPolicy) -> EstimatedSize {
         if model.isEmpty { return EstimatedSize.zero }
         let authored = model.settings.width ?? 700.0
-        return EstimatedSize(width: width(viewport, policy, 14.0, authored), height: model.settings.height ?? 500.0)
+        let w = width(viewport, policy, 14.0, authored)
+        let height = model.settings.height ?? 500.0
+        if w == authored || model.drawnOrientation != .horizontal { return EstimatedSize(width: w, height: height) }
+        let wide = widened(model)
+        return EstimatedSize(width: wide <= w ? w : wide < authored ? wide : authored, height: height)
+    }
+
+    /// A guess at a text's width without measuring: 0.6 em a character.
+    private static func guessWidth(_ text: String, _ size: Double) -> Double { Double(text.utf16.count) * size * 0.6 }
+
+    /// The estimate's guess at the width `build` widens a fitted horizontal chart to: the values along the
+    /// top `labelGap` apart (each `guessWidth`), beside the left axis's labels, ticks, line and title and
+    /// the legend, at Mermaid's default sizes where the source sets none.
+    private static func widened(_ model: XyChartModel) -> Double {
+        let s = model.settings
+        let ys = s.yAxis
+        if ys.showLabel == false { return 0.0 }
+        let ySize = ys.labelFontSize ?? 14.0
+        let ticks = XyChartScale.ticks(model.yAxis.min, model.yAxis.max, 10.0)
+        if ticks.count < 2 { return 0.0 }
+        // The widest label (the axis's outer padding takes half of it at each end) and the widest
+        // neighbouring pair, which sets the step.
+        var widest = 0.0
+        var pair = 0.0
+        var before = 0.0
+        for (k, t) in ticks.enumerated() {
+            let w = guessWidth(JsNumber.string(t), ySize)
+            if w > widest { widest = w }
+            if k > 0 && (before + w) / 2.0 > pair { pair = (before + w) / 2.0 }
+            before = w
+        }
+        let span = abs(model.yAxis.max - model.yAxis.min)
+        let step = abs(ticks[1] - ticks[0])
+        if !(step > 0.0) || !(span > 0.0) || span.isInfinite { return 0.0 }
+        let plot = (pair + labelGap) * span / step + widest
+
+        let xs = s.xAxis
+        var left = 0.0
+        if xs.showAxisLine != false { left += xs.axisLineWidth ?? 2.0 }
+        if xs.showLabel != false {
+            let xSize = xs.labelFontSize ?? 14.0
+            var labels = 0.0
+            if model.xAxis.kind == .band {
+                for c in model.xAxis.categories where guessWidth(c, xSize) > labels { labels = guessWidth(c, xSize) }
+            } else {
+                for t in XyChartScale.ticks(model.xAxis.min, model.xAxis.max, 10.0) {
+                    let w = guessWidth(JsNumber.string(t), xSize)
+                    if w > labels { labels = w }
+                }
+            }
+            left += labels + (xs.labelPadding ?? 5.0) * 2.0
+        }
+        if xs.showTick != false { left += xs.tickLength ?? 5.0 }
+        if xs.showTitle != false && !model.xAxis.title.isEmpty { left += (xs.titleFontSize ?? 16.0) * 1.25 + (xs.titlePadding ?? 5.0) * 2.0 }
+
+        var legend = 0.0
+        if s.showLegend != false {
+            let size = s.legendFontSize ?? 14.0
+            var names = -1.0
+            for p in model.plots where !p.title.isEmpty && guessWidth(p.title, size) > names { names = guessWidth(p.title, size) }
+            if names >= 0.0 { legend = (s.legendPadding ?? 10.0) * 2.0 + size * 0.75 + size * 0.35 + names }
+        }
+        return (plot + left + legend).rounded(.up)
     }
 }

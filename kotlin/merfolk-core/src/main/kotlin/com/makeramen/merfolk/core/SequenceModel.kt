@@ -387,60 +387,95 @@ internal sealed class JsValue {
     }
 }
 
-/** A JavaScript object's own properties, in JavaScript's order ([JsValue]). */
+/**
+ * A JavaScript object's own properties, in JavaScript's order ([JsValue]): the array-index keys in
+ * numeric order, then the other keys in the order they were first set. The two runs are kept apart,
+ * with a table from each other key to its place, so setting a new key at the end of its run (the next
+ * index, as `for…in` over an array or a string gives, or any new other key) is O(1), as in V8.
+ */
 internal class JsObject {
-    private val names = ArrayList<String>()
-    private val values = ArrayList<JsValue>()
-
-    val keys: List<String>
-        get() = names
+    private val indexNumbers = ArrayList<Long>()
+    private val indexNames = ArrayList<String>()
+    private val indexValues = ArrayList<JsValue>()
+    private val otherNames = ArrayList<String>()
+    private val otherValues = ArrayList<JsValue>()
+    private val otherSlots = HashMap<String, Int>()
 
     val size: Int
-        get() = names.size
+        get() = indexNames.size + otherNames.size
 
-    fun value(i: Int): JsValue = values[i]
+    /** The [i]th key in JavaScript's order. */
+    fun key(i: Int): String = if (i < indexNames.size) indexNames[i] else otherNames[i - indexNames.size]
+
+    /** The [i]th value in JavaScript's order. */
+    fun value(i: Int): JsValue = if (i < indexValues.size) indexValues[i] else otherValues[i - indexValues.size]
 
     fun get(key: String): JsValue? {
-        for (i in names.indices) {
-            if (names[i] == key) return values[i]
+        val index = arrayIndex(key)
+        if (index >= 0) {
+            val at = indexSlot(index)
+            return if (at < indexNumbers.size && indexNumbers[at] == index) indexValues[at] else null
         }
-        return null
+        val slot = otherSlots[key] ?: return null
+        return otherValues[slot]
     }
 
     /** `object[key] = value`: an existing key keeps its place; a new array index goes in numeric order. */
     fun set(key: String, value: JsValue) {
-        for (i in names.indices) {
-            if (names[i] == key) {
-                values[i] = value
-                return
-            }
-        }
         val index = arrayIndex(key)
         if (index >= 0) {
-            var at = 0
-            while (at < names.size) {
-                val other = arrayIndex(names[at])
-                if (other < 0 || other > index) break
-                at++
+            val n = indexNumbers.size
+            if (n == 0 || indexNumbers[n - 1] < index) {
+                indexNumbers.add(index)
+                indexNames.add(key)
+                indexValues.add(value)
+                return
             }
-            names.add(at, key)
-            values.add(at, value)
+            val at = indexSlot(index)
+            if (indexNumbers[at] == index) {
+                indexValues[at] = value
+                return
+            }
+            indexNumbers.add(at, index)
+            indexNames.add(at, key)
+            indexValues.add(at, value)
             return
         }
-        names.add(key)
-        values.add(value)
+        val slot = otherSlots[key]
+        if (slot != null) {
+            otherValues[slot] = value
+            return
+        }
+        otherSlots[key] = otherNames.size
+        otherNames.add(key)
+        otherValues.add(value)
     }
 
-    override fun equals(other: Any?): Boolean = other is JsObject && names == other.names && values == other.values
+    /** The first place in the index run whose number is at least [index] (the run's size if none is). */
+    private fun indexSlot(index: Long): Int {
+        var lo = 0
+        var hi = indexNumbers.size
+        while (lo < hi) {
+            val mid = (lo + hi) / 2
+            if (indexNumbers[mid] < index) lo = mid + 1 else hi = mid
+        }
+        return lo
+    }
 
-    override fun hashCode(): Int = names.hashCode()
+    override fun equals(other: Any?): Boolean =
+        other is JsObject && indexNames == other.indexNames && otherNames == other.otherNames &&
+            indexValues == other.indexValues && otherValues == other.otherValues
+
+    override fun hashCode(): Int = indexNames.hashCode() * 31 + otherNames.hashCode()
 
     fun copy(): JsObject {
         val c = JsObject()
-        for (i in names.indices) {
-            c.names.add(names[i])
-            c.values.add(values[i])
-        }
+        c.indexNumbers.addAll(indexNumbers)
+        c.indexNames.addAll(indexNames)
+        c.indexValues.addAll(indexValues)
+        c.otherNames.addAll(otherNames)
+        c.otherValues.addAll(otherValues)
+        c.otherSlots.putAll(otherSlots)
         return c
     }
 

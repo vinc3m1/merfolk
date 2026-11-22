@@ -717,7 +717,7 @@ internal class SequenceParser(private val ctx: ParseContext) {
     /** `for (const key in value) target[key] = value[key]`. */
     private fun insert(target: JsObject, value: JsValue) {
         when (value) {
-            is JsValue.Obj -> for (i in value.value.keys.indices) target.set(value.value.keys[i], value.value.value(i))
+            is JsValue.Obj -> for (i in 0 until value.value.size) target.set(value.value.key(i), value.value.value(i))
             is JsValue.Arr -> for (i in value.items.indices) target.set(i.toString(), value.items[i])
             is JsValue.Str -> for (i in value.value.indices) target.set(i.toString(), JsValue.Str(value.value[i].toString()))
             else -> {}
@@ -928,9 +928,9 @@ internal class SequenceParser(private val ctx: ParseContext) {
         val participants = ArrayList<SequenceParticipant>(actors.size)
         for (a in actors) {
             val links = ArrayList<SequenceLink>()
-            for (i in a.links.keys.indices) {
+            for (i in 0 until a.links.size) {
                 val v = a.links.value(i)
-                if (v is JsValue.Str) links.add(SequenceLink(a.links.keys[i], v.value))
+                if (v is JsValue.Str) links.add(SequenceLink(a.links.key(i), v.value))
             }
             participants.add(
                 SequenceParticipant(

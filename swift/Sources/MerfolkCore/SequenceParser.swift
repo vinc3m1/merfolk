@@ -792,7 +792,7 @@ final class SequenceParser {
     private static func insert(_ target: inout JsObject, _ value: JsValue) {
         switch value {
         case .obj(let o):
-            for i in 0..<o.keys.count where i < o.values.count { target.set(o.keys[i], o.values[i]) }
+            for i in 0..<o.count { target.set(o.key(i), o.value(i)) }
         case .arr(let items):
             for i in 0..<items.count { target.set(Array(String(i).utf16), items[i]) }
         case .str(let units):
@@ -1022,8 +1022,8 @@ final class SequenceParser {
         participants.reserveCapacity(actors.count)
         for a in actors {
             var links: [SequenceLink] = []
-            for i in 0..<a.links.keys.count where i < a.links.values.count {
-                if case .str(let v) = a.links.values[i] { links.append(SequenceLink(utf16String(a.links.keys[i]), utf16String(v))) }
+            for i in 0..<a.links.count {
+                if case .str(let v) = a.links.value(i) { links.append(SequenceLink(utf16String(a.links.key(i)), utf16String(v))) }
             }
             participants.append(SequenceParticipant(
                 utf16String(a.id), utf16String(a.description), a.type, a.wrap, links, a.box?.index, created[a.id], destroyed[a.id], a.range,

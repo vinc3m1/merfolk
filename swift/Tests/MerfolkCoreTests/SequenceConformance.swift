@@ -96,8 +96,8 @@ struct SequenceConformance: FamilyConformance {
     /// A JavaScript object as `[{key, value}, …]`, so its key order is kept in the sorted file.
     private func jsArray(_ o: JsObject) -> JsonValue {
         var items: [JsonValue] = []
-        for i in 0..<o.keys.count where i < o.values.count {
-            items.append(.object(["key": .string(utf16String(o.keys[i])), "value": jsValue(o.values[i])]))
+        for i in 0..<o.count {
+            items.append(.object(["key": .string(utf16String(o.key(i))), "value": jsValue(o.value(i))]))
         }
         return .array(items)
     }
@@ -211,7 +211,7 @@ struct SequenceConformance: FamilyConformance {
     private func jsObject(_ o: JsObject) -> JsonValue? {
         if o.count == 0 { return nil }
         var m: [String: JsonValue] = [:]
-        for i in 0..<o.keys.count where i < o.values.count { m[utf16String(o.keys[i])] = jsPlain(o.values[i]) }
+        for i in 0..<o.count { m[utf16String(o.key(i))] = jsPlain(o.value(i)) }
         return .object(m)
     }
 
@@ -225,7 +225,7 @@ struct SequenceConformance: FamilyConformance {
         case .arr(let items): return .array(items.map { jsPlain($0) })
         case .obj(let o):
             var m: [String: JsonValue] = [:]
-            for i in 0..<o.keys.count where i < o.values.count { m[utf16String(o.keys[i])] = jsPlain(o.values[i]) }
+            for i in 0..<o.count { m[utf16String(o.key(i))] = jsPlain(o.value(i)) }
             return .object(m)
         }
     }

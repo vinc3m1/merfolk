@@ -363,36 +363,90 @@ package indirect enum JsValue: Hashable, Sendable {
     case obj(JsObject)
 }
 
-/// A JavaScript object's own properties, in JavaScript's order: keys that are array indices first, in
-/// numeric order, then the others in the order they were first set.
+/// A JavaScript object's own properties, in JavaScript's order: the array-index keys in numeric order,
+/// then the other keys in the order they were first set. The two runs are kept apart, with a table
+/// from each other key to its place, so setting a new key at the end of its run (the next index, as
+/// `for…in` over an array or a string gives, or any new other key) is O(1), as in V8.
 package struct JsObject: Hashable, Sendable {
-    package private(set) var keys: [[UInt16]] = []
-    package private(set) var values: [JsValue] = []
+    private var indexNumbers: [Int64] = []
+    private var indexNames: [[UInt16]] = []
+    private var indexValues: [JsValue] = []
+    private var otherNames: [[UInt16]] = []
+    private var otherValues: [JsValue] = []
+    private var otherSlots: [[UInt16]: Int] = [:]
 
     package init() {}
 
-    package var count: Int { keys.count }
+    package var count: Int { indexNames.count + otherNames.count }
+
+    /// The `i`th key in JavaScript's order.
+    package func key(_ i: Int) -> [UInt16] {
+        i < indexNames.count ? indexNames[i] : otherNames[i - indexNames.count]
+    }
+
+    /// The `i`th value in JavaScript's order.
+    package func value(_ i: Int) -> JsValue {
+        i < indexValues.count ? indexValues[i] : otherValues[i - indexValues.count]
+    }
+
+    package func get(_ key: [UInt16]) -> JsValue? {
+        let index = JsObject.arrayIndex(key)
+        if index >= 0 {
+            let at = indexSlot(index)
+            return at < indexNumbers.count && indexNumbers[at] == index ? indexValues[at] : nil
+        }
+        guard let slot = otherSlots[key] else { return nil }
+        return otherValues[slot]
+    }
 
     /// `object[key] = value`: an existing key keeps its place; a new array index goes in numeric order.
     package mutating func set(_ key: [UInt16], _ value: JsValue) {
-        for i in 0..<keys.count where keys[i] == key {
-            values[i] = value
-            return
-        }
         let index = JsObject.arrayIndex(key)
         if index >= 0 {
-            var at = 0
-            while at < keys.count {
-                let other = JsObject.arrayIndex(keys[at])
-                if other < 0 || other > index { break }
-                at += 1
+            let n = indexNumbers.count
+            if n == 0 || indexNumbers[n - 1] < index {
+                indexNumbers.append(index)
+                indexNames.append(key)
+                indexValues.append(value)
+                return
             }
-            keys.insert(key, at: at)
-            values.insert(value, at: at)
+            let at = indexSlot(index)
+            if indexNumbers[at] == index {
+                indexValues[at] = value
+                return
+            }
+            indexNumbers.insert(index, at: at)
+            indexNames.insert(key, at: at)
+            indexValues.insert(value, at: at)
             return
         }
-        keys.append(key)
-        values.append(value)
+        if let slot = otherSlots[key] {
+            otherValues[slot] = value
+            return
+        }
+        otherSlots[key] = otherNames.count
+        otherNames.append(key)
+        otherValues.append(value)
+    }
+
+    /// The first place in the index run whose number is at least `index` (the run's size if none is).
+    private func indexSlot(_ index: Int64) -> Int {
+        var lo = 0
+        var hi = indexNumbers.count
+        while lo < hi {
+            let mid = (lo + hi) / 2
+            if indexNumbers[mid] < index { lo = mid + 1 } else { hi = mid }
+        }
+        return lo
+    }
+
+    package static func == (a: JsObject, b: JsObject) -> Bool {
+        a.indexNames == b.indexNames && a.otherNames == b.otherNames && a.indexValues == b.indexValues && a.otherValues == b.otherValues
+    }
+
+    package func hash(into hasher: inout Hasher) {
+        hasher.combine(indexNames)
+        hasher.combine(otherNames)
     }
 
     /// `key` as an array index (a canonical decimal below 2^32 - 1), or -1.

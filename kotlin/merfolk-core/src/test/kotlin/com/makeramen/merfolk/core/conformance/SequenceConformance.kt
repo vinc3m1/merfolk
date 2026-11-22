@@ -101,7 +101,7 @@ internal object SequenceConformance : FamilyConformance {
     /** A JavaScript object as `[{key, value}, …]`, so its key order is kept in the sorted file. */
     private fun jsArray(o: JsObject): JsonValue {
         val items = ArrayList<JsonValue>()
-        for (i in o.keys.indices) items.add(JsonObject(mapOf("key" to JsonString(o.keys[i]), "value" to jsValue(o.value(i)))))
+        for (i in 0 until o.size) items.add(JsonObject(mapOf("key" to JsonString(o.key(i)), "value" to jsValue(o.value(i)))))
         return JsonArray(items)
     }
 
@@ -203,7 +203,7 @@ internal object SequenceConformance : FamilyConformance {
     private fun jsObject(o: JsObject): JsonValue? {
         if (o.size == 0) return null
         val m = LinkedHashMap<String, JsonValue?>()
-        for (i in o.keys.indices) m[o.keys[i]] = jsPlain(o.value(i))
+        for (i in 0 until o.size) m[o.key(i)] = jsPlain(o.value(i))
         return JsonObject(m.mapValues { it.value ?: JsonNull })
     }
 
@@ -216,7 +216,7 @@ internal object SequenceConformance : FamilyConformance {
         is JsValue.Arr -> JsonArray(v.items.map { jsPlain(it) })
         is JsValue.Obj -> {
             val m = LinkedHashMap<String, JsonValue?>()
-            for (i in v.value.keys.indices) m[v.value.keys[i]] = jsPlain(v.value.value(i))
+            for (i in 0 until v.value.size) m[v.value.key(i)] = jsPlain(v.value.value(i))
             JsonObject(m.mapValues { it.value ?: JsonNull })
         }
     }

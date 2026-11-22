@@ -148,9 +148,18 @@ public class StickyHeader(public val top: Double, public val bottom: Double, pub
  * edge. The ops are the column's: its labels as in [Scene.ops], over its part of the row bands, so
  * the band looks like the column it repeats. A Gantt chart's task names on a phone (layout strategy
  * doc, section 4.4).
+ *
+ * [corner] is the column's part of [Scene.stickyHeader] (its background and rules, without the header's
+ * text), drawn after the column, moved right as the column is and down as the header is, so the
+ * header's text never shows over the column and the column never shows over the header.
  */
 @MerfolkInternal
-public class StickyColumn(public val left: Double, public val right: Double, public val ops: List<DrawOp>)
+public class StickyColumn(
+    public val left: Double,
+    public val right: Double,
+    public val ops: List<DrawOp>,
+    public val corner: List<DrawOp> = emptyList(),
+)
 
 /**
  * Everything a renderer and a view need. Colours are tokens looked up in [light] or [dark], so a

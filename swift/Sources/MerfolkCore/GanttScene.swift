@@ -477,7 +477,12 @@ enum GanttScene {
         let light = palette(theme, false, source)
         let dark = palette(theme, true, source)
         let sticky = g.pinned && g.headerBottom > g.headerTop ? StickyHeader(g.headerTop, g.headerBottom, headerOps) : nil
-        let column = g.pinned ? StickyColumn(0.0, g.column, columnOps) : nil
+        var corner: [DrawOp] = []
+        if sticky != nil {
+            corner.append(.rect(DrawOp.Rect(0.0, g.headerTop, g.column, g.headerBottom - g.headerTop, 0.0, tok(Tokens.background), nil)))
+            corner.append(.path(DrawOp.Path([.moveTo(x: 0.0, y: g.headerBottom), .lineTo(x: g.column, y: g.headerBottom)], nil, gridStroke)))
+        }
+        let column = g.pinned ? StickyColumn(0.0, g.column, columnOps, corner: corner) : nil
         var accTitle = model.accTitle
         if accTitle?.isEmpty ?? true {
             let t = model.diagramTitle.map { MermaidLexing.jsTrim($0) }

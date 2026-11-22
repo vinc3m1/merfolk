@@ -1757,6 +1757,43 @@
         "measurerFallback": false
       },
       "stickyColumn": {
+        "corner": [
+          {
+            "cornerRadius": 0.000,
+            "fill": {
+              "token": "background"
+            },
+            "height": 23.000,
+            "op": "rect",
+            "stroke": null,
+            "width": 144.000,
+            "x": 0.000,
+            "y": 61.000
+          },
+          {
+            "commands": [
+              {
+                "cmd": "M",
+                "x": 0.000,
+                "y": 84.000
+              },
+              {
+                "cmd": "L",
+                "x": 144.000,
+                "y": 84.000
+              }
+            ],
+            "fill": null,
+            "op": "path",
+            "stroke": {
+              "color": {
+                "token": "ganttGridLine"
+              },
+              "dash": [],
+              "width": 1.000
+            }
+          }
+        ],
         "left": 0.000,
         "ops": [
           {
@@ -8179,6 +8216,43 @@
         "measurerFallback": false
       },
       "stickyColumn": {
+        "corner": [
+          {
+            "cornerRadius": 0.000,
+            "fill": {
+              "token": "background"
+            },
+            "height": 23.000,
+            "op": "rect",
+            "stroke": null,
+            "width": 144.000,
+            "x": 0.000,
+            "y": 61.000
+          },
+          {
+            "commands": [
+              {
+                "cmd": "M",
+                "x": 0.000,
+                "y": 84.000
+              },
+              {
+                "cmd": "L",
+                "x": 144.000,
+                "y": 84.000
+              }
+            ],
+            "fill": null,
+            "op": "path",
+            "stroke": {
+              "color": {
+                "token": "ganttGridLine"
+              },
+              "dash": [],
+              "width": 1.000
+            }
+          }
+        ],
         "left": 0.000,
         "ops": [
           {

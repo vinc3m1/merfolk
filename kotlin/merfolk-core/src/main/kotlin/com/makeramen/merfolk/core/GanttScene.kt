@@ -492,7 +492,12 @@ internal object GanttScene {
         val light = palette(theme, false, source)
         val dark = palette(theme, true, source)
         val sticky = if (g.pinned && g.headerBottom > g.headerTop) StickyHeader(g.headerTop, g.headerBottom, headerOps) else null
-        val column = if (g.pinned) StickyColumn(0.0, g.column, columnOps) else null
+        val corner = ArrayList<DrawOp>()
+        if (sticky != null) {
+            corner.add(DrawOp.Rect(0.0, g.headerTop, g.column, g.headerBottom - g.headerTop, 0.0, tok(Tokens.BACKGROUND), null))
+            corner.add(DrawOp.Path(listOf(PathCommand.MoveTo(0.0, g.headerBottom), PathCommand.LineTo(g.column, g.headerBottom)), null, gridStroke))
+        }
+        val column = if (g.pinned) StickyColumn(0.0, g.column, columnOps, corner) else null
         val accTitle = model.accTitle?.ifEmpty { null } ?: model.diagramTitle?.let { MermaidLexing.jsTrim(it) }?.ifEmpty { null } ?: model.title
         return Scene(g.width, g.height, light, dark, ops, ordered, report, accTitle, model.accDescr?.ifEmpty { null }, source, sticky, column)
     }

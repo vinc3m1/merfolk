@@ -273,15 +273,21 @@ package struct StickyHeader: Hashable, Sendable {
 /// edge. The ops are the column's: its labels as in `Scene.ops`, over its part of the row bands, so
 /// the band looks like the column it repeats. A Gantt chart's task names on a phone (layout strategy
 /// doc, section 4.4).
+///
+/// `corner` is the column's part of `Scene.stickyHeader` (its background and rules, without the header's
+/// text), drawn after the column, moved right as the column is and down as the header is, so the
+/// header's text never shows over the column and the column never shows over the header.
 package struct StickyColumn: Hashable, Sendable {
     package let left: Double
     package let right: Double
     package let ops: [DrawOp]
+    package let corner: [DrawOp]
 
-    package init(_ left: Double, _ right: Double, _ ops: [DrawOp]) {
+    package init(_ left: Double, _ right: Double, _ ops: [DrawOp], corner: [DrawOp] = []) {
         self.left = left
         self.right = right
         self.ops = ops
+        self.corner = corner
     }
 }
 

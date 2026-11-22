@@ -134,9 +134,11 @@ internal object SceneJson {
         }
         val column = scene.stickyColumn
         if (column != null) {
-            members["stickyColumn"] = JsonObject(
-                mapOf("left" to Json.decimal(column.left), "right" to Json.decimal(column.right), "ops" to JsonArray(column.ops.map { op(it) })),
+            val fields = linkedMapOf<String, JsonValue>(
+                "left" to Json.decimal(column.left), "right" to Json.decimal(column.right), "ops" to JsonArray(column.ops.map { op(it) }),
             )
+            if (column.corner.isNotEmpty()) fields["corner"] = JsonArray(column.corner.map { op(it) })
+            members["stickyColumn"] = JsonObject(fields)
         }
         val title = scene.accessibilityTitle
         val description = scene.accessibilityDescription

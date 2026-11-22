@@ -54,6 +54,7 @@ struct ConformanceTests {
             }
             problems.append(contentsOf: Fixtures.oracleProblems(fixture))
             var marked = pending
+            var stale: String?
             if fixture.stages.contains(MermaidOracle.stage) {
                 let check: MermaidOracle.Check
                 do {
@@ -68,7 +69,14 @@ struct ConformanceTests {
                 if regen {
                     if try MermaidOracle.updateMarkers(fixture, failing: !problems.isEmpty, category: category) { regenerated += 1 }
                     marked = !problems.isEmpty
+                } else if !problems.isEmpty {
+                    // A pending fixture's recorded reason must still be its category.
+                    stale = MermaidOracle.staleReason(fixture, category: category)
                 }
+            }
+            if let stale {
+                failures.append("\(name): \(stale)")
+                continue
             }
             switch Fixtures.outcome(passed: problems.isEmpty, pending: marked) {
             case .passed: passed += 1

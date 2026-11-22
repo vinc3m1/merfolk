@@ -6,7 +6,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-shape-data",
+  "pendingReason": {
+    "kotlin": "unsupported-shape-data",
+    "swift": "unsupported-shape-data"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/shape-alias/08-all-lean-l-lean-left-out-in-should-render-same-shape.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

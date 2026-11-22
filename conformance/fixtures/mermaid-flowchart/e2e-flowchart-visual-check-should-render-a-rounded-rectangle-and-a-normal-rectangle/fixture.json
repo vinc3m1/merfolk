@@ -6,7 +6,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-shape-data",
+  "pendingReason": {
+    "kotlin": "unsupported-shape-data",
+    "swift": "unsupported-shape-data"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/should-render-a-rounded-rectangle-and-a-normal-rectangle.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

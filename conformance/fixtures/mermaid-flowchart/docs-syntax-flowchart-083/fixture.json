@@ -9,7 +9,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-node-list",
+  "pendingReason": {
+    "kotlin": "unsupported-node-list",
+    "swift": "unsupported-node-list"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/docs/syntax/flowchart.md block 83",
   "stages": [
     "mermaidDb"

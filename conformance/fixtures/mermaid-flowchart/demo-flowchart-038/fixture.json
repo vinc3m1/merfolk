@@ -6,7 +6,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-edge",
+  "pendingReason": {
+    "kotlin": "unsupported-edge",
+    "swift": "unsupported-edge"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 demos/flowchart.html block 38",
   "stages": [
     "mermaidDb"

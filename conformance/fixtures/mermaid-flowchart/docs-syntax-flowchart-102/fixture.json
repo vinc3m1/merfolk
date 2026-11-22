@@ -9,7 +9,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-subgraph",
+  "pendingReason": {
+    "kotlin": "unsupported-subgraph",
+    "swift": "unsupported-subgraph"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/docs/syntax/flowchart.md block 102",
   "stages": [
     "mermaidDb"

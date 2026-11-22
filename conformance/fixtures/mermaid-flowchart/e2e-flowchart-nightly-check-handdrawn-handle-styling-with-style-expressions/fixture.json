@@ -9,7 +9,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-style",
+  "pendingReason": {
+    "kotlin": "unsupported-style",
+    "swift": "unsupported-style"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/handle-styling-with-style-expressions.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -6,7 +6,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "html-label",
+  "pendingReason": {
+    "kotlin": "html-label",
+    "swift": "html-label"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/platform/xss22.html block 1",
   "stages": [
     "mermaidDb"

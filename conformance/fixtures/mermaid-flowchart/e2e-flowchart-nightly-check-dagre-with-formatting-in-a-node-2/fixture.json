@@ -9,7 +9,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-directive",
+  "pendingReason": {
+    "kotlin": "unsupported-directive",
+    "swift": "unsupported-directive"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/with-formatting-in-a-node-2.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

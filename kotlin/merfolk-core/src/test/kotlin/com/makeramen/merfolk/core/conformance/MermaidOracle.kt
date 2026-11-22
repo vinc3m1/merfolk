@@ -20,7 +20,7 @@ internal object MermaidOracle {
     /** Strict mode disagrees with Mermaid on purpose (`mermaidException`). */
     const val EXCEPTION = "exception"
 
-    /** Why merfolk and Mermaid disagree; `pendingReason` must be one of these. */
+    /** Why merfolk and Mermaid disagree; each `pendingReason` entry must be one of these. */
     val CATEGORIES = listOf(
         "unsupported-subgraph",
         "unsupported-classDef",
@@ -273,23 +273,36 @@ internal object MermaidOracle {
     }
 
     /**
-     * Regenerating: sets this language in `pendingIn` exactly when the fixture fails, and `pendingReason`
-     * to [category] while this language is pending (removed once no language is). Returns whether
-     * `fixture.json` changed.
+     * A normal run: a fixture pending in this language must record the category it gets now, so a
+     * fixture that moves to another category (a `bug-*` one, say) cannot stay hidden behind an old
+     * reason. Returns the failure, or null.
+     */
+    fun staleReason(fixture: Fixtures.Fixture, category: String): String? {
+        if (Fixtures.LANGUAGE !in fixture.pendingIn) return null
+        val recorded = fixture.pendingReason[Fixtures.LANGUAGE]
+        if (recorded == category) return null
+        return "pendingReason.${Fixtures.LANGUAGE} is ${recorded ?: "missing"} but the category is now $category; " +
+            "run the ${Fixtures.LANGUAGE} regenerator and review the change"
+    }
+
+    /**
+     * Regenerating: sets this language in `pendingIn` exactly when the fixture fails, and this
+     * language's `pendingReason` entry to [category] while it fails. Other languages' entries stay as
+     * they are; each key goes once no language is left in it. Returns whether `fixture.json` changed.
      */
     fun updateMarkers(fixture: Fixtures.Fixture, failing: Boolean, category: String): Boolean {
         val file = File(fixture.dir, "fixture.json")
         val text = file.readText(Charsets.UTF_8)
         val meta = Json.parse(text) as? JsonObject ?: throw JsonException("fixture.json is not an object")
         val pendingIn = Fixtures.LANGUAGES.filter { if (it == Fixtures.LANGUAGE) failing else it in fixture.pendingIn }
-        val members = LinkedHashMap(meta.members)
-        if (pendingIn.isEmpty()) {
-            members.remove("pendingIn")
-            members.remove("pendingReason")
-        } else {
-            members["pendingIn"] = JsonArray(pendingIn.map { JsonString(it) })
-            if (failing) members["pendingReason"] = JsonString(category)
+        val reasons = LinkedHashMap<String, JsonValue>()
+        for (language in pendingIn) {
+            val reason = if (language == Fixtures.LANGUAGE) category else fixture.pendingReason[language]
+            if (reason != null) reasons[language] = JsonString(reason)
         }
+        val members = LinkedHashMap(meta.members)
+        if (pendingIn.isEmpty()) members.remove("pendingIn") else members["pendingIn"] = JsonArray(pendingIn.map { JsonString(it) })
+        if (reasons.isEmpty()) members.remove("pendingReason") else members["pendingReason"] = JsonObject(reasons)
         val updated = Json.write(JsonObject(members))
         if (updated == text) return false
         file.writeText(updated, Charsets.UTF_8)

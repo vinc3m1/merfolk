@@ -6,7 +6,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-directive",
+  "pendingReason": {
+    "kotlin": "unsupported-directive",
+    "swift": "unsupported-directive"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/dark-theme-new-syntax.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

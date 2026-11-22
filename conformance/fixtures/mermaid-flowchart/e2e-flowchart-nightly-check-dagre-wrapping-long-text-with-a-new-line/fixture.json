@@ -9,7 +9,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-directive",
+  "pendingReason": {
+    "kotlin": "unsupported-directive",
+    "swift": "unsupported-directive"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/wrapping-long-text-with-a-new-line.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

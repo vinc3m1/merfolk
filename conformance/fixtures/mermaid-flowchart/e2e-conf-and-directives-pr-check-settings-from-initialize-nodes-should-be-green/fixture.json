@@ -6,7 +6,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-shape",
+  "pendingReason": {
+    "kotlin": "unsupported-shape",
+    "swift": "unsupported-shape"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/conf-and-directives/pr-check/settings-from-initialize-nodes-should-be-green.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -10,7 +10,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-classDef",
+  "pendingReason": {
+    "kotlin": "unsupported-classDef",
+    "swift": "unsupported-classDef"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/65-dagre-text-color-from-classes.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -9,7 +9,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-class",
+  "pendingReason": {
+    "kotlin": "unsupported-class",
+    "swift": "unsupported-class"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/platform/flow.html block 3",
   "stages": [
     "mermaidDb"

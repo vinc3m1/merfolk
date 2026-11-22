@@ -6,7 +6,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-subgraph",
+  "pendingReason": {
+    "kotlin": "unsupported-subgraph",
+    "swift": "unsupported-subgraph"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/should-render-a-collapsed-subgraph-as-a-single-node-with-edges-redirected-to-it.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -9,7 +9,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-linkStyle",
+  "pendingReason": {
+    "kotlin": "unsupported-linkStyle",
+    "swift": "unsupported-linkStyle"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/render-multiline-texts.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

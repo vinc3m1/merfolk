@@ -10,7 +10,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-markdown",
+  "pendingReason": {
+    "kotlin": "unsupported-markdown",
+    "swift": "unsupported-markdown"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/v2/05-should-wrap-edge-labels-markdownautowrap-true-htmllabels-true.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

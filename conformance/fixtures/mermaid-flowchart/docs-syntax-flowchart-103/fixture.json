@@ -9,7 +9,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-frontmatter",
+  "pendingReason": {
+    "kotlin": "unsupported-frontmatter",
+    "swift": "unsupported-frontmatter"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/docs/syntax/flowchart.md block 103",
   "stages": [
     "mermaidDb"

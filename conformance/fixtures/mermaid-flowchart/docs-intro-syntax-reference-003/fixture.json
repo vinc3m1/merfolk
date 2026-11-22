@@ -6,7 +6,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-frontmatter",
+  "pendingReason": {
+    "kotlin": "unsupported-frontmatter",
+    "swift": "unsupported-frontmatter"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/docs/intro/syntax-reference.md block 3",
   "stages": [
     "mermaidDb"

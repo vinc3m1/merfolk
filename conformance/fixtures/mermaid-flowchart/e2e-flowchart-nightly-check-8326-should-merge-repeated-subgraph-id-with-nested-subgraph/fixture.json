@@ -6,7 +6,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-subgraph",
+  "pendingReason": {
+    "kotlin": "unsupported-subgraph",
+    "swift": "unsupported-subgraph"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/8326-should-merge-repeated-subgraph-id-with-nested-subgraph.mmd",
   "stages": [
     "mermaidDb"

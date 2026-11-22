@@ -6,7 +6,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-accessibility",
+  "pendingReason": {
+    "kotlin": "unsupported-accessibility",
+    "swift": "unsupported-accessibility"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/diagrams/flowchart/parser/flow.spec.js parse call 18",
   "stages": [
     "mermaidDb"

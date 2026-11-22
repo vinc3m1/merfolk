@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @_spi(Preview) @testable import MerfolkCore
 
@@ -81,5 +82,25 @@ struct MermaidOracleTests {
         #expect(category("---\ntitle: t\n---\ngraph TD\nA\n") == "unsupported-frontmatter")
         #expect(category("%%{init: {}}%%\ngraph TD\nA\n") == "unsupported-directive")
         #expect(category("graph TD\nA[]\n") == "bug-rejects-valid")
+    }
+
+    private func fixture(_ pendingIn: [String], _ pendingReason: [String: String]) -> Fixtures.Fixture {
+        Fixtures.Fixture(
+            name: "f", dir: URL(fileURLWithPath: "."), stages: [MermaidOracle.stage], pendingIn: pendingIn, mermaid: "accept",
+            mermaidException: nil, limits: Limits(), pendingReason: pendingReason
+        )
+    }
+
+    @Test func aPendingFixtureRecordsItsCategoryPerLanguage() {
+        let both = ["kotlin", "swift"]
+        #expect(MermaidOracle.staleReason(fixture(both, ["kotlin": "unsupported-edge", "swift": "unsupported-edge"]), category: "unsupported-edge") == nil)
+        #expect(MermaidOracle.staleReason(fixture(["kotlin"], ["kotlin": "unsupported-edge"]), category: "bug-model-differs") == nil)
+        let other = Fixtures.language == "kotlin" ? "swift" : "kotlin"
+        let ahead = fixture(both, [Fixtures.language: "unsupported-subgraph", other: "unsupported-subgraph"])
+        #expect(
+            MermaidOracle.staleReason(ahead, category: "bug-model-differs")
+                == "pendingReason.\(Fixtures.language) is unsupported-subgraph but the category is now bug-model-differs; "
+                + "run the \(Fixtures.language) regenerator and review the change"
+        )
     }
 }

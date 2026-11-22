@@ -9,7 +9,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-subgraph",
+  "pendingReason": {
+    "kotlin": "unsupported-subgraph",
+    "swift": "unsupported-subgraph"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/3-dagre-a-link-with-correct-arrowhead-to-a-subgraph.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

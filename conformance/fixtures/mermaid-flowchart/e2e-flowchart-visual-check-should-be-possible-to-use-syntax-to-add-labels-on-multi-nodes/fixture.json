@@ -9,7 +9,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-node-list",
+  "pendingReason": {
+    "kotlin": "unsupported-node-list",
+    "swift": "unsupported-node-list"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/should-be-possible-to-use-syntax-to-add-labels-on-multi-nodes.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

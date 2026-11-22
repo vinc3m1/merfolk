@@ -6,7 +6,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-subgraph",
+  "pendingReason": {
+    "kotlin": "unsupported-subgraph",
+    "swift": "unsupported-subgraph"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/platform/dev-diagrams/layout-tests/nested-incoming.mmd",
   "stages": [
     "mermaidDb"

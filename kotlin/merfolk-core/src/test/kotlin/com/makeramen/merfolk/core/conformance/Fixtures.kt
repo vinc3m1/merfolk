@@ -50,8 +50,8 @@ internal object Fixtures {
 
     /**
      * [mermaid] is Mermaid 12.2.0's verdict on `source.mmd` ("accept" or "reject"); [mermaidException]
-     * explains why strict mode disagrees with it on purpose. [pendingReason] is why a pending
-     * `mermaidDb` fixture fails (one of [MermaidOracle.CATEGORIES]).
+     * explains why strict mode disagrees with it on purpose. [pendingReason] is, per language in
+     * [pendingIn], why a pending `mermaidDb` fixture fails there (one of [MermaidOracle.CATEGORIES]).
      */
     class Fixture(
         val name: String,
@@ -61,7 +61,7 @@ internal object Fixtures {
         val mermaid: String?,
         val mermaidException: String?,
         val limits: Limits,
-        val pendingReason: String?,
+        val pendingReason: Map<String, String>,
     )
 
     enum class Outcome { PASSED, FAILED, PENDING, PENDING_BUT_PASSED }
@@ -100,15 +100,36 @@ internal object Fixtures {
         if (mermaid == null && "diagnostics" in stages) throw JsonException("fixtures with a diagnostics stage need \"mermaid\"")
         val mermaidException = optionalString(meta, "mermaidException")
         if (mermaid == null && MermaidOracle.STAGE in stages) throw JsonException("fixtures with a ${MermaidOracle.STAGE} stage need \"mermaid\"")
-        val pendingReason = optionalString(meta, "pendingReason")
-        if (pendingReason != null && pendingReason !in MermaidOracle.CATEGORIES) throw JsonException("unknown pendingReason: $pendingReason")
-        if (pendingReason != null && pendingIn.isEmpty()) throw JsonException("pendingReason without pendingIn")
+        val pendingReason = readPendingReason(meta.members["pendingReason"], pendingIn)
+        if (MermaidOracle.STAGE in stages) {
+            for (language in pendingIn) {
+                if (language !in pendingReason) throw JsonException("pendingIn $language without pendingReason.$language")
+            }
+        }
         return Fixture(name, dir, stages, pendingIn, mermaid, mermaidException, readLimits(meta.members["limits"]), pendingReason)
     }
 
     private fun optionalString(meta: JsonObject, key: String): String? {
         val value = meta.members[key] ?: return null
         return (value as? JsonString)?.value ?: throw JsonException("$key must be a string")
+    }
+
+    /** `"pendingReason": {"kotlin": "unsupported-edge"}`: a category for some of the languages in [pendingIn]. */
+    private fun readPendingReason(value: JsonValue?, pendingIn: List<String>): Map<String, String> {
+        if (value == null) return emptyMap()
+        val obj = value as? JsonObject ?: throw JsonException("pendingReason must be an object")
+        for (key in obj.members.keys) {
+            if (key !in LANGUAGES) throw JsonException("unknown language in pendingReason: $key")
+        }
+        val reasons = LinkedHashMap<String, String>()
+        for (language in LANGUAGES) {
+            val v = obj.members[language] ?: continue
+            val reason = (v as? JsonString)?.value ?: throw JsonException("pendingReason.$language must be a string")
+            if (reason !in MermaidOracle.CATEGORIES) throw JsonException("unknown pendingReason.$language: $reason")
+            if (language !in pendingIn) throw JsonException("pendingReason.$language without pendingIn $language")
+            reasons[language] = reason
+        }
+        return reasons
     }
 
     /** `"limits": {"maxSourceLength": 20, "maxNodes": 3, "maxEdges": 3}`, each optional. */

@@ -6,7 +6,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-shape",
+  "pendingReason": {
+    "kotlin": "unsupported-shape",
+    "swift": "unsupported-shape"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/diagrams/flowchart/parser/flow-text.spec.js parse call 98",
   "stages": [
     "mermaidDb"

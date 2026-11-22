@@ -6,7 +6,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-elk",
+  "pendingReason": {
+    "kotlin": "unsupported-elk",
+    "swift": "unsupported-elk"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 demos/flowchart-elk.html block 1",
   "stages": [
     "mermaidDb"

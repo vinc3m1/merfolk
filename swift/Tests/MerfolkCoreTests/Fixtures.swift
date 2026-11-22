@@ -25,8 +25,8 @@ enum Fixtures {
     ]
 
     /// `mermaid` is Mermaid 12.2.0's verdict on `source.mmd` ("accept" or "reject"); `mermaidException`
-    /// explains why strict mode disagrees with it on purpose. `pendingReason` is why a pending
-    /// `mermaidDb` fixture fails (one of `MermaidOracle.categories`).
+    /// explains why strict mode disagrees with it on purpose. `pendingReason` is, per language in
+    /// `pendingIn`, why a pending `mermaidDb` fixture fails there (one of `MermaidOracle.categories`).
     struct Fixture {
         let name: String
         let dir: URL
@@ -35,7 +35,7 @@ enum Fixtures {
         let mermaid: String?
         let mermaidException: String?
         let limits: Limits
-        let pendingReason: String?
+        let pendingReason: [String: String]
     }
 
     enum Outcome { case passed, failed, pending, pendingButPassed }
@@ -81,9 +81,12 @@ enum Fixtures {
         if mermaid == nil && stages.contains("diagnostics") { throw JsonError("fixtures with a diagnostics stage need \"mermaid\"") }
         let mermaidException = try optionalString(meta, "mermaidException")
         if mermaid == nil && stages.contains(MermaidOracle.stage) { throw JsonError("fixtures with a \(MermaidOracle.stage) stage need \"mermaid\"") }
-        let pendingReason = try optionalString(meta, "pendingReason")
-        if let pendingReason, !MermaidOracle.categories.contains(pendingReason) { throw JsonError("unknown pendingReason: \(pendingReason)") }
-        if pendingReason != nil && pendingIn.isEmpty { throw JsonError("pendingReason without pendingIn") }
+        let pendingReason = try readPendingReason(meta["pendingReason"], pendingIn)
+        if stages.contains(MermaidOracle.stage) {
+            for language in pendingIn where pendingReason[language] == nil {
+                throw JsonError("pendingIn \(language) without pendingReason.\(language)")
+            }
+        }
         return Fixture(
             name: name, dir: dir, stages: stages, pendingIn: pendingIn, mermaid: mermaid,
             mermaidException: mermaidException, limits: try readLimits(meta["limits"]), pendingReason: pendingReason
@@ -94,6 +97,24 @@ enum Fixtures {
         guard let value = meta[key] else { return nil }
         guard case .string(let s) = value else { throw JsonError("\(key) must be a string") }
         return s
+    }
+
+    /// `"pendingReason": {"kotlin": "unsupported-edge"}`: a category for some of the languages in `pendingIn`.
+    private static func readPendingReason(_ value: JsonValue?, _ pendingIn: [String]) throws -> [String: String] {
+        guard let value else { return [:] }
+        guard case .object(let obj) = value else { throw JsonError("pendingReason must be an object") }
+        for key in Json.sortedKeys(obj) where !languages.contains(key) {
+            throw JsonError("unknown language in pendingReason: \(key)")
+        }
+        var reasons: [String: String] = [:]
+        for language in languages {
+            guard let v = obj[language] else { continue }
+            guard case .string(let reason) = v else { throw JsonError("pendingReason.\(language) must be a string") }
+            if !MermaidOracle.categories.contains(reason) { throw JsonError("unknown pendingReason.\(language): \(reason)") }
+            if !pendingIn.contains(language) { throw JsonError("pendingReason.\(language) without pendingIn \(language)") }
+            reasons[language] = reason
+        }
+        return reasons
     }
 
     /// `"limits": {"maxSourceLength": 20, "maxNodes": 3, "maxEdges": 3}`, each optional.

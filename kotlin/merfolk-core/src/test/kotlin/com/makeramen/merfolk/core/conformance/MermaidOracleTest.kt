@@ -74,4 +74,21 @@ class MermaidOracleTest {
         assertEquals("unsupported-directive", category("%%{init: {}}%%\ngraph TD\nA\n"))
         assertEquals("bug-rejects-valid", category("graph TD\nA[]\n"))
     }
+
+    private fun fixture(pendingIn: List<String>, pendingReason: Map<String, String>): Fixtures.Fixture =
+        Fixtures.Fixture("f", java.io.File("."), listOf(MermaidOracle.STAGE), pendingIn, "accept", null, com.makeramen.merfolk.core.Limits(), pendingReason)
+
+    @Test
+    fun aPendingFixtureRecordsItsCategoryPerLanguage() {
+        val both = listOf("kotlin", "swift")
+        assertEquals(null, MermaidOracle.staleReason(fixture(both, mapOf("kotlin" to "unsupported-edge", "swift" to "unsupported-edge")), "unsupported-edge"))
+        assertEquals(null, MermaidOracle.staleReason(fixture(listOf("swift"), mapOf("swift" to "unsupported-edge")), "bug-model-differs"))
+        val other = if (Fixtures.LANGUAGE == "kotlin") "swift" else "kotlin"
+        val ahead = fixture(both, mapOf(Fixtures.LANGUAGE to "unsupported-subgraph", other to "unsupported-subgraph"))
+        assertEquals(
+            "pendingReason.${Fixtures.LANGUAGE} is unsupported-subgraph but the category is now bug-model-differs; " +
+                "run the ${Fixtures.LANGUAGE} regenerator and review the change",
+            MermaidOracle.staleReason(ahead, "bug-model-differs"),
+        )
+    }
 }

@@ -12,7 +12,7 @@ enum MermaidOracle {
     /// Strict mode disagrees with Mermaid on purpose (`mermaidException`).
     static let exception = "exception"
 
-    /// Why merfolk and Mermaid disagree; `pendingReason` must be one of these.
+    /// Why merfolk and Mermaid disagree; each `pendingReason` entry must be one of these.
     static let categories = [
         "unsupported-subgraph",
         "unsupported-classDef",
@@ -320,22 +320,33 @@ enum MermaidOracle {
         }
     }
 
-    /// Regenerating: sets this language in `pendingIn` exactly when the fixture fails, and `pendingReason`
-    /// to `category` while this language is pending (removed once no language is). Returns whether
-    /// `fixture.json` changed.
+    /// A normal run: a fixture pending in this language must record the category it gets now, so a
+    /// fixture that moves to another category (a `bug-*` one, say) cannot stay hidden behind an old
+    /// reason. Returns the failure, or nil.
+    static func staleReason(_ fixture: Fixtures.Fixture, category: String) -> String? {
+        if !fixture.pendingIn.contains(Fixtures.language) { return nil }
+        let recorded = fixture.pendingReason[Fixtures.language]
+        if recorded == category { return nil }
+        return "pendingReason.\(Fixtures.language) is \(recorded ?? "missing") but the category is now \(category); "
+            + "run the \(Fixtures.language) regenerator and review the change"
+    }
+
+    /// Regenerating: sets this language in `pendingIn` exactly when the fixture fails, and this
+    /// language's `pendingReason` entry to `category` while it fails. Other languages' entries stay as
+    /// they are; each key goes once no language is left in it. Returns whether `fixture.json` changed.
     static func updateMarkers(_ fixture: Fixtures.Fixture, failing: Bool, category: String) throws -> Bool {
         let url = fixture.dir.appendingPathComponent("fixture.json")
         let text = try Fixtures.readText(url)
         guard case .object(let meta) = try Json.parse(text) else { throw JsonError("fixture.json is not an object") }
         let pendingIn = Fixtures.languages.filter { $0 == Fixtures.language ? failing : fixture.pendingIn.contains($0) }
-        var members = meta
-        if pendingIn.isEmpty {
-            members["pendingIn"] = nil
-            members["pendingReason"] = nil
-        } else {
-            members["pendingIn"] = .array(pendingIn.map { .string($0) })
-            if failing { members["pendingReason"] = .string(category) }
+        var reasons: [String: JsonValue] = [:]
+        for language in pendingIn {
+            let reason = language == Fixtures.language ? category : fixture.pendingReason[language]
+            if let reason { reasons[language] = .string(reason) }
         }
+        var members = meta
+        members["pendingIn"] = pendingIn.isEmpty ? nil : .array(pendingIn.map { .string($0) })
+        members["pendingReason"] = reasons.isEmpty ? nil : .object(reasons)
         let updated = Json.write(.object(members))
         if Array(updated.utf8) == Array(text.utf8) { return false }
         try updated.write(to: url, atomically: true, encoding: .utf8)

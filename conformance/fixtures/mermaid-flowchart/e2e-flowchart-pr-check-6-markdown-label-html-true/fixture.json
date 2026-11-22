@@ -9,7 +9,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-markdown",
+  "pendingReason": {
+    "kotlin": "unsupported-markdown",
+    "swift": "unsupported-markdown"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/pr-check/6-markdown-label-html-true.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

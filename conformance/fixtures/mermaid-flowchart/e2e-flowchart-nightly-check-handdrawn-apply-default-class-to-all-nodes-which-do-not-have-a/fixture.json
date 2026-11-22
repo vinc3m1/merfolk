@@ -11,7 +11,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-node-list",
+  "pendingReason": {
+    "kotlin": "unsupported-node-list",
+    "swift": "unsupported-node-list"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/apply-default-class-to-all-nodes-which-do-not-have-another-class-assigned-htmllabels-disabled.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

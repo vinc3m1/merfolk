@@ -6,7 +6,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-elk",
+  "pendingReason": {
+    "kotlin": "unsupported-elk",
+    "swift": "unsupported-elk"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/platform/dev-diagrams/knsv/knsv2-06-flowchart-dagre-ogdc-tb-subgraphs.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -10,7 +10,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-edge",
+  "pendingReason": {
+    "kotlin": "unsupported-edge",
+    "swift": "unsupported-edge"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/4-dagre-length-of-edges.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

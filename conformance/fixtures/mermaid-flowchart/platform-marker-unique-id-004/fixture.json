@@ -6,7 +6,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-frontmatter",
+  "pendingReason": {
+    "kotlin": "unsupported-frontmatter",
+    "swift": "unsupported-frontmatter"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/platform/marker_unique_id.html block 4",
   "stages": [
     "mermaidDb"

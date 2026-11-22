@@ -6,7 +6,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-directive",
+  "pendingReason": {
+    "kotlin": "unsupported-directive",
+    "swift": "unsupported-directive"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/platform/marker_unique_id.html block 2",
   "stages": [
     "mermaidDb"

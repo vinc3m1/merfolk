@@ -6,7 +6,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-markdown",
+  "pendingReason": {
+    "kotlin": "unsupported-markdown",
+    "swift": "unsupported-markdown"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/5b-angle-brackets-should-be-work-without-html-labels.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

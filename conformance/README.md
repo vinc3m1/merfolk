@@ -61,7 +61,7 @@ A fixture is any directory under `fixtures/` that holds a `fixture.json`. Its na
 | `licence` | yes | The licence of the source text, for example `MIT` for fixtures taken from Mermaid. |
 | `mermaid` | with a `diagnostics` or `mermaidDb` stage | `"accept"` or `"reject"`: what `mermaid.parse` in Mermaid 12.2.0 does with `source.mmd` (see [the Mermaid verdict](#the-mermaid-verdict)). |
 | `mermaidException` | no | Why strict mode disagrees with `mermaid` on purpose, in one phrase. |
-| `pendingReason` | no | Why a pending fixture fails, one of [the oracle categories](#categories). Only with `pendingIn`. |
+| `pendingReason` | no | Per language, why a pending fixture fails there: `{"kotlin": "unsupported-edge", "swift": "unsupported-edge"}`, each one of [the oracle categories](#categories). Only for languages in `pendingIn`; a `mermaidDb` fixture needs one for each. |
 | `mermaidError`, `alsoFrom` | no | Written by `tools/oracle/`: the first line of Mermaid's error, and the other places the same source was found. Runners ignore them. |
 | `limits` | no | Parser limits for this fixture: any of `maxSourceLength`, `maxNodes`, `maxEdges` (integers); the rest keep their defaults. |
 
@@ -191,7 +191,7 @@ Mermaid's edge ids (`L_A_B_0`) and `diagramType` are not compared. A comparison 
 
 ### Categories
 
-Every `mermaidDb` fixture gets one category, the same in both languages:
+Every `mermaidDb` fixture gets one category per language. While the two parsers support the same syntax it is the same in both:
 
 | Category | Meaning |
 |---|---|
@@ -209,7 +209,7 @@ Each runner prints a table after its summary line, for example `mermaid oracle (
 
 ### Pending markers in this family
 
-A fixture that fails is marked `pendingIn` with a `pendingReason`, so CI passes while merfolk catches up, and a fixture that starts to pass fails the build until its marker goes. The regenerators manage these markers here (they do not in other families): `./gradlew :merfolk-core:regenFixtures` sets `"kotlin"` in `pendingIn` exactly when the fixture fails in Kotlin, and `pendingReason` to Kotlin's category while Kotlin is pending; the Swift regenerator does the same for `"swift"`. When no language is pending both keys go. So after a parser change, run both regenerators and review the `fixture.json` diff: markers that disappear are new agreement, a changed `pendingReason` is a fixture that now stops at a later construct. A `bug-*` reason is a real disagreement to fix or to turn into a `mermaidException`. Milestone 3 is done when no marker here is left.
+A fixture that fails is marked `pendingIn` with a `pendingReason` for that language, so CI passes while merfolk catches up, and a fixture that starts to pass fails the build until its marker goes. A normal run also fails a pending fixture whose recorded reason for the language is not the category it gets now: a fixture that moves on, to a later construct or to a `bug-*` category, cannot hide behind an old reason. The regenerators manage these markers here (they do not in other families): `./gradlew :merfolk-core:regenFixtures` sets `"kotlin"` in `pendingIn` exactly when the fixture fails in Kotlin, and `pendingReason.kotlin` to Kotlin's category while it does; the Swift regenerator does the same for `"swift"` and leaves Kotlin's entry alone, and the other way round. Each key goes once no language is left in it. So after a parser change, run both regenerators and review the `fixture.json` diff: markers that disappear are new agreement, a changed `pendingReason` is a fixture that now stops at a later construct. A `bug-*` reason is a real disagreement to fix or to turn into a `mermaidException`. Milestone 3 is done when no marker here is left.
 
 ### Agreement on 2026-11-21
 

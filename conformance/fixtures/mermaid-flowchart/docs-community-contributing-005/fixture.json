@@ -6,7 +6,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-classDef",
+  "pendingReason": {
+    "kotlin": "unsupported-classDef",
+    "swift": "unsupported-classDef"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/docs/community/contributing.md block 5",
   "stages": [
     "mermaidDb"

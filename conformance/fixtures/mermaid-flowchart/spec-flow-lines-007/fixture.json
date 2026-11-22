@@ -6,7 +6,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-linkStyle",
+  "pendingReason": {
+    "kotlin": "unsupported-linkStyle",
+    "swift": "unsupported-linkStyle"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/diagrams/flowchart/parser/flow-lines.spec.js parse call 7",
   "stages": [
     "mermaidDb"

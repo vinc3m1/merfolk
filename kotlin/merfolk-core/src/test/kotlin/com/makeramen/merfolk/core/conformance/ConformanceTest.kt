@@ -48,6 +48,7 @@ class ConformanceTest {
             }
             problems.addAll(Fixtures.oracleProblems(fixture))
             var marked = pending
+            var stale: String? = null
             if (MermaidOracle.STAGE in fixture.stages) {
                 val check = try {
                     MermaidOracle.evaluate(fixture)
@@ -61,7 +62,14 @@ class ConformanceTest {
                 if (regen) {
                     if (MermaidOracle.updateMarkers(fixture, problems.isNotEmpty(), category)) regenerated++
                     marked = problems.isNotEmpty()
+                } else if (problems.isNotEmpty()) {
+                    // A pending fixture's recorded reason must still be its category.
+                    stale = MermaidOracle.staleReason(fixture, category)
                 }
+            }
+            if (stale != null) {
+                failures.add("$name: $stale")
+                continue
             }
             when (Fixtures.outcome(problems.isEmpty(), marked)) {
                 Fixtures.Outcome.PASSED -> passed++

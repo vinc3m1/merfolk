@@ -6,7 +6,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-click",
+  "pendingReason": {
+    "kotlin": "unsupported-click",
+    "swift": "unsupported-click"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 demos/flowchart.html block 16",
   "stages": [
     "mermaidDb"

@@ -10,7 +10,10 @@
     "kotlin",
     "swift"
   ],
-  "pendingReason": "unsupported-click",
+  "pendingReason": {
+    "kotlin": "unsupported-click",
+    "swift": "unsupported-click"
+  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/v2-dagre-16-render-stadium-shape.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -1262,7 +1262,7 @@ enum C4Scene {
             if !lq.text.isEmpty {
                 let lcx = adaptive ? mx : mx + lm.width / 2.0
                 let op = placeInside(SceneText.centered(lq, lm, centerX: lcx, centerY: my, color: textColor), limit)
-                group.append(.text(op))
+                label(op, adaptive, &group)
                 labelBounds = op.box
             }
             let tq = requests[k * 3 + 2]
@@ -1272,7 +1272,7 @@ enum C4Scene {
                 let tcx = adaptive ? mx : mx + w / 2.0
                 let tcy = adaptive && !lq.text.isEmpty ? my + lm.height / 2.0 + tm.height / 2.0 : my + messageSize + 5.0
                 let op = placeInside(SceneText.centered(tq, tm, centerX: tcx, centerY: tcy, color: textColor), limit)
-                group.append(.text(op))
+                label(op, adaptive, &group)
                 labelBounds = union(labelBounds, op.box)
             }
             sheet.ops.append(.group(DrawOp.Group(rel.elementId, group)))
@@ -1337,6 +1337,15 @@ enum C4Scene {
         guard let start = intersectAt(model, l, from, dy, toCenter.x, toCenter.y) else { return [] }
         guard let stop = intersectAt(model, l, to, dy, fromCenter.x, fromCenter.y) else { return [] }
         return [start, stop]
+    }
+
+    /// A relationship's text; adaptive, on a patch of the page's colour, as it often crosses a line or a shape on a phone.
+    private static func label(_ op: DrawOp.Text, _ adaptive: Bool, _ out: inout [DrawOp]) {
+        if adaptive {
+            out.append(contentsOf: SceneText.withBackground(op, fill: .token(Tokens.background), paddingX: 2.0, paddingY: 0.0, cornerRadius: 2.0))
+        } else {
+            out.append(.text(op))
+        }
     }
 
     /// A centred text moved left or right to stay inside 0 to `limit` (infinite: not moved).

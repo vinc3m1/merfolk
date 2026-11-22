@@ -1237,7 +1237,7 @@ internal object C4Scene {
             if (lq.text.isNotEmpty()) {
                 val lcx = if (adaptive) mx else mx + lm.width / 2.0
                 val op = placeInside(SceneText.centered(lq, lm, lcx, my, textColor), limit)
-                group.add(op)
+                label(op, adaptive, group)
                 labelBounds = op.box
             }
             val tq = requests[k * 3 + 2]
@@ -1247,7 +1247,7 @@ internal object C4Scene {
                 val tcx = if (adaptive) mx else mx + w / 2.0
                 val tcy = if (adaptive && lq.text.isNotEmpty()) my + lm.height / 2.0 + tm.height / 2.0 else my + MESSAGE_SIZE + 5.0
                 val op = placeInside(SceneText.centered(tq, tm, tcx, tcy, textColor), limit)
-                group.add(op)
+                label(op, adaptive, group)
                 labelBounds = union(labelBounds, op.box)
             }
             sheet.ops.add(DrawOp.Group(rel.elementId, group))
@@ -1305,6 +1305,11 @@ internal object C4Scene {
         val stop = intersectAt(model, l, to, dy, fromCenter.x, fromCenter.y) ?: return emptyList()
         return listOf(start, stop)
     }
+    /** A relationship's text; adaptive, on a patch of the page's colour, as it often crosses a line or a shape on a phone. */
+    private fun label(op: DrawOp.Text, adaptive: Boolean, out: MutableList<DrawOp>) {
+        if (adaptive) out.addAll(SceneText.withBackground(op, ColorRef.Token(Tokens.BACKGROUND), 2.0, 0.0, 2.0)) else out.add(op)
+    }
+
     /** A centred text moved left or right to stay inside 0 to [limit] (infinite: not moved). */
     private fun placeInside(op: DrawOp.Text, limit: Double): DrawOp.Text {
         if (limit == Double.POSITIVE_INFINITY) return op

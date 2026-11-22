@@ -1316,6 +1316,18 @@
               "stroke": null
             },
             {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 32.800,
+              "x": 139.600,
+              "y": 438.896
+            },
+            {
               "box": {
                 "height": 15.000,
                 "width": 28.800,
@@ -1398,6 +1410,18 @@
               },
               "op": "path",
               "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 47.200,
+              "x": 134.263,
+              "y": 585.122
             },
             {
               "box": {
@@ -1484,6 +1508,18 @@
               "stroke": null
             },
             {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 133.600,
+              "x": 83.200,
+              "y": 307.186
+            },
+            {
               "box": {
                 "height": 15.000,
                 "width": 129.600,
@@ -1506,6 +1542,18 @@
               "size": 12.000,
               "text": "Sends e-mails using",
               "weight": 400
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 47.200,
+              "x": 126.400,
+              "y": 322.186
             },
             {
               "box": {

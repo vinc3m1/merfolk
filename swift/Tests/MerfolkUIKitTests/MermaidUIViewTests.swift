@@ -248,6 +248,63 @@ struct MermaidUIViewTests {
         window.isHidden = true
     }
 
+    let wide = "flowchart LR\n  A[Write the code] --> B[Open a pull request] --> C{Review passes?}\n"
+        + "  C -->|yes| D[Merge to main] --> E([Build the release]) --> F[Ship to the store]\n"
+        + "  C -->|no| G(Fix the comments) --> B\n  F --> H((Done))\n"
+
+    @Test func anInfiniteProposedWidthRendersAsAuthored() async throws {
+        let view = MermaidUIView()
+        #expect(view.adaptation == .adaptive)
+        view.setSource(wide + "%% \(UUID().uuidString)\n")
+        // In a window but sized by nothing: its bounds stay empty.
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.addSubview(view)
+        window.isHidden = false
+        _ = view.sizeThatFits(CGSize(width: CGFloat.infinity, height: .infinity))
+        #expect(await waitUntil { isReady(view) })
+        let d = try #require(view.diagram)
+        #expect(d.adaptations.isEmpty)
+        #expect(view.renderCount == 1)
+        // Its own width, as authored.
+        #expect(view.sizeThatFits(CGSize(width: CGFloat.infinity, height: .infinity)).width == CGFloat(d.width))
+        window.isHidden = true
+    }
+
+    @Test func aFiniteWidthInTheSameTurnWinsOverInfinity() async throws {
+        let view = MermaidUIView()
+        view.setSource(wide + "%% \(UUID().uuidString)\n")
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.addSubview(view)
+        window.isHidden = false
+        // SwiftUI sizing a stack: an infinite proposal, then the width it settles on.
+        _ = view.sizeThatFits(CGSize(width: CGFloat.infinity, height: .infinity))
+        _ = view.sizeThatFits(CGSize(width: 358, height: CGFloat.infinity))
+        #expect(await waitUntil { isReady(view) })
+        try? await Task.sleep(nanoseconds: 50_000_000)
+        #expect(view.diagram?.adaptations == [.compactSpacing, .flipDirection])
+        #expect(view.renderCount == 1)
+        window.isHidden = true
+    }
+
+    @Test func theSwiftUIViewWithFixedSizeReachesReady() async throws {
+        var states: [MermaidState] = []
+        let root = MermaidView(wide + "%% fixed \(UUID().uuidString)\n")
+            .onMermaidStateChange { states.append($0) }
+            .fixedSize()
+        let controller = UIHostingController(rootView: root)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        #expect(await waitUntil { states.contains { if case .ready = $0 { true } else { false } } })
+        controller.view.setNeedsLayout()
+        controller.view.layoutIfNeeded()
+        let view = try #require(findMermaidView(in: controller.view))
+        let d = try #require(view.diagram)
+        #expect(d.adaptations.isEmpty)
+        #expect(abs(view.bounds.width - CGFloat(d.width)) < 1, "fixed size width \(view.bounds.width) vs \(d.width)")
+        window.isHidden = true
+    }
+
     @Test func leavingTheWindowCancelsAndReturningRestarts() async throws {
         let view = MermaidUIView()
         let window = host(view)

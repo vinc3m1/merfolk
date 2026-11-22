@@ -361,11 +361,11 @@ private struct MermaidRepresentable: UIViewRepresentable {
 
     /// Takes the proposed width, as Compose's `fillMaxWidth` does, with the diagram centred and
     /// scaled down to fit (or, with `.readable`, to its readable floor, panning the rest); the height
-    /// follows. With no proposed width (`.fixedSize()`), the diagram's own width.
+    /// follows. With no proposed width (`.fixedSize()`), the diagram's own width, laid out as authored.
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: MermaidUIView, context: Context) -> CGSize? {
         let width = proposal.width ?? .infinity
-        // The width the layout is planned for (a finite proposal): a new width class re-plans now,
-        // so a cached diagram for it is sized here.
+        // The width the layout is planned for: a new width class re-plans now, so a cached diagram
+        // for it is sized here. No proposal (infinity) is unbounded, as authored.
         let fitted = uiView.sizeThatFits(CGSize(width: width, height: .infinity))
         guard width.isFinite, width > 0 else { return fitted }
         return CGSize(width: width, height: fitted.height)

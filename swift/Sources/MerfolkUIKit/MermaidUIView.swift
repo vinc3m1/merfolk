@@ -84,7 +84,11 @@ public final class MermaidUIView: UIView {
 
     /// Whether the diagram is laid out for the view's width (``MermaidAdaptation/adaptive``, the
     /// default) or exactly as the source asks (``MermaidAdaptation/asAuthored``). Changing it renders
-    /// again.
+    /// again. The width is the bounds' or a proposed one (`sizeThatFits(_:)`); an infinite proposed
+    /// width (SwiftUI's `.fixedSize()`, a horizontal `ScrollView`) is unbounded, laid out as
+    /// authored. An adaptive view shows its placeholder until it has one of these, so a UIKit layout
+    /// that sizes the view from its intrinsic width alone sets `.asAuthored` or asks
+    /// `sizeThatFits(_:)` with an infinite width.
     public var adaptation: MermaidAdaptation = .adaptive {
         didSet { if adaptation != oldValue { restartRender() } }
     }
@@ -162,8 +166,11 @@ public final class MermaidUIView: UIView {
     private var request: MermaidRequest?
     private var appliedSequence = 0
     private var appliedTarget: MermaidLayoutTarget?
-    /// The width the layout is planned for, from the bounds or a proposed size; nil before either.
+    /// The width the layout is planned for, from the bounds or a proposed size (infinite when
+    /// unbounded); nil before either.
     private var availableWidth: Double?
+    /// An infinite proposed width is waiting for the next turn of the main queue to take effect.
+    private var unboundedPending = false
 
     /// The one render in flight, if any.
     private var task: Task<Void, Never>?
@@ -261,10 +268,29 @@ public final class MermaidUIView: UIView {
     /// The width the layout is planned for is now `width`: a new width class re-plans at once, so a
     /// cached diagram for it is there for the size being asked. The SwiftUI view passes its proposal.
     package func planWidth(_ width: CGFloat) {
+        if width == .infinity {
+            planUnbounded()
+            return
+        }
         guard width.isFinite, width > 0, Double(width) != availableWidth else { return }
         let before = target
         availableWidth = Double(width)
         if target != before { submit() }
+    }
+
+    /// An infinite proposed width: laid out as authored, at its natural width, if no width is known
+    /// by the next turn of the main queue. SwiftUI also proposes infinity while sizing stacks, just
+    /// before the width it settles on, which wins; a known width is never replaced by infinity.
+    private func planUnbounded() {
+        guard availableWidth == nil, !unboundedPending else { return }
+        unboundedPending = true
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            self.unboundedPending = false
+            guard self.availableWidth == nil else { return }
+            self.availableWidth = .infinity
+            self.submit()
+        }
     }
 
     /// Shows the newest request for the current width class: at once when no layout is needed, else
@@ -408,7 +434,7 @@ public final class MermaidUIView: UIView {
 
     public override func sizeThatFits(_ size: CGSize) -> CGSize {
         let maxWidth: CGFloat? = size.width.isFinite && size.width > 0 ? size.width : nil
-        if let maxWidth { planWidth(maxWidth) }
+        if let maxWidth { planWidth(maxWidth) } else if size.width == .infinity { planWidth(.infinity) }
         if let d = diagram { return DiagramFit.desiredSize(width: d.width, height: d.height, maxWidth: maxWidth, minimumScale: restFloor) }
         let width = maxWidth ?? 0
         switch state {

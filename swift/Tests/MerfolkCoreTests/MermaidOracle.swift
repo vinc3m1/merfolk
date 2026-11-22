@@ -141,6 +141,7 @@ enum MermaidOracle {
     private static let topKeys = ["classDefs", "diagramType", "direction", "edges", "subgraphs", "vertices"]
     private static let vertexKeys = ["id", "label", "labelType", "shape"]
     private static let edgeKeys = ["end", "id", "label", "labelType", "length", "start", "stroke", "type"]
+    private static let subgraphKeys = ["dir", "id", "labelType", "nodes", "title"]
 
     /// UTF-16 equality, as Kotlin's `==` (conformance/README.md, parser choice 12).
     private static func same(_ a: String, _ b: String) -> Bool { Array(a.utf16) == Array(b.utf16) }
@@ -176,7 +177,9 @@ enum MermaidOracle {
             c.bug("\(key): not modelled by merfolk")
         }
         let subgraphs = try array(db, "subgraphs")
-        if !subgraphs.isEmpty { c.bug("subgraphs: Mermaid has \(subgraphs.count), merfolk models none") }
+        // The Swift model has no clusters yet; pass them here, as Kotlin does, once it has.
+        let clusters: [Cluster] = []
+        try compareSubgraphs(subgraphs, clusters, &c)
         let classDefs = try array(db, "classDefs")
         if !classDefs.isEmpty { c.bug("classDefs: Mermaid has \(classDefs.count), merfolk models none") }
         let direction: String
@@ -189,18 +192,33 @@ enum MermaidOracle {
             c.bug("direction: Mermaid \(direction), merfolk \(model.direction.rawValue)")
         }
 
-        let vertices = try array(db, "vertices")
+        // Mermaid also lists a subgraph id as a vertex once an edge names it; it draws only the
+        // cluster, and merfolk's model has no node for it.
+        var subgraphIds = Set<[UInt16]>()
+        for i in subgraphs.indices {
+            guard case .object(let g) = subgraphs[i] else { throw JsonError("subgraphs[\(i)] is not an object") }
+            subgraphIds.insert(Array(try string(g, "id").utf16))
+        }
+        let all = try array(db, "vertices")
+        var vertices: [[String: JsonValue]] = []
+        var indices: [Int] = []
+        for i in all.indices {
+            guard case .object(let v) = all[i] else { throw JsonError("vertices[\(i)] is not an object") }
+            if subgraphIds.contains(Array(try string(v, "id").utf16)) { continue }
+            vertices.append(v)
+            indices.append(i)
+        }
         if vertices.count != model.nodes.count { c.bug("vertices: Mermaid has \(vertices.count), merfolk \(model.nodes.count)") }
         for i in 0..<min(vertices.count, model.nodes.count) {
-            guard case .object(let v) = vertices[i] else { throw JsonError("vertices[\(i)] is not an object") }
+            let v = vertices[i]
             let node = model.nodes[i]
-            let path = "vertices[\(i)]"
+            let path = "vertices[\(indices[i])]"
             for key in Json.sortedKeys(v) where !vertexKeys.contains(key) {
                 c.bug("\(path).\(key): not modelled by merfolk")
             }
             let id = try string(v, "id")
             if !same(id, node.id) { c.bug("\(path).id: Mermaid \(quote(id)), merfolk \(quote(node.id))") }
-            compareLabel(path, try string(v, "label"), node.label, &c)
+            compareLabel("\(path).label", try string(v, "label"), node.label, &c)
             if try optionalString(v, "labelType") == "markdown" { c.bug("\(path).labelType: markdown, not modelled by merfolk") }
             let shape = try optionalString(v, "shape")
             let expected: Bool
@@ -252,7 +270,7 @@ enum MermaidOracle {
             if label.utf16.isEmpty {
                 if let ours = edge.label { c.bug("\(path).label: Mermaid none, merfolk \(quote(ours))") }
             } else if let ours = edge.label {
-                compareLabel(path, label, ours, &c)
+                compareLabel("\(path).label", label, ours, &c)
             } else {
                 c.bug("\(path).label: Mermaid \(quote(label)), merfolk none")
             }
@@ -260,12 +278,70 @@ enum MermaidOracle {
         }
     }
 
+    /// A cluster as the comparison sees it: `direction` by name (`TB`, `BT`, `LR`, `RL`) or nil, and
+    /// `children` as element ids (`node:A`, `cluster:s`), in the model's order.
+    struct Cluster {
+        let id: String
+        let title: String
+        let direction: String?
+        let children: [String]
+    }
+
+    /// Mermaid's `subgraphs` against the model's clusters, both inner before outer: same count; per
+    /// subgraph `id` equal, `title` as a label, `dir` equal (`TD` counts as `TB`, `null` as none),
+    /// `labelType` not `markdown`, and `nodes` the same ids as the cluster's children, in any order.
+    /// A model with no clusters for a source that has some is one difference (the model does not have
+    /// subgraphs yet).
+    static func compareSubgraphs(_ subgraphs: [JsonValue], _ clusters: [Cluster], _ c: inout Comparison) throws {
+        if subgraphs.isEmpty && clusters.isEmpty { return }
+        if clusters.isEmpty {
+            c.bug("subgraphs: Mermaid has \(subgraphs.count), merfolk models none")
+            return
+        }
+        if subgraphs.count != clusters.count { c.bug("subgraphs: Mermaid has \(subgraphs.count), merfolk \(clusters.count)") }
+        for i in 0..<min(subgraphs.count, clusters.count) {
+            guard case .object(let g) = subgraphs[i] else { throw JsonError("subgraphs[\(i)] is not an object") }
+            let cluster = clusters[i]
+            let path = "subgraphs[\(i)]"
+            for key in Json.sortedKeys(g) where !subgraphKeys.contains(key) {
+                c.bug("\(path).\(key): not modelled by merfolk")
+            }
+            let id = try string(g, "id")
+            if !same(id, cluster.id) { c.bug("\(path).id: Mermaid \(quote(id)), merfolk \(quote(cluster.id))") }
+            compareLabel("\(path).title", try string(g, "title"), cluster.title, &c)
+            if try optionalString(g, "labelType") == "markdown" { c.bug("\(path).labelType: markdown, not modelled by merfolk") }
+            var dir = try optionalString(g, "dir")
+            if dir == "TD" { dir = "TB" }
+            if dir != cluster.direction { c.bug("\(path).dir: Mermaid \(dir ?? "null"), merfolk \(cluster.direction ?? "null")") }
+            var nodes: [String] = []
+            for (j, n) in try array(g, "nodes").enumerated() {
+                guard case .string(let node) = n else { throw JsonError("\(path).nodes[\(j)] must be a string") }
+                nodes.append(node)
+            }
+            let members = cluster.children.map { child -> String in
+                let scalars = child.unicodeScalars
+                guard let colon = scalars.firstIndex(of: ":") else { return child }
+                return String(scalars[scalars.index(after: colon)...])
+            }
+            // As a set: Mermaid's order follows its grammar (`a1 --> a2` lists a2 first).
+            if sortedUtf16(nodes).map({ Array($0.utf16) }) != sortedUtf16(members).map({ Array($0.utf16) }) {
+                let theirs = nodes.map { quote($0) }.joined(separator: ", ")
+                let ours = members.map { quote($0) }.joined(separator: ", ")
+                c.bug("\(path).nodes: Mermaid [\(theirs)], merfolk [\(ours)]")
+            }
+        }
+    }
+
+    private static func sortedUtf16(_ a: [String]) -> [String] {
+        a.sorted { $0.utf16.lexicographicallyPrecedes($1.utf16) }
+    }
+
     /// A label matches when Mermaid's, with `<br>` turned into `\n` as merfolk does, is the same string.
     /// Mermaid's labels went through DOMPurify (`<` can come back as `&lt;`), which merfolk does not port,
     /// so a difference where either side holds `<`, `>` or `&` counts as `html-label`.
-    private static func compareLabel(_ path: String, _ mermaid: String, _ ours: String, _ c: inout Comparison) {
+    private static func compareLabel(_ field: String, _ mermaid: String, _ ours: String, _ c: inout Comparison) {
         if same(lineBreaks(mermaid), ours) { return }
-        let problem = "\(path).label: Mermaid \(quote(mermaid)), merfolk \(quote(ours))"
+        let problem = "\(field): Mermaid \(quote(mermaid)), merfolk \(quote(ours))"
         if hasHtml(mermaid) || hasHtml(ours) { c.html(problem) } else { c.bug(problem) }
     }
 

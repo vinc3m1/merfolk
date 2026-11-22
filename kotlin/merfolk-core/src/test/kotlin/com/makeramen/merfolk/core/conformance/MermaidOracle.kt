@@ -137,6 +137,7 @@ internal object MermaidOracle {
     private val TOP_KEYS = listOf("classDefs", "diagramType", "direction", "edges", "subgraphs", "vertices")
     private val VERTEX_KEYS = listOf("id", "label", "labelType", "shape")
     private val EDGE_KEYS = listOf("end", "id", "label", "labelType", "length", "start", "stroke", "type")
+    private val SUBGRAPH_KEYS = listOf("dir", "id", "labelType", "nodes", "title")
 
     /** The fields merfolk models; any other field Mermaid recorded is a difference. */
     fun compareModel(db: JsonObject, model: FlowchartModel, c: Comparison) {
@@ -144,7 +145,7 @@ internal object MermaidOracle {
             if (key !in TOP_KEYS) c.bug("$key: not modelled by merfolk")
         }
         val subgraphs = array(db, "subgraphs")
-        if (subgraphs.isNotEmpty()) c.bug("subgraphs: Mermaid has ${subgraphs.size}, merfolk models none")
+        compareSubgraphs(subgraphs, model.clusters.map { Cluster(it.id, it.title, it.direction?.name, it.children) }, c)
         val classDefs = array(db, "classDefs")
         if (classDefs.isNotEmpty()) c.bug("classDefs: Mermaid has ${classDefs.size}, merfolk models none")
         val direction = when (val d = db.members["direction"]) {
@@ -154,18 +155,33 @@ internal object MermaidOracle {
         }
         if (direction != model.direction.name) c.bug("direction: Mermaid $direction, merfolk ${model.direction.name}")
 
-        val vertices = array(db, "vertices")
+        // Mermaid also lists a subgraph id as a vertex once an edge names it; it draws only the
+        // cluster, and merfolk's model has no node for it.
+        val subgraphIds = HashSet<String>()
+        for (i in subgraphs.indices) {
+            val g = subgraphs[i] as? JsonObject ?: throw JsonException("subgraphs[$i] is not an object")
+            subgraphIds.add(string(g, "id"))
+        }
+        val all = array(db, "vertices")
+        val vertices = ArrayList<JsonObject>()
+        val indices = ArrayList<Int>()
+        for (i in all.indices) {
+            val v = all[i] as? JsonObject ?: throw JsonException("vertices[$i] is not an object")
+            if (string(v, "id") in subgraphIds) continue
+            vertices.add(v)
+            indices.add(i)
+        }
         if (vertices.size != model.nodes.size) c.bug("vertices: Mermaid has ${vertices.size}, merfolk ${model.nodes.size}")
         for (i in 0 until minOf(vertices.size, model.nodes.size)) {
-            val v = vertices[i] as? JsonObject ?: throw JsonException("vertices[$i] is not an object")
+            val v = vertices[i]
             val node = model.nodes[i]
-            val path = "vertices[$i]"
+            val path = "vertices[${indices[i]}]"
             for (key in v.members.keys.sorted()) {
                 if (key !in VERTEX_KEYS) c.bug("$path.$key: not modelled by merfolk")
             }
             val id = string(v, "id")
             if (id != node.id) c.bug("$path.id: Mermaid ${quote(id)}, merfolk ${quote(node.id)}")
-            compareLabel(path, string(v, "label"), node.label, c)
+            compareLabel("$path.label", string(v, "label"), node.label, c)
             if (optionalString(v, "labelType") == "markdown") c.bug("$path.labelType: markdown, not modelled by merfolk")
             val shape = optionalString(v, "shape")
             val expected = when (node.shape) {
@@ -216,9 +232,53 @@ internal object MermaidOracle {
             } else if (ours == null) {
                 c.bug("$path.label: Mermaid ${quote(label)}, merfolk none")
             } else {
-                compareLabel(path, label, ours, c)
+                compareLabel("$path.label", label, ours, c)
             }
             if (optionalString(e, "labelType") == "markdown") c.bug("$path.labelType: markdown, not modelled by merfolk")
+        }
+    }
+
+    /**
+     * A cluster as the comparison sees it: [direction] by name (`TB`, `BT`, `LR`, `RL`) or null, and
+     * [children] as element ids (`node:A`, `cluster:s`), in the model's order.
+     */
+    class Cluster(val id: String, val title: String, val direction: String?, val children: List<String>)
+
+    /**
+     * Mermaid's `subgraphs` against the model's clusters, both inner before outer: same count; per
+     * subgraph `id` equal, `title` as a label, `dir` equal (`TD` counts as `TB`, `null` as none),
+     * `labelType` not `markdown`, and `nodes` the same ids as the cluster's children, in any order. A model with no
+     * clusters for a source that has some is one difference (the model does not have subgraphs yet).
+     */
+    fun compareSubgraphs(subgraphs: List<JsonValue>, clusters: List<Cluster>, c: Comparison) {
+        if (subgraphs.isEmpty() && clusters.isEmpty()) return
+        if (clusters.isEmpty()) {
+            c.bug("subgraphs: Mermaid has ${subgraphs.size}, merfolk models none")
+            return
+        }
+        if (subgraphs.size != clusters.size) c.bug("subgraphs: Mermaid has ${subgraphs.size}, merfolk ${clusters.size}")
+        for (i in 0 until minOf(subgraphs.size, clusters.size)) {
+            val g = subgraphs[i] as? JsonObject ?: throw JsonException("subgraphs[$i] is not an object")
+            val cluster = clusters[i]
+            val path = "subgraphs[$i]"
+            for (key in g.members.keys.sorted()) {
+                if (key !in SUBGRAPH_KEYS) c.bug("$path.$key: not modelled by merfolk")
+            }
+            val id = string(g, "id")
+            if (id != cluster.id) c.bug("$path.id: Mermaid ${quote(id)}, merfolk ${quote(cluster.id)}")
+            compareLabel("$path.title", string(g, "title"), cluster.title, c)
+            if (optionalString(g, "labelType") == "markdown") c.bug("$path.labelType: markdown, not modelled by merfolk")
+            val dir = when (val d = optionalString(g, "dir")) {
+                "TD" -> "TB"
+                else -> d
+            }
+            if (dir != cluster.direction) c.bug("$path.dir: Mermaid ${dir ?: "null"}, merfolk ${cluster.direction ?: "null"}")
+            val nodes = array(g, "nodes").mapIndexed { j, n -> (n as? JsonString)?.value ?: throw JsonException("$path.nodes[$j] must be a string") }
+            val members = cluster.children.map { it.substring(it.indexOf(':') + 1) }
+            // As a set: Mermaid's order follows its grammar (`a1 --> a2` lists a2 first).
+            if (nodes.sorted() != members.sorted()) {
+                c.bug("$path.nodes: Mermaid ${nodes.joinToString(", ", "[", "]") { quote(it) }}, merfolk ${members.joinToString(", ", "[", "]") { quote(it) }}")
+            }
         }
     }
 
@@ -227,9 +287,9 @@ internal object MermaidOracle {
      * Mermaid's labels went through DOMPurify (`<` can come back as `&lt;`), which merfolk does not port,
      * so a difference where either side holds `<`, `>` or `&` counts as `html-label`.
      */
-    private fun compareLabel(path: String, mermaid: String, ours: String, c: Comparison) {
+    private fun compareLabel(field: String, mermaid: String, ours: String, c: Comparison) {
         if (lineBreaks(mermaid) == ours) return
-        val problem = "$path.label: Mermaid ${quote(mermaid)}, merfolk ${quote(ours)}"
+        val problem = "$field: Mermaid ${quote(mermaid)}, merfolk ${quote(ours)}"
         if (hasHtml(mermaid) || hasHtml(ours)) c.html(problem) else c.bug(problem)
     }
 

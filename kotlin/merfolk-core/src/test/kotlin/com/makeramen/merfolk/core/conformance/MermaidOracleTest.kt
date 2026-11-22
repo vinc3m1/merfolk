@@ -23,6 +23,8 @@ class MermaidOracleTest {
         """{"end": "B", "id": "L_A_B_0", "label": "go", "labelType": "text", "length": 1, "start": "A", "stroke": "normal", "type": "arrow_point"}"""
     private val base = """{"classDefs": [], "diagramType": "flowchart-v2", "direction": "LR", "edges": [$edge], "subgraphs": [], "vertices": $vertices}"""
 
+    private val subgraph = """{"dir": "TD", "id": "s", "labelType": "text", "nodes": ["B", "A", "t"], "title": "x<br>y"}"""
+
     private fun compare(db: String): MermaidOracle.Comparison {
         val c = MermaidOracle.Comparison()
         MermaidOracle.compareModel(Json.parse(db) as JsonObject, model, c)
@@ -45,8 +47,42 @@ class MermaidOracleTest {
             listOf("vertices[0].classes: not modelled by merfolk"),
             compare(base.replace("\"shape\": \"square\"", "\"shape\": \"square\", \"classes\": [\"c\"]")).problems,
         )
-        assertEquals(listOf("subgraphs: Mermaid has 1, merfolk models none"), compare(base.replace("\"subgraphs\": []", "\"subgraphs\": [{}]")).problems)
+        assertEquals(listOf("subgraphs: Mermaid has 1, merfolk models none"), compare(base.replace("\"subgraphs\": []", "\"subgraphs\": [$subgraph]")).problems)
         assertEquals(listOf("accTitle: not modelled by merfolk"), compare(base.replace("{\"classDefs\"", "{\"accTitle\": \"t\", \"classDefs\"")).problems)
+    }
+
+    private val cluster = MermaidOracle.Cluster("s", "x\ny", "TB", listOf("node:A", "node:B", "cluster:t"))
+
+    private fun subgraphs(json: String, clusters: List<MermaidOracle.Cluster>): List<String> {
+        val c = MermaidOracle.Comparison()
+        MermaidOracle.compareSubgraphs((Json.parse(json) as JsonArray).items, clusters, c)
+        return c.problems
+    }
+
+    @Test
+    fun comparesSubgraphsWithClusters() {
+        val one = "[$subgraph]"
+        assertEquals(emptyList(), subgraphs(one, listOf(cluster)))
+        assertEquals(emptyList(), subgraphs("[]", emptyList()))
+        assertEquals(listOf("subgraphs: Mermaid has 1, merfolk models none"), subgraphs(one, emptyList()))
+        assertEquals(listOf("subgraphs: Mermaid has 1, merfolk 2"), subgraphs(one, listOf(cluster, cluster)))
+        assertEquals(listOf("subgraphs[0].id: Mermaid \"r\", merfolk \"s\""), subgraphs(one.replace("\"s\"", "\"r\""), listOf(cluster)))
+        assertEquals(listOf("subgraphs[0].title: Mermaid \"z\", merfolk \"x\\ny\""), subgraphs(one.replace("x<br>y", "z"), listOf(cluster)))
+        assertEquals(listOf("subgraphs[0].dir: Mermaid LR, merfolk TB"), subgraphs(one.replace("\"TD\"", "\"LR\""), listOf(cluster)))
+        assertEquals(listOf("subgraphs[0].dir: Mermaid null, merfolk TB"), subgraphs(one.replace("\"TD\"", "null"), listOf(cluster)))
+        assertEquals(
+            listOf("subgraphs[0].nodes: Mermaid [\"B\", \"A\", \"u\"], merfolk [\"A\", \"B\", \"t\"]"),
+            subgraphs(one.replace("\"t\"]", "\"u\"]"), listOf(cluster)),
+        )
+        assertEquals(listOf("subgraphs[0].classes: not modelled by merfolk"), subgraphs(one.replace("{\"dir\"", "{\"classes\": [\"c\"], \"dir\""), listOf(cluster)))
+        assertEquals(listOf("subgraphs[0].labelType: markdown, not modelled by merfolk"), subgraphs(one.replace("\"text\"", "\"markdown\""), listOf(cluster)))
+    }
+
+    @Test
+    fun aVertexNamedLikeASubgraphIsTheCluster() {
+        val sVertex = """{"id": "s", "label": "s", "labelType": "text", "shape": null}"""
+        val db = base.replace("\"subgraphs\": []", "\"subgraphs\": [$subgraph]").replace("\"vertices\": [", "\"vertices\": [$sVertex, ")
+        assertEquals(listOf("subgraphs: Mermaid has 1, merfolk models none"), compare(db).problems)
     }
 
     @Test

@@ -346,9 +346,23 @@ enum Fixtures {
         guard case .flowchart(let model) = try parseSource(fixture).lenient.model else {
             throw JsonError("source.mmd has no flowchart model")
         }
-        let outcome = Planner(Theme.neoLite).run(model, TestTextMeasurer())
+        let outcome = Planner(Theme.neoLite).run(model, TestTextMeasurer(), styles: try readStyles(fixture))
         guard let planned = outcome.planned else { throw JsonError("layout failed: \(outcome.error ?? "nil")") }
         return planned
+    }
+
+    /// `styles.json`, if the fixture has one: `{"nodes": [[span, ...], ...], "edges": [...]}`, by model index.
+    private static func readStyles(_ fixture: Fixture) throws -> LabelStyles {
+        let url = fixture.dir.appendingPathComponent("styles.json")
+        guard FileManager.default.fileExists(atPath: url.path) else { return .none }
+        guard case .object(let json) = try Json.parse(readText(url)) else { throw JsonError("styles.json is not an object") }
+        for key in json.keys where key != "nodes" && key != "edges" { throw JsonError("styles.json: unknown key \(key)") }
+        func lists(_ key: String) throws -> [[TextSpan]] {
+            guard let value = json[key] else { return [] }
+            guard case .array(let items) = value else { throw JsonError("styles.json: \(key) must be an array") }
+            return try items.map { try readSpans($0, "styles.json \(key)") }
+        }
+        return LabelStyles(nodeSpans: try lists("nodes"), edgeSpans: try lists("edges"))
     }
 
     static func rangeJson(_ r: SourceRange) -> JsonValue {
@@ -444,6 +458,7 @@ enum Fixtures {
 
     private static func readRequest(_ url: URL) throws -> TextRequest {
         guard case .object(let json) = try Json.parse(readText(url)) else { throw JsonError("request.json is not an object") }
+        for key in json.keys where !requestKeys.contains(key) { throw JsonError("request.json: unknown key \(key)") }
         guard case .string(let text) = json["text"] else { throw JsonError("request.json: text must be a string") }
         guard case .number(let sizeToken) = json["size"], let size = Double(sizeToken) else {
             throw JsonError("request.json: size must be a number")
@@ -456,25 +471,92 @@ enum Fixtures {
             maxWidth = value
         default: throw JsonError("request.json: maxWidth must be a number or null")
         }
-        return TextRequest(text, size: size, maxWidth: maxWidth)
+        let weight = try optionalInt(json, "weight", 400, "request.json")
+        let spans = try readSpans(json["spans"], "request.json")
+        let direction: TextDirection
+        switch json["direction"] {
+        case nil, .string("auto"): direction = .auto
+        case .string("ltr"): direction = .ltr
+        case .string("rtl"): direction = .rtl
+        default: throw JsonError("request.json: direction must be \"auto\", \"ltr\" or \"rtl\"")
+        }
+        let breaks: Bool
+        switch json["breaks"] {
+        case nil: breaks = false
+        case .bool(let value): breaks = value
+        default: throw JsonError("request.json: breaks must be a boolean")
+        }
+        return TextRequest(text, size: size, maxWidth: maxWidth, weight: weight, spans: spans, direction: direction, reportBreaks: breaks)
     }
 
+    private static let requestKeys: Set<String> = ["text", "size", "maxWidth", "weight", "spans", "direction", "breaks"]
+    private static let spanKeys: Set<String> = ["start", "end", "weight", "italic", "role"]
+
+    /// A list of spans, each `{"start", "end", "weight", "italic", "role"}`; the last three default to 400, false and "body".
+    static func readSpans(_ value: JsonValue?, _ location: String) throws -> [TextSpan] {
+        guard let value else { return [] }
+        guard case .array(let items) = value else { throw JsonError("\(location): spans must be an array") }
+        return try items.map { item in
+            guard case .object(let obj) = item else { throw JsonError("\(location): a span must be an object") }
+            for key in obj.keys where !spanKeys.contains(key) { throw JsonError("\(location): unknown span key \(key)") }
+            guard case .number(let startToken) = obj["start"], let start = Int(startToken) else {
+                throw JsonError("\(location): span start must be an integer")
+            }
+            guard case .number(let endToken) = obj["end"], let end = Int(endToken) else {
+                throw JsonError("\(location): span end must be an integer")
+            }
+            let weight = try optionalInt(obj, "weight", 400, location)
+            let italic: Bool
+            switch obj["italic"] {
+            case nil: italic = false
+            case .bool(let v): italic = v
+            default: throw JsonError("\(location): span italic must be a boolean")
+            }
+            let role: FontRole
+            switch obj["role"] {
+            case nil, .string("body"): role = .body
+            case .string("monospace"): role = .monospace
+            default: throw JsonError("\(location): span role must be \"body\" or \"monospace\"")
+            }
+            return TextSpan(start, end, TextStyle(weight: weight, italic: italic, role: role))
+        }
+    }
+
+    private static func optionalInt(_ obj: [String: JsonValue], _ key: String, _ defaultValue: Int, _ location: String) throws -> Int {
+        guard let v = obj[key] else { return defaultValue }
+        guard case .number(let token) = v, let n = Int(token) else { throw JsonError("\(location): \(key) must be an integer") }
+        return n
+    }
+
+    /// A measurement. A line's `rtl` is written only when true, and `breaks` only when the request
+    /// asked for them, so files from before these existed stay as they were.
     static func measurementJson(_ m: TextMeasurement) throws -> JsonValue {
-        .object([
-            "width": try Json.decimal(m.width),
-            "height": try Json.decimal(m.height),
-            "overflowed": .bool(m.overflowed),
-            "lines": .array(try m.lines.map { line in
+        var members: [String: JsonValue] = [:]
+        members["width"] = try Json.decimal(m.width)
+        members["height"] = try Json.decimal(m.height)
+        members["overflowed"] = .bool(m.overflowed)
+        members["lines"] = .array(try m.lines.map { line in
+            var l: [String: JsonValue] = [:]
+            l["start"] = Json.integer(line.start)
+            l["end"] = Json.integer(line.end)
+            l["width"] = try Json.decimal(line.width)
+            l["ascent"] = try Json.decimal(line.ascent)
+            l["descent"] = try Json.decimal(line.descent)
+            l["baseline"] = try Json.decimal(line.baseline)
+            if line.rtl { l["rtl"] = .bool(true) }
+            return .object(l)
+        })
+        if let breaks = m.breaks {
+            members["breaks"] = .array(try breaks.map { b in
                 .object([
-                    "start": Json.integer(line.start),
-                    "end": Json.integer(line.end),
-                    "width": try Json.decimal(line.width),
-                    "ascent": try Json.decimal(line.ascent),
-                    "descent": try Json.decimal(line.descent),
-                    "baseline": try Json.decimal(line.baseline),
+                    "offset": Json.integer(b.offset),
+                    "widthBefore": try Json.decimal(b.widthBefore),
+                    "trailingSpace": try Json.decimal(b.trailingSpace),
+                    "forced": .bool(b.forced),
                 ])
-            }),
-        ])
+            })
+        }
+        return .object(members)
     }
 
     /// Compares `expected` with `actual`. Integers (no `.` or exponent) must match exactly; decimals must

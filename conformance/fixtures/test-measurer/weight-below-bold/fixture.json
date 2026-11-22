@@ -1,9 +1,7 @@
 {
   "description": "Weight 599 is not bold.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "measure"

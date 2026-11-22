@@ -1,9 +1,7 @@
 {
   "description": "Label spans from styles.json (bold, italic, monospace) reach the measurer and the scene; a Hebrew label has right-to-left lines.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "layout",

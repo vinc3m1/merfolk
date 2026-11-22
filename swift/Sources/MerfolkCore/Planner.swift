@@ -36,6 +36,24 @@ package struct LabelBatch: Hashable, Sendable {
     }
 }
 
+/// Styled spans for labels, by node and edge index (a missing or empty list is plain text). The
+/// parser does not make spans yet (Markdown labels come later); hosts and tests set them here.
+package struct LabelStyles: Hashable, Sendable {
+    package let nodeSpans: [[TextSpan]]
+    package let edgeSpans: [[TextSpan]]
+
+    package init(nodeSpans: [[TextSpan]] = [], edgeSpans: [[TextSpan]] = []) {
+        self.nodeSpans = nodeSpans
+        self.edgeSpans = edgeSpans
+    }
+
+    package func node(_ index: Int) -> [TextSpan] { index >= 0 && index < nodeSpans.count ? nodeSpans[index] : [] }
+
+    package func edge(_ index: Int) -> [TextSpan] { index >= 0 && index < edgeSpans.count ? edgeSpans[index] : [] }
+
+    package static let none = LabelStyles()
+}
+
 /// A flowchart with its label measurements and its layout.
 package struct PlannedLayout: Hashable, Sendable {
     package let model: FlowchartModel
@@ -46,10 +64,12 @@ package struct PlannedLayout: Hashable, Sendable {
     package let graph: LayoutGraph
     package let layout: PositionedLayout
     package let report: AdaptationReport
+    /// The requests the labels were measured with; the scene draws their spans and direction.
+    package let labels: LabelBatch
 
     package init(
         _ model: FlowchartModel, _ nodeLabels: [TextMeasurement], _ edgeLabels: [TextMeasurement?], _ graph: LayoutGraph,
-        _ layout: PositionedLayout, _ report: AdaptationReport
+        _ layout: PositionedLayout, _ report: AdaptationReport, _ labels: LabelBatch
     ) {
         self.model = model
         self.nodeLabels = nodeLabels
@@ -57,6 +77,7 @@ package struct PlannedLayout: Hashable, Sendable {
         self.graph = graph
         self.layout = layout
         self.report = report
+        self.labels = labels
     }
 }
 
@@ -80,9 +101,11 @@ package struct Planner: Sendable {
         self.theme = theme
     }
 
-    /// Measures, sizes and lays out `model`. Calls `measurer` at most once. When `control` stops the
-    /// work, the outcome has no plan and ``Control/stopReason`` says why.
-    package func run(_ model: FlowchartModel, _ measurer: any TextMeasurer, _ control: Control = Control()) -> PlanOutcome {
+    /// Measures, sizes and lays out `model`, its labels styled by `styles`. Calls `measurer` at most
+    /// once. When `control` stops the work, the outcome has no plan and ``Control/stopReason`` says why.
+    package func run(
+        _ model: FlowchartModel, _ measurer: any TextMeasurer, _ control: Control = Control(), styles: LabelStyles = .none
+    ) -> PlanOutcome {
         // The layout's size cap depends only on the edges' ends and lengths, so it is checked before
         // anything is measured: a diagram too large to lay out costs no measuring.
         let options = Self.layoutOptions(theme.metrics)
@@ -93,7 +116,7 @@ package struct Planner: Sendable {
                 tooLarge: TooLarge(needed, options.maxLayerNodes)
             )
         }
-        let batch = Self.labelBatch(model, theme.metrics)
+        let batch = Self.labelBatch(model, theme.metrics, styles)
         if !control.charge(batch.requests.count) { return PlanOutcome(nil, "stopped") }
         var fallback = false
         var measurements = Self.measureOnce(measurer, batch.requests)
@@ -125,7 +148,7 @@ package struct Planner: Sendable {
         guard let layout = outcome.layout else {
             return PlanOutcome(nil, outcome.error ?? "layout failed", tooLarge: outcome.tooLarge)
         }
-        return PlanOutcome(PlannedLayout(model, nodeLabels, edgeLabels, graph, layout, AdaptationReport(adaptations, fallback)), nil)
+        return PlanOutcome(PlannedLayout(model, nodeLabels, edgeLabels, graph, layout, AdaptationReport(adaptations, fallback), batch), nil)
     }
 
     /// A `TextRequest` compared as Kotlin's `TextRequest.equals` does: text by UTF-16 code units (Swift's
@@ -135,18 +158,26 @@ package struct Planner: Sendable {
         let text: [UInt16]
         let size: UInt64
         let maxWidth: UInt64
+        let weight: Int
+        let spans: [TextSpan]
+        let direction: TextDirection
+        let reportBreaks: Bool
 
         init(_ request: TextRequest) {
             text = Array(request.text.utf16)
             size = Self.bits(request.size)
             maxWidth = Self.bits(request.maxWidth)
+            weight = request.weight
+            spans = request.spans
+            direction = request.direction
+            reportBreaks = request.reportBreaks
         }
 
         private static func bits(_ v: Double) -> UInt64 { v.isNaN ? Double.nan.bitPattern : v.bitPattern }
     }
 
-    /// The measure batch: one request per distinct (text, wrap width), size from the theme.
-    package static func labelBatch(_ model: FlowchartModel, _ metrics: ThemeMetrics) -> LabelBatch {
+    /// The measure batch: one request per distinct (text, wrap width, spans), size from the theme.
+    package static func labelBatch(_ model: FlowchartModel, _ metrics: ThemeMetrics, _ styles: LabelStyles = .none) -> LabelBatch {
         var requests: [TextRequest] = []
         var index: [RequestKey: Int] = [:] // lookup only, never iterated
         func add(_ request: TextRequest) -> Int {
@@ -159,12 +190,21 @@ package struct Planner: Sendable {
         }
         var nodeRequest: [Int] = []
         nodeRequest.reserveCapacity(model.nodes.count)
-        for node in model.nodes { nodeRequest.append(add(TextRequest(node.label, size: metrics.fontSize, maxWidth: metrics.nodeLabelMaxWidth))) }
+        for i in model.nodes.indices {
+            let request = TextRequest(
+                model.nodes[i].label, size: metrics.fontSize, maxWidth: metrics.nodeLabelMaxWidth, weight: SceneBuilder.labelWeight,
+                spans: styles.node(i)
+            )
+            nodeRequest.append(add(request))
+        }
         var edgeRequest: [Int] = []
         edgeRequest.reserveCapacity(model.edges.count)
-        for edge in model.edges {
-            let label = edge.label
-            edgeRequest.append(label.map { add(TextRequest($0, size: metrics.fontSize, maxWidth: metrics.edgeLabelMaxWidth)) } ?? -1)
+        for e in model.edges.indices {
+            let label = model.edges[e].label
+            let request = label.map {
+                TextRequest($0, size: metrics.fontSize, maxWidth: metrics.edgeLabelMaxWidth, weight: SceneBuilder.labelWeight, spans: styles.edge(e))
+            }
+            edgeRequest.append(request.map { add($0) } ?? -1)
         }
         return LabelBatch(requests, nodeRequest, edgeRequest)
     }

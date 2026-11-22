@@ -1,9 +1,7 @@
 {
   "description": "Span offsets are clamped to the text, and a span whose start is not before its end styles nothing.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "measure"

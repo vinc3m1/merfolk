@@ -126,26 +126,49 @@ enum SceneJson {
                 "stroke": try stroke(op.stroke),
             ])
         case .text(let op):
-            return .object([
-                "op": .string("text"),
-                "text": .string(op.text),
-                "size": try Json.decimal(op.size),
-                "weight": Json.integer(op.weight),
-                "color": color(op.color),
-                "box": try box(op.box),
-                "lines": .array(
-                    try op.lines.map { line in
-                        .object([
-                            "start": Json.integer(line.start),
-                            "end": Json.integer(line.end),
-                            "x": try Json.decimal(line.x),
-                            "baseline": try Json.decimal(line.baseline),
-                            "width": try Json.decimal(line.width),
-                        ])
-                    }
-                ),
-            ])
+            return try text(op)
         }
+    }
+
+    /// A text op. `spans` is written only when there are some, `direction` only when it is not
+    /// `auto` and a line's `rtl` only when true, so files from before these existed stay as they were.
+    private static func text(_ op: DrawOp.Text) throws -> JsonValue {
+        var members: [String: JsonValue] = [:]
+        members["op"] = .string("text")
+        members["text"] = .string(op.text)
+        members["size"] = try Json.decimal(op.size)
+        members["weight"] = Json.integer(op.weight)
+        members["color"] = color(op.color)
+        members["box"] = try box(op.box)
+        members["lines"] = .array(
+            try op.lines.map { line in
+                var l: [String: JsonValue] = [:]
+                l["start"] = Json.integer(line.start)
+                l["end"] = Json.integer(line.end)
+                l["x"] = try Json.decimal(line.x)
+                l["baseline"] = try Json.decimal(line.baseline)
+                l["width"] = try Json.decimal(line.width)
+                if line.rtl { l["rtl"] = .bool(true) }
+                return .object(l)
+            }
+        )
+        if !op.spans.isEmpty { members["spans"] = .array(op.spans.map { span($0) }) }
+        switch op.direction {
+        case .auto: break
+        case .ltr: members["direction"] = .string("ltr")
+        case .rtl: members["direction"] = .string("rtl")
+        }
+        return .object(members)
+    }
+
+    static func span(_ span: TextSpan) -> JsonValue {
+        .object([
+            "start": Json.integer(span.start),
+            "end": Json.integer(span.end),
+            "weight": Json.integer(span.style.weight),
+            "italic": .bool(span.style.italic),
+            "role": .string(span.style.role == .monospace ? "monospace" : "body"),
+        ])
     }
 
     private static func command(_ c: PathCommand) throws -> JsonValue {

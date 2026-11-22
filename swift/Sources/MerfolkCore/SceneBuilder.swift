@@ -93,7 +93,8 @@ package enum SceneBuilder {
                 labelGroup.append(
                     .rect(DrawOp.Rect(label.x, label.y, label.width, label.height, 0.0, ColorRef.token(Tokens.edgeLabelBackground), nil))
                 )
-                labelGroup.append(text(edgeLabel, measured, label.x + label.width / 2.0, label.y + label.height / 2.0, theme, textColor))
+                let request = labelRequest(planned.labels, planned.labels.edgeRequest, e)
+                labelGroup.append(text(edgeLabel, measured, label.x + label.width / 2.0, label.y + label.height / 2.0, theme, textColor, request))
                 labelOps.append(.group(DrawOp.Group(edge.elementId, labelGroup)))
                 boundsPoints.append(Point(label.x, label.y))
                 boundsPoints.append(Point(label.x + label.width, label.y + label.height))
@@ -147,7 +148,8 @@ package enum SceneBuilder {
                 ops.append(.rect(DrawOp.Rect(x, y, placed.width, placed.height, r, fill, border)))
                 hit = .roundedRect(HitShape.RoundedRect(Box(x, y, placed.width, placed.height), r))
             }
-            ops.append(text(node.label, planned.nodeLabels[i], placed.centerX, placed.centerY, theme, textColor))
+            let request = labelRequest(planned.labels, planned.labels.nodeRequest, i)
+            ops.append(text(node.label, planned.nodeLabels[i], placed.centerX, placed.centerY, theme, textColor, request))
             nodeOps.append(.group(DrawOp.Group(node.elementId, ops)))
             nodeElements.append(
                 SceneElement(
@@ -169,17 +171,29 @@ package enum SceneBuilder {
         return Scene(layout.width, layout.height, theme.light, theme.dark, ops, elements, planned.report)
     }
 
-    /// Text centred on (`centerX`, `centerY`); each line centred in the measured box.
+    /// The request label `index` was measured with, through `requestIndex` (Kotlin indexes directly).
+    private static func labelRequest(_ labels: LabelBatch, _ requestIndex: [Int], _ index: Int) -> TextRequest? {
+        guard index >= 0 && index < requestIndex.count else { return nil }
+        let r = requestIndex[index]
+        return r >= 0 && r < labels.requests.count ? labels.requests[r] : nil
+    }
+
+    /// Text centred on (`centerX`, `centerY`); each line centred in the measured box, right-to-left
+    /// lines included. Spans and direction come from the `request` it was measured with, if any.
     private static func text(
-        _ value: String, _ measured: TextMeasurement, _ centerX: Double, _ centerY: Double, _ theme: Theme, _ color: ColorRef
+        _ value: String, _ measured: TextMeasurement, _ centerX: Double, _ centerY: Double, _ theme: Theme, _ color: ColorRef,
+        _ request: TextRequest? = nil
     ) -> DrawOp {
         let box = Box(centerX - measured.width / 2.0, centerY - measured.height / 2.0, measured.width, measured.height)
         var lines: [TextLine] = []
         lines.reserveCapacity(measured.lines.count)
         for line in measured.lines {
-            lines.append(TextLine(line.start, line.end, box.x + (box.width - line.width) / 2.0, box.y + line.baseline, line.width))
+            lines.append(TextLine(line.start, line.end, box.x + (box.width - line.width) / 2.0, box.y + line.baseline, line.width, line.rtl))
         }
-        return .text(DrawOp.Text(value, theme.metrics.fontSize, labelWeight, color, box, lines))
+        let spans = request?.spans ?? []
+        let direction = request?.direction ?? .auto
+        let weight = request?.weight ?? labelWeight
+        return .text(DrawOp.Text(value, theme.metrics.fontSize, weight, color, box, lines, spans, direction))
     }
 
     private static func polyline(_ points: [Point], _ fill: ColorRef?, _ stroke: Stroke?) -> DrawOp {

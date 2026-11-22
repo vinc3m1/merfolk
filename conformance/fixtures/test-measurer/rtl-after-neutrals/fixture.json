@@ -1,9 +1,7 @@
 {
   "description": "Punctuation, guillemets and dashes are skipped when looking for the first strong character.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "measure"

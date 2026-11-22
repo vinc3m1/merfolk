@@ -1,9 +1,7 @@
 {
   "description": "Monospace is 600 per scalar, spaces and wide scalars included; breaks still fall around wide scalars.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "measure"

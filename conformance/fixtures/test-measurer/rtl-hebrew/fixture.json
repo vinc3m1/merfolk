@@ -1,9 +1,7 @@
 {
   "description": "A paragraph whose first strong character is Hebrew runs right to left.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "measure"

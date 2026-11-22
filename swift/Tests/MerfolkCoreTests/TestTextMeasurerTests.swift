@@ -154,4 +154,140 @@ struct TestTextMeasurerTests {
         let batch = [TextRequest("abc", size: 10), TextRequest("a", size: 20), TextRequest("", size: 10)]
         #expect(measurer.measure(batch).map(\.width) == [18, 12, 0])
     }
+
+    /// A run as (start, end, style), for comparing.
+    private struct Run: Equatable {
+        let start: Int
+        let end: Int
+        let style: TextStyle
+        init(_ start: Int, _ end: Int, _ style: TextStyle) {
+            self.start = start
+            self.end = end
+            self.style = style
+        }
+    }
+
+    @Test func styleRunsCoverTheText() {
+        let bold = TextStyle(weight: 700)
+        let mono = TextStyle(weight: 400, italic: false, role: .monospace)
+        func runs(_ text: String, _ spans: [TextSpan], weight: Int = 400) -> [Run] {
+            TextSpan.styleRuns(text, weight: weight, spans: spans).map { Run($0.start, $0.end, $0.style) }
+        }
+
+        #expect(runs("", [TextSpan(0, 1, bold)]) == [])
+        #expect(runs("abc", []) == [Run(0, 3, TextStyle())])
+        #expect(runs("abc", [], weight: 700) == [Run(0, 3, TextStyle(weight: 700))])
+        #expect(runs("abc", [TextSpan(1, 2, bold)]) == [Run(0, 1, TextStyle()), Run(1, 2, bold), Run(2, 3, TextStyle())])
+        // Later spans win; equal neighbours merge; offsets are clamped; an empty or reversed span does nothing.
+        #expect(runs("abcdef", [TextSpan(0, 4, bold), TextSpan(2, 6, mono)]) == [Run(0, 2, bold), Run(2, 6, mono)])
+        #expect(runs("abc", [TextSpan(-1, 2, bold), TextSpan(2, 9, bold), TextSpan(2, 1, mono)]) == [Run(0, 3, bold)])
+        // A scalar takes the style of its first unit.
+        #expect(runs("a\u{1F600}b", [TextSpan(2, 4, bold)]) == [Run(0, 3, TextStyle()), Run(3, 4, bold)])
+        #expect(
+            runs("a\u{1F600}b", [TextSpan(1, 2, bold)]) == [Run(0, 1, TextStyle()), Run(1, 3, bold), Run(3, 4, TextStyle())]
+        )
+    }
+
+    @Test func spansChangeAdvances() {
+        let bold = TextStyle(weight: 700)
+        #expect(measurer.measure(TextRequest("abcdefghij", size: 10, weight: 700)).width == 66)
+        #expect(measurer.measure(TextRequest("abcdefghij", size: 10, weight: 599)).width == 60)
+        #expect(measurer.measure(TextRequest("abc", size: 10, spans: [TextSpan(1, 2, bold)])).width == 18.6)
+        #expect(measurer.measure(TextRequest("abc", size: 10, spans: [TextSpan(0, 3, TextStyle(weight: 400, italic: true))])).width == 18)
+        let mono = TextStyle(weight: 400, italic: false, role: .monospace)
+        #expect(measurer.measure(TextRequest("a \u{4E2D}b", size: 10, spans: [TextSpan(0, 4, mono)])).width == 24)
+    }
+
+    @Test func strongDirectionTable() {
+        let rtl = [
+            0x05D0, 0x0627, 0x0710, 0x0780, 0x07CA, 0x0800, 0x08FF, 0x200F, 0xFB1D, 0xFDFF, 0xFE70, 0xFEFE,
+            0x10800, 0x10FFF, 0x1E800, 0x1E900, 0x1EFFF,
+        ]
+        for scalar in rtl {
+            #expect(TestTextMeasurer.isStrongRtl(scalar) && !TestTextMeasurer.isNeutral(scalar), "U+\(String(scalar, radix: 16))")
+        }
+        let neutral = [
+            0x20, 0x31, 0x40, 0x5B, 0x7B, 0xA0, 0xAB, 0xB6, 0xBB, 0xD7, 0xF7, 0x0301, 0x0661, 0x06F5, 0x200B, 0x2014,
+            0x3001, 0xFE0F, 0xFEFF, 0xFF01, 0xFF3B, 0xFF5B, 0x1F600,
+        ]
+        for scalar in neutral { #expect(TestTextMeasurer.isNeutral(scalar), "U+\(String(scalar, radix: 16))") }
+        let ltr = [0x41, 0x7A, 0xAA, 0xB5, 0xBA, 0xC0, 0xE9, 0x0370, 0x0915, 0x200E, 0x4E2D, 0xAC00, 0xFB00, 0xFF21, 0x10000, 0x1D400]
+        for scalar in ltr {
+            #expect(!(TestTextMeasurer.isNeutral(scalar) || TestTextMeasurer.isStrongRtl(scalar)), "U+\(String(scalar, radix: 16))")
+        }
+    }
+
+    @Test func linesCarryTheirParagraphDirection() {
+        func rtl(_ text: String, _ direction: TextDirection = .auto, maxWidth: Double = .infinity) -> [Bool] {
+            measurer.measure(TextRequest(text, size: 10, maxWidth: maxWidth, direction: direction)).lines.map(\.rtl)
+        }
+
+        #expect(rtl("") == [false])
+        #expect(rtl("שלום") == [true])
+        #expect(rtl("12 (שלום) abc") == [true])
+        #expect(rtl("abc שלום") == [false])
+        #expect(rtl("a\nשלום\n1") == [false, true, false])
+        #expect(rtl("שלום abcd", maxWidth: 30) == [true, true])
+        #expect(rtl("a\nb", .rtl) == [true, true])
+        #expect(rtl("שלום", .ltr) == [false])
+    }
+
+    @Test func breaksOnlyWhenAsked() {
+        #expect(measure("a b").breaks == nil)
+        let m = measurer.measure(TextRequest("a b", size: 10, reportBreaks: true))
+        #expect(
+            m.breaks == [
+                Break(offset: 2, widthBefore: 6, trailingSpace: 3, forced: false), Break(offset: 3, widthBefore: 15, trailingSpace: 0, forced: true),
+            ]
+        )
+    }
+
+    /// Re-wraps by arithmetic from the breaks, as the planner will: the same greedy fill as the
+    /// measurer, so it must give the measurer's own lines. Size 1000 keeps every width an integer.
+    @Test func breaksRewrapToTheMeasuredLines() {
+        let alphabet = ["a", "bb", " ", "  ", "-", "\u{4E2D}", "\n", "\u{E9}", "\u{1F600}", "\u{5E9}\u{5C1}"]
+        var seed: UInt64 = 20261121
+        func next(_ bound: Int) -> Int {
+            seed = seed &* 6364136223846793005 &+ 1442695040888963407
+            return Int((seed >> 33) % UInt64(bound))
+        }
+        for c in 0..<300 {
+            var text = ""
+            for _ in 0..<next(12) { text += alphabet[next(alphabet.count)] }
+            var styled: [TextSpan] = []
+            let length = text.utf16.count
+            for _ in 0..<next(3) {
+                let start = next(length + 1)
+                let weight = next(2) == 0 ? 700 : 400
+                let role: FontRole = next(2) == 0 ? .monospace : .body
+                styled.append(TextSpan(start, start + next(4), TextStyle(weight: weight, italic: false, role: role)))
+            }
+            let maxWidth = Double(next(8) * 500)
+            let m = measurer.measure(TextRequest(text, size: 1000, maxWidth: maxWidth, spans: styled, reportBreaks: true))
+            #expect(rewrap(m.breaks ?? [], maxWidth) == spans(m), "case \(c): \"\(text)\" at \(maxWidth)")
+        }
+    }
+
+    /// Greedy fill over break widths: the first segment of a line is always taken.
+    private func rewrap(_ breaks: [Break], _ maxWidth: Double) -> [Span] {
+        var lines: [Span] = []
+        var lineStart = 0
+        var lineStartWidth = 0.0
+        var current: Break?
+        for b in breaks {
+            if let c = current, b.widthBefore - lineStartWidth > maxWidth {
+                lines.append(Span(lineStart, c.offset, c.widthBefore - lineStartWidth))
+                lineStart = c.offset
+                lineStartWidth = c.widthBefore + c.trailingSpace
+            }
+            current = b
+            if b.forced {
+                lines.append(Span(lineStart, b.offset, b.widthBefore - lineStartWidth))
+                lineStart = b.offset + 1
+                lineStartWidth = 0
+                current = nil
+            }
+        }
+        return lines
+    }
 }

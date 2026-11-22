@@ -1,3 +1,6 @@
+// The text-measurement contract (native architecture doc, section 4): preview tier.
+// Port changes line by line to TextMeasurer.kt.
+
 /// Measures label text for layout. The platform supplies one (CoreText on iOS); tests and the
 /// conformance corpus use ``TestTextMeasurer``.
 ///
@@ -11,6 +14,97 @@ public protocol TextMeasurer: Sendable {
     func measure(_ batch: [TextRequest]) -> [TextMeasurement]
 }
 
+/// Which font family a run of text uses.
+@_spi(Preview)
+public enum FontRole: Hashable, Sendable {
+    /// The label font.
+    case body
+    /// The platform's monospaced font, for code.
+    case monospace
+}
+
+/// The base direction of a request's paragraphs.
+@_spi(Preview)
+public enum TextDirection: Hashable, Sendable {
+    /// Each paragraph from its first strong character; left to right when it has none.
+    case auto
+    case ltr
+    case rtl
+}
+
+/// How a run of text is drawn. The size belongs to the request.
+@_spi(Preview)
+public struct TextStyle: Hashable, Sendable {
+    /// 100 to 900; 400 is regular, 700 bold. The test measurer treats 600 and up as bold.
+    public let weight: Int
+    public let italic: Bool
+    public let role: FontRole
+
+    public init(weight: Int = 400, italic: Bool = false, role: FontRole = .body) {
+        self.weight = weight
+        self.italic = italic
+        self.role = role
+    }
+}
+
+/// A styled range of a request's text, such as a bold word or a code span in a Markdown label.
+///
+/// Offsets are UTF-16, end exclusive. A span sets the whole style of its range; where spans overlap,
+/// the later one wins. Offsets are clamped to the text, and a scalar takes the style of its first
+/// UTF-16 unit, so any list of spans is valid. ``styleRuns(_:weight:spans:)`` resolves a list into
+/// plain runs.
+@_spi(Preview)
+public struct TextSpan: Hashable, Sendable {
+    public let start: Int
+    public let end: Int
+    public let style: TextStyle
+
+    public init(_ start: Int, _ end: Int, _ style: TextStyle) {
+        self.start = start
+        self.end = end
+        self.style = style
+    }
+
+    /// The style of every part of `text`: runs in order that cover it exactly, never empty, with
+    /// neighbours of different styles. Text outside every span is regular body text of `weight`.
+    /// Empty text has no runs.
+    public static func styleRuns(_ text: String, weight: Int, spans: [TextSpan]) -> [TextSpan] {
+        let units = Array(text.utf16)
+        let n = units.count
+        var runs: [TextSpan] = []
+        if n == 0 { return runs }
+        let base = TextStyle(weight: weight)
+        if spans.isEmpty {
+            runs.append(TextSpan(0, n, base))
+            return runs
+        }
+        // The span that styles each UTF-16 unit, or -1 for the base style.
+        var owner = [Int](repeating: -1, count: n)
+        for k in spans.indices {
+            let s = clamp(spans[k].start, n)
+            let e = clamp(spans[k].end, n)
+            for i in stride(from: s, to: e, by: 1) { owner[i] = k }
+        }
+        // A low surrogate after a high one belongs to the scalar that starts at the high one.
+        for i in 1..<n where UTF16.isTrailSurrogate(units[i]) && UTF16.isLeadSurrogate(units[i - 1]) {
+            owner[i] = owner[i - 1]
+        }
+        var runStart = 0
+        var runStyle = owner[0] < 0 ? base : spans[owner[0]].style
+        for i in 1...n {
+            let style: TextStyle? = i == n ? nil : (owner[i] < 0 ? base : spans[owner[i]].style)
+            if style != runStyle {
+                runs.append(TextSpan(runStart, i, runStyle))
+                runStart = i
+                if let style { runStyle = style }
+            }
+        }
+        return runs
+    }
+
+    private static func clamp(_ offset: Int, _ length: Int) -> Int { offset < 0 ? 0 : (offset > length ? length : offset) }
+}
+
 /// One piece of text to measure.
 @_spi(Preview)
 public struct TextRequest: Hashable, Sendable {
@@ -19,12 +113,31 @@ public struct TextRequest: Hashable, Sendable {
     public let size: Double
     /// Wrap width; `.infinity` means no wrapping.
     public let maxWidth: Double
+    /// The weight of text outside `spans`.
+    public let weight: Int
+    /// Styled ranges of `text`; see ``TextSpan``.
+    public let spans: [TextSpan]
+    /// The base direction of each paragraph (text between `\n`s).
+    public let direction: TextDirection
+    /// Asks for ``TextMeasurement/breaks``. Off by default: platform measurers pay for them with one
+    /// extra width measurement per break opportunity.
+    public let reportBreaks: Bool
 
-    public init(_ text: String, size: Double, maxWidth: Double = .infinity) {
+    public init(
+        _ text: String, size: Double, maxWidth: Double = .infinity, weight: Int = 400, spans: [TextSpan] = [],
+        direction: TextDirection = .auto, reportBreaks: Bool = false
+    ) {
         self.text = text
         self.size = size
         self.maxWidth = maxWidth
+        self.weight = weight
+        self.spans = spans
+        self.direction = direction
+        self.reportBreaks = reportBreaks
     }
+
+    /// ``TextSpan/styleRuns(_:weight:spans:)`` of this request.
+    public func styleRuns() -> [TextSpan] { TextSpan.styleRuns(text, weight: weight, spans: spans) }
 }
 
 /// The measured text: its lines, and the size of the box they fill.
@@ -36,12 +149,15 @@ public struct TextMeasurement: Hashable, Sendable {
     public let lines: [Line]
     /// True when some line is wider than the request's `maxWidth`.
     public let overflowed: Bool
+    /// The break opportunities, when the request asked for them; otherwise nil.
+    public let breaks: [Break]?
 
-    public init(width: Double, height: Double, lines: [Line], overflowed: Bool) {
+    public init(width: Double, height: Double, lines: [Line], overflowed: Bool, breaks: [Break]? = nil) {
         self.width = width
         self.height = height
         self.lines = lines
         self.overflowed = overflowed
+        self.breaks = breaks
     }
 }
 
@@ -58,13 +174,41 @@ public struct Line: Hashable, Sendable {
     public let descent: Double
     /// Distance from the top of the text box to this line's baseline.
     public let baseline: Double
+    /// True when the line's paragraph runs right to left. Renderers draw the line in that direction;
+    /// its box is the same either way.
+    public let rtl: Bool
 
-    public init(start: Int, end: Int, width: Double, ascent: Double, descent: Double, baseline: Double) {
+    public init(start: Int, end: Int, width: Double, ascent: Double, descent: Double, baseline: Double, rtl: Bool = false) {
         self.start = start
         self.end = end
         self.width = width
         self.ascent = ascent
         self.descent = descent
         self.baseline = baseline
+        self.rtl = rtl
+    }
+}
+
+/// A place where a line may end, so the planner can re-wrap a label to a narrower width by
+/// arithmetic (native architecture doc, section 4). The re-wrapped width is then measured for real.
+///
+/// Widths run from the start of the break's paragraph. A line from break `a` (or the paragraph
+/// start) to break `b` is `b.widthBefore - (a.widthBefore + a.trailingSpace)` wide.
+@_spi(Preview)
+public struct Break: Hashable, Sendable {
+    /// UTF-16 offset where the line would end; the next line starts here, or after the `\n` when `forced`.
+    public let offset: Int
+    /// Width from the paragraph start to `offset`, without the spaces just before it.
+    public let widthBefore: Double
+    /// Width of the spaces just before `offset`.
+    public let trailingSpace: Double
+    /// True at the end of each paragraph: before a `\n`, and at the end of the text.
+    public let forced: Bool
+
+    public init(offset: Int, widthBefore: Double, trailingSpace: Double, forced: Bool) {
+        self.offset = offset
+        self.widthBefore = widthBefore
+        self.trailingSpace = trailingSpace
+        self.forced = forced
     }
 }

@@ -1,9 +1,7 @@
 {
   "description": "A right-to-left request makes every paragraph right to left.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "measure"

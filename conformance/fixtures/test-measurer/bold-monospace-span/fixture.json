@@ -1,9 +1,7 @@
 {
   "description": "Bold monospace is 660 per scalar, spaces included.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "measure"

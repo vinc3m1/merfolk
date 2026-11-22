@@ -32,7 +32,7 @@ public class TestTextMeasurer : TextMeasurer {
                 breaker.startParagraph(end, rtl[paragraph])
             } else {
                 // The runs cover the text, and a scalar takes the style of its first unit.
-                while (runs[run].end <= offset) run++
+                while (run + 1 < runs.size && runs[run].end <= offset) run++
                 val style = runs[run].style
                 breaker.add(scalar, end, style.weight, style.role == FontRole.MONOSPACE)
             }

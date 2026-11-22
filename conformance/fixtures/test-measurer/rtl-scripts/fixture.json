@@ -1,9 +1,7 @@
 {
   "description": "Syriac, Thaana, NKo, the Arabic and Hebrew presentation forms, Adlam, Imperial Aramaic and the right-to-left mark are strong right to left; the left-to-right mark is strong left to right.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "measure"

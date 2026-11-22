@@ -1,9 +1,7 @@
 {
   "description": "A span covering only the high surrogate styles the whole scalar.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "measure"

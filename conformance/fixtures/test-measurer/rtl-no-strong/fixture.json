@@ -1,9 +1,7 @@
 {
   "description": "Digits, punctuation, emoji and Arabic-Indic digits are not strong: left to right.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "measure"

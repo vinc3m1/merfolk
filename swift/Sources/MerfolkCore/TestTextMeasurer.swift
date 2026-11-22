@@ -13,16 +13,25 @@ public struct TestTextMeasurer: TextMeasurer {
 
     /// Measures one request.
     public func measure(_ request: TextRequest) -> TextMeasurement {
-        var breaker = LineBreaker(size: request.size, maxWidth: request.maxWidth)
+        let runs = request.styleRuns()
+        let rtl = Self.paragraphDirections(request.text, request.direction)
+        var breaker = LineBreaker(size: request.size, maxWidth: request.maxWidth, reportBreaks: request.reportBreaks)
+        var paragraph = 0
+        breaker.startParagraph(0, rtl: rtl.first ?? false)
+        var run = 0
         var offset = 0
         for unicodeScalar in request.text.unicodeScalars {
             let scalar = Int(unicodeScalar.value)
             let end = offset + (scalar > 0xFFFF ? 2 : 1)
             if scalar == Self.newline {
                 breaker.endParagraph()
-                breaker.startParagraph(end)
+                paragraph += 1
+                breaker.startParagraph(end, rtl: paragraph < rtl.count ? rtl[paragraph] : false)
             } else {
-                breaker.add(scalar, end: end)
+                // The runs cover the text, and a scalar takes the style of its first unit.
+                while run + 1 < runs.count && runs[run].end <= offset { run += 1 }
+                let style = run < runs.count ? runs[run].style : TextStyle(weight: request.weight)
+                breaker.add(scalar, end: end, weight: style.weight, monospace: style.role == .monospace)
             }
             offset = end
         }
@@ -36,7 +45,7 @@ public struct TestTextMeasurer: TextMeasurer {
             if line.width > request.maxWidth { overflowed = true }
         }
         let height = Double(lines.count) * 1.25 * request.size
-        return TextMeasurement(width: width, height: height, lines: lines, overflowed: overflowed)
+        return TextMeasurement(width: width, height: height, lines: lines, overflowed: overflowed, breaks: breaker.breaks())
     }
 
     static let space = 0x20
@@ -70,13 +79,66 @@ public struct TestTextMeasurer: TextMeasurer {
             || (0xF900...0xFAFF).contains(scalar) || (0xFF00...0xFF60).contains(scalar)
             || (0x1F300...0x1FAFF).contains(scalar)
     }
+
+    /// Not strong in either direction: ASCII and Latin-1 punctuation, digits and symbols, combining
+    /// marks, Arabic digits, general punctuation and symbols, CJK punctuation, variation selectors,
+    /// fullwidth punctuation and digits, emoji. A small table, not the Unicode bidi classes
+    /// (`conformance/README.md`, test measurer choice 15).
+    static func isNeutral(_ scalar: Int) -> Bool {
+        (0x0000...0x0040).contains(scalar) || (0x005B...0x0060).contains(scalar) || (0x007B...0x00A9).contains(scalar)
+            || (0x00AB...0x00B4).contains(scalar) || (0x00B6...0x00B9).contains(scalar) || (0x00BB...0x00BF).contains(scalar)
+            || scalar == 0x00D7 || scalar == 0x00F7 || (0x0300...0x036F).contains(scalar) || (0x0660...0x0669).contains(scalar)
+            || (0x06F0...0x06F9).contains(scalar) || (0x2000...0x200D).contains(scalar) || (0x2010...0x2BFF).contains(scalar)
+            || (0x3000...0x303F).contains(scalar) || (0xFE00...0xFE6F).contains(scalar) || scalar == 0xFEFF
+            || (0xFF00...0xFF20).contains(scalar) || (0xFF3B...0xFF40).contains(scalar) || (0xFF5B...0xFF65).contains(scalar)
+            || (0x1F000...0x1FAFF).contains(scalar)
+    }
+
+    /// Strong right to left, unless ``isNeutral(_:)``: Hebrew, Arabic, Syriac, Thaana, NKo, Samaritan,
+    /// Mandaic and the Arabic extensions (U+0590–U+08FF), the right-to-left mark, the Hebrew and
+    /// Arabic presentation forms, and the right-to-left blocks of plane 1 (U+10800–U+10FFF, U+1E800–U+1EFFF).
+    /// Every other scalar that is not neutral is strong left to right.
+    static func isStrongRtl(_ scalar: Int) -> Bool {
+        (0x0590...0x08FF).contains(scalar) || scalar == 0x200F || (0xFB1D...0xFDFF).contains(scalar)
+            || (0xFE70...0xFEFE).contains(scalar) || (0x10800...0x10FFF).contains(scalar) || (0x1E800...0x1EFFF).contains(scalar)
+    }
+
+    /// Whether each paragraph (text between `\n`s) runs right to left: `direction`, or for `.auto`
+    /// its first strong character, left to right when it has none.
+    static func paragraphDirections(_ text: String, _ direction: TextDirection) -> [Bool] {
+        var result: [Bool] = []
+        var found = false
+        var rtl = false
+        for unicodeScalar in text.unicodeScalars {
+            let scalar = Int(unicodeScalar.value)
+            if scalar == newline {
+                result.append(resolve(direction, rtl))
+                found = false
+                rtl = false
+            } else if !found && !isNeutral(scalar) {
+                found = true
+                rtl = isStrongRtl(scalar)
+            }
+        }
+        result.append(resolve(direction, rtl))
+        return result
+    }
+
+    private static func resolve(_ direction: TextDirection, _ firstStrongRtl: Bool) -> Bool {
+        switch direction {
+        case .ltr: false
+        case .rtl: true
+        case .auto: firstStrongRtl
+        }
+    }
 }
 
 /// Splits a paragraph into segments at break opportunities, then fills lines greedily.
-/// Offsets are UTF-16; widths are kept as 64-bit integer units until a line is closed.
+/// Offsets are UTF-16; widths are kept as 64-bit integer units until a line or break is closed.
 private struct LineBreaker {
     private let size: Double
     private let maxWidth: Double
+    private let reportBreaks: Bool
     private(set) var lines: [Line] = []
 
     // The segment being built: text since the last break opportunity.
@@ -94,21 +156,40 @@ private struct LineBreaker {
     private var lineTrailingSpaceUnits: Int64 = 0
     private var lineEmpty = true
 
-    init(size: Double, maxWidth: Double) {
-        self.size = size
-        self.maxWidth = maxWidth
+    // The paragraph: its direction, and for breaks the units since its start.
+    private var paragraphRtl = false
+    private var paragraphUnits: Int64 = 0
+    private var paragraphTrailingSpaceUnits: Int64 = 0
+    private var paragraphFirstBreak = 0
+    private var pending: [PendingBreak] = []
+
+    private struct PendingBreak {
+        let offset: Int
+        let units: Int64
+        let trailingSpaceUnits: Int64
+        var forced: Bool
     }
 
-    mutating func startParagraph(_ start: Int) {
+    init(size: Double, maxWidth: Double, reportBreaks: Bool) {
+        self.size = size
+        self.maxWidth = maxWidth
+        self.reportBreaks = reportBreaks
+    }
+
+    mutating func startParagraph(_ start: Int, rtl: Bool) {
         segmentStart = start
         segmentEnd = start
         lineStart = start
         lineEnd = start
+        paragraphRtl = rtl
+        paragraphUnits = 0
+        paragraphTrailingSpaceUnits = 0
+        paragraphFirstBreak = pending.count
     }
 
-    /// Adds one scalar that ends at UTF-16 offset `end`.
-    mutating func add(_ scalar: Int, end: Int) {
-        let units = Int64(TestTextMeasurer.advanceUnits(scalar, weight: 400, monospace: false))
+    /// Adds one scalar that ends at UTF-16 offset `end`, in `weight` and the monospace font if `monospace`.
+    mutating func add(_ scalar: Int, end: Int, weight: Int, monospace: Bool) {
+        let units = Int64(TestTextMeasurer.advanceUnits(scalar, weight: weight, monospace: monospace))
         let wide = TestTextMeasurer.isWide(scalar)
         let space = scalar == TestTextMeasurer.space
         // Break before a wide scalar, and after a run of spaces.
@@ -129,6 +210,24 @@ private struct LineBreaker {
     mutating func endParagraph() {
         closeSegment()
         closeLine()
+        if !reportBreaks { return }
+        // The paragraph's last break is its end; an empty paragraph has only that.
+        if pending.count > paragraphFirstBreak {
+            pending[pending.count - 1].forced = true
+        } else {
+            pending.append(PendingBreak(offset: segmentEnd, units: 0, trailingSpaceUnits: 0, forced: true))
+        }
+    }
+
+    /// The break opportunities, or nil when the request did not ask for them.
+    func breaks() -> [Break]? {
+        if !reportBreaks { return nil }
+        var result: [Break] = []
+        result.reserveCapacity(pending.count)
+        for b in pending {
+            result.append(Break(offset: b.offset, widthBefore: width(b.units), trailingSpace: width(b.trailingSpaceUnits), forced: b.forced))
+        }
+        return result
     }
 
     private mutating func closeSegment() {
@@ -142,6 +241,7 @@ private struct LineBreaker {
         lineTrailingSpaceUnits = segmentAllSpaces ? lineTrailingSpaceUnits + segmentUnits : segmentTrailingSpaceUnits
         lineEnd = segmentEnd
         lineEmpty = false
+        if reportBreaks { addBreak() }
 
         segmentStart = segmentEnd
         segmentUnits = 0
@@ -150,12 +250,23 @@ private struct LineBreaker {
         segmentEndsWithSpace = false
     }
 
+    /// The break at the end of the segment being closed. Spaces never start a line, so a segment of
+    /// only spaces moves the break before it (if any in this paragraph) to its end.
+    private mutating func addBreak() {
+        let units = paragraphUnits + segmentUnits
+        let trailing = segmentAllSpaces ? paragraphTrailingSpaceUnits + segmentUnits : segmentTrailingSpaceUnits
+        if segmentAllSpaces && pending.count > paragraphFirstBreak { pending.removeLast() }
+        pending.append(PendingBreak(offset: segmentEnd, units: units - trailing, trailingSpaceUnits: trailing, forced: false))
+        paragraphUnits = units
+        paragraphTrailingSpaceUnits = trailing
+    }
+
     private mutating func closeLine() {
         let index = lines.count
         let baseline = Double(index) * 1.25 * size + 0.8 * size
         lines.append(Line(
             start: lineStart, end: lineEnd, width: width(lineUnits - lineTrailingSpaceUnits),
-            ascent: 0.8 * size, descent: 0.2 * size, baseline: baseline
+            ascent: 0.8 * size, descent: 0.2 * size, baseline: baseline, rtl: paragraphRtl
         ))
         lineStart = lineEnd
         lineUnits = 0

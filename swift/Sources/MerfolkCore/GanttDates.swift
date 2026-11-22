@@ -185,7 +185,7 @@ enum GanttDates {
         return Double(dateOf(last))
     }
 
-    /// JavaScript's `Math.round`.
+    /// JavaScript's round, which takes halves up (towards +Infinity).
     static func jsRound(_ x: Double) -> Double {
         if x.isNaN || x.isInfinite { return x }
         let r = x.rounded(.down)

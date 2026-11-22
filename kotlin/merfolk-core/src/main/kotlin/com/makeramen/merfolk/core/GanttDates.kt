@@ -168,7 +168,7 @@ internal object GanttDates {
         return dateOf(last).toDouble()
     }
 
-    /** JavaScript's `Math.round`. */
+    /** JavaScript's round, which takes halves up (towards +Infinity). */
     fun jsRound(x: Double): Double {
         if (x.isNaN() || x.isInfinite()) return x
         val r = floor(x)

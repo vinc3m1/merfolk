@@ -2,7 +2,7 @@
 // (d3-time 3.1 intervals and their `every`, d3-array 3.2's tickStep) and d3-time-format 4.1's
 // formatter with the en-US locale, on GanttDates' calendar (UTC as the local zone). Internal. Port
 // changes line by line to GanttAxis.kt. Arithmetic, sqrt and floor only (tools/check-float-ops.sh):
-// d3's `Math.floor(Math.log10(step))` and `Math.pow(10, k)` are worked out with exact powers of ten.
+// d3's floor of log10 of the step, and its 10 to the k, are worked out with exact powers of ten.
 //
 // d3 is Copyright 2010-2023 Mike Bostock, ISC licence; after obsidianmd/pele@3a2f075,
 // src/diagrams/gantt/axis.ts (Copyright (c) 2026 kepano, MIT). See THIRD_PARTY_NOTICES.md.
@@ -177,7 +177,7 @@ enum GanttAxis {
         return 1.0 / r
     }
 
-    /// `Math.floor(Math.log10(x))` for a finite positive `x`, by exact powers of ten.
+    /// The floor of log10 of a finite positive `x`, by exact powers of ten.
     private static func floorLog10(_ x: Double) -> Int {
         var k = 0
         if x >= 1.0 {
@@ -191,7 +191,7 @@ enum GanttAxis {
     /// d3-array's tickStep for an increasing range.
     private static func tickStep(_ start: Double, _ stop: Double, _ count: Double) -> Double {
         let step = (stop - start) / (count > 0.0 ? count : 0.0)
-        // An empty range: d3's log10(0) is -Infinity, which ends in a step of 0.
+        // An empty range: d3's log10 of 0 is -Infinity, which ends in a step of 0.
         if step == 0.0 { return 0.0 }
         if !(step > 0.0) || step.isInfinite { return .nan }
         let power = floorLog10(step)

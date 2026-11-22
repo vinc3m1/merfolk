@@ -134,7 +134,7 @@ enum SequenceScene {
             let lifeTop = sy(a.starty + a.height)
             let lifeBottom = sy(a.lifelineEnd)
             if lifeBottom > lifeTop {
-                ops.append(.path(DrawOp.Path([.moveTo(x: center, y: lifeTop), .lineTo(x: center, y: lifeBottom)], nil, Stroke(tok(actorLine), 1.0, []))))
+                ops.append(.path(DrawOp.Path([.moveTo(x: center, y: lifeTop), .lineTo(x: center, y: lifeBottom)], nil, Stroke(tok(actorLine), 2.0, []))))
             }
             let top = participant(p, a, g, sx(a.x), sy(a.starty), false, k, shadow)
             ops.append(contentsOf: top)
@@ -346,7 +346,10 @@ enum SequenceScene {
         let w = a.width
         let h = a.height
         let fill = tok(actorFill(k))
-        let stroke = Stroke(tok(Tokens.clusterBorder(k)), 1.0, [])
+        // Mermaid's `.actor` outline is the theme's strokeWidth (2 in redux-color).
+        let stroke = Stroke(tok(Tokens.clusterBorder(k)), 2.0, [])
+        // The `.actor-man circle, line` rule fills the actor, boundary and control circles with actorBkg.
+        let manFill = tok(Tokens.mainBkg)
         let center = x + w / 2.0
         let textH = a.label?.height ?? 0.0
         // The band model (actorBands.ts): header bands from the row's datum, footer bands down from its top.
@@ -374,7 +377,7 @@ enum SequenceScene {
             ops.append(line(gx(-18.0), gy(60.0), center, gy(45.0), s))
             ops.append(line(center, gy(45.0), gx(16.0), gy(60.0), s))
             let r = 15.0 * scale
-            ops.append(.ellipse(DrawOp.Ellipse(center, gy(10.0), r, r, fill, s)))
+            ops.append(.ellipse(DrawOp.Ellipse(center, gy(10.0), r, r, manFill, s)))
         case "boundary":
             boxLabel = false
             let r = 22.0
@@ -382,20 +385,20 @@ enum SequenceScene {
             ops.append(.ellipse(DrawOp.Ellipse(center + sx, cy + sx, r, r, shadow, nil)))
             ops.append(line(center - r * 2.5, cy, center - 15.0, cy, stroke))
             ops.append(line(center - r * 2.5, cy - 10.0, center - r * 2.5, cy + 10.0, stroke))
-            ops.append(.ellipse(DrawOp.Ellipse(center, cy, r, r, fill, stroke)))
+            ops.append(.ellipse(DrawOp.Ellipse(center, cy, r, r, manFill, stroke)))
         case "control":
             boxLabel = false
             let r = 22.0
             let cy = glyphBottom - r
             ops.append(.ellipse(DrawOp.Ellipse(center + sx, cy + sx, r, r, shadow, nil)))
-            ops.append(.ellipse(DrawOp.Ellipse(center, cy, r, r, fill, stroke)))
+            ops.append(.ellipse(DrawOp.Ellipse(center, cy, r, r, manFill, stroke)))
             // The arrowhead on the circle's top, pointing left.
             ops.append(.path(DrawOp.Path(
                 [
                     .moveTo(x: center - 4.0, y: cy - r), .lineTo(x: center + 3.0, y: cy - r - 5.0), .lineTo(x: center + 1.5, y: cy - r),
                     .lineTo(x: center + 3.0, y: cy - r + 5.0), .close,
                 ],
-                tok(Tokens.clusterBorder(k)), stroke
+                fill, Stroke(tok(Tokens.clusterBorder(k)), 1.2, [])
             )))
         case "entity":
             boxLabel = false
@@ -587,7 +590,8 @@ enum SequenceScene {
             }
             let label = JsNumber.string(m.sequenceIndex)
             let size = numberSize(label)
-            ops.append(.ellipse(DrawOp.Ellipse(sx(ax), y, 6.0, 6.0, signalColor, nil)))
+            // The marker's circle (radius 6) scales with the line's stroke, 2 by the `.actor-man circle, line` rule.
+            ops.append(.ellipse(DrawOp.Ellipse(sx(ax), y, 12.0, 12.0, signalColor, nil)))
             if let nm = g.numbers[label] {
                 ops.append(.text(SceneText.centered(TextRequest(label, size: size), nm, centerX: sx(ax), centerY: y, color: tok(sequenceNumber))))
             }

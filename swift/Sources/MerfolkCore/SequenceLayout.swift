@@ -165,9 +165,11 @@ final class SequenceLayout {
         self.measurer = measurer
         conf0 = conf
         self.forceWrap = forceWrap
-        actorFont = baseFontSize
-        noteFont = baseFontSize
+        // Mermaid's setConf copies the top-level fontSize (16, here 8/7 of neo-lite's 14) onto the
+        // participant, note and message fonts alike.
         messageFont = baseFontSize * 8.0 / 7.0
+        actorFont = messageFont
+        noteFont = messageFont
     }
 
     private func wraps(_ e: SequenceEvent) -> Bool { e.wrap || forceWrap }
@@ -176,8 +178,13 @@ final class SequenceLayout {
 
     private var cache: [TextRequest: TextMeasurement] = [:] // lookup only, never iterated
 
+    /// A label as Mermaid's `wrapLabel` wraps it to `maxWidth`: a word too wide for a line is broken
+    /// with hyphens, and a label with a line break of its own is not wrapped at all. The phone fit's
+    /// wrap never splits a word: a line is as wide as its widest word instead.
     private func request(_ text: String, _ size: Double, _ maxWidth: Double) -> TextRequest {
-        TextRequest(MermaidLexing.breakLines(text), size: size, maxWidth: maxWidth)
+        let lines = MermaidLexing.breakLines(text)
+        if maxWidth == .infinity || lines.utf16.contains(0x0A) { return TextRequest(lines, size: size) }
+        return TextRequest(lines, size: size, maxWidth: maxWidth, breakWords: !forceWrap)
     }
 
     private func measure(_ r: TextRequest) throws -> TextMeasurement {
@@ -615,6 +622,21 @@ final class SequenceLayout {
         var width = 0.0
     }
 
+    /// A block's running label width after one more message or note `extent` wide. Mermaid's
+    /// `max(width, extent) - labelBoxWidth` takes the label box off again at every message, so a
+    /// block's label wraps narrower the more the block holds; the phone fit's wrap takes it off each
+    /// extent once.
+    private func loopWidth(_ width: Double, _ extent: Double) -> Double {
+        forceWrap ? max(width, extent - conf0.labelBoxWidth) : max(width, extent) - conf0.labelBoxWidth
+    }
+
+    /// The wrap width of a block's label (Mermaid's `loopWidth - 2 * wrapPadding`). The phone fit's
+    /// wrap gives it at least a participant's width, as it gives every message.
+    private func blockLabelWidth(_ loopWidth: Double) -> Double {
+        let w = forceWrap ? max(loopWidth, conf0.width) : loopWidth
+        return max(w - 2.0 * conf0.wrapPadding, 1.0)
+    }
+
     private func calculateLoopBounds() throws -> [Int: LoopWidth] {
         let conf = conf0
         var loops: [Int: LoopWidth] = [:] // lookup only, never iterated
@@ -651,7 +673,7 @@ final class SequenceLayout {
                 for (_, current) in stack {
                     current.from = min(current.from, note.startx)
                     current.to = max(current.to, note.startx + note.width)
-                    current.width = max(current.width, abs(current.from - current.to)) - conf.labelBoxWidth
+                    current.width = loopWidth(current.width, abs(current.from - current.to))
                 }
             } else if e.kind.isMessage {
                 guard let m = try buildMessageModel(index, e) else { continue }
@@ -662,11 +684,11 @@ final class SequenceLayout {
                             guard let from = actor(e.from), let to = actor(e.to) else { continue }
                             current.from = min(min(from.x - m.width / 2.0, from.x - from.width / 2.0), current.from)
                             current.to = max(max(to.x + m.width / 2.0, to.x + from.width / 2.0), current.to)
-                            current.width = max(current.width, abs(current.to - current.from)) - conf.labelBoxWidth
+                            current.width = loopWidth(current.width, abs(current.to - current.from))
                         } else {
                             current.from = min(m.startx, current.from)
                             current.to = max(m.stopx, current.to)
-                            current.width = max(current.width, m.width) - conf.labelBoxWidth
+                            current.width = loopWidth(current.width, m.width)
                         }
                     }
                 }
@@ -845,7 +867,7 @@ final class SequenceLayout {
         let text = e.text ?? ""
         if !text.isEmpty, let w, loop.kind != .rectStart {
             // Mermaid wraps the label, in brackets, to the block's width.
-            let r = request("[" + text + "]", messageFont, max(w.width - 2.0 * conf0.wrapPadding, 1.0))
+            let r = request("[" + text + "]", messageFont, blockLabelWidth(w.width))
             loop.titleRequest = r
             let m = try measure(r)
             loop.title = m
@@ -868,7 +890,7 @@ final class SequenceLayout {
         var r: TextRequest?
         var m: TextMeasurement?
         if !text.isEmpty, let w {
-            let req = request("[" + text + "]", messageFont, max(w.width - 2.0 * conf0.wrapPadding, 1.0))
+            let req = request("[" + text + "]", messageFont, blockLabelWidth(w.width))
             r = req
             let mm = try measure(req)
             m = mm

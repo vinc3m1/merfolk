@@ -2,8 +2,8 @@ package com.makeramen.merfolk.core
 
 // The XY chart family's entry points: internal. Port changes line by line to XyChartFamily.swift.
 //
-// Its lexer and parser are XyChartLexer.kt and XyChartParser.kt, its model XyChartModel.kt, its axes
-// XyChartAxes.kt, its layout and scene XyChartScene.kt. [Families] and [DiagramModel] call only what
+// Its lexer and parser are XyChartLexer.kt and XyChartParser.kt, its model XyChartModel.kt, its scales
+// XyChartScale.kt, its layout and scene XyChartScene.kt. [Families] and [DiagramModel] call only what
 // is below.
 
 internal object XyChartFamily {

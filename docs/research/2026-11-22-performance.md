@@ -32,9 +32,9 @@ The corpus stayed byte-identical in both languages after every change (both conf
 
 ## Hot spots found and removed
 
-### 1. The theme derivation ran on every scene of every family but the flowchart
+### 1. The theme derivation ran on every scene of the eight families that do not check for source theme variables first
 
-`ThemeResolver.resolve(dark, [], [])`, with no overrides, re-ran the whole redux-color derivation (about 150 variables) for light and dark on every pie, sequence, Gantt, git graph, mindmap, timeline, journey and quadrant scene (their `palette` functions call it unconditionally; the flowchart only when the source has `themeVariables`). JFR put 22% of the JVM bench in `ThemeResolver.resolve`; in Swift it was about **470 µs per scene**, 85% of these families' scene time, because `ThemeVariables` copied each name into a `[UInt16]` for every lookup [M].
+`ThemeResolver.resolve(dark, [], [])`, with no overrides, re-ran the whole redux-color derivation (about 150 variables) for light and dark on every pie, sequence, Gantt, git graph, mindmap, timeline, journey and quadrant scene (their `palette` functions call it unconditionally; the flowchart, class, ER and state scenes call it only when the source has `themeVariables`, so they were never slow on this count and their scene times barely moved). JFR put 22% of the JVM bench in `ThemeResolver.resolve`; in Swift it was about **470 µs per scene**, 85% of these families' scene time, because `ThemeVariables` copied each name into a `[UInt16]` for every lookup [M].
 
 Fixes (commits "Theme resolver: derive the unoverridden colours once per scheme…", "Theme derivation (Swift): compare and hash theme names in place", "Theme resolver (Kotlin): build the colour index on first lookup"):
 

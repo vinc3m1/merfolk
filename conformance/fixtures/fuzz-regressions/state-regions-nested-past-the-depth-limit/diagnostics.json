@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF3007",
+      "message": "Composite state 'S32' would be nested more than 64 deep",
+      "range": {
+        "end": 615,
+        "endColumn": 12,
+        "endLine": 98,
+        "start": 604,
+        "startColumn": 1,
+        "startLine": 98
+      },
+      "severity": "error"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF3007",
+      "message": "Composite state 'S32' would be nested more than 64 deep",
+      "range": {
+        "end": 615,
+        "endColumn": 12,
+        "endLine": 98,
+        "start": 604,
+        "startColumn": 1,
+        "startLine": 98
+      },
+      "severity": "error"
+    }
+  ]
+}

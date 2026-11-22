@@ -72,6 +72,9 @@ internal class StateParser(private val ctx: ParseContext) {
 
     private class Block(val state: SState, val doc: ArrayList<StateStmt>, val start: Int, val depth: Int) {
         var regioned = false
+
+        /** The deepest level of this composite or of the composites and regions closed inside it. */
+        var deepest = depth
     }
 
     fun parse(): ParseResult {
@@ -232,12 +235,14 @@ internal class StateParser(private val ctx: ParseContext) {
                 if (!countOther(2, start, t.end)) return
                 val b = if (blocks.isEmpty()) null else blocks[blocks.size - 1]
                 if (b != null && !b.regioned) {
-                    // The regions are groups inside the composite: one level more, and up to two groups.
-                    if (b.depth + 1 > ctx.limits.maxSubgraphDepth) {
+                    // The regions are groups inside the composite: one level more for it and for every
+                    // composite already closed inside it, which a region will hold, and up to two groups.
+                    if (b.deepest + 1 > ctx.limits.maxSubgraphDepth) {
                         ctx.fatal(DiagnosticCode.SUBGRAPHS_TOO_DEEP, "Composite state '${ctx.quote(b.state.id)}' would be nested more than ${ctx.limits.maxSubgraphDepth} deep", b.start, b.start, ctx.mode == ParseMode.STRICT)
                         return
                     }
                     b.regioned = true
+                    b.deepest++
                 }
                 if (!countGroups(1, start, t.end)) return
                 dividerCount++
@@ -435,7 +440,9 @@ internal class StateParser(private val ctx: ParseContext) {
     // ---- Composite states ----
 
     private fun openBlock(state: SState, start: Int, end: Int) {
-        val depth = (if (blocks.isEmpty()) 0 else blocks[blocks.size - 1].depth) + 1
+        // A composite inside one with regions is inside a region too: one level more.
+        val parent = if (blocks.isEmpty()) null else blocks[blocks.size - 1]
+        val depth = if (parent == null) 1 else parent.depth + (if (parent.regioned) 2 else 1)
         if (depth > ctx.limits.maxSubgraphDepth) {
             ctx.fatal(DiagnosticCode.SUBGRAPHS_TOO_DEEP, "Composite state '${ctx.quote(MermaidLexing.jsTrim(state.id))}' would be nested more than ${ctx.limits.maxSubgraphDepth} deep", start, end, ctx.mode == ParseMode.STRICT)
             return
@@ -456,6 +463,10 @@ internal class StateParser(private val ctx: ParseContext) {
             return
         }
         val b = blocks.removeAt(blocks.size - 1)
+        if (blocks.isNotEmpty()) {
+            val parent = blocks[blocks.size - 1]
+            parent.deepest = maxOf(parent.deepest, b.deepest)
+        }
         add(b.state)
         finish(t.start, t.end, StatementKind.END)
     }

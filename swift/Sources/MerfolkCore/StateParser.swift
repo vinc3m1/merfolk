@@ -182,10 +182,14 @@ final class StateParser {
         let depth: Int
         var regioned = false
 
+        /// The deepest level of this composite or of the composites and regions closed inside it.
+        var deepest: Int
+
         init(_ state: SState, _ start: Int, _ depth: Int) {
             self.state = state
             self.start = start
             self.depth = depth
+            self.deepest = depth
         }
     }
 
@@ -353,8 +357,9 @@ final class StateParser {
             _ = take()
             if !countOther(2, start, t.end) { return }
             if let b = blocks.last, !b.regioned {
-                // The regions are groups inside the composite: one level more, and up to two groups.
-                if b.depth + 1 > ctx.limits.maxSubgraphDepth {
+                // The regions are groups inside the composite: one level more for it and for every
+                // composite already closed inside it, which a region will hold, and up to two groups.
+                if b.deepest + 1 > ctx.limits.maxSubgraphDepth {
                     ctx.fatal(
                         .subgraphsTooDeep,
                         "Composite state '\(ctx.quote(StateStrings.units(b.state.id)))' would be nested more than \(ctx.limits.maxSubgraphDepth) deep",
@@ -363,6 +368,7 @@ final class StateParser {
                     return
                 }
                 b.regioned = true
+                b.deepest += 1
             }
             if !countGroups(1, start, t.end) { return }
             dividerCount += 1
@@ -559,7 +565,9 @@ final class StateParser {
     // MARK: Composite states
 
     private func openBlock(_ state: SState, _ start: Int, _ end: Int) {
-        let depth = (blocks.last?.depth ?? 0) + 1
+        // A composite inside one with regions is inside a region too: one level more.
+        let parent = blocks.last
+        let depth = parent.map { $0.depth + ($0.regioned ? 2 : 1) } ?? 1
         if depth > ctx.limits.maxSubgraphDepth {
             ctx.fatal(
                 .subgraphsTooDeep,
@@ -581,6 +589,7 @@ final class StateParser {
             if !ctx.isStopped { skipBad(t) }
             return
         }
+        if let parent = blocks.last { parent.deepest = max(parent.deepest, b.deepest) }
         b.state.doc = b.doc
         add(b.state)
         finish(t.start, t.end, .end)

@@ -406,10 +406,22 @@ enum Fixtures {
     /// `stream.json`: one entry per step of `steps.json`, from one `StreamingSession(Merfolk(limits))`.
     private static func streamJson(_ fixture: Fixture) throws -> JsonValue {
         let session = StreamingSession(merfolk: Merfolk(limits: fixture.limits))
+        // Ids only grow: each render keeps every id the one before it had (a node may become the
+        // cluster of a subgraph with its id, `flowchart-subgraph/stream-node-becomes-a-cluster`).
+        var before: [String] = []
         return .array(try readSteps(fixture).map { input in
             switch session.update(input.source, isFinal: input.isFinal) {
             case .unchanged: return .object(["step": .string("unchanged")])
-            case .render(let request): return streamRequestJson(request)
+            case .render(let request):
+                var ids: [String] = []
+                if let model = request.model { ids = FamilyConformanceHooks.of(model).elementIds(model) }
+                let now = Set(ids.map { Array($0.utf16) })
+                for id in before where !now.contains(Array(id.utf16)) {
+                    if id.hasPrefix("node:") && now.contains(Array(("cluster:" + id.dropFirst(5)).utf16)) { continue }
+                    throw JsonError("the render of cut \(request.source.utf16.count) drops the id \(id)")
+                }
+                before = ids
+                return streamRequestJson(request)
             }
         })
     }

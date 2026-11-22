@@ -66,6 +66,12 @@ internal class ErParser(private val ctx: ParseContext) {
     // The last `\n` of the source (not the appended one): a statement is complete when one comes after it.
     private val lastNewline: Int
 
+    // A line that the next text may still turn into one token: Mermaid's `.*direction\s+(TB|BT|RL|LR)`,
+    // `accTitle\s*:` and `accDescr\s*[:{]` match across line breaks (`\s` takes `\n`). The statements
+    // ending on it, from [heldStart] to [heldEnd], stay incomplete; [heldEnd] is -1 for none.
+    private val heldStart: Int
+    private val heldEnd: Int
+
     // Whether the token being parsed is inside an attribute block, for lenient mode's skip.
     private var inBlock = false
 
@@ -76,7 +82,15 @@ internal class ErParser(private val ctx: ParseContext) {
         var k = ctx.virtualNewline - 1
         while (k >= 0 && text[k] != '\n') k--
         lastNewline = k
+        val held = heldWordEnd(text, ctx.virtualNewline)
+        heldEnd = held
+        var h = held - 1
+        while (h >= 0 && text[h] != '\n') h--
+        heldStart = h + 1
     }
+
+    /** Whether a statement whose content ends at [contentEnd] ends on the held line. */
+    private fun held(contentEnd: Int): Boolean = heldEnd >= 0 && contentEnd > heldStart && contentEnd <= heldEnd
 
     fun parse(): ParseResult {
         val reader = ctx.readConfig(ErFamily.configSection())
@@ -221,7 +235,7 @@ internal class ErParser(private val ctx: ParseContext) {
         val contentEnd = keywordEnd(last - 1)
         var e = contentEnd
         if (type(last) == ErTok.NEWLINE && start(last) < ctx.virtualNewline) e = start(last) + 1
-        ctx.addStatement(s, maxOf(s, e), kind, complete && contentEnd <= lastNewline)
+        ctx.addStatement(s, maxOf(s, e), kind, complete && contentEnd <= lastNewline && !held(contentEnd))
     }
 
     // ---- Statements ----
@@ -266,7 +280,7 @@ internal class ErParser(private val ctx: ParseContext) {
                 var close = end(i)
                 if (close < text.length && text[close] == '}') close++
                 val e = if (type(i + 1) == ErTok.NEWLINE && start(i + 1) < ctx.virtualNewline) start(i + 1) + 1 else close
-                ctx.addStatement(keyword, e, StatementKind.ACCESSIBILITY, close <= lastNewline)
+                ctx.addStatement(keyword, e, StatementKind.ACCESSIBILITY, close <= lastNewline && !held(close))
                 i + 1
             }
             ErTok.DIRECTION_TB, ErTok.DIRECTION_BT, ErTok.DIRECTION_RL, ErTok.DIRECTION_LR -> {
@@ -375,12 +389,12 @@ internal class ErParser(private val ctx: ParseContext) {
         val s = start(i)
         when (type(k)) {
             ErTok.SEMI -> {
-                ctx.addStatement(s, end(k), kind, true)
+                ctx.addStatement(s, end(k), kind, !held(end(k)))
                 return k + 1
             }
             ErTok.NEWLINE -> {
                 val real = start(k) < ctx.virtualNewline
-                ctx.addStatement(s, if (real) start(k) + 1 else end(k - 1), kind, real)
+                ctx.addStatement(s, if (real) start(k) + 1 else end(k - 1), kind, real && !held(end(k - 1)))
                 return k + 1
             }
             else -> {
@@ -769,5 +783,40 @@ internal class ErParser(private val ctx: ParseContext) {
         const val NAME = -2
 
         val DIRECTIONS = arrayOf(FlowDirection.TB, FlowDirection.BT, FlowDirection.RL, FlowDirection.LR)
+
+        /**
+         * Where a word ends that more text may yet join to a later line, in [text] before [end]: it
+         * ends with `direction` and white space, then at most one letter a direction can start with
+         * (`t`, `b`, `r`, `l`, any case); or with `accTitle` or `accDescr` and white space. -1 when not.
+         */
+        fun heldWordEnd(text: String, end: Int): Int {
+            var q = end - 1
+            while (q >= 0 && CharClasses.isJsSpace(text[q])) q--
+            if (q < 0) return -1
+            if (q >= 1 && isDirectionStart(text[q]) && CharClasses.isJsSpace(text[q - 1])) {
+                var k = q - 1
+                while (k >= 0 && CharClasses.isJsSpace(text[k])) k--
+                if (endsWithWord(text, k + 1, "direction")) return k + 1
+            }
+            if (endsWithWord(text, q + 1, "direction") || endsWithWord(text, q + 1, "acctitle") || endsWithWord(text, q + 1, "accdescr")) {
+                return q + 1
+            }
+            return -1
+        }
+
+        private fun isDirectionStart(c: Char): Boolean {
+            val l = asciiLower(c)
+            return l == 't' || l == 'b' || l == 'r' || l == 'l'
+        }
+
+        /** Whether [text] before [end] ends with the lower-case [word], ignoring ASCII case. */
+        private fun endsWithWord(text: String, end: Int, word: String): Boolean {
+            if (end < word.length) return false
+            val from = end - word.length
+            for (k in word.indices) if (asciiLower(text[from + k]) != word[k]) return false
+            return true
+        }
+
+        private fun asciiLower(c: Char): Char = if (c in 'A'..'Z') c + 32 else c
     }
 }

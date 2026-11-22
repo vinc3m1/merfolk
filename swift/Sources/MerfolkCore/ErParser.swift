@@ -89,6 +89,12 @@ final class ErParser {
     // The last `\n` of the source (not the appended one): a statement is complete when one comes after it.
     private let lastNewline: Int
 
+    // A line that the next text may still turn into one token: Mermaid's `.*direction\s+(TB|BT|RL|LR)`,
+    // `accTitle\s*:` and `accDescr\s*[:{]` match across line breaks (`\s` takes `\n`). The statements
+    // ending on it, from `heldStart` to `heldEnd`, stay incomplete; `heldEnd` is -1 for none.
+    private let heldStart: Int
+    private let heldEnd: Int
+
     // Whether the token being parsed is inside an attribute block, for lenient mode's skip.
     private var inBlock = false
 
@@ -101,7 +107,15 @@ final class ErParser {
         var k = ctx.virtualNewline - 1
         while k >= 0 && ctx.char(k) != ch("\n") { k -= 1 }
         lastNewline = k
+        let held = ErParser.heldWordEnd(ctx, ctx.virtualNewline)
+        heldEnd = held
+        var h = held - 1
+        while h >= 0 && ctx.char(h) != ch("\n") { h -= 1 }
+        heldStart = h + 1
     }
+
+    /// Whether a statement whose content ends at `contentEnd` ends on the held line.
+    private func held(_ contentEnd: Int) -> Bool { heldEnd >= 0 && contentEnd > heldStart && contentEnd <= heldEnd }
 
     func parse() -> ParseResult {
         let reader = ctx.readConfig(ErFamily.configSection())
@@ -249,7 +263,7 @@ final class ErParser {
         let contentEnd = keywordEnd(last - 1)
         var e = contentEnd
         if type(last) == ErTok.newline && start(last) < ctx.virtualNewline { e = start(last) + 1 }
-        ctx.addStatement(s, max(s, e), kind, complete && contentEnd <= lastNewline)
+        ctx.addStatement(s, max(s, e), kind, complete && contentEnd <= lastNewline && !held(contentEnd))
     }
 
     // MARK: - Statements
@@ -292,7 +306,7 @@ final class ErParser {
             var close = end(i)
             if close < text.count && ctx.char(close) == ch("}") { close += 1 }
             let e = type(i + 1) == ErTok.newline && start(i + 1) < ctx.virtualNewline ? start(i + 1) + 1 : close
-            ctx.addStatement(keyword, e, .accessibility, close <= lastNewline)
+            ctx.addStatement(keyword, e, .accessibility, close <= lastNewline && !held(close))
             return i + 1
         case ErTok.directionTb, ErTok.directionBt, ErTok.directionRl, ErTok.directionLr:
             let d = ErParser.directions.checked(t - ErTok.directionTb, or: .tb, fault: &ctx.fault)
@@ -397,11 +411,11 @@ final class ErParser {
         let s = start(i)
         switch type(k) {
         case ErTok.semi:
-            ctx.addStatement(s, end(k), kind, true)
+            ctx.addStatement(s, end(k), kind, !held(end(k)))
             return k + 1
         case ErTok.newline:
             let real = start(k) < ctx.virtualNewline
-            ctx.addStatement(s, real ? start(k) + 1 : end(k - 1), kind, real)
+            ctx.addStatement(s, real ? start(k) + 1 : end(k - 1), kind, real && !held(end(k - 1)))
             return k + 1
         default:
             statement(i, k, kind)
@@ -813,4 +827,38 @@ final class ErParser {
     private static let name = -2
 
     private static let directions: [FlowDirection] = [.tb, .bt, .rl, .lr]
+
+    /// Where a word ends that more text may yet join to a later line, in the context's text before
+    /// `end`: it ends with `direction` and white space, then at most one letter a direction can start
+    /// with (`t`, `b`, `r`, `l`, any case); or with `accTitle` or `accDescr` and white space. -1 when not.
+    static func heldWordEnd(_ ctx: ParseContext, _ end: Int) -> Int {
+        var q = end - 1
+        while q >= 0 && CharClasses.isJsSpace(ctx.char(q)) { q -= 1 }
+        if q < 0 { return -1 }
+        if q >= 1 && isDirectionStart(ctx.char(q)) && CharClasses.isJsSpace(ctx.char(q - 1)) {
+            var k = q - 1
+            while k >= 0 && CharClasses.isJsSpace(ctx.char(k)) { k -= 1 }
+            if endsWithWord(ctx, k + 1, "direction") { return k + 1 }
+        }
+        if endsWithWord(ctx, q + 1, "direction") || endsWithWord(ctx, q + 1, "acctitle") || endsWithWord(ctx, q + 1, "accdescr") {
+            return q + 1
+        }
+        return -1
+    }
+
+    private static func isDirectionStart(_ c: UInt16) -> Bool {
+        let l = asciiLower(c)
+        return l == ch("t") || l == ch("b") || l == ch("r") || l == ch("l")
+    }
+
+    /// Whether the context's text before `end` ends with the lower-case `word`, ignoring ASCII case.
+    private static func endsWithWord(_ ctx: ParseContext, _ end: Int, _ word: String) -> Bool {
+        let w = Array(word.utf16)
+        if end < w.count { return false }
+        let from = end - w.count
+        for k in 0..<w.count where asciiLower(ctx.char(from + k)) != w[k] { return false }
+        return true
+    }
+
+    private static func asciiLower(_ c: UInt16) -> UInt16 { c >= ch("A") && c <= ch("Z") ? c + 32 : c }
 }

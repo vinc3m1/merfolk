@@ -15,7 +15,8 @@ import kotlin.math.ceil
 //   keys and comment, each as wide as its widest cell plus `er.diagramPadding` (20); the keys and
 //   comment columns only when some row has one; spare header width shared between the columns.
 //   Rows and the header are their text plus `er.entityPadding` (15) high. A box without attributes is
-//   its name padded 20 across and 30 down, at least `er.minEntityWidth` (100) wide. The colours are the
+//   its name (wrapped at the node label width, 120, as drawRect's label wraps at
+//   `flowchart.wrappingWidth`) padded 20 across and 30 down, at least `er.minEntityWidth` (100) wide. The colours are the
 //   redux-color theme's for entities: each entity takes the palette slot of its index (Mermaid's
 //   `data-color-id`), its outline `borderColorArray[i]` and its fill `bkgColorArray[i]`. Subgraphs
 //   take no slot (Mermaid's ER styles: `clusterBkg` fill, `nodeBorder` outline under neo), and
@@ -296,7 +297,11 @@ internal object SceneEr {
             val size = style.fontSize ?: m.fontSize
             val weight = style.fontWeight ?: SceneBuilder.LABEL_WEIGHT
             nodeAt[i] = requests.size
-            requests.add(request(display(e.label, e.attributes.isNotEmpty()), size, Double.POSITIVE_INFINITY, weight))
+            // erBox draws a name without attributes with drawRect's label, which wraps at
+            // `flowchart.wrappingWidth` (120 in 12.2.0); a header over attributes gets its own width
+            // plus 100, so it never wraps.
+            val nameWrap = if (e.attributes.isEmpty()) m.nodeLabelMaxWidth else Double.POSITIVE_INFINITY
+            requests.add(request(display(e.label, e.attributes.isNotEmpty()), size, nameWrap, weight))
             cellStart[i] = cells.size
             for (a in e.attributes) {
                 val texts = arrayOf(display(a.type, true), display(a.name, true), display(a.keys.joinToString(","), true), display(a.comment, true))

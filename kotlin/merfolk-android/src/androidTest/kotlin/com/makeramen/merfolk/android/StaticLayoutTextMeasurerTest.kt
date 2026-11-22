@@ -63,6 +63,18 @@ class StaticLayoutTextMeasurerTest {
     }
 
     @Test
+    fun textThatFitsSkipsTheWidestWordPass() {
+        val before = measurer.wordPasses.get()
+        // A short label well within its width: one layout, no word pass.
+        val m = one("Short label", 200.0)
+        assertEquals(1, m.lines.size)
+        assertEquals(before, measurer.wordPasses.get())
+        // Text that wraps still looks for its widest word.
+        one("[everything in stock]", 40.0)
+        assertEquals(before + 1, measurer.wordPasses.get())
+    }
+
+    @Test
     fun breakWordsBreaksAnOverlongWordWithHyphensAsMermaid() {
         val text = "one Supercalifragilisticexpialidocious two"
         val maxWidth = one("Supercalifra").width

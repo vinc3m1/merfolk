@@ -27,6 +27,7 @@ import com.makeramen.merfolk.core.TextRequest
 import com.makeramen.merfolk.core.TextSpan
 import com.makeramen.merfolk.core.TextStyle
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.ceil
 
 /**
@@ -70,6 +71,9 @@ public class StaticLayoutTextMeasurer(
     override val fingerprint: String =
         "staticlayout-1;sdk=${Build.VERSION.SDK_INT};font=$fontKey;fontScale=$fontScale;density=$density;" +
             "px14=${spToPx(14f)};locale=${locale.toLanguageTag()}"
+
+    /** How many times the widest-word pass has run, for the device tests. */
+    internal val wordPasses: AtomicInteger = AtomicInteger()
 
     /**
      * A new paint for text of design [size] and [weight], at its pixel size. Measuring and drawing
@@ -141,8 +145,11 @@ public class StaticLayoutTextMeasurer(
         if (request.breakWords && request.maxWidth.isFinite()) return measureBreakingWords(request, text, paint)
         val widthPx = if (request.maxWidth.isFinite()) {
             // StaticLayout splits a word wider than the layout; no word is split, so the text wraps
-            // at its widest word when that is wider (TextRequest.breakWords), a pixel to spare.
-            val widest = widestWord(text, paint)
+            // at its widest word when that is wider (TextRequest.breakWords), a pixel to spare. Text
+            // whose every paragraph fits on one line has no word wider than the width, so the word
+            // pass (a break iterator and a width per word) runs only for text that wraps.
+            val fits = Layout.getDesiredWidth(text, paint) / density.toDouble() <= request.maxWidth
+            val widest = if (fits) 0.0 else widestWord(text, paint)
             val px = if (widest > request.maxWidth) ceil(widest * density).toInt() + 1 else ceil(request.maxWidth * density).toInt()
             if (px < 1) 1 else px
         } else {
@@ -235,6 +242,7 @@ public class StaticLayoutTextMeasurer(
 
     /** The width in dp of [text]'s widest word: the text from one ICU line break to the next, without trailing spaces. */
     private fun widestWord(text: CharSequence, paint: TextPaint): Double {
+        wordPasses.incrementAndGet()
         val d = density.toDouble()
         val iterator = BreakIterator.getLineInstance(ULocale.forLocale(locale))
         var widest = 0.0

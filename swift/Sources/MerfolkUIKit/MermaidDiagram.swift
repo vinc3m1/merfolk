@@ -65,13 +65,24 @@ public final class MermaidDiagram: Hashable, Sendable {
     public let isPartial: Bool
     /// Every element in reading order (the core's `Scene.accessibilityOrder()`).
     public let elements: [MermaidElement]
+    /// The stream of the request it answers, for the next render's prior decision.
+    let stream: Int
 
-    package init(_ scene: Scene, _ diagnostics: [Diagnostic], isPartial: Bool = false) {
+    package init(_ scene: Scene, _ diagnostics: [Diagnostic], isPartial: Bool = false, stream: Int = 0) {
         self.scene = scene
         self.diagnostics = diagnostics
         self.isPartial = isPartial
+        self.stream = stream
         self.elements = Self.buildElements(scene)
     }
+
+    /// What the view's adaptation changed to fit its width, in order: `compactSpacing`,
+    /// `wrapLabels`, `flipDirection`. Empty when the diagram is as authored. A host can offer "Show
+    /// as authored" with ``MermaidAdaptation/asAuthored``.
+    public var adaptations: [String] { scene.report.adaptations }
+
+    /// The planner's choice, passed back as the prior decision when the same stream renders again.
+    var decision: AdaptationDecision { scene.report.decision }
 
     /// The diagram's natural size in points. Views scale it down to fit, never up.
     public var width: Double { scene.width }

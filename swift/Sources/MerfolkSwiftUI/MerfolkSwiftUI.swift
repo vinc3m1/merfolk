@@ -25,7 +25,9 @@ import UIKit
 /// The view takes the proposed width and the diagram's height at the scale it rests at:
 /// `.mermaidFit(.readable)` (the default) scales down to fit the width but never below a readable
 /// text size, and a wider diagram pans sideways inside the view; `.mermaidFit(.width)` always fits
-/// the width. Pinch and double-tap zoom (`.mermaidZoom`), as in ``MermaidUIView``; vertical drags go
+/// the width. By default the diagram is laid out for the proposed width (`.mermaidAdaptation`):
+/// tighter spacing, narrower labels and a left-to-right flowchart turned to run down, only as far as
+/// needed to be readable there. Pinch and double-tap zoom (`.mermaidZoom`), as in ``MermaidUIView``; vertical drags go
 /// to an enclosing `ScrollView` or `List`. `placeholder` is shown before the first diagram, given
 /// the core's estimated height in points at the view's width; `error` when the source fails and
 /// there is no earlier diagram to keep.
@@ -40,6 +42,7 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
     @Environment(\.mermaidStateAction) private var stateAction
     @Environment(\.mermaidTapTolerance) private var tapTolerance
     @Environment(\.mermaidZoomOptions) private var zoomOptions
+    @Environment(\.mermaidAdaptation) private var adaptation
     @Environment(\.mermaidViewportAction) private var viewportAction
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -75,6 +78,7 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
             contentSizeCategory: UIContentSizeCategory(dynamicTypeSize),
             tapTolerance: tapTolerance,
             zoom: zoomOptions,
+            adaptation: adaptation,
             onViewportChange: viewportAction,
             showsErrorMessage: error == nil,
             diagramSize: state.diagram?.size,
@@ -169,6 +173,13 @@ extension View {
         }
     }
 
+    /// Whether Mermaid views inside this view are laid out for the width they are given
+    /// (``MermaidAdaptation/adaptive``, the default) or as the source asks (``MermaidAdaptation/asAuthored``,
+    /// for a host's "Show as authored").
+    public func mermaidAdaptation(_ adaptation: MermaidAdaptation) -> some View {
+        environment(\.mermaidAdaptation, adaptation)
+    }
+
     /// Called on the main thread when a Mermaid view inside this view settles at a new zoom scale or
     /// scroll position. Delivered on the next turn of the run loop, after the view update and layout
     /// that caused it, so the action may change `@State` or published properties.
@@ -194,6 +205,10 @@ struct MermaidViewportAction {
 
 private struct MermaidZoomOptionsKey: EnvironmentKey {
     static let defaultValue = MermaidZoomOptions()
+}
+
+private struct MermaidAdaptationKey: EnvironmentKey {
+    static let defaultValue: MermaidAdaptation = .adaptive
 }
 
 private struct MermaidViewportActionKey: EnvironmentKey {
@@ -261,6 +276,11 @@ extension EnvironmentValues {
         set { self[MermaidZoomOptionsKey.self] = newValue }
     }
 
+    var mermaidAdaptation: MermaidAdaptation {
+        get { self[MermaidAdaptationKey.self] }
+        set { self[MermaidAdaptationKey.self] = newValue }
+    }
+
     var mermaidViewportAction: MermaidViewportAction? {
         get { self[MermaidViewportActionKey.self] }
         set { self[MermaidViewportActionKey.self] = newValue }
@@ -276,6 +296,7 @@ private struct MermaidRepresentable: UIViewRepresentable {
     let contentSizeCategory: UIContentSizeCategory
     let tapTolerance: CGFloat
     let zoom: MermaidZoomOptions
+    let adaptation: MermaidAdaptation
     let onViewportChange: MermaidViewportAction?
     let showsErrorMessage: Bool
     let diagramSize: CGSize?
@@ -301,6 +322,7 @@ private struct MermaidRepresentable: UIViewRepresentable {
         view.minimumTextSize = zoom.minimumTextSize
         view.isZoomEnabled = zoom.isEnabled
         view.maximumZoom = zoom.maximumScale
+        view.adaptation = adaptation
         if let onViewportChange {
             // MermaidUIView reports on the next turn of the run loop, never inside this update.
             let action = onViewportChange.action
@@ -334,6 +356,8 @@ private struct MermaidRepresentable: UIViewRepresentable {
     /// follows. With no proposed width (`.fixedSize()`), the diagram's own width.
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: MermaidUIView, context: Context) -> CGSize? {
         let width = proposal.width ?? .infinity
+        // The width the layout is planned for (a finite proposal): a new width class re-plans now,
+        // so a cached diagram for it is sized here.
         let fitted = uiView.sizeThatFits(CGSize(width: width, height: .infinity))
         guard width.isFinite, width > 0 else { return fitted }
         return CGSize(width: width, height: fitted.height)

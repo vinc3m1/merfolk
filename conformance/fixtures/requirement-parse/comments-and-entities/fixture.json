@@ -1,5 +1,5 @@
 {
-  "description": "# and %% comments; an entity code is no comment.",
+  "description": "#, %% and % comments (Jison reads the comment rule as one %); an entity code is no comment.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
   "pendingIn": [],

@@ -82,7 +82,7 @@ internal object KanbanConformance : FamilyConformance {
             x.compare("$at ticket", x.optional(d, "ticket"), n.ticket, c)
             // getData() leaves out a column's priority, assignee and icon.
             if (parent != null) {
-                x.compare("$at priority", if (d.members["priority"] == null) null else x.numberText(d, "priority"), n.priority, c)
+                x.compare("$at priority", priority(d), n.priority, c)
                 x.compare("$at assigned", x.optional(d, "assigned"), n.assigned, c)
                 x.compare("$at icon", x.optional(d, "icon"), n.icon, c)
             }
@@ -109,6 +109,13 @@ internal object KanbanConformance : FamilyConformance {
                 if (v >= 80.0 && v <= 2000.0) x.compare("config sectionWidth", width.token, JsNumber.string(m.sectionWidth), c)
             }
         }
+    }
+
+    /** A card's priority as the YAML gave it (text, a number, a boolean), as JavaScript's `String()` writes it; null for none. */
+    private fun priority(d: JsonObject): String? = when (val v = d.members["priority"]) {
+        null -> null
+        is JsonBool -> v.value.toString()
+        else -> Conformance.numberText(d, "priority")
     }
 
     /** A label: Mermaid's sanitizeText writes `<br/>` as `<br>`. */

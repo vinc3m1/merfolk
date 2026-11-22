@@ -9,12 +9,12 @@
         "elementId": "element:b #35;",
         "name": "b #35;",
         "range": {
-          "end": 98,
+          "end": 128,
           "endColumn": 16,
-          "endLine": 7,
-          "start": 83,
+          "endLine": 8,
+          "start": 113,
           "startColumn": 1,
-          "startLine": 7
+          "startLine": 8
         }
       }
     ],
@@ -27,12 +27,12 @@
         "elementId": "requirement:a",
         "name": "a",
         "range": {
-          "end": 56,
+          "end": 86,
           "endColumn": 15,
-          "endLine": 4,
-          "start": 42,
+          "endLine": 5,
+          "start": 72,
           "startColumn": 1,
-          "startLine": 4
+          "startLine": 5
         },
         "text": "fish #amp; chips",
         "type": "Requirement"
@@ -57,24 +57,24 @@
       "complete": true,
       "kind": "declaration",
       "range": {
-        "end": 82,
+        "end": 112,
         "endColumn": 2,
-        "endLine": 6,
-        "start": 42,
+        "endLine": 7,
+        "start": 72,
         "startColumn": 1,
-        "startLine": 4
+        "startLine": 5
       }
     },
     {
       "complete": true,
       "kind": "declaration",
       "range": {
-        "end": 101,
+        "end": 131,
         "endColumn": 2,
-        "endLine": 8,
-        "start": 83,
+        "endLine": 9,
+        "start": 113,
         "startColumn": 1,
-        "startLine": 7
+        "startLine": 8
       }
     }
   ]

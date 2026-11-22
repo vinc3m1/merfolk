@@ -17,7 +17,7 @@ package com.makeramen.merfolk.core
 // - A keyword is a whole word (`test`, `high`, `id`, `style`, …): `requirement test data {` has the
 //   keyword `test` where a name should be. Any other run starting with a letter, digit or `_` is an
 //   unquoted string up to `:`, `,`, a line break, `{`, `<`, `>`, `-` or `=`, trimmed.
-// - `#` and `%%` start comments to the line's end; a lone `%`, `*`, `(` or any other character where a
+// - `#` and `%` start comments to the line's end (Jison reads the rule `\%%[^\n]*` as one `%`); `*`, `(` or any other
 //   token starts is a lexical error.
 // - `style`, `classDef` and `class` switch to the style state until the next `\n`: words (`\w+`), `:`,
 //   `;`, `%`, `-`, `#`, `,`, quoted strings, single spaces skipped; anything else (a tab, `.`) is an error.
@@ -312,7 +312,8 @@ internal class RequirementLexer(private val text: String) {
             while (p < n && CharClasses.isJsSpace(text[p])) p++
             return true
         }
-        if (c == '#' || (c == '%' && at(p + 1) == '%'.code)) {
+        // `\#[^\n]*` and `\%%[^\n]*`, which Jison reads as one `%` (Mermaid takes `% c` as a comment).
+        if (c == '#' || c == '%') {
             p = lineBreak(p)
             return true
         }

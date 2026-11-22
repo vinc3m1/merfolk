@@ -7,7 +7,7 @@
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-subgraph",
+    "kotlin": "unsupported-shape-data",
     "swift": "unsupported-subgraph"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/should-redirect-a-collapsed-subgraph-using-the-handdrawn-look.mmd (frontmatter removed)",

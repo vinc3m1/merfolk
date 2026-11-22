@@ -7,7 +7,7 @@
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-subgraph",
+    "kotlin": "unsupported-shape-data",
     "swift": "unsupported-subgraph"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/elk-container-algorithms/elk-subgraph-with-box-algorithm.mmd (frontmatter removed)",

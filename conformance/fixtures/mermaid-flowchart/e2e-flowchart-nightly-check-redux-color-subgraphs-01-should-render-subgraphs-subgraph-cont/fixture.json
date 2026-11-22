@@ -11,7 +11,7 @@
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-subgraph",
+    "kotlin": "unsupported-shape",
     "swift": "unsupported-subgraph"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/redux-color-subgraphs/01-should-render-subgraphs-subgraph-containers.mmd (frontmatter removed)",

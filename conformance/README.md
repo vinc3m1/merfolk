@@ -13,6 +13,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-16T05:55-08:00 (parser choice 14: `.` in dotted and `=` in thick edge labels; Kotlin first, then Swift)
 - **Revised**: 2026-11-21T19:05-08:00 (the Mermaid oracle: `mermaid-flowchart` family, `mermaidDb` stage, `pendingReason`; both languages)
 - **Revised**: 2026-11-21T19:04-08:00 (subgraphs: clusters in `model.json`, the `flowchart-subgraph` family, subgraph choices for the parser, the streaming session and the scene; Kotlin first, Swift pending)
+- **Revised**: 2026-11-21T19:30-08:00 (Mermaid oracle: `pendingReason` per language and checked on every run; subgraphs compared with clusters)
 
 ## Running
 
@@ -185,12 +186,13 @@ The `mermaidDb` stage parses `source.mmd` in strict mode. The verdict is checked
 | merfolk | Mermaid | Rule |
 |---|---|---|
 | `direction` | `direction` | equal; `null` counts as `TB` |
-| nodes, in order | `vertices`, in order | same count; `id` equal (UTF-16); `label` equal after Mermaid's `<br>`, `<br/>`, `<br />` become `\n`; `shape` `rectangle` is `square` or `null`, the other four by name; `labelType` not `markdown` |
+| nodes, in order | `vertices`, in order, leaving out any whose `id` is a subgraph's (Mermaid adds one when an edge names a subgraph, and draws only the cluster) | same count; `id` equal (UTF-16); `label` equal after Mermaid's `<br>`, `<br/>`, `<br />` become `\n`; `shape` `rectangle` is `square` or `null`, the other four by name; `labelType` not `markdown` |
 | edges, in order | `edges`, in order | same count; `from`/`to` are `start`/`end`; `head` `arrow` is `arrow_point`, `none` is `arrow_open`; `stroke` `solid`/`dotted`/`thick` is `normal`/`dotted`/`thick`; `length` equal; `label` `null` is `""`, otherwise as for nodes |
-| nothing | `subgraphs`, `classDefs` | must be empty |
+| clusters, in order | `subgraphs`, in order (both inner before outer) | same count; `id` equal; `title` as a label; `direction` equal to `dir` (`TD` counts as `TB`, `null` as none); `labelType` not `markdown`; children (without the `node:`/`cluster:` prefix) the same ids as `nodes`, in any order, since Mermaid's order follows its grammar (`a1 --> a2` lists `a2` first). A model with no clusters gets one difference, `merfolk models none`: this is all the Swift runner compares until Swift's model has clusters |
+| nothing | `classDefs` | must be empty |
 | nothing | any other key (`classes`, `styles`, `link`, `tooltip`, `style`, `interpolate`, `accTitle`, …) | must be absent |
 
-Mermaid's edge ids (`L_A_B_0`) and `diagramType` are not compared. A comparison that needs a field merfolk does not have yet (subgraphs, for one) is a difference until the model and this stage grow it.
+Mermaid's edge ids (`L_A_B_0`) and `diagramType` are not compared. A comparison that needs a field merfolk does not have yet is a difference until the model and this stage grow it.
 
 ### Categories
 
@@ -208,7 +210,7 @@ Every `mermaidDb` fixture gets one category per language. While the two parsers 
 | `bug-model-differs` | both accept but the models differ beyond labels with HTML |
 | `bug-internal-error` | `MF9001`, or the stage could not run |
 
-Each runner prints a table after its summary line, for example `mermaid oracle (kotlin): 1500 fixtures, 430 agree` and one line per category. With `MERFOLK_ORACLE_REPORT=<file>` in the environment it also writes one line per fixture: `name`, category and a detail (strict mode's first error, or the first model difference), separated by tabs. For Kotlin run `MERFOLK_ORACLE_REPORT=/tmp/r.tsv ./gradlew :merfolk-core:test --tests '*ConformanceTest' --rerun`.
+Each runner prints a table after its summary line, for example `mermaid oracle (kotlin): 1500 fixtures, 536 agree` and one line per category. With `MERFOLK_ORACLE_REPORT=<file>` in the environment it also writes one line per fixture: `name`, category and a detail (strict mode's first error, or the first model difference), separated by tabs. For Kotlin run `MERFOLK_ORACLE_REPORT=/tmp/r.tsv ./gradlew :merfolk-core:test --tests '*ConformanceTest' --rerun`.
 
 ### Pending markers in this family
 
@@ -216,30 +218,38 @@ A fixture that fails is marked `pendingIn` with a `pendingReason` for that langu
 
 ### Agreement on 2026-11-21
 
-1,500 fixtures; Mermaid accepts 1,473 and rejects 27. Strict mode rejects all 27 too, accepts 405 of the 1,473, and on 403 of those 405 the models match exactly. Verdicts agree on 432 (28.8%).
+1,500 fixtures; Mermaid accepts 1,473 and rejects 27. Strict mode rejects all 27 too in both languages. Kotlin has subgraphs and Swift does not yet, so the two differ:
 
-| Category | Fixtures |
-|---|---|
-| `agree` | 430 |
-| `unsupported-edge` | 290 |
-| `unsupported-shape` | 261 |
-| `unsupported-subgraph` | 151 |
-| `unsupported-shape-data` | 150 |
-| `unsupported-directive` | 44 |
-| `unsupported-click` | 38 |
-| `unsupported-node-list` | 35 |
-| `unsupported-classDef` | 24 |
-| `unsupported-linkStyle` | 18 |
-| `unsupported-frontmatter` | 17 |
-| `unsupported-class` | 11 |
-| `unsupported-style` | 11 |
-| `unsupported-markdown` | 7 |
-| `unsupported-accessibility` | 6 |
-| `unsupported-elk` | 4 |
-| `html-label` | 2 (`spec-flow-013`: `A(<)`, Mermaid `&lt;`; `platform-xss22-001`: DOMPurify rewrote attribute quotes) |
-| `bug-rejects-valid` | 1 (`e2e-flowchart-visual-check-4023-…`: `<img src="…">` inside `[ ]`, which Mermaid's attribute-quote rewriting makes legal; not ported, parser choice 2) |
+| | Kotlin | Swift |
+|---|---|---|
+| strict mode accepts | 512 | 405 |
+| models match exactly | 509 | 403 |
+| verdicts agree | 539 (35.9%) | 432 (28.8%) |
 
-No source merfolk claims to support disagrees: every verdict difference but the last row stops at an `MF2xxx` construct.
+| Category | Kotlin | Swift |
+|---|---|---|
+| `agree` | 536 | 430 |
+| `unsupported-edge` | 290 | 290 |
+| `unsupported-shape` | 268 | 261 |
+| `unsupported-shape-data` | 163 | 150 |
+| `unsupported-subgraph` | 0 | 151 |
+| `unsupported-directive` | 44 | 44 |
+| `unsupported-node-list` | 44 | 35 |
+| `unsupported-click` | 38 | 38 |
+| `unsupported-classDef` | 28 | 24 |
+| `unsupported-linkStyle` | 18 | 18 |
+| `unsupported-style` | 18 | 11 |
+| `unsupported-frontmatter` | 17 | 17 |
+| `unsupported-class` | 12 | 11 |
+| `unsupported-markdown` | 10 | 7 |
+| `unsupported-accessibility` | 6 | 6 |
+| `unsupported-elk` | 4 | 4 |
+| `html-label` | 3 | 2 |
+| `bug-rejects-valid` | 1 | 1 |
+
+`html-label`: `spec-flow-013` (`A(<)`, Mermaid `&lt;`), `platform-xss22-001` (DOMPurify rewrote attribute quotes) and, in Kotlin, `docs-community-e2e-tests-001` (DOMPurify dropped `<diagram-type>` from a subgraph title). `bug-rejects-valid`: `e2e-flowchart-visual-check-4023-…`, `<img src="…">` inside `[ ]`, which Mermaid's attribute-quote rewriting makes legal; not ported, parser choice 2.
+
+No source merfolk claims to support disagrees: every verdict difference but the last row stops at an `MF2xxx` construct, and all 107 subgraph sources Kotlin now accepts match Mermaid's subgraphs (`docs-community-e2e-tests-001` up to its HTML title).
 
 ### Attribution
 

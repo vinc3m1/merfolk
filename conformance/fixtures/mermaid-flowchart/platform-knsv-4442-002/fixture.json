@@ -7,7 +7,7 @@
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-subgraph",
+    "kotlin": "unsupported-markdown",
     "swift": "unsupported-subgraph"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/platform/knsv-4442.html block 2",

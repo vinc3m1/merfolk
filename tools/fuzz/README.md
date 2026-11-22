@@ -12,6 +12,7 @@ Fuzzers for the Kotlin and Swift cores. The core must never throw (Kotlin) or tr
 - **Revised**: 2026-11-21T22:55-08:00 (styles and metadata: both generators add frontmatter and directive preludes, good and bad, and `classDef`, `class`, `style`, `linkStyle`, `click`, `accTitle`, `accDescr` and Markdown statements; 3-minute runs after it, Kotlin `structured` 29,135 inputs and Swift release `both` 1,424,098 inputs, found nothing)
 - **Revised**: 2026-11-22T00:12-08:00 (review fixes to the styles and metadata track: directives anywhere, sanitizeDirective, js-yaml rules for frontmatter, marked's inline lexer for Markdown labels; 3-minute runs after them, Kotlin `structured` 18,638 inputs and Swift release `both` 1,328,930 inputs, found nothing)
 - **Revised**: 2026-11-22T01:05-08:00 (the five tracks merged: 3-minute runs after each merge; after the phone fit merge, a Swift release `both` run found the hourglass missed at its centre, fixed in both languages)
+- **Revised**: 2026-11-22T02:30-08:00 (integration fixes: placeholder estimates for the width class, edge data read with the shape data reader and on any vertex; 3-minute runs after them, Kotlin `structured` 7,211 inputs and Swift release `both` 780,292 inputs, found nothing)
 
 Both fuzzers drive the whole pipeline on each input and check the same things (`PipelineCheck.kt` and `PipelineCheck.swift`, kept line by line):
 

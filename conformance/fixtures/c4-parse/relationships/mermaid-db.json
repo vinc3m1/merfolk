@@ -1,0 +1,104 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Dynamic",
+  "diagramType": "c4",
+  "rels": [
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "a",
+      "label": {
+        "text": "Back"
+      },
+      "techn": {
+        "text": "HTTPS"
+      },
+      "to": "b",
+      "type": "rel_b"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "b",
+      "label": {
+        "text": "Indexed"
+      },
+      "techn": {
+        "text": "gRPC"
+      },
+      "to": "a",
+      "type": "rel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "b",
+      "label": {
+        "text": "Self"
+      },
+      "techn": {
+        "text": ""
+      },
+      "to": "b",
+      "type": "rel_u"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "a",
+      "label": {
+        "text": "Down"
+      },
+      "techn": {
+        "text": ""
+      },
+      "to": "a",
+      "type": "rel_d"
+    }
+  ],
+  "shapes": [
+    {
+      "alias": "a",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "A"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "person"
+      }
+    },
+    {
+      "alias": "b",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "B"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "system"
+      }
+    }
+  ]
+}

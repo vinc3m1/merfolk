@@ -1,0 +1,832 @@
+{
+  "model": {
+    "boundaries": [
+      {
+        "elementId": "boundary:global",
+        "fields": {
+          "alias": "global",
+          "label": {
+            "text": "global"
+          },
+          "parentBoundary": "",
+          "type": {
+            "text": "global"
+          }
+        },
+        "range": {
+          "end": 0,
+          "endColumn": 1,
+          "endLine": 1,
+          "start": 0,
+          "startColumn": 1,
+          "startLine": 1
+        }
+      }
+    ],
+    "boundaryInRow": "2",
+    "c4Type": "C4Container",
+    "elements": [
+      {
+        "elementId": "element:p",
+        "fields": {
+          "alias": "p",
+          "descr": {
+            "text": "A person"
+          },
+          "label": {
+            "text": "Person again"
+          },
+          "parentBoundary": "global",
+          "typeC4Shape": {
+            "text": "person"
+          }
+        },
+        "range": {
+          "end": 58,
+          "endColumn": 32,
+          "endLine": 3,
+          "start": 27,
+          "startColumn": 1,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "element:pe",
+        "fields": {
+          "alias": "pe",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "External person"
+          },
+          "parentBoundary": "global",
+          "typeC4Shape": {
+            "text": "external_person"
+          }
+        },
+        "range": {
+          "end": 92,
+          "endColumn": 34,
+          "endLine": 4,
+          "start": 59,
+          "startColumn": 1,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "element:s",
+        "fields": {
+          "alias": "s",
+          "descr": {
+            "text": "desc"
+          },
+          "label": {
+            "text": "System"
+          },
+          "link": "https://x.test",
+          "parentBoundary": "global",
+          "sprite": "sprite",
+          "tags": "tag",
+          "typeC4Shape": {
+            "text": "system"
+          }
+        },
+        "range": {
+          "end": 155,
+          "endColumn": 63,
+          "endLine": 5,
+          "start": 93,
+          "startColumn": 1,
+          "startLine": 5
+        }
+      },
+      {
+        "elementId": "element:sd",
+        "fields": {
+          "alias": "sd",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Db"
+          },
+          "parentBoundary": "global",
+          "typeC4Shape": {
+            "text": "system_db"
+          }
+        },
+        "range": {
+          "end": 174,
+          "endColumn": 19,
+          "endLine": 6,
+          "start": 156,
+          "startColumn": 1,
+          "startLine": 6
+        }
+      },
+      {
+        "elementId": "element:sq",
+        "fields": {
+          "alias": "sq",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Queue"
+          },
+          "parentBoundary": "global",
+          "typeC4Shape": {
+            "text": "system_queue"
+          }
+        },
+        "range": {
+          "end": 199,
+          "endColumn": 25,
+          "endLine": 7,
+          "start": 175,
+          "startColumn": 1,
+          "startLine": 7
+        }
+      },
+      {
+        "elementId": "element:se",
+        "fields": {
+          "alias": "se",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Ext"
+          },
+          "parentBoundary": "global",
+          "typeC4Shape": {
+            "text": "external_system"
+          }
+        },
+        "range": {
+          "end": 221,
+          "endColumn": 22,
+          "endLine": 8,
+          "start": 200,
+          "startColumn": 1,
+          "startLine": 8
+        }
+      },
+      {
+        "elementId": "element:sde",
+        "fields": {
+          "alias": "sde",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Ext db"
+          },
+          "parentBoundary": "global",
+          "typeC4Shape": {
+            "text": "external_system_db"
+          }
+        },
+        "range": {
+          "end": 249,
+          "endColumn": 28,
+          "endLine": 9,
+          "start": 222,
+          "startColumn": 1,
+          "startLine": 9
+        }
+      },
+      {
+        "elementId": "element:sqe",
+        "fields": {
+          "alias": "sqe",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Ext queue"
+          },
+          "parentBoundary": "global",
+          "typeC4Shape": {
+            "text": "external_system_queue"
+          }
+        },
+        "range": {
+          "end": 283,
+          "endColumn": 34,
+          "endLine": 10,
+          "start": 250,
+          "startColumn": 1,
+          "startLine": 10
+        }
+      },
+      {
+        "elementId": "element:c",
+        "fields": {
+          "alias": "c",
+          "descr": {
+            "text": "Runs things"
+          },
+          "label": {
+            "text": "Container"
+          },
+          "parentBoundary": "global",
+          "techn": {
+            "text": "Kotlin"
+          },
+          "typeC4Shape": {
+            "text": "container"
+          }
+        },
+        "range": {
+          "end": 334,
+          "endColumn": 51,
+          "endLine": 11,
+          "start": 284,
+          "startColumn": 1,
+          "startLine": 11
+        }
+      },
+      {
+        "elementId": "element:cd",
+        "fields": {
+          "alias": "cd",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Container db"
+          },
+          "parentBoundary": "global",
+          "techn": {
+            "text": "Postgres"
+          },
+          "typeC4Shape": {
+            "text": "container_db"
+          }
+        },
+        "range": {
+          "end": 378,
+          "endColumn": 44,
+          "endLine": 12,
+          "start": 335,
+          "startColumn": 1,
+          "startLine": 12
+        }
+      },
+      {
+        "elementId": "element:cq",
+        "fields": {
+          "alias": "cq",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Container queue"
+          },
+          "parentBoundary": "global",
+          "techn": {
+            "text": "Kafka"
+          },
+          "typeC4Shape": {
+            "text": "container_queue"
+          }
+        },
+        "range": {
+          "end": 425,
+          "endColumn": 47,
+          "endLine": 13,
+          "start": 379,
+          "startColumn": 1,
+          "startLine": 13
+        }
+      },
+      {
+        "elementId": "element:ce",
+        "fields": {
+          "alias": "ce",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Ext container"
+          },
+          "parentBoundary": "global",
+          "techn": {
+            "text": ""
+          },
+          "typeC4Shape": {
+            "text": "external_container"
+          }
+        },
+        "range": {
+          "end": 460,
+          "endColumn": 35,
+          "endLine": 14,
+          "start": 426,
+          "startColumn": 1,
+          "startLine": 14
+        }
+      },
+      {
+        "elementId": "element:cde",
+        "fields": {
+          "alias": "cde",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Ext container db"
+          },
+          "parentBoundary": "global",
+          "techn": {
+            "text": ""
+          },
+          "typeC4Shape": {
+            "text": "external_container_db"
+          }
+        },
+        "range": {
+          "end": 501,
+          "endColumn": 41,
+          "endLine": 15,
+          "start": 461,
+          "startColumn": 1,
+          "startLine": 15
+        }
+      },
+      {
+        "elementId": "element:cqe",
+        "fields": {
+          "alias": "cqe",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Ext container queue"
+          },
+          "parentBoundary": "global",
+          "techn": {
+            "text": ""
+          },
+          "typeC4Shape": {
+            "text": "external_container_queue"
+          }
+        },
+        "range": {
+          "end": 548,
+          "endColumn": 47,
+          "endLine": 16,
+          "start": 502,
+          "startColumn": 1,
+          "startLine": 16
+        }
+      },
+      {
+        "elementId": "element:k",
+        "fields": {
+          "alias": "k",
+          "descr": {
+            "text": "A part"
+          },
+          "label": {
+            "text": "Component"
+          },
+          "parentBoundary": "global",
+          "techn": {
+            "text": "Swift"
+          },
+          "typeC4Shape": {
+            "text": "component"
+          }
+        },
+        "range": {
+          "end": 593,
+          "endColumn": 45,
+          "endLine": 17,
+          "start": 549,
+          "startColumn": 1,
+          "startLine": 17
+        }
+      },
+      {
+        "elementId": "element:kd",
+        "fields": {
+          "alias": "kd",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Component db"
+          },
+          "parentBoundary": "global",
+          "techn": {
+            "text": ""
+          },
+          "typeC4Shape": {
+            "text": "component_db"
+          }
+        },
+        "range": {
+          "end": 625,
+          "endColumn": 32,
+          "endLine": 18,
+          "start": 594,
+          "startColumn": 1,
+          "startLine": 18
+        }
+      },
+      {
+        "elementId": "element:kq",
+        "fields": {
+          "alias": "kq",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Component queue"
+          },
+          "parentBoundary": "global",
+          "techn": {
+            "text": ""
+          },
+          "typeC4Shape": {
+            "text": "component_queue"
+          }
+        },
+        "range": {
+          "end": 663,
+          "endColumn": 38,
+          "endLine": 19,
+          "start": 626,
+          "startColumn": 1,
+          "startLine": 19
+        }
+      },
+      {
+        "elementId": "element:ke",
+        "fields": {
+          "alias": "ke",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Ext component"
+          },
+          "parentBoundary": "global",
+          "techn": {
+            "text": ""
+          },
+          "typeC4Shape": {
+            "text": "external_component"
+          }
+        },
+        "range": {
+          "end": 698,
+          "endColumn": 35,
+          "endLine": 20,
+          "start": 664,
+          "startColumn": 1,
+          "startLine": 20
+        }
+      },
+      {
+        "elementId": "element:kde",
+        "fields": {
+          "alias": "kde",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Ext component db"
+          },
+          "parentBoundary": "global",
+          "techn": {
+            "text": ""
+          },
+          "typeC4Shape": {
+            "text": "external_component_db"
+          }
+        },
+        "range": {
+          "end": 739,
+          "endColumn": 41,
+          "endLine": 21,
+          "start": 699,
+          "startColumn": 1,
+          "startLine": 21
+        }
+      },
+      {
+        "elementId": "element:kqe",
+        "fields": {
+          "alias": "kqe",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Ext component queue"
+          },
+          "parentBoundary": "global",
+          "techn": {
+            "text": ""
+          },
+          "typeC4Shape": {
+            "text": "external_component_queue"
+          }
+        },
+        "range": {
+          "end": 786,
+          "endColumn": 47,
+          "endLine": 22,
+          "start": 740,
+          "startColumn": 1,
+          "startLine": 22
+        }
+      }
+    ],
+    "rels": [],
+    "shapeInRow": "4",
+    "title": "Elements",
+    "type": "c4"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 12,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 27,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 12,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 59,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 27,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 93,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 59,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 156,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 93,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 175,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 156,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 200,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 175,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 222,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 200,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 250,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 222,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 284,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 250,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 335,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 284,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 379,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 335,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 426,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 379,
+        "startColumn": 1,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 461,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 426,
+        "startColumn": 1,
+        "startLine": 14
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 502,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 461,
+        "startColumn": 1,
+        "startLine": 15
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 549,
+        "endColumn": 1,
+        "endLine": 17,
+        "start": 502,
+        "startColumn": 1,
+        "startLine": 16
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 594,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 549,
+        "startColumn": 1,
+        "startLine": 17
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 626,
+        "endColumn": 1,
+        "endLine": 19,
+        "start": 594,
+        "startColumn": 1,
+        "startLine": 18
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 664,
+        "endColumn": 1,
+        "endLine": 20,
+        "start": 626,
+        "startColumn": 1,
+        "startLine": 19
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 699,
+        "endColumn": 1,
+        "endLine": 21,
+        "start": 664,
+        "startColumn": 1,
+        "startLine": 20
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 740,
+        "endColumn": 1,
+        "endLine": 22,
+        "start": 699,
+        "startColumn": 1,
+        "startLine": 21
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 787,
+        "endColumn": 1,
+        "endLine": 23,
+        "start": 740,
+        "startColumn": 1,
+        "startLine": 22
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 813,
+        "endColumn": 1,
+        "endLine": 24,
+        "start": 787,
+        "startColumn": 1,
+        "startLine": 23
+      }
+    }
+  ]
+}

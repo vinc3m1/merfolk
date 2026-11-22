@@ -1,0 +1,443 @@
+{
+  "model": {
+    "boundaries": [
+      {
+        "elementId": "boundary:global",
+        "fields": {
+          "alias": "global",
+          "label": {
+            "text": "global"
+          },
+          "parentBoundary": "",
+          "type": {
+            "text": "global"
+          }
+        },
+        "range": {
+          "end": 0,
+          "endColumn": 1,
+          "endLine": 1,
+          "start": 0,
+          "startColumn": 1,
+          "startLine": 1
+        }
+      },
+      {
+        "elementId": "boundary:e",
+        "fields": {
+          "alias": "e",
+          "label": {
+            "text": "Enterprise"
+          },
+          "parentBoundary": "global",
+          "type": {
+            "text": "ENTERPRISE"
+          }
+        },
+        "range": {
+          "end": 59,
+          "endColumn": 38,
+          "endLine": 3,
+          "start": 22,
+          "startColumn": 1,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "boundary:s",
+        "fields": {
+          "alias": "s",
+          "label": {
+            "text": "Back office"
+          },
+          "parentBoundary": "e",
+          "type": {
+            "text": "SYSTEM"
+          }
+        },
+        "range": {
+          "end": 172,
+          "endColumn": 37,
+          "endLine": 6,
+          "start": 138,
+          "startColumn": 3,
+          "startLine": 6
+        }
+      }
+    ],
+    "boundaryInRow": "2",
+    "c4Type": "C4Context",
+    "elements": [
+      {
+        "elementId": "element:a",
+        "fields": {
+          "alias": "a",
+          "descr": {
+            "text": "Buys things"
+          },
+          "label": {
+            "text": "Customer"
+          },
+          "parentBoundary": "e",
+          "typeC4Shape": {
+            "text": "person"
+          }
+        },
+        "range": {
+          "end": 99,
+          "endColumn": 39,
+          "endLine": 4,
+          "start": 63,
+          "startColumn": 3,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "element:b",
+        "fields": {
+          "alias": "b",
+          "descr": {
+            "text": "Sells things"
+          },
+          "label": {
+            "text": "Shop"
+          },
+          "parentBoundary": "e",
+          "typeC4Shape": {
+            "text": "system"
+          }
+        },
+        "range": {
+          "end": 135,
+          "endColumn": 36,
+          "endLine": 5,
+          "start": 102,
+          "startColumn": 3,
+          "startLine": 5
+        }
+      },
+      {
+        "elementId": "element:d",
+        "fields": {
+          "alias": "d",
+          "descr": {
+            "text": "Stores orders"
+          },
+          "label": {
+            "text": "Orders"
+          },
+          "parentBoundary": "s",
+          "typeC4Shape": {
+            "text": "system_db"
+          }
+        },
+        "range": {
+          "end": 216,
+          "endColumn": 43,
+          "endLine": 7,
+          "start": 178,
+          "startColumn": 5,
+          "startLine": 7
+        }
+      },
+      {
+        "elementId": "element:q",
+        "fields": {
+          "alias": "q",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Events"
+          },
+          "parentBoundary": "s",
+          "typeC4Shape": {
+            "text": "system_queue"
+          }
+        },
+        "range": {
+          "end": 245,
+          "endColumn": 29,
+          "endLine": 8,
+          "start": 221,
+          "startColumn": 5,
+          "startLine": 8
+        }
+      },
+      {
+        "elementId": "element:m",
+        "fields": {
+          "alias": "m",
+          "descr": {
+            "text": "Sends mail"
+          },
+          "label": {
+            "text": "Mail"
+          },
+          "parentBoundary": "global",
+          "typeC4Shape": {
+            "text": "external_system"
+          }
+        },
+        "range": {
+          "end": 287,
+          "endColumn": 36,
+          "endLine": 11,
+          "start": 252,
+          "startColumn": 1,
+          "startLine": 11
+        }
+      }
+    ],
+    "rels": [
+      {
+        "elementId": "rel:0",
+        "fields": {
+          "descr": {
+            "text": ""
+          },
+          "from": "a",
+          "label": {
+            "text": "Uses"
+          },
+          "techn": {
+            "text": ""
+          },
+          "to": "b",
+          "type": "rel"
+        },
+        "range": {
+          "end": 305,
+          "endColumn": 18,
+          "endLine": 12,
+          "start": 288,
+          "startColumn": 1,
+          "startLine": 12
+        }
+      },
+      {
+        "elementId": "rel:1",
+        "fields": {
+          "descr": {
+            "text": ""
+          },
+          "from": "b",
+          "label": {
+            "text": "Writes"
+          },
+          "techn": {
+            "text": ""
+          },
+          "to": "d",
+          "type": "rel"
+        },
+        "range": {
+          "end": 325,
+          "endColumn": 20,
+          "endLine": 13,
+          "start": 306,
+          "startColumn": 1,
+          "startLine": 13
+        }
+      },
+      {
+        "elementId": "rel:2",
+        "fields": {
+          "descr": {
+            "text": ""
+          },
+          "from": "b",
+          "label": {
+            "text": "Sends e-mails using"
+          },
+          "techn": {
+            "text": "SMTP"
+          },
+          "to": "m",
+          "type": "rel"
+        },
+        "range": {
+          "end": 366,
+          "endColumn": 41,
+          "endLine": 14,
+          "start": 326,
+          "startColumn": 1,
+          "startLine": 14
+        }
+      }
+    ],
+    "shapeInRow": "4",
+    "title": "Phone",
+    "type": "c4"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 10,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 22,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 61,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 22,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 100,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 63,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 136,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 102,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 174,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 138,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 217,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 178,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 246,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 221,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 250,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 248,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 252,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 250,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 288,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 252,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 306,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 288,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 326,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 306,
+        "startColumn": 1,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 367,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 326,
+        "startColumn": 1,
+        "startLine": 14
+      }
+    }
+  ]
+}

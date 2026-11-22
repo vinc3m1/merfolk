@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1005",
+      "message": "The arguments of 'System' are not closed with ')'",
+      "range": {
+        "end": 37,
+        "endColumn": 13,
+        "endLine": 3,
+        "start": 25,
+        "startColumn": 1,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1005",
+      "message": "The arguments of 'System' are not closed with ')'",
+      "range": {
+        "end": 37,
+        "endColumn": 13,
+        "endLine": 3,
+        "start": 25,
+        "startColumn": 1,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

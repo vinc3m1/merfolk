@@ -1,0 +1,80 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    },
+    {
+      "alias": "b",
+      "bgColor": "lightgrey",
+      "label": {
+        "text": "B"
+      },
+      "parentBoundary": "global",
+      "type": {
+        "text": "system"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 2,
+  "c4Type": "C4Context",
+  "diagramType": "c4",
+  "rels": [
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "a",
+      "label": {
+        "text": "Uses"
+      },
+      "lineColor": "green",
+      "offsetX": 31,
+      "offsetY": "-40",
+      "techn": {
+        "text": ""
+      },
+      "textColor": "blue",
+      "to": "s",
+      "type": "rel"
+    }
+  ],
+  "shapes": [
+    {
+      "alias": "a",
+      "bgColor": "red",
+      "borderColor": "#000",
+      "descr": {
+        "text": ""
+      },
+      "fontColor": "white",
+      "label": {
+        "text": "A"
+      },
+      "parentBoundary": "b",
+      "typeC4Shape": {
+        "text": "person"
+      }
+    },
+    {
+      "alias": "s",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "S"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "system"
+      }
+    }
+  ]
+}

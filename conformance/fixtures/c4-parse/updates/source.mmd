@@ -1,0 +1,12 @@
+C4Context
+Boundary(b, "B") {
+  Person(a, "A")
+}
+System(s, "S")
+Rel(a, s, "Uses")
+UpdateElementStyle(a, $bgColor="red", $fontColor="white", $borderColor="#000")
+UpdateElementStyle(b, $bgColor="lightgrey")
+UpdateElementStyle(missing, $bgColor="red")
+UpdateRelStyle(a, s, "blue", "green", " 0x1F ", "-3.7px")
+UpdateRelStyle(a, s, $offsetY="-40")
+UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="0")

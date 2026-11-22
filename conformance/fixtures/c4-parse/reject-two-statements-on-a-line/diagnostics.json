@@ -1,0 +1,45 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected a line break after 'Person( … )', found 'Person'",
+      "range": {
+        "end": 31,
+        "endColumn": 22,
+        "endLine": 2,
+        "start": 25,
+        "startColumn": 16,
+        "startLine": 2
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Expected a C4 statement, found the end of the input",
+      "range": {
+        "end": 40,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 40,
+        "startColumn": 1,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected a line break after 'Person( … )', found 'Person'",
+      "range": {
+        "end": 31,
+        "endColumn": 22,
+        "endLine": 2,
+        "start": 25,
+        "startColumn": 16,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "description": "A space between the keyword and '(' is a lexical error in Mermaid's C4 lexer.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

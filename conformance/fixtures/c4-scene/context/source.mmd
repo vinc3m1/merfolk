@@ -1,0 +1,10 @@
+C4Context
+title System Context
+Enterprise_Boundary(b0, "Bank") {
+  Person(customer, "Customer", "A customer of the bank")
+  System(bank, "Internet Banking", "Lets customers pay")
+}
+System_Ext(mail, "E-mail system", "Microsoft Exchange")
+Rel(customer, bank, "Uses")
+BiRel(bank, mail, "Sends e-mails", "SMTP")
+Rel_Back(mail, customer, "Notifies")

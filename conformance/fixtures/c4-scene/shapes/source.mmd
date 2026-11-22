@@ -1,0 +1,11 @@
+C4Container
+Container(web, "Web", "Kotlin", "Serves pages")
+ContainerDb(db, "Database", "Postgres")
+ContainerQueue(q, "Queue", "Kafka")
+Component(f, "Framed", "Swift", $tags="component")
+Person(p, "User")
+Rel(p, web, "Uses")
+Rel(web, db, "Reads")
+Rel(web, q, "Sends")
+UpdateElementStyle(f, $shape="component")
+UpdateLayoutConfig($c4ShapeInRow="3")

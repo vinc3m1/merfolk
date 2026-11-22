@@ -1,0 +1,103 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Context",
+  "diagramType": "c4",
+  "rels": [
+    {
+      "foo": "bar",
+      "from": "s",
+      "label": {
+        "text": "Uses"
+      },
+      "link": "https://x.test",
+      "to": "c",
+      "type": "rel"
+    }
+  ],
+  "shapes": [
+    {
+      "alias": "s",
+      "label": {
+        "text": "S"
+      },
+      "parentBoundary": "global",
+      "tags": "cylinder",
+      "typeC4Shape": {
+        "text": "system"
+      }
+    },
+    {
+      "alias": "c",
+      "descr": {
+        "text": "Described"
+      },
+      "label": {
+        "text": "C"
+      },
+      "parentBoundary": "global",
+      "sprite": "browser",
+      "typeC4Shape": {
+        "text": "container"
+      }
+    },
+    {
+      "alias": {
+        "alias": "x"
+      },
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Object alias"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "person"
+      }
+    },
+    {
+      "alias": "l",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": {
+          "label": "Object label"
+        }
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "person"
+      }
+    },
+    {
+      "alias": "e",
+      "descr": {
+        "text": "after an empty one"
+      },
+      "label": {
+        "text": ""
+      },
+      "link": "",
+      "parentBoundary": "global",
+      "sprite": "",
+      "tags": "tags",
+      "typeC4Shape": {
+        "text": "person"
+      }
+    }
+  ]
+}

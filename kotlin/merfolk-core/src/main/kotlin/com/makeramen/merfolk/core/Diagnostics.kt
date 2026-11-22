@@ -139,15 +139,20 @@ public class DiagnosticCode private constructor(
         /** A bug in merfolk. The source may be fine. */
         public val INTERNAL_ERROR: DiagnosticCode = DiagnosticCode("MF9001")
 
-        /** Every code: the shared ones in registry order, then each family's own. */
-        public val ALL: List<DiagnosticCode> = listOf(
-            NOT_A_FLOWCHART, INVALID_DIRECTION, UNEXPECTED_TOKEN, UNRECOGNIZED_TEXT, UNTERMINATED,
-            UNKNOWN_SHAPE, INVALID_SHAPE_DATA, INVALID_FRONTMATTER, LINK_STYLE_OUT_OF_RANGE,
-            UNSUPPORTED_STATEMENT, UNSUPPORTED_SHAPE, UNSUPPORTED_EDGE, UNSUPPORTED_SYNTAX, REJECTED_BY_MERMAID,
-            SUBGRAPH_CYCLE, IGNORED_CONFIG, SOURCE_TOO_LONG, TOO_MANY_NODES, TOO_MANY_EDGES, WORK_BUDGET_EXCEEDED,
-            CANCELLED, TOO_LARGE_TO_LAY_OUT, SUBGRAPHS_TOO_DEEP, TOO_MANY_SUBGRAPHS, TOO_MANY_MESSAGES, TOO_MANY_MEMBERS,
-            INVALID_THEME_COLOR, INVALID_STYLE_VALUE, INTERNAL_ERROR,
-        ) + Families.familyCodes
+        /**
+         * Every code: the shared ones in registry order, then each family's own. Built on first use, so
+         * a family's codes (made with [family] while its own object initialises) are in it.
+         */
+        public val ALL: List<DiagnosticCode> by lazy {
+            listOf(
+                NOT_A_FLOWCHART, INVALID_DIRECTION, UNEXPECTED_TOKEN, UNRECOGNIZED_TEXT, UNTERMINATED,
+                UNKNOWN_SHAPE, INVALID_SHAPE_DATA, INVALID_FRONTMATTER, LINK_STYLE_OUT_OF_RANGE,
+                UNSUPPORTED_STATEMENT, UNSUPPORTED_SHAPE, UNSUPPORTED_EDGE, UNSUPPORTED_SYNTAX, REJECTED_BY_MERMAID,
+                SUBGRAPH_CYCLE, IGNORED_CONFIG, SOURCE_TOO_LONG, TOO_MANY_NODES, TOO_MANY_EDGES, WORK_BUDGET_EXCEEDED,
+                CANCELLED, TOO_LARGE_TO_LAY_OUT, SUBGRAPHS_TOO_DEEP, TOO_MANY_SUBGRAPHS, TOO_MANY_MESSAGES, TOO_MANY_MEMBERS,
+                INVALID_THEME_COLOR, INVALID_STYLE_VALUE, INTERNAL_ERROR,
+            ) + Families.familyCodes
+        }
 
         /**
          * A family's own code, such as `MF1101`, for the `CODES` list in its `<Family>Family.kt` (and a

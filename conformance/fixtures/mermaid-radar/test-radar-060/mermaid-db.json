@@ -1,0 +1,24 @@
+{
+  "axes": [
+    {
+      "label": "my-axis",
+      "name": "my-axis"
+    }
+  ],
+  "curves": [
+    {
+      "entries": [
+        1
+      ],
+      "label": "my-curve",
+      "name": "my-curve"
+    }
+  ],
+  "diagramType": "radar",
+  "options": {
+    "graticule": "circle",
+    "min": 0,
+    "showLegend": true,
+    "ticks": 5
+  }
+}

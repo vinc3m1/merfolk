@@ -1,0 +1,68 @@
+{
+  "diagramType": "xychart",
+  "orientation": "horizontal",
+  "plots": [
+    {
+      "data": [
+        [
+          "category1",
+          52
+        ],
+        [
+          "category 2",
+          96
+        ],
+        [
+          "category3",
+          35
+        ],
+        [
+          "category4",
+          10
+        ]
+      ],
+      "title": "sample bat",
+      "type": "bar"
+    },
+    {
+      "data": [
+        [
+          "category1",
+          23
+        ],
+        [
+          "category 2",
+          46
+        ],
+        [
+          "category3",
+          75
+        ],
+        [
+          "category4",
+          43
+        ]
+      ],
+      "title": "",
+      "type": "line"
+    }
+  ],
+  "title": "Basic xychart",
+  "xAxis": {
+    "categories": [
+      "category1",
+      "category 2",
+      "category3",
+      "category4"
+    ],
+    "title": "this is x axis",
+    "type": "band"
+  },
+  "yAxis": {
+    "categories": [],
+    "max": 150,
+    "min": 10,
+    "title": "yaxisText",
+    "type": "linear"
+  }
+}

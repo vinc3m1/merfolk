@@ -1,0 +1,52 @@
+{
+  "diagramType": "xychart",
+  "orientation": "vertical",
+  "plots": [
+    {
+      "data": [
+        [
+          "Q1",
+          25
+        ],
+        [
+          "Q2",
+          45
+        ],
+        [
+          "Q3",
+          72
+        ],
+        [
+          "Q4",
+          90
+        ]
+      ],
+      "pointLabels": [
+        "Launch",
+        "",
+        "",
+        "Target Hit"
+      ],
+      "title": "",
+      "type": "line"
+    }
+  ],
+  "title": "Quarterly Performance",
+  "xAxis": {
+    "categories": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+    ],
+    "title": "",
+    "type": "band"
+  },
+  "yAxis": {
+    "categories": [],
+    "max": 100,
+    "min": 0,
+    "title": "Revenue ($M)",
+    "type": "linear"
+  }
+}

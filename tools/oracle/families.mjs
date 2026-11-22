@@ -595,6 +595,45 @@ function projectQuadrant(db, diagramType) {
   };
 }
 
+// ---- XY chart and radar chart ----
+
+/**
+ * The XY chart DB (`getXYChartData()`): the x-axis (`band`: its categories; `linear`: min and max)
+ * and the y-axis (min and max, Infinity and -Infinity before any data), each with its title; the
+ * plots in source order: `type` (`bar`, `line`), `title`, `data` as the database's `[x, value]` pairs
+ * (a value the series lacks is null), a line's `pointLabels`; and `orientation`, the chart config's
+ * `chartOrientation` as the renderer reads it (`horizontal`, else `vertical`). Numbers that JSON cannot
+ * hold are their String().
+ */
+function projectXyChart(db, diagramType) {
+  const data = db.getXYChartData();
+  const axis = (a) =>
+    a.type === 'band'
+      ? { categories: strList(a.categories), max: null, min: null, title: str(a.title), type: 'band' }
+      : { categories: [], max: plain(a.max), min: plain(a.min), title: str(a.title), type: 'linear' };
+  const plots = data.plots.map((p) => ({
+    data: p.data.map(([x, v]) => [str(x), v === undefined ? null : plain(v)]),
+    pointLabels: Array.isArray(p.pointLabels) ? strList(p.pointLabels) : null,
+    title: str(p.title),
+    type: p.type,
+  }));
+  const orientation = db.getChartConfig().chartOrientation === 'horizontal' ? 'horizontal' : 'vertical';
+  return { ...common(db), diagramType, orientation, plots, xAxis: axis(data.xAxis), yAxis: axis(data.yAxis) };
+}
+
+/**
+ * The radar DB: `axes` (`name`, `label`), `curves` (`name`, `label`, `entries`, in axis order for
+ * entries written with axis names) and `options` (`showLegend`, `ticks` (at most 32), `max` (null
+ * when unset), `min`, `graticule`).
+ */
+function projectRadar(db, diagramType) {
+  const axes = db.getAxes().map((a) => ({ label: str(a.label), name: str(a.name) }));
+  const curves = db.getCurves().map((c) => ({ entries: c.entries.map(plain), label: str(c.label), name: str(c.name) }));
+  const o = db.getOptions();
+  const options = { graticule: str(o.graticule), max: plain(o.max), min: plain(o.min), showLegend: o.showLegend === true, ticks: plain(o.ticks) };
+  return { ...common(db), axes, curves, diagramType, options };
+}
+
 const keep = (extra) => ['diagramType', ...extra];
 
 export const FAMILIES = {
@@ -696,6 +735,25 @@ export const FAMILIES = {
     compact: (p) =>
       strip(p, keep(['points', 'quadrants', 'xAxisLeft', 'xAxisRight', 'yAxisBottom', 'yAxisTop', 'text', 'x', 'y', 'name'])),
     specs: ['packages/mermaid/src/diagrams/quadrant-chart'],
+  },
+  xychart: {
+    diagramTypes: ['xychart'],
+    detectorIds: ['xychart'],
+    project: projectXyChart,
+    // Every axis keeps its type, title and categories; every plot its type, title and data.
+    compact: (p) => strip(p, keep(['orientation', 'plots', 'xAxis', 'yAxis', 'type', 'title', 'categories', 'data'])),
+    specs: ['packages/mermaid/src/diagrams/xychart'],
+  },
+  radar: {
+    diagramTypes: ['radar'],
+    detectorIds: ['radar'],
+    project: projectRadar,
+    // Every axis and curve keeps its name and label, every curve its entries; the options all of theirs but an unset max.
+    compact: (p) => strip(p, keep(['axes', 'curves', 'options', 'name', 'label', 'entries', 'graticule', 'min', 'showLegend', 'ticks']), ['min']),
+    specs: ['packages/mermaid/src/diagrams/radar'],
+    // The Langium grammar's own tests, which call the parser package's `radarParse` helper.
+    tests: ['packages/parser/tests/radar.test.ts'],
+    recordCalls: ['radarParse'],
   },
 };
 

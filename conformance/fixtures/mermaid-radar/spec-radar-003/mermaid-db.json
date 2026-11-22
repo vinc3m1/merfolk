@@ -1,0 +1,12 @@
+{
+  "axes": [],
+  "curves": [],
+  "diagramType": "radar",
+  "options": {
+    "graticule": "polygon",
+    "max": 10,
+    "min": 1,
+    "showLegend": false,
+    "ticks": 10
+  }
+}

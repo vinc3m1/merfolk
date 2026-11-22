@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/platform/dev-diagrams/diagrams/xychart/should-drop-the-title-when-the-chart-is-too-short.mmd (frontmatter removed)"
+  ],
+  "description": "XY chart end-to-end test, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/should-drop-the-title-when-the-chart-is-too-short.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

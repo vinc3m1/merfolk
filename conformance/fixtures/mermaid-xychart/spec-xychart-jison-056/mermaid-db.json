@@ -1,0 +1,39 @@
+{
+  "diagramType": "xychart",
+  "orientation": "vertical",
+  "plots": [
+    {
+      "data": [
+        [
+          "1",
+          10
+        ],
+        [
+          "2",
+          20
+        ]
+      ],
+      "pointLabels": [
+        "A",
+        "B"
+      ],
+      "title": "My Line",
+      "type": "line"
+    }
+  ],
+  "title": null,
+  "xAxis": {
+    "categories": [],
+    "max": 2,
+    "min": 1,
+    "title": "xAxisName",
+    "type": "linear"
+  },
+  "yAxis": {
+    "categories": [],
+    "max": 20,
+    "min": 10,
+    "title": "yAxisName",
+    "type": "linear"
+  }
+}

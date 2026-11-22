@@ -1,0 +1,34 @@
+{
+  "axes": [
+    {
+      "label": "A",
+      "name": "A"
+    },
+    {
+      "label": "B",
+      "name": "B"
+    },
+    {
+      "label": "C",
+      "name": "C"
+    }
+  ],
+  "curves": [
+    {
+      "entries": [
+        1,
+        2,
+        3
+      ],
+      "label": "mycurve",
+      "name": "mycurve"
+    }
+  ],
+  "diagramType": "radar",
+  "options": {
+    "graticule": "circle",
+    "min": 0,
+    "showLegend": true,
+    "ticks": 5
+  }
+}

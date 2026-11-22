@@ -1,0 +1,9 @@
+{
+  "description": "Bar+line chart whose y-axis declares only a numeric range (4000 --> 11000) with no title string, verifying the y-axis title is optional and the chart still lays out correctly without it.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/y-axis-title-not-required.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

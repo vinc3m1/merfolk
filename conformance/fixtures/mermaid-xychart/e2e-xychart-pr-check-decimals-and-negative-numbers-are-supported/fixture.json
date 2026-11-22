@@ -1,0 +1,9 @@
+{
+  "description": "Minimal xychart with a y-axis range spanning negative to positive values (-2.4 to 3.5) and a single line series containing a mix of decimal and negative data points, verifying decimal/negative number parsing.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/pr-check/decimals-and-negative-numbers-are-supported.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

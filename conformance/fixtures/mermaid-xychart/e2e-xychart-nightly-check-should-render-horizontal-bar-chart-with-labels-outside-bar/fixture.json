@@ -1,0 +1,16 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/should-render-horizontal-bar-chart-without-labels-by-default.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/should-render-vertical-bar-chart-with-labels-outside-bar.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/should-render-vertical-bar-chart-without-labels-by-default.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/pr-check/should-render-horizontal-bar-chart-with-labels.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/pr-check/should-render-vertical-bar-chart-with-labels.mmd (frontmatter removed)"
+  ],
+  "description": "Horizontal bar chart with showDataLabel and showDataLabelOutsideBar both enabled, verifying data labels are positioned outside the end of each bar rather than inside it, in horizontal orientation.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/should-render-horizontal-bar-chart-with-labels-outside-bar.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

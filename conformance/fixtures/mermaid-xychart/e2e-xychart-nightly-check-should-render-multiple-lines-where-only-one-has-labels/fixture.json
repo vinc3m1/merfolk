@@ -1,0 +1,9 @@
+{
+  "description": "Two overlapping line series where the first has no point labels at all and the second has labels only on its first and last points (\"Start\", \"Peak\"), verifying labeled and unlabeled series can coexist in the same chart.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/should-render-multiple-lines-where-only-one-has-labels.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

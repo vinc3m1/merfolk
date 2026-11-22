@@ -1,0 +1,74 @@
+{
+  "diagramType": "xychart",
+  "orientation": "vertical",
+  "plots": [
+    {
+      "data": [
+        [
+          "Q1",
+          20
+        ],
+        [
+          "Q2",
+          40
+        ],
+        [
+          "Q3",
+          60
+        ],
+        [
+          "Q4",
+          80
+        ]
+      ],
+      "title": "",
+      "type": "line"
+    },
+    {
+      "data": [
+        [
+          "Q1",
+          30
+        ],
+        [
+          "Q2",
+          50
+        ],
+        [
+          "Q3",
+          70
+        ],
+        [
+          "Q4",
+          95
+        ]
+      ],
+      "pointLabels": [
+        "Start",
+        "",
+        "",
+        "Peak"
+      ],
+      "title": "",
+      "type": "line"
+    }
+  ],
+  "title": "Comparison",
+  "xAxis": {
+    "categories": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+    ],
+    "title": "",
+    "type": "band"
+  },
+  "yAxis": {
+    "categories": [],
+    "max": 100,
+    "min": 0,
+    "title": "Value",
+    "type": "linear"
+  }
+}

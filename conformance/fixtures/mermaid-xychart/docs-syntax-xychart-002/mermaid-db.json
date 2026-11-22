@@ -1,0 +1,116 @@
+{
+  "diagramType": "xychart",
+  "orientation": "vertical",
+  "plots": [
+    {
+      "data": [
+        [
+          "90d",
+          48.1
+        ],
+        [
+          "60d",
+          41.5
+        ],
+        [
+          "30d",
+          45.7
+        ],
+        [
+          "7d",
+          72.8
+        ],
+        [
+          "1d",
+          67.7
+        ],
+        [
+          "Current",
+          59.9
+        ]
+      ],
+      "title": "avg",
+      "type": "line"
+    },
+    {
+      "data": [
+        [
+          "90d",
+          38.2
+        ],
+        [
+          "60d",
+          36.8
+        ],
+        [
+          "30d",
+          39.7
+        ],
+        [
+          "7d",
+          54.5
+        ],
+        [
+          "1d",
+          49
+        ],
+        [
+          "Current",
+          38.4
+        ]
+      ],
+      "title": "p50",
+      "type": "line"
+    },
+    {
+      "data": [
+        [
+          "90d",
+          112.2
+        ],
+        [
+          "60d",
+          75.3
+        ],
+        [
+          "30d",
+          103
+        ],
+        [
+          "7d",
+          177
+        ],
+        [
+          "1d",
+          180.2
+        ],
+        [
+          "Current",
+          109.4
+        ]
+      ],
+      "title": "p95",
+      "type": "line"
+    }
+  ],
+  "title": "An Example Chart",
+  "xAxis": {
+    "categories": [
+      "90d",
+      "60d",
+      "30d",
+      "7d",
+      "1d",
+      "Current"
+    ],
+    "title": "",
+    "type": "band"
+  },
+  "yAxis": {
+    "categories": [],
+    "max": 198.2,
+    "min": 0,
+    "title": "Seconds",
+    "type": "linear"
+  }
+}

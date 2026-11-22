@@ -1,0 +1,112 @@
+{
+  "diagramType": "xychart",
+  "orientation": "vertical",
+  "plots": [
+    {
+      "data": [
+        [
+          "Category 1",
+          10
+        ],
+        [
+          "Category 2",
+          20
+        ],
+        [
+          "Category 3",
+          30
+        ],
+        [
+          "Category 4",
+          40
+        ]
+      ],
+      "title": "",
+      "type": "line"
+    },
+    {
+      "data": [
+        [
+          "Category 1",
+          20
+        ],
+        [
+          "Category 2",
+          30
+        ],
+        [
+          "Category 3",
+          25
+        ],
+        [
+          "Category 4",
+          35
+        ]
+      ],
+      "title": "",
+      "type": "bar"
+    },
+    {
+      "data": [
+        [
+          "Category 1",
+          15
+        ],
+        [
+          "Category 2",
+          25
+        ],
+        [
+          "Category 3",
+          20
+        ],
+        [
+          "Category 4",
+          30
+        ]
+      ],
+      "title": "",
+      "type": "bar"
+    },
+    {
+      "data": [
+        [
+          "Category 1",
+          5
+        ],
+        [
+          "Category 2",
+          15
+        ],
+        [
+          "Category 3",
+          25
+        ],
+        [
+          "Category 4",
+          35
+        ]
+      ],
+      "title": "",
+      "type": "line"
+    }
+  ],
+  "title": "Different Colors in xyChart",
+  "xAxis": {
+    "categories": [
+      "Category 1",
+      "Category 2",
+      "Category 3",
+      "Category 4"
+    ],
+    "title": "categoriesX",
+    "type": "band"
+  },
+  "yAxis": {
+    "categories": [],
+    "max": 50,
+    "min": 0,
+    "title": "valuesY",
+    "type": "linear"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "description": "A 19-month bar chart of git commit counts, with x-axis labels shown and labelRotation set to 45 — checks that a rotation within the allowed range is applied as-is to each x-axis label.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/rotated-label-45-degrees.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

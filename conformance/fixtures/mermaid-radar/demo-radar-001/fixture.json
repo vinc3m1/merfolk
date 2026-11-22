@@ -1,0 +1,10 @@
+{
+  "description": "Radar chart demo page example, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "reject",
+  "mermaidError": "Parsing failed: Lexer error on line 19, column 1: unexpected character: -><<- at offset: 393, skipped 2 characters.",
+  "provenance": "mermaid-js/mermaid@12.2.0 demos/radar.html block 1",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/should-render-a-single-bar-with-label-for-a-vertical-xy-chart.mmd (frontmatter removed)"
+  ],
+  "description": "Edge-case chart with a single category and a single bar value (75) in horizontal orientation with showDataLabel enabled, verifying data-label placement is correct when there is only one bar to lay out.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/should-render-a-single-bar-with-label-for-a-horizontal-xy-chart.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

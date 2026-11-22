@@ -1,0 +1,9 @@
+{
+  "description": "Comprehensive xyChart config (dimensions, title/axis padding and font sizes, tick length/width, plot border width, horizontal orientation, and plotReservedSpacePercent) applied via an inline `%%{init: ...}%%` directive rather than YAML frontmatter, verifying the directive config path works.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/should-use-all-the-config-from-directive.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

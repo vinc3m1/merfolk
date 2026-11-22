@@ -1,0 +1,9 @@
+{
+  "description": "Xychart with no title or axis declarations, stacking four line series and two bar series together to verify that multiple overlapping plots of mixed types render correctly in a single chart.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/pr-check/multiple-plots-can-be-rendered.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

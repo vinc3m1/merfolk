@@ -1,0 +1,9 @@
+{
+  "description": "A minimal xychart with a line and a bar plot sharing an x-axis range of 0 --> 2, verifying evenly-spaced data points render without error.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/correct-distances-between-data-points.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

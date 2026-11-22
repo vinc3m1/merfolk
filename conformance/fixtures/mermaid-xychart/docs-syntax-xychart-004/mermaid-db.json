@@ -1,0 +1,56 @@
+{
+  "diagramType": "xychart",
+  "orientation": "vertical",
+  "plots": [
+    {
+      "data": [
+        [
+          "comedy",
+          12
+        ],
+        [
+          "romance",
+          2
+        ],
+        [
+          "mystery",
+          20
+        ],
+        [
+          "crime",
+          25
+        ],
+        [
+          "non fiction",
+          17
+        ],
+        [
+          "other",
+          24
+        ]
+      ],
+      "title": "",
+      "type": "bar"
+    }
+  ],
+  "title": "Genres in top 100 book survey of 2025",
+  "xAxis": {
+    "categories": [
+      "comedy",
+      "romance",
+      "mystery",
+      "crime",
+      "non fiction",
+      "other"
+    ],
+    "title": "",
+    "type": "band"
+  },
+  "yAxis": {
+    "categories": [],
+    "max": 30,
+    "min": 0,
+    "title": "Number of Books",
+    "type": "linear"
+  }
+}

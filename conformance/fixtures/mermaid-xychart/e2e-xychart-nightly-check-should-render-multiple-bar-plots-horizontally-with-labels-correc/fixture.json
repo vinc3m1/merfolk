@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/pr-check/should-render-multiple-bar-plots-vertically-with-labels-correctly.mmd (frontmatter removed)"
+  ],
+  "description": "Horizontal-orientation bar chart with showDataLabel enabled over a small three-category dataset, verifying bar data labels position correctly at the end of each horizontal bar.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/should-render-multiple-bar-plots-horizontally-with-labels-correctly.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

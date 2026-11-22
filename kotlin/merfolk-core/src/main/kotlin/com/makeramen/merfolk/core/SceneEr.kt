@@ -199,8 +199,20 @@ internal object SceneEr {
         }
     }
 
-    /** Text as drawn: `<br>` as a line break; in attribute cells, `~T~` as `<T>` (Mermaid's parseGenericTypes). */
-    fun display(s: String, generics: Boolean): String = MermaidLexing.breakLines(if (generics) genericTypes(s) else s)
+    /**
+     * Text as drawn: Mermaid's `createText` reads every ER text as Markdown (marked: `**strong**`,
+     * `*em*`), `<br>` as a line break; with [generics] (attribute cells, and the name of an entity with
+     * attributes: erBox's `addText`), `~T~` as `<T>` first (Mermaid's parseGenericTypes). When that
+     * changes the text, addText's work-around sets the label's `textContent` after rendering, which
+     * leaves the text and drops the styles.
+     */
+    fun display(s: String, generics: Boolean): MarkdownText {
+        val typed = if (generics) genericTypes(s) else s
+        val drawn = MarkdownLabel.parse(MermaidLexing.breakLines(MermaidLexing.jsTrim(typed)))
+        return if (typed == s) drawn else MarkdownText(drawn.text, emptyList())
+    }
+
+    private fun request(t: MarkdownText, size: Double, maxWidth: Double, weight: Int): TextRequest = TextRequest(t.text, size, maxWidth, weight, t.spans)
 
     private fun tildes(s: String): Int {
         var n = 0
@@ -283,16 +295,16 @@ internal object SceneEr {
             val size = style.fontSize ?: m.fontSize
             val weight = style.fontWeight ?: SceneBuilder.LABEL_WEIGHT
             nodeAt[i] = requests.size
-            requests.add(TextRequest(display(e.label, false), size, Double.POSITIVE_INFINITY, weight))
+            requests.add(request(display(e.label, e.attributes.isNotEmpty()), size, Double.POSITIVE_INFINITY, weight))
             cellStart[i] = cells.size
             for (a in e.attributes) {
                 val texts = arrayOf(display(a.type, true), display(a.name, true), display(a.keys.joinToString(","), true), display(a.comment, true))
                 for (t in texts) {
-                    if (t.isEmpty()) {
+                    if (t.text.isEmpty()) {
                         cells.add(-1)
                     } else {
                         cells.add(requests.size)
-                        requests.add(TextRequest(t, size, Double.POSITIVE_INFINITY, weight))
+                        requests.add(request(t, size, Double.POSITIVE_INFINITY, weight))
                     }
                 }
             }
@@ -304,7 +316,7 @@ internal object SceneEr {
                 edgeAt[k] = -1
             } else {
                 edgeAt[k] = requests.size
-                requests.add(TextRequest(display(label, false), m.fontSize, m.edgeLabelMaxWidth, SceneBuilder.LABEL_WEIGHT))
+                requests.add(request(display(label, false), m.fontSize, m.edgeLabelMaxWidth, SceneBuilder.LABEL_WEIGHT))
             }
         }
         val titleAt = IntArray(drawn.subgraphs.size)
@@ -314,7 +326,7 @@ internal object SceneEr {
                 titleAt[j] = -1
             } else {
                 titleAt[j] = requests.size
-                requests.add(TextRequest(display(title, false), m.fontSize, Double.POSITIVE_INFINITY, SceneBuilder.LABEL_WEIGHT))
+                requests.add(request(display(title, false), m.fontSize, Double.POSITIVE_INFINITY, SceneBuilder.LABEL_WEIGHT))
             }
         }
         return Requests(requests, nodeAt, cellStart, cells.toIntArray(), edgeAt, titleAt)
@@ -779,7 +791,7 @@ internal object SceneEr {
             }
             var spoken = endLabel(drawn, from) + " to " + endLabel(drawn, to) + ", " + words(r.cardB) + " to " + words(r.cardA)
             if (!r.identifying) spoken += ", non-identifying"
-            if (r.role.isNotEmpty()) spoken += ": " + speakable(r.role)
+            if (r.role.isNotEmpty()) spoken += ": " + speakable(r.role, false)
             edgeElements.add(
                 SceneElement(r.elementId, ElementKind.EDGE, boundsOf(bounds), HitShape.Polyline(hit, width / 2.0), label, spoken, reading[nn + nc + e], null, r.range),
             )
@@ -858,7 +870,7 @@ internal object SceneEr {
             val s = drawn.subgraphs[j]
             val box = layout.clusters[j].box
             val parent = flow.clusters[j].parent?.let { p -> clusterIndex[p]?.let { flow.clusters[it].elementId } }
-            clusterElements.add(SceneElement(s.elementId, ElementKind.CLUSTER, box, HitShape.RoundedRect(box, 0.0), null, speakable(s.title), reading[nn + j], parent, s.range))
+            clusterElements.add(SceneElement(s.elementId, ElementKind.CLUSTER, box, HitShape.RoundedRect(box, 0.0), null, speakable(s.title, false), reading[nn + j], parent, s.range))
         }
 
         val ops = ArrayList<DrawOp>(clusterOps.size + edgeOps.size + titleOps.size + labelOps.size + nodeOps.size)
@@ -909,24 +921,25 @@ internal object SceneEr {
 
     /** What an entity is read as: its name, then its attributes. */
     private fun spokenEntity(e: ErEntity): String {
-        val b = StringBuilder(speakable(e.label))
+        val b = StringBuilder(speakable(e.label, e.attributes.isNotEmpty()))
         for (k in e.attributes.indices) {
             val a = e.attributes[k]
             b.append(if (k == 0) ": " else ", ")
-            b.append(speakable(genericTypes(a.type))).append(' ').append(speakable(genericTypes(a.name)))
+            b.append(speakable(a.type, true)).append(' ').append(speakable(a.name, true))
             if (a.keys.isNotEmpty()) b.append(" (").append(a.keys.joinToString(", ")).append(')')
-            if (a.comment.isNotEmpty()) b.append(", ").append(speakable(a.comment))
+            if (a.comment.isNotEmpty()) b.append(", ").append(speakable(a.comment, true))
         }
         return b.toString()
     }
 
     private fun endLabel(drawn: Drawn, end: Int): String {
         if (end < 0) return ""
-        if (end < drawn.entities.size) return speakable(drawn.entities[end].label)
-        return speakable(drawn.subgraphs[end - drawn.entities.size].title)
+        if (end < drawn.entities.size) return speakable(drawn.entities[end].label, drawn.entities[end].attributes.isNotEmpty())
+        return speakable(drawn.subgraphs[end - drawn.entities.size].title, false)
     }
 
-    private fun speakable(s: String): String = MermaidLexing.breakLines(s).replace('\n', ' ')
+    /** [s] as read aloud: as drawn ([display]), on one line. */
+    private fun speakable(s: String, generics: Boolean): String = display(s, generics).text.replace('\n', ' ')
 
     private fun literal(color: Rgba?): ColorRef? = if (color == null) null else ColorRef.Literal(color)
 

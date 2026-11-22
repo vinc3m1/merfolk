@@ -211,8 +211,20 @@ enum SceneEr {
         }
     }
 
-    /// Text as drawn: `<br>` as a line break; in attribute cells, `~T~` as `<T>` (Mermaid's parseGenericTypes).
-    static func display(_ s: String, _ generics: Bool) -> String { MermaidLexing.breakLines(generics ? genericTypes(s) : s) }
+    /// Text as drawn: Mermaid's `createText` reads every ER text as Markdown (marked: `**strong**`,
+    /// `*em*`), `<br>` as a line break; with `generics` (attribute cells, and the name of an entity with
+    /// attributes: erBox's `addText`), `~T~` as `<T>` first (Mermaid's parseGenericTypes). When that
+    /// changes the text, addText's work-around sets the label's `textContent` after rendering, which
+    /// leaves the text and drops the styles.
+    static func display(_ s: String, _ generics: Bool) -> MarkdownText {
+        let typed = generics ? genericTypes(s) : s
+        let drawn = MarkdownLabel.parse(MermaidLexing.breakLines(MermaidLexing.jsTrim(typed)))
+        return Array(typed.utf16) == Array(s.utf16) ? drawn : MarkdownText(text: drawn.text, spans: [])
+    }
+
+    private static func request(_ t: MarkdownText, _ size: Double, _ maxWidth: Double, _ weight: Int) -> TextRequest {
+        TextRequest(t.text, size: size, maxWidth: maxWidth, weight: weight, spans: t.spans)
+    }
 
     private static func tildes(_ s: [UInt16]) -> Int {
         var n = 0
@@ -296,16 +308,16 @@ enum SceneEr {
             let size = style.fontSize ?? m.fontSize
             let weight = style.fontWeight ?? SceneBuilder.labelWeight
             nodeAt[i] = requests.count
-            requests.append(TextRequest(display(e.label, false), size: size, maxWidth: .infinity, weight: weight))
+            requests.append(request(display(e.label, !e.attributes.isEmpty), size, .infinity, weight))
             cellStart[i] = cells.count
             for a in e.attributes {
                 let texts = [display(a.type, true), display(a.name, true), display(a.keys.joined(separator: ","), true), display(a.comment, true)]
                 for t in texts {
-                    if t.isEmpty {
+                    if t.text.isEmpty {
                         cells.append(-1)
                     } else {
                         cells.append(requests.count)
-                        requests.append(TextRequest(t, size: size, maxWidth: .infinity, weight: weight))
+                        requests.append(request(t, size, .infinity, weight))
                     }
                 }
             }
@@ -314,7 +326,7 @@ enum SceneEr {
         for k in drawn.flow.edges.indices {
             if let label = drawn.flow.edges[k].label {
                 edgeAt[k] = requests.count
-                requests.append(TextRequest(display(label, false), size: m.fontSize, maxWidth: m.edgeLabelMaxWidth, weight: SceneBuilder.labelWeight))
+                requests.append(request(display(label, false), m.fontSize, m.edgeLabelMaxWidth, SceneBuilder.labelWeight))
             } else {
                 edgeAt[k] = -1
             }
@@ -326,7 +338,7 @@ enum SceneEr {
                 titleAt[j] = -1
             } else {
                 titleAt[j] = requests.count
-                requests.append(TextRequest(display(title, false), size: m.fontSize, maxWidth: .infinity, weight: SceneBuilder.labelWeight))
+                requests.append(request(display(title, false), m.fontSize, .infinity, SceneBuilder.labelWeight))
             }
         }
         return Requests(requests: requests, nodeAt: nodeAt, cellStart: cellStart, cellAt: cells, edgeAt: edgeAt, titleAt: titleAt)
@@ -803,7 +815,7 @@ enum SceneEr {
             }
             var spoken = endLabel(drawn, from) + " to " + endLabel(drawn, to) + ", " + words(r.cardB) + " to " + words(r.cardA)
             if !r.identifying { spoken += ", non-identifying" }
-            if !r.role.isEmpty { spoken += ": " + speakable(r.role) }
+            if !r.role.isEmpty { spoken += ": " + speakable(r.role, false) }
             edgeElements.append(
                 SceneElement(
                     r.elementId, .edge, boundsOf(bounds), .polyline(HitShape.Polyline(hit, width / 2.0)), labelBox, spoken,
@@ -901,7 +913,7 @@ enum SceneEr {
             var parent: String?
             if let p = flow.clusters[j].parent, let k = clusterIndex[key(p)] { parent = flow.clusters[k].elementId }
             clusterElements.append(
-                SceneElement(s.elementId, .cluster, box, .roundedRect(HitShape.RoundedRect(box, 0.0)), nil, speakable(s.title), reading[nn + j], parent, s.range)
+                SceneElement(s.elementId, .cluster, box, .roundedRect(HitShape.RoundedRect(box, 0.0)), nil, speakable(s.title, false), reading[nn + j], parent, s.range)
             )
         }
 
@@ -958,27 +970,28 @@ enum SceneEr {
 
     /// What an entity is read as: its name, then its attributes.
     private static func spokenEntity(_ e: ErEntity) -> String {
-        var b = speakable(e.label)
+        var b = speakable(e.label, !e.attributes.isEmpty)
         for k in e.attributes.indices {
             let a = e.attributes[k]
             b += k == 0 ? ": " : ", "
-            b += speakable(genericTypes(a.type)) + " " + speakable(genericTypes(a.name))
+            b += speakable(a.type, true) + " " + speakable(a.name, true)
             if !a.keys.isEmpty { b += " (" + a.keys.joined(separator: ", ") + ")" }
-            if !a.comment.isEmpty { b += ", " + speakable(a.comment) }
+            if !a.comment.isEmpty { b += ", " + speakable(a.comment, true) }
         }
         return b
     }
 
     private static func endLabel(_ drawn: Drawn, _ end: Int) -> String {
         if end < 0 { return "" }
-        if end < drawn.entities.count { return speakable(drawn.entities[end].label) }
+        if end < drawn.entities.count { return speakable(drawn.entities[end].label, !drawn.entities[end].attributes.isEmpty) }
         let j = end - drawn.entities.count
-        return j < drawn.subgraphs.count ? speakable(drawn.subgraphs[j].title) : ""
+        return j < drawn.subgraphs.count ? speakable(drawn.subgraphs[j].title, false) : ""
     }
 
-    private static func speakable(_ s: String) -> String {
+    /// `s` as read aloud: as drawn (``display(_:_:)``), on one line.
+    private static func speakable(_ s: String, _ generics: Bool) -> String {
         var out: [UInt16] = []
-        for c in MermaidLexing.breakLines(s).utf16 { out.append(c == ch("\n") ? ch(" ") : c) }
+        for c in display(s, generics).text.utf16 { out.append(c == ch("\n") ? ch(" ") : c) }
         return utf16String(out)
     }
 

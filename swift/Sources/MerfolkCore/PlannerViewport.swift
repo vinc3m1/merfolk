@@ -14,6 +14,11 @@ package enum LayoutPolicy: Hashable, Sendable {
     /// top-level left-to-right or right-to-left flowchart turned to run down, each only when the
     /// diagram does not fit at readable size otherwise. Every adaptation is in the report.
     case adaptive
+
+    /// A sequence diagram as a transcript (layout strategy doc, section 4.2, outline mode): one row per
+    /// message, `Alice → Bob: Hello`, with the participants first, notes in place and blocks as
+    /// indented sections, wrapped to the viewport's width. Other families draw as `adaptive`.
+    case transcript
 }
 
 /// A band of view widths the planner treats alike. It plans for the band's `floor`, the narrowest
@@ -129,4 +134,8 @@ package enum Adaptations {
 
     /// A top-level LR flowchart drawn TB, or RL drawn BT (``AdaptationReport/direction``).
     package static let flipDirection = "flipDirection"
+
+    /// A sequence diagram drawn without the participants' bottom row (Mermaid's `mirrorActors`): the
+    /// view keeps the top row in sight instead (``Scene/stickyHeader``).
+    package static let hideFooter = "hideFooter"
 }

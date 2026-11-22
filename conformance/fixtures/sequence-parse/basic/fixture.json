@@ -2,12 +2,6 @@
   "description": "Messages between participants a message names first, with text after the colon.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

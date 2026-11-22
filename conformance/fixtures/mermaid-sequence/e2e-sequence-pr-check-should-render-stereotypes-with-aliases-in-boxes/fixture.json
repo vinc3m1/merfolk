@@ -2,12 +2,6 @@
   "description": "Three box-grouped layers (Frontend, Backend, Data) where every participant has both a type stereotype (actor/boundary/control/database/entity) and a human-readable alias, combining stereotypes-with-aliases with box grouping.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/pr-check/should-render-stereotypes-with-aliases-in-boxes.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -5,12 +5,6 @@
   "description": "Sequence diagram with `sequence.messageAlign: left`, where each message contains explicit `<br>` line breaks, verifying that multi-line message text is left-aligned as configured.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-multi-line-messages-aligned-to-the-left-when-configured.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

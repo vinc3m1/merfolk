@@ -2,12 +2,6 @@
   "description": "Two boxed groups, every participant type, an alt with a nested par and loop, rendered under default config (no theme/look override) — companion to the redux/neo-themed variants of the same diagram.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/v2-complex-sequence-with-all-features.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

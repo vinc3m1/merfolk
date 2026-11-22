@@ -2,12 +2,6 @@
   "description": "Baseline smoke test for the `actor` keyword, rendering two participants as actor symbols (stick figures) instead of the default participant boxes.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-be-possible-to-use-actor-symbols-instead-of-boxes.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

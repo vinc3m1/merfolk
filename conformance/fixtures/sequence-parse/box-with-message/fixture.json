@@ -2,9 +2,6 @@
   "description": "Only participants can be declared in a box.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "reject",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

@@ -6,12 +6,6 @@
   },
   "mermaid": "accept",
   "mermaidException": "Mermaid has no participant limit",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

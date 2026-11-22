@@ -2,12 +2,6 @@
   "description": "Autonumbering configured with a decimal start value and a decimal step (`autonumber 10.1 .01`), checking that fractional sequence numbers render and increment correctly.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-a-sequence-diagram-with-sequence-numbers-that-are-decimals-and-increase-by-a-decimal-value.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

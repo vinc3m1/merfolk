@@ -2,9 +2,6 @@
   "description": "A message with - from a participant that is not active (MF1101): the message stays in lenient mode.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "reject",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

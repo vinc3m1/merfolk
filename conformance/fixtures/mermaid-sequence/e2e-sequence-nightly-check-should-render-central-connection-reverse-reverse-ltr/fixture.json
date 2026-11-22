@@ -2,12 +2,6 @@
   "description": "Reverse-position central connection (circle at source only) applied to the reverse half-arrow family (`/|-`, `\\|-`, `//-`, `\\\\-` and their dotted forms), with Bob as sender labeled LTR -- the reverse-arrow counterpart of \"-reverse-normal-ltr\", part of a matched LTR/RTL pair.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-central-connection-reverse-reverse-ltr.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

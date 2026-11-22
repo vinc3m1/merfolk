@@ -2,12 +2,6 @@
   "description": "Reverse-position central connection (circle at the source only, `()->>`) applied to the \"normal\" arrow family (solid, dotted, open, cross, close), with Alice as sender (LTR) -- part of a matched LTR/RTL pair.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-central-connection-reverse-normal-ltr.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

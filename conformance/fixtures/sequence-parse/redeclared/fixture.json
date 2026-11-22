@@ -2,12 +2,6 @@
   "description": "A participant declared again: the alias is replaced and its links reset, as SequenceDB.addActor does.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

@@ -2,12 +2,6 @@
   "description": "Solid half-arrowhead in the top half with the head reversed onto the source (`/|--`), dotted line, from Alice to John.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-solid-half-arrow-top-reverse-dotted.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

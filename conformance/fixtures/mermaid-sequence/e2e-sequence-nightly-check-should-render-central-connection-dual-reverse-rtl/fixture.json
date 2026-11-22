@@ -2,12 +2,6 @@
   "description": "Same dual central-connection circles on the reverse half-arrow family as the \"-ltr\" sibling, but with Alice as sender labeled RTL.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-central-connection-dual-reverse-rtl.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

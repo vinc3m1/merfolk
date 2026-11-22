@@ -2,12 +2,6 @@
   "description": "Sequence diagram covering autonumber, a \"par\"/\"and\" parallel block, nested activations, and a note, with an accTitle/accDescr pair, rendered under the \"neutral\" theme via an in-body %%{init}%% directive.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/neutral-theme.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

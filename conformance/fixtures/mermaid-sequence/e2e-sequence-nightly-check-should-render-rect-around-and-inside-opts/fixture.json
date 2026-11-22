@@ -2,12 +2,6 @@
   "description": "No-frontmatter sequence diagram nesting `rect` background blocks both around and inside two separate `opt` blocks: the first opt is wrapped by an outer rect and also contains a nested rect, while the second opt contains only a nested rect, checking that rect coloring composes correctly across multiple opt fragments.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-rect-around-and-inside-opts.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

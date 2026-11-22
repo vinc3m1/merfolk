@@ -2,12 +2,6 @@
   "description": "Solid half-arrowhead pointing into the bottom half only (`--|/`), dotted line, sent from Alice to John three times.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-solid-half-arrow-bottom-dotted.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -2,12 +2,6 @@
   "description": "No-frontmatter sequence diagram using the per-message `:wrap:` inline text modifier (rather than a global `sequence.wrap` config) on a long message sent from the right actor (Bob) back to the left actor (Alice), the mirror image of the sibling \"-to-the-left-to-one-to-the-right\" fixture, checking inline wrap for a right-to-left message.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-long-messages-wrapped-inline-from-an-actor-to-the-right-to-one-to-the-left.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

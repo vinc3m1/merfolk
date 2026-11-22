@@ -2,12 +2,6 @@
   "description": "link, links and properties: the link menu as data in Mermaid's key order; details reads from the web page, so nothing.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

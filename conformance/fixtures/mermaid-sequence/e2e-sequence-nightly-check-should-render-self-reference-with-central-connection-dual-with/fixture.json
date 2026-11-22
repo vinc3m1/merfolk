@@ -2,12 +2,6 @@
   "description": "Self-referencing arrows across all five message-line styles (solid, dotted, open, cross, async/close) each with a circle marker at both ends of the loop, autonumber enabled.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-self-reference-with-central-connection-dual-with-autonumber.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

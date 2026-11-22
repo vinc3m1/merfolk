@@ -3,12 +3,6 @@
   "licence": "MIT",
   "mermaid": "reject",
   "mermaidError": "missed comma between flow collection entries (2:9)",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/diagrams/sequence/sequenceDiagram.spec.js parse call 122",
   "stages": [
     "mermaidDb"

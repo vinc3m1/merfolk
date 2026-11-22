@@ -2,12 +2,6 @@
   "description": "Same sibling-and-nested `opt` blocks with long overflowing titles as the \"-overflowing\" variant, but with `wrap: true` set via an init directive so the long titles wrap instead of overflowing.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-a-single-and-nested-opt-with-long-test-wrapping.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

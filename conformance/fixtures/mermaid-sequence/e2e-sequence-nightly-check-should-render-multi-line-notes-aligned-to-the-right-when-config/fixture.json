@@ -2,12 +2,6 @@
   "description": "Sequence diagram with `sequence.noteAlign: right`, where a `note left of` contains explicit `<br>` line breaks, verifying that multi-line note text is right-aligned as configured.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-multi-line-notes-aligned-to-the-right-when-configured.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

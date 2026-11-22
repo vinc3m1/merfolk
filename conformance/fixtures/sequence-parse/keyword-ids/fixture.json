@@ -2,12 +2,6 @@
   "description": "Ids that start with a keyword or are one where the lexer allows it: Link as a receiver, end-user split by end, options.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

@@ -2,12 +2,6 @@
   "description": "No-frontmatter sequence diagram using the per-note `:wrap:` inline text modifier on a very long `Note right of` text, checking that the inline wrap directive forces wrapping for that one note.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-long-notes-wrapped-inline-right-of-actor.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

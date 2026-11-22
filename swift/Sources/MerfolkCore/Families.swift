@@ -57,7 +57,9 @@ enum Families {
         policy: LayoutPolicy, prior: AdaptationDecision?
     ) -> SceneResult {
         switch model {
-        case .flowchart(let m): flowchartScene(m, measurer, theme, control, viewport: viewport, policy: policy, prior: prior)
+        // Flowcharts have no transcript: they draw adaptive.
+        case .flowchart(let m):
+            flowchartScene(m, measurer, theme, control, viewport: viewport, policy: policy == .transcript ? .adaptive : policy, prior: prior)
         case .sequence(let m): SequenceFamily.scene(m, measurer, theme, control, viewport: viewport, policy: policy, prior: prior)
         case .state(let m): StateFamily.scene(m, measurer, theme, control, viewport: viewport, policy: policy, prior: prior)
         case .classDiagram(let m): ClassFamily.scene(m, measurer, theme, control, viewport: viewport, policy: policy, prior: prior)

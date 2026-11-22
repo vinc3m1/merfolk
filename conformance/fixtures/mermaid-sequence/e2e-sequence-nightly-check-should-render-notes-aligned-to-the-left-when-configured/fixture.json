@@ -2,12 +2,6 @@
   "description": "Sequence diagram with `sequence.noteAlign: left`, using a short single-line `note left of` text, verifying that a plain (non-multi-line) note is left-aligned as configured.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-notes-aligned-to-the-left-when-configured.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

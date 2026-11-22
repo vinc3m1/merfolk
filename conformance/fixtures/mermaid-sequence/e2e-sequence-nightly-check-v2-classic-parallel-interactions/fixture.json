@@ -2,12 +2,6 @@
   "description": "A `par` block with two parallel branches — note the trailing dangling `and` with no branch after it, reproduced faithfully from the source test's own generation loop (not a transcription error).",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/v2-classic-parallel-interactions.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

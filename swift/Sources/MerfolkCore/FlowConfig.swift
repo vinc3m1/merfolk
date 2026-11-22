@@ -1291,6 +1291,15 @@ class ConfigSection {
 
     /// A null for the whole object, in the only init directive: clears what the frontmatter set.
     func clear() {}
+
+    /// A top-level config key other than the shared ones and the family objects, such as the sequence
+    /// diagram's `wrap`. True when the family reads it; otherwise the reader reports it as ignored
+    /// (`MF2008`). A null value is never passed.
+    func readTopLevel(_ key: String, _ value: ConfigValue, _ reader: ConfigReader) -> Bool { false }
+
+    /// A directive that is not `init` or `initialize`, such as `%%{wrap}%%`, in source order, with its
+    /// original range. True when the family reads it; otherwise the reader reports it as ignored (`MF2008`).
+    func readDirective(_ type: String, _ start: Int, _ end: Int, _ reader: ConfigReader) -> Bool { false }
 }
 
 /// A family that reads none of its own settings yet: each key is an `MF2008` info, as merfolk does not use it.
@@ -1545,6 +1554,7 @@ final class ConfigReader {
             while p < argsEnd && CharClasses.isJsSpace(c(p)) { p += 1 }
             while argsEnd > p && CharClasses.isJsSpace(c(argsEnd - 1)) { argsEnd -= 1 }
             if !isInit(type) {
+                if section.readDirective(utf16String(type), start, end, self) { continue }
                 problems.append(Problem(
                     code: .ignoredConfig, severity: .info, message: "The '%%{" + utf16String(type) + "}%%' directive is ignored", start: start, end: end
                 ))
@@ -1681,6 +1691,7 @@ final class ConfigReader {
             }
             // Other diagram types' settings (`sequence`, `gantt`, …) do not apply to this one.
             if v.kind == ConfigValue.map && !isKey(key, "elk") { continue }
+            if section.readTopLevel(utf16String(key), v, self) { continue }
             problems.append(Problem(code: .ignoredConfig, severity: .info, message: ignoredMessage(utf16String(key)), start: ks, end: ke))
         }
     }

@@ -2,12 +2,6 @@
   "description": "Autonumbering applied to a bidirectional arrow (`<<->>`) alongside a normal open arrow (`->`), checking the sequence number renders correctly for the bidirectional message type.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-handle-bidirectional-arrows-with-autonumber.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

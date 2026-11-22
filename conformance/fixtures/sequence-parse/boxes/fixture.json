@@ -2,12 +2,6 @@
   "description": "Boxes with a colour and title, a title without a colour, rgb() colours, and one declared twice in a box.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

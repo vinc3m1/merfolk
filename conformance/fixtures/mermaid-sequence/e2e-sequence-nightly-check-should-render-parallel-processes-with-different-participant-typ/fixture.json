@@ -2,12 +2,6 @@
   "description": "No-frontmatter sequence diagram combining all the typed participant kinds (`actor`, plain `participant`, `boundary`, `control`, `entity`, `database`, `queue`) with a `par ...",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-parallel-processes-with-different-participant-types.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

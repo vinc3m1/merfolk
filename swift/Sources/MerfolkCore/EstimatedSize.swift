@@ -72,7 +72,8 @@ public struct EstimatedSize: Hashable, Sendable, CustomStringConvertible {
         let m = Theme.neoLite.metrics
         let normal = LayoutSpacing.of(m)
         let authored = guess(flowchart, flowchart.direction, normal, m.nodeLabelMinWidth)
-        if policy != .adaptive { return authored }
+        // A transcript is a sequence diagram's; a flowchart asked for one draws adaptive.
+        if policy == .asAuthored { return authored }
         let budget = viewport.budget(m.fontSize)
         if authored.width <= budget { return authored }
         let compact = normal.compact()

@@ -2,12 +2,6 @@
   "description": "An `alt`/`else` block covering a success and a failure branch.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/v2-classic-alternative-flows.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

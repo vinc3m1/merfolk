@@ -2,12 +2,6 @@
   "description": "Central-connection messages (a dual circle solid arrow and a dual circle bidirectional arrow) interleaved with ordinary non-central messages (solid and cross) across three participants, checking the two message families coexist correctly in one flow.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-central-connections-mixed-with-normal-messages.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

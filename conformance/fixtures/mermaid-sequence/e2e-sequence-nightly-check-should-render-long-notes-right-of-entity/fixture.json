@@ -2,12 +2,6 @@
   "description": "No-frontmatter sequence diagram with an `entity`-typed participant and a plain actor, where a very long `Note right of` text is attached to the entity shape, checking that long note content wraps/sizes correctly against that specific participant shape.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-long-notes-right-of-entity.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -2,12 +2,6 @@
   "description": "Central-connection arrow syntax (`()->>()`, `()-->>`) combined with loop and alt/else control-flow blocks, including a bidirectional dual central connection and a central cross message inside the alt branches.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/pr-check/should-render-central-connections-with-loops-and-alternatives.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

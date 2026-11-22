@@ -2,12 +2,6 @@
   "description": "Classic-look sequence diagram with two participants exercising dual-central bidirectional arrows: a solid bidirectional arrow and a dotted bidirectional arrow, each with the `()` central-connection marker on both ends.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-central-connections-with-bidirectional-arrows.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

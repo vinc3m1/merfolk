@@ -1,5 +1,6 @@
 // Zoom from code: MermaidUIView's snapshot and early zoom, and the SwiftUI MermaidViewportState
-// (reset, programmatic zoom, restoration, zero re-layouts). Runs on the iOS Simulator.
+// (reset, programmatic zoom, restoration, zero re-layouts). Runs on the iOS Simulator. As authored:
+// these tests need the wide sample wider than the view, at its readable fit.
 #if canImport(UIKit)
 import Foundation
 import SwiftUI
@@ -27,6 +28,7 @@ struct ViewportStateTests {
 
     @Test func aZoomBeforeTheDiagramIsAppliedOnceItIsOnScreen() async throws {
         let view = MermaidUIView()
+        view.adaptation = .asAuthored
         view.setZoomScale(2, animated: false)
         #expect(!view.isTransformed)
         view.setSource(Self.wide)
@@ -40,6 +42,7 @@ struct ViewportStateTests {
 
     @Test func aNewSourceDropsAWaitingZoom() async throws {
         let view = MermaidUIView()
+        view.adaptation = .asAuthored
         view.setSource("flowchart LR\n  A --> B")
         view.setZoomScale(2, animated: false)
         view.setSource(Self.wide)
@@ -71,6 +74,7 @@ struct ViewportStateTests {
         let decoded = try JSONDecoder().decode(MermaidViewportSnapshot.self, from: data)
         #expect(decoded == snapshot)
         let second = MermaidUIView()
+        second.adaptation = .asAuthored
         second.restoreViewport(decoded)
         #expect(second.viewportSnapshot == decoded, "waiting for a diagram")
         second.setSource(Self.wide)
@@ -132,6 +136,7 @@ struct ViewportStateTests {
 
         // Before a diagram: nothing waits, and a NaN zoom does not replace a waiting one.
         let early = MermaidUIView()
+        early.adaptation = .asAuthored
         early.restoreViewport(MermaidViewportSnapshot(scale: .nan, center: .zero))
         #expect(early.viewportSnapshot == nil)
         early.setZoomScale(2, animated: false)
@@ -153,6 +158,7 @@ struct ViewportStateTests {
         var body: some View {
             VStack {
                 MermaidView(source, viewport: viewport)
+                    .mermaidAdaptation(.asAuthored)
                 Spacer()
             }
         }
@@ -279,6 +285,7 @@ struct ViewportStateTests {
         // A list row made again: the old view goes, a new one comes for the same source.
         state.detach(view)
         let fresh = MermaidUIView()
+        fresh.adaptation = .asAuthored
         fresh.setSource(Self.wide)
         state.attach(fresh)
         let window2 = support.host(fresh)
@@ -288,6 +295,7 @@ struct ViewportStateTests {
         // But not for another source.
         state.detach(fresh)
         let other = MermaidUIView()
+        other.adaptation = .asAuthored
         other.setSource(TestSupport.samples[1].source)
         state.attach(other)
         let window3 = support.host(other)

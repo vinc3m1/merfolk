@@ -1,0 +1,12 @@
+{
+  "description": "Block shape data holding the scalar null loads as null, whose shape Mermaid's database reads: MF1007, and lenient mode drops the card.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

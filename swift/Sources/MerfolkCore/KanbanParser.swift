@@ -356,7 +356,13 @@ final class KanbanParser {
         let loaded = ShapeDataYaml.load(metadata)
         if let invalid = loaded.invalid { return failed(.invalidShapeData, "Mermaid cannot read this shape data: \(invalid)") }
         guard let values = loaded.values else {
-            return failed(.unsupportedSyntax, "Shape data with \(loaded.unsupported ?? "") is not supported yet")
+            // A block holding one scalar, not a mapping: Mermaid reads `shape`, `label` and the rest of a
+            // string, a number or a boolean, all undefined, so the node keeps its text; null throws.
+            guard let scalar = ShapeDataYaml.scalarDocument(metadata) else {
+                return failed(.unsupportedSyntax, "Shape data with \(loaded.unsupported ?? "") is not supported yet")
+            }
+            if case .null = scalar { return failed(.invalidShapeData, "Mermaid cannot read shape data that is null") }
+            return Fields(label: nil, ticket: nil, priority: nil, assigned: nil, icon: nil, code: nil, message: nil)
         }
         // A block with nothing in it is YAML's null, whose `shape` Mermaid's database reads.
         if metadata.contains(ch("\n")) && values.keys.isEmpty {

@@ -341,7 +341,15 @@ internal class KanbanParser(private val ctx: ParseContext) {
     private fun fields(metadata: String): Fields {
         val loaded = ShapeDataYaml.load(metadata)
         if (loaded.invalid != null) return failed(DiagnosticCode.INVALID_SHAPE_DATA, "Mermaid cannot read this shape data: ${loaded.invalid}")
-        val values = loaded.values ?: return failed(DiagnosticCode.UNSUPPORTED_SYNTAX, "Shape data with ${loaded.unsupported} is not supported yet")
+        val values = loaded.values
+        if (values == null) {
+            // A block holding one scalar, not a mapping: Mermaid reads `shape`, `label` and the rest of a
+            // string, a number or a boolean, all undefined, so the node keeps its text; null throws.
+            val scalar = ShapeDataYaml.scalarDocument(metadata)
+                ?: return failed(DiagnosticCode.UNSUPPORTED_SYNTAX, "Shape data with ${loaded.unsupported} is not supported yet")
+            if (scalar == YamlScalar.Null) return failed(DiagnosticCode.INVALID_SHAPE_DATA, "Mermaid cannot read shape data that is null")
+            return Fields(null, null, null, null, null, null, null)
+        }
         // A block with nothing in it is YAML's null, whose `shape` Mermaid's database reads.
         if (metadata.indexOf('\n') >= 0 && values.isEmpty()) {
             return failed(DiagnosticCode.INVALID_SHAPE_DATA, "Mermaid cannot read shape data with nothing in it")

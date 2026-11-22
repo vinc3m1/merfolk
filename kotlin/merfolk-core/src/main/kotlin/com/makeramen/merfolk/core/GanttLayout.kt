@@ -185,7 +185,7 @@ internal object GanttLayout {
     }
 
     /** The tick values: `tickInterval` when it is one Mermaid reads and gives at most 10,000 ticks, else d3's ten. */
-    private fun tickValues(model: GanttModel, metrics: GanttMetrics, start: Double, stop: Double, count: Double): DoubleArray {
+    private fun tickValues(model: GanttModel, start: Double, stop: Double, count: Double): DoubleArray {
         val text = model.tickInterval?.ifEmpty { null } ?: model.settings.tickInterval?.ifEmpty { null }
         if (text != null) {
             val parsed = parseTickInterval(text)
@@ -208,7 +208,6 @@ internal object GanttLayout {
                 }
             }
         }
-        @Suppress("UNUSED_VARIABLE") val unused = metrics
         return GanttAxis.autoTicks(start, stop, count)
     }
 
@@ -324,7 +323,7 @@ internal object GanttLayout {
 
         // Measure every label at once.
         val format = axisFormat(model)
-        val ticks = tickValues(model, m, domainStart, domainEnd, 10.0)
+        val ticks = tickValues(model, domainStart, domainEnd, 10.0)
         val requests = ArrayList<TextRequest>()
         val taskRequest = IntArray(n)
         for (k in 0 until n) {
@@ -340,17 +339,11 @@ internal object GanttLayout {
             for (row in rows) requests.add(TextRequest(row, m.font))
         }
         val tickRequest = requests.size
-        val tickLabels = ArrayList<String>(ticks.size)
-        for (t in ticks) {
-            val label = GanttAxis.format(format, t)
-            tickLabels.add(label)
-            requests.add(TextRequest(label, m.axisFont))
-        }
+        for (t in ticks) requests.add(TextRequest(GanttAxis.format(format, t), m.axisFont))
         val titleText = model.diagramTitle
         val titleRequest = requests.size
         if (!titleText.isNullOrEmpty()) requests.add(TextRequest(titleText, m.titleFont))
         val measured = measure.measure(requests)
-
 
         // makeGrid: the bottom axis, then the top one.
         val gridTop = m.topPadding + m.gridLineStartPadding - 50.0
@@ -449,8 +442,6 @@ internal object GanttLayout {
             val first = measured[sectionRequest[c]]
             val half = if (first.lines.isEmpty()) 0.0 else (first.lines[0].ascent - first.lines[0].descent) / 2.0
             val top = y - (rows.size - 1) / 2.0 * m.font
-            var widest = 0.0
-            for (r in rows.indices) widest = maxOf(widest, measured[sectionRequest[c] + r].width)
             val text = if (rows.size == 1) {
                 GanttText(requests[sectionRequest[c]], first, 10.0, top + half)
             } else {
@@ -693,7 +684,7 @@ internal object GanttLayout {
         // The axis, at the top: d3's ticks, one per 90 points or so.
         val format = axisFormat(model)
         val count = maxOf(2.0, minOf(kotlin.math.floor(timeline / 90.0), 50.0))
-        val ticks = tickValues(model, m, domainStart, domainEnd, count)
+        val ticks = tickValues(model, domainStart, domainEnd, count)
         val tickRequests = ArrayList<TextRequest>(ticks.size)
         for (t in ticks) tickRequests.add(TextRequest(GanttAxis.format(format, t), m.axisFont))
         val titleText = model.diagramTitle

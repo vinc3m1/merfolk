@@ -176,6 +176,8 @@ internal object GanttAxis {
     /** d3-array's tickStep for an increasing range. */
     private fun tickStep(start: Double, stop: Double, count: Double): Double {
         val step = (stop - start) / (if (count > 0.0) count else 0.0)
+        // An empty range: d3's log10(0) is -Infinity, which ends in a step of 0.
+        if (step == 0.0) return 0.0
         if (!(step > 0.0) || step.isInfinite()) return Double.NaN
         val power = floorLog10(step)
         val error = step / pow10(power)

@@ -3,6 +3,7 @@ package com.makeramen.merfolk.core.conformance
 import com.makeramen.merfolk.core.ClassFamily
 import com.makeramen.merfolk.core.DiagnosticCode
 import com.makeramen.merfolk.core.ErFamily
+import com.makeramen.merfolk.core.GitGraphFamily
 import com.makeramen.merfolk.core.SequenceFamily
 import com.makeramen.merfolk.core.StateFamily
 import java.io.File
@@ -105,7 +106,7 @@ class ConformanceRulesTest {
 
     /**
      * Every code is in conformance/diagnostics.md's table, once, and each family's own codes are in its
-     * range there (sequence `MFx1xx`, state `MFx2xx`, class `MFx3xx`, ER `MFx4xx`).
+     * range there (sequence `MFx1xx`, state `MFx2xx`, class `MFx3xx`, ER `MFx4xx`, git graphs `MFx5xx`).
      */
     @Test
     fun everyCodeIsRegistered() {
@@ -116,7 +117,9 @@ class ConformanceRulesTest {
             assertTrue(seen.add(code.code), "${code.code} is in DiagnosticCode.ALL twice")
             assertTrue(doc.contains("| `${code.code}` |"), "${code.code} is not in conformance/diagnostics.md")
         }
-        val families = listOf(SequenceFamily.CODES to 1, StateFamily.CODES to 2, ClassFamily.CODES to 3, ErFamily.CODES to 4)
+        val families = listOf(
+            SequenceFamily.CODES to 1, StateFamily.CODES to 2, ClassFamily.CODES to 3, ErFamily.CODES to 4, GitGraphFamily.CODES to 5,
+        )
         for ((codes, hundred) in families) {
             for (code in codes) {
                 val n = code.code.removePrefix("MF").toInt()

@@ -23,6 +23,7 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-11-22T04:16-08:00 (class diagrams: new `MF1301` and `MF1302` for what Mermaid's class database throws on; the shared codes' class cases; Kotlin first, then Swift)
 - **Revised**: 2026-11-22T05:36-08:00 (class diagrams: `MF3007` counts the depth of a dotted namespace name; both languages)
 - **Revised**: 2026-11-22T04:45-08:00 (entity relationship diagrams: the ER section below; the family reports shared codes only, `MF1400` to `MF4499` stay free)
+- **Revised**: 2026-11-22T10:30-08:00 (git graphs: the range `MFx5xx`, new `MF1501` and `MF2501`; Kotlin first, then Swift)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Diagnostics.swift`, with the same constants in lower camel case (`NOT_A_FLOWCHART` is `.notAFlowchart`).
 
 ## Severity by mode
@@ -94,6 +95,7 @@ The codes above are shared by every family: a sequence, state, class or ER parse
 | state | `MF1200` to `MF1299` | `MF2200` to `MF2299` | `MF3200` to `MF3299` | `MF4200` to `MF4299` |
 | class | `MF1300` to `MF1399` | `MF2300` to `MF2399` | `MF3300` to `MF3399` | `MF4300` to `MF4399` |
 | ER | `MF1400` to `MF1499` | `MF2400` to `MF2499` | `MF3400` to `MF3499` | `MF4400` to `MF4499` |
+| git graph | `MF1500` to `MF1599` | `MF2500` to `MF2599` | `MF3500` to `MF3599` | `MF4500` to `MF4599` |
 
 The severities by mode follow the shared rows: a family's `MF1xxx` and `MF2001`-like codes are strict-mode errors and lenient warnings, and so on; a family code with other rules says so in its row.
 
@@ -146,3 +148,12 @@ The ER parser (`ErParser.kt`, `ErParser.swift`, on Mermaid 12.2.0's `erDiagram.j
 | `MF3002`, `MF3003`, `MF3010` | Entities past `maxNodes` (`More than <limit> entities`), relationships past `maxEdges` (`… relationships`), attributes past `maxMembers` in all (`… attributes`). The statement that would go over is not applied. |
 | `MF3007`, `MF3008` | A `subgraph` nested past `maxSubgraphDepth`; an `end` past `maxSubgraphs` subgraphs (each `end` counts, as Mermaid adds a subgraph for each, even with an id it has). |
 | `MF4002` | A `classDef` or `style` declaration of a property merfolk draws with a value it cannot use, as for flowcharts. |
+
+### Git graphs
+
+Added 2026-11-22T10:30-08:00 with the git graph family (`GitGraphFamily.kt`, `GitGraphFamily.swift`; parser `GitGraphLexer` and `GitGraphParser`, on Mermaid 12.2.0's `gitGraph.langium` and its database `gitGraphAst.ts`). Mermaid parses the whole text before its database runs a statement, so strict mode reports the first syntax error when there is one, and otherwise the first statement the database throws on. The shared codes, with messages of their own: `MF1003` for a token the grammar does not allow (`Expected a branch name, found 'commit'`, `Expected a line break, found 'x'`, `Expected ':' after the direction, found 'TB'`, `Expected 'gitGraph', found 'gitGraphTB'`, which Mermaid's detector takes and its grammar does not), `MF1004` for characters no token of Mermaid's lexer matches (`Unrecognized text 'é'`; Chevrotain skips them, and any skipped character rejects the source), `MF1005` for a quote that starts no string (`A string (") is not closed before the end of the input`; a string may span lines, an escape may not end one), `MF2008` for `gitGraph` settings merfolk does not use (`titleTopMargin`, `diagramPadding`, `nodeLabel`, `arrowMarkerAbsolute`, `useMaxWidth`, a `mainBranchName` that is not text, a `mainBranchOrder` that is not a number), `MF3002` past `maxNodes` commits (`More than <n> commits`), `MF3003` past `maxEdges` parent links (`More than <n> parent links`) and `MF3008` past `maxSubgraphs` branches (`More than <n> branches`); Mermaid has none of these limits. Lenient mode skips a bad statement to the end of its line and goes on.
+
+| Code | Kotlin constant | Meaning | Range |
+|---|---|---|---|
+| `MF1501` | `GitGraphFamily.REJECTED_BY_DATABASE` | A statement Mermaid's git graph database throws on, with Mermaid's own message: a `branch` that exists (`Trying to create an existing branch. (Help: Either use a new name if you want create a new branch or try using "checkout <name>")`), a `checkout` or `switch` of a branch that does not (`Trying to checkout branch which is not yet created. (Help try using "branch <name>")`), a `merge` of the current branch, of a branch that does not exist or has no commits, into a branch with no commits, of two branches with the same head, or with an `id:` already used (`Incorrect usage of "merge". …`, `Cannot merge branch '<name>' into itself.`), a `cherry-pick` of a commit that does not exist, is on the current branch, onto a branch with no commits, of a merge without `parent:`, or with a `parent:` that is not the commit's (`Incorrect usage of "cherryPick". …`, `Incorrect usage of cherry-pick: …`, `Invalid operation: …`). Lenient mode skips the statement. | the statement |
+| `MF2501` | `GitGraphFamily.DUPLICATE_COMMIT_ID` | A commit with an id an earlier commit has. Mermaid accepts it and keeps only the later commit in its map (the earlier one is not drawn, and a line from it now starts at the later one). A warning in both modes; the model is kept. Message: `Commit ID <id> already exists; Mermaid keeps only the later commit`. | the statement |

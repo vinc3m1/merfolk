@@ -63,6 +63,20 @@ struct RenderPipelineTests {
         )
     }
 
+    @Test func aSequenceDiagramDrawsWithItsOwnPaletteTokens() throws {
+        // A sequence scene's palettes name tokens neo-lite has not (signalColor, actorTextColor, …); the
+        // renderer must resolve onto them even with no source theme and no host colours.
+        let d = try #require(ready("sequenceDiagram\n  Alice->>Bob: Hi\n"))
+        let renderer = SceneRenderer(measurer: CoreTextMeasurer(font: .system, contentSizeCategory: .large, locale: Locale(identifier: "en_US")))
+        for dark in [false, true] {
+            let palette = renderer.palette(MermaidStyle(), dark: dark, diagram: d)
+            #expect(palette.color("signalColor") != nil)
+            #expect(palette.color("signalColor") == (dark ? d.scene.dark : d.scene.light).color("signalColor"))
+            let host = MermaidStyle(colors: [.lineColor: MermaidColor(argb: 0xff00ff00)])
+            #expect(renderer.palette(host, dark: dark, diagram: d).color("actorTextColor") != nil)
+        }
+    }
+
     @Test func aFlowchartIsReadyWithItsElementsInReadingOrder() throws {
         let d = try #require(ready("flowchart LR\n  A[One] -->|go| B(Two)\n"))
         #expect(d.width > 0.0 && d.height > 0.0)

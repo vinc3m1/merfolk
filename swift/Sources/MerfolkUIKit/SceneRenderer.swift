@@ -34,9 +34,10 @@ public final class SceneRenderer {
     private var resolvedColors: [MermaidToken: MermaidColor] = [:]
     private var resolvedLight = Theme.neoLite.light
     private var resolvedDark = Theme.neoLite.dark
-    // The same for the last diagram with source `themeVariables` (weak: the renderer outlives diagrams).
+    // The same for the last diagram drawn (weak: the renderer outlives diagrams).
     private weak var sourceDiagram: MermaidDiagram?
     private var sourceColors: [MermaidToken: MermaidColor] = [:]
+    private var sourceChoice: MermaidSourceTheme = .honor
     private var sourceLight = Theme.neoLite.light
     private var sourceDark = Theme.neoLite.dark
 
@@ -71,13 +72,14 @@ public final class SceneRenderer {
         return dark ? resolvedDark : resolvedLight
     }
 
-    /// `style`'s palette over `diagram`'s source `themeVariables`, resolved again only when the colours,
-    /// the source-theme choice or the diagram change.
+    /// `style`'s palette over `diagram`'s own palette (its family's tokens) and source `themeVariables`,
+    /// resolved again only when the colours, the source-theme choice or the diagram change.
     package func palette(_ style: MermaidStyle, dark: Bool, diagram: MermaidDiagram?) -> Palette {
-        guard let diagram, !diagram.scene.sourceTheme.isEmpty, style.sourceTheme == .honor else { return palette(style, dark: dark) }
-        if sourceDiagram !== diagram || style.colors != sourceColors {
+        guard let diagram else { return palette(style, dark: dark) }
+        if sourceDiagram !== diagram || style.colors != sourceColors || style.sourceTheme != sourceChoice {
             sourceDiagram = diagram
             sourceColors = style.colors
+            sourceChoice = style.sourceTheme
             sourceLight = style.palette(dark: false, diagram: diagram)
             sourceDark = style.palette(dark: true, diagram: diagram)
         }

@@ -740,10 +740,21 @@ internal object PieScene {
         val titleWidth = title.length * st.titleSize * 0.6
         val p = plan(model, widths, titleWidth, st.legendSize, viewport, policy)
         val g = geometry(p.position, widths, titleWidth)
+        // A legend above, below or over the pie is centred on it, and the scene widens to hold its
+        // longest row (from the swatch to the end of the text), as the scene does.
+        var left = g.viewLeft
+        var right = g.viewRight
+        if (p.position == PieLegendPosition.TOP || p.position == PieLegendPosition.BOTTOM || p.position == PieLegendPosition.CENTER) {
+            var longest = 0.0
+            for (w in widths) if (w > longest) longest = w
+            val cx = PIE_WIDTH / 2.0
+            if (cx - longest / 2.0 - LEGEND_ROW < left) left = cx - longest / 2.0 - LEGEND_ROW
+            if (cx + longest / 2.0 > right) right = cx + longest / 2.0
+        }
         var height = g.viewHeight
         // A legend of more than 20 rows beside the pie reaches past Mermaid's 450.
         val rows = model.sections.size * LEGEND_ROW
         if (p.position != PieLegendPosition.TOP && p.position != PieLegendPosition.BOTTOM && rows > height) height = rows
-        return EstimatedSize(g.viewRight - g.viewLeft, height)
+        return EstimatedSize(right - left, height)
     }
 }

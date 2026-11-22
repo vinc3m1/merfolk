@@ -603,7 +603,9 @@ enum Samples {
 
     /// Sankey diagrams, as in the Android demo: a household budget (three columns; on a phone drawn as
     /// wide as the screen with its labels wrapped) and Mermaid's docs energy flow in part, with outlined
-    /// labels and a suffix (five columns; on a phone kept as authored, to pan and zoom). Shown after `charts`.
+    /// labels and a suffix (five columns; on a phone kept as authored, to pan and zoom), then `nodeColors`
+    /// colours (a CSS name khroma lacks among them) with gradient links and with links in their target's
+    /// colour. Shown after `charts`.
     static let sankey: [Sample] = [
         Sample(
             id: "sankey", title: "Sankey: a monthly budget",
@@ -645,6 +647,44 @@ enum Samples {
                   Electricity grid,Heating and cooling - homes,113.726
                   Electricity grid,H2 conversion,27.14
                   Gas,Electricity grid,40
+                """
+        ),
+        Sample(
+            id: "sankey-node-colors", title: "Sankey: node colours, gradient links",
+            source: """
+                ---
+                config:
+                  sankey:
+                    nodeColors:
+                      Salary: "#2e7d32"
+                      Budget: steelblue
+                      Savings: tomato
+                ---
+                sankey
+                  Salary,Budget,4000
+                  Freelance,Budget,1200
+                  Budget,Housing,1500
+                  Budget,Food,600
+                  Budget,Savings,1800
+                """
+        ),
+        Sample(
+            id: "sankey-link-target", title: "Sankey: links in their target's colour",
+            source: """
+                ---
+                config:
+                  sankey:
+                    linkColor: target
+                    nodeColors:
+                      Housing: "#6a1b9a"
+                      Savings: tomato
+                ---
+                sankey
+                  Salary,Budget,4000
+                  Freelance,Budget,1200
+                  Budget,Housing,1500
+                  Budget,Food,600
+                  Budget,Savings,1800
                 """
         ),
     ]

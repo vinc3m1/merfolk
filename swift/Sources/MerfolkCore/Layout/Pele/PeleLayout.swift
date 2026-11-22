@@ -1,0 +1,103 @@
+// merfolk's entry to the Pele port: input validation, work budget and cancellation. Internal tier.
+// merfolk's own code, not ported. Port changes line by line to PeleLayout.kt.
+//
+// Pele does not check its input: it hangs on NaN sizes and throws on an edge end out of range
+// (layout bake-off, 2026-11-15). So every graph is validated before layout, and an invalid one
+// gets a message instead of a layout call (native architecture doc, section 10). After validation
+// every index the port reads is in range, so plain subscripts are safe (as in LayeredLayout.swift).
+//
+// Work units (Control.swift) are charged at loop level, deterministically, so a budget cut falls at
+// the same place in Kotlin and Swift. Where each charge goes is marked `work.charge` in
+// PeleLayered.swift and PeleCompound.swift; in short, each pass over the layer graph (a crossing
+// count, a sweep, a coordinate variant, a settle pass) costs its size, and the pairwise loops
+// (transpose, tracks, crossing bands) cost the pairs they compare.
+
+/// Stops a layout: thrown by ``Work/charge(_:)`` once the ``Control`` says stop, caught by ``PeleLayout/layout(_:_:_:_:_:)``.
+package struct Stopped: Error {}
+
+/// Charges a ``Control`` for the layout's work and stops the layout when it says so.
+package final class Work {
+    private let control: Control
+
+    package init(_ control: Control) {
+        self.control = control
+    }
+
+    @inline(__always)
+    package func charge(_ units: Int) throws(Stopped) {
+        if !control.charge(units) { throw Stopped() }
+    }
+}
+
+/// A layout's size, or why there is none.
+package struct PeleOutcome {
+    package let result: CompoundResult?
+    package let error: String?
+
+    package init(_ result: CompoundResult?, _ error: String?) {
+        self.result = result
+        self.error = error
+    }
+}
+
+package enum PeleLayout {
+    /// Deepest group nesting accepted (native architecture doc, section 10: subgraph nesting 64).
+    package static let maxNesting = 64
+
+    /// Most nodes plus edges accepted; above it the graph is too large to lay out.
+    package static let maxItems = 100_000
+
+    /// Most ranks an edge may span (Mermaid's link lengths, as LayoutValidation allows).
+    package static let maxMinlen = 10
+
+    /// Why `nodes`, `edges` and `opt` cannot be laid out, or nil if they can. Checks, in order:
+    /// spacing; the graph's size; every size finite, at least 0 and at most 1e6 (a side span may
+    /// also be +∞, Pele's "no limit"); every parent -1 or a node, with no cycle and at most
+    /// ``maxNesting`` deep; every edge end a node; every edge length 1 to ``maxMinlen``.
+    package static func validate(_ nodes: [CNode], _ edges: [CEdge], _ opt: LayeredOptions) -> String? {
+        if !isSize(opt.nodeSep) || !isSize(opt.edgeSep) || !isSize(opt.rankSep) || !isSize(opt.portSep) || !isSize(opt.headRoom) {
+            return "spacing must be finite, at least 0 and at most 1e6"
+        }
+        let n = nodes.count
+        if n + edges.count > maxItems { return "too many nodes and edges to lay out (\(n + edges.count))" }
+        for i in 0..<n {
+            let c = nodes[i]
+            if !isSize(c.w) || !isSize(c.h) || !isSize(c.padX) || !isSize(c.padTop) || !isSize(c.padBottom) || !isSize(c.minW) {
+                return "node \(i): sizes must be finite, at least 0 and at most 1e6"
+            }
+            if !(c.span == Double.infinity || isSize(c.span)) { return "node \(i): span must be at least 0, and at most 1e6 or infinite" }
+            if !c.seq.isFinite { return "node \(i): seq must be finite" }
+            if c.parent < -1 || c.parent >= n { return "node \(i): parent out of range" }
+        }
+        for i in 0..<n {
+            var p = nodes[i].parent
+            var depth = 0
+            while p >= 0 {
+                depth += 1
+                if depth > maxNesting { return "node \(i): groups nested more than \(maxNesting) deep, or in a cycle" }
+                p = nodes[p].parent
+            }
+        }
+        for i in 0..<edges.count {
+            let e = edges[i]
+            if e.src < 0 || e.src >= n || e.dst < 0 || e.dst >= n { return "edge \(i): end out of range" }
+            if e.minlen < 1 || e.minlen > maxMinlen { return "edge \(i): minlen must be 1 to \(maxMinlen)" }
+            if !isSize(e.labelW) || !isSize(e.labelH) { return "edge \(i): label sizes must be finite, at least 0 and at most 1e6" }
+        }
+        return nil
+    }
+
+    /// Validates, then lays out `nodes` and `edges` with Pele's compound layout, writing each node's
+    /// centre and size and each edge's route and label position. Charges `control` at loop level; when
+    /// it says stop, or the input is invalid, returns no result and leaves the outputs undefined.
+    package static func layout(_ nodes: [CNode], _ edges: [CEdge], _ rootDir: Dir, _ opt: LayeredOptions, _ control: Control) -> PeleOutcome {
+        if let invalid = validate(nodes, edges, opt) { return PeleOutcome(nil, "invalid layout input: \(invalid)") }
+        do {
+            return PeleOutcome(try compoundLayout(nodes, edges, rootDir, opt, Work(control)), nil)
+        } catch {
+            return PeleOutcome(nil, "stopped")
+        }
+    }
+
+    private static func isSize(_ v: Double) -> Bool { v.isFinite && v >= 0.0 && v <= LayoutValidation.maxSize }
+}

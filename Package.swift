@@ -51,6 +51,12 @@ let package = Package(
             name: "MerfolkFuzzCoverage",
             path: "swift/Fuzz/MerfolkFuzzCoverage"
         ),
+        // The Pele port's differential runner (tools/layout-bakeoff/README.md). Not a product either.
+        .executableTarget(
+            name: "MerfolkPeleDiff",
+            dependencies: ["MerfolkCore"],
+            path: "swift/PeleDiff"
+        ),
     ],
     swiftLanguageModes: [.v6]
 )

@@ -167,6 +167,24 @@ class PeleLayoutTest {
         for (e in edges) for (v in e.route) assertTrue(v.isFinite())
     }
 
+    @Test
+    fun aStrayEdgeInAFlatLayoutIsLaidOutAsPeleDoes() {
+        // Group G {a, b} and node c, with c -> a, c -> b and G -> a: the edge from G to its own member
+        // has no route yet when the flat layout counts crossings. Pele gives 250 x 190.
+        val nodes = listOf(cnode(0.0, 0.0), cnode(80.0, 40.0, 0), cnode(80.0, 40.0, 0), cnode(80.0, 40.0))
+        nodes[0].isGroup = true
+        nodes[0].padX = 20.0
+        nodes[0].padTop = 20.0
+        nodes[0].padBottom = 20.0
+        nodes[0].span = Double.POSITIVE_INFINITY
+        for (i in 1 until 4) nodes[i].span = 56.0
+        for (i in nodes.indices) nodes[i].seq = i.toDouble()
+        val outcome = PeleLayout.layout(nodes, listOf(CEdge(3, 1), CEdge(3, 2), CEdge(0, 1)), Dir.TB, opt, Control())
+        val result = outcome.result ?: fail("no layout: ${outcome.error}")
+        assertEquals(250.0, result.width)
+        assertEquals(190.0, result.height)
+    }
+
     // Validation: every bad input gets a message and no layout, never a hang or a crash.
 
     private fun simple(): Pair<List<CNode>, List<CEdge>> {

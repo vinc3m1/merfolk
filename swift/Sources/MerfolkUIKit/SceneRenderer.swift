@@ -11,7 +11,9 @@ import UIKit
 /// The context must be in diagram points with UIKit's orientation (origin top left, y down), as in
 /// `UIView.draw(_:)` or `UIGraphicsImageRenderer`; the caller applies any fit-to-width scale.
 /// Text is drawn line by line with `CTLine`s at the measured baselines, built from the stored line
-/// ranges with the measurer's fonts, and is never re-wrapped. Colours are looked up in the light or
+/// ranges with the measurer's fonts, and is never re-wrapped. Styled runs and right-to-left
+/// paragraphs come from the same attributed string the measurer used, and a `CTLine` is placed by
+/// its left edge in either direction. Colours are looked up in the light or
 /// dark palette on every draw, so a scheme switch is a repaint; paths and lines are built once per
 /// diagram and reused. Rounded rectangles use iOS's continuous corners (theming doc, section 2).
 ///
@@ -159,7 +161,15 @@ public final class SceneRenderer {
             font = measurer.ctFont(size: text.size, weight: text.weight)
             fonts[fontKey] = font
         }
-        let typesetter = CTTypesetterCreateWithAttributedString(measurer.attributedString(text.text, font: font))
+        // The same attributed string the measurer typeset: styled runs, and the paragraph direction
+        // (natural for `auto`), so each line keeps its paragraph context and draws as measured.
+        let string: CFAttributedString
+        if text.spans.isEmpty && text.direction == .auto {
+            string = measurer.attributedString(text.text, font: font)
+        } else {
+            string = measurer.attributedString(text.text, size: text.size, weight: text.weight, spans: text.spans, direction: text.direction)
+        }
+        let typesetter = CTTypesetterCreateWithAttributedString(string)
         let units = Array(text.text.utf16)
         var lines: [PreparedLine] = []
         lines.reserveCapacity(text.lines.count)

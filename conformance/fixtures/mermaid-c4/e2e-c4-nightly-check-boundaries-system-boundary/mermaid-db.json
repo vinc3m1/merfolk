@@ -1,0 +1,48 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    },
+    {
+      "alias": "b",
+      "label": {
+        "text": "System"
+      },
+      "parentBoundary": "global",
+      "type": {
+        "text": "SYSTEM"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Container",
+  "diagramType": "c4",
+  "rels": [],
+  "shapes": [
+    {
+      "alias": "c",
+      "descr": {
+        "text": "inside the system boundary"
+      },
+      "label": {
+        "text": "Container"
+      },
+      "parentBoundary": "b",
+      "techn": {
+        "text": "Tech"
+      },
+      "typeC4Shape": {
+        "text": "container"
+      }
+    }
+  ],
+  "title": "System boundary"
+}

@@ -1,0 +1,293 @@
+{
+  "accDescr": "Many large C4 diagrams",
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    },
+    {
+      "alias": "b0",
+      "label": {
+        "text": "BankBoundary0"
+      },
+      "parentBoundary": "global",
+      "type": {
+        "text": "ENTERPRISE"
+      }
+    },
+    {
+      "alias": "b1",
+      "label": {
+        "text": "BankBoundary"
+      },
+      "parentBoundary": "b0",
+      "type": {
+        "text": "ENTERPRISE"
+      }
+    },
+    {
+      "alias": "b2",
+      "label": {
+        "text": "BankBoundary2"
+      },
+      "parentBoundary": "b1",
+      "type": {
+        "text": "SYSTEM"
+      }
+    },
+    {
+      "alias": "b3",
+      "label": {
+        "text": "BankBoundary3"
+      },
+      "parentBoundary": "b1",
+      "type": {
+        "text": "boundary"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 1,
+  "c4ShapeInRow": 3,
+  "c4Type": "C4Context",
+  "diagramType": "c4",
+  "rels": [
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "customerA",
+      "label": {
+        "text": "Uses"
+      },
+      "lineColor": "blue",
+      "offsetX": 5,
+      "techn": {
+        "text": ""
+      },
+      "textColor": "blue",
+      "to": "SystemAA",
+      "type": "birel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "SystemAA",
+      "label": {
+        "text": "Uses"
+      },
+      "lineColor": "blue",
+      "offsetY": -10,
+      "techn": {
+        "text": ""
+      },
+      "textColor": "blue",
+      "to": "SystemE",
+      "type": "birel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "SystemAA",
+      "label": {
+        "text": "Sends e-mails"
+      },
+      "lineColor": "blue",
+      "offsetX": -50,
+      "offsetY": -40,
+      "techn": {
+        "text": "SMTP"
+      },
+      "textColor": "blue",
+      "to": "SystemC",
+      "type": "rel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "SystemC",
+      "label": {
+        "text": "Sends e-mails to"
+      },
+      "lineColor": "red",
+      "offsetX": -50,
+      "offsetY": 20,
+      "techn": {
+        "text": ""
+      },
+      "textColor": "red",
+      "to": "customerA",
+      "type": "rel"
+    }
+  ],
+  "shapes": [
+    {
+      "alias": "customerA",
+      "bgColor": "grey",
+      "borderColor": "red",
+      "descr": {
+        "text": "A customer of the bank, with personal bank accounts."
+      },
+      "fontColor": "red",
+      "label": {
+        "text": "Banking Customer A"
+      },
+      "parentBoundary": "b0",
+      "typeC4Shape": {
+        "text": "person"
+      }
+    },
+    {
+      "alias": "customerB",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Banking Customer B"
+      },
+      "parentBoundary": "b0",
+      "typeC4Shape": {
+        "text": "person"
+      }
+    },
+    {
+      "alias": "customerC",
+      "descr": {
+        "text": "desc"
+      },
+      "label": {
+        "text": "Banking Customer C"
+      },
+      "parentBoundary": "b0",
+      "typeC4Shape": {
+        "text": "external_person"
+      }
+    },
+    {
+      "alias": "customerD",
+      "descr": {
+        "text": "A customer of the bank, <br/> with personal bank accounts."
+      },
+      "label": {
+        "text": "Banking Customer D"
+      },
+      "parentBoundary": "b0",
+      "typeC4Shape": {
+        "text": "person"
+      }
+    },
+    {
+      "alias": "SystemAA",
+      "descr": {
+        "text": "Allows customers to view information about their bank accounts, and make payments."
+      },
+      "label": {
+        "text": "Internet Banking System"
+      },
+      "parentBoundary": "b0",
+      "typeC4Shape": {
+        "text": "system"
+      }
+    },
+    {
+      "alias": "SystemE",
+      "descr": {
+        "text": "Stores all of the core banking information about customers, accounts, transactions, etc."
+      },
+      "label": {
+        "text": "Mainframe Banking System"
+      },
+      "parentBoundary": "b1",
+      "typeC4Shape": {
+        "text": "external_system_db"
+      }
+    },
+    {
+      "alias": "SystemA",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Banking System A"
+      },
+      "parentBoundary": "b2",
+      "typeC4Shape": {
+        "text": "system"
+      }
+    },
+    {
+      "alias": "SystemB",
+      "descr": {
+        "text": "A system of the bank, with personal bank accounts. next line."
+      },
+      "label": {
+        "text": "Banking System B"
+      },
+      "parentBoundary": "b2",
+      "typeC4Shape": {
+        "text": "system"
+      }
+    },
+    {
+      "alias": "SystemC",
+      "descr": {
+        "text": "The internal Microsoft Exchange e-mail system."
+      },
+      "label": {
+        "text": "E-mail system"
+      },
+      "parentBoundary": "b1",
+      "typeC4Shape": {
+        "text": "external_system"
+      }
+    },
+    {
+      "alias": "SystemD",
+      "descr": {
+        "text": "A system of the bank, with personal bank accounts."
+      },
+      "label": {
+        "text": "Banking System D Database"
+      },
+      "parentBoundary": "b1",
+      "typeC4Shape": {
+        "text": "system_db"
+      }
+    },
+    {
+      "alias": "SystemF",
+      "descr": {
+        "text": "A system of the bank."
+      },
+      "label": {
+        "text": "Banking System F Queue"
+      },
+      "parentBoundary": "b3",
+      "typeC4Shape": {
+        "text": "system_queue"
+      }
+    },
+    {
+      "alias": "SystemG",
+      "descr": {
+        "text": "A system of the bank, with personal bank accounts."
+      },
+      "label": {
+        "text": "Banking System G Queue"
+      },
+      "parentBoundary": "b3",
+      "typeC4Shape": {
+        "text": "external_system_queue"
+      }
+    }
+  ],
+  "title": "System Context diagram for Internet Banking System"
+}

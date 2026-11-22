@@ -1,0 +1,15 @@
+{
+  "description": "A Person and a System each carrying a $tags=\"v1.0\" attribute — the current renderer accepts the attribute without erroring but does not display it anywhere on the diagram.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/c4/nightly-check/tags-attribute-not-rendered.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

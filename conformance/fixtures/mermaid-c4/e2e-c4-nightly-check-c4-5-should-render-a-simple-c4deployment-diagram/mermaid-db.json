@@ -1,0 +1,125 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    },
+    {
+      "alias": "mob",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Customer's mobile device"
+      },
+      "nodeType": "node",
+      "parentBoundary": "global",
+      "type": {
+        "text": "Apple IOS or Android"
+      }
+    },
+    {
+      "alias": "plc",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Big Bank plc"
+      },
+      "nodeType": "node",
+      "parentBoundary": "global",
+      "type": {
+        "text": "Big Bank plc data center"
+      }
+    },
+    {
+      "alias": "dn",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "bigbank-api*** x8"
+      },
+      "nodeType": "node",
+      "parentBoundary": "plc",
+      "type": {
+        "text": "Ubuntu 16.04 LTS"
+      }
+    },
+    {
+      "alias": "apache",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Apache Tomcat"
+      },
+      "nodeType": "node",
+      "parentBoundary": "dn",
+      "type": {
+        "text": "Apache Tomcat 8.x"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Deployment",
+  "diagramType": "c4",
+  "rels": [
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "mobile",
+      "label": {
+        "text": "Makes API calls to"
+      },
+      "techn": {
+        "text": "json/HTTPS"
+      },
+      "to": "api",
+      "type": "rel"
+    }
+  ],
+  "shapes": [
+    {
+      "alias": "mobile",
+      "descr": {
+        "text": "Provides a limited subset of the Internet Banking functionality to customers via their mobile device."
+      },
+      "label": {
+        "text": "Mobile App"
+      },
+      "parentBoundary": "mob",
+      "techn": {
+        "text": "Xamarin"
+      },
+      "typeC4Shape": {
+        "text": "container"
+      }
+    },
+    {
+      "alias": "api",
+      "descr": {
+        "text": "Provides Internet Banking functionality via a JSON/HTTPS API."
+      },
+      "label": {
+        "text": "API Application"
+      },
+      "parentBoundary": "apache",
+      "techn": {
+        "text": "Java and Spring MVC"
+      },
+      "typeC4Shape": {
+        "text": "container"
+      }
+    }
+  ],
+  "title": "Deployment Diagram for Internet Banking System - Live"
+}

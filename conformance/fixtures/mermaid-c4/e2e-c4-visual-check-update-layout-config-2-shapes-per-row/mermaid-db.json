@@ -1,0 +1,74 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 1,
+  "c4ShapeInRow": 2,
+  "c4Type": "C4Context",
+  "diagramType": "c4",
+  "rels": [],
+  "shapes": [
+    {
+      "alias": "a",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "A"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "system"
+      }
+    },
+    {
+      "alias": "b",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "B"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "system"
+      }
+    },
+    {
+      "alias": "c",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "C"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "system"
+      }
+    },
+    {
+      "alias": "d",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "D"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "system"
+      }
+    }
+  ],
+  "title": "UpdateLayoutConfig ($c4ShapeInRow=2)"
+}

@@ -1,0 +1,15 @@
+{
+  "description": "Full-featured C4Context diagram with accTitle/accDescr, nested Enterprise_Boundary blocks, a Person, System and System_Ext, a BiRel plus two directional Rels, and both UpdateElementStyle and UpdateRelStyle (including offsetX/offsetY) applied on top.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/c4/pr-check/c4-1-should-render-a-simple-c4context-diagram.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

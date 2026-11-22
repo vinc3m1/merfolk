@@ -1,0 +1,15 @@
+{
+  "description": "Minimal C4Context diagram exercising the Person and Person_Ext element types with a single Rel between them.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/c4/nightly-check/elements/person-and-person-ext.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

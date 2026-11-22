@@ -1,0 +1,65 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Context",
+  "diagramType": "c4",
+  "rels": [
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "p",
+      "label": {
+        "text": "Uses"
+      },
+      "techn": {
+        "text": ""
+      },
+      "to": "s",
+      "type": "rel"
+    }
+  ],
+  "shapes": [
+    {
+      "alias": "p",
+      "descr": {
+        "text": "desc"
+      },
+      "label": {
+        "text": "Person"
+      },
+      "parentBoundary": "global",
+      "tags": "v1.0",
+      "typeC4Shape": {
+        "text": "person"
+      }
+    },
+    {
+      "alias": "s",
+      "descr": {
+        "text": "desc"
+      },
+      "label": {
+        "text": "System"
+      },
+      "parentBoundary": "global",
+      "tags": "v1.0",
+      "typeC4Shape": {
+        "text": "system"
+      }
+    }
+  ],
+  "title": "Tags attribute (not shown by current renderer)"
+}

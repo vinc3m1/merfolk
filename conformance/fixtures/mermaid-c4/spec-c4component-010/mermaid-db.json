@@ -1,0 +1,38 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Component",
+  "diagramType": "c4",
+  "rels": [],
+  "shapes": [
+    {
+      "alias": "ComponentAA",
+      "descr": {
+        "text": "Allows customers to view information about their bank accounts, and make payments."
+      },
+      "label": {
+        "text": "Internet Banking Component"
+      },
+      "parentBoundary": "global",
+      "techn": {
+        "text": "Technology"
+      },
+      "typeC4Shape": {
+        "text": "external_component_db"
+      }
+    }
+  ],
+  "title": "Component diagram for Internet Banking Component "
+}

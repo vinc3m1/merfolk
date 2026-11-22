@@ -63,7 +63,7 @@ class DiagramDetectorTest {
     @Test
     fun mermaidsQuirks() {
         // C4's pattern anchors only its first word: C4Container anywhere makes a C4 diagram.
-        assertEquals("c4 - flowchart", detect("flowchart TD\n  A[C4Container]"))
+        assertEquals("c4 c4 flowchart", detect("flowchart TD\n  A[C4Container]"))
         // stripAnyComments runs first, so one in a comment does not count.
         assertEquals("flowchart-v2 flowchart flowchart", detect("flowchart TD\n %% C4Container\n A"))
         // `error` alone, any case, trimmed, is Mermaid's error diagram.

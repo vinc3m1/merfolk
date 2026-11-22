@@ -1,0 +1,63 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Context",
+  "diagramType": "c4",
+  "rels": [
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "a",
+      "label": {
+        "text": "talks to"
+      },
+      "techn": {
+        "text": ""
+      },
+      "to": "b",
+      "type": "birel"
+    }
+  ],
+  "shapes": [
+    {
+      "alias": "a",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "A"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "system"
+      }
+    },
+    {
+      "alias": "b",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "B"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "system"
+      }
+    }
+  ],
+  "title": "Bidirectional relationship"
+}

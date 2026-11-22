@@ -1,0 +1,140 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    },
+    {
+      "alias": "b0",
+      "label": {
+        "text": "BankBoundary0"
+      },
+      "parentBoundary": "global",
+      "type": {
+        "text": "ENTERPRISE"
+      }
+    },
+    {
+      "alias": "b1",
+      "label": {
+        "text": "BankBoundary"
+      },
+      "parentBoundary": "b0",
+      "type": {
+        "text": "ENTERPRISE"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Context",
+  "diagramType": "c4",
+  "rels": [
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "customerA",
+      "label": {
+        "text": "Uses"
+      },
+      "techn": {
+        "text": ""
+      },
+      "to": "SystemAA",
+      "type": "birel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "SystemAA",
+      "label": {
+        "text": "Sends messages to"
+      },
+      "techn": {
+        "text": ""
+      },
+      "to": "msgQueue",
+      "type": "rel"
+    },
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "SystemAA",
+      "label": {
+        "text": "Sends e-mails"
+      },
+      "techn": {
+        "text": "SMTP"
+      },
+      "to": "SystemC",
+      "type": "rel"
+    }
+  ],
+  "shapes": [
+    {
+      "alias": "customerA",
+      "descr": {
+        "text": "A customer of the bank, with personal bank accounts."
+      },
+      "label": {
+        "text": "Banking Customer A"
+      },
+      "parentBoundary": "b0",
+      "typeC4Shape": {
+        "text": "person"
+      }
+    },
+    {
+      "alias": "SystemAA",
+      "descr": {
+        "text": "Allows customers to view information about their bank accounts, and make payments."
+      },
+      "label": {
+        "text": "Internet Banking System"
+      },
+      "parentBoundary": "b0",
+      "typeC4Shape": {
+        "text": "system"
+      }
+    },
+    {
+      "alias": "msgQueue",
+      "descr": {
+        "text": "External message queue system for processing banking transactions"
+      },
+      "label": {
+        "text": "Message Queue"
+      },
+      "parentBoundary": "b1",
+      "techn": {
+        "text": "RabbitMQ"
+      },
+      "typeC4Shape": {
+        "text": "external_component_queue"
+      }
+    },
+    {
+      "alias": "SystemC",
+      "descr": {
+        "text": "The internal Microsoft Exchange e-mail system."
+      },
+      "label": {
+        "text": "E-mail system"
+      },
+      "parentBoundary": "b1",
+      "typeC4Shape": {
+        "text": "external_system"
+      }
+    }
+  ],
+  "title": "System Context diagram with ComponentQueue_Ext"
+}

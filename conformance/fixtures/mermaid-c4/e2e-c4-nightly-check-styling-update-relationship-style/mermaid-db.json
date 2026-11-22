@@ -1,0 +1,67 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Context",
+  "diagramType": "c4",
+  "rels": [
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "a",
+      "label": {
+        "text": "Uses"
+      },
+      "lineColor": "blue",
+      "offsetX": 5,
+      "offsetY": -10,
+      "techn": {
+        "text": ""
+      },
+      "textColor": "blue",
+      "to": "b",
+      "type": "rel"
+    }
+  ],
+  "shapes": [
+    {
+      "alias": "a",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "A"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "system"
+      }
+    },
+    {
+      "alias": "b",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "B"
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "system"
+      }
+    }
+  ],
+  "title": "UpdateRelStyle"
+}

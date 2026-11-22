@@ -1,0 +1,48 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    },
+    {
+      "alias": "b",
+      "label": {
+        "text": "Container"
+      },
+      "parentBoundary": "global",
+      "type": {
+        "text": "CONTAINER"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Component",
+  "diagramType": "c4",
+  "rels": [],
+  "shapes": [
+    {
+      "alias": "c",
+      "descr": {
+        "text": "inside the container boundary"
+      },
+      "label": {
+        "text": "Component"
+      },
+      "parentBoundary": "b",
+      "techn": {
+        "text": "Tech"
+      },
+      "typeC4Shape": {
+        "text": "component"
+      }
+    }
+  ],
+  "title": "Container boundary"
+}

@@ -1,0 +1,18 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 packages/mermaid/src/docs/syntax/c4.md block 2"
+  ],
+  "description": "C4 diagram documentation example, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/docs/syntax/c4.md block 1",
+  "stages": [
+    "mermaidDb"
+  ]
+}

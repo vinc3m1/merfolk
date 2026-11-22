@@ -107,6 +107,7 @@ The codes above are shared by every family: a sequence, state, class or ER parse
 | git graph | `MF1580` to `MF1599` | `MF2580` to `MF2599` | `MF3580` to `MF3599` | `MF4580` to `MF4599` |
 | quadrant chart | `MF1600` to `MF1619` | `MF2600` to `MF2619` | `MF3600` to `MF3619` | `MF4600` to `MF4619` |
 | user journey | `MF1620` to `MF1639` | `MF2620` to `MF2639` | `MF3620` to `MF3639` | `MF4620` to `MF4639` |
+| C4 | `MF1640` to `MF1659` | `MF2640` to `MF2659` | `MF3640` to `MF3659` | `MF4640` to `MF4659` |
 
 The severities by mode follow the shared rows: a family's `MF1xxx` and `MF2001`-like codes are strict-mode errors and lenient warnings, and so on; a family code with other rules says so in its row.
 
@@ -235,3 +236,11 @@ The quadrant parser (`QuadrantLexer.kt`, `QuadrantParser.kt` and the Swift files
 | Code | Constant | Meaning | Range |
 |---|---|---|---|
 | `MF1601` | `QuadrantFamily.INVALID_POINT_STYLE` | A point's or a `classDef`'s style that Mermaid's quadrant database throws on while parsing: `radius` that is not digits, `color` or `stroke-color` that is not a hex colour (`#` optional), `stroke-width` that is not digits and `px`, or any other style name. Messages are Mermaid's: `value for radius x is invalid, please use a valid number`, `style named fill is not supported.`. Lenient mode skips the statement. | the statement |
+
+### C4 diagrams
+
+The C4 parser (`C4Lexer.kt`, `C4Parser.kt`, `C4Db.kt` and the Swift files of the same names, on Mermaid 12.2.0's `c4Diagram.jison` and `c4Db.ts`) reports the shared codes for syntax: `MF1003` for a token the grammar does not allow (`Expected a line break after 'C4Context', …`, `Expected a line break before 'Person'`, `Expected '{' after 'Boundary( … )', …`, `A boundary needs an element, a relationship or another boundary first, …`, `Expected '}' to close 'Boundary', …`), `MF1004` for a character no lexer rule of the current state reads (`Person (` with a space, `;`, `#`), `MF1005` for an argument list, a string or a multi-line accessibility description the input ends inside, `MF2008` for `c4:` keys merfolk does not use (fonts, the per-type colours), `MF3002` for elements and boundaries past `maxNodes`, `MF3003` for relationships past `maxEdges`, `MF3007` and `MF3008` for boundaries nested past `maxSubgraphDepth` and past `maxSubgraphs`. Lenient mode skips the bad statement through its line break.
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF1641` | `C4Family.DIRECTION_STATEMENT` | `direction TB` (or `BT`, `RL`, `LR`) in a line where a statement could start: Mermaid's C4 lexer reads the rest of the line as a direction token, which no statement takes and its database cannot set, so Mermaid rejects the source. Lenient mode skips the line. | the direction token |

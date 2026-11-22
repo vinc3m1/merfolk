@@ -1,0 +1,15 @@
+{
+  "description": "Same sibling-nesting deployment layout as diagram-types/deployment-diagram.mmd (Data Center containing an App Server and a DB Server, each wrapping a Container/ContainerDb), but built with the Node/Node_L/Node_R alias macros instead of Deployment_Node, to verify the aliases behave identically.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/c4/nightly-check/diagram-types/deployment-node-aliases.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

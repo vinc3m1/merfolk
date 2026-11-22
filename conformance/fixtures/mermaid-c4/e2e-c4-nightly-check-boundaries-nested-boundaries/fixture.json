@@ -1,0 +1,15 @@
+{
+  "description": "C4Context diagram exercising boundary nesting depth: an Enterprise_Boundary containing a System_Boundary containing a single System, checking that two levels of boundary nesting render correctly.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/c4/nightly-check/boundaries/nested-boundaries.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

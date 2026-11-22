@@ -1,0 +1,15 @@
+{
+  "description": "C4Context diagram exercising the directional Rel variants in one place: default Rel plus Rel_U, Rel_D, Rel_L and Rel_R fanning out from a single System to four others.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/c4/pr-check/directional-relationships.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

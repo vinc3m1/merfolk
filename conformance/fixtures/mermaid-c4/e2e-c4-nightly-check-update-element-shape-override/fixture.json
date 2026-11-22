@@ -1,0 +1,15 @@
+{
+  "description": "Three containers where UpdateElementStyle overrides two of them to non-default shapes ($shape=\"folder\", $shape=\"cylinder\"), leaving the third as the default rectangle — verifies supported shape overrides apply (folder is not yet supported by the renderer and falls back).",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/c4/nightly-check/update-element-shape-override.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

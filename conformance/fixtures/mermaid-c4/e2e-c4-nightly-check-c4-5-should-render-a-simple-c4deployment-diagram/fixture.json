@@ -1,0 +1,15 @@
+{
+  "description": "C4Deployment diagram with a shallow Deployment_Node (mobile device holding a Container) alongside a three-level-deep chain of nested Deployment_Node blocks (data center > server instance > Apache Tomcat) wrapping an API Container, connected by a single Rel with a technology label.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/c4/nightly-check/c4-5-should-render-a-simple-c4deployment-diagram.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    },
+    {
+      "alias": "b1",
+      "label": {
+        "text": "BankBoundary"
+      },
+      "parentBoundary": "global",
+      "type": {
+        "text": "system"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Context",
+  "diagramType": "c4",
+  "rels": [
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "b1",
+      "label": {
+        "text": "Contains"
+      },
+      "techn": {
+        "text": ""
+      },
+      "to": "SystemAA",
+      "type": "rel"
+    }
+  ],
+  "shapes": [
+    {
+      "alias": "SystemAA",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Internet Banking System"
+      },
+      "parentBoundary": "b1",
+      "typeC4Shape": {
+        "text": "system"
+      }
+    }
+  ]
+}

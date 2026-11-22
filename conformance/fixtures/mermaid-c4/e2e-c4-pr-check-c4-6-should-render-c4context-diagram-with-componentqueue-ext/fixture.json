@@ -1,0 +1,15 @@
+{
+  "description": "C4Context diagram exercising the ComponentQueue_Ext element type nested inside an Enterprise_Boundary alongside a System_Ext, with relationships from a System to both the external queue and the external system.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/c4/pr-check/c4-6-should-render-c4context-diagram-with-componentqueue-ext.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

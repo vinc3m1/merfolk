@@ -1,0 +1,55 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    },
+    {
+      "alias": "e",
+      "label": {
+        "text": "Enterprise"
+      },
+      "parentBoundary": "global",
+      "type": {
+        "text": "ENTERPRISE"
+      }
+    },
+    {
+      "alias": "s",
+      "label": {
+        "text": "System"
+      },
+      "parentBoundary": "e",
+      "type": {
+        "text": "SYSTEM"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Context",
+  "diagramType": "c4",
+  "rels": [],
+  "shapes": [
+    {
+      "alias": "sys",
+      "descr": {
+        "text": "deeply nested"
+      },
+      "label": {
+        "text": "System"
+      },
+      "parentBoundary": "s",
+      "typeC4Shape": {
+        "text": "system"
+      }
+    }
+  ],
+  "title": "Nested boundaries"
+}

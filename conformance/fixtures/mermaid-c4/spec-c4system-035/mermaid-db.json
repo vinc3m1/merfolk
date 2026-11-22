@@ -1,0 +1,36 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Context",
+  "diagramType": "c4",
+  "rels": [],
+  "shapes": [
+    {
+      "alias": "SystemAA",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": {
+          "link": "https://github.com/mermaidjs"
+        }
+      },
+      "parentBoundary": "global",
+      "typeC4Shape": {
+        "text": "external_system_queue"
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "description": "Minimal C4Dynamic diagram: a ContainerDb and two Containers connected by three Rels whose labels are manually numbered (\"1.\", \"2.\", \"3.\") to show a sequence of interactions.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/c4/pr-check/dynamic-diagram.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

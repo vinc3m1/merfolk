@@ -1,0 +1,111 @@
+{
+  "boundaries": [
+    {
+      "alias": "global",
+      "label": {
+        "text": "global"
+      },
+      "parentBoundary": "",
+      "type": {
+        "text": "global"
+      }
+    },
+    {
+      "alias": "dc",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Data Center"
+      },
+      "nodeType": "node",
+      "parentBoundary": "global",
+      "type": {
+        "text": "us-east-1"
+      }
+    },
+    {
+      "alias": "srv",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "App Server"
+      },
+      "nodeType": "nodeL",
+      "parentBoundary": "dc",
+      "type": {
+        "text": "Ubuntu 22.04"
+      }
+    },
+    {
+      "alias": "dbn",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "DB Server"
+      },
+      "nodeType": "nodeR",
+      "parentBoundary": "dc",
+      "type": {
+        "text": "Ubuntu 22.04"
+      }
+    }
+  ],
+  "c4BoundaryInRow": 2,
+  "c4ShapeInRow": 4,
+  "c4Type": "C4Deployment",
+  "diagramType": "c4",
+  "rels": [
+    {
+      "descr": {
+        "text": ""
+      },
+      "from": "api",
+      "label": {
+        "text": "reads/writes"
+      },
+      "techn": {
+        "text": "JDBC"
+      },
+      "to": "db",
+      "type": "rel"
+    }
+  ],
+  "shapes": [
+    {
+      "alias": "api",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "API"
+      },
+      "parentBoundary": "srv",
+      "techn": {
+        "text": "Java, Spring"
+      },
+      "typeC4Shape": {
+        "text": "container"
+      }
+    },
+    {
+      "alias": "db",
+      "descr": {
+        "text": ""
+      },
+      "label": {
+        "text": "Database"
+      },
+      "parentBoundary": "dbn",
+      "techn": {
+        "text": "PostgreSQL"
+      },
+      "typeC4Shape": {
+        "text": "container_db"
+      }
+    }
+  ],
+  "title": "Deployment node aliases"
+}

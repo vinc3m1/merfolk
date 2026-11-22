@@ -40,6 +40,7 @@ public final class com/makeramen/merfolk/core/Adaptations {
 	public static final field PINNED_COLUMN Ljava/lang/String;
 	public static final field STACK_TASKS Ljava/lang/String;
 	public static final field WRAP_LABELS Ljava/lang/String;
+	public static final field WRAP_ROWS Ljava/lang/String;
 }
 
 public final class com/makeramen/merfolk/core/Boundary : java/lang/Enum {
@@ -72,6 +73,111 @@ public final class com/makeramen/merfolk/core/Break {
 	public final fun getWidthBefore ()D
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/C4Boundary : com/makeramen/merfolk/core/C4Record {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getNodeType ()Ljava/lang/String;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getType ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/C4Element : com/makeramen/merfolk/core/C4Record {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getKind ()Ljava/lang/String;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getTechn ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/C4Field {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getValue ()Lcom/makeramen/merfolk/core/C4Value;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/C4Model : com/makeramen/merfolk/core/DiagramModel {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccDescr ()Ljava/lang/String;
+	public final fun getBoundaries ()Ljava/util/List;
+	public final fun getBoundaryInRow ()D
+	public final fun getC4Type ()Ljava/lang/String;
+	public fun getDirection ()Lcom/makeramen/merfolk/core/FlowDirection;
+	public final fun getElements ()Ljava/util/List;
+	public final fun getFrontmatterTitle ()Ljava/lang/String;
+	public final fun getRels ()Ljava/util/List;
+	public final fun getSettings ()Lcom/makeramen/merfolk/core/C4Settings;
+	public final fun getShapeInRow ()D
+	public final fun getThemeVariables ()Ljava/util/List;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun isEmpty ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract class com/makeramen/merfolk/core/C4Record {
+	public final fun field (Ljava/lang/String;)Lcom/makeramen/merfolk/core/C4Value;
+	public final fun getAlias ()Ljava/lang/String;
+	public final fun getDescr ()Ljava/lang/String;
+	public final fun getFields ()Ljava/util/List;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun string (Ljava/lang/String;)Ljava/lang/String;
+	public final fun text (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/C4Rel : com/makeramen/merfolk/core/C4Record {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getTechn ()Ljava/lang/String;
+	public final fun getType ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/C4Settings {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDiagramMarginX ()D
+	public final fun getDiagramMarginY ()D
+	public final fun getHeight ()D
+	public final fun getNextLinePaddingX ()D
+	public final fun getShapeMargin ()D
+	public final fun getShapePadding ()D
+	public final fun getWidth ()D
+	public final fun getWrap ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/C4Value {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getForm ()Lcom/makeramen/merfolk/core/C4ValueForm;
+	public final fun getKey ()Ljava/lang/String;
+	public final fun getNumber ()D
+	public final fun getPlainText ()Ljava/lang/String;
+	public final fun getString ()Ljava/lang/String;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/C4ValueForm : java/lang/Enum {
+	public static final field BOOLEAN Lcom/makeramen/merfolk/core/C4ValueForm;
+	public static final field NUMBER Lcom/makeramen/merfolk/core/C4ValueForm;
+	public static final field OBJECT Lcom/makeramen/merfolk/core/C4ValueForm;
+	public static final field STRING Lcom/makeramen/merfolk/core/C4ValueForm;
+	public static final field TEXT Lcom/makeramen/merfolk/core/C4ValueForm;
+	public static final field TEXT_OBJECT Lcom/makeramen/merfolk/core/C4ValueForm;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/core/C4ValueForm;
+	public static fun values ()[Lcom/makeramen/merfolk/core/C4ValueForm;
 }
 
 public final class com/makeramen/merfolk/core/ClassModel : com/makeramen/merfolk/core/DiagramModel {

@@ -2,14 +2,14 @@
   "lenient": [
     {
       "code": "MF3007",
-      "message": "Subgraph 'c' would be nested more than 2 deep",
+      "message": "Subgraph 's65' would be nested more than 64 deep",
       "range": {
-        "end": 75,
-        "endColumn": 13,
-        "endLine": 8,
-        "start": 65,
+        "end": 1863,
+        "endColumn": 15,
+        "endLine": 194,
+        "start": 1851,
         "startColumn": 3,
-        "startLine": 8
+        "startLine": 194
       },
       "severity": "error"
     }
@@ -17,14 +17,14 @@
   "strict": [
     {
       "code": "MF3007",
-      "message": "Subgraph 'c' would be nested more than 2 deep",
+      "message": "Subgraph 's65' would be nested more than 64 deep",
       "range": {
-        "end": 75,
-        "endColumn": 13,
-        "endLine": 8,
-        "start": 65,
+        "end": 1863,
+        "endColumn": 15,
+        "endLine": 194,
+        "start": 1851,
         "startColumn": 3,
-        "startLine": 8
+        "startLine": 194
       },
       "severity": "error"
     }

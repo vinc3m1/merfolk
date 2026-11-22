@@ -1,9 +1,6 @@
 {
-  "description": "More distinct subgraphs than maxSubgraphs stops parsing with MF3008; a block that adds to an existing cluster does not count.",
+  "description": "More distinct subgraphs than maxSubgraphs (1,000) stops parsing with MF3008; a block that adds to an existing cluster does not count.",
   "licence": "MIT OR Apache-2.0",
-  "limits": {
-    "maxSubgraphs": 2
-  },
   "mermaid": "accept",
   "mermaidException": "Mermaid has no subgraph count limit",
   "pendingIn": [
@@ -11,7 +8,6 @@
   ],
   "provenance": "hand-written for merfolk",
   "stages": [
-    "diagnostics",
-    "model"
+    "diagnostics"
   ]
 }

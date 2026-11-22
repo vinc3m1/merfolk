@@ -61,7 +61,7 @@ A fixture is any directory under `fixtures/` that holds a `fixture.json`. Its na
 | `licence` | yes | The licence of the source text, for example `MIT` for fixtures taken from Mermaid. |
 | `mermaid` | with a `diagnostics` stage | `"accept"` or `"reject"`: what `mermaid.parse` in Mermaid 12.2.0 does with `source.mmd` (see [the Mermaid verdict](#the-mermaid-verdict)). |
 | `mermaidException` | no | Why strict mode disagrees with `mermaid` on purpose, in one phrase. |
-| `limits` | no | Parser limits for this fixture: any of `maxSourceLength`, `maxNodes`, `maxEdges`, `maxSubgraphDepth`, `maxSubgraphs` (integers); the rest keep their defaults. |
+| `limits` | no | Parser limits for this fixture: any of `maxSourceLength`, `maxNodes`, `maxEdges`, `maxSubgraphDepth`, `maxSubgraphs` (integers); the rest keep their defaults. The Swift runner reads the two subgraph keys once Swift has subgraphs; until then no fixture uses them, since an unknown key fails a fixture before `pendingIn` applies. |
 
 Later fixtures add keys for the viewport and the planner policy (section 6.1 of the doc); runners ignore keys they do not use. There is no parse-mode key: every source is parsed in both modes.
 

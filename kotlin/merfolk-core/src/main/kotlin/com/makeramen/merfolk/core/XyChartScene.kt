@@ -254,8 +254,10 @@ internal object XyChartScene {
         fun labelDimension(): DoubleArray = texts.max(tickLabels(), cfg.labelFontSize)
 
         fun recalculateOuterPaddingToDrawBar() {
-            if (BAR_WIDTH_TO_TICK_WIDTH_RATIO * tickDistance() > outerPadding * 2.0) {
-                outerPadding = floor((BAR_WIDTH_TO_TICK_WIDTH_RATIO * tickDistance()) / 2.0)
+            // No ticks (a range too large for a double) give an infinite distance, which Mermaid draws as NaN.
+            val distance = tickDistance()
+            if (!distance.isNaN() && !distance.isInfinite() && BAR_WIDTH_TO_TICK_WIDTH_RATIO * distance > outerPadding * 2.0) {
+                outerPadding = floor((BAR_WIDTH_TO_TICK_WIDTH_RATIO * distance) / 2.0)
             }
             recalculateScale()
         }
@@ -578,7 +580,7 @@ internal object XyChartScene {
         val cfg = l.cfg
         val ops = ArrayList<DrawOp>()
         if (model.themeVariables.any { it.name == BACKGROUND }) {
-            ops.add(DrawOp.Rect(0.0, 0.0, cfg.width, cfg.height, 0.0, ColorRef.Token(BACKGROUND), null))
+            ops.add(DrawOp.Path(rectangle(0.0, 0.0, cfg.width, cfg.height), ColorRef.Token(BACKGROUND), null))
         }
         val items = ArrayList<TextItem>()
         if (l.titleShown) {
@@ -601,8 +603,8 @@ internal object XyChartScene {
                 val labelled = ArrayList<Box>()
                 val labels = ArrayList<String>()
                 for ((i, d) in plot.data.withIndex()) {
-                    val px = l.xAxis.scaleX(d.x)
-                    val py = if (d.value == null) null else l.yAxis.scaleNumber(d.value)
+                    val px = finite(l.xAxis.scaleX(d.x))
+                    val py = finite(if (d.value == null) null else l.yAxis.scaleNumber(d.value))
                     var box: Box? = null
                     if (px != null && py != null) {
                         box = if (cfg.horizontal) {
@@ -639,8 +641,8 @@ internal object XyChartScene {
             } else {
                 val pts = ArrayList<Point>()
                 for (d in plot.data) {
-                    val px = l.xAxis.scaleX(d.x) ?: break
-                    val py = (if (d.value == null) null else l.yAxis.scaleNumber(d.value)) ?: break
+                    val px = finite(l.xAxis.scaleX(d.x)) ?: break
+                    val py = finite(if (d.value == null) null else l.yAxis.scaleNumber(d.value)) ?: break
                     pts.add(if (cfg.horizontal) Point(py, px) else Point(px, py))
                 }
                 val group = ArrayList<DrawOp>()
@@ -687,7 +689,7 @@ internal object XyChartScene {
                 val plot = model.plots[k]
                 val color = ColorRef.Literal(palette[if (k == 0) 0 else k % palette.size])
                 if (plot.kind == XyChartPlotKind.BAR) {
-                    markers.add(DrawOp.Rect(startX, startY + index.toDouble() * rowHeight, markerSize, markerSize, 0.0, color, null))
+                    markers.add(DrawOp.Path(rectangle(startX, startY + index.toDouble() * rowHeight, markerSize, markerSize), color, null))
                 } else {
                     val markerY = startY + index.toDouble() * rowHeight + markerSize / 2.0
                     lines.add(DrawOp.Path(listOf(PathCommand.MoveTo(startX, markerY), PathCommand.LineTo(startX + markerSize, markerY)), null, Stroke(color, LINE_WIDTH, emptyList())))
@@ -721,6 +723,14 @@ internal object XyChartScene {
         elements.addAll(plotElements)
         return ops
     }
+
+    /** [v] when it is a finite number, else null: what a browser cannot draw is not drawn. */
+    private fun finite(v: Double?): Double? = if (v == null || v.isNaN() || v.isInfinite()) null else v
+
+    /** A filled rectangle as a path, so that it may stand outside an element's group (legend markers, the background). */
+    private fun rectangle(x: Double, y: Double, w: Double, h: Double): List<PathCommand> = listOf(
+        PathCommand.MoveTo(x, y), PathCommand.LineTo(x + w, y), PathCommand.LineTo(x + w, y + h), PathCommand.LineTo(x, y + h), PathCommand.Close,
+    )
 
     private fun boundsOf(pts: List<Point>): Box {
         if (pts.isEmpty()) return Box(0.0, 0.0, 0.0, 0.0)

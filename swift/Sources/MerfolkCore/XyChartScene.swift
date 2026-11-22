@@ -306,8 +306,10 @@ enum XyChartScene {
         func labelDimension() -> (Double, Double) { texts.max(tickLabels(), cfg.labelFontSize) }
 
         func recalculateOuterPaddingToDrawBar() {
-            if XyChartScene.barWidthToTickWidthRatio * tickDistance() > outerPadding * 2.0 {
-                outerPadding = ((XyChartScene.barWidthToTickWidthRatio * tickDistance()) / 2.0).rounded(.down)
+            // No ticks (a range too large for a double) give an infinite distance, which Mermaid draws as NaN.
+            let distance = tickDistance()
+            if !distance.isNaN && !distance.isInfinite && XyChartScene.barWidthToTickWidthRatio * distance > outerPadding * 2.0 {
+                outerPadding = ((XyChartScene.barWidthToTickWidthRatio * distance) / 2.0).rounded(.down)
             }
             recalculateScale()
         }
@@ -631,7 +633,7 @@ enum XyChartScene {
         let cfg = l.cfg
         var ops: [DrawOp] = []
         if model.themeVariables.contains(where: { $0.name == background }) {
-            ops.append(.rect(DrawOp.Rect(0.0, 0.0, cfg.width, cfg.height, 0.0, .token(background), nil)))
+            ops.append(.path(DrawOp.Path(rectangle(0.0, 0.0, cfg.width, cfg.height), .token(background), nil)))
         }
         var items: [TextItem] = []
         if l.titleShown {
@@ -655,8 +657,8 @@ enum XyChartScene {
                 var labelled: [Box] = []
                 var labels: [String] = []
                 for (i, d) in plot.data.enumerated() {
-                    let px = l.xAxis.scaleX(d.x)
-                    let py = d.value.flatMap { l.yAxis.scaleNumber($0) }
+                    let px = finite(l.xAxis.scaleX(d.x))
+                    let py = finite(d.value.flatMap { l.yAxis.scaleNumber($0) })
                     var box: Box?
                     if let px, let py {
                         box = cfg.horizontal ? Box(l.plotX, px - half, py - l.plotX, barWidth) : Box(px - half, py, barWidth, l.plotY + l.plotH - py)
@@ -691,8 +693,8 @@ enum XyChartScene {
             } else {
                 var pts: [Point] = []
                 for d in plot.data {
-                    guard let px = l.xAxis.scaleX(d.x) else { break }
-                    guard let py = d.value.flatMap({ l.yAxis.scaleNumber($0) }) else { break }
+                    guard let px = finite(l.xAxis.scaleX(d.x)) else { break }
+                    guard let py = finite(d.value.flatMap({ l.yAxis.scaleNumber($0) })) else { break }
                     pts.append(cfg.horizontal ? Point(py, px) : Point(px, py))
                 }
                 var group: [DrawOp] = []
@@ -739,7 +741,7 @@ enum XyChartScene {
                 let plot = model.plots[k]
                 let color = ColorRef.literal(palette[k == 0 ? 0 : k % palette.count])
                 if plot.kind == .bar {
-                    markers.append(.rect(DrawOp.Rect(startX, startY + Double(index) * rowHeight, markerSize, markerSize, 0.0, color, nil)))
+                    markers.append(.path(DrawOp.Path(rectangle(startX, startY + Double(index) * rowHeight, markerSize, markerSize), color, nil)))
                 } else {
                     let markerY = startY + Double(index) * rowHeight + markerSize / 2.0
                     lines.append(
@@ -776,6 +778,17 @@ enum XyChartScene {
         elements.append(contentsOf: axisElements)
         elements.append(contentsOf: plotElements)
         return ops
+    }
+
+    /// `v` when it is a finite number, else nil: what a browser cannot draw is not drawn.
+    private static func finite(_ v: Double?) -> Double? {
+        guard let v, !v.isNaN, !v.isInfinite else { return nil }
+        return v
+    }
+
+    /// A filled rectangle as a path, so that it may stand outside an element's group (legend markers, the background).
+    private static func rectangle(_ x: Double, _ y: Double, _ w: Double, _ h: Double) -> [PathCommand] {
+        [.moveTo(x: x, y: y), .lineTo(x: x + w, y: y), .lineTo(x: x + w, y: y + h), .lineTo(x: x, y: y + h), .close]
     }
 
     private static func boundsOf(_ pts: [Point]) -> Box {

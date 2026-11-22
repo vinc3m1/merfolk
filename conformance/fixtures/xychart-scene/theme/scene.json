@@ -236,16 +236,36 @@
   "height": 500.000,
   "ops": [
     {
-      "cornerRadius": 0.000,
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 0.000,
+          "y": 0.000
+        },
+        {
+          "cmd": "L",
+          "x": 700.000,
+          "y": 0.000
+        },
+        {
+          "cmd": "L",
+          "x": 700.000,
+          "y": 500.000
+        },
+        {
+          "cmd": "L",
+          "x": 0.000,
+          "y": 500.000
+        },
+        {
+          "cmd": "Z"
+        }
+      ],
       "fill": {
         "token": "xyChart.backgroundColor"
       },
-      "height": 500.000,
-      "op": "rect",
-      "stroke": null,
-      "width": 700.000,
-      "x": 0.000,
-      "y": 0.000
+      "op": "path",
+      "stroke": null
     },
     {
       "box": {

@@ -153,7 +153,7 @@ public class StreamingSession(public val merfolk: Merfolk = Merfolk()) {
             if (d == null) {
                 heldDirection = model.direction
             } else if (d != model.direction) {
-                shown = FlowchartModel(d, model.nodes, model.edges)
+                shown = FlowchartModel(d, model.nodes, model.edges, model.clusters)
                 held = true
             }
         }

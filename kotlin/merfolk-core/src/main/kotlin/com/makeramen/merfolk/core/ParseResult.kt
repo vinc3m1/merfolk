@@ -24,31 +24,43 @@ public enum class ParseMode {
  * @property maxSourceLength longest source, in UTF-16 units. Longer sources are not parsed.
  * @property maxNodes most distinct nodes. The statement that would add one more is not applied and parsing stops.
  * @property maxEdges most edges, as Mermaid's `maxEdges`. The same rule as [maxNodes].
+ * @property maxSubgraphDepth deepest cluster nesting: a top-level cluster is at depth 1. A `subgraph`
+ *   line that would open a deeper one, or an `end` that would nest a cluster deeper (a subgraph can
+ *   list another one by id), is not applied and parsing stops.
+ * @property maxSubgraphs most distinct clusters. The `end` that would close one more is not applied and parsing stops.
  * @throws IllegalArgumentException if any limit is negative. Zero is allowed: nothing fits.
  */
 public class Limits(
     public val maxSourceLength: Int = 50_000,
     public val maxNodes: Int = 2_000,
     public val maxEdges: Int = 500,
+    public val maxSubgraphDepth: Int = 64,
+    public val maxSubgraphs: Int = 1_000,
 ) {
     init {
         require(maxSourceLength >= 0) { "maxSourceLength must not be negative, was $maxSourceLength" }
         require(maxNodes >= 0) { "maxNodes must not be negative, was $maxNodes" }
         require(maxEdges >= 0) { "maxEdges must not be negative, was $maxEdges" }
+        require(maxSubgraphDepth >= 0) { "maxSubgraphDepth must not be negative, was $maxSubgraphDepth" }
+        require(maxSubgraphs >= 0) { "maxSubgraphs must not be negative, was $maxSubgraphs" }
     }
 
     override fun equals(other: Any?): Boolean =
         other is Limits && maxSourceLength == other.maxSourceLength && maxNodes == other.maxNodes &&
-            maxEdges == other.maxEdges
+            maxEdges == other.maxEdges && maxSubgraphDepth == other.maxSubgraphDepth && maxSubgraphs == other.maxSubgraphs
 
     override fun hashCode(): Int {
         var result = maxSourceLength
         result = 31 * result + maxNodes
         result = 31 * result + maxEdges
+        result = 31 * result + maxSubgraphDepth
+        result = 31 * result + maxSubgraphs
         return result
     }
 
-    override fun toString(): String = "Limits(maxSourceLength=$maxSourceLength, maxNodes=$maxNodes, maxEdges=$maxEdges)"
+    override fun toString(): String =
+        "Limits(maxSourceLength=$maxSourceLength, maxNodes=$maxNodes, maxEdges=$maxEdges, " +
+            "maxSubgraphDepth=$maxSubgraphDepth, maxSubgraphs=$maxSubgraphs)"
 }
 
 /** What a statement turned out to be. */
@@ -59,6 +71,15 @@ public enum class StatementKind {
 
     /** Nodes and edges that are in the model. */
     GRAPH,
+
+    /** A `subgraph` line, which opens a cluster. The cluster is in the model once its `end` is. */
+    SUBGRAPH,
+
+    /** The `end` that closes a `subgraph`. */
+    END,
+
+    /** A `direction` statement: inside a subgraph it sets the cluster's direction; outside, Mermaid ignores it. */
+    DIRECTION,
 
     /** Skipped in lenient mode because of a warning. */
     SKIPPED,

@@ -253,9 +253,13 @@ class FlowParserTest {
             assertEquals("maxNodes must not be negative, was $limit", nodes.message)
             val edges = assertFailsWith<IllegalArgumentException> { Limits(maxEdges = limit) }
             assertEquals("maxEdges must not be negative, was $limit", edges.message)
+            val depth = assertFailsWith<IllegalArgumentException> { Limits(maxSubgraphDepth = limit) }
+            assertEquals("maxSubgraphDepth must not be negative, was $limit", depth.message)
+            val subgraphs = assertFailsWith<IllegalArgumentException> { Limits(maxSubgraphs = limit) }
+            assertEquals("maxSubgraphs must not be negative, was $limit", subgraphs.message)
         }
-        val zero = Limits(maxSourceLength = 0, maxNodes = 0, maxEdges = 0)
-        assertEquals("Limits(maxSourceLength=0, maxNodes=0, maxEdges=0)", zero.toString())
+        val zero = Limits(maxSourceLength = 0, maxNodes = 0, maxEdges = 0, maxSubgraphDepth = 0, maxSubgraphs = 0)
+        assertEquals("Limits(maxSourceLength=0, maxNodes=0, maxEdges=0, maxSubgraphDepth=0, maxSubgraphs=0)", zero.toString())
     }
 
     @Test

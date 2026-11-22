@@ -47,11 +47,13 @@ internal class GanttTick(val x: Double, val label: GanttText?)
 /**
  * Everything the scene draws, in diagram points. [column] is the pinned column's right edge (0 in
  * Mermaid's layout); [header] the axis band a view keeps in sight ([headerTop] to [headerBottom]),
- * or none when [headerBottom] is not above [headerTop].
+ * or none when [headerBottom] is not above [headerTop]. [chartHeight] is Mermaid's `h`, which the
+ * grid follows; [height] may be more, to take in the `vert` markers' labels.
  */
 internal class GanttGeometry(
     val width: Double,
     val height: Double,
+    val chartHeight: Double,
     val bands: List<GanttSectionBand>,
     val excludes: List<Box>,
     val gridTop: Double,
@@ -77,6 +79,8 @@ internal class GanttMetrics(model: GanttModel, fontSize: Double) {
     val font = fontSize
     val axisFont = if (fontSize > 4.0) fontSize - 2.0 else fontSize
     val titleFont = fontSize + 4.0
+    /** Mermaid's `.vertText`, 15 px beside its 11 px task text. */
+    val vertFont = 15.0 * fontSize / 11.0
     val barHeight = s.barHeight ?: GanttDates.jsRound(20.0 * fontSize / 11.0)
     val barGap = s.barGap ?: GanttDates.jsRound(4.0 * fontSize / 11.0)
     val topPadding = s.topPadding ?: 50.0
@@ -328,7 +332,7 @@ internal object GanttLayout {
         val taskRequest = IntArray(n)
         for (k in 0 until n) {
             taskRequest[k] = requests.size
-            requests.add(TextRequest(tasks[k].label, m.font))
+            requests.add(TextRequest(tasks[k].label, if (tasks[k].vert) m.vertFont else m.font))
         }
         val sectionLines = ArrayList<List<String>>()
         val sectionRequest = IntArray(categories.size)
@@ -358,6 +362,7 @@ internal object GanttLayout {
             if (m.topAxis) topTickList.add(GanttTick(x, GanttText(r, mm, x - mm.width / 2.0, m.topPadding - 3.0)))
         }
 
+        var sceneHeight = h
         // drawRects: in Mermaid's order (sorted by start, `vert` markers last); the element table keeps model order.
         val drawOrder = IntArray(n) { it }
         stableSort(drawOrder) { a, b -> compareStart(starts[a], starts[b]) }
@@ -383,7 +388,10 @@ internal object GanttLayout {
             val textWidth = mm.width
             if (t.vert) {
                 val x = s + m.leftPadding
-                val label = if (x.isNaN()) null else GanttText(req, mm, x - textWidth / 2.0, m.gridLineStartPadding + nonVert * gap + 60.0)
+                // Mermaid's 60 is its line's two bar heights and 20 more, at 11 px: kept apart from the line at any size.
+                val baseline = m.gridLineStartPadding + nonVert * gap + m.barHeight * 2.0 + 20.0 * m.font / 11.0
+                val label = if (x.isNaN()) null else GanttText(req, mm, x - textWidth / 2.0, baseline)
+                if (label != null) sceneHeight = maxOf(sceneHeight, baseline - (if (mm.lines.isEmpty()) 0.0 else mm.lines[0].baseline) + mm.height + 4.0)
                 bars.add(GanttBar(k, x, m.gridLineStartPadding, 0.08 * m.barHeight, nonVert * gap + m.barHeight * 2.0, false, true, label, 0, null))
                 continue
             }
@@ -464,7 +472,7 @@ internal object GanttLayout {
             GanttText(requests[titleRequest], mm, w / 2.0 - mm.width / 2.0, m.titleTopMargin)
         }
         return GanttGeometry(
-            w, h, bands, excludes, gridTop, gridBottom, tickList, topTickList, bars, sectionLabels, sectionRows, today, title, 0.0,
+            w, sceneHeight, h, bands, excludes, gridTop, gridBottom, tickList, topTickList, bars, sectionLabels, sectionRows, today, title, 0.0,
             0.0, 0.0, false, 0, measure.fallback,
         )
     }
@@ -821,7 +829,7 @@ internal object GanttLayout {
             if (!x.isNaN() && x >= x0 && x <= x0 + timeline) today = doubleArrayOf(x, headerBottom, x, rowsBottom)
         }
         return GanttGeometry(
-            width, height, bands, excludes, headerBottom, rowsBottom, tickList, emptyList(), bars, sectionLabels, sectionRows, today, title,
+            width, height, height, bands, excludes, headerBottom, rowsBottom, tickList, emptyList(), bars, sectionLabels, sectionRows, today, title,
             column, headerTop, headerBottom, true, wrapped, measure.fallback,
         )
     }

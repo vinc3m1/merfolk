@@ -333,7 +333,7 @@ enum GanttScene {
         if !g.pinned && metrics.topAxis {
             for t in g.topTicks where !t.x.isNaN {
                 gridOps.append(.path(DrawOp.Path(
-                    [.moveTo(x: t.x, y: metrics.topPadding), .lineTo(x: t.x, y: g.height - metrics.gridLineStartPadding)], nil, gridStroke
+                    [.moveTo(x: t.x, y: metrics.topPadding), .lineTo(x: t.x, y: g.chartHeight - metrics.gridLineStartPadding)], nil, gridStroke
                 )))
             }
         }
@@ -549,7 +549,12 @@ enum GanttScene {
             return EstimatedSize(width: viewport.widthClass.floor, height: 8.0 + title + m.axisFont * 1.25 + 8.0 + Double(rows + sectionRows) * gap + 8.0)
         }
         let width = model.settings.useWidth ?? (policy == .adaptive && bounded ? viewport.widthClass.floor : GanttLayout.defaultWidth)
-        return EstimatedSize(width: width, height: 2.0 * m.topPadding + Double(rows) * gap)
+        var height = 2.0 * m.topPadding + Double(rows) * gap
+        // A `vert` marker's label under its line, about a line's descent below its baseline.
+        if model.tasks.contains(where: { $0.vert }) {
+            height = max(height, m.gridLineStartPadding + Double(rows) * gap + m.barHeight * 2.0 + 20.0 * m.font / 11.0 + 0.25 * m.vertFont + 4.0)
+        }
+        return EstimatedSize(width: width, height: height)
     }
 
     /// The element ids in the table's order: the tasks (`vert` markers too), then the sections (not Mermaid's section '' before any).

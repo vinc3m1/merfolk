@@ -103,9 +103,9 @@
       "accessibilityLabel": "Freeze, marker, 2024-01-05",
       "accessibilityOrder": 4,
       "bounds": {
-        "height": 156.300,
-        "width": 50.400,
-        "x": 574.800,
+        "height": 174.045,
+        "width": 68.727,
+        "x": 565.636,
         "y": 35.000
       },
       "hitShape": {
@@ -125,10 +125,10 @@
       "id": "task:v1",
       "kind": "edge",
       "labelBounds": {
-        "height": 17.500,
-        "width": 50.400,
-        "x": 574.800,
-        "y": 173.800
+        "height": 23.864,
+        "width": 68.727,
+        "x": 565.636,
+        "y": 185.182
       },
       "parent": null,
       "sourceRange": {
@@ -173,7 +173,7 @@
       }
     }
   ],
-  "height": 190.000,
+  "height": 213.045,
   "ops": [
     {
       "commands": [
@@ -1078,25 +1078,25 @@
       "ops": [
         {
           "box": {
-            "height": 17.500,
-            "width": 50.400,
-            "x": 574.800,
-            "y": 173.800
+            "height": 23.864,
+            "width": 68.727,
+            "x": 565.636,
+            "y": 185.182
           },
           "color": {
             "token": "vertLineColor"
           },
           "lines": [
             {
-              "baseline": 185.000,
+              "baseline": 200.455,
               "end": 7,
               "start": 0,
-              "width": 50.400,
-              "x": 574.800
+              "width": 68.727,
+              "x": 565.636
             }
           ],
           "op": "text",
-          "size": 14.000,
+          "size": 19.091,
           "text": "Freeze ",
           "weight": 400
         }

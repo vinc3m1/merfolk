@@ -338,7 +338,7 @@ internal object GanttScene {
         if (!g.pinned && metrics.topAxis) {
             for (t in g.topTicks) {
                 if (t.x.isNaN()) continue
-                gridOps.add(DrawOp.Path(listOf(PathCommand.MoveTo(t.x, metrics.topPadding), PathCommand.LineTo(t.x, g.height - metrics.gridLineStartPadding)), null, gridStroke))
+                gridOps.add(DrawOp.Path(listOf(PathCommand.MoveTo(t.x, metrics.topPadding), PathCommand.LineTo(t.x, g.chartHeight - metrics.gridLineStartPadding)), null, gridStroke))
             }
         }
         val axisOps = ArrayList<DrawOp>()
@@ -559,7 +559,10 @@ internal object GanttScene {
             return EstimatedSize(viewport.widthClass.floor, 8.0 + title + m.axisFont * 1.25 + 8.0 + (rows + sectionRows) * gap + 8.0)
         }
         val width = model.settings.useWidth ?: if (policy == LayoutPolicy.ADAPTIVE && bounded) viewport.widthClass.floor else GanttLayout.DEFAULT_WIDTH
-        return EstimatedSize(width, 2.0 * m.topPadding + rows * gap)
+        var height = 2.0 * m.topPadding + rows * gap
+        // A `vert` marker's label under its line, about a line's descent below its baseline.
+        if (model.tasks.any { it.vert }) height = maxOf(height, m.gridLineStartPadding + rows * gap + m.barHeight * 2.0 + 20.0 * m.font / 11.0 + 0.25 * m.vertFont + 4.0)
+        return EstimatedSize(width, height)
     }
 
     /** The element ids in the table's order: the tasks (`vert` markers too), then the sections (not Mermaid's section '' before any). */

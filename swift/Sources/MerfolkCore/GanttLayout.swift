@@ -63,6 +63,8 @@ struct GanttTick {
 struct GanttGeometry {
     let width: Double
     let height: Double
+    /// Mermaid's `h`, which the grid follows; `height` may be more, to take in the `vert` markers' labels.
+    let chartHeight: Double
     let bands: [GanttSectionBand]
     let excludes: [Box]
     let gridTop: Double
@@ -87,6 +89,8 @@ struct GanttMetrics {
     let font: Double
     let axisFont: Double
     let titleFont: Double
+    /// Mermaid's `.vertText`, 15 px beside its 11 px task text.
+    let vertFont: Double
     let barHeight: Double
     let barGap: Double
     let topPadding: Double
@@ -103,6 +107,7 @@ struct GanttMetrics {
         font = fontSize
         axisFont = fontSize > 4.0 ? fontSize - 2.0 : fontSize
         titleFont = fontSize + 4.0
+        vertFont = 15.0 * fontSize / 11.0
         barHeight = s.barHeight ?? GanttDates.jsRound(20.0 * fontSize / 11.0)
         barGap = s.barGap ?? GanttDates.jsRound(4.0 * fontSize / 11.0)
         topPadding = s.topPadding ?? 50.0
@@ -394,7 +399,7 @@ enum GanttLayout {
         var taskRequest = [Int](repeating: 0, count: n)
         for k in 0..<n {
             taskRequest[k] = requests.count
-            requests.append(TextRequest(tasks[k].label, size: m.font))
+            requests.append(TextRequest(tasks[k].label, size: tasks[k].vert ? m.vertFont : m.font))
         }
         var sectionLines: [[String]] = []
         var sectionRequest = [Int](repeating: 0, count: categories.count)
@@ -428,6 +433,7 @@ enum GanttLayout {
             }
         }
 
+        var sceneHeight = h
         // drawRects: in Mermaid's order (sorted by start, `vert` markers last); the element table keeps model order.
         var drawOrder = Array(0..<n)
         stableSort(&drawOrder) { a, b in compareStart(starts[a], starts[b]) }
@@ -456,9 +462,10 @@ enum GanttLayout {
             let textWidth = mm.width
             if t.vert {
                 let x = s + m.leftPadding
-                let label = x.isNaN ? nil : GanttText(
-                    request: r, measured: mm, left: x - textWidth / 2.0, baseline: m.gridLineStartPadding + Double(nonVert) * gap + 60.0
-                )
+                // Mermaid's 60 is its line's two bar heights and 20 more, at 11 px: kept apart from the line at any size.
+                let baseline = m.gridLineStartPadding + Double(nonVert) * gap + m.barHeight * 2.0 + 20.0 * m.font / 11.0
+                let label = x.isNaN ? nil : GanttText(request: r, measured: mm, left: x - textWidth / 2.0, baseline: baseline)
+                if label != nil { sceneHeight = max(sceneHeight, baseline - (mm.lines.first?.baseline ?? 0.0) + mm.height + 4.0) }
                 bars.append(GanttBar(
                     task: k, x: x, y: m.gridLineStartPadding, width: 0.08 * m.barHeight, height: Double(nonVert) * gap + m.barHeight * 2.0,
                     milestone: false, vert: true, label: label, labelPlace: 0, row: nil
@@ -543,7 +550,7 @@ enum GanttLayout {
             title = GanttText(request: req(titleRequest), measured: mm, left: w / 2.0 - mm.width / 2.0, baseline: m.titleTopMargin)
         }
         return GanttGeometry(
-            width: w, height: h, bands: bands, excludes: excludes, gridTop: gridTop, gridBottom: gridBottom, ticks: tickList,
+            width: w, height: sceneHeight, chartHeight: h, bands: bands, excludes: excludes, gridTop: gridTop, gridBottom: gridBottom, ticks: tickList,
             topTicks: topTickList, bars: bars, sectionLabels: sectionLabels, sectionRows: sectionRows, today: today, title: title, column: 0.0,
             headerTop: 0.0, headerBottom: 0.0, pinned: false, wrappedLabels: 0, fallback: measure.fallback
         )
@@ -908,7 +915,7 @@ enum GanttLayout {
             if !x.isNaN && x >= x0 && x <= x0 + timeline { today = [x, headerBottom, x, rowsBottom] }
         }
         return GanttGeometry(
-            width: width, height: height, bands: bands, excludes: excludes, gridTop: headerBottom, gridBottom: rowsBottom, ticks: tickList,
+            width: width, height: height, chartHeight: height, bands: bands, excludes: excludes, gridTop: headerBottom, gridBottom: rowsBottom, ticks: tickList,
             topTicks: [], bars: bars, sectionLabels: sectionLabels, sectionRows: sectionRows, today: today, title: title, column: column,
             headerTop: headerTop, headerBottom: headerBottom, pinned: true, wrappedLabels: wrapped, fallback: measure.fallback
         )

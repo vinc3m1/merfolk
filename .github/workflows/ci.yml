@@ -93,10 +93,27 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Toolchain
+      # Every Swift step below builds with the image's default Xcode, pinned here through DEVELOPER_DIR
+      # and written to the run summary. On 2026-11-22 macos-latest's default was Xcode 26.6 (Swift 6.2),
+      # older than the Xcode the API dump is made with (swift/api/TOOLCHAIN), so this job is where code
+      # that only newer compilers accept fails: apps on the oldest Xcode we support build with it too.
+      - name: Toolchain (the image's Xcode)
         run: |
-          xcodebuild -version
-          swift --version
+          developer_dir=$(xcode-select -p)
+          echo "DEVELOPER_DIR=$developer_dir" >> "$GITHUB_ENV"
+          {
+            echo "### Swift job toolchain"
+            echo '```'
+            echo "DEVELOPER_DIR=$developer_dir"
+            xcodebuild -version
+            swift --version 2>&1
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # The whole package (every target: the three products, the fuzzer, the bench and the Pele
+      # runner) with the optimiser on, as apps' release builds compile it, with the image's Xcode.
+      - name: Build the package (release) with the image's Xcode
+        run: swift build -c release
 
       # Runs MerfolkCore's unit and conformance tests on macOS.
       - name: Test

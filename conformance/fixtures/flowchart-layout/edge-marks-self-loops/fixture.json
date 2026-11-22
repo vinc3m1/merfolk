@@ -1,9 +1,7 @@
 {
   "description": "Self-loops with a mark at both ends leave room for the start mark too.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "layout",

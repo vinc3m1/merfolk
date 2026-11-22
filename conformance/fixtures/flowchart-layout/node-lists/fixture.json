@@ -1,9 +1,7 @@
 {
   "description": "Node lists: every edge of the cross product is laid out and drawn.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "layout",

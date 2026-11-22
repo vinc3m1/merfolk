@@ -221,7 +221,7 @@ enum PipelineCheck {
             out.sceneDiagnostics.append(d)
             return
         }
-        let walk = Walk(source: source)
+        let walk = Walk(source: source, invisible: Set(flowchart.edges.filter { $0.stroke == .invisible }.map(\.elementId)))
         try walk.scene(scene)
         out.scenes.append(scene)
 
@@ -306,6 +306,7 @@ enum PipelineCheck {
     /// Checks that every number in a scene is finite and every size is not negative.
     private struct Walk {
         let source: String
+        var invisible: Set<String> = []
 
         func num(_ v: Double, _ what: String) throws {
             if !v.isFinite { throw finding("scene: \(what) is \(v)", source) }
@@ -407,7 +408,10 @@ enum PipelineCheck {
             case .polygon(let p):
                 try points(p.points, "\(id) hit polygon")
             case .polyline(let p):
-                if p.points.count < 2 { throw finding("scene: \(id) hit polyline has \(p.points.count) points", source) }
+                // An invisible link is hit only on its label: its polyline is empty.
+                if invisible.contains(id) ? !p.points.isEmpty : p.points.count < 2 {
+                    throw finding("scene: \(id) hit polyline has \(p.points.count) points", source)
+                }
                 try points(p.points, "\(id) hit polyline")
                 try num(p.halfWidth, "\(id) hit half width")
             }

@@ -1,9 +1,10 @@
 // Builds the scene from a planned layout: internal tier (`package` access, Kotlin's @MerfolkInternal).
 // Port changes line by line to SceneBuilder.kt. Arithmetic and sqrt only (tools/check-float-ops.sh).
 //
-// Edges are drawn as Pele draws them: `routePath` turns a route into curves, leaving room at the
-// end for the arrowhead, and `loopPath` draws a self-loop. The arrowhead is merfolk's (neo's
-// `pointEnd-margin` marker).
+// Edges are drawn as Pele draws them: `routePath` turns a route into curves (in the edge's `curve`),
+// leaving room at each end for its mark, and `loopPath` draws a self-loop. The marks are merfolk's
+// (neo's `-margin` markers: arrowheads, circles and crosses, at either end). Invisible links are
+// laid out but only their labels are drawn.
 //
 // Swift notes: ids are keyed by their UTF-16 code units, as the parser keys them. Kotlin's
 // `sortedWith` is stable; the sorts here go through StableSort, with comparators that break every
@@ -103,16 +104,23 @@ package enum SceneBuilder {
         }
 
         // How far from each side of each node and cluster its edges start to turn: as far as the
-        // largest arrowhead there needs, so that none turns sooner than its neighbour (Pele's sideReach).
+        // largest mark there needs, so that none turns sooner than its neighbour (Pele's sideReach).
+        // Invisible links take no part, as in Pele.
         var reach: [Int: Double] = [:] // lookup only, never iterated
-        let arrowReach = g.arrowLength + LEAD
         for e in model.edges.indices {
             let edge = model.edges[e]
             let routed = layout.edges[e]
-            if routed.loop >= 0 || routed.points.count < 2 || edge.head != .arrow || routed.endSide < 0 { continue }
-            guard let to = endIndex[Array(edge.to.utf16)] else { continue }
-            let key = to * 4 + routed.endSide
-            if arrowReach > (reach[key] ?? 0.0) { reach[key] = arrowReach }
+            if routed.loop >= 0 || routed.points.count < 2 || edge.stroke == .invisible { continue }
+            if edge.head != .none && routed.endSide >= 0, let to = endIndex[Array(edge.to.utf16)] {
+                let key = to * 4 + routed.endSide
+                let r = markReach(edge.head, false, g) + LEAD
+                if r > (reach[key] ?? 0.0) { reach[key] = r }
+            }
+            if edge.startHead != .none && routed.startSide >= 0, let from = endIndex[Array(edge.from.utf16)] {
+                let key = from * 4 + routed.startSide
+                let r = markReach(edge.startHead, true, g) + LEAD
+                if r > (reach[key] ?? 0.0) { reach[key] = r }
+            }
         }
         func reachOf(_ end: Int, _ side: Int) -> Double { side >= 0 && end >= 0 ? (reach[end * 4 + side] ?? 0.0) : 0.0 }
 
@@ -122,13 +130,21 @@ package enum SceneBuilder {
             let routed = layout.edges[e]
             let width = edge.stroke == .thick ? g.thickStrokeWidth : g.strokeWidth
             let dash = edge.stroke == .dotted ? [g.dottedDash, g.dottedGap] : []
-            let arrow = edge.head == .arrow
-            let trim = arrow ? g.arrowLineInset : 0.0
+            let startTrim = markInset(edge.startHead, g)
+            let endTrim = markInset(edge.head, g)
             let from = endIndex[Array(edge.from.utf16)] ?? -1
             let to = endIndex[Array(edge.to.utf16)] ?? -1
             let path: EdgePath?
-            if routed.loop >= 0 {
-                path = loop(from, routed, layout, nn, theme, trim)
+            if edge.stroke == .invisible {
+                // Laid out like any other edge, but not drawn (Mermaid's `edge-thickness-invisible`).
+                path = nil
+            } else if routed.loop >= 0 {
+                let looped = loop(from, routed, layout, nn, theme, endTrim)
+                if let looped, startTrim > 0.0 {
+                    path = trimLoopStart(looped, startTrim)
+                } else {
+                    path = looped
+                }
             } else if routed.points.count >= 2 && routed.axes.count == routed.points.count {
                 var route = [Double](repeating: 0.0, count: routed.points.count * 3)
                 for k in routed.points.indices {
@@ -136,39 +152,27 @@ package enum SceneBuilder {
                     route[3 * k + 1] = routed.points[k].y
                     route[3 * k + 2] = Double(routed.axes[k])
                 }
-                path = routePath(route, nil, 0.0, trim, startReach: reachOf(from, routed.startSide), endReach: reachOf(to, routed.endSide))
+                path = routePath(
+                    route, edge.curve, startTrim, endTrim, startReach: reachOf(from, routed.startSide), endReach: reachOf(to, routed.endSide)
+                )
             } else {
                 path = nil
             }
             var ops: [DrawOp] = []
-            ops.reserveCapacity(2)
+            ops.reserveCapacity(3)
             var hitPoints: [Point] = []
             var boundsPoints: [Point] = []
             if let path {
                 ops.append(.path(DrawOp.Path(commands(path, &hitPoints), nil, Stroke(lineColor, width, dash))))
                 boundsPoints.append(contentsOf: hitPoints)
-                if arrow {
-                    let tipX = path.ex
-                    let tipY = path.ey
-                    let baseX = tipX - path.edx * g.arrowLength
-                    let baseY = tipY - path.edy * g.arrowLength
-                    let half = g.arrowWidth / 2.0
-                    let leftX = baseX - path.edy * half
-                    let leftY = baseY + path.edx * half
-                    let rightX = baseX + path.edy * half
-                    let rightY = baseY - path.edx * half
-                    var head: [PathCommand] = []
-                    head.reserveCapacity(4)
-                    head.append(.moveTo(x: tipX, y: tipY))
-                    head.append(.lineTo(x: leftX, y: leftY))
-                    head.append(.lineTo(x: rightX, y: rightY))
-                    head.append(.close)
-                    ops.append(.path(DrawOp.Path(head, lineColor, nil)))
-                    // The line stops short of the tip, under the arrowhead; the hit shape reaches it.
-                    hitPoints.append(Point(tipX, tipY))
-                    boundsPoints.append(Point(tipX, tipY))
-                    boundsPoints.append(Point(leftX, leftY))
-                    boundsPoints.append(Point(rightX, rightY))
+                // The line stops short of a mark, under it; the hit shape reaches the end.
+                if edge.startHead != .none {
+                    mark(edge.startHead, true, path.sx, path.sy, path.sdx, path.sdy, g, lineColor, &ops, &boundsPoints)
+                    hitPoints.insert(Point(path.sx, path.sy), at: 0)
+                }
+                if edge.head != .none {
+                    mark(edge.head, false, path.ex, path.ey, path.edx, path.edy, g, lineColor, &ops, &boundsPoints)
+                    hitPoints.append(Point(path.ex, path.ey))
                 }
             }
             edgeOps.append(.group(DrawOp.Group(edge.elementId, ops)))
@@ -189,7 +193,7 @@ package enum SceneBuilder {
                 boundsPoints.append(Point(label.x, label.y))
                 boundsPoints.append(Point(label.x + label.width, label.y + label.height))
             }
-            var spoken = endLabel(model, from) + " to " + endLabel(model, to)
+            var spoken = endLabel(model, from) + " to " + endLabel(model, to) + markWords(edge)
             if let edgeLabel = edge.label { spoken = spoken + ": " + speakable(edgeLabel) }
             edgeElements.append(
                 SceneElement(
@@ -294,6 +298,132 @@ package enum SceneBuilder {
         }
         // The label was placed by the layout; this edge only carries the path.
         return loopPath(c, w, h, routed.loop, routed.loopSideways, theme.metrics.selfLoopSize, trim, CEdge(end, end))
+    }
+
+    // ---- Edge ends ----
+    //
+    // The marks are neo's `-margin` markers (Mermaid 12.2.0's markers.js), drawn as scene ops: each is
+    // placed from the end of the route (`x`, `y`) and the way the route runs into its node there
+    // (`dx`, `dy`, a unit vector pointing into the node). An arrowhead's tip is on the outline; a
+    // circle or a cross sits a little away from it, as Mermaid draws them.
+
+    /// How far from the end of an edge its mark reaches back along it.
+    private static func markReach(_ head: EdgeHead, _ atStart: Bool, _ g: ThemeGeometry) -> Double {
+        switch head {
+        case .none: return 0.0
+        case .arrow: return atStart ? g.startArrowLength : g.arrowLength
+        case .circle: return (atStart ? g.circleStartOffset : g.circleEndOffset) + g.circleRadius
+        case .cross: return (atStart ? g.crossStartOffset : g.crossEndOffset) + g.crossHalf
+        }
+    }
+
+    /// How far from the end of an edge its line stops, for the mark there.
+    private static func markInset(_ head: EdgeHead, _ g: ThemeGeometry) -> Double {
+        switch head {
+        case .none: return 0.0
+        case .arrow: return g.arrowLineInset
+        case .circle, .cross: return g.markLineInset
+        }
+    }
+
+    /// Adds the mark `head` at the end (`x`, `y`) running into its node along (`dx`, `dy`) to `ops`, and its extent to `bounds`.
+    private static func mark(
+        _ head: EdgeHead,
+        _ atStart: Bool,
+        _ x: Double,
+        _ y: Double,
+        _ dx: Double,
+        _ dy: Double,
+        _ g: ThemeGeometry,
+        _ color: ColorRef,
+        _ ops: inout [DrawOp],
+        _ bounds: inout [Point]
+    ) {
+        switch head {
+        case .none:
+            break
+        case .arrow:
+            let length = atStart ? g.startArrowLength : g.arrowLength
+            let half = (atStart ? g.startArrowWidth : g.arrowWidth) / 2.0
+            let baseX = x - dx * length
+            let baseY = y - dy * length
+            let leftX = baseX - dy * half
+            let leftY = baseY + dx * half
+            let rightX = baseX + dy * half
+            let rightY = baseY - dx * half
+            var commands: [PathCommand] = []
+            commands.reserveCapacity(4)
+            commands.append(.moveTo(x: x, y: y))
+            commands.append(.lineTo(x: leftX, y: leftY))
+            commands.append(.lineTo(x: rightX, y: rightY))
+            commands.append(.close)
+            ops.append(.path(DrawOp.Path(commands, color, nil)))
+            bounds.append(Point(x, y))
+            bounds.append(Point(leftX, leftY))
+            bounds.append(Point(rightX, rightY))
+        case .circle:
+            let offset = atStart ? g.circleStartOffset : g.circleEndOffset
+            let cx = x - dx * offset
+            let cy = y - dy * offset
+            let r = g.circleRadius
+            ops.append(.ellipse(DrawOp.Ellipse(cx, cy, r, r, color, nil)))
+            bounds.append(Point(cx - r, cy - r))
+            bounds.append(Point(cx + r, cy + r))
+        case .cross:
+            let offset = atStart ? g.crossStartOffset : g.crossEndOffset
+            let cx = x - dx * offset
+            let cy = y - dy * offset
+            let a = g.crossHalf
+            // The two strokes run along (d + n) and (d − n), n = d turned a quarter.
+            let ux = (dx - dy) * a
+            let uy = (dy + dx) * a
+            let vx = (dx + dy) * a
+            let vy = (dy - dx) * a
+            var commands: [PathCommand] = []
+            commands.reserveCapacity(4)
+            commands.append(.moveTo(x: cx - ux, y: cy - uy))
+            commands.append(.lineTo(x: cx + ux, y: cy + uy))
+            commands.append(.moveTo(x: cx - vx, y: cy - vy))
+            commands.append(.lineTo(x: cx + vx, y: cy + vy))
+            ops.append(.path(DrawOp.Path(commands, nil, Stroke(color, g.crossStrokeWidth, []))))
+            bounds.append(Point(cx - ux, cy - uy))
+            bounds.append(Point(cx + ux, cy + uy))
+            bounds.append(Point(cx - vx, cy - vy))
+            bounds.append(Point(cx + vx, cy + vy))
+        }
+    }
+
+    /// A self-loop (`loopPath`, one cubic) with room left at its start for a mark, which Pele does not
+    /// leave: the start moves `trim` towards the first control point, as Pele's own end moves towards
+    /// the second, and the mark there points back along that line into the node.
+    private static func trimLoopStart(_ path: EdgePath, _ trim: Double) -> EdgePath {
+        var args = path.args
+        guard args.count >= 4 else { return path }
+        let dx = args[2] - args[0]
+        let dy = args[3] - args[1]
+        var len = (dx * dx + dy * dy).squareRoot()
+        if len == 0.0 { len = 1.0 }
+        let ux = dx / len
+        let uy = dy / len
+        args[0] = path.sx + ux * trim
+        args[1] = path.sy + uy * trim
+        return EdgePath(path.ops, args, path.sx, path.sy, -ux, -uy, path.ex, path.ey, path.edx, path.edy)
+    }
+
+    /// What an edge's marks add to its accessibility label: `, both ways` for `<-->`, and so on.
+    private static func markWords(_ edge: FlowEdge) -> String {
+        if edge.stroke == .invisible { return ", invisible link" }
+        switch edge.startHead {
+        case .arrow: return ", both ways"
+        case .cross: return ", crosses at both ends"
+        case .circle: return ", circles at both ends"
+        case .none: break
+        }
+        switch edge.head {
+        case .cross: return ", ending in a cross"
+        case .circle: return ", ending in a circle"
+        case .arrow, .none: return ""
+        }
     }
 
     /// `path` as scene commands, adding the points of its hit shape to `hit`: each curve becomes

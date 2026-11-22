@@ -212,6 +212,24 @@ package struct ThemeGeometry: Hashable, Sendable {
     package let arrowWidth: Double
     /// An edge line stops this far before the arrow tip (neo's `arrow_point` offset).
     package let arrowLineInset: Double
+    /// An arrowhead at the start of an edge (`<-->`): neo's `pointStart-margin` marker, 11.5 × 14 at scale 1.
+    package let startArrowLength: Double
+    package let startArrowWidth: Double
+    /// Circle ends (`--o`): neo's `circleEnd-margin` and `circleStart-margin` markers, a filled circle
+    /// of radius 5 drawn at 1.4: radius 7, its centre 10.15 from the end at the end of an edge and
+    /// 9.8 from it at the start.
+    package let circleRadius: Double
+    package let circleEndOffset: Double
+    package let circleStartOffset: Double
+    /// Cross ends (`--x`): neo's `crossEnd-margin` and `crossStart-margin` markers, two strokes 13 long
+    /// drawn at 0.8: each reaches 5.2 along and 5.2 across from its centre, 2 wide (2.5 at 0.8), the
+    /// centre 8.16 from the end at the end of an edge and 8.8 from it at the start.
+    package let crossHalf: Double
+    package let crossStrokeWidth: Double
+    package let crossEndOffset: Double
+    package let crossStartOffset: Double
+    /// An edge line stops this far before a cross or a circle end (neo's `arrow_cross`, `arrow_circle` offsets).
+    package let markLineInset: Double
 
     package init(
         cornerRadius: Double = 12.0,
@@ -224,7 +242,17 @@ package struct ThemeGeometry: Hashable, Sendable {
         shadowOffsetY: Double = 4.0,
         arrowLength: Double = 10.5,
         arrowWidth: Double = 12.8,
-        arrowLineInset: Double = 4.0
+        arrowLineInset: Double = 4.0,
+        startArrowLength: Double = 11.5,
+        startArrowWidth: Double = 14.0,
+        circleRadius: Double = 7.0,
+        circleEndOffset: Double = 10.15,
+        circleStartOffset: Double = 9.8,
+        crossHalf: Double = 5.2,
+        crossStrokeWidth: Double = 2.0,
+        crossEndOffset: Double = 8.16,
+        crossStartOffset: Double = 8.8,
+        markLineInset: Double = 12.5
     ) {
         self.cornerRadius = cornerRadius
         self.strokeWidth = strokeWidth
@@ -237,6 +265,16 @@ package struct ThemeGeometry: Hashable, Sendable {
         self.arrowLength = arrowLength
         self.arrowWidth = arrowWidth
         self.arrowLineInset = arrowLineInset
+        self.startArrowLength = startArrowLength
+        self.startArrowWidth = startArrowWidth
+        self.circleRadius = circleRadius
+        self.circleEndOffset = circleEndOffset
+        self.circleStartOffset = circleStartOffset
+        self.crossHalf = crossHalf
+        self.crossStrokeWidth = crossStrokeWidth
+        self.crossEndOffset = crossEndOffset
+        self.crossStartOffset = crossStartOffset
+        self.markLineInset = markLineInset
     }
 }
 

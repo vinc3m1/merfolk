@@ -1,9 +1,7 @@
 {
   "description": "Edge data's curve: linear and the stepped curves as Pele draws them; other names draw Pele's curve.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "layout",

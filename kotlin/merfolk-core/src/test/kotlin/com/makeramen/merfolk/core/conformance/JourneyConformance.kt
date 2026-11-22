@@ -70,8 +70,12 @@ internal object JourneyConformance : FamilyConformance {
 
 /** What the journey and quadrant hooks share: reading the recorded database and comparing with it. */
 internal object Conformance {
-    /** A number as `model.json` writes it: as JavaScript writes it, or a string for NaN and the infinities. */
-    fun number(v: Double): JsonValue = if (v.isNaN() || v.isInfinite()) JsonString(JsNumber.string(v)) else JsonNumber(JsNumber.string(v))
+    /**
+     * A number as `model.json` writes it: a string of what JavaScript writes (`"5"`, `"1e+308"`,
+     * `"NaN"`), compared exactly. As a JSON number, a score with an exponent or more than three
+     * decimals would fail the runners' rule for geometry decimals.
+     */
+    fun number(v: Double): JsonValue = JsonString(JsNumber.string(v))
 
     fun themeVariables(list: List<com.makeramen.merfolk.core.ThemeVariable>, members: MutableMap<String, JsonValue>) {
         if (list.isEmpty()) return

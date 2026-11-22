@@ -21,7 +21,7 @@
           "startColumn": 3,
           "startLine": 4
         },
-        "score": 5,
+        "score": "5",
         "section": "A %% a comment"
       },
       {
@@ -38,7 +38,7 @@
           "startColumn": 3,
           "startLine": 7
         },
-        "score": 4,
+        "score": "4",
         "section": "A %% a comment"
       }
     ],

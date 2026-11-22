@@ -12,8 +12,8 @@
           "startColumn": 3,
           "startLine": 4
         },
-        "x": 0.25,
-        "y": 0.75
+        "x": "0.25",
+        "y": "0.75"
       },
       {
         "elementId": "point:1",
@@ -26,8 +26,8 @@
           "startColumn": 3,
           "startLine": 5
         },
-        "x": 5,
-        "y": 0.5
+        "x": "5",
+        "y": "0.5"
       }
     ],
     "quadrants": [

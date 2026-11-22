@@ -29,7 +29,7 @@
           "startColumn": 3,
           "startLine": 2
         },
-        "score": 4,
+        "score": "4",
         "section": ""
       },
       {
@@ -48,7 +48,7 @@
           "startColumn": 5,
           "startLine": 4
         },
-        "score": 5,
+        "score": "5",
         "section": "One"
       },
       {
@@ -65,7 +65,7 @@
           "startColumn": 5,
           "startLine": 5
         },
-        "score": 3,
+        "score": "3",
         "section": "One"
       },
       {
@@ -82,7 +82,7 @@
           "startColumn": 5,
           "startLine": 7
         },
-        "score": 1,
+        "score": "1",
         "section": "Two"
       },
       {
@@ -99,7 +99,7 @@
           "startColumn": 5,
           "startLine": 8
         },
-        "score": 7,
+        "score": "7",
         "section": "Two"
       },
       {
@@ -116,7 +116,7 @@
           "startColumn": 5,
           "startLine": 9
         },
-        "score": -2,
+        "score": "-2",
         "section": "Two"
       },
       {
@@ -150,7 +150,7 @@
           "startColumn": 5,
           "startLine": 12
         },
-        "score": 2,
+        "score": "2",
         "section": "One"
       }
     ],

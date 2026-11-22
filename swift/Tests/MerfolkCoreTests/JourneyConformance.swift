@@ -75,8 +75,10 @@ enum JourneyConformance {
 
 /// What the journey and quadrant hooks share: reading the recorded database and comparing with it.
 enum Conformance {
-    /// A number as `model.json` writes it: as JavaScript writes it, or a string for NaN and the infinities.
-    static func number(_ v: Double) -> JsonValue { v.isNaN || v.isInfinite ? .string(JsNumber.string(v)) : .number(JsNumber.string(v)) }
+    /// A number as `model.json` writes it: a string of what JavaScript writes (`"5"`, `"1e+308"`,
+    /// `"NaN"`), compared exactly. As a JSON number, a score with an exponent or more than three
+    /// decimals would fail the runners' rule for geometry decimals.
+    static func number(_ v: Double) -> JsonValue { .string(JsNumber.string(v)) }
 
     static func themeVariables(_ list: [ThemeVariable], _ members: inout [String: JsonValue]) {
         if list.isEmpty { return }

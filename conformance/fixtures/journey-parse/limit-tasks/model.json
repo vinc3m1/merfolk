@@ -15,7 +15,7 @@
           "startColumn": 3,
           "startLine": 2
         },
-        "score": 1,
+        "score": "1",
         "section": ""
       },
       {
@@ -30,7 +30,7 @@
           "startColumn": 3,
           "startLine": 3
         },
-        "score": 2,
+        "score": "2",
         "section": ""
       }
     ],

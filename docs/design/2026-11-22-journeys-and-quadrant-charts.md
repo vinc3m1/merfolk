@@ -3,7 +3,7 @@
 How merfolk parses, lays out and draws Mermaid's user journeys (`journey`) and quadrant charts (`quadrantChart`), in both cores and all four views. They plug into the shared plumbing of the [diagram families design](2026-11-22-diagram-families.md).
 
 - **Date**: 2026-11-22T09:40-08:00
-- **Revised**: 2026-11-22T09:42-08:00 (review fixes: the fitted quadrant chart measures its labels again at the plot the y-axis band leaves; the journey legend in Mermaid's order; the journey title's white space and size guess)
+- **Revised**: 2026-11-22T09:42-08:00 (review fixes: the fitted quadrant chart measures its labels again at the plot the y-axis band leaves; the journey legend in Mermaid's order; the journey title's white space and size guess; model numbers as strings)
 - **Status**: built in both cores; strict mode agrees with Mermaid 12.2.0 on all 28 harvested journey and 50 harvested quadrant sources, and on 16,000 generated ones.
 
 ## What is read
@@ -41,7 +41,7 @@ Journey tasks are nodes read as "name, score n, people" (in reading order after 
 ## Checked by
 
 - `conformance/fixtures/mermaid-journey/` (28) and `mermaid-quadrant/` (50), harvested from Mermaid's docs, demos, end-to-end tests and parser tests, with Mermaid's database: all agree in both languages.
-- `journey-parse` (16), `quadrant-parse` (12), `journey-scene` (7), `quadrant-scene` (5), `journey-stream` (2), `quadrant-stream` (2), `journey-phone-fit` (1), `quadrant-phone-fit` (2).
+- `journey-parse` (17), `quadrant-parse` (13), `journey-scene` (7), `quadrant-scene` (5), `journey-stream` (2), `quadrant-stream` (2), `journey-phone-fit` (1), `quadrant-phone-fit` (2).
 - A differential run, not in the repo: 16,000 generated sources (8,000 of each family, from random statements, comments, entities, odd scores and coordinates, strings and styles) through Mermaid 12.2.0 and both cores' strict mode; every verdict and database agreed but one accessibility description DOMPurify rewrites.
 - The fuzzers' structured generator makes journey and quadrant statements.
 - Screenshots on an Android emulator and an iOS simulator beside Mermaid's own render in Chrome.

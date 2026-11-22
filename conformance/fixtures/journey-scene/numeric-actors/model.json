@@ -29,7 +29,7 @@
           "startColumn": 5,
           "startLine": 4
         },
-        "score": 5,
+        "score": "5",
         "section": "S"
       },
       {
@@ -46,7 +46,7 @@
           "startColumn": 5,
           "startLine": 5
         },
-        "score": 3,
+        "score": "3",
         "section": "S"
       }
     ],

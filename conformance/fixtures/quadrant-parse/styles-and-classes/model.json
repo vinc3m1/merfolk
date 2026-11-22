@@ -3,12 +3,12 @@
     "classDefs": [
       {
         "name": "class1",
-        "radius": 4
+        "radius": "4"
       },
       {
         "color": "#908342",
         "name": "class2",
-        "radius": 10,
+        "radius": "10",
         "strokeColor": "#310085",
         "strokeWidth": "10px"
       }
@@ -17,7 +17,7 @@
       {
         "elementId": "point:0",
         "label": "Point A",
-        "radius": 12,
+        "radius": "12",
         "range": {
           "end": 61,
           "endColumn": 33,
@@ -26,15 +26,15 @@
           "startColumn": 3,
           "startLine": 3
         },
-        "x": 0.9,
-        "y": 0
+        "x": "0.9",
+        "y": "0"
       },
       {
         "className": "class1",
         "color": "#ff3300",
         "elementId": "point:1",
         "label": "Point B",
-        "radius": 10,
+        "radius": "10",
         "range": {
           "end": 119,
           "endColumn": 58,
@@ -43,14 +43,14 @@
           "startColumn": 3,
           "startLine": 4
         },
-        "x": 0.8,
-        "y": 0.1
+        "x": "0.8",
+        "y": "0.1"
       },
       {
         "color": "#00ff33",
         "elementId": "point:2",
         "label": "Point C",
-        "radius": 25,
+        "radius": "25",
         "range": {
           "end": 191,
           "endColumn": 72,
@@ -60,8 +60,8 @@
           "startLine": 5
         },
         "strokeColor": "#10f0f0",
-        "x": 0.7,
-        "y": 0.2
+        "x": "0.7",
+        "y": "0.2"
       },
       {
         "className": "class2",
@@ -78,8 +78,8 @@
         },
         "strokeColor": "#00ff0f",
         "strokeWidth": "5px",
-        "x": 0.6,
-        "y": 0.3
+        "x": "0.6",
+        "y": "0.3"
       }
     ],
     "quadrants": [

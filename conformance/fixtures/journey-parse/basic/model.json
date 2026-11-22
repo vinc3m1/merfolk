@@ -23,7 +23,7 @@
           "startColumn": 5,
           "startLine": 4
         },
-        "score": 5,
+        "score": "5",
         "section": "Go to work"
       },
       {
@@ -40,7 +40,7 @@
           "startColumn": 5,
           "startLine": 5
         },
-        "score": 3,
+        "score": "3",
         "section": "Go to work"
       },
       {
@@ -58,7 +58,7 @@
           "startColumn": 5,
           "startLine": 6
         },
-        "score": 1,
+        "score": "1",
         "section": "Go to work"
       },
       {
@@ -75,7 +75,7 @@
           "startColumn": 5,
           "startLine": 8
         },
-        "score": 5,
+        "score": "5",
         "section": "Go home"
       },
       {
@@ -92,7 +92,7 @@
           "startColumn": 5,
           "startLine": 9
         },
-        "score": 5,
+        "score": "5",
         "section": "Go home"
       }
     ],

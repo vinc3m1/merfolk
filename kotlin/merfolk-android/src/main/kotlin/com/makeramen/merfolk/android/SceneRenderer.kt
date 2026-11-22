@@ -73,7 +73,7 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
      * [MermaidStyle.colors] applied. A colour change is a repaint: the scene and its paths are reused.
      */
     public fun draw(canvas: Canvas, diagram: MermaidDiagram, style: MermaidStyle, dark: Boolean) {
-        draw(canvas, diagram, style.palette(dark))
+        draw(canvas, diagram, style.palette(dark, diagram))
     }
 
     /** Draws [diagram] with [palette]'s colours. */
@@ -145,6 +145,11 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
     /** As the other [drawBackground], with [style]'s `background` for the light or [dark] scheme. */
     public fun drawBackground(canvas: Canvas, style: MermaidStyle, dark: Boolean, width: Float, height: Float) {
         drawBackground(canvas, style.palette(dark), width, height)
+    }
+
+    /** As the other [drawBackground], with [style]'s `background` over [diagram]'s source `themeVariables`. */
+    public fun drawBackground(canvas: Canvas, style: MermaidStyle, diagram: MermaidDiagram, dark: Boolean, width: Float, height: Float) {
+        drawBackground(canvas, style.palette(dark, diagram), width, height)
     }
 
     /** As the other [drawBackground], with [palette]'s `background`. */

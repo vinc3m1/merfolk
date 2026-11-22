@@ -281,7 +281,7 @@ public class MermaidView @JvmOverloads constructor(
             oldState.javaClass != newState.javaClass ||
             (oldState is MermaidState.Placeholder && newState is MermaidState.Placeholder && oldState.estimate != newState.estimate)
         contentDescription = when (newState) {
-            is MermaidState.Ready -> newState.diagram.summary
+            is MermaidState.Ready -> newState.diagram.contentDescription
             is MermaidState.Failed -> "Diagram error. ${newState.message}"
             is MermaidState.Placeholder -> null
         }
@@ -367,7 +367,7 @@ public class MermaidView @JvmOverloads constructor(
         val d = diagram
         val dark = isDark()
         if (d != null) {
-            if (style.drawBackground) renderer.drawBackground(canvas, style, dark, width.toFloat(), height.toFloat())
+            if (style.drawBackground) renderer.drawBackground(canvas, style, d, dark, width.toFloat(), height.toFloat())
             val fit = diagramFit() ?: return
             canvas.withClip(paddingLeft, paddingTop, width - paddingRight, height - paddingBottom) {
                 withTranslation(paddingLeft + fit.offsetX, paddingTop + fit.offsetY) {

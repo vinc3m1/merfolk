@@ -10,6 +10,15 @@ import com.makeramen.merfolk.core.ThemeMetrics
 import com.makeramen.merfolk.core.ThemeOverride
 import com.makeramen.merfolk.core.ThemeResolver
 
+/** Whether a view uses the source's `themeVariables` (frontmatter or `%%{init}%%`) above the host's colours. */
+public enum class MermaidSourceTheme {
+    /** The source's colours win over the host's, as in Mermaid (theming doc, section 4). */
+    Honor,
+
+    /** The host's colours only: the source's `themeVariables` are dropped. Element styles still apply. */
+    Ignore,
+}
+
 /** Which palette a view draws with. */
 public enum class MermaidColorScheme {
     /** Follows the system night mode (`uiMode`). */
@@ -114,9 +123,10 @@ public data class MermaidColor(val light: Int, val dark: Int) {
  * @property fontSize base label size in design points (scaled by the user's text-size setting).
  * @property drawBackground fill the view with the theme's `background` token behind the diagram.
  * @property colors the host's theme colours (precedence level 2, under the source's
- *   `themeVariables` once merfolk reads them). They seed Mermaid's derivation as `themeVariables`
- *   do, so [MermaidToken.PrimaryColor] changes the colours derived from it, and any token can be
- *   set directly.
+ *   `themeVariables`). They seed Mermaid's derivation as `themeVariables` do, so
+ *   [MermaidToken.PrimaryColor] changes the colours derived from it, and any token can be set directly.
+ * @property sourceTheme whether the source's `themeVariables` apply above [colors] (the default) or are
+ *   dropped. `classDef`, `style` and `linkStyle` colours always apply.
  */
 public data class MermaidStyle(
     val colorScheme: MermaidColorScheme = MermaidColorScheme.Automatic,
@@ -124,6 +134,7 @@ public data class MermaidStyle(
     val fontSize: Double = 14.0,
     val drawBackground: Boolean = true,
     val colors: Map<MermaidToken, MermaidColor> = emptyMap(),
+    val sourceTheme: MermaidSourceTheme = MermaidSourceTheme.Honor,
 ) {
     /** The light and dark palettes for [colors], resolved once per style. */
     private val palettes: Array<Palette> by lazy {
@@ -135,17 +146,33 @@ public data class MermaidStyle(
         }
     }
 
-    private fun resolve(dark: Boolean) = ThemeResolver.resolve(
+    private fun resolve(dark: Boolean, source: List<ThemeOverride> = emptyList()) = ThemeResolver.resolve(
         dark,
         colors.entries.sortedBy { it.key.name }.map { (token, color) ->
             val argb = if (dark) color.dark else color.light
             ThemeOverride(token.name, Rgba((argb ushr 16) and 0xff, (argb ushr 8) and 0xff, argb and 0xff, (argb ushr 24) and 0xff).hex())
         },
+        source,
     )
 
     /** The colours to draw with: neo-lite's, with [colors] resolved for the light or [dark] scheme. */
     @MerfolkInternal
     public fun palette(dark: Boolean): Palette = palettes[if (dark) 1 else 0]
+
+    /**
+     * The colours to draw [diagram] with: neo-lite's, then [colors], then the diagram's source
+     * `themeVariables` unless [sourceTheme] drops them. Cached on the diagram for this style.
+     */
+    @MerfolkInternal
+    public fun palette(dark: Boolean, diagram: MermaidDiagram?): Palette {
+        val source = diagram?.scene?.sourceTheme ?: emptyList()
+        if (diagram == null || source.isEmpty() || sourceTheme == MermaidSourceTheme.Ignore) return palette(dark)
+        // With no host colours the scene's own palettes already hold the source's.
+        if (colors.isEmpty()) return if (dark) diagram.scene.dark else diagram.scene.light
+        val base = Theme.NEO_LITE
+        val p = diagram.palettes(colors) { arrayOf(resolve(false, source).palette(base.light), resolve(true, source).palette(base.dark)) }
+        return p[if (dark) 1 else 0]
+    }
 
     /** True when this style draws with the dark palette under [configuration]. */
     public fun isDark(configuration: Configuration): Boolean = when (colorScheme) {

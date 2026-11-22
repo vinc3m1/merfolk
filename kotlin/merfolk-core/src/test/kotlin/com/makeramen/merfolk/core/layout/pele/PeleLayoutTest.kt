@@ -305,6 +305,42 @@ class PeleLayoutTest {
         assertEquals(used[0], used[1])
     }
 
+    /** A fixed compound graph, built the same way in the Swift test: two groups (one LR inside one TB), eight leaves. */
+    private fun fixedGraph(): Graph {
+        val nodes = ArrayList<CNode>()
+        for (g in 0 until 2) {
+            val c = cnode(0.0, 0.0, g - 1)
+            c.isGroup = true
+            c.padX = 20.0
+            c.padTop = 30.0
+            c.padBottom = 20.0
+            c.span = Double.POSITIVE_INFINITY
+            if (g == 1) c.dir = Dir.LR
+            nodes.add(c)
+        }
+        for (i in 2 until 10) {
+            val c = cnode(40.0 + (i * 37) % 120, 30.0 + (i * 11) % 40, if (i % 3 == 0) 1 else if (i % 3 == 1) 0 else -1)
+            c.span = c.w - 24
+            nodes.add(c)
+        }
+        for (i in nodes.indices) nodes[i].seq = i.toDouble()
+        val edges = ArrayList<CEdge>()
+        for (i in 2 until 9) edges.add(CEdge(i, i + 1, if (i == 4) 2 else 1, if (i % 2 == 0) 40.0 else 0.0, if (i % 2 == 0) 20.0 else 0.0))
+        edges.add(CEdge(2, 9))
+        edges.add(CEdge(3, 7))
+        edges.add(CEdge(9, 2))
+        return Graph(nodes, edges, Dir.TB)
+    }
+
+    @Test
+    fun workUnitsMatchTheSwiftPort() {
+        // The same constant is in the Swift test: a budget stops both ports at the same place only
+        // while they charge the same units. Change both, and this number, together.
+        val control = Control()
+        assertNotNull(lay(fixedGraph(), control = control).result)
+        assertEquals(FIXED_GRAPH_WORK, control.workUsed)
+    }
+
     @Test
     fun aBudgetStopsTheLayoutAtTheSamePlace() {
         val g0 = randomGraph(Random(11))
@@ -377,5 +413,9 @@ class PeleLayoutTest {
         assertContentEquals(doubleArrayOf(0.0, 7.0, 0.0, 93.0), straight.args)
         assertEquals(1.0, written(1.005))
         assertEquals(0.0.toBits(), written(-0.004).toBits())
+    }
+
+    private companion object {
+        const val FIXED_GRAPH_WORK: Long = 14_796L
     }
 }

@@ -1838,13 +1838,13 @@
           "op": "path",
           "stroke": {
             "color": {
-              "token": "nodeBorder"
+              "token": "lineColor"
             },
             "dash": [
-              3.000,
-              4.000
+              2.000,
+              2.000
             ],
-            "width": 1.000
+            "width": 2.000
           }
         }
       ]

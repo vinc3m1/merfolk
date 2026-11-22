@@ -1,0 +1,1353 @@
+{
+  "elements": [
+    {
+      "accessibilityLabel": "Client",
+      "accessibilityOrder": 0,
+      "bounds": {
+        "height": 76.000,
+        "width": 150.000,
+        "x": 55.600,
+        "y": 10.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 76.000,
+          "width": 150.000,
+          "x": 55.600,
+          "y": 10.000
+        },
+        "cornerRadius": 6.000,
+        "type": "roundedRect"
+      },
+      "id": "participant:A",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 42,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 18,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "accessibilityLabel": "Server",
+      "accessibilityOrder": 1,
+      "bounds": {
+        "height": 76.000,
+        "width": 150.000,
+        "x": 620.000,
+        "y": 10.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 76.000,
+          "width": 150.000,
+          "x": 620.000,
+          "y": 10.000
+        },
+        "cornerRadius": 6.000,
+        "type": "roundedRect"
+      },
+      "id": "participant:B",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 68,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 44,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "accessibilityLabel": "Note right of Server: Notes break pneumonoultramicroscopicsilicovolcanoconiosis too",
+      "accessibilityOrder": 6,
+      "bounds": {
+        "height": 120.000,
+        "width": 163.200,
+        "x": 720.000,
+        "y": 551.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 120.000,
+          "width": 163.200,
+          "x": 720.000,
+          "y": 551.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "note:5",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 379,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 295,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    },
+    {
+      "accessibilityLabel": "Client to Client: Fetch https://example.com/a/very/long/path and wait",
+      "accessibilityOrder": 2,
+      "bounds": {
+        "height": 109.000,
+        "width": 163.200,
+        "x": 50.000,
+        "y": 107.000
+      },
+      "hitShape": {
+        "halfWidth": 6.000,
+        "points": [
+          {
+            "x": 131.600,
+            "y": 196.000
+          },
+          {
+            "x": 176.600,
+            "y": 198.000
+          },
+          {
+            "x": 176.600,
+            "y": 214.000
+          },
+          {
+            "x": 131.600,
+            "y": 216.000
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "message:0",
+      "kind": "edge",
+      "labelBounds": {
+        "height": 80.000,
+        "width": 163.200,
+        "x": 50.000,
+        "y": 107.000
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 134,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 70,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "accessibilityLabel": "Client to Server: First line a second line that is long but has a line break of its own",
+      "accessibilityOrder": 3,
+      "bounds": {
+        "height": 49.000,
+        "width": 556.400,
+        "x": 131.600,
+        "y": 247.000
+      },
+      "hitShape": {
+        "halfWidth": 6.000,
+        "points": [
+          {
+            "x": 131.600,
+            "y": 296.000
+          },
+          {
+            "x": 688.000,
+            "y": 296.000
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "message:1",
+      "kind": "edge",
+      "labelBounds": {
+        "height": 40.000,
+        "width": 494.400,
+        "x": 162.600,
+        "y": 247.000
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 222,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 136,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "accessibilityLabel": "Server to Server: ok",
+      "accessibilityOrder": 5,
+      "bounds": {
+        "height": 49.000,
+        "width": 54.600,
+        "x": 686.400,
+        "y": 442.000
+      },
+      "hitShape": {
+        "halfWidth": 6.000,
+        "points": [
+          {
+            "x": 696.000,
+            "y": 471.000
+          },
+          {
+            "x": 741.000,
+            "y": 473.000
+          },
+          {
+            "x": 741.000,
+            "y": 489.000
+          },
+          {
+            "x": 696.000,
+            "y": 491.000
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "message:3",
+      "kind": "edge",
+      "labelBounds": {
+        "height": 20.000,
+        "width": 19.200,
+        "x": 686.400,
+        "y": 442.000
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 287,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 276,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "accessibilityLabel": "loop: Supercalifragilisticexpialidocious retries",
+      "accessibilityOrder": 4,
+      "bounds": {
+        "height": 235.000,
+        "width": 170.000,
+        "x": 611.000,
+        "y": 306.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 235.000,
+          "width": 170.000,
+          "x": 611.000,
+          "y": 306.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "block:2",
+      "kind": "cluster",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 271,
+        "endColumn": 50,
+        "endLine": 6,
+        "start": 224,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    }
+  ],
+  "height": 808.000,
+  "ops": [
+    {
+      "element": "participant:A",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 130.600,
+              "y": 86.000
+            },
+            {
+              "cmd": "L",
+              "x": 130.600,
+              "y": 691.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "actorLineColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "cornerRadius": 6.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 76.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 150.000,
+          "x": 59.600,
+          "y": 14.000
+        },
+        {
+          "cornerRadius": 6.000,
+          "fill": {
+            "token": "actorFill[0]"
+          },
+          "height": 76.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[0]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 150.000,
+          "x": 55.600,
+          "y": 10.000
+        },
+        {
+          "box": {
+            "height": 20.000,
+            "width": 57.600,
+            "x": 101.800,
+            "y": 38.000
+          },
+          "color": {
+            "token": "actorTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 50.800,
+              "end": 6,
+              "start": 0,
+              "width": 57.600,
+              "x": 101.800
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "Client",
+          "weight": 400
+        },
+        {
+          "cornerRadius": 6.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 76.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 150.000,
+          "x": 59.600,
+          "y": 695.000
+        },
+        {
+          "cornerRadius": 6.000,
+          "fill": {
+            "token": "actorFill[0]"
+          },
+          "height": 76.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[0]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 150.000,
+          "x": 55.600,
+          "y": 691.000
+        },
+        {
+          "box": {
+            "height": 20.000,
+            "width": 57.600,
+            "x": 101.800,
+            "y": 719.000
+          },
+          "color": {
+            "token": "actorTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 731.800,
+              "end": 6,
+              "start": 0,
+              "width": 57.600,
+              "x": 101.800
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "Client",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "participant:B",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 695.000,
+              "y": 86.000
+            },
+            {
+              "cmd": "L",
+              "x": 695.000,
+              "y": 691.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "actorLineColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "cornerRadius": 6.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 76.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 150.000,
+          "x": 624.000,
+          "y": 14.000
+        },
+        {
+          "cornerRadius": 6.000,
+          "fill": {
+            "token": "actorFill[1]"
+          },
+          "height": 76.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[1]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 150.000,
+          "x": 620.000,
+          "y": 10.000
+        },
+        {
+          "box": {
+            "height": 20.000,
+            "width": 57.600,
+            "x": 666.200,
+            "y": 38.000
+          },
+          "color": {
+            "token": "actorTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 50.800,
+              "end": 6,
+              "start": 0,
+              "width": 57.600,
+              "x": 666.200
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "Server",
+          "weight": 400
+        },
+        {
+          "cornerRadius": 6.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 76.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 150.000,
+          "x": 624.000,
+          "y": 695.000
+        },
+        {
+          "cornerRadius": 6.000,
+          "fill": {
+            "token": "actorFill[1]"
+          },
+          "height": 76.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[1]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 150.000,
+          "x": 620.000,
+          "y": 691.000
+        },
+        {
+          "box": {
+            "height": 20.000,
+            "width": 57.600,
+            "x": 666.200,
+            "y": 719.000
+          },
+          "color": {
+            "token": "actorTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 731.800,
+              "end": 6,
+              "start": 0,
+              "width": 57.600,
+              "x": 666.200
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "Server",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "block:2",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": null,
+          "height": 235.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "labelBoxBorderColor"
+            },
+            "dash": [
+              2.000,
+              2.000
+            ],
+            "width": 2.000
+          },
+          "width": 170.000,
+          "x": 611.000,
+          "y": 306.000
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 611.000,
+              "y": 306.000
+            },
+            {
+              "cmd": "L",
+              "x": 661.000,
+              "y": 306.000
+            },
+            {
+              "cmd": "L",
+              "x": 661.000,
+              "y": 334.000
+            },
+            {
+              "cmd": "L",
+              "x": 652.600,
+              "y": 341.000
+            },
+            {
+              "cmd": "L",
+              "x": 611.000,
+              "y": 341.000
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "labelBoxBkgColor"
+          },
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "labelBoxBorderColor"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "box": {
+            "height": 20.000,
+            "width": 38.400,
+            "x": 616.800,
+            "y": 313.500
+          },
+          "color": {
+            "token": "labelTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 326.300,
+              "end": 4,
+              "start": 0,
+              "width": 38.400,
+              "x": 616.800
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "loop",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 100.000,
+            "width": 96.000,
+            "x": 673.000,
+            "y": 316.000
+          },
+          "color": {
+            "token": "loopTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 328.800,
+              "end": 9,
+              "hyphen": true,
+              "start": 0,
+              "width": 96.000,
+              "x": 673.000
+            },
+            {
+              "baseline": 348.800,
+              "end": 18,
+              "hyphen": true,
+              "start": 9,
+              "width": 96.000,
+              "x": 673.000
+            },
+            {
+              "baseline": 368.800,
+              "end": 27,
+              "hyphen": true,
+              "start": 18,
+              "width": 96.000,
+              "x": 673.000
+            },
+            {
+              "baseline": 388.800,
+              "end": 36,
+              "start": 27,
+              "width": 76.800,
+              "x": 682.600
+            },
+            {
+              "baseline": 408.800,
+              "end": 44,
+              "start": 36,
+              "width": 76.800,
+              "x": 682.600
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "[Supercalifragilisticexpialidocious retries]",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "note:5",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 120.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 163.200,
+          "x": 724.000,
+          "y": 555.000
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "noteBkgColor"
+          },
+          "height": 120.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "noteBorderColor"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 163.200,
+          "x": 720.000,
+          "y": 551.000
+        },
+        {
+          "box": {
+            "height": 100.000,
+            "width": 153.600,
+            "x": 730.000,
+            "y": 561.000
+          },
+          "color": {
+            "token": "noteTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 573.800,
+              "end": 12,
+              "start": 0,
+              "width": 100.800,
+              "x": 756.400
+            },
+            {
+              "baseline": 593.800,
+              "end": 27,
+              "hyphen": true,
+              "start": 12,
+              "width": 153.600,
+              "x": 730.000
+            },
+            {
+              "baseline": 613.800,
+              "end": 42,
+              "hyphen": true,
+              "start": 27,
+              "width": 153.600,
+              "x": 730.000
+            },
+            {
+              "baseline": 633.800,
+              "end": 58,
+              "start": 42,
+              "width": 144.000,
+              "x": 734.800
+            },
+            {
+              "baseline": 653.800,
+              "end": 61,
+              "start": 58,
+              "width": 28.800,
+              "x": 792.400
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "Notes break pneumonoultramicroscopicsilicovolcanoconiosis too",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "message:0",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 131.600,
+              "y": 196.000
+            },
+            {
+              "cmd": "C",
+              "x": 131.600,
+              "x1": 191.600,
+              "x2": 191.600,
+              "y": 216.000,
+              "y1": 186.000,
+              "y2": 226.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "signalColor"
+            },
+            "dash": [],
+            "width": 1.500
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 139.557,
+              "y": 222.395
+            },
+            {
+              "cmd": "L",
+              "x": 129.529,
+              "y": 215.655
+            },
+            {
+              "cmd": "L",
+              "x": 140.215,
+              "y": 212.367
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "signalColor"
+          },
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "signalColor"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "box": {
+            "height": 80.000,
+            "width": 163.200,
+            "x": 50.000,
+            "y": 107.000
+          },
+          "color": {
+            "token": "signalTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 119.800,
+              "end": 6,
+              "start": 0,
+              "width": 48.000,
+              "x": 107.600
+            },
+            {
+              "baseline": 139.800,
+              "end": 22,
+              "hyphen": true,
+              "start": 6,
+              "width": 163.200,
+              "x": 50.000
+            },
+            {
+              "baseline": 159.800,
+              "end": 38,
+              "hyphen": true,
+              "start": 22,
+              "width": 163.200,
+              "x": 50.000
+            },
+            {
+              "baseline": 179.800,
+              "end": 51,
+              "start": 38,
+              "width": 115.200,
+              "x": 74.000
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "Fetch https://example.com/a/very/long/path and wait",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "message:1",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 131.600,
+              "y": 296.000
+            },
+            {
+              "cmd": "L",
+              "x": 688.000,
+              "y": 296.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "signalColor"
+            },
+            "dash": [],
+            "width": 1.500
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 679.100,
+              "y": 291.000
+            },
+            {
+              "cmd": "L",
+              "x": 690.100,
+              "y": 296.000
+            },
+            {
+              "cmd": "L",
+              "x": 680.100,
+              "y": 301.000
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "signalColor"
+          },
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "signalColor"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "box": {
+            "height": 40.000,
+            "width": 494.400,
+            "x": 162.600,
+            "y": 247.000
+          },
+          "color": {
+            "token": "signalTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 259.800,
+              "end": 10,
+              "start": 0,
+              "width": 91.200,
+              "x": 364.200
+            },
+            {
+              "baseline": 279.800,
+              "end": 69,
+              "start": 11,
+              "width": 494.400,
+              "x": 162.600
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "First line\na second line that is long but has a line break of its own",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "message:3",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 696.000,
+              "y": 471.000
+            },
+            {
+              "cmd": "C",
+              "x": 696.000,
+              "x1": 756.000,
+              "x2": 756.000,
+              "y": 491.000,
+              "y1": 461.000,
+              "y2": 501.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "signalColor"
+            },
+            "dash": [
+              3.000,
+              3.000
+            ],
+            "width": 1.500
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 703.957,
+              "y": 497.395
+            },
+            {
+              "cmd": "L",
+              "x": 693.929,
+              "y": 490.655
+            },
+            {
+              "cmd": "L",
+              "x": 704.615,
+              "y": 487.367
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "signalColor"
+          },
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "signalColor"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "box": {
+            "height": 20.000,
+            "width": 19.200,
+            "x": 686.400,
+            "y": 442.000
+          },
+          "color": {
+            "token": "signalTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 454.800,
+              "end": 2,
+              "start": 0,
+              "width": 19.200,
+              "x": 686.400
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "ok",
+          "weight": 400
+        }
+      ]
+    }
+  ],
+  "palettes": {
+    "dark": {
+      "activationFill[0]": "#111113ff",
+      "activationFill[10]": "#111113ff",
+      "activationFill[11]": "#111113ff",
+      "activationFill[1]": "#111113ff",
+      "activationFill[2]": "#111113ff",
+      "activationFill[3]": "#111113ff",
+      "activationFill[4]": "#111113ff",
+      "activationFill[5]": "#111113ff",
+      "activationFill[6]": "#111113ff",
+      "activationFill[7]": "#111113ff",
+      "activationFill[8]": "#111113ff",
+      "activationFill[9]": "#111113ff",
+      "actorBorder": "#ffffffff",
+      "actorFill[0]": "#111113ff",
+      "actorFill[10]": "#111113ff",
+      "actorFill[11]": "#111113ff",
+      "actorFill[1]": "#111113ff",
+      "actorFill[2]": "#111113ff",
+      "actorFill[3]": "#111113ff",
+      "actorFill[4]": "#111113ff",
+      "actorFill[5]": "#111113ff",
+      "actorFill[6]": "#111113ff",
+      "actorFill[7]": "#111113ff",
+      "actorFill[8]": "#111113ff",
+      "actorFill[9]": "#111113ff",
+      "actorLineColor": "#ffffffff",
+      "actorTextColor": "#e0dfdfff",
+      "background": "#333333ff",
+      "bkgColorArray[0]": "#1e1a2eff",
+      "bkgColorArray[10]": "#1e1a2eff",
+      "bkgColorArray[11]": "#1e1a2eff",
+      "bkgColorArray[1]": "#1e1a2eff",
+      "bkgColorArray[2]": "#1e1a2eff",
+      "bkgColorArray[3]": "#1e1a2eff",
+      "bkgColorArray[4]": "#1e1a2eff",
+      "bkgColorArray[5]": "#1e1a2eff",
+      "bkgColorArray[6]": "#1e1a2eff",
+      "bkgColorArray[7]": "#1e1a2eff",
+      "bkgColorArray[8]": "#1e1a2eff",
+      "bkgColorArray[9]": "#1e1a2eff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#1e1a2eff",
+      "edgeLabelBackground": "#474949ff",
+      "erEdgeLabelBackground": "#16141fff",
+      "labelBoxBkgColor": "#111113ff",
+      "labelBoxBorderColor": "#bdbcccff",
+      "labelTextColor": "#e0dfdfff",
+      "lineColor": "#ccccccff",
+      "loopTextColor": "#e0dfdfff",
+      "mainBkg": "#111113ff",
+      "nodeBorder": "#ffffffff",
+      "nodeTextColor": "#e0dfdfff",
+      "noteBkgColor": "#fef9c3ff",
+      "noteBorderColor": "#facc15ff",
+      "noteTextColor": "#28253dff",
+      "rectBkgColor": "#201f1fff",
+      "sequenceNumberColor": "#333333ff",
+      "shadowColor": "#0000003d",
+      "signalColor": "#ffffffff",
+      "signalTextColor": "#ccccccff",
+      "titleColor": "#dfe0e0ff"
+    },
+    "light": {
+      "activationFill[0]": "#fdf4ffff",
+      "activationFill[10]": "#f0f9ffff",
+      "activationFill[11]": "#fff1f2ff",
+      "activationFill[1]": "#f0fdfaff",
+      "activationFill[2]": "#fff7edff",
+      "activationFill[3]": "#ecfeffff",
+      "activationFill[4]": "#f0fdf4ff",
+      "activationFill[5]": "#f5f3ffff",
+      "activationFill[6]": "#fef2f2ff",
+      "activationFill[7]": "#fefce8ff",
+      "activationFill[8]": "#eef2ffff",
+      "activationFill[9]": "#f7fee7ff",
+      "actorBorder": "#28253dff",
+      "actorFill[0]": "#fdf4ffff",
+      "actorFill[10]": "#f0f9ffff",
+      "actorFill[11]": "#fff1f2ff",
+      "actorFill[1]": "#f0fdfaff",
+      "actorFill[2]": "#fff7edff",
+      "actorFill[3]": "#ecfeffff",
+      "actorFill[4]": "#f0fdf4ff",
+      "actorFill[5]": "#f5f3ffff",
+      "actorFill[6]": "#fef2f2ff",
+      "actorFill[7]": "#fefce8ff",
+      "actorFill[8]": "#eef2ffff",
+      "actorFill[9]": "#f7fee7ff",
+      "actorLineColor": "#28253dff",
+      "actorTextColor": "#28253dff",
+      "background": "#ffffffff",
+      "bkgColorArray[0]": "#fdf4ffff",
+      "bkgColorArray[10]": "#f0f9ffff",
+      "bkgColorArray[11]": "#fff1f2ff",
+      "bkgColorArray[1]": "#f0fdfaff",
+      "bkgColorArray[2]": "#fff7edff",
+      "bkgColorArray[3]": "#ecfeffff",
+      "bkgColorArray[4]": "#f0fdf4ff",
+      "bkgColorArray[5]": "#f5f3ffff",
+      "bkgColorArray[6]": "#fef2f2ff",
+      "bkgColorArray[7]": "#fefce8ff",
+      "bkgColorArray[8]": "#eef2ffff",
+      "bkgColorArray[9]": "#f7fee7ff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#f9f9fbff",
+      "edgeLabelBackground": "#ccccccff",
+      "erEdgeLabelBackground": "#ffffffff",
+      "labelBoxBkgColor": "#ffffffff",
+      "labelBoxBorderColor": "#28253dff",
+      "labelTextColor": "#28253dff",
+      "lineColor": "#000000ff",
+      "loopTextColor": "#28253dff",
+      "mainBkg": "#ffffffff",
+      "nodeBorder": "#28253dff",
+      "nodeTextColor": "#28253dff",
+      "noteBkgColor": "#fff5adff",
+      "noteBorderColor": "#facc15ff",
+      "noteTextColor": "#28253dff",
+      "rectBkgColor": "#f5f5f5ff",
+      "sequenceNumberColor": "#ffffffff",
+      "shadowColor": "#0000000f",
+      "signalColor": "#28253dff",
+      "signalTextColor": "#28253dff",
+      "titleColor": "#000000ff"
+    }
+  },
+  "report": {
+    "adaptations": [],
+    "measurerFallback": false
+  },
+  "stickyHeader": {
+    "bottom": 96.000,
+    "ops": [
+      {
+        "cornerRadius": 6.000,
+        "fill": {
+          "token": "shadowColor"
+        },
+        "height": 76.000,
+        "op": "rect",
+        "stroke": null,
+        "width": 150.000,
+        "x": 59.600,
+        "y": 14.000
+      },
+      {
+        "cornerRadius": 6.000,
+        "fill": {
+          "token": "actorFill[0]"
+        },
+        "height": 76.000,
+        "op": "rect",
+        "stroke": {
+          "color": {
+            "token": "borderColorArray[0]"
+          },
+          "dash": [],
+          "width": 2.000
+        },
+        "width": 150.000,
+        "x": 55.600,
+        "y": 10.000
+      },
+      {
+        "box": {
+          "height": 20.000,
+          "width": 57.600,
+          "x": 101.800,
+          "y": 38.000
+        },
+        "color": {
+          "token": "actorTextColor"
+        },
+        "lines": [
+          {
+            "baseline": 50.800,
+            "end": 6,
+            "start": 0,
+            "width": 57.600,
+            "x": 101.800
+          }
+        ],
+        "op": "text",
+        "size": 16.000,
+        "text": "Client",
+        "weight": 400
+      },
+      {
+        "cornerRadius": 6.000,
+        "fill": {
+          "token": "shadowColor"
+        },
+        "height": 76.000,
+        "op": "rect",
+        "stroke": null,
+        "width": 150.000,
+        "x": 624.000,
+        "y": 14.000
+      },
+      {
+        "cornerRadius": 6.000,
+        "fill": {
+          "token": "actorFill[1]"
+        },
+        "height": 76.000,
+        "op": "rect",
+        "stroke": {
+          "color": {
+            "token": "borderColorArray[1]"
+          },
+          "dash": [],
+          "width": 2.000
+        },
+        "width": 150.000,
+        "x": 620.000,
+        "y": 10.000
+      },
+      {
+        "box": {
+          "height": 20.000,
+          "width": 57.600,
+          "x": 666.200,
+          "y": 38.000
+        },
+        "color": {
+          "token": "actorTextColor"
+        },
+        "lines": [
+          {
+            "baseline": 50.800,
+            "end": 6,
+            "start": 0,
+            "width": 57.600,
+            "x": 666.200
+          }
+        ],
+        "op": "text",
+        "size": 16.000,
+        "text": "Server",
+        "weight": 400
+      }
+    ],
+    "top": 0.000
+  },
+  "width": 933.200
+}

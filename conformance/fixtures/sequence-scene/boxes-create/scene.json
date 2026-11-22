@@ -4,14 +4,14 @@
       "accessibilityLabel": "User",
       "accessibilityOrder": 0,
       "bounds": {
-        "height": 73.500,
+        "height": 76.000,
         "width": 150.000,
         "x": 55.000,
         "y": 40.000
       },
       "hitShape": {
         "box": {
-          "height": 73.500,
+          "height": 76.000,
           "width": 150.000,
           "x": 55.000,
           "y": 40.000
@@ -36,14 +36,14 @@
       "accessibilityLabel": "App",
       "accessibilityOrder": 1,
       "bounds": {
-        "height": 73.500,
+        "height": 76.000,
         "width": 150.000,
         "x": 255.000,
         "y": 40.000
       },
       "hitShape": {
         "box": {
-          "height": 73.500,
+          "height": 76.000,
           "width": 150.000,
           "x": 255.000,
           "y": 40.000
@@ -68,14 +68,14 @@
       "accessibilityLabel": "API",
       "accessibilityOrder": 2,
       "bounds": {
-        "height": 73.500,
+        "height": 76.000,
         "width": 150.000,
         "x": 475.000,
         "y": 40.000
       },
       "hitShape": {
         "box": {
-          "height": 73.500,
+          "height": 76.000,
           "width": 150.000,
           "x": 475.000,
           "y": 40.000
@@ -100,17 +100,17 @@
       "accessibilityLabel": "Cache",
       "accessibilityOrder": 3,
       "bounds": {
-        "height": 73.500,
+        "height": 76.000,
         "width": 150.000,
         "x": 765.000,
-        "y": 176.750
+        "y": 178.000
       },
       "hitShape": {
         "box": {
-          "height": 73.500,
+          "height": 76.000,
           "width": 150.000,
           "x": 765.000,
-          "y": 176.750
+          "y": 178.000
         },
         "cornerRadius": 6.000,
         "type": "roundedRect"
@@ -135,18 +135,18 @@
         "height": 29.000,
         "width": 192.000,
         "x": 131.000,
-        "y": 134.500
+        "y": 137.000
       },
       "hitShape": {
         "halfWidth": 6.000,
         "points": [
           {
             "x": 131.000,
-            "y": 163.500
+            "y": 166.000
           },
           {
             "x": 323.000,
-            "y": 163.500
+            "y": 166.000
           }
         ],
         "type": "polyline"
@@ -157,7 +157,7 @@
         "height": 20.000,
         "width": 38.400,
         "x": 207.800,
-        "y": 134.500
+        "y": 137.000
       },
       "parent": null,
       "sourceRange": {
@@ -176,18 +176,18 @@
         "height": 29.000,
         "width": 424.000,
         "x": 331.000,
-        "y": 184.500
+        "y": 187.000
       },
       "hitShape": {
         "halfWidth": 6.000,
         "points": [
           {
             "x": 331.000,
-            "y": 213.500
+            "y": 216.000
           },
           {
             "x": 755.000,
-            "y": 213.500
+            "y": 216.000
           }
         ],
         "type": "polyline"
@@ -198,7 +198,7 @@
         "height": 20.000,
         "width": 62.400,
         "x": 511.800,
-        "y": 184.500
+        "y": 187.000
       },
       "parent": null,
       "sourceRange": {
@@ -217,18 +217,18 @@
         "height": 29.000,
         "width": 212.000,
         "x": 331.000,
-        "y": 271.250
+        "y": 275.000
       },
       "hitShape": {
         "halfWidth": 6.000,
         "points": [
           {
             "x": 331.000,
-            "y": 300.250
+            "y": 304.000
           },
           {
             "x": 543.000,
-            "y": 300.250
+            "y": 304.000
           }
         ],
         "type": "polyline"
@@ -239,7 +239,7 @@
         "height": 20.000,
         "width": 48.000,
         "x": 413.000,
-        "y": 271.250
+        "y": 275.000
       },
       "parent": null,
       "sourceRange": {
@@ -258,18 +258,18 @@
         "height": 29.000,
         "width": 204.000,
         "x": 551.000,
-        "y": 321.250
+        "y": 325.000
       },
       "hitShape": {
         "halfWidth": 6.000,
         "points": [
           {
             "x": 551.000,
-            "y": 350.250
+            "y": 354.000
           },
           {
             "x": 755.000,
-            "y": 350.250
+            "y": 354.000
           }
         ],
         "type": "polyline"
@@ -280,7 +280,7 @@
         "height": 20.000,
         "width": 48.000,
         "x": 629.000,
-        "y": 321.250
+        "y": 325.000
       },
       "parent": null,
       "sourceRange": {
@@ -296,14 +296,14 @@
       "accessibilityLabel": "Clients",
       "accessibilityOrder": 8,
       "bounds": {
-        "height": 495.500,
+        "height": 503.000,
         "width": 400.000,
         "x": 30.000,
         "y": 5.000
       },
       "hitShape": {
         "box": {
-          "height": 495.500,
+          "height": 503.000,
           "width": 400.000,
           "x": 30.000,
           "y": 5.000
@@ -328,14 +328,14 @@
       "accessibilityLabel": "Servers",
       "accessibilityOrder": 9,
       "bounds": {
-        "height": 495.500,
+        "height": 503.000,
         "width": 200.000,
         "x": 450.000,
         "y": 5.000
       },
       "hitShape": {
         "box": {
-          "height": 495.500,
+          "height": 503.000,
           "width": 200.000,
           "x": 450.000,
           "y": 5.000
@@ -357,7 +357,7 @@
       }
     }
   ],
-  "height": 531.500,
+  "height": 539.000,
   "ops": [
     {
       "element": "box:0",
@@ -368,7 +368,7 @@
           "fill": {
             "literal": "#00ffffff"
           },
-          "height": 495.500,
+          "height": 503.000,
           "op": "rect",
           "stroke": {
             "color": {
@@ -416,7 +416,7 @@
           "fill": {
             "literal": "#fff0dcff"
           },
-          "height": 495.500,
+          "height": 503.000,
           "op": "rect",
           "stroke": {
             "color": {
@@ -464,12 +464,12 @@
             {
               "cmd": "M",
               "x": 130.000,
-              "y": 113.500
+              "y": 116.000
             },
             {
               "cmd": "L",
               "x": 130.000,
-              "y": 407.000
+              "y": 412.000
             }
           ],
           "fill": null,
@@ -479,7 +479,7 @@
               "token": "actorLineColor"
             },
             "dash": [],
-            "width": 1.000
+            "width": 2.000
           }
         },
         {
@@ -578,7 +578,7 @@
           "centerX": 130.000,
           "centerY": 50.154,
           "fill": {
-            "token": "actorFill[0]"
+            "token": "mainBkg"
           },
           "op": "ellipse",
           "radiusX": 10.154,
@@ -593,9 +593,9 @@
         },
         {
           "box": {
-            "height": 17.500,
-            "width": 33.600,
-            "x": 113.200,
+            "height": 20.000,
+            "width": 38.400,
+            "x": 110.800,
             "y": 90.000
           },
           "color": {
@@ -603,15 +603,15 @@
           },
           "lines": [
             {
-              "baseline": 101.200,
+              "baseline": 102.800,
               "end": 4,
               "start": 0,
-              "width": 33.600,
-              "x": 113.200
+              "width": 38.400,
+              "x": 110.800
             }
           ],
           "op": "text",
-          "size": 14.000,
+          "size": 16.000,
           "text": "User",
           "weight": 400
         },
@@ -620,12 +620,12 @@
             {
               "cmd": "M",
               "x": 130.000,
-              "y": 433.308
+              "y": 438.308
             },
             {
               "cmd": "L",
               "x": 130.000,
-              "y": 446.846
+              "y": 451.846
             }
           ],
           "fill": null,
@@ -643,12 +643,12 @@
             {
               "cmd": "M",
               "x": 117.815,
-              "y": 438.723
+              "y": 443.723
             },
             {
               "cmd": "L",
               "x": 142.185,
-              "y": 438.723
+              "y": 443.723
             }
           ],
           "fill": null,
@@ -666,12 +666,12 @@
             {
               "cmd": "M",
               "x": 117.815,
-              "y": 457.000
+              "y": 462.000
             },
             {
               "cmd": "L",
               "x": 130.000,
-              "y": 446.846
+              "y": 451.846
             }
           ],
           "fill": null,
@@ -689,12 +689,12 @@
             {
               "cmd": "M",
               "x": 130.000,
-              "y": 446.846
+              "y": 451.846
             },
             {
               "cmd": "L",
               "x": 140.831,
-              "y": 457.000
+              "y": 462.000
             }
           ],
           "fill": null,
@@ -709,9 +709,9 @@
         },
         {
           "centerX": 130.000,
-          "centerY": 423.154,
+          "centerY": 428.154,
           "fill": {
-            "token": "actorFill[0]"
+            "token": "mainBkg"
           },
           "op": "ellipse",
           "radiusX": 10.154,
@@ -726,25 +726,25 @@
         },
         {
           "box": {
-            "height": 17.500,
-            "width": 33.600,
-            "x": 113.200,
-            "y": 463.000
+            "height": 20.000,
+            "width": 38.400,
+            "x": 110.800,
+            "y": 468.000
           },
           "color": {
             "token": "actorTextColor"
           },
           "lines": [
             {
-              "baseline": 474.200,
+              "baseline": 480.800,
               "end": 4,
               "start": 0,
-              "width": 33.600,
-              "x": 113.200
+              "width": 38.400,
+              "x": 110.800
             }
           ],
           "op": "text",
-          "size": 14.000,
+          "size": 16.000,
           "text": "User",
           "weight": 400
         }
@@ -759,12 +759,12 @@
             {
               "cmd": "M",
               "x": 330.000,
-              "y": 113.500
+              "y": 116.000
             },
             {
               "cmd": "L",
               "x": 330.000,
-              "y": 407.000
+              "y": 412.000
             }
           ],
           "fill": null,
@@ -774,7 +774,7 @@
               "token": "actorLineColor"
             },
             "dash": [],
-            "width": 1.000
+            "width": 2.000
           }
         },
         {
@@ -782,7 +782,7 @@
           "fill": {
             "token": "shadowColor"
           },
-          "height": 73.500,
+          "height": 76.000,
           "op": "rect",
           "stroke": null,
           "width": 150.000,
@@ -794,14 +794,14 @@
           "fill": {
             "token": "actorFill[1]"
           },
-          "height": 73.500,
+          "height": 76.000,
           "op": "rect",
           "stroke": {
             "color": {
               "token": "borderColorArray[1]"
             },
             "dash": [],
-            "width": 1.000
+            "width": 2.000
           },
           "width": 150.000,
           "x": 255.000,
@@ -809,9 +809,9 @@
         },
         {
           "box": {
-            "height": 17.500,
-            "width": 25.200,
-            "x": 317.400,
+            "height": 20.000,
+            "width": 28.800,
+            "x": 315.600,
             "y": 68.000
           },
           "color": {
@@ -819,15 +819,15 @@
           },
           "lines": [
             {
-              "baseline": 79.200,
+              "baseline": 80.800,
               "end": 3,
               "start": 0,
-              "width": 25.200,
-              "x": 317.400
+              "width": 28.800,
+              "x": 315.600
             }
           ],
           "op": "text",
-          "size": 14.000,
+          "size": 16.000,
           "text": "App",
           "weight": 400
         },
@@ -836,52 +836,52 @@
           "fill": {
             "token": "shadowColor"
           },
-          "height": 73.500,
+          "height": 76.000,
           "op": "rect",
           "stroke": null,
           "width": 150.000,
           "x": 259.000,
-          "y": 411.000
+          "y": 416.000
         },
         {
           "cornerRadius": 6.000,
           "fill": {
             "token": "actorFill[1]"
           },
-          "height": 73.500,
+          "height": 76.000,
           "op": "rect",
           "stroke": {
             "color": {
               "token": "borderColorArray[1]"
             },
             "dash": [],
-            "width": 1.000
+            "width": 2.000
           },
           "width": 150.000,
           "x": 255.000,
-          "y": 407.000
+          "y": 412.000
         },
         {
           "box": {
-            "height": 17.500,
-            "width": 25.200,
-            "x": 317.400,
-            "y": 435.000
+            "height": 20.000,
+            "width": 28.800,
+            "x": 315.600,
+            "y": 440.000
           },
           "color": {
             "token": "actorTextColor"
           },
           "lines": [
             {
-              "baseline": 446.200,
+              "baseline": 452.800,
               "end": 3,
               "start": 0,
-              "width": 25.200,
-              "x": 317.400
+              "width": 28.800,
+              "x": 315.600
             }
           ],
           "op": "text",
-          "size": 14.000,
+          "size": 16.000,
           "text": "App",
           "weight": 400
         }
@@ -896,12 +896,12 @@
             {
               "cmd": "M",
               "x": 550.000,
-              "y": 113.500
+              "y": 116.000
             },
             {
               "cmd": "L",
               "x": 550.000,
-              "y": 407.000
+              "y": 412.000
             }
           ],
           "fill": null,
@@ -911,7 +911,7 @@
               "token": "actorLineColor"
             },
             "dash": [],
-            "width": 1.000
+            "width": 2.000
           }
         },
         {
@@ -919,7 +919,7 @@
           "fill": {
             "token": "shadowColor"
           },
-          "height": 73.500,
+          "height": 76.000,
           "op": "rect",
           "stroke": null,
           "width": 150.000,
@@ -931,14 +931,14 @@
           "fill": {
             "token": "actorFill[2]"
           },
-          "height": 73.500,
+          "height": 76.000,
           "op": "rect",
           "stroke": {
             "color": {
               "token": "borderColorArray[2]"
             },
             "dash": [],
-            "width": 1.000
+            "width": 2.000
           },
           "width": 150.000,
           "x": 475.000,
@@ -946,9 +946,9 @@
         },
         {
           "box": {
-            "height": 17.500,
-            "width": 25.200,
-            "x": 537.400,
+            "height": 20.000,
+            "width": 28.800,
+            "x": 535.600,
             "y": 68.000
           },
           "color": {
@@ -956,15 +956,15 @@
           },
           "lines": [
             {
-              "baseline": 79.200,
+              "baseline": 80.800,
               "end": 3,
               "start": 0,
-              "width": 25.200,
-              "x": 537.400
+              "width": 28.800,
+              "x": 535.600
             }
           ],
           "op": "text",
-          "size": 14.000,
+          "size": 16.000,
           "text": "API",
           "weight": 400
         },
@@ -973,52 +973,52 @@
           "fill": {
             "token": "shadowColor"
           },
-          "height": 73.500,
+          "height": 76.000,
           "op": "rect",
           "stroke": null,
           "width": 150.000,
           "x": 479.000,
-          "y": 411.000
+          "y": 416.000
         },
         {
           "cornerRadius": 6.000,
           "fill": {
             "token": "actorFill[2]"
           },
-          "height": 73.500,
+          "height": 76.000,
           "op": "rect",
           "stroke": {
             "color": {
               "token": "borderColorArray[2]"
             },
             "dash": [],
-            "width": 1.000
+            "width": 2.000
           },
           "width": 150.000,
           "x": 475.000,
-          "y": 407.000
+          "y": 412.000
         },
         {
           "box": {
-            "height": 17.500,
-            "width": 25.200,
-            "x": 537.400,
-            "y": 435.000
+            "height": 20.000,
+            "width": 28.800,
+            "x": 535.600,
+            "y": 440.000
           },
           "color": {
             "token": "actorTextColor"
           },
           "lines": [
             {
-              "baseline": 446.200,
+              "baseline": 452.800,
               "end": 3,
               "start": 0,
-              "width": 25.200,
-              "x": 537.400
+              "width": 28.800,
+              "x": 535.600
             }
           ],
           "op": "text",
-          "size": 14.000,
+          "size": 16.000,
           "text": "API",
           "weight": 400
         }
@@ -1033,12 +1033,12 @@
             {
               "cmd": "M",
               "x": 840.000,
-              "y": 250.250
+              "y": 254.000
             },
             {
               "cmd": "L",
               "x": 840.000,
-              "y": 313.500
+              "y": 316.000
             }
           ],
           "fill": null,
@@ -1048,7 +1048,7 @@
               "token": "actorLineColor"
             },
             "dash": [],
-            "width": 1.000
+            "width": 2.000
           }
         },
         {
@@ -1056,52 +1056,52 @@
           "fill": {
             "token": "shadowColor"
           },
-          "height": 73.500,
+          "height": 76.000,
           "op": "rect",
           "stroke": null,
           "width": 150.000,
           "x": 769.000,
-          "y": 180.750
+          "y": 182.000
         },
         {
           "cornerRadius": 6.000,
           "fill": {
             "token": "actorFill[3]"
           },
-          "height": 73.500,
+          "height": 76.000,
           "op": "rect",
           "stroke": {
             "color": {
               "token": "borderColorArray[3]"
             },
             "dash": [],
-            "width": 1.000
+            "width": 2.000
           },
           "width": 150.000,
           "x": 765.000,
-          "y": 176.750
+          "y": 178.000
         },
         {
           "box": {
-            "height": 17.500,
-            "width": 42.000,
-            "x": 819.000,
-            "y": 204.750
+            "height": 20.000,
+            "width": 48.000,
+            "x": 816.000,
+            "y": 206.000
           },
           "color": {
             "token": "actorTextColor"
           },
           "lines": [
             {
-              "baseline": 215.950,
+              "baseline": 218.800,
               "end": 5,
               "start": 0,
-              "width": 42.000,
-              "x": 819.000
+              "width": 48.000,
+              "x": 816.000
             }
           ],
           "op": "text",
-          "size": 14.000,
+          "size": 16.000,
           "text": "Cache",
           "weight": 400
         },
@@ -1110,52 +1110,52 @@
           "fill": {
             "token": "shadowColor"
           },
-          "height": 73.500,
+          "height": 76.000,
           "op": "rect",
           "stroke": null,
           "width": 150.000,
           "x": 769.000,
-          "y": 317.500
+          "y": 320.000
         },
         {
           "cornerRadius": 6.000,
           "fill": {
             "token": "actorFill[3]"
           },
-          "height": 73.500,
+          "height": 76.000,
           "op": "rect",
           "stroke": {
             "color": {
               "token": "borderColorArray[3]"
             },
             "dash": [],
-            "width": 1.000
+            "width": 2.000
           },
           "width": 150.000,
           "x": 765.000,
-          "y": 313.500
+          "y": 316.000
         },
         {
           "box": {
-            "height": 17.500,
-            "width": 42.000,
-            "x": 819.000,
-            "y": 341.500
+            "height": 20.000,
+            "width": 48.000,
+            "x": 816.000,
+            "y": 344.000
           },
           "color": {
             "token": "actorTextColor"
           },
           "lines": [
             {
-              "baseline": 352.700,
+              "baseline": 356.800,
               "end": 5,
               "start": 0,
-              "width": 42.000,
-              "x": 819.000
+              "width": 48.000,
+              "x": 816.000
             }
           ],
           "op": "text",
-          "size": 14.000,
+          "size": 16.000,
           "text": "Cache",
           "weight": 400
         }
@@ -1170,12 +1170,12 @@
             {
               "cmd": "M",
               "x": 131.000,
-              "y": 163.500
+              "y": 166.000
             },
             {
               "cmd": "L",
               "x": 323.000,
-              "y": 163.500
+              "y": 166.000
             }
           ],
           "fill": null,
@@ -1193,17 +1193,17 @@
             {
               "cmd": "M",
               "x": 314.100,
-              "y": 158.500
+              "y": 161.000
             },
             {
               "cmd": "L",
               "x": 325.100,
-              "y": 163.500
+              "y": 166.000
             },
             {
               "cmd": "L",
               "x": 315.100,
-              "y": 168.500
+              "y": 171.000
             },
             {
               "cmd": "Z"
@@ -1226,14 +1226,14 @@
             "height": 20.000,
             "width": 38.400,
             "x": 207.800,
-            "y": 134.500
+            "y": 137.000
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 147.300,
+              "baseline": 149.800,
               "end": 4,
               "start": 0,
               "width": 38.400,
@@ -1256,12 +1256,12 @@
             {
               "cmd": "M",
               "x": 331.000,
-              "y": 213.500
+              "y": 216.000
             },
             {
               "cmd": "L",
               "x": 755.000,
-              "y": 213.500
+              "y": 216.000
             }
           ],
           "fill": null,
@@ -1279,17 +1279,17 @@
             {
               "cmd": "M",
               "x": 746.100,
-              "y": 208.500
+              "y": 211.000
             },
             {
               "cmd": "L",
               "x": 757.100,
-              "y": 213.500
+              "y": 216.000
             },
             {
               "cmd": "L",
               "x": 747.100,
-              "y": 218.500
+              "y": 221.000
             },
             {
               "cmd": "Z"
@@ -1312,14 +1312,14 @@
             "height": 20.000,
             "width": 62.400,
             "x": 511.800,
-            "y": 184.500
+            "y": 187.000
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 197.300,
+              "baseline": 199.800,
               "end": 7,
               "start": 0,
               "width": 62.400,
@@ -1342,12 +1342,12 @@
             {
               "cmd": "M",
               "x": 331.000,
-              "y": 300.250
+              "y": 304.000
             },
             {
               "cmd": "L",
               "x": 543.000,
-              "y": 300.250
+              "y": 304.000
             }
           ],
           "fill": null,
@@ -1365,17 +1365,17 @@
             {
               "cmd": "M",
               "x": 534.100,
-              "y": 295.250
+              "y": 299.000
             },
             {
               "cmd": "L",
               "x": 545.100,
-              "y": 300.250
+              "y": 304.000
             },
             {
               "cmd": "L",
               "x": 535.100,
-              "y": 305.250
+              "y": 309.000
             },
             {
               "cmd": "Z"
@@ -1398,14 +1398,14 @@
             "height": 20.000,
             "width": 48.000,
             "x": 413.000,
-            "y": 271.250
+            "y": 275.000
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 284.050,
+              "baseline": 287.800,
               "end": 5,
               "start": 0,
               "width": 48.000,
@@ -1428,12 +1428,12 @@
             {
               "cmd": "M",
               "x": 551.000,
-              "y": 350.250
+              "y": 354.000
             },
             {
               "cmd": "L",
               "x": 755.000,
-              "y": 350.250
+              "y": 354.000
             }
           ],
           "fill": null,
@@ -1451,22 +1451,22 @@
             {
               "cmd": "M",
               "x": 750.500,
-              "y": 346.500
+              "y": 350.250
             },
             {
               "cmd": "L",
               "x": 758.000,
-              "y": 354.000
+              "y": 357.750
             },
             {
               "cmd": "M",
               "x": 758.000,
-              "y": 346.500
+              "y": 350.250
             },
             {
               "cmd": "L",
               "x": 750.500,
-              "y": 354.000
+              "y": 357.750
             }
           ],
           "fill": null,
@@ -1484,14 +1484,14 @@
             "height": 20.000,
             "width": 48.000,
             "x": 629.000,
-            "y": 321.250
+            "y": 325.000
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 334.050,
+              "baseline": 337.800,
               "end": 5,
               "start": 0,
               "width": 48.000,
@@ -1661,7 +1661,7 @@
     "measurerFallback": false
   },
   "stickyHeader": {
-    "bottom": 123.500,
+    "bottom": 126.000,
     "ops": [
       {
         "commands": [
@@ -1759,7 +1759,7 @@
         "centerX": 130.000,
         "centerY": 50.154,
         "fill": {
-          "token": "actorFill[0]"
+          "token": "mainBkg"
         },
         "op": "ellipse",
         "radiusX": 10.154,
@@ -1774,9 +1774,9 @@
       },
       {
         "box": {
-          "height": 17.500,
-          "width": 33.600,
-          "x": 113.200,
+          "height": 20.000,
+          "width": 38.400,
+          "x": 110.800,
           "y": 90.000
         },
         "color": {
@@ -1784,15 +1784,15 @@
         },
         "lines": [
           {
-            "baseline": 101.200,
+            "baseline": 102.800,
             "end": 4,
             "start": 0,
-            "width": 33.600,
-            "x": 113.200
+            "width": 38.400,
+            "x": 110.800
           }
         ],
         "op": "text",
-        "size": 14.000,
+        "size": 16.000,
         "text": "User",
         "weight": 400
       },
@@ -1801,7 +1801,7 @@
         "fill": {
           "token": "shadowColor"
         },
-        "height": 73.500,
+        "height": 76.000,
         "op": "rect",
         "stroke": null,
         "width": 150.000,
@@ -1813,14 +1813,14 @@
         "fill": {
           "token": "actorFill[1]"
         },
-        "height": 73.500,
+        "height": 76.000,
         "op": "rect",
         "stroke": {
           "color": {
             "token": "borderColorArray[1]"
           },
           "dash": [],
-          "width": 1.000
+          "width": 2.000
         },
         "width": 150.000,
         "x": 255.000,
@@ -1828,9 +1828,9 @@
       },
       {
         "box": {
-          "height": 17.500,
-          "width": 25.200,
-          "x": 317.400,
+          "height": 20.000,
+          "width": 28.800,
+          "x": 315.600,
           "y": 68.000
         },
         "color": {
@@ -1838,15 +1838,15 @@
         },
         "lines": [
           {
-            "baseline": 79.200,
+            "baseline": 80.800,
             "end": 3,
             "start": 0,
-            "width": 25.200,
-            "x": 317.400
+            "width": 28.800,
+            "x": 315.600
           }
         ],
         "op": "text",
-        "size": 14.000,
+        "size": 16.000,
         "text": "App",
         "weight": 400
       },
@@ -1855,7 +1855,7 @@
         "fill": {
           "token": "shadowColor"
         },
-        "height": 73.500,
+        "height": 76.000,
         "op": "rect",
         "stroke": null,
         "width": 150.000,
@@ -1867,14 +1867,14 @@
         "fill": {
           "token": "actorFill[2]"
         },
-        "height": 73.500,
+        "height": 76.000,
         "op": "rect",
         "stroke": {
           "color": {
             "token": "borderColorArray[2]"
           },
           "dash": [],
-          "width": 1.000
+          "width": 2.000
         },
         "width": 150.000,
         "x": 475.000,
@@ -1882,9 +1882,9 @@
       },
       {
         "box": {
-          "height": 17.500,
-          "width": 25.200,
-          "x": 537.400,
+          "height": 20.000,
+          "width": 28.800,
+          "x": 535.600,
           "y": 68.000
         },
         "color": {
@@ -1892,15 +1892,15 @@
         },
         "lines": [
           {
-            "baseline": 79.200,
+            "baseline": 80.800,
             "end": 3,
             "start": 0,
-            "width": 25.200,
-            "x": 537.400
+            "width": 28.800,
+            "x": 535.600
           }
         ],
         "op": "text",
-        "size": 14.000,
+        "size": 16.000,
         "text": "API",
         "weight": 400
       }

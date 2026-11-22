@@ -1,0 +1,22 @@
+sequenceDiagram
+  autonumber
+  actor C as Customer
+  participant W as Web shop
+  participant P as Payments
+  participant S as Warehouse
+  C->>+W: Check out the basket
+  W->>+P: Authorise the card
+  P-->>-W: Authorised
+  Note over W,P: The card is charged only when the order ships
+  alt everything in stock
+    W->>S: Reserve the items
+    S-->>W: Reserved
+    W-->>C: Order confirmed
+  else something is missing
+    W-->>C: Sorry, one item is out of stock
+  end
+  loop until delivered
+    S->>S: Track the parcel
+  end
+  S-)C: Delivered
+  W-->>-C: Receipt

@@ -1,0 +1,9 @@
+{
+  "description": "With breakWords, a word that reaches maxWidth only at its last character is kept whole, as Mermaid's breakString keeps it: the sequence guard [everything in stock] at a phone's width.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "measure"
+  ]
+}

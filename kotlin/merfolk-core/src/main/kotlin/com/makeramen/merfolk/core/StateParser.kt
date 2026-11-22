@@ -700,9 +700,7 @@ internal class StateDb(
             if (node !is SState) continue
             if (node !== root) {
                 if (node.id == "[*]") {
-                    node.id = v.parent.id + if (v.first) "_start" else "_end"
-                    node.startFlag = v.first
-                    if (!stableNames.containsKey(node.id)) stableNames[node.id] = scope(v.parent.id) + if (v.first) "_start" else "_end"
+                    startOrEnd(v, node)
                 } else {
                     node.id = MermaidLexing.jsTrim(node.id)
                 }
@@ -740,6 +738,31 @@ internal class StateDb(
             val children = node.doc ?: continue
             for (k in children.indices.reversed()) stack.add(Visit(node, children[k], true))
         }
+        // Mermaid translates the root document again (getRootDocV2, from extract and getData): an id that
+        // is `[*]` only once the first pass trimmed it (`state "w" as [*] {`, or with white space after
+        // it) becomes its scope's start or end state then. The regions are split already, and a second
+        // split leaves them as they are; other ids are trimmed already.
+        stack.add(Visit(root, root, true))
+        while (stack.isNotEmpty()) {
+            val v = stack.removeAt(stack.size - 1)
+            val node = v.node
+            if (node is SRelation) {
+                stack.add(Visit(v.parent, node.state2, false))
+                stack.add(Visit(v.parent, node.state1, true))
+                continue
+            }
+            if (node !is SState) continue
+            if (node !== root && node.id == "[*]") startOrEnd(v, node)
+            val children = node.doc ?: continue
+            for (k in children.indices.reversed()) stack.add(Visit(node, children[k], true))
+        }
+    }
+
+    /** docTranslator's `[*]`: named after its scope, a start state where it comes first, else an end state. */
+    private fun startOrEnd(v: Visit, node: SState) {
+        node.id = v.parent.id + if (v.first) "_start" else "_end"
+        node.startFlag = v.first
+        if (!stableNames.containsKey(node.id)) stableNames[node.id] = scope(v.parent.id) + if (v.first) "_start" else "_end"
     }
 
     private fun stable(id: String): String = stableNames[id] ?: id

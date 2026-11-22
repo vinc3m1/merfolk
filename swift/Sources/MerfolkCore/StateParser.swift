@@ -857,11 +857,7 @@ final class StateDb {
             guard let node = v.node as? SState else { continue }
             if node !== root {
                 if node.id == "[*]" {
-                    node.id = v.parent.id + (v.first ? "_start" : "_end")
-                    node.startFlag = v.first
-                    if stableNames[StateDb.key(node.id)] == nil {
-                        stableNames[StateDb.key(node.id)] = scope(v.parent.id) + (v.first ? "_start" : "_end")
-                    }
+                    startOrEnd(v, node)
                 } else {
                     node.id = MermaidLexing.jsTrim(node.id)
                 }
@@ -900,6 +896,33 @@ final class StateDb {
             for k in stride(from: children.count - 1, through: 0, by: -1) {
                 stack.append(Visit(parent: node, node: children[k], first: true))
             }
+        }
+        // Mermaid translates the root document again (getRootDocV2, from extract and getData): an id that
+        // is `[*]` only once the first pass trimmed it (`state "w" as [*] {`, or with white space after
+        // it) becomes its scope's start or end state then. The regions are split already, and a second
+        // split leaves them as they are; other ids are trimmed already.
+        stack.append(Visit(parent: root, node: root, first: true))
+        while let v = stack.popLast() {
+            if let rel = v.node as? SRelation {
+                stack.append(Visit(parent: v.parent, node: rel.state2, first: false))
+                stack.append(Visit(parent: v.parent, node: rel.state1, first: true))
+                continue
+            }
+            guard let node = v.node as? SState else { continue }
+            if node !== root && node.id == "[*]" { startOrEnd(v, node) }
+            guard let children = node.doc else { continue }
+            for k in stride(from: children.count - 1, through: 0, by: -1) {
+                stack.append(Visit(parent: node, node: children[k], first: true))
+            }
+        }
+    }
+
+    /// docTranslator's `[*]`: named after its scope, a start state where it comes first, else an end state.
+    private func startOrEnd(_ v: Visit, _ node: SState) {
+        node.id = v.parent.id + (v.first ? "_start" : "_end")
+        node.startFlag = v.first
+        if stableNames[StateDb.key(node.id)] == nil {
+            stableNames[StateDb.key(node.id)] = scope(v.parent.id) + (v.first ? "_start" : "_end")
         }
     }
 

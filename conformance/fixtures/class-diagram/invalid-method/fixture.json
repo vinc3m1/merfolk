@@ -2,12 +2,7 @@
   "description": "A member with a ) but no method shape: Mermaid's ClassMember throws (MF1302); lenient mode leaves it out.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "reject",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

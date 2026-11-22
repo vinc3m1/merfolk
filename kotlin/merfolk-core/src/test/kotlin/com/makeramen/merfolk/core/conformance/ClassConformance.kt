@@ -145,7 +145,7 @@ internal object ClassConformance : FamilyConformance {
             if (f != null && f in classIds) ids.add("link:" + n.id)
         }
         for (r in m.relations) ids.add(r.elementId)
-        for (ns in m.namespaces) ids.add(ns.elementId)
+        for (ns in m.namespaces) if (m.config.hierarchicalNamespaces || ns.explicit) ids.add(ns.elementId)
         return ids
     }
 

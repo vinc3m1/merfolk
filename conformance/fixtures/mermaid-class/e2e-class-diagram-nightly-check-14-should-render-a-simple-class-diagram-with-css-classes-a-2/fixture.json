@@ -2,12 +2,6 @@
   "description": "A class with generic-type members gets a CSS class applied directly on its `class` declaration line via `class Class10:::exClass2 { ...",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/14-should-render-a-simple-class-diagram-with-css-classes-applied-directly.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

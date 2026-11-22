@@ -8,12 +8,6 @@
   "description": "Broad classDiagram relationship smoke test (inheritance, composition, aggregation, dependency, link, realization, an `interface` stereotype, visibility markers, and a class body block) with a top-level `htmlLabels: false` config key.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/1-1-should-render-a-simple-class-diagram-without-htmllabels.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

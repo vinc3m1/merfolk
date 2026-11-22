@@ -2,12 +2,6 @@
   "description": "Class diagram documentation example, as Mermaid 12.2.0 parses it.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/docs/syntax/classDiagram.md block 6",
   "stages": [
     "mermaidDb"

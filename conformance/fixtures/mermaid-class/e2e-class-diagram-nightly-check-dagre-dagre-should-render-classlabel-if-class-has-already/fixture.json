@@ -6,12 +6,6 @@
   "description": "Class diagram under the dagre layout where a class (Duck) is given a text label via `class Duck[\"...\"]` after it has already been referenced in an inheritance relationship, verifying the label still applies to the previously-declared node.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/dagre/dagre-should-render-classlabel-if-class-has-already-been-defined-earlier.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -2,12 +2,7 @@
   "description": "A backquoted name is lexed for keywords first, so `link` is the link keyword and Mermaid rejects it.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "reject",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

@@ -16,12 +16,6 @@
   "description": "Generic class (Class01~T~) with attributes/methods, a bidirectional labeled association, and an annotated `service` generic class block; rendered with `htmlLabels: false` to verify generics render correctly without HTML labels.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/7-1-should-render-a-simple-class-diagram-with-generic-class-without-htmllabels.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

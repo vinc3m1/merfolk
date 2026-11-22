@@ -7,12 +7,6 @@
   "description": "Class diagram under the dagre layout with `class.hierarchicalNamespaces` set to false, testing compact (flat) namespace rendering instead of nested namespace boxes, using dot-notation namespace names (Company.Engineering.Backend, Company.Engineering.Frontend, Company) and cross-namespace relationships from a CEO class.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/dagre/dagre-should-render-compact-mode-with-hierarchicalnamespaces-false.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

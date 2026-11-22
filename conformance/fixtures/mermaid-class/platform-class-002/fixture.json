@@ -2,12 +2,6 @@
   "description": "Class diagram end-to-end test, as Mermaid 12.2.0 parses it.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/platform/class.html block 2",
   "stages": [
     "mermaidDb"

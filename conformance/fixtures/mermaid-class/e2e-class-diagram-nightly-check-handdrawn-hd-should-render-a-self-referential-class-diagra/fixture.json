@@ -5,12 +5,6 @@
   "description": "Hand-drawn class diagram testing a self-referential relationship (a class linked to itself) with a labeled association and multiplicity annotations on both ends (`\"1\" --> \"0..1\"`).",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/handdrawn/hd-should-render-a-self-referential-class-diagram-with-multiplicity-labels.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

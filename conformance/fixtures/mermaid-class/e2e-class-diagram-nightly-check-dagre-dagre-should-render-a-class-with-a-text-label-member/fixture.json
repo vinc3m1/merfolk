@@ -6,12 +6,6 @@
   "description": "A class with a custom quoted text label (`C1[\"Class 1 with text label\"]`) combined with an `interface` annotation and a member, plus an association to an undeclared class, under the dagre layout.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/dagre/dagre-should-render-a-class-with-a-text-label-members-and-annotation.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

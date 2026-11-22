@@ -6,9 +6,7 @@
   },
   "mermaid": "accept",
   "mermaidException": "Mermaid has no member limit",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

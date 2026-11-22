@@ -7,12 +7,6 @@
   "description": "Dagre-layout class diagram with two classes given text labels via bracket syntax, one label containing special characters (\"Class 2 with chars @?\"), connected by a single relationship.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/dagre/dagre-should-render-two-classes-with-text-labels.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

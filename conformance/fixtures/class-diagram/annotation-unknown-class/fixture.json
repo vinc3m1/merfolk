@@ -2,12 +2,7 @@
   "description": "An annotation statement before its class: Mermaid's addAnnotation throws (MF1301); lenient mode skips it.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "reject",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

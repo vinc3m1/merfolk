@@ -2,9 +2,7 @@
   "description": "A direction that changes while streaming holds the first one until the final update.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "stream"

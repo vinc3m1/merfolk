@@ -2,12 +2,6 @@
   "description": "classDiagram with an inheritance relationship where the child class name is a backtick- quoted identifier containing an embedded newline (split across 'Du' / 'ck'), with both parent and child classes carrying members.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/should-render-class-diagram-with-newlines-in-title.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

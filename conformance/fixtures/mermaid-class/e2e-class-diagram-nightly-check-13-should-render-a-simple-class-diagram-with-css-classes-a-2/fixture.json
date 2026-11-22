@@ -2,12 +2,6 @@
   "description": "A class with generic-type members gets a CSS class applied via the inline shorthand `class Class10:::exClass2` syntax, rather than the standalone `cssClass` statement used by the sibling \"-2\" and base variants.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/13-should-render-a-simple-class-diagram-with-css-classes-applied-3.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

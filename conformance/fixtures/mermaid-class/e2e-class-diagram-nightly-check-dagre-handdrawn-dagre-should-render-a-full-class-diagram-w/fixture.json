@@ -2,12 +2,6 @@
   "description": "Comprehensive class diagram smoke test rendered under the dagre layout with the hand-drawn look, covering freestanding and class-attached notes, an interface stereotype, all core relationship types (inheritance, aggregation, composition, dependency, association, realization) with multiplicity labels, visibility markers (+/-/#) on attributes and methods, and reopening a class (Class10) to add a stereotype and members.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/dagre/handdrawn/dagre-should-render-a-full-class-diagram-with-the-handdrawn-look.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

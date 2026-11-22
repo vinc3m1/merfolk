@@ -2,12 +2,7 @@
   "description": "Classes with bodies and member lines, inheritance and a labelled association, drawn as Pele draws class boxes.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

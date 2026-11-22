@@ -6,12 +6,6 @@
   "description": "Dagre-layout class diagram using dot-notation namespace names to express nesting (Company.Engineering.Backend, Company.Engineering.Frontend, Company.Engineering) with a TechLead class in the parent namespace leading classes declared in the two child namespaces.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/dagre/dagre-should-render-nested-namespaces-with-dot-notation.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

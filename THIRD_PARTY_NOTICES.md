@@ -38,6 +38,7 @@ SOFTWARE.
 - Used for:
   - the flowchart parser: the grammar of `flow.jison` and the rules of `flowDb.ts`, ported to Kotlin (`FlowSource.kt`, `FlowLexer.kt`, `FlowParser.kt`) and Swift (the files of the same names);
   - the theme derivation: `theme-redux-color.js` and `theme-redux-dark-color.js`, ported to `ThemeDerivation.kt` and `ThemeDerivation.swift`, and the neo look's colours and sizes (`Theme.kt`, `Theme.swift`);
+  - the source configuration: `preprocess.ts`, `detectInit`, `removeDirectives`, `sanitizeDirective` and `markdownToHTML`'s token mapping, ported to `FlowSource`, `FlowConfig` and `MarkdownLabel` in each language, and the names of Mermaid's config keys (`configKeys`), in `conformance/tables/mermaid-config-keys.txt` and `MermaidTables.kt` / `MermaidTables.swift`;
   - conformance sources: `conformance/fixtures/mermaid-flowchart/` and the fixtures whose `provenance` names a Mermaid test, taken from Mermaid's tests, docs and demo pages, with Mermaid's recorded output (`mermaid-db.json`, `theme.json`).
 - License: MIT
 
@@ -93,4 +94,63 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
+```
+
+## marked
+
+- Source: https://github.com/markedjs/marked, version 16.4.2 (the Markdown library Mermaid 12.2.0 uses); the license text below is the Marked section of the `LICENSE.md` file of the `marked@16.4.2` npm package
+- Used for: the inline lexer of Markdown labels (`Lexer.inlineTokens` and the `Tokenizer`'s escape, tag, link, reflink, emStrong, codespan, br, del, autolink, url and text rules), ported to `MarkedInline.kt` and `MarkedInline.swift`.
+- License: MIT
+
+```
+Copyright (c) 2018+, MarkedJS (https://github.com/markedjs/)
+Copyright (c) 2011-2018, Christopher Jeffrey (https://github.com/chjj/)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
+
+## js-yaml
+
+- Source: https://github.com/nodeca/js-yaml, version 4 (the YAML library Mermaid 12.2.0 bundles for frontmatter; merfolk's reader is checked against Mermaid's own parse); the license text below is the `LICENSE` file of the `js-yaml@4.1.1` npm package
+- Used for: the rules of its loader (`readFlowCollection`, `readPlainScalar`, `readDocument`) for the frontmatter, followed in `FlowConfig.kt` and `FlowConfig.swift`.
+- License: MIT
+
+```
+(The MIT License)
+
+Copyright (C) 2011-2015 by Vitaly Puzrin
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
 ```

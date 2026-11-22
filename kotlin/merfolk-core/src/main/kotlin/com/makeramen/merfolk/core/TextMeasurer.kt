@@ -41,13 +41,16 @@ public enum class TextDirection {
  * How a run of text is drawn. The size belongs to the request.
  *
  * @property weight 100 to 900; 400 is regular, 700 bold. The test measurer treats 600 and up as bold.
+ *   Clamped to 1 to 1000 (CSS's range; Android's `Typeface.create` throws outside 0 to 1000).
  */
 @MerfolkPreview
 public class TextStyle(
-    public val weight: Int = 400,
+    weight: Int = 400,
     public val italic: Boolean = false,
     public val role: FontRole = FontRole.BODY,
 ) {
+    public val weight: Int = clampWeight(weight)
+
     override fun equals(other: Any?): Boolean =
         other is TextStyle && weight == other.weight && italic == other.italic && role == other.role
 
@@ -135,7 +138,7 @@ public class TextSpan(
  *
  * @property size font size in design points, before any font scaling.
  * @property maxWidth wrap width; [Double.POSITIVE_INFINITY] means no wrapping.
- * @property weight the weight of text outside [spans].
+ * @property weight the weight of text outside [spans], clamped as [TextStyle.weight] is.
  * @property spans styled ranges of [text]; see [TextSpan].
  * @property direction the base direction of each paragraph (text between `\n`s).
  * @property reportBreaks asks for [TextMeasurement.breaks]. Off by default: platform measurers pay
@@ -146,11 +149,13 @@ public class TextRequest(
     public val text: String,
     public val size: Double,
     public val maxWidth: Double = Double.POSITIVE_INFINITY,
-    public val weight: Int = 400,
+    weight: Int = 400,
     public val spans: List<TextSpan> = emptyList(),
     public val direction: TextDirection = TextDirection.AUTO,
     public val reportBreaks: Boolean = false,
 ) {
+    public val weight: Int = clampWeight(weight)
+
     /** [TextSpan.styleRuns] of this request. */
     public fun styleRuns(): List<TextSpan> = TextSpan.styleRuns(text, weight, spans)
 
@@ -281,3 +286,6 @@ public class Break(
 
     override fun toString(): String = "Break(offset=$offset, widthBefore=$widthBefore, trailingSpace=$trailingSpace, forced=$forced)"
 }
+
+/** A font weight in 1 to 1000, the range every platform accepts. */
+internal fun clampWeight(weight: Int): Int = if (weight < 1) 1 else if (weight > 1000) 1000 else weight

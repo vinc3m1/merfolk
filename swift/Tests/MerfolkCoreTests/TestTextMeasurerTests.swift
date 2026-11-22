@@ -198,6 +198,14 @@ struct TestTextMeasurerTests {
         #expect(measurer.measure(TextRequest("a \u{4E2D}b", size: 10, spans: [TextSpan(0, 4, mono)])).width == 24)
     }
 
+    @Test func weightsAreClamped() {
+        #expect([-5, 0, 1, 400, 1000, 5000].map { TextStyle(weight: $0).weight } == [1, 1, 1, 400, 1000, 1000])
+        #expect([Int.min, Int.max].map { TextRequest("a", size: 10, weight: $0).weight } == [1, 1000])
+        // Clamping never changes which side of 600 a weight is on.
+        #expect(measurer.measure(TextRequest("abcdefghij", size: 10, weight: 5000)).width == 66)
+        #expect(measurer.measure(TextRequest("abcdefghij", size: 10, spans: [TextSpan(0, 10, TextStyle(weight: -5))])).width == 60)
+    }
+
     @Test func strongDirectionTable() {
         let rtl = [
             0x05D0, 0x0627, 0x0710, 0x0780, 0x07CA, 0x0800, 0x08FF, 0x200F, 0xFB1D, 0xFDFF, 0xFE70, 0xFEFE,

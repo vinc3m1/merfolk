@@ -190,6 +190,15 @@ class TestTextMeasurerTest {
     }
 
     @Test
+    fun weightsAreClamped() {
+        assertEquals(listOf(1, 1, 1, 400, 1000, 1000), listOf(-5, 0, 1, 400, 1000, 5000).map { TextStyle(it).weight })
+        assertEquals(listOf(1, 1000), listOf(Int.MIN_VALUE, Int.MAX_VALUE).map { TextRequest("a", 10.0, weight = it).weight })
+        // Clamping never changes which side of 600 a weight is on.
+        assertEquals(66.0, measurer.measure(TextRequest("abcdefghij", 10.0, weight = 5000)).width)
+        assertEquals(60.0, measurer.measure(TextRequest("abcdefghij", 10.0, spans = listOf(TextSpan(0, 10, TextStyle(-5))))).width)
+    }
+
+    @Test
     fun strongDirectionTable() {
         val rtl = listOf(
             0x05D0, 0x0627, 0x0710, 0x0780, 0x07CA, 0x0800, 0x08FF, 0x200F, 0xFB1D, 0xFDFF, 0xFE70, 0xFEFE,

@@ -36,12 +36,13 @@ public enum TextDirection: Hashable, Sendable {
 @_spi(Preview)
 public struct TextStyle: Hashable, Sendable {
     /// 100 to 900; 400 is regular, 700 bold. The test measurer treats 600 and up as bold.
+    /// Clamped to 1 to 1000 (CSS's range; Android's `Typeface.create` throws outside 0 to 1000).
     public let weight: Int
     public let italic: Bool
     public let role: FontRole
 
     public init(weight: Int = 400, italic: Bool = false, role: FontRole = .body) {
-        self.weight = weight
+        self.weight = clampWeight(weight)
         self.italic = italic
         self.role = role
     }
@@ -113,7 +114,7 @@ public struct TextRequest: Hashable, Sendable {
     public let size: Double
     /// Wrap width; `.infinity` means no wrapping.
     public let maxWidth: Double
-    /// The weight of text outside `spans`.
+    /// The weight of text outside `spans`, clamped as ``TextStyle/weight`` is.
     public let weight: Int
     /// Styled ranges of `text`; see ``TextSpan``.
     public let spans: [TextSpan]
@@ -130,7 +131,7 @@ public struct TextRequest: Hashable, Sendable {
         self.text = text
         self.size = size
         self.maxWidth = maxWidth
-        self.weight = weight
+        self.weight = clampWeight(weight)
         self.spans = spans
         self.direction = direction
         self.reportBreaks = reportBreaks
@@ -212,3 +213,6 @@ public struct Break: Hashable, Sendable {
         self.forced = forced
     }
 }
+
+/// A font weight in 1 to 1000, the range every platform accepts.
+func clampWeight(_ weight: Int) -> Int { weight < 1 ? 1 : (weight > 1000 ? 1000 : weight) }

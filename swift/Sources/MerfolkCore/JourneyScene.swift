@@ -41,6 +41,10 @@ enum JourneyScene {
     private static let faceRadius = 15.0
     private static let kappa = 0.5522847498307936
 
+    /// The size guess's average advance, in ems: a legend name's, and the bold title's.
+    private static let nameAdvance = 0.55
+    private static let titleAdvance = 0.6
+
     // The vertical (stacked) layout.
     private static let pad = 8.0
     private static let cardPadX = 10.0
@@ -149,6 +153,25 @@ enum JourneyScene {
     }
 
     private static func accTitle(_ model: JourneyModel) -> String? { model.accTitle ?? model.drawnTitle }
+
+    /// The title as SVG text shows it: each run of spaces, tabs and line breaks one space, none at
+    /// either end; nil when nothing is left. The model keeps the source's text.
+    private static func shownTitle(_ model: JourneyModel) -> String? {
+        guard let title = model.drawnTitle else { return nil }
+        var b: [UInt16] = []
+        b.reserveCapacity(title.utf16.count)
+        var space = false
+        for c in title.utf16 {
+            if c == 0x20 || c == 0x09 || c == 0x0A || c == 0x0D {
+                space = !b.isEmpty
+                continue
+            }
+            if space { b.append(0x20) }
+            space = false
+            b.append(c)
+        }
+        return b.isEmpty ? nil : String(decoding: b, as: UTF16.self)
+    }
 
     private struct Built {
         let width: Double
@@ -366,7 +389,7 @@ enum JourneyScene {
         }
 
         // The title at the left margin, baseline 25.
-        if let title = model.drawnTitle, !title.isEmpty {
+        if let title = shownTitle(model) {
             let req = TextRequest(title, size: titleSize, maxWidth: Double.infinity, weight: 700)
             let m = try measure.one(req)
             let firstBaseline = m.lines.first?.baseline ?? m.height
@@ -532,7 +555,7 @@ enum JourneyScene {
         var readingOrder = 0
         let actors = model.actors
         var y = pad
-        if let title = model.drawnTitle, !title.isEmpty {
+        if let title = shownTitle(model) {
             let req = TextRequest(title, size: stackTitleSize, maxWidth: room, weight: 700)
             let m = try measure.one(req)
             ops.append(.text(SceneText.placed(req, m, left: pad, top: y, width: m.width, align: .left, color: text)))
@@ -641,13 +664,27 @@ enum JourneyScene {
     static func estimate(_ model: JourneyModel, _ viewport: Viewport, _ policy: LayoutPolicy) -> EstimatedSize {
         if model.isEmpty { return EstimatedSize.zero }
         let n = model.tasks.count
-        let width = leftMargin + (n > 0 ? Double(n) * (taskMargin + taskWidth) : taskWidth - marginX) + marginY
+        // The left margin grows for a legend name wider than 75, and the title may reach past the
+        // tasks: guessed at nameAdvance and titleAdvance ems a UTF-16 unit, a name at most 360.
+        var maxName = 0.0
+        for a in model.actors {
+            var w = Double(a.utf16.count) * 14.0 * nameAdvance
+            if w > maxLabelWidth { w = maxLabelWidth }
+            if w > maxName && w > leftMargin - w { maxName = w }
+        }
+        let margin = leftMargin + maxName
+        var width = margin + (n > 0 ? Double(n) * (taskMargin + taskWidth) : taskWidth - marginX) + marginY
+        let title = shownTitle(model)
+        if let title {
+            let reach = margin + Double(title.utf16.count) * titleSize * titleAdvance + marginY
+            if reach > width { width = reach }
+        }
         var legend = 0.0
         for _ in model.actors.indices { legend += 20.0 }
         let height = top + (legend + 60.0 > 465.0 ? legend + 60.0 : 465.0) + marginY
         let budget = viewport.budget(14.0)
         if policy == .adaptive && budget != Double.infinity && width > budget {
-            var h = 2.0 * pad + (model.drawnTitle != nil ? 36.0 : 0.0)
+            var h = 2.0 * pad + (title != nil ? 36.0 : 0.0)
             var last = ""
             for t in model.tasks {
                 if !same(t.section, last) {

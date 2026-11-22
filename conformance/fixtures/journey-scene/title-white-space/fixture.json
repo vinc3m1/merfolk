@@ -1,0 +1,13 @@
+{
+  "description": "The title drawn as SVG text shows it, its runs of white space one space and none at either end (the model keeps the source's text); the size guess counts its width.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

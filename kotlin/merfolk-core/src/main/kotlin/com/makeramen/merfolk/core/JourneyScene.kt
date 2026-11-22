@@ -43,6 +43,10 @@ internal object JourneyScene {
     private const val FACE_RADIUS = 15.0
     private const val KAPPA = 0.5522847498307936
 
+    /** The size guess's average advance, in ems: a legend name's, and the bold title's. */
+    private const val NAME_ADVANCE = 0.55
+    private const val TITLE_ADVANCE = 0.6
+
     // The vertical (stacked) layout.
     private const val PAD = 8.0
     private const val CARD_PAD_X = 10.0
@@ -142,6 +146,26 @@ internal object JourneyScene {
     }
 
     private fun accTitle(model: JourneyModel): String? = model.accTitle ?: model.drawnTitle
+
+    /**
+     * The title as SVG text shows it: each run of spaces, tabs and line breaks one space, none at
+     * either end; null when nothing is left. The model keeps the source's text.
+     */
+    private fun shownTitle(model: JourneyModel): String? {
+        val title = model.drawnTitle ?: return null
+        val b = StringBuilder(title.length)
+        var space = false
+        for (c in title) {
+            if (c == ' ' || c == '\t' || c == '\n' || c == '\r') {
+                space = b.isNotEmpty()
+                continue
+            }
+            if (space) b.append(' ')
+            space = false
+            b.append(c)
+        }
+        return if (b.isEmpty()) null else b.toString()
+    }
 
     private class Built(val width: Double, val height: Double, val ops: List<DrawOp>, val elements: List<SceneElement>)
 
@@ -337,8 +361,8 @@ internal object JourneyScene {
         }
 
         // The title at the left margin, baseline 25.
-        val title = model.drawnTitle
-        if (title != null && title.isNotEmpty()) {
+        val title = shownTitle(model)
+        if (title != null) {
             val req = TextRequest(title, TITLE_SIZE, Double.POSITIVE_INFINITY, 700)
             val m = measure.one(req)
             val firstBaseline = if (m.lines.isEmpty()) m.height else m.lines[0].baseline
@@ -505,8 +529,8 @@ internal object JourneyScene {
         var readingOrder = 0
         val actors = model.actors
         var y = PAD
-        val title = model.drawnTitle
-        if (title != null && title.isNotEmpty()) {
+        val title = shownTitle(model)
+        if (title != null) {
             val req = TextRequest(title, STACK_TITLE_SIZE, room, 700)
             val m = measure.one(req)
             ops.add(SceneText.placed(req, m, PAD, y, m.width, TextAlign.LEFT, text))
@@ -586,13 +610,27 @@ internal object JourneyScene {
     fun estimate(model: JourneyModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize {
         if (model.isEmpty) return EstimatedSize.ZERO
         val n = model.tasks.size
-        val width = LEFT_MARGIN + (if (n > 0) n * (TASK_MARGIN + TASK_WIDTH) else TASK_WIDTH - MARGIN_X) + MARGIN_Y
+        // The left margin grows for a legend name wider than 75, and the title may reach past the
+        // tasks: guessed at NAME_ADVANCE and TITLE_ADVANCE ems a UTF-16 unit, a name at most 360.
+        var maxName = 0.0
+        for (a in model.actors) {
+            var w = a.length * 14.0 * NAME_ADVANCE
+            if (w > MAX_LABEL_WIDTH) w = MAX_LABEL_WIDTH
+            if (w > maxName && w > LEFT_MARGIN - w) maxName = w
+        }
+        val leftMargin = LEFT_MARGIN + maxName
+        var width = leftMargin + (if (n > 0) n * (TASK_MARGIN + TASK_WIDTH) else TASK_WIDTH - MARGIN_X) + MARGIN_Y
+        val title = shownTitle(model)
+        if (title != null) {
+            val reach = leftMargin + title.length * TITLE_SIZE * TITLE_ADVANCE + MARGIN_Y
+            if (reach > width) width = reach
+        }
         var legend = 0.0
         for (a in model.actors.indices) legend += 20.0
         val height = TOP + (if (legend + 60.0 > 465.0) legend + 60.0 else 465.0) + MARGIN_Y
         val budget = viewport.budget(14.0)
         if (policy == LayoutPolicy.ADAPTIVE && budget != Double.POSITIVE_INFINITY && width > budget) {
-            var h = 2.0 * PAD + (if (model.drawnTitle != null) 36.0 else 0.0)
+            var h = 2.0 * PAD + (if (title != null) 36.0 else 0.0)
             var last = ""
             for (t in model.tasks) {
                 if (t.section != last) {

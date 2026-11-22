@@ -1,5 +1,5 @@
 {
-  "description": "drawActorLegend's wrapping at 360 and the left margin grown for a name wider than 75; a task name wrapped in its 150-wide box.",
+  "description": "drawActorLegend's wrapping at 360 and the left margin grown for a name wider than 75; a task name wrapped in its 150-wide box; the size guess counts the grown margin and the title.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
   "pendingIn": [],
@@ -7,6 +7,7 @@
   "stages": [
     "diagnostics",
     "model",
-    "scene"
+    "scene",
+    "estimate"
   ]
 }

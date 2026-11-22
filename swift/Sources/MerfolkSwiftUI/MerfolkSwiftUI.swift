@@ -29,11 +29,22 @@ import UIKit
 /// to an enclosing `ScrollView` or `List`. `placeholder` is shown before the first diagram, given
 /// the core's estimated height in points at the view's width; `error` when the source fails and
 /// there is no earlier diagram to keep.
+///
+/// To read or set the zoom from code, pass a ``MermaidViewportState`` as `viewport`:
+///
+/// ```swift
+/// @StateObject private var viewport = MermaidViewportState()
+///
+/// MermaidView(source, viewport: viewport)
+/// Button("Reset zoom") { viewport.resetZoom(animated: true) }
+///     .disabled(!viewport.isTransformed)
+/// ```
 public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
     private let source: String
     private let isComplete: Bool
     private let placeholder: ((Double) -> Placeholder)?
     private let error: ((MermaidState) -> ErrorContent)?
+    private let viewportState: MermaidViewportState?
 
     @Environment(\.mermaidStyle) private var style
     @Environment(\.mermaidTapAction) private var tapAction
@@ -45,15 +56,18 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var state: MermaidState = .placeholder(estimate: .zero)
 
-    /// A diagram with custom placeholder and error views.
+    /// A diagram with custom placeholder and error views. `viewport` reads and sets its zoom from
+    /// code; by default the view keeps its own.
     public init(
         _ source: String,
         isComplete: Bool = true,
+        viewport: MermaidViewportState? = nil,
         @ViewBuilder placeholder: @escaping (_ estimatedHeight: Double) -> Placeholder,
         @ViewBuilder error: @escaping (_ failed: MermaidState) -> ErrorContent
     ) {
         self.source = source
         self.isComplete = isComplete
+        self.viewportState = viewport
         self.placeholder = placeholder
         self.error = error
     }
@@ -75,6 +89,7 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
             contentSizeCategory: UIContentSizeCategory(dynamicTypeSize),
             tapTolerance: tapTolerance,
             zoom: zoomOptions,
+            viewportState: viewportState,
             onViewportChange: viewportAction,
             showsErrorMessage: error == nil,
             diagramSize: state.diagram?.size,
@@ -119,10 +134,12 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
 
 extension MermaidView where Placeholder == EmptyView, ErrorContent == EmptyView {
     /// A diagram with the default placeholder (empty space of the estimated height) and the
-    /// default error message.
-    public init(_ source: String, isComplete: Bool = true) {
+    /// default error message. `viewport` reads and sets its zoom from code; by default the view
+    /// keeps its own.
+    public init(_ source: String, isComplete: Bool = true, viewport: MermaidViewportState? = nil) {
         self.source = source
         self.isComplete = isComplete
+        self.viewportState = viewport
         self.placeholder = nil
         self.error = nil
     }
@@ -276,6 +293,7 @@ private struct MermaidRepresentable: UIViewRepresentable {
     let contentSizeCategory: UIContentSizeCategory
     let tapTolerance: CGFloat
     let zoom: MermaidZoomOptions
+    let viewportState: MermaidViewportState?
     let onViewportChange: MermaidViewportAction?
     let showsErrorMessage: Bool
     let diagramSize: CGSize?
@@ -283,17 +301,24 @@ private struct MermaidRepresentable: UIViewRepresentable {
     let onTap: MermaidTapAction?
     let onStateChange: @MainActor (MermaidState) -> Void
 
+    /// The viewport state attached to the view, so a new one (or none) detaches the old.
+    final class Coordinator {
+        var viewportState: MermaidViewportState?
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
     func makeUIView(context: Context) -> MermaidUIView {
         let view = MermaidUIView()
-        update(view)
+        update(view, context.coordinator)
         return view
     }
 
     func updateUIView(_ view: MermaidUIView, context: Context) {
-        update(view)
+        update(view, context.coordinator)
     }
 
-    private func update(_ view: MermaidUIView) {
+    private func update(_ view: MermaidUIView, _ coordinator: Coordinator) {
         view.contentSizeCategoryOverride = contentSizeCategory
         view.style = style
         view.tapTolerance = tapTolerance
@@ -318,9 +343,17 @@ private struct MermaidRepresentable: UIViewRepresentable {
         let report = onStateChange
         view.onStateChange = { state in report(state) }
         view.setSource(source, isComplete: isComplete)
+        // After the source, so a waiting zoom or snapshot is not dropped as belonging to an older one.
+        if coordinator.viewportState !== viewportState {
+            coordinator.viewportState?.detach(view)
+            coordinator.viewportState = viewportState
+        }
+        viewportState?.attach(view)
     }
 
-    static func dismantleUIView(_ view: MermaidUIView, coordinator: ()) {
+    static func dismantleUIView(_ view: MermaidUIView, coordinator: Coordinator) {
+        coordinator.viewportState?.detach(view)
+        coordinator.viewportState = nil
         // A list can dismantle a row's view and make a new one for the same row: the old view must not
         // report into the row's state after the new one has (a late placeholder would undo a ready).
         view.onStateChange = nil
@@ -339,6 +372,105 @@ private struct MermaidRepresentable: UIViewRepresentable {
         return CGSize(width: width, height: fitted.height)
     }
 }
+/// The zoom of one ``MermaidView``, for hosts that read or set it from code. Mirrors merfolk-compose's
+/// `MermaidViewportState`. Keep it in `@StateObject` (or a model) and pass it as
+/// `MermaidView(source, viewport:)`; one state belongs to one view at a time.
+///
+/// ``viewport`` (and so ``scale`` and ``isTransformed``) is published each time the diagram settles:
+/// after a pinch, a double-tap, a pan or a call ends, never during a gesture, so a view that shows it
+/// is not redrawn on every frame. Zooming from code is a view transform, never a re-layout.
+///
+/// To keep the zoom across launches, save ``snapshot`` (it is `Codable`, for `@SceneStorage`) and
+/// pass it back to ``init(restoring:)`` or ``restore(_:)``.
+@MainActor
+public final class MermaidViewportState: ObservableObject {
+    /// Where the diagram settled last, or nil before one is on screen.
+    @Published public private(set) var viewport: MermaidViewport?
+
+    /// View points per diagram point when the diagram last settled (1 before one is on screen).
+    public var scale: CGFloat { viewport?.scale ?? 1 }
+
+    /// True once a gesture or a call moved the diagram from its initial fit; ``resetZoom(animated:)``
+    /// and a source that does not continue the last clear it.
+    public var isTransformed: Bool { viewport?.isTransformed ?? false }
+
+    /// The scale and the diagram point at the centre of the view, to save; nil at the initial fit.
+    public var snapshot: MermaidViewportSnapshot? {
+        if let view { return view.viewportSnapshot }
+        return pendingRestore
+    }
+
+    private weak var view: MermaidUIView?
+    private var pendingRestore: MermaidViewportSnapshot?
+    private var pendingZoom: CGFloat?
+    /// The source of the view last detached: a new view (a list row made again) gets the zoom back
+    /// only if its source continues this one, as a new source resets the zoom.
+    private var detachedSource: String?
+
+    /// A state at the initial fit, or one that puts `snapshot` back once the diagram is on screen.
+    public init(restoring snapshot: MermaidViewportSnapshot? = nil) {
+        pendingRestore = snapshot
+    }
+
+    /// Back to the initial fit: the rest scale, centred on the diagram's first node, clamped.
+    public func resetZoom(animated: Bool = false) {
+        pendingRestore = nil
+        pendingZoom = nil
+        detachedSource = nil
+        view?.resetZoom(animated: animated)
+    }
+
+    /// Zooms to `scale` view points per diagram point, clamped to the pinch range, about the centre of
+    /// the view. Before the diagram is on screen, applied (without animation) once it is. Nothing
+    /// happens with zoom off (`.mermaidZoom(false)`).
+    public func zoom(to scale: CGFloat, animated: Bool = false) {
+        guard let view else {
+            pendingZoom = scale
+            return
+        }
+        view.setZoomScale(scale, animated: animated)
+    }
+
+    /// Puts a saved ``snapshot`` back, clamped: now if the diagram is on screen, else once it is.
+    public func restore(_ snapshot: MermaidViewportSnapshot) {
+        guard let view else {
+            pendingRestore = snapshot
+            pendingZoom = nil
+            detachedSource = nil
+            return
+        }
+        view.restoreViewport(snapshot)
+    }
+
+    /// The representable's view, after its source is set, on each update. Hands over what was asked
+    /// before there was one, and the zoom of the view before it.
+    func attach(_ view: MermaidUIView) {
+        guard self.view !== view else { return }
+        self.view = view
+        view.onViewportSettle = { [weak self] viewport in
+            // Delivered on a later turn of the run loop than the view update, so it may publish.
+            self?.viewport = viewport
+        }
+        if let old = detachedSource, !view.source.utf16.starts(with: old.utf16) { pendingRestore = nil }
+        if let snapshot = pendingRestore { view.restoreViewport(snapshot) }
+        if let scale = pendingZoom { view.setZoomScale(scale, animated: false) }
+        pendingRestore = nil
+        pendingZoom = nil
+        detachedSource = nil
+    }
+
+    /// The view is going away: keep its zoom for the next one.
+    func detach(_ view: MermaidUIView) {
+        guard self.view === view else { return }
+        view.onViewportSettle = nil
+        self.view = nil
+        if let snapshot = view.viewportSnapshot {
+            pendingRestore = snapshot
+            detachedSource = view.source
+        }
+    }
+}
+
 extension MermaidColor {
     /// A host theme colour from a SwiftUI `Color`, resolved for each scheme (see `MermaidStyle.colors`).
     public init(_ color: Color) {

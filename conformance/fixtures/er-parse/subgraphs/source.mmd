@@ -1,0 +1,13 @@
+erDiagram
+    subgraph OUTER [Outer group]
+        A ||--o{ B : ab
+        subgraph INNER
+            C
+            classDef x fill:#fff
+        end
+    end
+    subgraph SECOND
+        A
+        D
+    end
+    D ||--|| INNER : toGroup

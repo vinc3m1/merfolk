@@ -1,0 +1,205 @@
+{
+  "model": {
+    "classDefs": [
+      {
+        "id": "default",
+        "styles": [
+          "fill:#eee"
+        ],
+        "textStyles": []
+      },
+      {
+        "id": "hot",
+        "styles": [
+          "fill:#f96",
+          "stroke:#333",
+          "color:#fff"
+        ],
+        "textStyles": [
+          "color:#fff"
+        ]
+      },
+      {
+        "id": "cold",
+        "styles": [
+          "stroke-width:4px"
+        ],
+        "textStyles": []
+      }
+    ],
+    "direction": "TB",
+    "entities": [
+      {
+        "attributes": [],
+        "classes": [
+          "hot"
+        ],
+        "elementId": "node:A",
+        "name": "A",
+        "range": {
+          "end": 131,
+          "endColumn": 6,
+          "endLine": 5,
+          "start": 130,
+          "startColumn": 5,
+          "startLine": 5
+        }
+      },
+      {
+        "attributes": [],
+        "classes": [
+          "cold",
+          "hot"
+        ],
+        "elementId": "node:B",
+        "name": "B",
+        "range": {
+          "end": 146,
+          "endColumn": 21,
+          "endLine": 5,
+          "start": 145,
+          "startColumn": 20,
+          "startLine": 5
+        }
+      },
+      {
+        "attributes": [],
+        "classes": [
+          "hot"
+        ],
+        "elementId": "node:C",
+        "name": "C",
+        "range": {
+          "end": 165,
+          "endColumn": 6,
+          "endLine": 6,
+          "start": 164,
+          "startColumn": 5,
+          "startLine": 6
+        },
+        "styles": [
+          "fill:#9f9",
+          "stroke-dasharray:5"
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "cardA": "ZERO_OR_MORE",
+        "cardB": "ONLY_ONE",
+        "elementId": "edge:A--B#0",
+        "entityA": "A",
+        "entityB": "B",
+        "identifying": true,
+        "range": {
+          "end": 159,
+          "endColumn": 34,
+          "endLine": 5,
+          "start": 130,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "role": "rel"
+      }
+    ],
+    "type": "er"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 10,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 41,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 14,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 91,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 45,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 126,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 95,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 160,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 130,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 166,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 164,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 184,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 170,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": false,
+      "kind": "style",
+      "range": {
+        "end": 225,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 188,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    }
+  ]
+}

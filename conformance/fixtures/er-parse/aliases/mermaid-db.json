@@ -1,0 +1,61 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "Person",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "firstName",
+          "type": "string"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "p",
+      "labelType": "markdown",
+      "name": "p"
+    },
+    {
+      "alias": "Customer Account",
+      "attributes": [
+        {
+          "comment": "",
+          "keys": [
+            "PK"
+          ],
+          "name": "email",
+          "type": "string"
+        }
+      ],
+      "cssClasses": [
+        "default",
+        "hot"
+      ],
+      "label": "a",
+      "labelType": "markdown",
+      "name": "a"
+    },
+    {
+      "alias": "Q",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "q",
+      "labelType": "markdown",
+      "name": "q"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ZERO_OR_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "p",
+      "entityB": "a",
+      "relType": "IDENTIFYING",
+      "roleA": "has"
+    }
+  ]
+}

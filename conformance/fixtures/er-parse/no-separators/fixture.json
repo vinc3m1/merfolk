@@ -1,0 +1,12 @@
+{
+  "description": "Statements need no separator: several on one line, and a line starting with title, which the grammar reads as entities.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

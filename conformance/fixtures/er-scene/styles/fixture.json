@@ -1,0 +1,12 @@
+{
+  "description": "classDef, class, ::: and style: fill, outline, width, dash, text colour, weight and size; the default class.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

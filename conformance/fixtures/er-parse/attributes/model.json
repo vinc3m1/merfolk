@@ -1,0 +1,138 @@
+{
+  "model": {
+    "direction": "TB",
+    "entities": [
+      {
+        "attributes": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "comment": "the customer's id",
+            "keys": [
+              "PK"
+            ],
+            "name": "custNumber",
+            "type": "string"
+          },
+          {
+            "name": "tags",
+            "type": "List~string~"
+          },
+          {
+            "name": "age",
+            "type": "int?"
+          },
+          {
+            "name": "nickname",
+            "type": "*string"
+          },
+          {
+            "keys": [
+              "UK"
+            ],
+            "name": "odd name",
+            "type": "odd type"
+          },
+          {
+            "comment": "two keys",
+            "keys": [
+              "FK",
+              "UK"
+            ],
+            "name": "addressId",
+            "type": "int"
+          },
+          {
+            "keys": [
+              "pk",
+              "fk"
+            ],
+            "name": "a",
+            "type": "int"
+          },
+          {
+            "name": "extra",
+            "type": "string"
+          }
+        ],
+        "elementId": "node:CUSTOMER",
+        "name": "CUSTOMER",
+        "range": {
+          "end": 22,
+          "endColumn": 13,
+          "endLine": 2,
+          "start": 14,
+          "startColumn": 5,
+          "startLine": 2
+        }
+      },
+      {
+        "attributes": [],
+        "elementId": "node:EMPTY",
+        "name": "EMPTY",
+        "range": {
+          "end": 312,
+          "endColumn": 10,
+          "endLine": 15,
+          "start": 307,
+          "startColumn": 5,
+          "startLine": 15
+        }
+      }
+    ],
+    "relationships": [],
+    "type": "er"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 10,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 261,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 14,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 303,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 265,
+        "startColumn": 5,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 316,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 307,
+        "startColumn": 5,
+        "startLine": 15
+      }
+    }
+  ]
+}

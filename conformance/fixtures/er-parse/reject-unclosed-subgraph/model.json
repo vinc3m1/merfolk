@@ -1,0 +1,91 @@
+{
+  "model": {
+    "direction": "TB",
+    "entities": [
+      {
+        "attributes": [],
+        "elementId": "node:A",
+        "name": "A",
+        "range": {
+          "end": 34,
+          "endColumn": 10,
+          "endLine": 3,
+          "start": 33,
+          "startColumn": 9,
+          "startLine": 3
+        }
+      },
+      {
+        "attributes": [],
+        "elementId": "node:B",
+        "name": "B",
+        "range": {
+          "end": 43,
+          "endColumn": 19,
+          "endLine": 3,
+          "start": 42,
+          "startColumn": 18,
+          "startLine": 3
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "cardA": "ZERO_OR_MORE",
+        "cardB": "ONLY_ONE",
+        "elementId": "edge:A--B#0",
+        "entityA": "A",
+        "entityB": "B",
+        "identifying": true,
+        "range": {
+          "end": 47,
+          "endColumn": 23,
+          "endLine": 3,
+          "start": 33,
+          "startColumn": 9,
+          "startLine": 3
+        },
+        "role": "x"
+      }
+    ],
+    "type": "er"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 10,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 25,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 14,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 48,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 33,
+        "startColumn": 9,
+        "startLine": 3
+      }
+    }
+  ]
+}

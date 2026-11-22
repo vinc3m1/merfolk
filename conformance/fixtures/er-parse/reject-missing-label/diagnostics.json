@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected ':' and a label after the relationship, found a line break",
+      "range": {
+        "end": 25,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 24,
+        "startColumn": 15,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected ':' and a label after the relationship, found a line break",
+      "range": {
+        "end": 25,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 24,
+        "startColumn": 15,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

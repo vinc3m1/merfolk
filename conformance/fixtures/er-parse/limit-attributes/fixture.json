@@ -1,0 +1,15 @@
+{
+  "description": "The attributes past a maxMembers limit of 3: the block that would go over is not applied.",
+  "licence": "MIT OR Apache-2.0",
+  "limits": {
+    "maxMembers": 3
+  },
+  "mermaid": "accept",
+  "mermaidException": "Mermaid has no attribute limit",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

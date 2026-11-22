@@ -1,0 +1,103 @@
+{
+  "model": {
+    "direction": "TB",
+    "entities": [
+      {
+        "attributes": [],
+        "elementId": "node:C",
+        "name": "C",
+        "range": {
+          "end": 77,
+          "endColumn": 6,
+          "endLine": 8,
+          "start": 76,
+          "startColumn": 5,
+          "startLine": 8
+        }
+      },
+      {
+        "attributes": [],
+        "elementId": "node:D",
+        "name": "D",
+        "range": {
+          "end": 86,
+          "endColumn": 15,
+          "endLine": 8,
+          "start": 85,
+          "startColumn": 14,
+          "startLine": 8
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "cardA": "ONLY_ONE",
+        "cardB": "ONLY_ONE",
+        "elementId": "edge:C--D#0",
+        "entityA": "C",
+        "entityB": "D",
+        "identifying": true,
+        "range": {
+          "end": 91,
+          "endColumn": 20,
+          "endLine": 8,
+          "start": 76,
+          "startColumn": 5,
+          "startLine": 8
+        },
+        "role": "ok"
+      }
+    ],
+    "type": "er"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 10,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 39,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 14,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 72,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 43,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 92,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 76,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    }
+  ]
+}

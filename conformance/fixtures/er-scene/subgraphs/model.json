@@ -1,0 +1,317 @@
+{
+  "model": {
+    "direction": "TB",
+    "entities": [
+      {
+        "attributes": [],
+        "elementId": "node:CUSTOMER",
+        "name": "CUSTOMER",
+        "range": {
+          "end": 53,
+          "endColumn": 17,
+          "endLine": 3,
+          "start": 45,
+          "startColumn": 9,
+          "startLine": 3
+        }
+      },
+      {
+        "attributes": [],
+        "elementId": "node:ORDER",
+        "name": "ORDER",
+        "range": {
+          "end": 66,
+          "endColumn": 30,
+          "endLine": 3,
+          "start": 61,
+          "startColumn": 25,
+          "startLine": 3
+        }
+      },
+      {
+        "attributes": [],
+        "elementId": "node:INVOICE",
+        "name": "INVOICE",
+        "range": {
+          "end": 155,
+          "endColumn": 20,
+          "endLine": 6,
+          "start": 148,
+          "startColumn": 13,
+          "startLine": 6
+        }
+      },
+      {
+        "attributes": [],
+        "elementId": "node:PAYMENT",
+        "name": "PAYMENT",
+        "range": {
+          "end": 170,
+          "endColumn": 35,
+          "endLine": 6,
+          "start": 163,
+          "startColumn": 28,
+          "startLine": 6
+        }
+      },
+      {
+        "attributes": [],
+        "elementId": "node:WAREHOUSE",
+        "name": "WAREHOUSE",
+        "range": {
+          "end": 251,
+          "endColumn": 14,
+          "endLine": 10,
+          "start": 242,
+          "startColumn": 5,
+          "startLine": 10
+        }
+      },
+      {
+        "attributes": [],
+        "elementId": "node:SALES",
+        "name": "SALES",
+        "range": {
+          "end": 264,
+          "endColumn": 27,
+          "endLine": 10,
+          "start": 259,
+          "startColumn": 22,
+          "startLine": 10
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "cardA": "ZERO_OR_MORE",
+        "cardB": "ONLY_ONE",
+        "elementId": "edge:CUSTOMER--ORDER#0",
+        "entityA": "CUSTOMER",
+        "entityB": "ORDER",
+        "identifying": true,
+        "range": {
+          "end": 75,
+          "endColumn": 39,
+          "endLine": 3,
+          "start": 45,
+          "startColumn": 9,
+          "startLine": 3
+        },
+        "role": "places"
+      },
+      {
+        "cardA": "ONE_OR_MORE",
+        "cardB": "ONLY_ONE",
+        "elementId": "edge:INVOICE--PAYMENT#0",
+        "entityA": "INVOICE",
+        "entityB": "PAYMENT",
+        "identifying": true,
+        "range": {
+          "end": 180,
+          "endColumn": 45,
+          "endLine": 6,
+          "start": 148,
+          "startColumn": 13,
+          "startLine": 6
+        },
+        "role": "settles"
+      },
+      {
+        "cardA": "ONLY_ONE",
+        "cardB": "ONLY_ONE",
+        "elementId": "edge:ORDER--INVOICE#0",
+        "entityA": "ORDER",
+        "entityB": "INVOICE",
+        "identifying": true,
+        "range": {
+          "end": 237,
+          "endColumn": 37,
+          "endLine": 9,
+          "start": 205,
+          "startColumn": 5,
+          "startLine": 9
+        },
+        "role": "billed_by"
+      },
+      {
+        "cardA": "ZERO_OR_MORE",
+        "cardB": "ONLY_ONE",
+        "elementId": "edge:WAREHOUSE--SALES#0",
+        "entityA": "WAREHOUSE",
+        "entityB": "SALES",
+        "identifying": true,
+        "range": {
+          "end": 275,
+          "endColumn": 38,
+          "endLine": 10,
+          "start": 242,
+          "startColumn": 5,
+          "startLine": 10
+        },
+        "role": "supplies"
+      }
+    ],
+    "subgraphs": [
+      {
+        "direction": "LR",
+        "elementId": "cluster:BILLING",
+        "id": "BILLING",
+        "members": [
+          "INVOICE",
+          "PAYMENT"
+        ],
+        "range": {
+          "end": 192,
+          "endColumn": 12,
+          "endLine": 7,
+          "start": 84,
+          "startColumn": 9,
+          "startLine": 4
+        },
+        "title": "Billing"
+      },
+      {
+        "direction": null,
+        "elementId": "cluster:SALES",
+        "id": "SALES",
+        "members": [
+          "CUSTOMER",
+          "ORDER",
+          "BILLING"
+        ],
+        "range": {
+          "end": 200,
+          "endColumn": 8,
+          "endLine": 8,
+          "start": 14,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "title": "Sales"
+      }
+    ],
+    "type": "er"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 10,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 37,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 14,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 76,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 45,
+        "startColumn": 9,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 111,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 84,
+        "startColumn": 9,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "direction",
+      "range": {
+        "end": 136,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 111,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 181,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 148,
+        "startColumn": 13,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 192,
+        "endColumn": 12,
+        "endLine": 7,
+        "start": 189,
+        "startColumn": 9,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 200,
+        "endColumn": 8,
+        "endLine": 8,
+        "start": 197,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 238,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 205,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 276,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 242,
+        "startColumn": 5,
+        "startLine": 10
+      }
+    }
+  ]
+}

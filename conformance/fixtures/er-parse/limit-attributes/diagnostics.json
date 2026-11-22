@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF3010",
+      "message": "More than 3 attributes",
+      "range": {
+        "end": 93,
+        "endColumn": 6,
+        "endLine": 9,
+        "start": 56,
+        "startColumn": 5,
+        "startLine": 6
+      },
+      "severity": "error"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF3010",
+      "message": "More than 3 attributes",
+      "range": {
+        "end": 93,
+        "endColumn": 6,
+        "endLine": 9,
+        "start": 56,
+        "startColumn": 5,
+        "startLine": 6
+      },
+      "severity": "error"
+    }
+  ]
+}

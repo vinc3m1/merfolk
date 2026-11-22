@@ -44,11 +44,11 @@ internal object ErFamily {
         viewport: Viewport,
         policy: LayoutPolicy,
         prior: AdaptationDecision?,
-    ): SceneResult = Families.notDrawnYet("Entity relationship diagrams")
+    ): SceneResult = SceneEr.scene(model, measurer, theme, control, viewport, policy)
 
     /** [EstimatedSize.of] for [model], before it is fitted to a width: counts only, no text measured. */
     @Suppress("UNUSED_PARAMETER")
-    fun estimate(model: ErModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = EstimatedSize.ZERO
+    fun estimate(model: ErModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = SceneEr.estimate(model)
 
     /**
      * The element ids of [model]'s scene, in its element-table order: the entities drawn (not those
@@ -67,5 +67,8 @@ internal object ErFamily {
 
     /** [model] drawn in [direction], for the streaming session's direction hold. */
     @Suppress("UNUSED_PARAMETER")
-    fun withDirection(model: ErModel, direction: FlowDirection): ErModel = model
+    fun withDirection(model: ErModel, direction: FlowDirection): ErModel = ErModel(
+        direction, model.entities, model.relationships, model.subgraphs, model.classDefs, model.accTitle, model.accDescr,
+        model.title, model.themeVariables,
+    )
 }

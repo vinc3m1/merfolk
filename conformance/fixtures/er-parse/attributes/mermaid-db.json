@@ -1,0 +1,86 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "comment": "the customer's id",
+          "keys": [
+            "PK"
+          ],
+          "name": "custNumber",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "tags",
+          "type": "List~string~"
+        },
+        {
+          "comment": "",
+          "name": "age",
+          "type": "int?"
+        },
+        {
+          "comment": "",
+          "name": "nickname",
+          "type": "*string"
+        },
+        {
+          "comment": "",
+          "keys": [
+            "UK"
+          ],
+          "name": "odd name",
+          "type": "odd type"
+        },
+        {
+          "comment": "two keys",
+          "keys": [
+            "FK",
+            "UK"
+          ],
+          "name": "addressId",
+          "type": "int"
+        },
+        {
+          "comment": "",
+          "keys": [
+            "pk",
+            "fk"
+          ],
+          "name": "a",
+          "type": "int"
+        },
+        {
+          "comment": "",
+          "name": "extra",
+          "type": "string"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "CUSTOMER",
+      "labelType": "markdown",
+      "name": "CUSTOMER"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "EMPTY",
+      "labelType": "markdown",
+      "name": "EMPTY"
+    }
+  ],
+  "relationships": []
+}

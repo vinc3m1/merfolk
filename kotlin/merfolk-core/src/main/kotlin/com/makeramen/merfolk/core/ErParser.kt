@@ -68,6 +68,9 @@ internal class ErParser(private val ctx: ParseContext) {
     // Whether the token being parsed is inside an attribute block, for lenient mode's skip.
     private var inBlock = false
 
+    // A problem already said that the input ended inside something (a block, a description).
+    private var endReported = false
+
     init {
         var k = ctx.virtualNewline - 1
         while (k >= 0 && text[k] != '\n') k--
@@ -98,7 +101,7 @@ internal class ErParser(private val ctx: ParseContext) {
             if (t == ErTok.EOF || t == ErTok.END) {
                 if (t == ErTok.END) {
                     // The input ended in the style state (white space took the last line break): no EOF token.
-                    problem(i, -1, "Expected a line break, found the end of the input")
+                    if (!endReported) problem(i, -1, "Expected a line break, found the end of the input")
                 }
                 closeAll()
                 break
@@ -175,10 +178,11 @@ internal class ErParser(private val ctx: ParseContext) {
      */
     private fun skip(first: Int, at: Int): Int {
         var k = at
-        var unclosedQuote = false
+        // A statement the end of the input cut short is not over: more text may mend it.
+        var cutShort = type(at) == ErTok.END || type(at) == ErTok.EOF
         if (inBlock) {
             while (type(k) != ErTok.BLOCK_STOP && type(k) != ErTok.END) k++
-            if (type(k) == ErTok.BLOCK_STOP) k++
+            if (type(k) == ErTok.BLOCK_STOP) k++ else cutShort = true
         } else if (k == first && type(k) == ErTok.END_KW) {
             // A stray `end` took the line break with it.
             k++
@@ -186,10 +190,14 @@ internal class ErParser(private val ctx: ParseContext) {
             var depth = 0
             while (true) {
                 val t = type(k)
-                if (t == ErTok.END || t == ErTok.EOF) break
+                if (t == ErTok.END || t == ErTok.EOF) {
+                    // The lexer ended inside something (no EOF token): the statement runs to the end.
+                    if (t == ErTok.END) cutShort = true
+                    break
+                }
                 if (depth == 0 && t == ErTok.END_KW && k > first) break
                 if (depth == 0 && t == ErTok.NEWLINE) break
-                if (isChar(k, '"')) unclosedQuote = true
+                if (isChar(k, '"')) cutShort = true
                 if (t == ErTok.BLOCK_START) depth++
                 if (t == ErTok.BLOCK_STOP && depth > 0) depth--
                 k++
@@ -197,7 +205,7 @@ internal class ErParser(private val ctx: ParseContext) {
         }
         inBlock = false
         val last = if (k > first) k else first + 1
-        statement(first, last, StatementKind.SKIPPED, !unclosedQuote)
+        statement(first, last, StatementKind.SKIPPED, !cutShort)
         return last
     }
 
@@ -247,6 +255,7 @@ internal class ErParser(private val ctx: ParseContext) {
                 if (end(i) >= text.length) {
                     // `accDescr {` with no `}`: Mermaid's lexer runs to the end and the grammar never sees EOF.
                     ctx.problem(DiagnosticCode.UNTERMINATED, "An accessibility description is not closed with '}'", keyword, keyword + 8)
+                    endReported = true
                     return -(i + 1)
                 }
                 val value = MermaidLexing.jsTrim(tokenText(i))
@@ -330,7 +339,7 @@ internal class ErParser(private val ctx: ParseContext) {
         val styleStarts = ArrayList<Int>()
         val styleEnds = ArrayList<Int>()
         while (true) {
-            if (!isStyleComponent(type(k))) return fail(k, -1, "Expected a style such as 'fill:#f9f', found ${describe(k)}")
+            if (!isStyleComponent(type(k))) return styleFail(i, k)
             val s = start(k)
             val b = StringBuilder()
             while (isStyleComponent(type(k))) {
@@ -345,7 +354,7 @@ internal class ErParser(private val ctx: ParseContext) {
         }
         val sep = type(k)
         if (sep != ErTok.SEMI && sep != ErTok.NEWLINE && sep != ErTok.EOF) {
-            return fail(k, -1, "Expected a line break or ';' after the styles, found ${describe(k)}")
+            return styleFail(i, k)
         }
         for (n in styles.indices) {
             val why = ElementStyles.problem(styles[n]) ?: continue
@@ -360,6 +369,35 @@ internal class ErParser(private val ctx: ParseContext) {
         }
         statement(i, k + 1, StatementKind.STYLE)
         return k + 1
+    }
+
+    /**
+     * The first line break inside the style statement at token [i], before token [k]: white space
+     * before a line break takes the break with it in Mermaid's style lexer, so the statement goes on
+     * into the next line. -1 when there is none.
+     */
+    private fun joinedBreak(i: Int, k: Int): Int {
+        val to = minOf(start(k), text.length)
+        for (q in start(i) until to) if (text[q] == '\n') return q
+        return -1
+    }
+
+    /** The problem of the style statement at [i] at token [k]: why the styles stop there. */
+    private fun styleFail(i: Int, k: Int): Int {
+        val br = joinedBreak(i, k)
+        if (br < 0) {
+            val t = type(k)
+            if (t == ErTok.SEMI || t == ErTok.NEWLINE || t == ErTok.EOF || t == ErTok.COMMA || t == ErTok.END) {
+                return fail(k, -1, "Expected a style such as 'fill:#f9f', found ${describe(k)}")
+            }
+            return fail(k, -1, "Expected a line break or ';' after the styles, found ${describe(k)}")
+        }
+        var ws = br
+        while (ws > 0 && text[ws - 1] != '\n' && CharClasses.isJsSpace(text[ws - 1])) ws--
+        val code = if (type(k) == ErTok.ERROR) DiagnosticCode.UNRECOGNIZED_TEXT else DiagnosticCode.UNEXPECTED_TOKEN
+        val message = "White space at the end of a '${tokenText(i)}' line joins the next line to it, which Mermaid then rejects; remove it"
+        ctx.problem(code, message, ws, br)
+        return -(k + 1)
     }
 
     /** `class ids classes`. */
@@ -387,6 +425,7 @@ internal class ErParser(private val ctx: ParseContext) {
         while (true) {
             if (type(k) == ErTok.END) {
                 ctx.problem(DiagnosticCode.UNTERMINATED, "An attribute block is not closed with '}'", start(i), end(i))
+                endReported = true
                 return -(k + 1)
             }
             if (type(k) != ErTok.ATTRIBUTE_WORD) return fail(k, -1, "Expected an attribute type, found ${describe(k)}")
@@ -398,6 +437,7 @@ internal class ErParser(private val ctx: ParseContext) {
             }
             if (type(k) == ErTok.END) {
                 ctx.problem(DiagnosticCode.UNTERMINATED, "An attribute block is not closed with '}'", start(i), end(i))
+                endReported = true
                 return -(k + 1)
             }
             if (type(k) != ErTok.ATTRIBUTE_WORD) return fail(k, -1, "Expected an attribute name after the type, found ${describe(k)}")

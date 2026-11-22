@@ -1,0 +1,12 @@
+{
+  "description": "The word forms of the cardinalities: one or zero, zero or one, one or more, one or many, zero or more, zero or many, many(0), many(1), many, 1+, 0+, one, only one, and 1 before a name or a line.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

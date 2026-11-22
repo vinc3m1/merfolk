@@ -1,0 +1,10 @@
+{
+  "description": "Every prefix of a small diagram: a render only when a line completes, ids only grow, an attribute block is drawn once its line ends.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream",
+    "estimate"
+  ]
+}

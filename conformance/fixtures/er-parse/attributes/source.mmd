@@ -1,0 +1,15 @@
+erDiagram
+    CUSTOMER {
+        string name
+        string custNumber PK "the customer's id"
+        List~string~ tags
+        int? age
+        *string nickname
+        `odd type` `odd name` UK
+        int addressId FK, UK "two keys"
+        int a pk,fk
+    }
+    CUSTOMER {
+        string extra
+    }
+    EMPTY {}

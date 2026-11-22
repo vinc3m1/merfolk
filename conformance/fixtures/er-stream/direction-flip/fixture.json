@@ -1,0 +1,10 @@
+{
+  "description": "A direction statement that arrives later holds the first direction until the final update.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream",
+    "estimate"
+  ]
+}

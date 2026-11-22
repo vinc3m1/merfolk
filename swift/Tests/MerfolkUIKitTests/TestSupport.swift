@@ -40,6 +40,7 @@ enum TestSupport {
             "labels",
             "flowchart TD\n  A[\"A node label that is long enough to wrap onto more lines\"] --> B[One<br>Two<br>Three]\n  B -- an edge label that is quite long as well --> C{Short?}\n  C -->|yes| D(Done)\n  C ==>|no| A"
         ),
+        ("subgraphs", "flowchart TD\n  A([Order placed]) --> checkout\n  subgraph checkout [Checkout]\n    pay[Take payment] --> ok{Paid?}\n    ok -->|no| pay\n  end\n  subgraph fulfil [Fulfilment]\n    direction LR\n    pick[Pick] --> pack(Pack) --> ship[Ship]\n  end\n  checkout -->|paid| fulfil\n  fulfil --> done((Done))"),
     ]
 }
 

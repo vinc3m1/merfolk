@@ -4,10 +4,11 @@
 import CoreGraphics
 @_spi(Preview) import MerfolkCore
 
-/// What kind of element was tapped or focused.
+/// What kind of element was tapped or focused. A `cluster` is a subgraph's box.
 public enum MermaidElementKind: Hashable, Sendable {
     case node
     case edge
+    case cluster
 }
 
 /// One element of a drawn diagram, in diagram points, unscaled.
@@ -87,9 +88,17 @@ public final class MermaidDiagram: Hashable, Sendable {
     /// A short description of the whole diagram, for the container's accessibility label.
     public var summary: String {
         var nodes = 0
-        for element in elements where element.kind == .node { nodes += 1 }
-        let edges = elements.count - nodes
+        var edges = 0
+        var groups = 0
+        for element in elements {
+            switch element.kind {
+            case .node: nodes += 1
+            case .edge: edges += 1
+            case .cluster: groups += 1
+            }
+        }
         return "Flowchart, \(nodes) \(nodes == 1 ? "node" : "nodes"), \(edges) \(edges == 1 ? "connection" : "connections")"
+            + (groups == 0 ? "" : ", \(groups) \(groups == 1 ? "group" : "groups")")
     }
 
     public static func == (lhs: MermaidDiagram, rhs: MermaidDiagram) -> Bool { lhs === rhs }
@@ -100,13 +109,21 @@ public final class MermaidDiagram: Hashable, Sendable {
         scene.accessibilityOrder().map { e in
             MermaidElement(
                 id: e.id,
-                kind: e.kind == .node ? .node : .edge,
+                kind: kind(e.kind),
                 label: e.accessibilityLabel,
                 frame: rect(e.bounds),
                 labelFrame: e.labelBounds.map(rect),
                 order: e.accessibilityOrder,
                 sourceRange: e.sourceRange
             )
+        }
+    }
+
+    private static func kind(_ k: ElementKind) -> MermaidElementKind {
+        switch k {
+        case .node: .node
+        case .edge: .edge
+        case .cluster: .cluster
         }
     }
 

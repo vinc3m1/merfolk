@@ -126,3 +126,8 @@ All 400 are in the category `agree` in both languages. Strict mode rejects the 9
 - `details` reads its menu from the web page, so merfolk ignores it (`MF2102`).
 - Mermaid's popup menus for links are not drawn, and the links are not in tap events yet: only in the model.
 - Entity codes are drawn raw, as above.
+- An Android `MermaidView` hosted in Compose through `AndroidView` (as the Android demo's View variant is) does not pin its participant row: Compose's scroll and clip are invisible to `getLocalVisibleRect` and fire no scroll listener. In a View hierarchy (`ScrollView`, `NestedScrollView`, `RecyclerView`) it pins; Compose apps use `Mermaid()`, which pins.
+
+## Checked on devices
+
+2026-11-22, on an iPhone 17 simulator (iOS 27.0) and a Pixel 9 emulator (Android 37) created for this work and deleted after: the demo's sequence sample draws in UIKit, SwiftUI, Android Views and Compose, light and dark; the participant row stays pinned while the page scrolls in UIKit, SwiftUI, Compose and a `MermaidView` in a `ScrollView` (with `clipToPadding`); the transcript draws as a list. The demos' UI test that every sample reaches ready passes with both sequence samples. The first simulator run found the iOS views drawing a sequence diagram with neo-lite's palette (no text, lines or notes); fixed, with a test.

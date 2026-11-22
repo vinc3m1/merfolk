@@ -1,5 +1,6 @@
 package com.makeramen.merfolk.demo
 
+import com.makeramen.merfolk.android.MermaidAdaptation
 import android.content.Intent
 import android.graphics.Bitmap
 import android.os.SystemClock
@@ -75,6 +76,7 @@ class ZoomScreenshots {
             .putExtra(MainActivity.EXTRA_DARK, false)
             .putExtra(MainActivity.EXTRA_FIT, fit.name)
             .putExtra(MainActivity.EXTRA_ONLY, "lr")
+            .putExtra(MainActivity.EXTRA_ADAPTATION, MermaidAdaptation.AsAuthored.name)
         ActivityScenario.launch<MainActivity>(intent).use { s ->
             Thread.sleep(2_000)
             shot("$prefix-1-initial")
@@ -116,7 +118,7 @@ class ZoomScreenshots {
     fun listShots() {
         assumeTrue(requested())
         for (kind in ListActivity.Kind.entries) {
-            ActivityScenario.launch<ListActivity>(ListActivity.intent(ApplicationProvider.getApplicationContext(), kind)).use { s ->
+            ActivityScenario.launch<ListActivity>(ListActivity.intent(ApplicationProvider.getApplicationContext(), kind, MermaidAdaptation.AsAuthored)).use { s ->
                 Thread.sleep(2_500)
                 touch.swipe(540f, 1900f, 540f, 1300f, hold = true)
                 shot("list-${kind.name}-1-scrolled")

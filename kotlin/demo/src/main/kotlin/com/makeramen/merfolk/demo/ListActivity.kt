@@ -38,12 +38,14 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.makeramen.merfolk.android.MermaidAdaptation
 import com.makeramen.merfolk.android.MermaidView
 import com.makeramen.merfolk.compose.Mermaid
 
 /**
  * Thirty diagrams in one scrolling list, as MermaidView rows in a RecyclerView or Mermaid() items in a
  * LazyColumn: vertical drags scroll the list, horizontal drags pan a wide diagram, pinch zooms one.
+ * Rows are laid out for their width unless the intent asks for them as authored (the pan tests do).
  */
 class ListActivity : ComponentActivity() {
     enum class Kind { RecyclerView, LazyColumn }
@@ -59,9 +61,12 @@ class ListActivity : ComponentActivity() {
     var lazyState: LazyListState? = null
         private set
 
+    private var adaptation = MermaidAdaptation.Adaptive
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val kind = Kind.valueOf(intent?.getStringExtra(EXTRA_KIND) ?: Kind.RecyclerView.name)
+        adaptation = MermaidAdaptation.valueOf(intent?.getStringExtra(EXTRA_ADAPTATION) ?: MermaidAdaptation.Adaptive.name)
         title = "merfolk: ${Samples.list.size} diagrams in a $kind"
         if (kind == Kind.RecyclerView) showRecyclerView() else showLazyColumn()
     }
@@ -102,6 +107,7 @@ class ListActivity : ComponentActivity() {
             title.setTextColor(if (isNight()) 0xFFE6E0E9.toInt() else 0xFF1D1B20.toInt())
             root.addView(title)
             val diagram = MermaidView(context)
+            diagram.adaptation = adaptation
             root.addView(diagram, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             return Holder(root, title, diagram)
         }
@@ -134,6 +140,7 @@ class ListActivity : ComponentActivity() {
                                 Text(sample.title, style = MaterialTheme.typography.titleMedium)
                                 Mermaid(
                                     source = sample.source,
+                                    adaptation = adaptation,
                                     onTap = { lastTap = "${sample.id}: ${it.id}" },
                                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag(rowTag(sample.id)),
                                 )
@@ -147,13 +154,14 @@ class ListActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_KIND = "kind"
+        const val EXTRA_ADAPTATION = "adaptation"
         const val RECYCLER_TAG = "recycler"
         const val LAZY_TAG = "lazy"
 
         fun rowTag(id: String): String = "row:$id"
 
-        fun intent(context: Context, kind: Kind): Intent =
-            Intent(context, ListActivity::class.java).putExtra(EXTRA_KIND, kind.name)
+        fun intent(context: Context, kind: Kind, adaptation: MermaidAdaptation = MermaidAdaptation.Adaptive): Intent =
+            Intent(context, ListActivity::class.java).putExtra(EXTRA_KIND, kind.name).putExtra(EXTRA_ADAPTATION, adaptation.name)
 
         private fun dp(context: Context, value: Float): Int =
             TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, context.resources.displayMetrics).toInt()

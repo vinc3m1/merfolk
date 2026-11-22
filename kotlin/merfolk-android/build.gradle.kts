@@ -2,6 +2,7 @@
 plugins {
     alias(libs.plugins.android.library)
     id("merfolk.publishing")
+    id("merfolk.android-abi")
 }
 
 description = "merfolk for Android Views: MermaidView, a StaticLayout text measurer and an android.graphics.Canvas renderer."
@@ -32,6 +33,12 @@ android {
 
 kotlin {
     explicitApi()
+    // The public API listing in api/, checked by `check`; `./gradlew updateKotlinAbi` rewrites it.
+    @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
+    abiValidation {
+        binariesSource.set(org.jetbrains.kotlin.gradle.dsl.abi.BinariesSource.MAIN_COMPILATION)
+        referenceDumpDir.set(layout.projectDirectory.dir("api"))
+    }
     compilerOptions {
         // The view layer is the core's intended user of its preview and internal tiers.
         optIn.add("com.makeramen.merfolk.core.MerfolkPreview")

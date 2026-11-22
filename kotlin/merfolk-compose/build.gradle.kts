@@ -2,6 +2,7 @@
 plugins {
     alias(libs.plugins.android.library)
     id("merfolk.publishing")
+    id("merfolk.android-abi")
     alias(libs.plugins.kotlin.compose)
 }
 
@@ -33,6 +34,14 @@ android {
 
 kotlin {
     explicitApi()
+    // The public API listing in api/, checked by `check`; `./gradlew updateKotlinAbi` rewrites it.
+    @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
+    abiValidation {
+        binariesSource.set(org.jetbrains.kotlin.gradle.dsl.abi.BinariesSource.MAIN_COMPILATION)
+        referenceDumpDir.set(layout.projectDirectory.dir("api"))
+        // Compose compiler output, named by hash: not API.
+        filters { exclude { byNames.add("com.makeramen.merfolk.compose.ComposableSingletons**") } }
+    }
 }
 
 dependencies {

@@ -18,6 +18,11 @@ java {
 
 kotlin {
     explicitApi()
+    // The public API listing in api/, checked by `check`; `./gradlew updateKotlinAbi` rewrites it.
+    @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
+    abiValidation {
+        binariesSource.set(org.jetbrains.kotlin.gradle.dsl.abi.BinariesSource.MAIN_COMPILATION)
+    }
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_11)
         // The core's own code and tests use its preview and internal tiers freely.

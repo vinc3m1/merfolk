@@ -1,0 +1,10 @@
+{
+  "description": "gitGraph with `mainBranchName: 'trunk'` configured, renaming the default main branch to 'trunk' and referencing it via `checkout trunk`, verifying the custom main-branch name is honored throughout rendering.",
+  "licence": "MIT",
+  "mermaid": "reject",
+  "mermaidError": "Trying to checkout branch which is not yet created. (Help try using \"branch trunk\")",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/nightly-check/95-should-render-with-custom-mainbranchname.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

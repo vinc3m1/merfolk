@@ -1,0 +1,112 @@
+{
+  "branches": [
+    {
+      "head": "generated-6",
+      "name": "main"
+    },
+    {
+      "head": "generated-2",
+      "name": "newbranch"
+    },
+    {
+      "head": "generated-7",
+      "name": "b2"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "generated-0",
+      "message": "Ashish",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "newbranch",
+      "id": "1111",
+      "message": "",
+      "parents": [
+        "generated-0"
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "newbranch",
+      "id": "generated-2",
+      "message": "",
+      "parents": [
+        "1111"
+      ],
+      "seq": 2,
+      "tags": [
+        "test"
+      ],
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "generated-3",
+      "message": "",
+      "parents": [
+        "generated-0"
+      ],
+      "seq": 3,
+      "type": "HIGHLIGHT"
+    },
+    {
+      "branch": "main",
+      "id": "generated-4",
+      "message": "",
+      "parents": [
+        "generated-3"
+      ],
+      "seq": 4,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "generated-5",
+      "message": "merged branch newbranch into main",
+      "parents": [
+        "generated-4",
+        "generated-2"
+      ],
+      "seq": 5,
+      "type": "MERGE"
+    },
+    {
+      "branch": "main",
+      "id": "generated-6",
+      "message": "",
+      "parents": [
+        "generated-5"
+      ],
+      "seq": 6,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "b2",
+      "id": "generated-7",
+      "message": "",
+      "parents": [
+        "generated-6"
+      ],
+      "seq": 7,
+      "type": "NORMAL"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "b2",
+  "diagramType": "gitGraph",
+  "direction": "LR",
+  "head": "generated-7"
+}

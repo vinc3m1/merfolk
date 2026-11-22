@@ -1,0 +1,16 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/visual-check/all-commit-types-id-tag-and-merge-override-attributes-with-cherry-pick-tag-lr-neo-look-neo-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/visual-check/all-commit-types-id-tag-and-merge-override-attributes-with-cherry-pick-tag-lr-neo-look-redux-color-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/visual-check/all-commit-types-id-tag-and-merge-override-attributes-with-cherry-pick-tag-lr-neo-look-redux-dark-color-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/visual-check/all-commit-types-id-tag-and-merge-override-attributes-with-cherry-pick-tag-lr-neo-look-redux-dark-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/visual-check/all-commit-types-id-tag-and-merge-override-attributes-with-cherry-pick-tag-lr-neo-look-redux-theme.mmd (frontmatter removed)"
+  ],
+  "description": "Gitgraph covering all three commit types (NORMAL/REVERSE/HIGHLIGHT), an id+type+tag combined on one commit, a merge with id/tag/type override, and a cherry-pick carrying a tag, rendered under the \"neo\" look with the \"neo-dark\" theme.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/visual-check/all-commit-types-id-tag-and-merge-override-attributes-with-cherry-pick-tag-lr-neo-look-neo-dark-theme.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

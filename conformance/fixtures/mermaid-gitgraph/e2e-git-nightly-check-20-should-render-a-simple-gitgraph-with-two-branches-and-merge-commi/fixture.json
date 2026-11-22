@@ -1,0 +1,9 @@
+{
+  "description": "Vertical gitgraph where a develop branch diverges from main and is merged back into main, the merge-back counterpart of the two-branches-without- merge scenario.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/nightly-check/20-should-render-a-simple-gitgraph-with-two-branches-and-merge-commit-vertical-branch.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

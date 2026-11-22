@@ -1,0 +1,58 @@
+{
+  "branches": [
+    {
+      "head": "generated-2",
+      "name": "main"
+    },
+    {
+      "head": "A",
+      "name": "develop"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "ZERO",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "A",
+      "message": "",
+      "parents": [
+        "ZERO"
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "generated-2",
+      "message": "cherry-picked  into main",
+      "parents": [
+        "ZERO",
+        "A"
+      ],
+      "seq": 2,
+      "tags": [
+        "cherry-pick:A"
+      ],
+      "type": "CHERRY_PICK"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "main",
+  "diagramType": "gitGraph",
+  "direction": "LR",
+  "head": "generated-2"
+}

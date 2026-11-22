@@ -1,0 +1,9 @@
+{
+  "description": "Bottom-to-top gitgraph where branch1 accumulates more commits than main between its branch point and merge back into main, causing commits from the two branches to land at overlapping vertical positions - a layout stress test for overlapping commits in BT orientation.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/pr-check/67-should-render-a-simple-gitgraph-overlapping-commits-vertical-branch-bottom-to-top.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "branches": [
+    {
+      "head": "66972321ad6c199013b5b31f03b3a86fa3f9817d",
+      "name": "main"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "75f7219e83b321cd3fdde7dcf83bc7c1000a6828",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "0db4784daf82736dec4569e0dc92980d328c1f2e",
+      "message": "",
+      "parents": [
+        "75f7219e83b321cd3fdde7dcf83bc7c1000a6828"
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "7067e9973f9eaa6cd4a4b723c506d1eab598e83e",
+      "message": "",
+      "parents": [
+        "0db4784daf82736dec4569e0dc92980d328c1f2e"
+      ],
+      "seq": 2,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "66972321ad6c199013b5b31f03b3a86fa3f9817d",
+      "message": "",
+      "parents": [
+        "7067e9973f9eaa6cd4a4b723c506d1eab598e83e"
+      ],
+      "seq": 3,
+      "type": "NORMAL"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "main",
+  "diagramType": "gitGraph",
+  "direction": "TB",
+  "head": "66972321ad6c199013b5b31f03b3a86fa3f9817d"
+}

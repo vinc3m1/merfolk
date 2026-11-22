@@ -1,0 +1,98 @@
+{
+  "branches": [
+    {
+      "head": "5",
+      "name": "main"
+    },
+    {
+      "head": "6",
+      "name": "develop"
+    },
+    {
+      "head": "7",
+      "name": "feature"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "1",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "2",
+      "message": "",
+      "parents": [
+        "1"
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "3",
+      "message": "",
+      "parents": [
+        "2"
+      ],
+      "seq": 2,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "feature",
+      "id": "4",
+      "message": "",
+      "parents": [
+        "2"
+      ],
+      "seq": 3,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "5",
+      "message": "",
+      "parents": [
+        "2"
+      ],
+      "seq": 4,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "6",
+      "message": "",
+      "parents": [
+        "3"
+      ],
+      "seq": 5,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "feature",
+      "id": "7",
+      "message": "",
+      "parents": [
+        "4"
+      ],
+      "seq": 6,
+      "type": "NORMAL"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "feature",
+  "diagramType": "gitGraph",
+  "direction": "LR",
+  "head": "7"
+}

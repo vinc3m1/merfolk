@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/nightly-check/88-should-hide-branches-with-tb-orientation-when-showbranches-is-false.mmd (frontmatter removed)"
+  ],
+  "description": "TB (top-to-bottom) oriented gitGraph with a develop branch off main and `showBranches: true`, verifying branch lines render correctly in the TB orientation.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/nightly-check/87-should-show-branches-with-tb-orientation-when-showbranches-is-true.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

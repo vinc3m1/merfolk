@@ -1,0 +1,30 @@
+{
+  "branches": [
+    {
+      "head": "1-abcdefg",
+      "name": "main"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "1-abcdefg",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "main",
+  "diagramType": "gitGraph",
+  "direction": "LR",
+  "head": "1-abcdefg"
+}

@@ -1,0 +1,185 @@
+{
+  "branches": [
+    {
+      "head": "final",
+      "name": "main"
+    },
+    {
+      "head": "b1c",
+      "name": "b1"
+    },
+    {
+      "head": "b2m",
+      "name": "b2"
+    },
+    {
+      "head": "b3c",
+      "name": "b3"
+    },
+    {
+      "head": "b4c",
+      "name": "b4"
+    },
+    {
+      "head": "b5c",
+      "name": "b5"
+    },
+    {
+      "head": "b2s",
+      "name": "b2-sub"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "1",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "b1",
+      "id": "b1c",
+      "message": "",
+      "parents": [
+        "1"
+      ],
+      "seq": 1,
+      "type": "HIGHLIGHT"
+    },
+    {
+      "branch": "b2",
+      "id": "b2c1",
+      "message": "",
+      "parents": [
+        "1"
+      ],
+      "seq": 2,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "b2-sub",
+      "id": "b2s",
+      "message": "",
+      "parents": [
+        "b2c1"
+      ],
+      "seq": 3,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "b2",
+      "customId": true,
+      "id": "b2m",
+      "message": "merged branch b2-sub into b2",
+      "parents": [
+        "b2c1",
+        "b2s"
+      ],
+      "seq": 4,
+      "tags": [
+        "sub-merged"
+      ],
+      "type": "MERGE"
+    },
+    {
+      "branch": "b3",
+      "id": "b3c",
+      "message": "",
+      "parents": [
+        "1"
+      ],
+      "seq": 5,
+      "type": "REVERSE"
+    },
+    {
+      "branch": "b4",
+      "id": "b4c",
+      "message": "",
+      "parents": [
+        "1"
+      ],
+      "seq": 6,
+      "tags": [
+        "b4-release"
+      ],
+      "type": "NORMAL"
+    },
+    {
+      "branch": "b5",
+      "id": "b5c",
+      "message": "",
+      "parents": [
+        "1"
+      ],
+      "seq": 7,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "customId": true,
+      "id": "m1",
+      "message": "merged branch b1 into main",
+      "parents": [
+        "1",
+        "b1c"
+      ],
+      "seq": 8,
+      "tags": [
+        "v1.0"
+      ],
+      "type": "MERGE"
+    },
+    {
+      "branch": "main",
+      "id": "generated-9",
+      "message": "cherry-picked merged branch b2-sub into b2 into main",
+      "parents": [
+        "m1",
+        "b2m"
+      ],
+      "seq": 9,
+      "tags": [
+        "cherry-pick:b2m|parent:b2c1"
+      ],
+      "type": "CHERRY_PICK"
+    },
+    {
+      "branch": "main",
+      "id": "generated-10",
+      "message": "merged branch b3 into main",
+      "parents": [
+        "generated-9",
+        "b3c"
+      ],
+      "seq": 10,
+      "tags": [
+        "v2.0"
+      ],
+      "type": "MERGE"
+    },
+    {
+      "branch": "main",
+      "id": "final",
+      "message": "",
+      "parents": [
+        "generated-10"
+      ],
+      "seq": 11,
+      "type": "NORMAL"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "main",
+  "diagramType": "gitGraph",
+  "direction": "LR",
+  "head": "final"
+}

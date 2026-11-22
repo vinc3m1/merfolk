@@ -1,0 +1,10 @@
+{
+  "description": "Git graph example, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "reject",
+  "mermaidError": "Incorrect usage of \"merge\". Cannot merge a branch to itself",
+  "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/diagrams/git/gitGraph.spec.ts parse call 61",
+  "stages": [
+    "mermaidDb"
+  ]
+}

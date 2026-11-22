@@ -1,0 +1,9 @@
+{
+  "description": "LR-orientation gitgraph with parallelCommits: true where sibling branch-A and branch-B merge into each other in both directions (branch-A merges branch-B, then branch-B merges branch-A) - the LR counterpart of the vertical merge-back-and-forward test.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/nightly-check/46-should-render-gitgraph-with-merge-back-and-merge-forward.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "branches": [
+    {
+      "head": "1-abcdefg",
+      "name": "main"
+    },
+    {
+      "head": "generated-2",
+      "name": "branch-A"
+    },
+    {
+      "head": "generated-3",
+      "name": "branch-B"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "1-abcdefg",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "branch-B",
+      "id": "2-abcdefg",
+      "message": "",
+      "parents": [
+        "1-abcdefg"
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "branch-A",
+      "id": "generated-2",
+      "message": "merged branch branch-B into branch-A",
+      "parents": [
+        "1-abcdefg",
+        "2-abcdefg"
+      ],
+      "seq": 2,
+      "type": "MERGE"
+    },
+    {
+      "branch": "branch-B",
+      "id": "generated-3",
+      "message": "merged branch branch-A into branch-B",
+      "parents": [
+        "2-abcdefg",
+        "generated-2"
+      ],
+      "seq": 3,
+      "type": "MERGE"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "branch-B",
+  "diagramType": "gitGraph",
+  "direction": "LR",
+  "head": "generated-3"
+}

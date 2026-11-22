@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/nightly-check/92-should-render-with-rotatecommitlabel-set-to-false.mmd (frontmatter removed)"
+  ],
+  "description": "Default-orientation gitGraph with a develop branch and `rotateCommitLabel: true`, using named (non-numeric) commit ids to verify rotated commit labels render legibly.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/nightly-check/91-should-render-with-rotatecommitlabel-set-to-true.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "description": "Gitgraph where a cherry-pick command is given an explicit but empty tag (tag: \"\"), checking that an empty-string tag is handled distinctly from omitting the tag entirely.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/nightly-check/11-should-render-a-gitgraph-with-cherry-pick-commit-with-no-tag.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

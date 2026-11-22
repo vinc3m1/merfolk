@@ -1,0 +1,80 @@
+{
+  "branches": [
+    {
+      "head": "generated-5",
+      "name": "main"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "Normal",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "generated-1",
+      "message": "",
+      "parents": [
+        "Normal"
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "Reverse",
+      "message": "",
+      "parents": [
+        "generated-1"
+      ],
+      "seq": 2,
+      "type": "REVERSE"
+    },
+    {
+      "branch": "main",
+      "id": "generated-3",
+      "message": "",
+      "parents": [
+        "Reverse"
+      ],
+      "seq": 3,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "Highlight",
+      "message": "",
+      "parents": [
+        "generated-3"
+      ],
+      "seq": 4,
+      "type": "HIGHLIGHT"
+    },
+    {
+      "branch": "main",
+      "id": "generated-5",
+      "message": "",
+      "parents": [
+        "Highlight"
+      ],
+      "seq": 5,
+      "type": "NORMAL"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "main",
+  "diagramType": "gitGraph",
+  "direction": "LR",
+  "head": "generated-5"
+}

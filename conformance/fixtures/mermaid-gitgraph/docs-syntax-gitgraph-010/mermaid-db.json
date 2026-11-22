@@ -1,0 +1,124 @@
+{
+  "branches": [
+    {
+      "head": "TWO",
+      "name": "main"
+    },
+    {
+      "head": "C",
+      "name": "develop"
+    },
+    {
+      "head": "THREE",
+      "name": "release"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "ZERO",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "release",
+      "id": "A",
+      "message": "",
+      "parents": [
+        "ZERO"
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "ONE",
+      "message": "",
+      "parents": [
+        "ZERO"
+      ],
+      "seq": 2,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "B",
+      "message": "",
+      "parents": [
+        "ZERO"
+      ],
+      "seq": 3,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "customId": true,
+      "id": "MERGE",
+      "message": "merged branch develop into main",
+      "parents": [
+        "ONE",
+        "B"
+      ],
+      "seq": 4,
+      "type": "MERGE"
+    },
+    {
+      "branch": "main",
+      "id": "TWO",
+      "message": "",
+      "parents": [
+        "MERGE"
+      ],
+      "seq": 5,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "release",
+      "id": "generated-6",
+      "message": "cherry-picked merged branch develop into main into release",
+      "parents": [
+        "A",
+        "MERGE"
+      ],
+      "seq": 6,
+      "tags": [
+        "cherry-pick:MERGE|parent:B"
+      ],
+      "type": "CHERRY_PICK"
+    },
+    {
+      "branch": "release",
+      "id": "THREE",
+      "message": "",
+      "parents": [
+        "generated-6"
+      ],
+      "seq": 7,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "C",
+      "message": "",
+      "parents": [
+        "B"
+      ],
+      "seq": 8,
+      "type": "NORMAL"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "develop",
+  "diagramType": "gitGraph",
+  "direction": "LR",
+  "head": "C"
+}

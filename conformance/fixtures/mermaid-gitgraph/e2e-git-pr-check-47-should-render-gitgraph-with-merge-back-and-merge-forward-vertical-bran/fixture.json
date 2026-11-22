@@ -1,0 +1,9 @@
+{
+  "description": "Vertical (TB) gitgraph with parallelCommits: true, where sibling branch-A and branch-B merge into each other in both directions (branch-A merges branch-B, then branch-B merges branch-A), testing back-and-forth merge rendering.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/pr-check/47-should-render-gitgraph-with-merge-back-and-merge-forward-vertical-branch.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

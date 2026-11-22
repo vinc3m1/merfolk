@@ -1,0 +1,9 @@
+{
+  "description": "BT gitGraph with two separate cherry-pick operations — one from develop and one from a nested featureA branch — combined with a later merge of featureA into develop, testing multiple cherry-picks alongside branching and merging.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/nightly-check/63-should-render-a-simple-gitgraph-with-two-cherry-pick-commit-vertical-branch-bottom-to-top.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "branches": [
+    {
+      "head": "generated-8",
+      "name": "main"
+    },
+    {
+      "head": "generated-3",
+      "name": "develop"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "generated-0",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "generated-1",
+      "message": "",
+      "parents": [
+        "generated-0"
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "generated-2",
+      "message": "",
+      "parents": [
+        "generated-1"
+      ],
+      "seq": 2,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "generated-3",
+      "message": "",
+      "parents": [
+        "generated-2"
+      ],
+      "seq": 3,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "generated-4",
+      "message": "",
+      "parents": [
+        "generated-1"
+      ],
+      "seq": 4,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "generated-5",
+      "message": "",
+      "parents": [
+        "generated-4"
+      ],
+      "seq": 5,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "generated-6",
+      "message": "merged branch develop into main",
+      "parents": [
+        "generated-5",
+        "generated-3"
+      ],
+      "seq": 6,
+      "type": "MERGE"
+    },
+    {
+      "branch": "main",
+      "id": "generated-7",
+      "message": "",
+      "parents": [
+        "generated-6"
+      ],
+      "seq": 7,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "generated-8",
+      "message": "",
+      "parents": [
+        "generated-7"
+      ],
+      "seq": 8,
+      "type": "NORMAL"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "main",
+  "diagramType": "gitGraph",
+  "direction": "LR",
+  "head": "generated-8"
+}

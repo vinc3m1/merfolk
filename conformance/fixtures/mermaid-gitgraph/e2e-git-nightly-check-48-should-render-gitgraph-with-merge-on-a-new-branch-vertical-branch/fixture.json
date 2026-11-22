@@ -1,0 +1,9 @@
+{
+  "description": "LR-orientation gitgraph with parallelCommits: true where branch-A is created off branch-B (itself created with an explicit order: 2) and immediately merges main, before branch-B merges branch-A - testing a merge performed on a freshly created branch.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/nightly-check/48-should-render-gitgraph-with-merge-on-a-new-branch-vertical-branch.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "branches": [
+    {
+      "head": "generated-0",
+      "name": "main"
+    },
+    {
+      "head": "generated-7",
+      "name": "develop"
+    },
+    {
+      "head": "generated-8",
+      "name": "release/1.0.0"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "generated-0",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "generated-1",
+      "message": "",
+      "parents": [
+        "generated-0"
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "generated-2",
+      "message": "",
+      "parents": [
+        "generated-1"
+      ],
+      "seq": 2,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "release/1.0.0",
+      "id": "generated-3",
+      "message": "",
+      "parents": [
+        "generated-2"
+      ],
+      "seq": 3,
+      "tags": [
+        "1.0.0-beta1"
+      ],
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "generated-4",
+      "message": "",
+      "parents": [
+        "generated-2"
+      ],
+      "seq": 4,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "generated-5",
+      "message": "",
+      "parents": [
+        "generated-4"
+      ],
+      "seq": 5,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "generated-6",
+      "message": "",
+      "parents": [
+        "generated-5"
+      ],
+      "seq": 6,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "generated-7",
+      "message": "",
+      "parents": [
+        "generated-6"
+      ],
+      "seq": 7,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "release/1.0.0",
+      "id": "generated-8",
+      "message": "merged branch develop into release/1.0.0",
+      "parents": [
+        "generated-3",
+        "generated-7"
+      ],
+      "seq": 8,
+      "tags": [
+        "1.0.0-beta2"
+      ],
+      "type": "MERGE"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": "true",
+    "showBranches": "false",
+    "showCommitLabel": true
+  },
+  "currentBranch": "release/1.0.0",
+  "diagramType": "gitGraph",
+  "direction": "LR",
+  "head": "generated-8"
+}

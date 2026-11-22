@@ -1,0 +1,89 @@
+{
+  "branches": [
+    {
+      "head": "2-abcdefg",
+      "name": "main"
+    },
+    {
+      "head": "generated-5",
+      "name": "feature-001"
+    },
+    {
+      "head": "5-abcdefg",
+      "name": "feature-002"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "1-abcdefg",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "2-abcdefg",
+      "message": "",
+      "parents": [
+        "1-abcdefg"
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "feature-001",
+      "id": "3-abcdefg",
+      "message": "",
+      "parents": [
+        "2-abcdefg"
+      ],
+      "seq": 2,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "feature-001",
+      "id": "4-abcdefg",
+      "message": "",
+      "parents": [
+        "3-abcdefg"
+      ],
+      "seq": 3,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "feature-002",
+      "id": "5-abcdefg",
+      "message": "",
+      "parents": [
+        "2-abcdefg"
+      ],
+      "seq": 4,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "feature-001",
+      "id": "generated-5",
+      "message": "merged branch feature-002 into feature-001",
+      "parents": [
+        "4-abcdefg",
+        "5-abcdefg"
+      ],
+      "seq": 5,
+      "type": "MERGE"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "feature-001",
+  "diagramType": "gitGraph",
+  "direction": "TB",
+  "head": "generated-5"
+}

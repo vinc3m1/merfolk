@@ -8,6 +8,7 @@ Fuzzers for the Kotlin and Swift cores. The core must never throw (Kotlin) or tr
 - **Revised**: 2026-11-21T19:30-08:00 (subgraphs: the Kotlin generator makes `subgraph` blocks and the checks cover clusters, Swift pending; a 5-minute Kotlin `structured` run after it, 61,580 inputs, found nothing)
 - **Revised**: 2026-11-21T19:33-08:00 (subgraphs in Swift: the Swift generator and checks match Kotlin's; a 5-minute Swift release `structured` run after it, 5,410,681 inputs, found nothing)
 - **Revised**: 2026-11-21T20:20-08:00 (the Pele layout: clusters are drawn, so the scene checks drop `MF2007` and check the element table, reading positions and children inside their clusters, in both languages; a 5-minute Swift release `structured` run after it, 6,117,689 inputs, found nothing)
+- **Revised**: 2026-11-21T22:40-08:00 (phone fit: the default model is also planned adaptively, for a phone and for a narrow width with a flip held while streaming, with the adaptive invariants checked, in both languages; a 3-minute Kotlin `structured` run after it, 10,075 inputs, found one timing finding only under Jazzer's instrumentation and a concurrent simulator run, 212 to 570 ms with `fuzzRepro`; a 3-minute Swift release run, 835,580 inputs, found nothing)
 
 Both fuzzers drive the whole pipeline on each input and check the same things (`PipelineCheck.kt` and `PipelineCheck.swift`, kept line by line):
 
@@ -16,6 +17,7 @@ Both fuzzers drive the whole pipeline on each input and check the same things (`
 - no internal error (MF9001), a scene for every model unless it is too large to lay out (one MF3006 error, which is not a finding), every range inside the source, strict mode has a model exactly when it has no errors and then the lenient one, edge lengths 1 to 10, node and edge counts within the limits;
 - clusters: unique ids, no node with a cluster's id, edge ends that are nodes or clusters, `parent` and `children` agreeing both ways, parent chains no deeper than `maxSubgraphDepth` (so no cycle), no more clusters than `maxSubgraphs`, and no diagnostics with a scene;
 - every scene number finite, no negative sizes, element ids unique, one element per node, edge and cluster in that order, reading positions a permutation of the table, every node and cluster inside the cluster it is in, text lines inside their text;
+- the default model planned adaptively too (the planner's tier 1), for a phone's 358 points and for 200 points with a flip held while streaming, every scene check above on each; for the phone: `fits` agrees with the width, nothing adapted when the authored layout fits, never wider than as authored (1 point for re-measuring), a flip only on an `LR` or `RL` diagram and only when it fits, at most 2 measure rounds and 7 layouts;
 - the whole run done twice gives equal results (determinism), and one run takes under 2 s.
 
 There are two targets in each language:

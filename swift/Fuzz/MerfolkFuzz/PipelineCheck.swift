@@ -4,7 +4,9 @@
 // port changes line by line.
 //
 // One input runs the whole pipeline: parse in strict and lenient mode, then (for each model) measure
-// with the test measurer, lay out, build the scene, and hit test at a few points. It runs twice and
+// with the test measurer, lay out, build the scene, and hit test at a few points; the default model
+// is also planned adaptively for a phone, and for a narrow width with a flip held while streaming
+// (the planner's tier 1). It runs twice and
 // the two runs must agree exactly. A broken invariant is returned as a finding; a trap ends the
 // process, and the parent process saves the input (main.swift).
 
@@ -96,7 +98,12 @@ enum PipelineCheck {
         if let strictModel = strict.model, strictModel != lenient.model {
             throw finding("strict model differs from the lenient model without errors", source)
         }
-        if let model = lenient.model { try scene(source, defaultMerfolk, model, &out) }
+        if let model = lenient.model {
+            let authored = try scene(source, defaultMerfolk, model, &out)
+            let adapted = try scene(source, defaultMerfolk, model, &out, phone, .adaptive, nil)
+            if let authored, let adapted, case .flowchart(let f) = model { try checkAdapted(source, f, authored, adapted) }
+            try scene(source, defaultMerfolk, model, &out, narrowStreaming, .adaptive, .flippedDecision)
+        }
 
         let tight = tightMerfolk.parse(source, mode: .lenient)
         try checkParse(source, length, tight, "tight", &out, tightMerfolk.limits)
@@ -204,9 +211,30 @@ enum PipelineCheck {
         if r.startLine < 1 || r.startColumn < 1 || r.endLine < r.startLine || r.endColumn < 1 { throw finding("\(what): bad line or column in \(r)", source) }
     }
 
-    private static func scene(_ source: String, _ merfolk: Merfolk, _ model: DiagramModel, _ out: inout RunOutput) throws {
-        guard case .flowchart(let flowchart) = model else { return }
-        let result = merfolk.scene(model, TestTextMeasurer())
+    /// A phone's content width, and a narrow one while streaming (a flip held).
+    private static let phone = Viewport(WidthClass.of(358.0))
+    private static let narrowStreaming = Viewport(WidthClass.of(200.0), streaming: true)
+
+    /// What the adaptive plan for `phone` must keep, against the authored one.
+    private static func checkAdapted(_ source: String, _ model: FlowchartModel, _ authored: Scene, _ adapted: Scene) throws {
+        let r = adapted.report
+        let budget = phone.budget(14.0)
+        if r.fits != (adapted.width <= budget) { throw finding("adapted: report says fits=\(r.fits) at width \(adapted.width)", source) }
+        if authored.width <= budget && !r.adaptations.isEmpty { throw finding("adapted: fits as authored but adapted \(r.adaptations)", source) }
+        if adapted.width > authored.width + 1.0 { throw finding("adapted: \(adapted.width) wider than authored \(authored.width)", source) }
+        let flips = r.adaptations.contains(Adaptations.flipDirection)
+        if flips && !(model.direction == .lr || model.direction == .rl) { throw finding("adapted: flipped a \(model.direction) diagram", source) }
+        if flips && !r.fits { throw finding("adapted: flipped but does not fit", source) }
+        if r.measureRounds > 2 || r.layouts > 7 { throw finding("adapted: \(r.measureRounds) measure rounds, \(r.layouts) layouts", source) }
+    }
+
+    @discardableResult
+    private static func scene(
+        _ source: String, _ merfolk: Merfolk, _ model: DiagramModel, _ out: inout RunOutput, _ viewport: Viewport = .unbounded,
+        _ policy: LayoutPolicy = .asAuthored, _ prior: AdaptationDecision? = nil
+    ) throws -> Scene? {
+        guard case .flowchart(let flowchart) = model else { return nil }
+        let result = merfolk.scene(model, TestTextMeasurer(), viewport: viewport, policy: policy, prior: prior)
         for d in result.diagnostics where d.code == .internalError {
             throw finding("scene: internal error: \(d.message)", source)
         }
@@ -219,7 +247,7 @@ enum PipelineCheck {
             }
             try checkRange(source, source.utf16.count, d.range, "scene: diagnostic \(d.code)")
             out.sceneDiagnostics.append(d)
-            return
+            return nil
         }
         let walk = Walk(source: source)
         try walk.scene(scene)
@@ -278,6 +306,7 @@ enum PipelineCheck {
         out.hits.append(scene.hitTest(Double.nan, 1.0, 4.0))
         out.hits.append(scene.hitTest(1.0, 1.0, Double.nan))
         out.hits.append(scene.hitTest(Double.infinity, -Double.infinity, Double.infinity))
+        return scene
     }
 
     static func finding(_ message: String, _ source: String) -> FuzzFinding {

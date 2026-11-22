@@ -24,7 +24,21 @@ private const val NODE_SEP = 50.0
 private const val RANK_SEP = 50.0
 private const val PAD = 20.0 // group padding on every side
 
-private class Input(val name: String, val dir: String, val w: DoubleArray, val h: DoubleArray, val parent: IntArray, val group: BooleanArray, val ends: IntArray)
+// Optional fields, as run_pele.ts reads them (variants.mjs writes them): an edge
+// [s, d, labelW, labelH, minlen]; a node's `dir`; the graph's `style`, "tracks" or "straight".
+private class Input(
+    val name: String,
+    val dir: String,
+    val style: String?,
+    val w: DoubleArray,
+    val h: DoubleArray,
+    val parent: IntArray,
+    val group: BooleanArray,
+    val nodeDir: Array<String?>,
+    val ends: IntArray,
+    val label: DoubleArray,
+    val minlen: IntArray,
+)
 
 private fun num(v: JsonValue?): Double = (v as JsonNumber).token.toDouble()
 
@@ -36,22 +50,30 @@ private fun read(file: File): Input {
     val h = DoubleArray(nodes.size)
     val parent = IntArray(nodes.size)
     val group = BooleanArray(nodes.size)
+    val nodeDir = arrayOfNulls<String>(nodes.size)
     for (i in nodes.indices) {
         val n = nodes[i] as JsonObject
         w[i] = num(n.members["w"])
         h[i] = num(n.members["h"])
         parent[i] = num(n.members["parent"]).toInt()
         group[i] = (n.members["group"] as JsonBool).value
+        nodeDir[i] = (n.members["dir"] as? JsonString)?.value
     }
     val ends = IntArray(edges.size * 2)
+    val label = DoubleArray(edges.size * 2)
+    val minlen = IntArray(edges.size) { 1 }
     for (k in edges.indices) {
-        val pair = (edges[k] as JsonArray).items
-        ends[2 * k] = num(pair[0]).toInt()
-        ends[2 * k + 1] = num(pair[1]).toInt()
+        val item = (edges[k] as JsonArray).items
+        ends[2 * k] = num(item[0]).toInt()
+        ends[2 * k + 1] = num(item[1]).toInt()
+        if (item.size > 2) label[2 * k] = num(item[2])
+        if (item.size > 3) label[2 * k + 1] = num(item[3])
+        if (item.size > 4) minlen[k] = num(item[4]).toInt()
     }
     val name = (g.members["name"] as JsonString).value
     val dir = (g.members["dir"] as? JsonString)?.value ?: "TB"
-    return Input(name, dir, w, h, parent, group, ends)
+    val style = (g.members["style"] as? JsonString)?.value
+    return Input(name, dir, style, w, h, parent, group, nodeDir, ends, label, minlen)
 }
 
 private fun build(g: Input): Pair<List<CNode>, List<CEdge>> {
@@ -60,6 +82,8 @@ private fun build(g: Input): Pair<List<CNode>, List<CEdge>> {
     for (i in g.w.indices) {
         val c = cnode(g.w[i], g.h[i], g.parent[i])
         c.seq = i.toDouble()
+        val nd = g.nodeDir[i]
+        if (nd != null) c.dir = direction(nd)
         if (g.group[i]) {
             c.isGroup = true
             c.padX = PAD
@@ -72,7 +96,7 @@ private fun build(g: Input): Pair<List<CNode>, List<CEdge>> {
         nodes.add(c)
     }
     val edges = ArrayList<CEdge>(g.ends.size / 2)
-    for (k in 0 until g.ends.size / 2) edges.add(CEdge(g.ends[2 * k], g.ends[2 * k + 1]))
+    for (k in 0 until g.ends.size / 2) edges.add(CEdge(g.ends[2 * k], g.ends[2 * k + 1], g.minlen[k], g.label[2 * k], g.label[2 * k + 1]))
     return Pair(nodes, edges)
 }
 
@@ -96,7 +120,73 @@ private fun StringBuilder.string(s: String): StringBuilder {
     return append('"')
 }
 
-internal val PELE_OPTIONS = LayeredOptions(nodeSep = NODE_SEP, edgeSep = 16.0, rankSep = RANK_SEP, portSep = 20.0, headRoom = 7.0)
+/**
+ * The drawn curve as tools/layout-bakeoff/common.ts `flattenPath` samples it: the path's numbers as
+ * the SVG holds them ([written]), each C and Q cut into 8 pieces. Pairs of x, y.
+ */
+internal fun drawn(path: EdgePath): DoubleArray {
+    val pieces = 8
+    val pts = DoubleList()
+    var atX = 0.0
+    var atY = 0.0
+    var a = 0
+    for (op in path.ops) {
+        if (op == PathOp.MOVE || op == PathOp.LINE) {
+            atX = written(path.args[a])
+            atY = written(path.args[a + 1])
+            pts.add(atX)
+            pts.add(atY)
+            a += 2
+            continue
+        }
+        if (op == PathOp.CUBIC) {
+            val x1 = written(path.args[a])
+            val y1 = written(path.args[a + 1])
+            val x2 = written(path.args[a + 2])
+            val y2 = written(path.args[a + 3])
+            val x = written(path.args[a + 4])
+            val y = written(path.args[a + 5])
+            for (i in 1..pieces) {
+                val t = i.toDouble() / pieces
+                val u = 1 - t
+                pts.add(u * u * u * atX + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x)
+                pts.add(u * u * u * atY + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y)
+            }
+            atX = x
+            atY = y
+            a += 6
+        } else {
+            val x1 = written(path.args[a])
+            val y1 = written(path.args[a + 1])
+            val x = written(path.args[a + 2])
+            val y = written(path.args[a + 3])
+            for (i in 1..pieces) {
+                val t = i.toDouble() / pieces
+                val u = 1 - t
+                pts.add(u * u * atX + 2 * u * t * x1 + t * t * x)
+                pts.add(u * u * atY + 2 * u * t * y1 + t * t * y)
+            }
+            atX = x
+            atY = y
+            a += 4
+        }
+    }
+    return pts.toArray()
+}
+
+/** The harness's options (common.ts `opts`, headRoom 7), with the graph's style. */
+internal fun options(style: String?): LayeredOptions = LayeredOptions(
+    nodeSep = NODE_SEP,
+    edgeSep = 16.0,
+    rankSep = RANK_SEP,
+    portSep = 20.0,
+    tracks = style == "tracks",
+    straight = style == "straight",
+    headRoom = 7.0,
+)
+
+/** The curve run_pele.ts draws a style with. */
+internal fun curve(style: String?): String? = if (style == "tracks") "step" else if (style == "straight") "linear" else null
 
 private fun run(file: File, outDir: File, reps: Int) {
     val g = read(file)
@@ -112,7 +202,7 @@ private fun run(file: File, outDir: File, reps: Int) {
         for (r in 0..reps) {
             val built = build(g)
             val t0 = System.nanoTime()
-            val outcome = PeleLayout.layout(built.first, built.second, direction(g.dir), PELE_OPTIONS, Control())
+            val outcome = PeleLayout.layout(built.first, built.second, direction(g.dir), options(g.style), Control())
             val took = (System.nanoTime() - t0) / 1e6
             if (r == 0) {
                 nodes = built.first
@@ -155,12 +245,19 @@ private fun run(file: File, outDir: File, reps: Int) {
                 out.append('[').number(r[k]).append(',').number(r[k + 1]).append(']')
                 k += 3
             }
+            out.append("],\"drawn\":[")
+            // A self-loop has no route (the inputs drop them); upstream would draw "MNaN,NaN".
+            val drawn = if (r.size >= 6) drawn(routePath(r, curve(g.style), 0.0, 0.0)) else DoubleArray(0)
+            for (j in 0 until drawn.size / 2) {
+                if (j > 0) out.append(',')
+                out.append('[').number(drawn[2 * j]).append(',').number(drawn[2 * j + 1]).append(']')
+            }
             out.append("],\"route\":[")
             for (j in r.indices) {
                 if (j > 0) out.append(',')
                 out.number(r[j])
             }
-            out.append("]}")
+            out.append("],\"labelX\":").number(edges[i].labelX).append(",\"labelY\":").number(edges[i].labelY).append('}')
         }
         out.append(']')
     } else {

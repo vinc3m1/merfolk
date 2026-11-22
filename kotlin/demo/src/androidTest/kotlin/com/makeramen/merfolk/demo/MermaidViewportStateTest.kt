@@ -1,0 +1,259 @@
+package com.makeramen.merfolk.demo
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.makeramen.merfolk.android.MermaidColorScheme
+import com.makeramen.merfolk.android.MermaidDebug
+import com.makeramen.merfolk.android.MermaidState
+import com.makeramen.merfolk.android.MermaidStyle
+import com.makeramen.merfolk.android.MermaidZoom
+import com.makeramen.merfolk.compose.Mermaid
+import com.makeramen.merfolk.compose.MermaidViewportState
+import com.makeramen.merfolk.compose.rememberMermaidViewportState
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+// The Compose viewport state holder: reset, programmatic zoom (at once and animated), observable
+// scale and offset, saving across recreation, and zero re-layouts throughout.
+@RunWith(AndroidJUnit4::class)
+class MermaidViewportStateTest {
+    @get:Rule
+    val rule = createComposeRule()
+
+    private var state: MermaidState? = null
+    private var viewport: MermaidViewportState? = null
+    private var scope: CoroutineScope? = null
+    private var source by mutableStateOf(Samples.all[1].source) // the wide left-to-right sample
+    private var zoom by mutableStateOf(MermaidZoom())
+
+    private val diagramNode: SemanticsNodeInteraction get() = rule.onNodeWithTag("diagram")
+
+    @Composable
+    private fun Content() {
+        val v = rememberMermaidViewportState()
+        viewport = v
+        scope = rememberCoroutineScope()
+        Column(Modifier.padding(16.dp)) {
+            Mermaid(
+                source = source,
+                style = MermaidStyle(colorScheme = MermaidColorScheme.Light),
+                zoom = zoom,
+                viewportState = v,
+                onStateChange = { state = it },
+                modifier = Modifier.fillMaxWidth().testTag("diagram"),
+            )
+        }
+    }
+
+    private fun awaitReady() {
+        rule.waitUntil(30_000) { state is MermaidState.Ready }
+        rule.waitForIdle()
+    }
+
+    private fun setUp() {
+        rule.setContent { Content() }
+        awaitReady()
+    }
+
+    private fun v(): MermaidViewportState = checkNotNull(viewport)
+
+    private fun widthOf(label: String): Float = rule.onNodeWithContentDescription(label).fetchSemanticsNode().boundsInRoot.width
+
+    private fun counters(): List<Int> = listOf(MermaidDebug.sceneBuilds, diagramNode.fetchSemanticsNode().size.height)
+
+    /** The diagram point at the centre of the view now. */
+    private fun centre(): Offset {
+        val node = diagramNode.fetchSemanticsNode()
+        val s = v().scale * rule.density.density
+        return Offset((node.size.width / 2f - v().offset.x) / s, (node.size.height / 2f - v().offset.y) / s)
+    }
+
+    @Test
+    fun theStateFollowsGesturesAndResetZoomReturnsToTheInitialFit() {
+        setUp()
+        val before = counters()
+        val base = v().scale
+        val initialOffset = v().offset
+        assertEquals(11f / 14f, base, 0.001f)
+        assertEquals(0f, initialOffset.x) // a left-to-right chart opens at its left edge
+        assertFalse(v().isTransformed)
+        val validate = widthOf("Validate")
+        // A pinch shows in the state.
+        val box = rule.onNodeWithContentDescription("Validate").fetchSemanticsNode().boundsInRoot
+        val root = diagramNode.fetchSemanticsNode().boundsInRoot
+        val c = Offset(box.center.x - root.left, box.center.y - root.top)
+        diagramNode.performTouchInput {
+            pinch(c - Offset(100f, 0f), c - Offset(250f, 0f), c + Offset(100f, 0f), c + Offset(250f, 0f))
+        }
+        rule.waitForIdle()
+        assertTrue("pinched: ${v().scale}", v().scale > base * 2f)
+        assertTrue(v().isTransformed)
+        assertEquals(widthOf("Validate") / validate, v().scale / base, 0.05f)
+        // Reset: the scale, the offset and the semantics go back, with no new layout.
+        rule.runOnIdle { v().resetZoom() }
+        rule.waitForIdle()
+        assertEquals(base, v().scale, 0.0001f)
+        assertEquals(initialOffset, v().offset)
+        assertFalse(v().isTransformed)
+        assertEquals(validate, widthOf("Validate"), 0.5f)
+        // A pan moves the offset only.
+        diagramNode.performTouchInput { swipeLeft() }
+        rule.waitForIdle()
+        assertTrue(v().offset.x < 0f)
+        assertEquals(base, v().scale, 0.0001f)
+        assertEquals("scene builds, height", before, counters())
+    }
+
+    @Test
+    fun zoomToIsClampedAndKeepsTheCentre() {
+        setUp()
+        val before = counters()
+        val validate = widthOf("Validate")
+        val base = v().scale
+        val centre = centre()
+        rule.runOnIdle { v().zoomTo(2f) }
+        rule.waitForIdle()
+        assertEquals(2f, v().scale, 0.0001f)
+        // Semantics boxes are clipped to the view, so Validate (near the edge) grows by less than 2 / base.
+        assertTrue(widthOf("Validate") > validate * 1.5f)
+        assertEquals(centre.x, centre().x, 0.5f)
+        assertTrue(v().isTransformed)
+        // Clamped to the pinch range: at most maxZoom, at least the whole diagram.
+        rule.runOnIdle { v().zoomTo(100f) }
+        rule.waitForIdle()
+        assertEquals(4f, v().scale, 0.0001f)
+        assertEquals(4f, v().maxScale, 0.0001f)
+        rule.runOnIdle { v().zoomTo(0f) }
+        rule.waitForIdle()
+        assertEquals(v().minScale, v().scale, 0.0001f)
+        assertTrue(v().minScale < base)
+        assertEquals("scene builds, height", before, counters())
+    }
+
+    @Test
+    fun animateZoomToEndsAtTheTarget() {
+        setUp()
+        val before = counters()
+        rule.mainClock.autoAdvance = false
+        rule.runOnIdle { scope!!.launch { v().animateZoomTo(3f) } }
+        rule.mainClock.advanceTimeBy(100)
+        val mid = v().scale
+        assertTrue("part way: $mid", mid > 11f / 14f && mid < 3f)
+        rule.mainClock.advanceTimeBy(1_000)
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        assertEquals(3f, v().scale, 0.0001f)
+        assertEquals("scene builds, height", before, counters())
+    }
+
+    @Test
+    fun aZoomBeforeTheFirstLayoutIsAppliedOnceThereIsOne() {
+        val early = MermaidViewportState()
+        early.zoomTo(2f)
+        rule.setContent {
+            viewport = early
+            Mermaid(
+                source = source,
+                viewportState = early,
+                onStateChange = { state = it },
+                modifier = Modifier.fillMaxWidth().testTag("diagram"),
+            )
+        }
+        awaitReady()
+        assertEquals(2f, early.scale, 0.0001f)
+        assertTrue(early.isTransformed)
+    }
+
+    @Test
+    fun theZoomAndCentreSurviveRecreation() {
+        val tester = StateRestorationTester(rule)
+        tester.setContent { Content() }
+        awaitReady()
+        rule.runOnIdle { v().zoomTo(2.5f) }
+        diagramNode.performTouchInput { swipeLeft() }
+        rule.waitForIdle()
+        val centre = centre()
+        val offset = v().offset
+        val first = v()
+        val height = diagramNode.fetchSemanticsNode().size.height
+        tester.emulateSavedInstanceStateRestore()
+        rule.waitForIdle()
+        assertTrue("a new state object", first !== v())
+        assertEquals(2.5f, v().scale, 0.0001f)
+        assertTrue(v().isTransformed)
+        assertEquals(centre.x, centre().x, 0.5f)
+        assertEquals(centre.y, centre().y, 0.5f)
+        assertEquals(offset.x, v().offset.x, 1f)
+        assertEquals(height, diagramNode.fetchSemanticsNode().size.height)
+    }
+
+    @Test
+    fun theInitialFitIsNotSaved() {
+        val tester = StateRestorationTester(rule)
+        tester.setContent { Content() }
+        awaitReady()
+        val offset = v().offset
+        tester.emulateSavedInstanceStateRestore()
+        rule.waitForIdle()
+        assertEquals(11f / 14f, v().scale, 0.001f)
+        assertEquals(offset, v().offset)
+        assertFalse(v().isTransformed)
+    }
+
+    @Test
+    fun aNewSourceResetsAHoistedState() {
+        source = Samples.all[1].source + "\n  A --> Z[Zed]"
+        setUp()
+        rule.runOnIdle { v().zoomTo(3f) }
+        rule.waitForIdle()
+        assertTrue(v().isTransformed)
+        // Streaming growth keeps the zoom...
+        rule.runOnIdle { source += "\n  Z --> Y[Why]" }
+        rule.waitUntil(10_000) { runCatching { rule.onNodeWithContentDescription("Why").fetchSemanticsNode() }.isSuccess }
+        rule.waitForIdle()
+        assertEquals(3f, v().scale, 0.0001f)
+        // ...a different chart starts again from its fit.
+        rule.runOnIdle { source = Samples.all[1].source }
+        rule.waitUntil(10_000) { runCatching { rule.onNodeWithContentDescription("Zed").fetchSemanticsNode() }.isFailure }
+        rule.waitForIdle()
+        assertFalse(v().isTransformed)
+        assertEquals(11f / 14f, v().scale, 0.001f)
+    }
+
+    @Test
+    fun withGesturesOffZoomToDoesNothing() {
+        zoom = MermaidZoom.Fixed
+        setUp()
+        val scale = v().scale
+        rule.runOnIdle { v().zoomTo(2f) }
+        rule.waitForIdle()
+        assertEquals(scale, v().scale, 0.0001f)
+        assertFalse(v().isTransformed)
+        assertEquals(v().minScale, v().maxScale, 0.0001f)
+    }
+}

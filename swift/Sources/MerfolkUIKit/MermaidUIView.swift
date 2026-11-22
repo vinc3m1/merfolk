@@ -86,9 +86,11 @@ public final class MermaidUIView: UIView {
     /// default) or exactly as the source asks (``MermaidAdaptation/asAuthored``). Changing it renders
     /// again. The width is the bounds' or a proposed one (`sizeThatFits(_:)`); an infinite proposed
     /// width (SwiftUI's `.fixedSize()`, a horizontal `ScrollView`) is unbounded, laid out as
-    /// authored. An adaptive view shows its placeholder until it has one of these, so a UIKit layout
-    /// that sizes the view from its intrinsic width alone sets `.asAuthored` or asks
-    /// `sizeThatFits(_:)` with an infinite width.
+    /// authored. An adaptive view shows its placeholder until it has one of these. A UIKit layout
+    /// that sizes the view from its intrinsic width alone (no width of its own: only a leading or a
+    /// centre constraint, say) lays it out as authored, at the diagram's own width, and plans for a
+    /// narrower width when the layout caps it there (a `lessThanOrEqual` trailing constraint);
+    /// pinning both sides gives the view the width to plan for from the start.
     public var adaptation: MermaidAdaptation = .adaptive {
         didSet { if adaptation != oldValue { restartRender() } }
     }
@@ -299,6 +301,14 @@ public final class MermaidUIView: UIView {
         if target != before { submit() }
     }
 
+    /// The bounds' width, from layout. A width that is the diagram's own and narrower than the width
+    /// it was planned for is a host sizing the view from its intrinsic width (the diagram's): the plan
+    /// stays, or each plan would narrow the next.
+    private func planLaidOutWidth(_ width: CGFloat) {
+        if let d = diagram, let planned = availableWidth, Double(width) < planned, abs(Double(width) - d.width) < 1 { return }
+        planWidth(width)
+    }
+
     /// An infinite proposed width: laid out as authored, at its natural width, if no width is known
     /// by the next turn of the main queue. SwiftUI also proposes infinity while sizing stacks, just
     /// before the width it settles on, which wins; a known width is never replaced by infinity.
@@ -467,10 +477,12 @@ public final class MermaidUIView: UIView {
 
     public override func layoutSubviews() {
         super.layoutSubviews()
+        // Laid out with no width: a UIKit host that sizes the view from its intrinsic width alone.
+        if bounds.width <= 0 && window != nil { planUnbounded() }
         guard bounds.size != lastLayoutSize else { return }
         let widthChanged = bounds.width != lastLayoutSize.width
         lastLayoutSize = bounds.size
-        if widthChanged { planWidth(bounds.width) }
+        if widthChanged { planLaidOutWidth(bounds.width) }
         // The height follows the width when the diagram (or the placeholder's estimate) is scaled down to fit.
         if widthChanged && (diagram != nil || state.estimatedHeight() != nil) { invalidateIntrinsicContentSize() }
         zoom.update()

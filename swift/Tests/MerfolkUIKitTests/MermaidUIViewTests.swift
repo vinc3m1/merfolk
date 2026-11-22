@@ -305,6 +305,57 @@ struct MermaidUIViewTests {
         window.isHidden = true
     }
 
+    /// A window with `view` at its top left, its width from its intrinsic size alone, or at most
+    /// `cap` points wide.
+    func hostByIntrinsicWidth(_ view: UIView, cap: CGFloat? = nil) -> UIWindow {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let root = UIViewController()
+        window.rootViewController = root
+        view.translatesAutoresizingMaskIntoConstraints = false
+        root.view.addSubview(view)
+        var constraints = [view.topAnchor.constraint(equalTo: root.view.topAnchor), view.leadingAnchor.constraint(equalTo: root.view.leadingAnchor)]
+        if let cap { constraints.append(view.widthAnchor.constraint(lessThanOrEqualToConstant: cap)) }
+        NSLayoutConstraint.activate(constraints)
+        window.isHidden = false
+        window.layoutIfNeeded()
+        return window
+    }
+
+    @Test func aViewSizedByItsIntrinsicWidthDrawsAsAuthored() async throws {
+        let view = MermaidUIView()
+        view.setSource(wide + "%% intrinsic \(UUID().uuidString)\n")
+        let window = hostByIntrinsicWidth(view)
+        #expect(await waitUntil { isReady(view) })
+        try? await Task.sleep(nanoseconds: 100_000_000)
+        window.layoutIfNeeded()
+        let d = try #require(view.diagram)
+        #expect(d.adaptations.isEmpty)
+        #expect(abs(view.bounds.width - CGFloat(d.width)) < 1, "its own width: \(view.bounds.width) vs \(d.width)")
+        #expect(view.renderCount == 1, "its own width plans nothing new")
+        window.isHidden = true
+    }
+
+    @Test func aViewCappedByItsHostPlansForTheCap() async throws {
+        let view = MermaidUIView()
+        view.setSource(wide + "%% capped \(UUID().uuidString)\n")
+        let window = hostByIntrinsicWidth(view, cap: 358)
+        #expect(await waitUntil { view.diagram.map { !$0.adaptations.isEmpty } ?? false })
+        try? await Task.sleep(nanoseconds: 100_000_000)
+        window.layoutIfNeeded()
+        let d = try #require(view.diagram)
+        #expect(d.adaptations.contains(.flipDirection))
+        #expect(view.bounds.width <= 358)
+        // Narrowed to the adapted diagram's own width, the view plans nothing new: each plan does not
+        // narrow the next.
+        let renders = view.renderCount
+        #expect(renders <= 2, "at most as authored, then for the cap: \(renders)")
+        try? await Task.sleep(nanoseconds: 200_000_000)
+        window.layoutIfNeeded()
+        #expect(view.renderCount == renders)
+        #expect(view.diagram === d)
+        window.isHidden = true
+    }
+
     @Test func leavingTheWindowCancelsAndReturningRestarts() async throws {
         let view = MermaidUIView()
         let window = host(view)

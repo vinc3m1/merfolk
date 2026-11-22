@@ -1,0 +1,54 @@
+# Releasing
+
+How to cut a release later. Nothing has been released yet.
+
+- **Date**: 2026-11-21T19:10-08:00 (first version: publishing set up, no release)
+
+One version number covers both languages: the Maven version of the Kotlin modules and the git tag that SwiftPM reads are the same.
+
+## What gets published
+
+| Where | What | How |
+|---|---|---|
+| Maven Central | `com.makeramen:merfolk-core` (jar), `merfolk-android` and `merfolk-compose` (AARs), each with sources and javadoc jars, a POM and Gradle module metadata, signed | `kotlin/build-logic/src/main/kotlin/merfolk.publishing.gradle.kts` |
+| SwiftPM | products `MerfolkCore`, `MerfolkUIKit`, `MerfolkSwiftUI` | a git tag on this repository; `Package.swift` is at the root |
+
+The version is set once, in `kotlin/gradle.properties` (`version=`). `merfolk-core`'s javadoc jar is empty for now (Kotlin sources only; Maven Central only needs the jar to exist); the AARs' javadoc jars hold Dokka HTML from the Android Gradle plugin.
+
+## One-time setup
+
+1. A [Maven Central Portal](https://central.sonatype.com) account, with the `com.makeramen` namespace verified (a DNS TXT record on makeramen.com), and a user token for uploads.
+2. A GPG signing key, its public half sent to a key server (`gpg --keyserver keyserver.ubuntu.com --send-keys <id>`).
+3. Keep the key and the token out of the repository: in `~/.gradle/gradle.properties` or CI secrets. The build signs only when it sees one of these Gradle properties:
+   - `signingInMemoryKey` (the ASCII-armoured secret key, for example `gpg --armor --export-secret-keys <id>`), with `signingInMemoryKeyId` and `signingInMemoryKeyPassword` as needed. In CI, pass them as `ORG_GRADLE_PROJECT_signingInMemoryKey` and so on.
+   - or Gradle's own `signing.keyId`, `signing.password` and `signing.secretKeyRingFile`.
+
+## Cutting a release
+
+1. **Prepare** on a branch: set `version=X.Y.Z` (no `-SNAPSHOT`) in `kotlin/gradle.properties`; rename the CHANGELOG's Unreleased section to `X.Y.Z (date)`; update the versions in README.md's install snippets (Gradle coordinates, SwiftPM `from: "X.Y.Z"`).
+2. **Check**: `cd kotlin && ./gradlew check`, `swift test`, `tools/swift-api-dump.sh --check`, `bash tools/check-float-ops.sh`, and the iOS Simulator build. For a minor or major release, read the diff of `kotlin/*/api/` and `swift/api/` since the last tag: it is the API change list.
+3. **Merge** to main, then tag that commit and push the tag: `git tag -a X.Y.Z -m "merfolk X.Y.Z" && git push origin X.Y.Z`. Use the bare version (`0.1.0`, not `v0.1.0`) so SwiftPM's version rules read it. **The tag is the SwiftPM release**; nothing else is needed for Swift. (Optionally, add the repository to the Swift Package Index once.)
+4. **Maven Central**, from the tagged commit, with the signing key set:
+
+   ```sh
+   cd kotlin
+   rm -rf build/staging-deploy
+   ./gradlew publishAllPublicationsToStagingRepository   # signed files and checksums in build/staging-deploy
+   (cd build/staging-deploy && zip -r ../central-bundle.zip . -x '*maven-metadata*')
+   ```
+
+   Upload `build/central-bundle.zip` on the Portal ("Publish Component"), or with the [Portal API](https://central.sonatype.org/publish/publish-portal-api/):
+
+   ```sh
+   curl --fail -H "Authorization: Bearer $(printf '%s:%s' "$TOKEN_USER" "$TOKEN_PASS" | base64)" \
+     -F bundle=@build/central-bundle.zip \
+     "https://central.sonatype.com/api/v1/publisher/upload?publishingType=USER_MANAGED"
+   ```
+
+   The Portal validates the bundle (POMs, signatures, checksums, sources and javadoc jars). Check the deployment there, then press Publish. It reaches Maven Central within about 30 minutes, and cannot be withdrawn.
+5. **After**: create a GitHub release from the tag with the CHANGELOG section; set `version` to the next `-SNAPSHOT` and add an empty Unreleased section to the CHANGELOG.
+
+## Checking the publishing setup without releasing
+
+- `cd kotlin && ./gradlew publishToMavenLocal` puts `0.1.0-SNAPSHOT` (unsigned) in `~/.m2`, for a test app that adds `mavenLocal()`.
+- CI runs `publishAllPublicationsToStagingRepository` on every Kotlin build, unsigned, so a break in the POMs or artifacts shows before a release.

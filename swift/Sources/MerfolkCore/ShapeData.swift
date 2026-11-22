@@ -14,7 +14,8 @@
 /// A scalar value as js-yaml's JSON schema reads it.
 enum YamlScalar {
     case text([UInt16])
-    case number(Double)
+    /// A decimal number, and the plain scalar it was written as (`-?(0|[1-9][0-9]*)(\.[0-9]+)?`).
+    case number(Double, [UInt16])
     case bool(Bool)
     case null
     /// A plain scalar js-yaml reads as a number in a form merfolk does not convert (hex, `.inf`, `1_000`).
@@ -24,7 +25,7 @@ enum YamlScalar {
     func truthy() -> Bool {
         switch self {
         case .text(let v): return !v.isEmpty
-        case .number(let v): return v != 0.0 && !v.isNaN
+        case .number(let v, _): return v != 0.0 && !v.isNaN
         case .bool(let v): return v
         case .null: return false
         case .otherNumber: return true
@@ -410,7 +411,7 @@ enum ShapeDataYaml {
             while i < s.count && isDigit(at(s, i)) { i += 1 }
             if i == fracStart { simple = false }
         }
-        if simple && i == s.count, let value = Double(str) { return .number(value) }
+        if simple && i == s.count, let value = Double(str) { return .number(value, s) }
         // Anything else that js-yaml might read as a number is not converted; the rest is text.
         if mightBeNumber(s) { return .otherNumber }
         return .text(s)
@@ -791,8 +792,8 @@ enum ShapeData {
     private static func number(_ values: YamlMapping, _ key: String) -> NumberField {
         guard let v = values[key] else { return NumberField(value: nil, unsupported: false) }
         if !v.truthy() { return NumberField(value: nil, unsupported: false) }
-        if case .number(let n) = v { return NumberField(value: n.isFinite ? n : nil, unsupported: false) }
-        if let t = v.textValue, case .number(let n) = ShapeDataYaml.resolve(t), n != 0.0 {
+        if case .number(let n, _) = v { return NumberField(value: n.isFinite ? n : nil, unsupported: false) }
+        if let t = v.textValue, case .number(let n, _) = ShapeDataYaml.resolve(t), n != 0.0 {
             return NumberField(value: n.isFinite ? n : nil, unsupported: false)
         }
         return NumberField(value: nil, unsupported: true)

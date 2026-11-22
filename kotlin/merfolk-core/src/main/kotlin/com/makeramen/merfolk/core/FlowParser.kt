@@ -860,8 +860,9 @@ internal class FlowParser(
      * vertex, then a separator. [metadata] is the joined text; [start] to [end] is `@{` to the last `}`.
      */
     private fun parseEdgeData(v: VertexRef, edge: Int, metadata: String, start: Int, end: Int, first: Boolean): Boolean {
-        val invalid = ShapeDataYaml.load(metadata).invalid
-        if (invalid != null) return fail(DiagnosticCode.INVALID_SHAPE_DATA, "Mermaid cannot read this edge data: $invalid", start, end)
+        val outcome = EdgeData.read(metadata)
+        val code = outcome.code
+        if (code == DiagnosticCode.INVALID_SHAPE_DATA) return fail(code, outcome.message ?: "", start, end)
         if (!first) return fail(DiagnosticCode.UNSUPPORTED_EDGE, danglingMessage(v.id), v.start, v.end)
         if (peek().type == Tok.SPACE) consume()
         val sep = peek()
@@ -871,14 +872,7 @@ internal class FlowParser(
             }
             return failUnexpected(sep, "a line break or ';' after the edge data")
         }
-        val data = EdgeData.parse(metadata)
-        val duplicate = data.duplicate
-        if (duplicate != null) {
-            return fail(DiagnosticCode.INVALID_SHAPE_DATA, "The edge data gives '${quote(duplicate)}' twice", start, end)
-        }
-        if (data.unsupported) {
-            return fail(DiagnosticCode.UNSUPPORTED_SYNTAX, "This edge data is not supported yet; write entries such as 'animate: true'", start, end)
-        }
+        val data = outcome.parsed ?: return fail(code ?: DiagnosticCode.UNSUPPORTED_SYNTAX, outcome.message ?: "", start, end)
         pendingEdgeData = PendingEdgeData(edge, data)
         return true
     }

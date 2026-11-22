@@ -1,0 +1,11 @@
+{
+  "description": "Edge data that only the shape data reader reads: a quoted key, an escape, a block scalar, a comment, and decimal numbers, written back as JavaScript's String() writes them.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

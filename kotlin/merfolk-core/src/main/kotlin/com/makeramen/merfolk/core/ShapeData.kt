@@ -17,7 +17,8 @@ package com.makeramen.merfolk.core
 internal sealed class YamlScalar {
     class Text(val value: String) : YamlScalar()
 
-    class Number(val value: Double) : YamlScalar()
+    /** A decimal number, and the plain scalar it was written as (`-?(0|[1-9][0-9]*)(\.[0-9]+)?`). */
+    class Number(val value: Double, val text: String) : YamlScalar()
 
     class Bool(val value: Boolean) : YamlScalar()
 
@@ -349,7 +350,7 @@ internal object ShapeDataYaml {
             while (i < s.length && s[i] in '0'..'9') i++
             if (i == fracStart) simple = false
         }
-        if (simple && i == s.length) return YamlScalar.Number(s.toDouble())
+        if (simple && i == s.length) return YamlScalar.Number(s.toDouble(), s)
         // Anything else that js-yaml might read as a number is not converted; the rest is text.
         if (mightBeNumber(s)) return YamlScalar.OtherNumber
         return YamlScalar.Text(s)

@@ -2,7 +2,7 @@
   "lenient": [
     {
       "code": "MF2004",
-      "message": "This edge data is not supported yet; write entries such as 'animate: true'",
+      "message": "Edge data with a value that is not plain text or a string is not supported yet",
       "range": {
         "end": 49,
         "endColumn": 24,
@@ -28,7 +28,7 @@
     },
     {
       "code": "MF2004",
-      "message": "This edge data is not supported yet; write entries such as 'animate: true'",
+      "message": "Edge data with a value for 'animation' that merfolk cannot read is not supported yet",
       "range": {
         "end": 129,
         "endColumn": 41,
@@ -43,7 +43,7 @@
   "strict": [
     {
       "code": "MF2004",
-      "message": "This edge data is not supported yet; write entries such as 'animate: true'",
+      "message": "Edge data with a value that is not plain text or a string is not supported yet",
       "range": {
         "end": 49,
         "endColumn": 24,

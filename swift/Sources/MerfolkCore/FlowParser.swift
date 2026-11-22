@@ -973,9 +973,8 @@ final class FlowParser {
     /// (see `EdgeData`). merfolk supports it as a statement of its own, `id@{ … }`: the statement's `first`
     /// vertex, then a separator. `metadata` is the joined text; `start` to `end` is `@{` to the last `}`.
     private func parseEdgeData(_ v: VertexRef, _ edge: Int, _ metadata: [UInt16], _ start: Int, _ end: Int, _ first: Bool) -> Bool {
-        if let invalid = ShapeDataYaml.load(metadata).invalid {
-            return fail(.invalidShapeData, "Mermaid cannot read this edge data: \(invalid)", start, end)
-        }
+        let outcome = EdgeData.read(metadata)
+        if outcome.code == .invalidShapeData { return fail(.invalidShapeData, outcome.message ?? "", start, end) }
         if !first { return fail(.unsupportedEdge, danglingMessage(v.key), v.start, v.end) }
         if peek().type == .SPACE { consume() }
         let sep = peek()
@@ -985,13 +984,7 @@ final class FlowParser {
             }
             return failUnexpected(sep, "a line break or ';' after the edge data")
         }
-        let data = EdgeData.parse(metadata)
-        if let duplicate = data.duplicate {
-            return fail(.invalidShapeData, "The edge data gives '\(quote(Array(duplicate.utf16)))' twice", start, end)
-        }
-        if data.unsupported {
-            return fail(.unsupportedSyntax, "This edge data is not supported yet; write entries such as 'animate: true'", start, end)
-        }
+        guard let data = outcome.parsed else { return fail(outcome.code ?? .unsupportedSyntax, outcome.message ?? "", start, end) }
         pendingEdgeData = PendingEdgeData(edge: edge, data: data)
         return true
     }

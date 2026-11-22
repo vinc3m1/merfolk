@@ -5,7 +5,7 @@ merfolk contains code derived from the software below. Each derived file names i
 ## Pele
 
 - Source: https://github.com/obsidianmd/pele, commit `3a2f075` (release 1.13.0)
-- Used for: the layout engine. `src/layout/layered.ts`, `src/layout/compound.ts` and the route geometry of `src/svg/edges.ts` are ported to Kotlin (`kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/layout/pele/`) and Swift (`swift/Sources/MerfolkCore/Layout/Pele/`).
+- Used for: the layout engine. `src/layout/layered.ts`, `src/layout/compound.ts` and the route geometry of `src/svg/edges.ts` are ported to Kotlin (`kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/layout/pele/`) and Swift (`swift/Sources/MerfolkCore/Layout/Pele/`). The layout half of the state diagram renderer, `src/diagrams/state/render.ts` (sizes, the groups for notes and self-transitions, the anchors for transitions into a composite state, the layout order, the route ends and loops), is ported to `StateLayout.kt` and `StateLayout.swift`, and its drawing choices (title bar, region lines, the note's folded corner) are followed in `StateScene.kt` and `StateScene.swift`.
 - License: MIT
 
 ```
@@ -37,6 +37,7 @@ SOFTWARE.
 - Source: https://github.com/mermaid-js/mermaid, tag `mermaid@12.2.0` (commit `1fb7869`); the license text below is the `LICENSE` file of the `mermaid@12.2.0` npm package
 - Used for:
   - the flowchart parser: the grammar of `flow.jison` and the rules of `flowDb.ts`, ported to Kotlin (`MermaidSource.kt`, `FlowLexer.kt`, `FlowParser.kt`) and Swift (the files of the same names);
+  - the state diagram parser: the lexer and grammar of `stateDiagram.jison` and the rules of `stateDb.ts` (`docTranslator`, `extract`) and `dataFetcher.ts`, ported to Kotlin (`StateLexer.kt`, `StateParser.kt`) and Swift (the files of the same names);
   - diagram detection: `detectType.ts`, the detector order of `diagram-orchestration.ts` and each family's detector pattern, ported to `DiagramFamily.kt` and `DiagramFamily.swift`; the lexer rules every grammar shares (`accTitle`, `accDescr`, `.*direction\s+…`, `%%` comments) and `commonDb.ts`'s text clean-ups, ported to `MermaidLexing.kt` and `MermaidLexing.swift`;
   - the sequence diagram parser: the lexer rules and grammar of `diagrams/sequence/parser/sequenceDiagram.jison` (as jison compiles them) and the rules of `sequenceDb.ts` (actors, boxes, messages, `create` and `destroy`, links and properties), ported to Kotlin (`SequenceLexer.kt`, `SequenceParser.kt`, `SequenceJson.kt`, `SequenceColors.kt`, `SequenceConfig.kt`) and Swift (the files of the same names);
   - the sequence diagram layout and drawing: the arithmetic of `diagrams/sequence/sequenceRenderer.ts` (the bounds model, actor margins, loops, messages, notes, activations, created and destroyed actors, boxes, the view box), the neo look's participant bands (`actorBands.ts`), the shapes `svgDraw.js` draws for each participant type, message, note and block, and the colours of `styles.js`, ported to Kotlin (`SequenceLayout.kt`, `SequenceScene.kt`) and Swift (the files of the same names); the transcript (`SequenceTranscript`) is merfolk's own;

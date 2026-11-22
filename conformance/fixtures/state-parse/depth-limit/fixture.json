@@ -1,0 +1,14 @@
+{
+  "description": "A composite state nested past maxSubgraphDepth 2 stops the parse.",
+  "licence": "MIT OR Apache-2.0",
+  "limits": {
+    "maxSubgraphDepth": 2
+  },
+  "mermaid": "accept",
+  "mermaidException": "a host limit; Mermaid has none for nesting",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

@@ -116,6 +116,56 @@ object Samples {
     )
 
     /**
+     * State diagrams: composite states with concurrent regions, a note and labelled transitions; and a
+     * left-to-right one with a fork, a join, a choice and a classDef, which runs down on a phone. Not in
+     * [all], which the list screen's rows and the tests index.
+     */
+    val states: List<Sample> = listOf(
+        Sample(
+            "state", "State diagram: composite states, regions, a note",
+            """
+            stateDiagram-v2
+              [*] --> A
+              A : Idle
+              A --> Working : start
+              state Working {
+                [*] --> Fetching
+                Fetching --> Parsing : data
+                --
+                [*] --> Logging
+              }
+              Working --> Done : finish
+              Working --> A : cancel
+              note right of Done : All work saved
+              Done --> [*]
+            """.trimIndent(),
+        ),
+        Sample(
+            "stateLr", "State diagram: fork, join and choice, left to right",
+            """
+            stateDiagram-v2
+              direction LR
+              [*] --> A
+              A : Order
+              state split <<fork>>
+              A --> split
+              split --> Pack
+              split --> Bill
+              state merge <<join>>
+              Pack --> merge
+              Bill --> merge
+              state paid <<choice>>
+              merge --> paid
+              paid --> Ship : paid
+              paid --> Cancel : refused
+              classDef warn fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+              class Cancel warn
+              Ship --> [*]
+            """.trimIndent(),
+        ),
+    )
+
+    /**
      * A long left-to-right pipeline, far wider than a phone, as in the iOS demo: adapted to the width
      * (the default) it runs down and reads without panning; as authored it pans sideways. Not in
      * [all], which the list screen's rows and the tests index.

@@ -1,0 +1,107 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "b",
+      "id": "edge0",
+      "label": "",
+      "start": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "A",
+      "isGroup": true,
+      "label": "A",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "a",
+      "label": "a",
+      "parentId": "A",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "b",
+      "label": "b",
+      "parentId": "A",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "divider-1",
+      "label": "",
+      "parentId": "A",
+      "shape": "divider"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "B",
+      "isGroup": true,
+      "label": "B",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster",
+        "statediagram-cluster-alt"
+      ],
+      "dir": "TB",
+      "id": "divider-2",
+      "isGroup": true,
+      "label": "",
+      "parentId": "B",
+      "shape": "divider",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster",
+        "statediagram-cluster-alt"
+      ],
+      "dir": "TB",
+      "id": "generated-1",
+      "isGroup": true,
+      "label": "",
+      "parentId": "B",
+      "shape": "divider",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "c",
+      "label": "c",
+      "parentId": "generated-1",
+      "shape": "rect"
+    }
+  ]
+}

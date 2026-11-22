@@ -2,14 +2,6 @@
   "description": "A single state (MyState) with two notes attached - one via `note left of` and one via `note right of` - testing that a state can carry notes on both sides simultaneously.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/v2-should-handle-multiple-notes-added-to-one-state.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

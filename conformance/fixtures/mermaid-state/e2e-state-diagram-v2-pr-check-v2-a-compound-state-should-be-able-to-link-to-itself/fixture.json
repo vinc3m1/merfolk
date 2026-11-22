@@ -2,14 +2,6 @@
   "description": "Composite state \"Active\" (containing child state Idle) with a self-transition (Active --> Active: LOG), verifying a compound state can link to itself.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/pr-check/v2-a-compound-state-should-be-able-to-link-to-itself.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

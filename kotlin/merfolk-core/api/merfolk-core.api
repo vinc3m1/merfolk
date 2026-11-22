@@ -1177,12 +1177,93 @@ public final class com/makeramen/merfolk/core/SourceRange {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/makeramen/merfolk/core/StateClassDef {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/List;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getStyles ()Ljava/util/List;
+	public final fun getTextStyles ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/StateEdge {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLcom/makeramen/merfolk/core/SourceRange;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getFrom ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getTo ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isNote ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/StateLink {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getTooltip ()Ljava/lang/String;
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/makeramen/merfolk/core/StateModel : com/makeramen/merfolk/core/DiagramModel {
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccDescr ()Ljava/lang/String;
+	public final fun getAccTitle ()Ljava/lang/String;
+	public final fun getClassDefs ()Ljava/util/List;
 	public fun getDirection ()Lcom/makeramen/merfolk/core/FlowDirection;
+	public final fun getEdges ()Ljava/util/List;
+	public final fun getLinks ()Ljava/util/List;
+	public final fun getMarkdownAutoWrap ()Z
+	public final fun getNodes ()Ljava/util/List;
+	public final fun getThemeVariables ()Ljava/util/List;
+	public final fun getTitle ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun isEmpty ()Z
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/StateNode {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getClasses ()Ljava/util/List;
+	public final fun getColorIndex ()Ljava/lang/Integer;
+	public final fun getDescriptions ()Ljava/util/List;
+	public final fun getDirection ()Lcom/makeramen/merfolk/core/FlowDirection;
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getNoteFor ()Ljava/lang/String;
+	public final fun getNotePosition ()Ljava/lang/String;
+	public final fun getParent ()Ljava/lang/String;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getShape ()Lcom/makeramen/merfolk/core/StateShape;
+	public final fun getStyles ()Ljava/util/List;
+	public fun hashCode ()I
+	public final fun isGroup ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/StateShape : java/lang/Enum {
+	public static final field CHOICE Lcom/makeramen/merfolk/core/StateShape;
+	public static final field COMPOSITE Lcom/makeramen/merfolk/core/StateShape;
+	public static final field DIVIDER Lcom/makeramen/merfolk/core/StateShape;
+	public static final field END Lcom/makeramen/merfolk/core/StateShape;
+	public static final field FORK Lcom/makeramen/merfolk/core/StateShape;
+	public static final field JOIN Lcom/makeramen/merfolk/core/StateShape;
+	public static final field NOTE Lcom/makeramen/merfolk/core/StateShape;
+	public static final field NOTE_GROUP Lcom/makeramen/merfolk/core/StateShape;
+	public static final field RECT Lcom/makeramen/merfolk/core/StateShape;
+	public static final field RECT_WITH_TITLE Lcom/makeramen/merfolk/core/StateShape;
+	public static final field START Lcom/makeramen/merfolk/core/StateShape;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getMermaidName ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/core/StateShape;
+	public static fun values ()[Lcom/makeramen/merfolk/core/StateShape;
 }
 
 public final class com/makeramen/merfolk/core/StatementKind : java/lang/Enum {

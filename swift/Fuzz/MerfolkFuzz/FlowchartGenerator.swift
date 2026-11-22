@@ -189,6 +189,28 @@ enum FlowchartGenerator {
         "S1:::bad",
         "direction LR",
         "click S1 \"https://example.com\" \"tip\"",
+        "state S2 {\n  direction LR\n  a --> b\n  --\n  c --> [*]\n}",
+        "state \"Desc\" as D:extra",
+        "S1 --> S1 : again",
+        "note \"floating\" as N1",
+        "note right of [*] : on start",
+        "accDescr {\n  long\n}",
+        "hide empty description",
+        "scale 100 width",
+        "scale 10",
+        "state a b {",
+        "state ch [[choice]]",
+        "classDef c fill:#f00,color:white;",
+        "classDef default fill:#f00",
+        "style S1 fill:#ff0,stroke:#333",
+        "class S1,S2 bad",
+        "S1:::bad --> S2:::bad",
+        "S1 --> S2; S2 --> S3",
+        "STATE X <<FORK>>",
+        "NOTE LEFT OF S1:caps",
+        "S1 : set direction TB",
+        "state Outer {\n  state Inner {\n    x\n  }\n  note left of Inner : n\n}",
+        "root --> S1",
         "class A",
         "class B {\n  +int x\n  +go() bool\n  <<interface>>\n}",
         "A <|-- B",
@@ -366,7 +388,7 @@ enum FlowchartGenerator {
                 let line = c.pick(familyStatements)
                 for k in 0..<c.pick(smallRepeatCounts) { sb += line + String(k) + "\n" }
             case 3:
-                if sequence { sequenceBlock(&c, &sb, 0) } else { sb += c.pick(familyStatements) }
+                if sequence { sequenceBlock(&c, &sb, 0) } else { deepStates(&c, &sb) }
             default:
                 sb += sequence && c.bool() ? c.pick(sequenceStatements) : c.pick(familyStatements)
             }
@@ -428,6 +450,31 @@ enum FlowchartGenerator {
             sb += c.pick(separators)
         }
         sb += c.pick(subgraphEnds)
+    }
+
+    private static let deepCounts = [8, 33, 40, 66, 70]
+    private static let deepInnermost = ["x\n", "x\nnote right of x : n\n", "x --> x\n", "[*] --> x\n", "state T {\n y\n}\nT --> T\n"]
+
+    /// Deeply nested state diagrams, past the layout's nesting cap: composite states each used inside the
+    /// one before (Mermaid nests a state where it is first used, so the chain has no bound in the
+    /// source), or composites written inside each other, some with regions, with a note, a
+    /// self-transition or a start innermost.
+    private static func deepStates(_ c: inout ByteChoices, _ sb: inout String) {
+        let n = c.pick(deepCounts)
+        if c.bool() {
+            for i in 0..<n {
+                sb += "state C" + String(i) + " {\n a" + String(i) + " --> C" + String(i + 1) + "\n"
+                if c.int(4) == 0 { sb += " --\n b" + String(i) + "\n" }
+                sb += "}\n"
+            }
+            return
+        }
+        for i in 0..<n {
+            sb += "state N" + String(i) + " {\n"
+            if c.int(4) == 0 { sb += "r" + String(i) + "\n--\n" }
+        }
+        sb += c.pick(deepInnermost)
+        for _ in 0..<n { sb += "}\n" }
     }
 
     private static func chain(_ c: inout ByteChoices, _ sb: inout String) {

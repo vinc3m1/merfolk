@@ -1,0 +1,11 @@
+{
+  "description": "A state named [*] with white space after it (`state \"w\" as [*]   `): Mermaid's second translation makes it root_start, the same state as the [*] of the transition after it, with the label w.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

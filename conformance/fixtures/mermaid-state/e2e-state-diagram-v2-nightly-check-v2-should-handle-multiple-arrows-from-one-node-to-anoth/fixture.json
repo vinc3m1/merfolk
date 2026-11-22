@@ -2,14 +2,6 @@
   "description": "Two separate transitions both going from state a to state b, labeled \"Start\" and \"Stop\" respectively - tests rendering of multiple parallel edges between the same pair of states.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/v2-should-handle-multiple-arrows-from-one-node-to-another.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

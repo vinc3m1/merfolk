@@ -2,14 +2,6 @@
   "description": "A single note on State1 whose text uses five different `<br>` tag spellings (`<br>`, `<br/>`, `<br />`, and one with a stray tab `<br\\t/>`) to force line breaks - verifies the note parser tolerates varied/malformed line-break markup.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/v2-should-handle-multiline-notes-with-different-line-breaks.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

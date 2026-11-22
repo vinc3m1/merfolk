@@ -1,0 +1,75 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "LR",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "B",
+      "id": "edge0",
+      "label": "",
+      "start": "A"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "c2",
+      "id": "edge1",
+      "label": "",
+      "start": "c1"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "A",
+      "label": "A",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "B",
+      "label": "B",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "RL",
+      "id": "C",
+      "isGroup": true,
+      "label": "C",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "c1",
+      "label": "c1",
+      "parentId": "C",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "c2",
+      "label": "c2",
+      "parentId": "C",
+      "shape": "rect"
+    }
+  ]
+}

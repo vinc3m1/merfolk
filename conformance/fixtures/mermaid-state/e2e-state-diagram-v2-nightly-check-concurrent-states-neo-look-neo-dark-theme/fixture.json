@@ -8,14 +8,6 @@
   "description": "State diagram covering a composite state (Active) with two independent concurrent regions (NumLock/CapsLock), separated by `--`, rendered under the \"neo\" look with the \"neo-dark\" theme.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/concurrent-states-neo-look-neo-dark-theme.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

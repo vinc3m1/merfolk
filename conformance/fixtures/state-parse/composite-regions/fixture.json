@@ -1,0 +1,11 @@
+{
+  "description": "Concurrency regions: a divider state per --, and Mermaid's made-up id for the last one; start states per region; a nested composite with its own direction and a note.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

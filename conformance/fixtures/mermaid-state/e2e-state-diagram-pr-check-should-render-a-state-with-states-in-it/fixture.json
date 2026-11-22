@@ -2,14 +2,6 @@
   "description": "Legacy v1 state diagram with two levels of nested composite states (PilotCockpit containing Parent containing a bare state C), exercising deep composite-state nesting without any transitions.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram/pr-check/should-render-a-state-with-states-in-it.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

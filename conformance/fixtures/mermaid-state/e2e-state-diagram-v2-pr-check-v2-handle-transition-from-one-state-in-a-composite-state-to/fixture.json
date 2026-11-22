@@ -2,14 +2,6 @@
   "description": "Two composite states S1 (containing sub1, sub2) and S2 (containing sub4), with both a top-level S1 --> S2 transition and a cross-boundary transition from S1's child sub1 directly to S2's child sub4.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/pr-check/v2-handle-transition-from-one-state-in-a-composite-state-to-a-composite-state.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

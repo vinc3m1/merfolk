@@ -2,14 +2,6 @@
   "description": "Legacy v1 state diagram with a note attached to State1 spanning five plain-text lines (no HTML breaks), exercising multi-line note rendering via natural newline-separated note content.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram/nightly-check/should-render-a-note-with-multiple-lines-in-it.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

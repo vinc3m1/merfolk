@@ -1,0 +1,11 @@
+{
+  "description": "Forks, joins and choices, in both spellings; labelled choices.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

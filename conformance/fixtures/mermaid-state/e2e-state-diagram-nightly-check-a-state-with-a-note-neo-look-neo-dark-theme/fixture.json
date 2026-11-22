@@ -8,14 +8,6 @@
   "description": "Legacy stateDiagram (v1) syntax covering a single state with a `note right of` annotation spanning two lines, rendered under the \"neo\" look with the \"neo-dark\" theme and the courier font family.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram/nightly-check/a-state-with-a-note-neo-look-neo-dark-theme.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -2,14 +2,6 @@
   "description": "A single state S1 given a display name via `state \"Some long name\" as S1`; verifies the long descriptive name is rendered in place of the bare state ID.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/pr-check/v2-should-render-a-long-descriptions-instead-of-id-when-available.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

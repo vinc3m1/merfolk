@@ -1,0 +1,17 @@
+stateDiagram-v2
+    classDef bad fill:#f00,color:white,font-weight:bold;
+    classDef good fill:#0f0
+    A:::bad --> B:::good
+    C:::bad
+    class C,D good
+    style B fill:#ff0,stroke:#333
+    style B stroke:blue
+    state Group {
+        classDef inner fill:#00f
+        class x inner
+        x
+    }
+    class Group bad
+    state Plain {
+        y
+    }

@@ -2,14 +2,6 @@
   "description": "Legacy `stateDiagram` syntax with a composite state \"roundWithTitle\" containing child C, plus a sibling state D, and a single `style` statement applied to both C and D - verifies direct styling reaches states nested inside a composite/subgraph.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/should-allow-styles-to-take-effect-in-subgraphs.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

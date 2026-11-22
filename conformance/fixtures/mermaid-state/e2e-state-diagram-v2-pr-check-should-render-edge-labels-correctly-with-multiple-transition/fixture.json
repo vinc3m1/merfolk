@@ -2,14 +2,6 @@
   "description": "Nine composite states (State1-State9, each wrapping a single nested child) connected by a branching, cyclic web of transitions, including four different edges all labeled \"Transition4_____\".",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/pr-check/should-render-edge-labels-correctly-with-multiple-transitions.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

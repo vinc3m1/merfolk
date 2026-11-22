@@ -1,0 +1,8 @@
+{
+  "description": "A simple state diagram drawn: start and end circles, rounded states, labelled transitions with barbed arrowheads.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "scene"
+  ]
+}

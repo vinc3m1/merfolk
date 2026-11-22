@@ -2,14 +2,6 @@
   "description": "Ten composite states (State1-State10, each wrapping one nested child) chained in a single linear sequence with nine labeled transitions - a straightforward long-chain edge-label test with no branching or cycles, contrasting with the branching/converging variant in should-render-edge-labels-correctly.mmd.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/should-render-edge-labels-correctly-with-multiple-states.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

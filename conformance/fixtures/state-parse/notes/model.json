@@ -1,0 +1,339 @@
+{
+  "model": {
+    "direction": "TB",
+    "edges": [
+      {
+        "elementId": "edge:Early----note-0->Early#0",
+        "from": "Early----note-0",
+        "id": "Early----note-0-Early",
+        "isNote": true,
+        "label": null,
+        "range": {
+          "end": 62,
+          "endColumn": 47,
+          "endLine": 2,
+          "start": 20,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "to": "Early"
+      },
+      {
+        "elementId": "edge:Early->State1#0",
+        "from": "Early",
+        "id": "edge1",
+        "label": "",
+        "range": {
+          "end": 83,
+          "endColumn": 21,
+          "endLine": 3,
+          "start": 67,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "to": "State1"
+      },
+      {
+        "elementId": "edge:State1->State1----note-2#0",
+        "from": "State1",
+        "id": "State1-State1----note-2",
+        "isNote": true,
+        "label": null,
+        "range": {
+          "end": 181,
+          "endColumn": 13,
+          "endLine": 7,
+          "start": 88,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "to": "State1----note-2"
+      },
+      {
+        "elementId": "edge:State1----note-3->State1#0",
+        "from": "State1----note-3",
+        "id": "State1----note-3-State1",
+        "isNote": true,
+        "label": null,
+        "range": {
+          "end": 211,
+          "endColumn": 30,
+          "endLine": 8,
+          "start": 186,
+          "startColumn": 5,
+          "startLine": 8
+        },
+        "to": "State1"
+      },
+      {
+        "elementId": "edge:root_start----note-4->root_start#0",
+        "from": "root_start----note-4",
+        "id": "root_start----note-4-root_start",
+        "isNote": true,
+        "label": null,
+        "range": {
+          "end": 271,
+          "endColumn": 34,
+          "endLine": 10,
+          "start": 242,
+          "startColumn": 5,
+          "startLine": 10
+        },
+        "to": "root_start"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:Early----parent",
+        "id": "Early----parent",
+        "isGroup": true,
+        "label": "named by a note first",
+        "notePosition": "left of",
+        "parent": null,
+        "range": {
+          "end": 62,
+          "endColumn": 47,
+          "endLine": 2,
+          "start": 20,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "shape": "noteGroup"
+      },
+      {
+        "elementId": "node:Early----note-0",
+        "id": "Early----note-0",
+        "label": "named by a note first",
+        "noteFor": "Early",
+        "notePosition": "left of",
+        "parent": "Early----parent",
+        "range": {
+          "end": 62,
+          "endColumn": 47,
+          "endLine": 2,
+          "start": 20,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "shape": "note"
+      },
+      {
+        "elementId": "node:Early",
+        "id": "Early",
+        "label": "Early",
+        "parent": null,
+        "range": {
+          "end": 62,
+          "endColumn": 47,
+          "endLine": 2,
+          "start": 20,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "shape": null
+      },
+      {
+        "elementId": "node:State1",
+        "id": "State1",
+        "label": "State1",
+        "parent": null,
+        "range": {
+          "end": 83,
+          "endColumn": 21,
+          "endLine": 3,
+          "start": 77,
+          "startColumn": 15,
+          "startLine": 3
+        },
+        "shape": "rect"
+      },
+      {
+        "elementId": "node:State1----parent",
+        "id": "State1----parent",
+        "isGroup": true,
+        "label": "ight",
+        "notePosition": "left of",
+        "parent": null,
+        "range": {
+          "end": 181,
+          "endColumn": 13,
+          "endLine": 7,
+          "start": 88,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "shape": "noteGroup"
+      },
+      {
+        "elementId": "node:State1----note-2",
+        "id": "State1----note-2",
+        "label": "Important information!\n        You can write notes.",
+        "noteFor": "State1",
+        "notePosition": "right of",
+        "parent": "State1----parent",
+        "range": {
+          "end": 181,
+          "endColumn": 13,
+          "endLine": 7,
+          "start": 88,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "shape": "note"
+      },
+      {
+        "elementId": "node:State1----note-3",
+        "id": "State1----note-3",
+        "label": "ight",
+        "noteFor": "State1",
+        "notePosition": "left of",
+        "parent": "State1----parent",
+        "range": {
+          "end": 211,
+          "endColumn": 30,
+          "endLine": 8,
+          "start": 186,
+          "startColumn": 5,
+          "startLine": 8
+        },
+        "shape": "note"
+      },
+      {
+        "elementId": "node:root_start----parent",
+        "id": "root_start----parent",
+        "isGroup": true,
+        "label": "on a start",
+        "notePosition": "left of",
+        "parent": null,
+        "range": {
+          "end": 271,
+          "endColumn": 34,
+          "endLine": 10,
+          "start": 242,
+          "startColumn": 5,
+          "startLine": 10
+        },
+        "shape": "noteGroup"
+      },
+      {
+        "elementId": "node:root_start----note-4",
+        "id": "root_start----note-4",
+        "label": "on a start",
+        "noteFor": "root_start",
+        "notePosition": "left of",
+        "parent": "root_start----parent",
+        "range": {
+          "end": 271,
+          "endColumn": 34,
+          "endLine": 10,
+          "start": 242,
+          "startColumn": 5,
+          "startLine": 10
+        },
+        "shape": "note"
+      },
+      {
+        "elementId": "node:root_start",
+        "id": "root_start",
+        "label": "root_start",
+        "parent": null,
+        "range": {
+          "end": 271,
+          "endColumn": 34,
+          "endLine": 10,
+          "start": 242,
+          "startColumn": 5,
+          "startLine": 10
+        },
+        "shape": null
+      }
+    ],
+    "type": "state"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "note",
+      "range": {
+        "end": 63,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 20,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 84,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 67,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "note",
+      "range": {
+        "end": 182,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 88,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "note",
+      "range": {
+        "end": 212,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 186,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "note",
+      "range": {
+        "end": 238,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 216,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "note",
+      "range": {
+        "end": 272,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 242,
+        "startColumn": 5,
+        "startLine": 10
+      }
+    }
+  ]
+}

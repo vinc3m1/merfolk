@@ -1,0 +1,68 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "description": [
+        "first",
+        "second"
+      ],
+      "id": "LN",
+      "label": "Long name",
+      "shape": "rectWithTitle"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "S",
+      "label": "only one",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "description": [
+        "extra"
+      ],
+      "id": "E",
+      "label": "a b",
+      "shape": "rectWithTitle"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "T",
+      "isGroup": true,
+      "label": "Titled",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "t",
+      "label": "t",
+      "parentId": "T",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "D",
+      "label": ":double",
+      "shape": "rect"
+    }
+  ]
+}

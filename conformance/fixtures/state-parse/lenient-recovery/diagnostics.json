@@ -1,0 +1,45 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Unexpected '-'; expected a statement",
+      "range": {
+        "end": 35,
+        "endColumn": 8,
+        "endLine": 3,
+        "start": 34,
+        "startColumn": 7,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Unexpected '{'; expected a statement",
+      "range": {
+        "end": 44,
+        "endColumn": 6,
+        "endLine": 4,
+        "start": 43,
+        "startColumn": 5,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Unexpected '-'; expected a statement",
+      "range": {
+        "end": 35,
+        "endColumn": 8,
+        "endLine": 3,
+        "start": 34,
+        "startColumn": 7,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

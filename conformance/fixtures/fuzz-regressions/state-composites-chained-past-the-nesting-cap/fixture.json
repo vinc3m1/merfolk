@@ -1,0 +1,10 @@
+{
+  "description": "66 composite states, each holding a transition to the next one, declared later at the top level: Mermaid puts a state where it is first used, so they nest 66 deep. The layout takes 64; what is deeper goes into the deepest group that can hold it, so the diagram has a scene (it was an internal error).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk, from a review finding",
+  "stages": [
+    "diagnostics",
+    "sceneDiagnostics"
+  ]
+}

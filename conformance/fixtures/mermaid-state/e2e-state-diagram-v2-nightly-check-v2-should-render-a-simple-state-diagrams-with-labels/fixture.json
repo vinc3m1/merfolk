@@ -2,14 +2,6 @@
   "description": "State1 fans out into four labeled transitions to States2-5 (\"Transition 1\" through \"Transition 4\"), plus a fifth labeled transition between two of those branch states (State2 --> State3) and an exit back to [*] - tests labeled fan-out transitions with a cross-link between branches.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/v2-should-render-a-simple-state-diagrams-with-labels.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

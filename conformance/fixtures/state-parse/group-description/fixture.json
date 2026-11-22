@@ -1,0 +1,10 @@
+{
+  "description": "A composite state with more than one description: Mermaid's database throws; lenient mode keeps the first as its title.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

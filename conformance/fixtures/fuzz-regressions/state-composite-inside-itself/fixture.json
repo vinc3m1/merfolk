@@ -1,0 +1,10 @@
+{
+  "description": "A transition from a composite state inside itself: Mermaid gives the composite itself as its parent id. The composite is at the top level in the scene.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk, from a Swift fuzzer finding",
+  "stages": [
+    "diagnostics",
+    "scene"
+  ]
+}

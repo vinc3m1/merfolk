@@ -2,14 +2,6 @@
   "description": "Legacy v1 state diagram with a composite state (Active) split into three concurrent regions via \"--\" dividers (NumLock, CapsLock, ScrollLock toggles), exercising fork-less concurrency/parallel-region rendering.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram/pr-check/should-render-concurrency-states.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

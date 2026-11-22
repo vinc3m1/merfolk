@@ -2,14 +2,6 @@
   "description": "A composite state (NotShooting) given a wide quoted title (\"Long state name 2\") that is longer than its small nested content (a --> b) - tests that the compound state's box width grows to fit its title rather than shrinking to fit only its children.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/v2-width-of-compound-state-should-grow-with-title-if-title-is-wider.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

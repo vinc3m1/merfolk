@@ -2,14 +2,6 @@
   "description": "The simplest possible composite state - a single \"Parent\" state containing one child (C) - baseline single-level nesting test, contrasted with the two-level nesting in v2-should-render-a-state-with-states-in-it.mmd.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/v2-simplest-composite-state.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

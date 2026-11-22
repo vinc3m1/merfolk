@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Unexpected 'default '; expected a class name",
+      "range": {
+        "end": 37,
+        "endColumn": 22,
+        "endLine": 2,
+        "start": 29,
+        "startColumn": 14,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Unexpected 'default '; expected a class name",
+      "range": {
+        "end": 37,
+        "endColumn": 22,
+        "endLine": 2,
+        "start": 29,
+        "startColumn": 14,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

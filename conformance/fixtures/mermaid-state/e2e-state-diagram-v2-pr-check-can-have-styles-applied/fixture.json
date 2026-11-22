@@ -2,14 +2,6 @@
   "description": "Single-state smoke test for the `style` statement, which applies fill, border, and text color directly to a state (AState) without going through a classDef/class pair.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/pr-check/can-have-styles-applied.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

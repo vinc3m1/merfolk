@@ -1,0 +1,10 @@
+stateDiagram-v2
+    direction LR
+    A --> B
+    state C {
+        direction BT
+        c1 --> c2
+        direction RL
+    }
+    B --> C : set direction TB
+    direction TB

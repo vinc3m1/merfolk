@@ -6,7 +6,7 @@ struct Sample: Identifiable, Sendable {
 }
 
 /// The demo's diagrams: the same as the Android demo's (kotlin/demo/.../Samples.kt). All four
-/// directions, every milestone-1 shape and edge kind, and labels.
+/// directions, every milestone-1 shape and edge kind, labels and subgraphs.
 enum Samples {
     static let all: [Sample] = [
         Sample(
@@ -57,6 +57,23 @@ enum Samples {
                   B -- an edge label that is quite long as well --> C{Short?}
                   C -->|yes| D(Done)
                   C ==>|no| A
+                """
+        ),
+        Sample(
+            id: "subgraphs", title: "Subgraphs: nested, with their own direction",
+            source: """
+                flowchart TD
+                  A([Order placed]) --> checkout
+                  subgraph checkout [Checkout]
+                    pay[Take payment] --> ok{Paid?}
+                    ok -->|no| pay
+                  end
+                  subgraph fulfil [Fulfilment]
+                    direction LR
+                    pick[Pick] --> pack(Pack) --> ship[Ship]
+                  end
+                  checkout -->|paid| fulfil
+                  fulfil --> done((Done))
                 """
         ),
     ]

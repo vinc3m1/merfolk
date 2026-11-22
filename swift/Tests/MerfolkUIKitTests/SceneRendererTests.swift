@@ -112,6 +112,24 @@ struct SceneRendererTests {
         }
     }
 
+    @Test func clustersUseTheirPaletteSlotForFillAndOutline() throws {
+        let d = try #require(TestSupport.diagram("flowchart TD\n  subgraph one\n    a\n  end\n  subgraph two\n    b\n  end\n"))
+        let one = try #require(d.elements.first { $0.id == "cluster:one" })
+        let two = try #require(d.elements.first { $0.id == "cluster:two" })
+        for dark in [false, true] {
+            let pixels = try #require(Pixels(TestSupport.draw(d, dark: dark, scale: 2)))
+            let palette = dark ? Theme.neoLite.dark : Theme.neoLite.light
+            for (k, cluster) in [one, two].enumerated() {
+                // Inside the box, below the title and beside the node: the slot's fill.
+                let fillAt = pixels.at(Int((cluster.frame.minX + 6) * 2), Int((cluster.frame.maxY - 6) * 2))
+                #expect(near(rgb(palette.color(Tokens.clusterFill(k))), fillAt), "\(cluster.id) fill dark=\(dark): \(fillAt)")
+                // On the 1 pt outline, along the left side.
+                let outlineAt = pixels.at(Int(cluster.frame.minX * 2), Int(cluster.frame.midY * 2))
+                #expect(near(rgb(palette.color(Tokens.clusterBorder(k))), outlineAt, 40), "\(cluster.id) outline dark=\(dark): \(outlineAt)")
+            }
+        }
+    }
+
     @Test func dottedEdgesHaveGaps() throws {
         let d = try #require(TestSupport.diagram("flowchart TD\n  A[x] -.- B[y]\n"))
         let a = try #require(d.elements.first { $0.id == "node:A" })

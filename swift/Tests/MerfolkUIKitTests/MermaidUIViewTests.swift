@@ -104,6 +104,38 @@ struct MermaidUIViewTests {
         window.isHidden = true
     }
 
+    @Test func aTapInASubgraphAwayFromItsNodesReturnsTheSubgraph() async throws {
+        let view = MermaidUIView()
+        var taps: [MermaidTapEvent] = []
+        view.onTap = { taps.append($0) }
+        view.setSource(TestSupport.samples[5].source)
+        let window = host(view)
+        #expect(await waitUntil { isReady(view) })
+        window.layoutIfNeeded()
+        let d = try #require(view.diagram)
+        let fit = try #require(view.diagramFit())
+        let checkout = try #require(d.elements.first { $0.id == "cluster:checkout" })
+        #expect(checkout.kind == .cluster)
+        #expect(checkout.label == "Checkout")
+        // The cluster is read before the nodes in it, and VoiceOver gets it in that order.
+        let pay = try #require(d.elements.first { $0.id == "node:pay" })
+        #expect(checkout.order < pay.order)
+        let children = try #require(view.accessibilityElements as? [UIAccessibilityElement])
+        #expect(children.map(\.accessibilityIdentifier) == d.elements.map(\.id))
+        #expect(view.accessibilityLabel == "Flowchart, 7 nodes, 7 connections, 2 groups")
+        // Just inside the cluster's bottom-left corner: no node or edge there.
+        let box = fit.toView(checkout.frame)
+        #expect(view.element(at: CGPoint(x: box.minX + 4 * fit.scale, y: box.maxY - 4 * fit.scale), tolerance: 0)?.id == "cluster:checkout")
+        // A node inside it still wins.
+        let payBox = fit.toView(pay.frame)
+        #expect(view.element(at: CGPoint(x: payBox.midX, y: payBox.midY), tolerance: 12)?.id == "node:pay")
+        let child = try #require(children.first { $0.accessibilityIdentifier == "cluster:checkout" })
+        #expect(child.accessibilityActivate())
+        #expect(taps.map(\.id) == ["cluster:checkout"])
+        #expect(taps.first?.kind == .cluster)
+        window.isHidden = true
+    }
+
     @Test func aDarkModeSwitchIsARepaintWithZeroRelayouts() async throws {
         let view = MermaidUIView()
         view.setSource(TestSupport.samples[1].source + "\n%% dark switch")

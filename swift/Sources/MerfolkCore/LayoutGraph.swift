@@ -1,4 +1,4 @@
-// The layout engine's inputs and outputs: internal tier (`package` access, Kotlin's @MerfolkInternal).
+// The layout's inputs and outputs: internal tier (`package` access, Kotlin's @MerfolkInternal).
 // Port changes line by line to LayoutGraph.kt.
 //
 // Layout and scene code use only + - * / and sqrt, abs, floor, ceil, min, max (tools/check-float-ops.sh).
@@ -15,7 +15,7 @@ package enum Boundary: Hashable, Sendable {
     case ellipse
 }
 
-/// A node to place: its final size, not rotated by the direction.
+/// A node's drawn size and outline, from its measured label: not rotated by the direction.
 package struct LayoutNodeInput: Hashable, Sendable {
     package let width: Double
     package let height: Double
@@ -27,75 +27,6 @@ package struct LayoutNodeInput: Hashable, Sendable {
         self.height = height
         self.boundary = boundary
         self.cornerRadius = cornerRadius
-    }
-}
-
-/// An edge to route, between node indices.
-///
-/// `minLength` is Mermaid's link length (1 for `-->`): the least number of ranks the edge spans.
-/// `labelWidth` and `labelHeight` are the label's box, or 0 × 0 with `hasLabel` false.
-package struct LayoutEdgeInput: Hashable, Sendable {
-    package let from: Int
-    package let to: Int
-    package let minLength: Int
-    package let hasLabel: Bool
-    package let labelWidth: Double
-    package let labelHeight: Double
-
-    package init(_ from: Int, _ to: Int, _ minLength: Int, _ hasLabel: Bool, _ labelWidth: Double, _ labelHeight: Double) {
-        self.from = from
-        self.to = to
-        self.minLength = minLength
-        self.hasLabel = hasLabel
-        self.labelWidth = labelWidth
-        self.labelHeight = labelHeight
-    }
-}
-
-package struct LayoutGraph: Hashable, Sendable {
-    package let direction: FlowDirection
-    package let nodes: [LayoutNodeInput]
-    package let edges: [LayoutEdgeInput]
-
-    package init(_ direction: FlowDirection, _ nodes: [LayoutNodeInput], _ edges: [LayoutEdgeInput]) {
-        self.direction = direction
-        self.nodes = nodes
-        self.edges = edges
-    }
-}
-
-/// Spacing and work caps. All iteration counts are fixed, so layout is deterministic.
-package struct LayoutOptions: Hashable, Sendable {
-    package let nodeSpacing: Double
-    package let rankSpacing: Double
-    package let edgeSpacing: Double
-    package let padding: Double
-    package let selfLoopSize: Double
-    /// Down-and-up barycentre sweep pairs.
-    package let orderingIterations: Int
-    /// Down-and-up coordinate passes.
-    package let coordinateIterations: Int
-    /// Most nodes plus bend points the layout will build; above it, layout fails with `LayoutOutcome.tooLarge`.
-    package let maxLayerNodes: Int
-
-    package init(
-        nodeSpacing: Double,
-        rankSpacing: Double,
-        edgeSpacing: Double,
-        padding: Double,
-        selfLoopSize: Double,
-        orderingIterations: Int = 4,
-        coordinateIterations: Int = 4,
-        maxLayerNodes: Int = 100_000
-    ) {
-        self.nodeSpacing = nodeSpacing
-        self.rankSpacing = rankSpacing
-        self.edgeSpacing = edgeSpacing
-        self.padding = padding
-        self.selfLoopSize = selfLoopSize
-        self.orderingIterations = orderingIterations
-        self.coordinateIterations = coordinateIterations
-        self.maxLayerNodes = maxLayerNodes
     }
 }
 
@@ -128,41 +59,75 @@ package struct Box: Hashable, Sendable, CustomStringConvertible {
     package var description: String { "Box(\(x), \(y), \(width) × \(height))" }
 }
 
-/// A placed node.
-///
-/// `rank` is the layer, 0 first in the flow direction. `order` is the position among the nodes of its
-/// rank, 0 first (left in TB, top in LR).
+/// A placed node: its centre and its drawn size (the layout's box may be wider, to hold self-loops).
 package struct PositionedNode: Hashable, Sendable {
     package let centerX: Double
     package let centerY: Double
     package let width: Double
     package let height: Double
-    package let rank: Int
-    package let order: Int
 
-    package init(_ centerX: Double, _ centerY: Double, _ width: Double, _ height: Double, _ rank: Int, _ order: Int) {
+    package init(_ centerX: Double, _ centerY: Double, _ width: Double, _ height: Double) {
         self.centerX = centerX
         self.centerY = centerY
         self.width = width
         self.height = height
-        self.rank = rank
-        self.order = order
     }
 }
 
-/// A routed edge: a polyline from the `from` node's outline to the `to` node's outline.
+/// A placed cluster (subgraph): its box, and the centre of its title.
 ///
-/// `reversed` is true when the edge closed a cycle and was laid out pointing backwards. `label` is the
-/// label box, centred on the line; nil when the edge has no label.
+/// `direction` is the direction its contents flow in: its own, or the diagram's or its parent's when
+/// it has none or an edge crosses its border (Mermaid's rule). `titleOverEdges` is true when an edge
+/// runs through the title wherever it is put along the top, so the title is drawn over the edges
+/// instead of under them.
+package struct PositionedCluster: Hashable, Sendable {
+    package let box: Box
+    package let titleX: Double
+    package let titleY: Double
+    package let titleOverEdges: Bool
+    package let direction: FlowDirection
+
+    package init(_ box: Box, _ titleX: Double, _ titleY: Double, _ titleOverEdges: Bool, _ direction: FlowDirection) {
+        self.box = box
+        self.titleX = titleX
+        self.titleY = titleY
+        self.titleOverEdges = titleOverEdges
+        self.direction = direction
+    }
+}
+
+/// A routed edge.
+///
+/// For an edge between two different nodes or clusters, `points` is the route from the `from` end to
+/// the `to` end, both ends on their outlines (a node's shape, a cluster's box), and `axes` says for
+/// each point whether the route runs into it vertically (0) or horizontally (1). The scene turns it
+/// into curves (Pele's `routePath`). `startSide` and `endSide` are the sides of the ends' layout boxes
+/// that the route leaves and arrives at (0 top, 1 right, 2 bottom, 3 left, -1 none), which decide how
+/// far from a node its edges start to turn.
+///
+/// For a self-loop, `loop` is its index among the loops on its node (0 first; -1 for any other
+/// edge), `loopSideways` says whether the loop sits below the node (a flow across) rather than to its
+/// right, `points` is the loop's cubic (start, two control points, end) without room for an
+/// arrowhead, and `axes` is empty.
+///
+/// `label` is the box behind the label, centred on its place; nil when the edge has no label.
 package struct PositionedEdge: Hashable, Sendable {
     package let points: [Point]
+    package let axes: [Int]
     package let label: Box?
-    package let reversed: Bool
+    package let startSide: Int
+    package let endSide: Int
+    package let loop: Int
+    package let loopSideways: Bool
 
-    package init(_ points: [Point], _ label: Box?, _ reversed: Bool) {
+    package init(_ points: [Point], _ axes: [Int], _ label: Box?, _ startSide: Int, _ endSide: Int, _ loop: Int, _ loopSideways: Bool) {
         self.points = points
+        self.axes = axes
         self.label = label
-        self.reversed = reversed
+        self.startSide = startSide
+        self.endSide = endSide
+        self.loop = loop
+        self.loopSideways = loopSideways
     }
 }
 
@@ -170,82 +135,36 @@ package struct PositionedEdge: Hashable, Sendable {
 package struct PositionedLayout: Hashable, Sendable {
     package let width: Double
     package let height: Double
+    /// One per node, in model order.
     package let nodes: [PositionedNode]
+    /// One per cluster, in model order.
+    package let clusters: [PositionedCluster]
+    /// One per edge, in model order.
     package let edges: [PositionedEdge]
 
-    package init(_ width: Double, _ height: Double, _ nodes: [PositionedNode], _ edges: [PositionedEdge]) {
+    package init(_ width: Double, _ height: Double, _ nodes: [PositionedNode], _ clusters: [PositionedCluster], _ edges: [PositionedEdge]) {
         self.width = width
         self.height = height
         self.nodes = nodes
+        self.clusters = clusters
         self.edges = edges
     }
 }
 
-/// A graph too large to lay out: its layer graph needs `layerNodes` nodes plus bend points, more than `limit`.
+/// A graph too large to lay out: `items` nodes, clusters and edges, more than `limit`.
 package struct TooLarge: Hashable, Sendable {
-    package let layerNodes: Int
+    package let items: Int
     package let limit: Int
 
-    package init(_ layerNodes: Int, _ limit: Int) {
-        self.layerNodes = layerNodes
+    package init(_ items: Int, _ limit: Int) {
+        self.items = items
         self.limit = limit
     }
-}
-
-/// A layout, or why there is none. `tooLarge` is set when the graph is over `LayoutOptions.maxLayerNodes`.
-package struct LayoutOutcome: Sendable {
-    package let layout: PositionedLayout?
-    package let error: String?
-    package let tooLarge: TooLarge?
-
-    package init(_ layout: PositionedLayout?, _ error: String?, tooLarge: TooLarge? = nil) {
-        self.layout = layout
-        self.error = error
-        self.tooLarge = tooLarge
-    }
-}
-
-/// The internal seam for layout engines: the simple layered layout now, the Pele port in milestone 2.
-protocol LayoutEngine {
-    /// Lays out a graph that `LayoutValidation.validate` accepted. Pure: same input, same output.
-    /// Charges `control` at loop level and returns no layout once it says stop.
-    func layout(_ graph: LayoutGraph, _ options: LayoutOptions, _ control: Control) -> LayoutOutcome
 }
 
 package enum LayoutValidation {
     /// Largest accepted size or spacing, in points (native architecture doc, section 10).
     package static let maxSize: Double = 1_000_000.0
-
-    /// Why `graph` cannot be laid out, or nil if it can. Never call a layout engine on an invalid graph.
-    package static func validate(_ graph: LayoutGraph, _ options: LayoutOptions) -> String? {
-        if !isSize(options.nodeSpacing) || !isSize(options.rankSpacing) || !isSize(options.edgeSpacing)
-            || !isSize(options.padding) || !isSize(options.selfLoopSize)
-        {
-            return "spacing must be finite, at least 0 and at most 1e6"
-        }
-        if options.orderingIterations < 0 || options.coordinateIterations < 0 || options.maxLayerNodes < 0 {
-            return "iteration caps must not be negative"
-        }
-        for i in graph.nodes.indices {
-            let node = graph.nodes[i]
-            if !isSize(node.width) || !isSize(node.height) || !isSize(node.cornerRadius) {
-                return "node \(i): sizes must be finite, at least 0 and at most 1e6"
-            }
-        }
-        for i in graph.edges.indices {
-            let edge = graph.edges[i]
-            if edge.from < 0 || edge.from >= graph.nodes.count || edge.to < 0 || edge.to >= graph.nodes.count {
-                return "edge \(i): end out of range"
-            }
-            if edge.minLength < 1 || edge.minLength > 10 { return "edge \(i): minLength must be 1 to 10" }
-            if !isSize(edge.labelWidth) || !isSize(edge.labelHeight) {
-                return "edge \(i): label sizes must be finite, at least 0 and at most 1e6"
-            }
-        }
-        return nil
-    }
-
-    private static func isSize(_ v: Double) -> Bool { v.isFinite && v >= 0.0 && v <= maxSize }
 }
 
 /// Where outlines are. Arithmetic and sqrt only, so Kotlin and Swift agree to the bit.
@@ -296,6 +215,43 @@ package enum Outline {
             }
         }
         return Point(centerX + dx * t, centerY + dy * t)
+    }
+
+    /// How far inside its bounding box an outline is on one side, `along` from the middle of that
+    /// side (to the right on the top and bottom, down on the left and right): 0 where the outline
+    /// touches the box. `side` is 0 top, 1 right, 2 bottom, 3 left. Used to move a route end from a
+    /// node's box onto its outline straight in from the side, as Pele's `insetRoute` does, so the
+    /// route keeps its direction into the node.
+    package static func inset(
+        _ boundary: Boundary, _ cornerRadius: Double, _ halfWidth: Double, _ halfHeight: Double, _ side: Int, _ along: Double
+    ) -> Double {
+        // The half-length of the side and the depth of the shape behind it.
+        let across = side == 1 || side == 3
+        let half = across ? halfHeight : halfWidth
+        let depth = across ? halfWidth : halfHeight
+        if half <= 0.0 || depth <= 0.0 { return 0.0 }
+        var t = abs(along)
+        if t > half { t = half }
+        switch boundary {
+        case .box:
+            let r = clampRadius(cornerRadius, halfWidth, halfHeight)
+            var k = t - (half - r)
+            if k <= 0.0 {
+                return 0.0
+            } else {
+                if k > r { k = r }
+                var s = r * r - k * k
+                if s < 0.0 { s = 0.0 }
+                return r - s.squareRoot()
+            }
+        case .diamond:
+            return depth * t / half
+        case .ellipse:
+            let k = t / half
+            var s = 1.0 - k * k
+            if s < 0.0 { s = 0.0 }
+            return depth * (1.0 - s.squareRoot())
+        }
     }
 
     /// The corner radius actually drawn: at most half the shorter side.

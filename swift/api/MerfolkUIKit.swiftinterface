@@ -88,6 +88,7 @@ extension MerfolkUIKit::DiagramFit {
 public enum MermaidElementKind : Swift::Hashable, Swift::Sendable {
   case node
   case edge
+  case cluster
   public static func == (a: MerfolkUIKit::MermaidElementKind, b: MerfolkUIKit::MermaidElementKind) -> Swift::Bool
   public func hash(into hasher: inout Swift::Hasher)
   public var hashValue: Swift::Int {

@@ -180,6 +180,8 @@ public final class SceneRenderer {
             switch command {
             case .moveTo(let x, let y): path.move(to: CGPoint(x: x, y: y))
             case .lineTo(let x, let y): path.addLine(to: CGPoint(x: x, y: y))
+            case .cubicTo(let x1, let y1, let x2, let y2, let x, let y):
+                path.addCurve(to: CGPoint(x: x, y: y), control1: CGPoint(x: x1, y: y1), control2: CGPoint(x: x2, y: y2))
             case .close: path.closeSubpath()
             }
         }

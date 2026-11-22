@@ -86,4 +86,24 @@ struct HitTestTests {
         #expect(HitTest.distance(line, 5.0, 3.0) == 2.0)
         #expect(HitTest.distance(line, 15.0, 0.0) == 4.0)
     }
+
+    @Test func clustersComeLastAndTheInnermostWins() throws {
+        let s = try scene("flowchart TD\n  subgraph outer\n    subgraph inner\n      a --> b\n    end\n  end\n  b --> c")
+        let inner = try element(s, "cluster:inner").bounds
+        let outer = try element(s, "cluster:outer").bounds
+        let a = try element(s, "node:a").bounds
+        // A node inside a cluster wins over the cluster.
+        #expect(s.hitTest(a.x + a.width / 2.0, a.y + a.height / 2.0, 0.0) == "node:a")
+        // Inside both clusters, away from nodes and edges: the inner one.
+        #expect(s.hitTest(inner.x + 2.0, inner.y + 2.0, 0.0) == "cluster:inner")
+        // Inside the outer one only.
+        #expect(s.hitTest(outer.x + 2.0, outer.y + 2.0, 0.0) == "cluster:outer")
+        // Near the inner one's border from outside but inside the outer: inside beats near.
+        #expect(s.hitTest(inner.x - 1.0, inner.y + 2.0, 2.0) == "cluster:outer")
+        // An edge inside a cluster wins over the cluster.
+        let line = try polyline(try element(s, "edge:a->b#0"))
+        let mid = line[line.count / 2]
+        #expect(s.hitTest(mid.x, mid.y, 1.0) == "edge:a->b#0")
+        #expect(s.hitTest(outer.x - 6.0, outer.y - 6.0, 2.0) == nil)
+    }
 }

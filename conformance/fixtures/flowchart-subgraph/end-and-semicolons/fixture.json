@@ -2,9 +2,7 @@
   "description": "end needs no separator: a statement may follow on the same line; subgraph lines and statements may end with a semicolon; a word that starts with end is a node.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

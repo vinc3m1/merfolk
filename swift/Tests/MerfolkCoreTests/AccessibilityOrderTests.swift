@@ -30,4 +30,17 @@ struct AccessibilityOrderTests {
         #expect(s.elements.map(\.id) == ["node:B", "node:A", "edge:A->B#0"])
         #expect(s.accessibilityOrder().map(\.id) == ["node:A", "node:B", "edge:A->B#0"])
     }
+
+    @Test func aClusterIsReadBeforeWhatItHolds() throws {
+        // x is declared first but sits below the cluster; the cluster reads as one item in its row.
+        let s = try scene("flowchart TD\n  x\n  top --> s1\n  subgraph g [Group]\n    s2\n    s1 --> s2\n  end\n  s2 --> x\n")
+        #expect(
+            s.accessibilityOrder().map(\.id)
+                == ["node:top", "cluster:g", "node:s1", "node:s2", "node:x", "edge:top->s1#0", "edge:s1->s2#0", "edge:s2->x#0"]
+        )
+        let g = try #require(s.elements.first { $0.id == "cluster:g" })
+        #expect(g.accessibilityLabel == "Group")
+        #expect(g.kind == .cluster)
+        #expect(s.elements.first { $0.id == "node:s1" }?.parent == "cluster:g")
+    }
 }

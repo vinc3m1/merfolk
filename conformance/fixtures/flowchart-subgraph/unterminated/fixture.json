@@ -2,9 +2,7 @@
   "description": "A subgraph with no end: Mermaid rejects it; lenient mode keeps the nodes and edges inside but draws no cluster for it, or for the one around it.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "reject",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

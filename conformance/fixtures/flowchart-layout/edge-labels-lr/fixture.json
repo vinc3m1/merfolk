@@ -1,9 +1,7 @@
 {
   "description": "Edge labels left to right: the label's width widens the gap between ranks.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "layout",

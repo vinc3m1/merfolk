@@ -53,12 +53,15 @@ public struct DiagnosticCode : Swift::Hashable, Swift::Sendable, Swift::CustomSt
   public static let unsupportedEdge: MerfolkCore::DiagnosticCode
   public static let unsupportedSyntax: MerfolkCore::DiagnosticCode
   public static let rejectedByMermaid: MerfolkCore::DiagnosticCode
+  public static let subgraphCycle: MerfolkCore::DiagnosticCode
   public static let sourceTooLong: MerfolkCore::DiagnosticCode
   public static let tooManyNodes: MerfolkCore::DiagnosticCode
   public static let tooManyEdges: MerfolkCore::DiagnosticCode
   public static let workBudgetExceeded: MerfolkCore::DiagnosticCode
   public static let cancelled: MerfolkCore::DiagnosticCode
   public static let tooLargeToLayOut: MerfolkCore::DiagnosticCode
+  public static let subgraphsTooDeep: MerfolkCore::DiagnosticCode
+  public static let tooManySubgraphs: MerfolkCore::DiagnosticCode
   public static let internalError: MerfolkCore::DiagnosticCode
   public static let all: [MerfolkCore::DiagnosticCode]
   public static func == (a: MerfolkCore::DiagnosticCode, b: MerfolkCore::DiagnosticCode) -> Swift::Bool
@@ -172,7 +175,8 @@ public struct EstimatedSize : Swift::Hashable, Swift::Sendable, Swift::CustomStr
   @_spi(Preview) public let label: Swift::String
   @_spi(Preview) public let shape: MerfolkCore::NodeShape
   @_spi(Preview) public let range: MerfolkCore::SourceRange
-  @_spi(Preview) public init(id: Swift::String, elementId: Swift::String, label: Swift::String, shape: MerfolkCore::NodeShape, range: MerfolkCore::SourceRange)
+  @_spi(Preview) public let parent: Swift::String?
+  @_spi(Preview) public init(id: Swift::String, elementId: Swift::String, label: Swift::String, shape: MerfolkCore::NodeShape, range: MerfolkCore::SourceRange, parent: Swift::String? = nil)
   @_spi(Preview) public var description: Swift::String {
     @_spi(Preview) get
   }
@@ -201,11 +205,30 @@ public struct EstimatedSize : Swift::Hashable, Swift::Sendable, Swift::CustomStr
     @_spi(Preview) get
   }
 }
+@_spi(Preview) public struct FlowCluster : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let id: Swift::String
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let title: Swift::String
+  @_spi(Preview) public let parent: Swift::String?
+  @_spi(Preview) public let direction: MerfolkCore::FlowDirection?
+  @_spi(Preview) public let children: [Swift::String]
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public init(id: Swift::String, elementId: Swift::String, title: Swift::String, parent: Swift::String?, direction: MerfolkCore::FlowDirection?, children: [Swift::String], range: MerfolkCore::SourceRange)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::FlowCluster, b: MerfolkCore::FlowCluster) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
 @_spi(Preview) public struct FlowchartModel : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
   @_spi(Preview) public let direction: MerfolkCore::FlowDirection
   @_spi(Preview) public let nodes: [MerfolkCore::FlowNode]
   @_spi(Preview) public let edges: [MerfolkCore::FlowEdge]
-  @_spi(Preview) public init(direction: MerfolkCore::FlowDirection, nodes: [MerfolkCore::FlowNode], edges: [MerfolkCore::FlowEdge])
+  @_spi(Preview) public let clusters: [MerfolkCore::FlowCluster]
+  @_spi(Preview) public init(direction: MerfolkCore::FlowDirection, nodes: [MerfolkCore::FlowNode], edges: [MerfolkCore::FlowEdge], clusters: [MerfolkCore::FlowCluster] = [])
   @_spi(Preview) public var description: Swift::String {
     @_spi(Preview) get
   }
@@ -234,8 +257,10 @@ public struct Limits : Swift::Hashable, Swift::Sendable, Swift::CustomStringConv
   public let maxSourceLength: Swift::Int
   public let maxNodes: Swift::Int
   public let maxEdges: Swift::Int
+  public let maxSubgraphDepth: Swift::Int
+  public let maxSubgraphs: Swift::Int
   public init()
-  public init(maxSourceLength: Swift::Int = 50_000, maxNodes: Swift::Int = 2_000, maxEdges: Swift::Int = 500) throws(MerfolkCore::InvalidLimits)
+  public init(maxSourceLength: Swift::Int = 50_000, maxNodes: Swift::Int = 2_000, maxEdges: Swift::Int = 500, maxSubgraphDepth: Swift::Int = 64, maxSubgraphs: Swift::Int = 1_000) throws(MerfolkCore::InvalidLimits)
   public var description: Swift::String {
     get
   }
@@ -259,6 +284,9 @@ public struct InvalidLimits : Swift::Error, Swift::Hashable, Swift::Sendable, Sw
 @_spi(Preview) public enum StatementKind : Swift::Hashable, Swift::Sendable {
   @_spi(Preview) case header
   @_spi(Preview) case graph
+  @_spi(Preview) case subgraph
+  @_spi(Preview) case end
+  @_spi(Preview) case direction
   @_spi(Preview) case skipped
   @_spi(Preview) public static func == (a: MerfolkCore::StatementKind, b: MerfolkCore::StatementKind) -> Swift::Bool
   @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)

@@ -216,24 +216,49 @@ struct RenderPipelineTests {
         #expect(MermaidRendering.next(.cancelled, isComplete: true, current: current) == current)
     }
 
-    @Test func aDiagramTooLargeToLayOutFailsAndIsNeverCached() throws {
-        // Within the parse limits, but the layout needs more than 100,000 nodes and bend points.
-        var source = "flowchart TD\n"
-        for i in 0..<49 { source += "  big\(i) -----------> big\(i + 1)\n" }
-        for i in 0..<49 { for _ in 0..<5 { source += "  big\(i) --> big49\n" } }
+    @Test func aDiagramThatCannotBeLaidOutFailsAndIsNeverCached() throws {
+        // A label 999,999 wide is a valid measurement, but the node around it is wider than the
+        // layout takes (1e6): the scene is an internal error, and a failure is never cached.
+        struct Huge: TextMeasurer {
+            var fingerprint: String { "huge" }
+            func measure(_ batch: [TextRequest]) -> [TextMeasurement] {
+                batch.map {
+                    TextMeasurement(
+                        width: 999_999.0, height: 10.0,
+                        lines: [Line(start: 0, end: $0.text.utf16.count, width: 999_999.0, ascent: 8.0, descent: 2.0, baseline: 8.0)],
+                        overflowed: false
+                    )
+                }
+            }
+        }
+        let huge = Huge()
+        let source = "flowchart TD\n  huge1 --> huge2\n"
         let cache = SceneCache(capacity: 4)
-        guard case .failed(let diagnostics) = RenderPipeline.renderComplete(source, measurer, MermaidStyle(), cache: cache) else {
+        guard case .failed(let diagnostics) = RenderPipeline.renderComplete(source, huge, MermaidStyle(), cache: cache) else {
             Issue.record("not failed")
             return
         }
-        #expect(diagnostics.map(\.code) == [.tooLargeToLayOut])
+        #expect(diagnostics.map(\.code) == [.internalError])
         // A cache of this test's own: the counters are process-wide and other tests render in parallel.
         let r = try request(source).core
-        #expect(RenderPipeline.quick(r, MermaidRendering.key(r, measurer, MermaidStyle()), cache: cache) == nil)
-        guard case .failed = RenderPipeline.renderComplete(source, measurer, MermaidStyle(), cache: cache) else {
+        #expect(RenderPipeline.quick(r, MermaidRendering.key(r, huge, MermaidStyle()), cache: cache) == nil)
+        guard case .failed = RenderPipeline.renderComplete(source, huge, MermaidStyle(), cache: cache) else {
             Issue.record("not failed the second time")
             return
         }
+    }
+
+    @Test func aSubgraphIsAClusterElementReadBeforeItsNodes() throws {
+        let d = try #require(ready("flowchart TD\n  subgraph g [Group]\n    a --> b\n  end\n  c --> g\n"))
+        let g = try #require(d.elements.first { $0.id == "cluster:g" })
+        #expect(g.kind == .cluster)
+        #expect(g.label == "Group")
+        let a = try #require(d.elements.first { $0.id == "node:a" })
+        #expect(g.order < a.order)
+        #expect(d.summary == "Flowchart, 3 nodes, 2 connections, 1 group")
+        // Inside the cluster, away from its nodes and edges: the cluster.
+        #expect(d.hitTest(x: g.frame.minX + 4.0, y: g.frame.maxY - 4.0, tolerance: 0.0)?.id == "cluster:g")
+        #expect(d.hitTest(x: a.frame.midX, y: a.frame.midY, tolerance: 0.0)?.id == "node:a")
     }
 
     @Test func cancellingTheTaskStopsTheCore() async throws {

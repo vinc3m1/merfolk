@@ -2,12 +2,12 @@
 // Port changes line by line to Planner.kt.
 //
 // The planner sits above measurement (native architecture doc, section 5): it builds one batch of
-// text requests, calls the measurer once, sizes the nodes, and runs the layout engine. Milestone 1
-// applies no adaptations; the slot where they go is marked below.
+// text requests, calls the measurer once, sizes the nodes, and runs the layout (the Pele port,
+// through LayoutFlowchart). No adaptations are applied yet; the slot where they go is marked below.
 
 /// What the planner changed to fit the viewport, for the host and for tests.
 package struct AdaptationReport: Hashable, Sendable {
-    /// Adaptations applied, in order. Always empty in milestone 1.
+    /// Adaptations applied, in order. Always empty so far.
     package let adaptations: [String]
     /// True when the host's measurer returned the wrong count or a non-finite or negative size, so
     /// every label was measured with ``TestTextMeasurer`` instead (section 4: never mix two metric
@@ -22,17 +22,21 @@ package struct AdaptationReport: Hashable, Sendable {
 
 /// One batch of measure requests and which request each label uses.
 package struct LabelBatch: Hashable, Sendable {
-    /// Distinct requests in first-use order: node labels in node order, then edge labels in edge order.
+    /// Distinct requests in first-use order: node labels in node order, then edge labels in edge
+    /// order, then cluster titles in cluster order.
     package let requests: [TextRequest]
     /// Index into `requests` for each node.
     package let nodeRequest: [Int]
     /// Index into `requests` for each edge, or -1 for an edge without a label.
     package let edgeRequest: [Int]
+    /// Index into `requests` for each cluster, or -1 for a cluster with an empty title.
+    package let clusterRequest: [Int]
 
-    package init(_ requests: [TextRequest], _ nodeRequest: [Int], _ edgeRequest: [Int]) {
+    package init(_ requests: [TextRequest], _ nodeRequest: [Int], _ edgeRequest: [Int], _ clusterRequest: [Int]) {
         self.requests = requests
         self.nodeRequest = nodeRequest
         self.edgeRequest = edgeRequest
+        self.clusterRequest = clusterRequest
     }
 }
 
@@ -43,24 +47,30 @@ package struct PlannedLayout: Hashable, Sendable {
     package let nodeLabels: [TextMeasurement]
     /// One per edge; nil for an edge without a label.
     package let edgeLabels: [TextMeasurement?]
-    package let graph: LayoutGraph
+    /// One per cluster; nil for a cluster with an empty title.
+    package let clusterTitles: [TextMeasurement?]
+    /// Each node's drawn size and outline, in model order.
+    package let shapes: [LayoutNodeInput]
     package let layout: PositionedLayout
     package let report: AdaptationReport
 
     package init(
-        _ model: FlowchartModel, _ nodeLabels: [TextMeasurement], _ edgeLabels: [TextMeasurement?], _ graph: LayoutGraph,
-        _ layout: PositionedLayout, _ report: AdaptationReport
+        _ model: FlowchartModel, _ nodeLabels: [TextMeasurement], _ edgeLabels: [TextMeasurement?],
+        _ clusterTitles: [TextMeasurement?], _ shapes: [LayoutNodeInput], _ layout: PositionedLayout, _ report: AdaptationReport
     ) {
         self.model = model
         self.nodeLabels = nodeLabels
         self.edgeLabels = edgeLabels
-        self.graph = graph
+        self.clusterTitles = clusterTitles
+        self.shapes = shapes
         self.layout = layout
         self.report = report
     }
 }
 
-/// A plan, or why there is none. `tooLarge` is set when the layout's size cap stopped it (`MF3006`).
+/// A plan, or why there is none. `tooLarge` is set when the diagram is over the layout's size cap
+/// (`MF3006`). Otherwise `error` is "stopped" when the ``Control`` stopped the work, or says what was
+/// wrong with the layout's input (a bug: an internal error).
 package struct PlanOutcome: Sendable {
     package let planned: PlannedLayout?
     package let error: String?
@@ -83,15 +93,11 @@ package struct Planner: Sendable {
     /// Measures, sizes and lays out `model`. Calls `measurer` at most once. When `control` stops the
     /// work, the outcome has no plan and ``Control/stopReason`` says why.
     package func run(_ model: FlowchartModel, _ measurer: any TextMeasurer, _ control: Control = Control()) -> PlanOutcome {
-        // The layout's size cap depends only on the edges' ends and lengths, so it is checked before
-        // anything is measured: a diagram too large to lay out costs no measuring.
-        let options = Self.layoutOptions(theme.metrics)
-        let needed = LayeredLayout.layerNodeCount(model.nodes.count, Self.edgeInputs(model, []))
-        if needed > options.maxLayerNodes {
-            return PlanOutcome(
-                nil, "too many nodes and bend points to lay out (\(needed))",
-                tooLarge: TooLarge(needed, options.maxLayerNodes)
-            )
+        // The layout's size cap counts nodes, clusters and edges, so it is checked before anything
+        // is measured: a diagram too large to lay out costs no measuring.
+        let items = model.nodes.count + model.clusters.count + model.edges.count
+        if items > PeleLayout.maxItems {
+            return PlanOutcome(nil, "too many nodes, clusters and edges to lay out (\(items))", tooLarge: TooLarge(items, PeleLayout.maxItems))
         }
         let batch = Self.labelBatch(model, theme.metrics)
         if !control.charge(batch.requests.count) { return PlanOutcome(nil, "stopped") }
@@ -105,9 +111,9 @@ package struct Planner: Sendable {
         }
         let measured = measurements ?? []
 
-        // Planner slot. Milestone 1 applies no adaptations. Later rules (fit to width, re-wrapping
-        // labels from their break widths, a narrower wrap width measured once more, direction by
-        // fit) go here, re-measuring at most twice more, and are listed in the report.
+        // Planner slot. No adaptations yet. Later rules (fit to width, re-wrapping labels from their
+        // break widths, a narrower wrap width measured once more, direction by fit) go here,
+        // re-measuring at most twice more, and are listed in the report.
         let adaptations: [String] = []
 
         var nodeLabels: [TextMeasurement] = []
@@ -119,13 +125,20 @@ package struct Planner: Sendable {
             let r = batch.edgeRequest[e]
             edgeLabels.append(r < 0 ? nil : measured[r])
         }
-        let graph = Self.layoutGraph(model, nodeLabels, edgeLabels, theme)
-        if let invalid = LayoutValidation.validate(graph, options) { return PlanOutcome(nil, "invalid layout input: \(invalid)") }
-        let outcome = LayeredLayout().layout(graph, options, control)
-        guard let layout = outcome.layout else {
-            return PlanOutcome(nil, outcome.error ?? "layout failed", tooLarge: outcome.tooLarge)
+        var titles: [TextMeasurement?] = []
+        titles.reserveCapacity(model.clusters.count)
+        for j in model.clusters.indices {
+            let r = batch.clusterRequest[j]
+            titles.append(r < 0 ? nil : measured[r])
         }
-        return PlanOutcome(PlannedLayout(model, nodeLabels, edgeLabels, graph, layout, AdaptationReport(adaptations, fallback)), nil)
+        var shapes: [LayoutNodeInput] = []
+        shapes.reserveCapacity(model.nodes.count)
+        for i in model.nodes.indices {
+            shapes.append(Self.nodeInput(model.nodes[i].shape, nodeLabels[i].width, nodeLabels[i].height, theme))
+        }
+        let outcome = LayoutFlowchart.layout(model, shapes, edgeLabels, titles, theme, control)
+        guard let layout = outcome.layout else { return PlanOutcome(nil, outcome.error ?? "layout failed") }
+        return PlanOutcome(PlannedLayout(model, nodeLabels, edgeLabels, titles, shapes, layout, AdaptationReport(adaptations, fallback)), nil)
     }
 
     /// A `TextRequest` compared as Kotlin's `TextRequest.equals` does: text by UTF-16 code units (Swift's
@@ -146,6 +159,7 @@ package struct Planner: Sendable {
     }
 
     /// The measure batch: one request per distinct (text, wrap width), size from the theme.
+    /// Cluster titles do not wrap (Pele and Mermaid give them the room they need).
     package static func labelBatch(_ model: FlowchartModel, _ metrics: ThemeMetrics) -> LabelBatch {
         var requests: [TextRequest] = []
         var index: [RequestKey: Int] = [:] // lookup only, never iterated
@@ -166,7 +180,13 @@ package struct Planner: Sendable {
             let label = edge.label
             edgeRequest.append(label.map { add(TextRequest($0, size: metrics.fontSize, maxWidth: metrics.edgeLabelMaxWidth)) } ?? -1)
         }
-        return LabelBatch(requests, nodeRequest, edgeRequest)
+        var clusterRequest: [Int] = []
+        clusterRequest.reserveCapacity(model.clusters.count)
+        for cluster in model.clusters {
+            let title = cluster.title
+            clusterRequest.append(title.isEmpty ? -1 : add(TextRequest(title, size: metrics.fontSize, maxWidth: Double.infinity)))
+        }
+        return LabelBatch(requests, nodeRequest, edgeRequest, clusterRequest)
     }
 
     /// The measurer's answer, or nil if it is unusable (all or nothing).
@@ -184,52 +204,6 @@ package struct Planner: Sendable {
     }
 
     private static func isSize(_ v: Double) -> Bool { v.isFinite && v >= 0.0 && v <= LayoutValidation.maxSize }
-
-    package static func layoutOptions(_ metrics: ThemeMetrics) -> LayoutOptions {
-        LayoutOptions(
-            nodeSpacing: metrics.nodeSpacing,
-            rankSpacing: metrics.rankSpacing,
-            edgeSpacing: metrics.edgeSpacing,
-            padding: metrics.diagramPadding,
-            selfLoopSize: metrics.selfLoopSize
-        )
-    }
-
-    package static func layoutGraph(
-        _ model: FlowchartModel,
-        _ nodeLabels: [TextMeasurement],
-        _ edgeLabels: [TextMeasurement?],
-        _ theme: Theme
-    ) -> LayoutGraph {
-        var nodes: [LayoutNodeInput] = []
-        nodes.reserveCapacity(model.nodes.count)
-        for i in model.nodes.indices {
-            nodes.append(nodeInput(model.nodes[i].shape, nodeLabels[i].width, nodeLabels[i].height, theme))
-        }
-        return LayoutGraph(model.direction, nodes, edgeInputs(model, edgeLabels))
-    }
-
-    /// The layout's edges, between node indices. Without `edgeLabels` (empty), no edge has a label.
-    private static func edgeInputs(_ model: FlowchartModel, _ edgeLabels: [TextMeasurement?]) -> [LayoutEdgeInput] {
-        // Keyed by UTF-16 code units, as the parser keys ids (conformance/README.md, parser choice 12).
-        var ids: [[UInt16]: Int] = [:] // lookup only, never iterated
-        for i in model.nodes.indices { ids[Array(model.nodes[i].id.utf16)] = i }
-        var edges: [LayoutEdgeInput] = []
-        edges.reserveCapacity(model.edges.count)
-        for e in model.edges.indices {
-            let edge = model.edges[e]
-            let label = e < edgeLabels.count ? edgeLabels[e] : nil
-            let from = ids[Array(edge.from.utf16)] ?? -1
-            let to = ids[Array(edge.to.utf16)] ?? -1
-            edges.append(
-                LayoutEdgeInput(
-                    from, to, edge.length, label != nil,
-                    label?.width ?? 0.0, label?.height ?? 0.0
-                )
-            )
-        }
-        return edges
-    }
 
     /// A node's size from its measured label, following Mermaid 12.2.0's neo-look shape code.
     /// The stadium uses an exact circle where Mermaid uses a 49-segment polygon (its

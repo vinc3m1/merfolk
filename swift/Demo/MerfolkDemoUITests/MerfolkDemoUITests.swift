@@ -1,10 +1,10 @@
 import XCTest
 
 /// Drives the demo app on the iOS Simulator: every diagram reaches ready in both variants, a tap
-/// reports the element id, a dark-mode switch repaints with zero re-layouts, and the Stream button
-/// draws a chart as it is typed out.
+/// reports the element id (a subgraph's too), a dark-mode switch repaints with zero re-layouts, and
+/// the Stream button draws a chart as it is typed out.
 final class MerfolkDemoUITests: XCTestCase {
-    static let sampleIds = ["shapes", "lr", "bt", "rl", "labels"]
+    static let sampleIds = ["shapes", "lr", "bt", "rl", "labels", "subgraphs"]
 
     override func setUp() {
         continueAfterFailure = false
@@ -57,6 +57,29 @@ final class MerfolkDemoUITests: XCTestCase {
             XCTAssertTrue(waitForLabel(app.staticTexts["last-tap"], prefix: "\(title): node:D (Diamond)"), app.staticTexts["last-tap"].label)
             let edgeLabel = app.descendants(matching: .any)["edge:D->E#0"]
             XCTAssertEqual(edgeLabel.label, "Diamond to Circle: yes")
+            app.terminate()
+        }
+    }
+
+    @MainActor
+    func testATapInASubgraphAwayFromItsNodesReportsTheSubgraph() {
+        for (variant, title) in [("uikit", "UIKit"), ("swiftui", "SwiftUI")] {
+            let app = launch(["-variant", variant, "-sample", "subgraphs", "-dark", "NO"])
+            XCTAssertTrue(waitForLabel(app.staticTexts["status:\(variant):subgraphs"], prefix: variant == "uikit" ? "MermaidUIView · ready" : "MermaidView · ready"))
+            // The subgraph is exposed to accessibility, read before the nodes in it.
+            let checkout = app.descendants(matching: .any)["cluster:checkout"]
+            XCTAssertTrue(checkout.waitForExistence(timeout: 5), "\(variant): cluster:checkout is exposed to accessibility")
+            XCTAssertEqual(checkout.label, "Checkout")
+            // Just inside its bottom-left corner: no node or edge there, so the tap is the subgraph's.
+            checkout.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 1)).withOffset(CGVector(dx: 6, dy: -6)).tap()
+            XCTAssertTrue(waitForLabel(app.staticTexts["last-tap"], prefix: "\(title): cluster:checkout (Checkout)"), app.staticTexts["last-tap"].label)
+            // A node inside it still wins.
+            app.descendants(matching: .any)["node:pay"].tap()
+            XCTAssertTrue(waitForLabel(app.staticTexts["last-tap"], prefix: "\(title): node:pay (Take payment)"), app.staticTexts["last-tap"].label)
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "\(variant)-subgraphs"
+            shot.lifetime = .keepAlways
+            add(shot)
             app.terminate()
         }
     }

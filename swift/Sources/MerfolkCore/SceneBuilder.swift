@@ -1,9 +1,23 @@
 // Builds the scene from a planned layout: internal tier (`package` access, Kotlin's @MerfolkInternal).
 // Port changes line by line to SceneBuilder.kt. Arithmetic and sqrt only (tools/check-float-ops.sh).
+//
+// Edges are drawn as Pele draws them: `routePath` turns a route into curves, leaving room at the
+// end for the arrowhead, and `loopPath` draws a self-loop. The arrowhead is merfolk's (neo's
+// `pointEnd-margin` marker).
+//
+// Swift notes: ids are keyed by their UTF-16 code units, as the parser keys them. Kotlin's
+// `sortedWith` is stable; the sorts here go through StableSort, with comparators that break every
+// tie, so any correct sort would agree.
 
 package enum SceneBuilder {
     /// Label text weight. Mermaid's flowchart labels use the regular weight.
     package static let labelWeight = 400
+
+    /// How many straight pieces each curve of an edge becomes in its hit shape.
+    package static let curvePieces = 8
+
+    /// How far the patch behind a cluster title that an edge runs through reaches past the text.
+    package static let titlePatch = 2.0
 
     /// The scene for `planned`. Charges `control` one unit per element; once it says stop, the rest is
     /// left out, so check ``Control/stopReason`` before using the scene (``Merfolk/scene(_:_:_:control:)`` does).
@@ -13,31 +27,93 @@ package enum SceneBuilder {
         let g = theme.geometry
         let lineColor = ColorRef.token(Tokens.lineColor)
         let textColor = ColorRef.token(Tokens.nodeTextColor)
+        let shadow = ColorRef.token(Tokens.shadowColor)
+        let sx = g.shadowOffsetX
+        let sy = g.shadowOffsetY
+        let nn = model.nodes.count
+        let nc = model.clusters.count
 
+        // Ends by id: a node i is i, a cluster j is nodes + j.
+        var endIndex: [[UInt16]: Int] = [:] // lookup only, never iterated
+        for i in 0..<nn { endIndex[Array(model.nodes[i].id.utf16)] = i }
+        for j in 0..<nc { endIndex[Array(model.clusters[j].id.utf16)] = nn + j }
+        var clusterIndex: [[UInt16]: Int] = [:] // lookup only, never iterated
+        for j in 0..<nc { clusterIndex[Array(model.clusters[j].id.utf16)] = j }
+
+        var clusterOps: [DrawOp] = []
         var edgeOps: [DrawOp] = []
+        var titleOps: [DrawOp] = []
         var labelOps: [DrawOp] = []
         var nodeOps: [DrawOp] = []
         var nodeElements: [SceneElement] = []
         var edgeElements: [SceneElement] = []
+        var clusterElements: [SceneElement] = []
+        let reading = readingOrder(model, layout)
 
-        // Reading order: nodes by rank, then position in the rank, then model order; then edges in
-        // model order.
-        var readingOrder: [Int] = []
-        readingOrder.reserveCapacity(model.nodes.count)
-        for i in model.nodes.indices { readingOrder.append(i) }
-        let sortedReading = readingOrder.sorted { a, b in
-            let na = layout.nodes[a]
-            let nb = layout.nodes[b]
-            if na.rank != nb.rank {
-                return na.rank < nb.rank
-            } else if na.order != nb.order {
-                return na.order < nb.order
-            } else {
-                return a < b
+        // Clusters, outer before inner: by depth, then last closed first (Pele's order).
+        let slot = colorSlots(model)
+        var depth = [Int](repeating: 0, count: nc)
+        for j in 0..<nc {
+            var d = 0
+            var p = model.clusters[j].parent
+            while let parent = p, d <= nc {
+                d += 1
+                guard let k = clusterIndex[Array(parent.utf16)] else { break }
+                p = model.clusters[k].parent
             }
+            depth[j] = d
         }
-        var nodeReading = [Int](repeating: 0, count: model.nodes.count)
-        for k in sortedReading.indices { nodeReading[sortedReading[k]] = k }
+        var sortedClusters: [Int] = []
+        sortedClusters.reserveCapacity(nc)
+        for j in stride(from: nc - 1, through: 0, by: -1) { sortedClusters.append(j) }
+        StableSort.sort(&sortedClusters, 0, sortedClusters.count) { a, b in
+            depth[a] != depth[b] ? (depth[a] < depth[b] ? -1 : 1) : (b < a ? -1 : b > a ? 1 : 0)
+        }
+        for j in sortedClusters {
+            if !control.charge(1) { break }
+            let cluster = model.clusters[j]
+            let placed = layout.clusters[j]
+            let box = placed.box
+            let fill = ColorRef.token(Tokens.clusterFill(slot[j]))
+            var ops: [DrawOp] = []
+            ops.reserveCapacity(3)
+            ops.append(.rect(DrawOp.Rect(box.x + sx, box.y + sy, box.width, box.height, 0.0, shadow, nil)))
+            ops.append(
+                .rect(
+                    DrawOp.Rect(
+                        box.x, box.y, box.width, box.height, 0.0, fill,
+                        Stroke(ColorRef.token(Tokens.clusterBorder(slot[j])), g.clusterStrokeWidth, [])
+                    )
+                )
+            )
+            if let title = planned.clusterTitles[j] {
+                let text = text(cluster.title, title, placed.titleX, placed.titleY, theme, ColorRef.token(Tokens.titleColor))
+                if placed.titleOverEdges {
+                    // An edge runs through the title wherever it goes: draw it over the edges, on a
+                    // patch of the cluster's fill, so the line stops short of the letters.
+                    let b = text.box
+                    let patch = DrawOp.rect(DrawOp.Rect(b.x - titlePatch, b.y, b.width + 2 * titlePatch, b.height, 0.0, fill, nil))
+                    titleOps.append(.group(DrawOp.Group(cluster.elementId, [patch, .text(text)])))
+                } else {
+                    ops.append(.text(text))
+                }
+            }
+            clusterOps.append(.group(DrawOp.Group(cluster.elementId, ops)))
+        }
+
+        // How far from each side of each node and cluster its edges start to turn: as far as the
+        // largest arrowhead there needs, so that none turns sooner than its neighbour (Pele's sideReach).
+        var reach: [Int: Double] = [:] // lookup only, never iterated
+        let arrowReach = g.arrowLength + LEAD
+        for e in model.edges.indices {
+            let edge = model.edges[e]
+            let routed = layout.edges[e]
+            if routed.loop >= 0 || routed.points.count < 2 || edge.head != .arrow || routed.endSide < 0 { continue }
+            guard let to = endIndex[Array(edge.to.utf16)] else { continue }
+            let key = to * 4 + routed.endSide
+            if arrowReach > (reach[key] ?? 0.0) { reach[key] = arrowReach }
+        }
+        func reachOf(_ end: Int, _ side: Int) -> Double { side >= 0 && end >= 0 ? (reach[end * 4 + side] ?? 0.0) : 0.0 }
 
         for e in model.edges.indices {
             if !control.charge(1) { break }
@@ -45,43 +121,54 @@ package enum SceneBuilder {
             let routed = layout.edges[e]
             let width = edge.stroke == .thick ? g.thickStrokeWidth : g.strokeWidth
             let dash = edge.stroke == .dotted ? [g.dottedDash, g.dottedGap] : []
-            let points = routed.points
+            let arrow = edge.head == .arrow
+            let trim = arrow ? g.arrowLineInset : 0.0
+            let from = endIndex[Array(edge.from.utf16)] ?? -1
+            let to = endIndex[Array(edge.to.utf16)] ?? -1
+            let path: EdgePath?
+            if routed.loop >= 0 {
+                path = loop(from, routed, layout, nn, theme, trim)
+            } else if routed.points.count >= 2 && routed.axes.count == routed.points.count {
+                var route = [Double](repeating: 0.0, count: routed.points.count * 3)
+                for k in routed.points.indices {
+                    route[3 * k] = routed.points[k].x
+                    route[3 * k + 1] = routed.points[k].y
+                    route[3 * k + 2] = Double(routed.axes[k])
+                }
+                path = routePath(route, nil, 0.0, trim, startReach: reachOf(from, routed.startSide), endReach: reachOf(to, routed.endSide))
+            } else {
+                path = nil
+            }
             var ops: [DrawOp] = []
-            var linePoints = points
-            var boundsPoints = points
-            if edge.head == .arrow && points.count >= 2 {
-                let tip = points[points.count - 1]
-                let before = points[points.count - 2]
-                let dx = tip.x - before.x
-                let dy = tip.y - before.y
-                let len = (dx * dx + dy * dy).squareRoot()
-                if len > 0.0 {
-                    let ux = dx / len
-                    let uy = dy / len
-                    let inset = g.arrowLineInset < len ? g.arrowLineInset : len
-                    linePoints[linePoints.count - 1] = Point(tip.x - ux * inset, tip.y - uy * inset)
-                    let baseX = tip.x - ux * g.arrowLength
-                    let baseY = tip.y - uy * g.arrowLength
+            ops.reserveCapacity(2)
+            var hitPoints: [Point] = []
+            var boundsPoints: [Point] = []
+            if let path {
+                ops.append(.path(DrawOp.Path(commands(path, &hitPoints), nil, Stroke(lineColor, width, dash))))
+                boundsPoints.append(contentsOf: hitPoints)
+                if arrow {
+                    let tipX = path.ex
+                    let tipY = path.ey
+                    let baseX = tipX - path.edx * g.arrowLength
+                    let baseY = tipY - path.edy * g.arrowLength
                     let half = g.arrowWidth / 2.0
-                    let leftX = baseX - uy * half
-                    let leftY = baseY + ux * half
-                    let rightX = baseX + uy * half
-                    let rightY = baseY - ux * half
-                    ops.append(polyline(linePoints, nil, Stroke(lineColor, width, dash)))
-                    var arrow: [PathCommand] = []
-                    arrow.reserveCapacity(4)
-                    arrow.append(.moveTo(x: tip.x, y: tip.y))
-                    arrow.append(.lineTo(x: leftX, y: leftY))
-                    arrow.append(.lineTo(x: rightX, y: rightY))
-                    arrow.append(.close)
-                    ops.append(.path(DrawOp.Path(arrow, lineColor, nil)))
+                    let leftX = baseX - path.edy * half
+                    let leftY = baseY + path.edx * half
+                    let rightX = baseX + path.edy * half
+                    let rightY = baseY - path.edx * half
+                    var head: [PathCommand] = []
+                    head.reserveCapacity(4)
+                    head.append(.moveTo(x: tipX, y: tipY))
+                    head.append(.lineTo(x: leftX, y: leftY))
+                    head.append(.lineTo(x: rightX, y: rightY))
+                    head.append(.close)
+                    ops.append(.path(DrawOp.Path(head, lineColor, nil)))
+                    // The line stops short of the tip, under the arrowhead; the hit shape reaches it.
+                    hitPoints.append(Point(tipX, tipY))
+                    boundsPoints.append(Point(tipX, tipY))
                     boundsPoints.append(Point(leftX, leftY))
                     boundsPoints.append(Point(rightX, rightY))
-                } else {
-                    ops.append(polyline(linePoints, nil, Stroke(lineColor, width, dash)))
                 }
-            } else {
-                ops.append(polyline(linePoints, nil, Stroke(lineColor, width, dash)))
             }
             edgeOps.append(.group(DrawOp.Group(edge.elementId, ops)))
 
@@ -93,34 +180,31 @@ package enum SceneBuilder {
                 labelGroup.append(
                     .rect(DrawOp.Rect(label.x, label.y, label.width, label.height, 0.0, ColorRef.token(Tokens.edgeLabelBackground), nil))
                 )
-                labelGroup.append(text(edgeLabel, measured, label.x + label.width / 2.0, label.y + label.height / 2.0, theme, textColor))
+                labelGroup.append(
+                    .text(text(edgeLabel, measured, label.x + label.width / 2.0, label.y + label.height / 2.0, theme, textColor))
+                )
                 labelOps.append(.group(DrawOp.Group(edge.elementId, labelGroup)))
                 boundsPoints.append(Point(label.x, label.y))
                 boundsPoints.append(Point(label.x + label.width, label.y + label.height))
             }
-            let fromLabel = labelOf(model, edge.from)
-            let toLabel = labelOf(model, edge.to)
-            var spoken = "\(fromLabel) to \(toLabel)"
+            var spoken = endLabel(model, from) + " to " + endLabel(model, to)
             if let edgeLabel = edge.label { spoken = spoken + ": " + speakable(edgeLabel) }
             edgeElements.append(
                 SceneElement(
                     edge.elementId, .edge, boundsOf(boundsPoints),
-                    .polyline(HitShape.Polyline(points, width / 2.0)), label, spoken,
-                    model.nodes.count + e, nil, edge.range
+                    .polyline(HitShape.Polyline(hitPoints, width / 2.0)), label, spoken,
+                    reading[nn + nc + e], nil, edge.range
                 )
             )
         }
 
-        let sx = g.shadowOffsetX
-        let sy = g.shadowOffsetY
         let fill = ColorRef.token(Tokens.mainBkg)
-        let shadow = ColorRef.token(Tokens.shadowColor)
         let border = Stroke(ColorRef.token(Tokens.nodeBorder), g.strokeWidth, [])
         for i in model.nodes.indices {
             if !control.charge(1) { break }
             let node = model.nodes[i]
             let placed = layout.nodes[i]
-            let input = planned.graph.nodes[i]
+            let input = planned.shapes[i]
             let x = placed.centerX - placed.width / 2.0
             let y = placed.centerY - placed.height / 2.0
             var ops: [DrawOp] = []
@@ -147,49 +231,303 @@ package enum SceneBuilder {
                 ops.append(.rect(DrawOp.Rect(x, y, placed.width, placed.height, r, fill, border)))
                 hit = .roundedRect(HitShape.RoundedRect(Box(x, y, placed.width, placed.height), r))
             }
-            ops.append(text(node.label, planned.nodeLabels[i], placed.centerX, placed.centerY, theme, textColor))
+            ops.append(.text(text(node.label, planned.nodeLabels[i], placed.centerX, placed.centerY, theme, textColor)))
             nodeOps.append(.group(DrawOp.Group(node.elementId, ops)))
             nodeElements.append(
                 SceneElement(
                     node.elementId, .node, Box(x, y, placed.width, placed.height), hit, nil,
-                    speakable(node.label), nodeReading[i], nil, node.range
+                    speakable(node.label), reading[i], parentId(model, node.parent, clusterIndex), node.range
+                )
+            )
+        }
+
+        for j in 0..<nc {
+            if !control.charge(1) { break }
+            let cluster = model.clusters[j]
+            let box = layout.clusters[j].box
+            clusterElements.append(
+                SceneElement(
+                    cluster.elementId, .cluster, box, .roundedRect(HitShape.RoundedRect(box, 0.0)), nil,
+                    speakable(cluster.title), reading[nn + j], parentId(model, cluster.parent, clusterIndex), cluster.range
                 )
             )
         }
 
         var ops: [DrawOp] = []
-        ops.reserveCapacity(edgeOps.count + labelOps.count + nodeOps.count)
+        ops.reserveCapacity(clusterOps.count + edgeOps.count + titleOps.count + labelOps.count + nodeOps.count)
+        ops.append(contentsOf: clusterOps)
         ops.append(contentsOf: edgeOps)
+        ops.append(contentsOf: titleOps)
         ops.append(contentsOf: labelOps)
         ops.append(contentsOf: nodeOps)
         var elements: [SceneElement] = []
-        elements.reserveCapacity(nodeElements.count + edgeElements.count)
+        elements.reserveCapacity(nodeElements.count + edgeElements.count + clusterElements.count)
         elements.append(contentsOf: nodeElements)
         elements.append(contentsOf: edgeElements)
+        elements.append(contentsOf: clusterElements)
         return Scene(layout.width, layout.height, theme.light, theme.dark, ops, elements, planned.report)
+    }
+
+    /// A self-loop's path (`loopPath`) on the node or cluster at `end`, with `trim` left for its arrowhead.
+    private static func loop(
+        _ end: Int, _ routed: PositionedEdge, _ layout: PositionedLayout, _ nn: Int, _ theme: Theme, _ trim: Double
+    ) -> EdgePath? {
+        if end < 0 { return nil }
+        let c = CNode(0.0, 0.0, -1)
+        let w: Double
+        let h: Double
+        if end < nn {
+            let node = layout.nodes[end]
+            c.x = node.centerX
+            c.y = node.centerY
+            w = node.width
+            h = node.height
+        } else {
+            let box = layout.clusters[end - nn].box
+            c.x = box.x + box.width / 2
+            c.y = box.y + box.height / 2
+            w = box.width
+            h = box.height
+        }
+        // The label was placed by the layout; this edge only carries the path.
+        return loopPath(c, w, h, routed.loop, routed.loopSideways, theme.metrics.selfLoopSize, trim, CEdge(end, end))
+    }
+
+    /// `path` as scene commands, adding the points of its hit shape to `hit`: each curve becomes
+    /// ``curvePieces`` straight pieces. A quadratic curve (only a stepped route has them) becomes the
+    /// cubic that draws the same curve.
+    private static func commands(_ path: EdgePath, _ hit: inout [Point]) -> [PathCommand] {
+        var out: [PathCommand] = []
+        out.reserveCapacity(path.ops.count)
+        let args = path.args
+        var a = 0
+        var atX = 0.0
+        var atY = 0.0
+        for op in path.ops {
+            switch op {
+            case PathOp.MOVE, PathOp.LINE:
+                guard a + 2 <= args.count else { return out }
+                let x = args[a]
+                let y = args[a + 1]
+                a += 2
+                out.append(op == PathOp.MOVE ? .moveTo(x: x, y: y) : .lineTo(x: x, y: y))
+                hit.append(Point(x, y))
+                atX = x
+                atY = y
+            case PathOp.CUBIC, PathOp.QUAD:
+                let x1: Double
+                let y1: Double
+                let x2: Double
+                let y2: Double
+                let x: Double
+                let y: Double
+                if op == PathOp.CUBIC {
+                    guard a + 6 <= args.count else { return out }
+                    x1 = args[a]
+                    y1 = args[a + 1]
+                    x2 = args[a + 2]
+                    y2 = args[a + 3]
+                    x = args[a + 4]
+                    y = args[a + 5]
+                    a += 6
+                } else {
+                    guard a + 4 <= args.count else { return out }
+                    let qx = args[a]
+                    let qy = args[a + 1]
+                    x = args[a + 2]
+                    y = args[a + 3]
+                    a += 4
+                    x1 = atX + (qx - atX) * 2.0 / 3.0
+                    y1 = atY + (qy - atY) * 2.0 / 3.0
+                    x2 = x + (qx - x) * 2.0 / 3.0
+                    y2 = y + (qy - y) * 2.0 / 3.0
+                }
+                out.append(.cubicTo(x1: x1, y1: y1, x2: x2, y2: y2, x: x, y: y))
+                for k in 1...curvePieces {
+                    let t = Double(k) / Double(curvePieces)
+                    let u = 1.0 - t
+                    let b0 = u * u * u
+                    let b1 = 3.0 * u * u * t
+                    let b2 = 3.0 * u * t * t
+                    let b3 = t * t * t
+                    hit.append(Point(b0 * atX + b1 * x1 + b2 * x2 + b3 * x, b0 * atY + b1 * y1 + b2 * y2 + b3 * y))
+                }
+                atX = x
+                atY = y
+            default:
+                // routePath and loopPath make no other command.
+                return out
+            }
+        }
+        return out
+    }
+
+    /// Each cluster's colour slot, as Mermaid 12.2.0 numbers them (`flowDb.getData`): a pre-order walk
+    /// of the cluster tree, top-level clusters and each cluster's children in model order, mod
+    /// ``Tokens/clusterSlots``. Mermaid's `subGraphs` list closes inner subgraphs first; the walk
+    /// gives the order they appear in the source.
+    package static func colorSlots(_ model: FlowchartModel) -> [Int] {
+        let nc = model.clusters.count
+        var index: [[UInt16]: Int] = [:] // lookup only, never iterated
+        for j in 0..<nc { index[Array(model.clusters[j].id.utf16)] = j }
+        var children = [[Int]](repeating: [], count: nc)
+        var roots: [Int] = []
+        for j in 0..<nc {
+            let k = model.clusters[j].parent.flatMap { index[Array($0.utf16)] }
+            if let k { children[k].append(j) } else { roots.append(j) }
+        }
+        var slot = [Int](repeating: 0, count: nc)
+        var seen = [Bool](repeating: false, count: nc)
+        var next = 0
+        var stack: [Int] = []
+        for r in roots.indices.reversed() { stack.append(roots[r]) }
+        while let j = stack.popLast() {
+            if seen[j] { continue }
+            seen[j] = true
+            slot[j] = next % Tokens.clusterSlots
+            next += 1
+            let kids = children[j]
+            for k in kids.indices.reversed() { stack.append(kids[k]) }
+        }
+        return slot
+    }
+
+    /// Reading positions, indexed by element: nodes (0 until nodes), then clusters, then edges.
+    ///
+    /// Each cluster is read before what it holds, and what is directly inside the diagram or a cluster
+    /// is read in rows along its flow: items whose extents along the flow overlap share a row (a rank,
+    /// for nodes), rows go first to last in the flow's direction, and within a row items go left to
+    /// right (top to bottom when the flow runs across); ties go to model order, nodes before clusters.
+    /// Edges come after every node and cluster, in model order.
+    package static func readingOrder(_ model: FlowchartModel, _ layout: PositionedLayout) -> [Int] {
+        let nn = model.nodes.count
+        let nc = model.clusters.count
+        var clusterIndex: [[UInt16]: Int] = [:] // lookup only, never iterated
+        for j in 0..<nc { clusterIndex[Array(model.clusters[j].id.utf16)] = j }
+        // Children of the diagram (level nc) and of each cluster (level j), as items: a node i is i,
+        // a cluster j is nodes + j.
+        var levels = [[Int]](repeating: [], count: nc + 1)
+        for i in 0..<nn {
+            let level = model.nodes[i].parent.map { clusterIndex[Array($0.utf16)] ?? nc } ?? nc
+            levels[level].append(i)
+        }
+        for j in 0..<nc {
+            let level = model.clusters[j].parent.map { clusterIndex[Array($0.utf16)] ?? nc } ?? nc
+            levels[level].append(nn + j)
+        }
+        var lead = [Double](repeating: 0.0, count: nn + nc)
+        var trail = [Double](repeating: 0.0, count: nn + nc)
+        var cross = [Double](repeating: 0.0, count: nn + nc)
+        func measure(_ item: Int, _ dir: FlowDirection) {
+            let left: Double
+            let top: Double
+            let w: Double
+            let h: Double
+            if item < nn {
+                let n = layout.nodes[item]
+                left = n.centerX - n.width / 2
+                top = n.centerY - n.height / 2
+                w = n.width
+                h = n.height
+            } else {
+                let b = layout.clusters[item - nn].box
+                left = b.x
+                top = b.y
+                w = b.width
+                h = b.height
+            }
+            switch dir {
+            case .tb:
+                lead[item] = top
+                trail[item] = top + h
+                cross[item] = left + w / 2
+            case .bt:
+                lead[item] = -(top + h)
+                trail[item] = -top
+                cross[item] = left + w / 2
+            case .lr:
+                lead[item] = left
+                trail[item] = left + w
+                cross[item] = top + h / 2
+            case .rl:
+                lead[item] = -(left + w)
+                trail[item] = -left
+                cross[item] = top + h / 2
+            }
+        }
+        func byIndex(_ a: Int, _ b: Int) -> Int { a < b ? -1 : a > b ? 1 : 0 }
+        var ordered: [[Int]] = []
+        ordered.reserveCapacity(nc + 1)
+        for level in 0...nc {
+            let items = levels[level]
+            let dir = level == nc ? model.direction : layout.clusters[level].direction
+            for item in items { measure(item, dir) }
+            var byLead = items
+            StableSort.sort(&byLead, 0, byLead.count) { a, b in
+                lead[a] != lead[b] ? (lead[a] < lead[b] ? -1 : 1) : byIndex(a, b)
+            }
+            var result: [Int] = []
+            result.reserveCapacity(items.count)
+            var start = 0
+            while start < byLead.count {
+                var end = start + 1
+                var rowEnd = trail[byLead[start]]
+                while end < byLead.count && lead[byLead[end]] < rowEnd {
+                    if trail[byLead[end]] > rowEnd { rowEnd = trail[byLead[end]] }
+                    end += 1
+                }
+                var row = Array(byLead[start..<end])
+                StableSort.sort(&row, 0, row.count) { a, b in
+                    cross[a] != cross[b] ? (cross[a] < cross[b] ? -1 : 1) : byIndex(a, b)
+                }
+                result.append(contentsOf: row)
+                start = end
+            }
+            ordered.append(result)
+        }
+        var position = [Int](repeating: 0, count: nn + nc + model.edges.count)
+        var next = 0
+        // Depth first, with an explicit stack of (level, next child).
+        var stackLevel: [Int] = [nc]
+        var stackAt: [Int] = [0]
+        var visited = [Bool](repeating: false, count: nc)
+        while !stackLevel.isEmpty {
+            let top = stackLevel.count - 1
+            let list = ordered[stackLevel[top]]
+            let at = stackAt[top]
+            if at >= list.count {
+                stackLevel.removeLast()
+                stackAt.removeLast()
+                continue
+            }
+            stackAt[top] = at + 1
+            let item = list[at]
+            position[item] = next
+            next += 1
+            if item >= nn && !visited[item - nn] {
+                visited[item - nn] = true
+                stackLevel.append(item - nn)
+                stackAt.append(0)
+            }
+        }
+        for e in model.edges.indices {
+            position[nn + nc + e] = next
+            next += 1
+        }
+        return position
     }
 
     /// Text centred on (`centerX`, `centerY`); each line centred in the measured box.
     private static func text(
         _ value: String, _ measured: TextMeasurement, _ centerX: Double, _ centerY: Double, _ theme: Theme, _ color: ColorRef
-    ) -> DrawOp {
+    ) -> DrawOp.Text {
         let box = Box(centerX - measured.width / 2.0, centerY - measured.height / 2.0, measured.width, measured.height)
         var lines: [TextLine] = []
         lines.reserveCapacity(measured.lines.count)
         for line in measured.lines {
             lines.append(TextLine(line.start, line.end, box.x + (box.width - line.width) / 2.0, box.y + line.baseline, line.width))
         }
-        return .text(DrawOp.Text(value, theme.metrics.fontSize, labelWeight, color, box, lines))
-    }
-
-    private static func polyline(_ points: [Point], _ fill: ColorRef?, _ stroke: Stroke?) -> DrawOp {
-        var commands: [PathCommand] = []
-        commands.reserveCapacity(points.count)
-        for k in points.indices {
-            let p = points[k]
-            commands.append(k == 0 ? .moveTo(x: p.x, y: p.y) : .lineTo(x: p.x, y: p.y))
-        }
-        return .path(DrawOp.Path(commands, fill, stroke))
+        return DrawOp.Text(value, theme.metrics.fontSize, labelWeight, color, box, lines)
     }
 
     private static func polygon(_ points: [Point], _ fill: ColorRef?, _ stroke: Stroke?) -> DrawOp {
@@ -229,12 +567,16 @@ package enum SceneBuilder {
         return Box(minX, minY, maxX - minX, maxY - minY)
     }
 
-    /// Ids compared by UTF-16 code units, as Kotlin's `==` compares them.
-    private static func labelOf(_ model: FlowchartModel, _ id: String) -> String {
-        for node in model.nodes {
-            if node.id.utf16.elementsEqual(id.utf16) { return speakable(node.label) }
-        }
-        return id
+    /// What an edge end is read as: a node's label or a cluster's title.
+    private static func endLabel(_ model: FlowchartModel, _ end: Int) -> String {
+        if end < 0 { return "" }
+        if end < model.nodes.count { return speakable(model.nodes[end].label) }
+        return speakable(model.clusters[end - model.nodes.count].title)
+    }
+
+    private static func parentId(_ model: FlowchartModel, _ parent: String?, _ clusterIndex: [[UInt16]: Int]) -> String? {
+        guard let parent, let j = clusterIndex[Array(parent.utf16)] else { return nil }
+        return model.clusters[j].elementId
     }
 
     /// Line breaks read as spaces. Works on scalars: a `Character` holding `\r\n` is not `\n`.

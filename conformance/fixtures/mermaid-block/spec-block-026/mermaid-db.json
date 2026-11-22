@@ -1,0 +1,23 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "constructor"
+      ],
+      "columns": -1,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "id": "constructor",
+      "label": "constructor",
+      "type": "na",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": []
+}

@@ -8,8 +8,7 @@
 
 /// One family's conformance hooks.
 protocol FamilyConformance {
-    /// The family's `model` object in `model.json` (its `type` first: `sequence`, `state`, `class`, `er`, `pie`, `gantt`, `mindmap`, `timeline`, `gitGraph`, `journey`, `quadrant`, `xychart`, `radar`).
-    /// The family's `model` object in `model.json` (its `type` first: `sequence`, `state`, `class`, `er`, `pie`, `gantt`, `mindmap`, `timeline`, `gitGraph`, `journey`, `quadrant`, `sankey`).
+    /// The family's `model` object in `model.json` (its `type` first: `sequence`, `state`, `class`, `er`, `pie`, `gantt`, `mindmap`, `timeline`, `gitGraph`, `journey`, `quadrant`, `xychart`, `radar`, `sankey`, `block`).
     func modelJson(_ model: DiagramModel) -> JsonValue
 
     /// The model's element ids in `stream.json`, in the scene's element-table order.
@@ -40,6 +39,7 @@ enum FamilyConformanceHooks {
         case .xyChart: XyChartConformance.hooks
         case .radar: RadarConformance.hooks
         case .sankey: SankeyConformance.hooks
+        case .block: BlockConformance.hooks
         }
     }
 }

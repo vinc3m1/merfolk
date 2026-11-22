@@ -1,0 +1,13 @@
+{
+  "description": "Every block shape at its cell's size in a 3-column grid, with links of each marker between neighbours.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

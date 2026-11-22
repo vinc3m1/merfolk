@@ -1,0 +1,11 @@
+{
+  "description": "style for a block declared after it: Mermaid's database throws (MF1701); lenient mode skips the statement.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

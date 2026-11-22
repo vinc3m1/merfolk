@@ -24,6 +24,7 @@ enum DiagramFamily: String, CaseIterable {
     case xyChart = "xychart"
     case radar = "radar"
     case sankey = "sankey"
+    case block = "block"
 
     var modelType: String { rawValue }
 
@@ -44,6 +45,7 @@ enum DiagramFamily: String, CaseIterable {
         case .xyChart: ["xychart"]
         case .radar: ["radar"]
         case .sankey: ["sankey"]
+        case .block: ["block"]
         }
     }
 

@@ -32,6 +32,7 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-11-22T13:40-08:00 (XY charts and radar charts: their sections below, ranges `MFx640` to `MFx659` (XY chart, no codes of its own) and `MFx660` to `MFx679` (radar chart); new `MF1661` and `MF1662` for what Mermaid's radar database throws on; Kotlin first, then Swift)
 - **Revised**: 2026-11-22T13:05-08:00 (Sankey diagrams: their section below, the range `MFx680` to `MFx699` (`MFx740` to `MFx759` on the branch), new `MF2681` (written `MF2741` on the branch) for a link that would close a loop; Kotlin first, then Swift)
 - **Revised**: 2026-11-22T14:16-08:00 (Sankey review: `linkColor` and `nodeColors` text that is not a colour is kept and drawn as SVG draws it, CSS names khroma lacks are colours; the layout's sorts are charged to the work budget)
+- **Revised**: 2026-11-22T13:00-08:00 (block diagrams: their section below, range `MFx700` to `MFx719` (`MFx640` to `MFx659` on the branch); new `MF1701` and `MF2701` (written `MF1641` and `MF2641` on the branch), for a `style` statement Mermaid's block database throws on and for what Mermaid parses but cannot draw; Kotlin first, then Swift)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Diagnostics.swift`, with the same constants in lower camel case (`NOT_A_FLOWCHART` is `.notAFlowchart`).
 
 ## Severity by mode
@@ -113,6 +114,7 @@ The codes above are shared by every family: a sequence, state, class or ER parse
 | XY chart | `MF1640` to `MF1659` | `MF2640` to `MF2659` | `MF3640` to `MF3659` | `MF4640` to `MF4659` |
 | radar chart | `MF1660` to `MF1679` | `MF2660` to `MF2679` | `MF3660` to `MF3679` | `MF4660` to `MF4679` |
 | Sankey diagram | `MF1680` to `MF1699` | `MF2680` to `MF2699` | `MF3680` to `MF3699` | `MF4680` to `MF4699` |
+| block diagram | `MF1700` to `MF1719` | `MF2700` to `MF2719` | `MF3700` to `MF3719` | `MF4700` to `MF4719` |
 
 The severities by mode follow the shared rows: a family's `MF1xxx` and `MF2001`-like codes are strict-mode errors and lenient warnings, and so on; a family code with other rules says so in its row.
 
@@ -279,3 +281,11 @@ The Sankey parser (`SankeyParser.kt`, `SankeyParser.swift`, on Mermaid 12.2.0's 
 | `MF3004` | The relaxation's sorts are charged too (the length of each list sorted, plus one), so a diagram with high-degree nodes under raised limits stops at `Control.workBudget`. |
 | `MF3002` | Nodes past `maxNodes` (`More than <limit> nodes`). |
 | `MF3003` | Links past `maxEdges` (`More than <limit> links`). |
+### Block diagrams
+
+The block parser (`BlockLexer.kt`, `BlockParser.kt` and the Swift files of the same names, on Mermaid 12.2.0's `block.jison` and `blockDB.ts`) reports the shared codes for syntax: `MF1003` for a token the grammar does not allow (`Expected a block, found 'accTitle', which block diagrams do not take`, `Expected a quoted label after '[', …`, `Expected a closing bracket right after the label, …`, `Expected a block after the link, …`, `'end' does not close a block`, `Expected a block before 'end'`, `Expected 'block-beta' or 'block', …`), `MF1004` for a character no lexer rule of the current state reads (a space inside brackets before or after the label, `->`, a lone `:`), `MF1005` for a quoted text, a statement or a `block` the input ends inside, `MF2008` for keys under `block:` other than `padding`, `MF3002` for blocks past `maxNodes` (`More than <limit> blocks`; a `space:n` counts its n cells), `MF3003` for edges past `maxEdges`, `MF3007` for blocks nested past `maxSubgraphDepth` and `MF3008` for composite blocks past `maxSubgraphs`. Strict mode agrees with Mermaid on all `mermaid-block` fixtures and on generated sources; lenient mode skips the bad statement through the end of its line and lexes again from the next line.
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF1701` | `BlockFamily.STYLE_UNKNOWN_BLOCK` | A `style` statement for a block Mermaid's database does not hold when it runs (declared later, never, or a list of ids, which Mermaid looks up as one id): Mermaid's `addStyle2Node` throws a TypeError, so Mermaid rejects the source. Message: `There is no block '<id>' to style yet`. Lenient mode skips the statement. | the statement |
+| `MF2701` | `BlockFamily.NOT_DRAWN_BY_MERMAID` | A warning in both modes for what Mermaid parses but its renderer throws on, which merfolk draws its own way: `columns 0` (laid out as `columns auto`) and a link to or from a diamond block (Mermaid's diamond has no edge clipping for block diagrams; merfolk clips the link at the diamond). | the statement |

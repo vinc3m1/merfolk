@@ -1,0 +1,90 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "shapes"
+      ],
+      "columns": 1,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [
+        "sq",
+        "rn",
+        "di",
+        "hx",
+        "st",
+        "sr",
+        "lr",
+        "tr"
+      ],
+      "colorIndex": 0,
+      "columns": 4,
+      "id": "shapes",
+      "label": "",
+      "type": "composite",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "sq",
+      "label": "Square",
+      "type": "square",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "rn",
+      "label": "Circle",
+      "type": "circle",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "di",
+      "label": "Diamond",
+      "type": "diamond",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "hx",
+      "label": "Hexagon",
+      "type": "hexagon",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "st",
+      "label": "Stadium",
+      "type": "stadium",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "sr",
+      "label": "Subroutine",
+      "type": "subroutine",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "lr",
+      "label": "Lean",
+      "type": "lean_right",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "tr",
+      "label": "Trapezoid",
+      "type": "trapezoid",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": []
+}

@@ -1,0 +1,9 @@
+{
+  "description": "Smoke test for three basic block shapes rendered one per row: square (`[\"...\"]`), rounded (`(\"...\")`), and circle (`((\"...\"))`).",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/nightly-check/block-types-1-square-rounded-and-circle.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

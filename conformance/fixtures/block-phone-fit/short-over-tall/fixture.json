@@ -1,0 +1,13 @@
+{
+  "description": "A short stadium reflowed right above a taller hexagon: the point halfway between their centres is inside the hexagon, so each end is cut towards the other block's centre and the arrowhead points down into the hexagon (BlockSceneTest checks every link's direction).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

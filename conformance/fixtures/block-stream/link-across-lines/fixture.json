@@ -1,0 +1,9 @@
+{
+  "description": "A link may follow its block on the next line (line breaks are white space): the block is not drawn until the next token shows what follows it, so the cut never moves back.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

@@ -121,6 +121,7 @@ struct ConformanceRulesTests {
             (XyChartFamily.codes, 640, 20),
             (RadarFamily.codes, 660, 20),
             (SankeyFamily.codes, 680, 20),
+            (BlockFamily.codes, 700, 20),
         ]
         for (codes, first, size) in families {
             for code in codes {

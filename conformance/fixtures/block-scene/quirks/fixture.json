@@ -1,0 +1,13 @@
+{
+  "description": "What Mermaid's database keeps, drawn: a chain's block with no id, a block only a class statement made (its links not drawn), a link to the root, a self link, columns wider than the blocks.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

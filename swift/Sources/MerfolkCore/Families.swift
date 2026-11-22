@@ -66,6 +66,9 @@ enum Families {
         case .sankey:
             context = ParseContext(source, mode, limits, control, src, detected)
             result = SankeyFamily.parse(context)
+        case .block:
+            context = ParseContext(source, mode, limits, control, src, detected)
+            result = BlockFamily.parse(context)
         case nil:
             // The type's own config key, if it has one, is where its settings would be.
             let id = detected.mermaidId
@@ -103,6 +106,7 @@ enum Families {
         case .xyChart(let m): XyChartFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
         case .radar(let m): RadarFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
         case .sankey(let m): SankeyFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
+        case .block(let m): BlockFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
         }
     }
 
@@ -124,6 +128,7 @@ enum Families {
         case .xyChart(let m): XyChartFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
         case .radar(let m): RadarFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
         case .sankey(let m): SankeyFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
+        case .block(let m): BlockFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
         }
     }
 
@@ -157,6 +162,8 @@ enum Families {
         case .radar: model
         // Nor does a Sankey diagram: it always flows left to right.
         case .sankey: model
+        // Nor do block diagrams.
+        case .block: model
         }
     }
 
@@ -178,6 +185,7 @@ enum Families {
         case .xyChart: XyChartFamily.supported
         case .radar: RadarFamily.supported
         case .sankey: SankeyFamily.supported
+        case .block: BlockFamily.supported
         }
     }
 
@@ -185,7 +193,7 @@ enum Families {
     static var familyCodes: [DiagnosticCode] {
         SequenceFamily.codes + StateFamily.codes + ClassFamily.codes + ErFamily.codes + PieFamily.codes
             + GanttFamily.codes + MindmapFamily.codes + TimelineFamily.codes + GitGraphFamily.codes + JourneyFamily.codes
-            + QuadrantFamily.codes + XyChartFamily.codes + RadarFamily.codes + SankeyFamily.codes
+            + QuadrantFamily.codes + XyChartFamily.codes + RadarFamily.codes + SankeyFamily.codes + BlockFamily.codes
     }
 
     /// The flowchart's stages 3 to 5: the planner, then the scene builder.

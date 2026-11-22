@@ -68,6 +68,9 @@ public enum class MermaidAdaptationKind(public val id: String) {
      * Sankey diagram with its labels wrapped between the columns.
      */
     FitChart("fitChart"),
+
+    /** A block diagram's grids laid out fewer columns wide, down to one, so its blocks stack down the view. */
+    ReflowColumns("reflowColumns"),
     ;
 
     public companion object {

@@ -1,0 +1,63 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "A1",
+        "B1",
+        "C1",
+        "A2",
+        "B2",
+        "C2"
+      ],
+      "columns": -1,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "id": "A1",
+      "label": "square",
+      "type": "square",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "B1",
+      "label": "rounded",
+      "type": "round",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "C1",
+      "label": "circle",
+      "type": "circle",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "A2",
+      "label": "rect_left_inv_arrow",
+      "type": "rect_left_inv_arrow",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "B2",
+      "label": "diamond",
+      "type": "diamond",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "C2",
+      "label": "hexagon",
+      "type": "hexagon",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": []
+}

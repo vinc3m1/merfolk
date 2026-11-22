@@ -1,0 +1,9 @@
+{
+  "description": "Every prefix of the demo's service map: several blocks on one line are drawn as the next one starts, a block that ends a line once the next line shows no link takes it; ids only grow.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

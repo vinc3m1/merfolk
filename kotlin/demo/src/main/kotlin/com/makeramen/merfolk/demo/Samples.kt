@@ -598,6 +598,50 @@ object Samples {
         ),
     )
 
+    /**
+     * Block diagrams: a service map with spans, a space row, a composite, a block arrow and links;
+     * and the block shapes with every link kind. Mermaid's grid as written; on a phone the grids are
+     * reflowed to fewer columns. Shown after [charts]; not in [all].
+     */
+    val blocks: List<Sample> = listOf(
+        Sample(
+            "block", "Block diagram: columns, spans, a composite and links",
+            """
+            block-beta
+              columns 3
+              Frontend["Web app"]:2 Mobile(["Mobile app"])
+              space:3
+              block:services:3
+                columns 3
+                Gateway{{"API gateway"}} Auth["Auth"] Billing["Billing"]
+              end
+              space arrow<[" "]>(down) space
+              Users[("Users")] Orders[("Orders")] Invoices[("Invoices")]
+              Frontend --> Gateway
+              Mobile --> Gateway
+              Gateway --> Auth
+              Billing -- "charges" --> Invoices
+              classDef store fill:#ecfeff,stroke:#0891b2
+              class Users,Orders,Invoices store
+            """.trimIndent(),
+        ),
+        Sample(
+            "block-shapes", "Block diagram: shapes, arrows and link kinds",
+            """
+            block-beta
+              columns 4
+              a["Square"] b("Round") c(("Circle")) d>"Flag"]
+              e[/"Lean"/] f{"Choice"} g[["Subroutine"]] h(["Stadium"])
+              i<["Next"]>(right) j<["Both"]>(x) space k((("Done")))
+              a --> b
+              b -.-> c
+              c ==> d
+              g --x h
+              style k fill:#dcfce7,stroke:#16a34a
+            """.trimIndent(),
+        ),
+    )
+
     /** Typed out character by character by the demo's Stream button. */
     val streaming: Sample = Sample(
         "stream", "Streaming: typed out as a chat reply would arrive",

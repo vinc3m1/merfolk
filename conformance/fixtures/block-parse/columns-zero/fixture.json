@@ -1,0 +1,13 @@
+{
+  "description": "columns 0 parses, but Mermaid's renderer throws on it: MF2701, laid out as columns auto.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

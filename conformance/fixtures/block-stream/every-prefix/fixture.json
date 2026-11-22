@@ -1,0 +1,9 @@
+{
+  "description": "Every prefix: a statement that ends in a block is drawn once the next token shows nothing extends it, any other once a line break follows it; a composite is drawn as it grows; ids only grow.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

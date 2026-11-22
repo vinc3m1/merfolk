@@ -1,0 +1,14 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/visual-check/nested-redux-dark-color-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/visual-check/nested-redux-dark-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/visual-check/nested-redux-theme.mmd (frontmatter removed)"
+  ],
+  "description": "Nested composite blocks (an \"outer\" container holding two inner containers, plus a top-level sibling) under the \"redux-color\" redux colour theme — verifies the palette applies at more than one nesting depth.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/visual-check/nested-redux-color-theme.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

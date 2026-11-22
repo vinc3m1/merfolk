@@ -1,0 +1,9 @@
+{
+  "description": "Both styling paths for block diagrams in one small diagram: a `classDef` applied via `class` to block A, and a direct inline `style` statement applied to block B — so a regression in either the class-based or direct-style path shows up here.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/nightly-check/should-style-statements-and-class-statements.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

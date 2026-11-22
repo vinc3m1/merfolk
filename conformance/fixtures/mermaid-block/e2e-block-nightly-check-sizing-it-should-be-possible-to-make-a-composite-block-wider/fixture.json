@@ -1,0 +1,9 @@
+{
+  "description": "An anonymous composite block is explicitly widened to span 2 columns via `block:2`, containing a single child block A, followed by a plain top-level block B — verifying a composite (sub-)block can be made wider than its default width using the `:N` span suffix.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/nightly-check/sizing-it-should-be-possible-to-make-a-composite-block-wider.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

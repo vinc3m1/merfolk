@@ -1,0 +1,34 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "A;"
+      ],
+      "columns": -1,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "id": "A;",
+      "label": "A;",
+      "type": "na",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [
+    {
+      "id": "__proto__",
+      "styles": [
+        "color:#ffffff",
+        "fill:#000000 class A __proto__"
+      ],
+      "textStyles": [
+        "fill:#ffffff"
+      ]
+    }
+  ],
+  "diagramType": "block",
+  "edges": []
+}

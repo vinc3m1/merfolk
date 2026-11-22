@@ -1,0 +1,34 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "compoundBlock"
+      ],
+      "columns": -1,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [
+        "block2"
+      ],
+      "colorIndex": 0,
+      "columns": 1,
+      "id": "compoundBlock",
+      "label": "Compound block",
+      "type": "composite",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "block2",
+      "label": "Block 2",
+      "type": "square",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": []
+}

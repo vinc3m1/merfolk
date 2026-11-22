@@ -1,0 +1,9 @@
+{
+  "description": "Composite block e is set to span all 3 columns and contains two unsized child blocks, f and g, which split the composite's available width evenly between them rather than shrinking to their content.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/pr-check/composite-block-with-a-set-width-f-and-g-should-split-the-available-space.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

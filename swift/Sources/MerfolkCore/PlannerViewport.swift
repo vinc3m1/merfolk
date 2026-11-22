@@ -157,4 +157,7 @@ package enum Adaptations {
     /// its 700 (the radius as large as its labels leave room for), a Sankey diagram instead of its 600 (its
     /// labels wrapped between the columns and the chart taller to hold them).
     package static let fitChart = "fitChart"
+
+    /// A block diagram's grids laid out fewer columns wide, down to one, so the blocks stack down the width.
+    package static let reflowColumns = "reflowColumns"
 }

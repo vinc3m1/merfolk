@@ -1,0 +1,37 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "mc"
+      ],
+      "columns": -1,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "classes": [
+        "black"
+      ],
+      "id": "mc",
+      "label": "Memcache",
+      "type": "square",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [
+    {
+      "id": "black",
+      "styles": [
+        "color:#ffffff",
+        "fill:#000000"
+      ],
+      "textStyles": [
+        "fill:#ffffff"
+      ]
+    }
+  ],
+  "diagramType": "block",
+  "edges": []
+}

@@ -28,6 +28,7 @@ internal enum class DiagramFamily(val modelType: String, val mermaidIds: List<St
     XY_CHART("xychart", listOf("xychart")),
     RADAR("radar", listOf("radar")),
     SANKEY("sankey", listOf("sankey")),
+    BLOCK("block", listOf("block")),
     ;
 
     companion object {

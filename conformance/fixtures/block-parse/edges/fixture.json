@@ -1,0 +1,12 @@
+{
+  "description": "Link kinds: arrows, open, thick, dotted, crosses, circles, both ends, labels on each kind, a link with no white space.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

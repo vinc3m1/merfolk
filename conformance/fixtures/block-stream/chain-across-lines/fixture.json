@@ -1,0 +1,9 @@
+{
+  "description": "A chain continued on the next line (`a --> b` then `--> c`): Mermaid keeps only `c`, a block with no id and its link, so `a --> b` is not drawn until the next line shows no link follows; ids only grow.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

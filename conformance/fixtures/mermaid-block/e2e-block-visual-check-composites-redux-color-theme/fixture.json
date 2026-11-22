@@ -1,0 +1,14 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/visual-check/composites-redux-dark-color-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/visual-check/composites-redux-dark-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/visual-check/composites-redux-theme.mmd (frontmatter removed)"
+  ],
+  "description": "Three sibling composite blocks (ingest/transform/store) under the \"redux-color\" redux colour theme — one palette slot per container, unambiguous ordering so a reversed colour cycle would show.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/visual-check/composites-redux-color-theme.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

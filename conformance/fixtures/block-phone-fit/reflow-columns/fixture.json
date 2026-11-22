@@ -1,0 +1,13 @@
+{
+  "description": "A wide grid on a phone: every grid laid out fewer columns wide until it fits (reflowColumns), spans cut to the columns, links routed again.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

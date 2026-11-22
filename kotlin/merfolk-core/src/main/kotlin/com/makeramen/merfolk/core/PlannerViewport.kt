@@ -208,4 +208,7 @@ public object Adaptations {
      * labels wrapped between the columns and the chart taller to hold them).
      */
     public const val FIT_CHART: String = "fitChart"
+
+    /** A block diagram's grids laid out fewer columns wide, down to one, so the blocks stack down the width. */
+    public const val REFLOW_COLUMNS: String = "reflowColumns"
 }

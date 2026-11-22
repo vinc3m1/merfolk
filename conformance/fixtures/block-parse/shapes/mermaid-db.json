@@ -1,0 +1,192 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g",
+        "h",
+        "i",
+        "j",
+        "k",
+        "l",
+        "m",
+        "n",
+        "o",
+        "p",
+        "q",
+        "r",
+        "s",
+        "t"
+      ],
+      "columns": -1,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "id": "a",
+      "label": "sq",
+      "type": "square",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "b",
+      "label": "rd",
+      "type": "round",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "c",
+      "label": "ci",
+      "type": "circle",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "d",
+      "label": "odd",
+      "type": "rect_left_inv_arrow",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "e",
+      "label": "di",
+      "type": "diamond",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "f",
+      "label": "hx",
+      "type": "hexagon",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "g",
+      "label": "st",
+      "type": "stadium",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "h",
+      "label": "su",
+      "type": "subroutine",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "i",
+      "label": "cy",
+      "type": "cylinder",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "j",
+      "label": "dc",
+      "type": "doublecircle",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "k",
+      "label": "lr",
+      "type": "lean_right",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "l",
+      "label": "ll",
+      "type": "lean_left",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "m",
+      "label": "tr",
+      "type": "trapezoid",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "n",
+      "label": "it",
+      "type": "inv_trapezoid",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "o",
+      "label": "mix",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "directions": [
+        "right",
+        "left"
+      ],
+      "id": "p",
+      "label": "x",
+      "type": "block_arrow",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "directions": [
+        "up",
+        "down"
+      ],
+      "id": "q",
+      "label": "y",
+      "type": "block_arrow",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "directions": [
+        "x"
+      ],
+      "id": "r",
+      "label": "z",
+      "type": "block_arrow",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "directions": [
+        "y"
+      ],
+      "id": "s",
+      "label": "w",
+      "type": "block_arrow",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "directions": [
+        " right "
+      ],
+      "id": "t",
+      "label": "v",
+      "type": "block_arrow",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": []
+}

@@ -1,0 +1,140 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "a",
+        "group1",
+        "g",
+        "group2"
+      ],
+      "columns": 3,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "id": "a",
+      "label": "a",
+      "type": "na",
+      "widthInColumns": 3
+    },
+    {
+      "children": [
+        "h",
+        "i",
+        "j",
+        "k"
+      ],
+      "colorIndex": 0,
+      "columns": 2,
+      "id": "group1",
+      "label": "",
+      "type": "composite",
+      "widthInColumns": 2
+    },
+    {
+      "children": [],
+      "id": "h",
+      "label": "h",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "i",
+      "label": "i",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "j",
+      "label": "j",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "k",
+      "label": "k",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "g",
+      "label": "g",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [
+        "l",
+        "m",
+        "n",
+        "o",
+        "p",
+        "q",
+        "r"
+      ],
+      "colorIndex": 1,
+      "id": "group2",
+      "label": "",
+      "type": "composite",
+      "widthInColumns": 3
+    },
+    {
+      "children": [],
+      "id": "l",
+      "label": "l",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "m",
+      "label": "m",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "n",
+      "label": "n",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "o",
+      "label": "o",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "p",
+      "label": "p",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "q",
+      "label": "q",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "r",
+      "label": "r",
+      "type": "na",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": []
+}

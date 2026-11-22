@@ -1,0 +1,78 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "A1",
+        "generated-1-0",
+        "A3",
+        "B1",
+        "B2",
+        "B3",
+        "C"
+      ],
+      "columns": 3,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "id": "A1",
+      "label": "Opening tag",
+      "type": "hexagon",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "generated-1",
+      "label": "generated-1",
+      "type": "space",
+      "width": 1
+    },
+    {
+      "children": [],
+      "id": "generated-1-0",
+      "label": "generated-1",
+      "type": "space",
+      "width": 1
+    },
+    {
+      "children": [],
+      "id": "A3",
+      "label": "Closing tag",
+      "type": "hexagon",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "B1",
+      "label": "&lt;tagname&gt;",
+      "type": "square",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "B2",
+      "label": "content",
+      "type": "square",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "B3",
+      "label": "&lt;/tagname&gt;",
+      "type": "square",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "C",
+      "label": "Element",
+      "type": "hexagon",
+      "widthInColumns": 3
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": []
+}

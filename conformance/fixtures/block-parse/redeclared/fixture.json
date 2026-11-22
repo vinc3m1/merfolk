@@ -1,0 +1,12 @@
+{
+  "description": "A block declared again keeps its first place, takes a later type and label; a composite declared again keeps the first one's children; a block named by class first is never drawn.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

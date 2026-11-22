@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF2701",
+      "message": "Mermaid cannot draw 'columns 0'; merfolk lays the blocks out as with 'columns auto'",
+      "range": {
+        "end": 22,
+        "endColumn": 12,
+        "endLine": 2,
+        "start": 13,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2701",
+      "message": "Mermaid cannot draw 'columns 0'; merfolk lays the blocks out as with 'columns auto'",
+      "range": {
+        "end": 22,
+        "endColumn": 12,
+        "endLine": 2,
+        "start": 13,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "columns": -1,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "id": "A",
+      "label": "lean right",
+      "type": "lean_right",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "B",
+      "label": "lean left",
+      "type": "lean_left",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "C",
+      "label": "trapezoid",
+      "type": "trapezoid",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "D",
+      "label": "trapezoid alt",
+      "type": "inv_trapezoid",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": []
+}

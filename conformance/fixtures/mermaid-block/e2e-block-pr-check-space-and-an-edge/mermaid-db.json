@@ -1,0 +1,57 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "A",
+        "generated-1-0",
+        "B"
+      ],
+      "columns": 5,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "id": "A",
+      "label": "A",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "generated-1",
+      "label": "generated-1",
+      "type": "space",
+      "width": 1
+    },
+    {
+      "children": [],
+      "id": "generated-1-0",
+      "label": "generated-1",
+      "type": "space",
+      "width": 1
+    },
+    {
+      "children": [],
+      "id": "B",
+      "label": "B",
+      "type": "na",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_cross",
+      "arrowTypeStart": "arrow_open",
+      "end": "B",
+      "id": "1-A-B",
+      "label": "",
+      "pattern": "solid",
+      "start": "A",
+      "thickness": "normal"
+    }
+  ]
+}

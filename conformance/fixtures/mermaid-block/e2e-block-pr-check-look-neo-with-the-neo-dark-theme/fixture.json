@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/pr-check/look-neo-with-the-neo-theme.mmd (frontmatter removed)"
+  ],
+  "description": "A block diagram forming a decision flowchart using directional block-arrows (`<[...]>(down)`, `(right)`, `(up)`, `(x)`) between a circular Start node, a diamond decision, two process blocks, and a circular End node, styled with the \"neo\" look and the \"neo-dark\" theme plus explicit fill overrides on Start and End.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/pr-check/look-neo-with-the-neo-dark-theme.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

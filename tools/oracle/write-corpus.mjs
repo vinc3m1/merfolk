@@ -40,6 +40,7 @@ const NOUN = {
   xychart: 'XY chart',
   radar: 'Radar chart',
   sankey: 'Sankey diagram',
+  block: 'Block diagram',
 }[family];
 const familyDir = path.join(path.resolve(opt.corpus), 'fixtures', FAMILY);
 fs.mkdirSync(familyDir, { recursive: true });

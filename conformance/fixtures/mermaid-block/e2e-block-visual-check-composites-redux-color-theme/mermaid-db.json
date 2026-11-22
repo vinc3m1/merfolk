@@ -1,0 +1,87 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "ingest",
+        "transform",
+        "store"
+      ],
+      "columns": 1,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [
+        "a",
+        "b"
+      ],
+      "colorIndex": 0,
+      "columns": 2,
+      "id": "ingest",
+      "label": "",
+      "type": "composite",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "a",
+      "label": "Fetch",
+      "type": "square",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "b",
+      "label": "Validate",
+      "type": "square",
+      "widthInColumns": 1
+    },
+    {
+      "children": [
+        "c",
+        "d"
+      ],
+      "colorIndex": 1,
+      "columns": 2,
+      "id": "transform",
+      "label": "",
+      "type": "composite",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "c",
+      "label": "Normalise",
+      "type": "square",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "d",
+      "label": "Enrich",
+      "type": "square",
+      "widthInColumns": 1
+    },
+    {
+      "children": [
+        "e"
+      ],
+      "colorIndex": 2,
+      "id": "store",
+      "label": "",
+      "type": "composite",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "e",
+      "label": "Warehouse",
+      "type": "square",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": []
+}

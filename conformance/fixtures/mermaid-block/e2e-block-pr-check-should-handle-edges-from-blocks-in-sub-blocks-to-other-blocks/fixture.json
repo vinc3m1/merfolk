@@ -1,0 +1,9 @@
+{
+  "description": "An edge (`D --> B`) drawn from a block D nested inside an anonymous sub-block out to a sibling block B at the top level of the diagram, verifying edges can originate from within a sub-block and target a block outside it.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/pr-check/should-handle-edges-from-blocks-in-sub-blocks-to-other-blocks.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "description": "Regression test for issue #5706: a composite block (0_0) spanning all 4 outer columns holds its own 6-column grid mixing a 2-column-wide item, a 2-column spacer, and further spanning items, plus a doubly-nested composite block (0_0_0) that itself overflows its declared 6 columns with 8 single-letter blocks — verifying deeply nested, column-spanning, and overflowing blocks don't overlap.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/pr-check/nested-blocks-spanning-columns-should-not-overlap-issue-5706.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

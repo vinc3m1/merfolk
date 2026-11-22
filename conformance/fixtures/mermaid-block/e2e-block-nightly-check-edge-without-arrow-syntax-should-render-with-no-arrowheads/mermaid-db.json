@@ -1,0 +1,42 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "a",
+        "b"
+      ],
+      "columns": -1,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "id": "a",
+      "label": "a",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "b",
+      "label": "b",
+      "type": "na",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": [
+    {
+      "arrowTypeEnd": "",
+      "arrowTypeStart": "arrow_open",
+      "end": "b",
+      "id": "1-a-b",
+      "label": "",
+      "pattern": "solid",
+      "start": "a",
+      "thickness": "normal"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "one",
+        "two"
+      ],
+      "columns": 3,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "id": "one",
+      "label": "One Slot",
+      "type": "square",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "two",
+      "label": "Two slots",
+      "type": "square",
+      "widthInColumns": 2
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": []
+}

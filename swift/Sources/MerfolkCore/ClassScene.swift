@@ -1,6 +1,7 @@
 // A class diagram's layout and scene: internal. Port changes line by line to ClassScene.kt.
 // Arithmetic, sqrt, abs, floor, ceil, min and max only (tools/check-float-ops.sh); min and max on
-// doubles are JavaScript's (`Js.min`, `Js.max`), as Kotlin's are.
+// doubles are JavaScript's (`Js.min`, `Js.max`), as Kotlin's are. Ids are looked up and compared by
+// UTF-16 code units (`[UInt16]` keys), never by Swift's `String ==` (see ClassParser.swift).
 //
 // After Pele's class renderer (obsidianmd/pele@3a2f075, src/diagrams/class/render.ts and graph.ts,
 // MIT, Copyright (c) 2026 kepano; see THIRD_PARTY_NOTICES.md): the graph it draws (namespaces,
@@ -93,12 +94,12 @@ enum ClassScene {
         let hierarchical = model.config.hierarchicalNamespaces
         var nodes: [GNode] = []
         var edges: [GEdge] = []
-        var namespaceAt: [String: Int] = [:] // lookup only, never iterated
-        var classAt: [String: Int] = [:] // lookup only, never iterated
-        var interfaceAt: [String: Int] = [:] // lookup only, never iterated
-        var nsIndex: [String: Int] = [:] // lookup only, never iterated
-        for i in 0..<model.namespaces.count { nsIndex[model.namespaces[i].id] = i }
-        var declared: [String: String?] = [:] // lookup only, never iterated
+        var namespaceAt: [[UInt16]: Int] = [:] // lookup only, never iterated
+        var classAt: [[UInt16]: Int] = [:] // lookup only, never iterated
+        var interfaceAt: [[UInt16]: Int] = [:] // lookup only, never iterated
+        var nsIndex: [[UInt16]: Int] = [:] // lookup only, never iterated
+        for i in 0..<model.namespaces.count { nsIndex[Array(model.namespaces[i].id.utf16)] = i }
+        var declared: [[UInt16]: String?] = [:] // lookup only, never iterated
         func declaredAncestor(_ id: String?) -> String? {
             if hierarchical || id == nil { return id }
             var chain: [String] = []
@@ -107,11 +108,11 @@ enum ClassScene {
             var hops = 0
             while let cur = current, hops <= model.namespaces.count {
                 hops += 1
-                if let d = declared[cur] {
+                if let d = declared[Array(cur.utf16)] {
                     found = d
                     break
                 }
-                guard let k = nsIndex[cur] else { break }
+                guard let k = nsIndex[Array(cur.utf16)] else { break }
                 let ns = model.namespaces[k]
                 if ns.explicit {
                     found = cur
@@ -120,15 +121,15 @@ enum ClassScene {
                 chain.append(cur)
                 current = ns.parent
             }
-            for visited in chain { declared[visited] = .some(found) }
+            for visited in chain { declared[Array(visited.utf16)] = .some(found) }
             return found
         }
-        func group(_ id: String?) -> Int { id.flatMap { namespaceAt[$0] } ?? -1 }
+        func group(_ id: String?) -> Int { id.flatMap { namespaceAt[Array($0.utf16)] } ?? -1 }
 
         for i in 0..<model.namespaces.count {
             let ns = model.namespaces[i]
             if !hierarchical && !ns.explicit { continue }
-            namespaceAt[ns.id] = nodes.count
+            namespaceAt[Array(ns.id.utf16)] = nodes.count
             nodes.append(GNode(namespaceKind, i, ns.elementId, hierarchical ? ns.label : ns.id, hierarchical ? ns.parent : nil))
         }
         for node in nodes { node.parent = group(node.parentId) }
@@ -137,7 +138,7 @@ enum ClassScene {
         for i in 0..<model.classes.count {
             let c = model.classes[i]
             let parentId = declaredAncestor(c.parent)
-            classAt[c.id] = nodes.count
+            classAt[Array(c.id.utf16)] = nodes.count
             let n = GNode(classKind, i, c.elementId, c.label, parentId)
             n.parent = group(parentId)
             n.colorIndex = colorIndex
@@ -147,7 +148,7 @@ enum ClassScene {
         for i in 0..<model.notes.count {
             let note = model.notes[i]
             let parentId = declaredAncestor(note.parent)
-            if let forClass = note.forClass, let target = classAt[forClass] {
+            if let forClass = note.forClass, let target = classAt[Array(forClass.utf16)] {
                 edges.append(
                     GEdge(
                         relation: -1, elementId: "link:" + note.id, source: nodes.count, target: target, label: nil, start: nil, end: nil,
@@ -162,8 +163,8 @@ enum ClassScene {
         // Mermaid leaves every lollipop interface outside the namespaces. Here it stays beside its class.
         for i in 0..<model.interfaces.count {
             let item = model.interfaces[i]
-            let owner = classAt[item.classId]
-            interfaceAt[item.id] = nodes.count
+            let owner = classAt[Array(item.classId.utf16)]
+            interfaceAt[Array(item.id.utf16)] = nodes.count
             let n = GNode(interfaceKind, i, item.elementId, item.label, nil)
             n.parent = owner.map { nodes[$0].parent } ?? -1
             nodes.append(n)
@@ -173,8 +174,8 @@ enum ClassScene {
             // addRelation swaps in an interface for the lollipop end of a relation with no other marker.
             let startIsInterface = r.type1 == .lollipop && r.type2 == .none
             let endIsInterface = !startIsInterface && r.type2 == .lollipop && r.type1 == .none
-            let source = (startIsInterface ? interfaceAt[r.id1] : classAt[r.id1]) ?? -1
-            let target = (endIsInterface ? interfaceAt[r.id2] : classAt[r.id2]) ?? -1
+            let source = (startIsInterface ? interfaceAt[Array(r.id1.utf16)] : classAt[Array(r.id1.utf16)]) ?? -1
+            let target = (endIsInterface ? interfaceAt[Array(r.id2.utf16)] : classAt[Array(r.id2.utf16)]) ?? -1
             edges.append(
                 GEdge(
                     relation: k, elementId: r.elementId, source: source, target: target, label: r.title, start: marker(r.type1),
@@ -239,7 +240,7 @@ enum ClassScene {
     private static func classStyle(_ model: ClassModel, _ c: ClassNodeModel) -> ResolvedStyle {
         var declarations: [String] = []
         for name in split(c.cssClasses, " ") {
-            for def in model.classDefs where def.id == name {
+            for def in model.classDefs where def.id.utf16.elementsEqual(name.utf16) {
                 for s in def.styles { declarations.append(contentsOf: split(s, ",")) }
             }
         }
@@ -894,7 +895,7 @@ enum ClassScene {
         let n = model.classes.count + model.notes.count + model.interfaces.count
         var w = [Double](repeating: 0.0, count: n)
         var h = [Double](repeating: 0.0, count: n)
-        var at: [String: Int] = [:] // lookup only, never iterated
+        var at: [[UInt16]: Int] = [:] // lookup only, never iterated
         var k = 0
         for c in model.classes {
             var chars = c.label.utf16.count + (c.type.isEmpty ? 0 : c.type.utf16.count + 2)
@@ -904,7 +905,7 @@ enum ClassScene {
             h[k] = 2 * titlePad + 21 + 15.0 * Double(c.annotations.count)
                 + (c.members.isEmpty ? emptySection : 2 * sectionPad + 18.0 * Double(c.members.count))
                 + (c.methods.isEmpty ? emptySection : 2 * sectionPad + 18.0 * Double(c.methods.count))
-            at[c.id] = k
+            at[Array(c.id.utf16)] = k
             k += 1
         }
         for note in model.notes {
@@ -915,7 +916,7 @@ enum ClassScene {
         for item in model.interfaces {
             w[k] = 6.5 * Double(item.label.utf16.count) + 4
             h[k] = 17.0
-            at[item.id] = k
+            at[Array(item.id.utf16)] = k
             k += 1
         }
         var rank = [Int](repeating: 0, count: n)
@@ -925,7 +926,7 @@ enum ClassScene {
             changed = false
             round += 1
             for r in model.relations {
-                guard let a = at[r.id1], let b = at[r.id2] else { continue }
+                guard let a = at[Array(r.id1.utf16)], let b = at[Array(r.id2.utf16)] else { continue }
                 if a != b && rank[b] < rank[a] + 1 && rank[a] + 1 < n {
                     rank[b] = rank[a] + 1
                     changed = true

@@ -11,6 +11,8 @@
 //   a namespace body = `{` NEWLINE? nsItems `}`, nsItems the same with class, note and namespace items only.
 // Mermaid's DOMPurify (sanitizeText) is not ported (parser choice 3 of the flowchart, kept here).
 // Kotlin's exceptions are typed throws here: `stop` ends the parse, `fail` a statement.
+// Class, note, namespace and style ids are compared by UTF-16 code units (`[UInt16]` keys), as Kotlin and
+// JavaScript compare strings, never by Swift's `String ==`, which treats canonically equivalent ids as equal.
 
 enum ClassParseError: Error {
     /// Ends the parse: a strict-mode error, a limit or a stopped `Control`.
@@ -70,10 +72,10 @@ final class ClassParser {
     /// An ordered set of ids.
     private struct IdSet {
         var list: [String] = []
-        private var seen = Set<String>() // lookup only, never iterated
+        private var seen = Set<[UInt16]>() // lookup only, never iterated
 
         mutating func add(_ id: String) {
-            if seen.insert(id).inserted { list.append(id) }
+            if seen.insert(Array(id.utf16)).inserted { list.append(id) }
         }
     }
 
@@ -120,17 +122,17 @@ final class ClassParser {
     }
 
     private var classes: [ClassEntry] = []
-    private var classIndex: [String: Int] = [:] // lookup only, never iterated
+    private var classIndex: [[UInt16]: Int] = [:] // lookup only, never iterated
     private var relations: [ClassRelationModel] = []
-    private var relationCount: [String: Int] = [:] // lookup only, never iterated
+    private var relationCount: [[UInt16]: Int] = [:] // lookup only, never iterated
     private var notes: [NoteEntry] = []
-    private var noteIndex: [String: Int] = [:] // lookup only, never iterated
+    private var noteIndex: [[UInt16]: Int] = [:] // lookup only, never iterated
     private var namespaces: [NamespaceEntry] = []
-    private var namespaceIndex: [String: Int] = [:] // lookup only, never iterated
+    private var namespaceIndex: [[UInt16]: Int] = [:] // lookup only, never iterated
     private var namespaceStack: [String] = []
     private var interfaces: [ClassInterfaceModel] = []
     private var styleClasses: [StyleClass] = []
-    private var styleClassIndex: [String: Int] = [:] // lookup only, never iterated
+    private var styleClassIndex: [[UInt16]: Int] = [:] // lookup only, never iterated
     private var memberCount = 0
     private var direction = FlowDirection.tb
     private var accTitle: String?
@@ -918,7 +920,7 @@ final class ClassParser {
     }
 
     private func classOf(_ id: String) -> ClassEntry? {
-        guard let i = classIndex[id] else { return nil }
+        guard let i = classIndex[Array(id.utf16)] else { return nil }
         return classes[i]
     }
 
@@ -926,9 +928,9 @@ final class ClassParser {
 
     private func addClass(_ id: String, _ start: Int, _ end: Int) throws(ClassParseError) {
         let name = splitName(id)
-        if classIndex[name] != nil { return }
+        if classIndex[Array(name.utf16)] != nil { return }
         if overLimit(nodeCount(), limits.maxNodes, .tooManyNodes, "classes, notes and interfaces", start, end) { throw .stop }
-        classIndex[name] = classes.count
+        classIndex[Array(name.utf16)] = classes.count
         classes.append(ClassEntry(name, splitType(id), range(start, end)))
     }
 
@@ -967,8 +969,8 @@ final class ClassParser {
         id1 = splitName(id1)
         id2 = splitName(id2)
         let key = id1 + "\u{0}" + id2
-        let n = relationCount[key] ?? 0
-        relationCount[key] = n + 1
+        let n = relationCount[Array(key.utf16)] ?? 0
+        relationCount[Array(key.utf16)] = n + 1
         relations.append(
             ClassRelationModel(
                 id1: id1, id2: id2, elementId: "edge:\(id1)->\(id2)#\(n)", mermaidId: "id_\(id1)_\(id2)_\(relations.count + 1)",
@@ -1025,7 +1027,7 @@ final class ClassParser {
     private func addNote(_ text: String, _ forClass: String?, _ start: Int, _ end: Int) throws(ClassParseError) -> String {
         if overLimit(nodeCount(), limits.maxNodes, .tooManyNodes, "classes, notes and interfaces", start, end) { throw .stop }
         let id = "note\(notes.count)"
-        noteIndex[id] = notes.count
+        noteIndex[Array(id.utf16)] = notes.count
         notes.append(NoteEntry(id, forClass, text, range(start, end)))
         return id
     }
@@ -1060,10 +1062,10 @@ final class ClassParser {
 
     private func defineClass(_ ids: [String], _ style: [String]) {
         for id in ids {
-            var k = styleClassIndex[id]
+            var k = styleClassIndex[Array(id.utf16)]
             if k == nil {
                 k = styleClasses.count
-                styleClassIndex[id] = styleClasses.count
+                styleClassIndex[Array(id.utf16)] = styleClasses.count
                 styleClasses.append(StyleClass(id))
             }
             let sc = styleClasses[k ?? 0]
@@ -1122,7 +1124,7 @@ final class ClassParser {
         let prefix = namespaceStack.last
         let qualified = prefix.map { !$0.isEmpty ? $0 + "." + id : id } ?? id
         namespaceStack.append(qualified)
-        if let existing = namespaceIndex[qualified] {
+        if let existing = namespaceIndex[Array(qualified.utf16)] {
             let ns = namespaces[existing]
             ns.explicit = true
             if let label, !label.isEmpty { ns.label = label }
@@ -1135,14 +1137,14 @@ final class ClassParser {
             ancestor = i == 0 ? parts[0] : ancestor + "." + parts[i]
             let leaf = i == parts.count - 1
             let nodeLabel = leaf && label != nil && !(label ?? "").isEmpty ? (label ?? "") : parts[i]
-            if let at = namespaceIndex[ancestor] {
+            if let at = namespaceIndex[Array(ancestor.utf16)] {
                 if leaf { namespaces[at].explicit = true }
             } else {
                 if overLimit(namespaces.count, limits.maxSubgraphs, .tooManySubgraphs, "namespaces", start, end) { throw .stop }
-                namespaceIndex[ancestor] = namespaces.count
+                namespaceIndex[Array(ancestor.utf16)] = namespaces.count
                 namespaces.append(NamespaceEntry(ancestor, nodeLabel, parentId, leaf, range(start, end)))
             }
-            if let parentId, let pi = namespaceIndex[parentId], let ci = namespaceIndex[ancestor] {
+            if let parentId, let pi = namespaceIndex[Array(parentId.utf16)], let ci = namespaceIndex[Array(ancestor.utf16)] {
                 namespaces[pi].children.add(ancestor)
                 if namespaces[ci].parent == nil { namespaces[ci].parent = parentId }
             }
@@ -1156,7 +1158,7 @@ final class ClassParser {
     }
 
     private func addClassesToNamespace(_ id: String, _ classNames: [String], _ noteIds: [String]) {
-        guard let k = namespaceIndex[id] else { return }
+        guard let k = namespaceIndex[Array(id.utf16)] else { return }
         let ns = namespaces[k]
         for name in classNames {
             let className = splitName(name)
@@ -1165,7 +1167,7 @@ final class ClassParser {
             ns.classes.add(className)
         }
         for noteId in noteIds {
-            guard let n = noteIndex[noteId] else { continue }
+            guard let n = noteIndex[Array(noteId.utf16)] else { continue }
             notes[n].parent = id
             ns.notes.add(noteId)
         }

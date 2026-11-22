@@ -135,10 +135,11 @@ internal object C4Scene {
     /**
      * The boundaries and elements Mermaid's renderer reaches, in its order: from the boundaries whose
      * parent is `''` (the `global` one), each boundary's elements, then the boundaries inside it. A
-     * boundary inside itself (a nested one with an outer one's alias, which Mermaid's renderer recurses
-     * into forever) is drawn once. [boundaries] in drawing order, with each one's [depth] (the top 0) and
-     * [parentOf] (the drawn boundary it is inside, -1 at the top); [shapes] in drawing order, each with
-     * [shapeParent], the boundary it is in.
+     * boundary given again inside itself (c4Db finds it by its alias) becomes its own parent, and neither
+     * reaches it. Each boundary is visited once, which only guards: c4Db's aliases are unique, so no
+     * boundary list leads back to a boundary already reached. [boundaries] in drawing order, with
+     * each one's [depth] (the top 0) and [parentOf] (the drawn boundary it is inside, -1 at the top);
+     * [shapes] in drawing order, each with [shapeParent], the boundary it is in.
      */
     private class Reach(
         val boundaries: IntArray,

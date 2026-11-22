@@ -1,0 +1,13 @@
+block-beta
+  columns 3
+  Frontend["Web app"]:2 Mobile(["Mobile app"])
+  space:3
+  block:services:3
+    columns 3
+    Gateway{{"API gateway"}} Auth["Auth"] Billing["Billing"]
+  end
+  Users[("Users")] Orders[("Orders")] Invoices[("Invoices")]
+  Frontend --> Gateway
+  Mobile --> Gateway
+  Gateway --> Auth
+  Billing --> Invoices

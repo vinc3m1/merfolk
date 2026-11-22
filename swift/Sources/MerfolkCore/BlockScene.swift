@@ -20,7 +20,9 @@
 // Adaptive, for a bounded width the authored grid does not fit at readable size: every grid is laid
 // out at most k columns wide (spans cut to k), for the largest k that fits, down to one column
 // (Adaptations.reflowColumns). The blocks keep their sizes from their labels; the links are
-// routed again between the new places.
+// routed again between the new places, each end cut at its outline towards the other block's centre
+// and the link straight between the cuts (its label halfway along), since a reflowed row's halfway
+// point can fall inside a block, where Mermaid's cut would turn the end back.
 
 enum BlockScene {
     /// The view box's margin around what is drawn.
@@ -449,12 +451,21 @@ enum BlockScene {
             let sy = laid.y[s]
             let ex = laid.x[t]
             let ey = laid.y[t]
-            let mid = Point(sx + (ex - sx) / 2.0, sy + (ey - sy) / 2.0)
+            var mid = Point(sx + (ex - sx) / 2.0, sy + (ey - sy) / 2.0)
             var from = Point(sx, sy)
             var to = Point(ex, ey)
             if let tail = geometryOf[s], let head = geometryOf[t] {
-                from = BlockShapes.intersect(tail.intersect, sx, sy, mid)
-                to = BlockShapes.intersect(head.intersect, ex, ey, mid)
+                if cap == 0 {
+                    from = BlockShapes.intersect(tail.intersect, sx, sy, mid)
+                    to = BlockShapes.intersect(head.intersect, ex, ey, mid)
+                } else {
+                    // Reflowed rows differ in height, so the halfway point often falls inside a block, and
+                    // Mermaid's cut there would turn the end back past it. Each end is cut towards the other
+                    // block's centre instead, and the link runs straight between the cuts.
+                    from = BlockShapes.intersect(tail.intersect, sx, sy, Point(ex, ey))
+                    to = BlockShapes.intersect(head.intersect, ex, ey, Point(sx, sy))
+                    mid = Point(from.x + (to.x - from.x) / 2.0, from.y + (to.y - from.y) / 2.0)
+                }
             }
             routed.append(Routed(edge: k, from: from, to: to, midX: mid.x, midY: mid.y))
             var pts: [Point] = []

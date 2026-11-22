@@ -22,7 +22,9 @@ package com.makeramen.merfolk.core
 // Adaptive, for a bounded width the authored grid does not fit at readable size: every grid is laid
 // out at most k columns wide (spans cut to k), for the largest k that fits, down to one column
 // (Adaptations.REFLOW_COLUMNS). The blocks keep their sizes from their labels; the links are
-// routed again between the new places.
+// routed again between the new places, each end cut at its outline towards the other block's centre
+// and the link straight between the cuts (its label halfway along), since a reflowed row's halfway
+// point can fall inside a block, where Mermaid's cut would turn the end back.
 
 internal object BlockScene {
     /** The view box's margin around what is drawn. */
@@ -408,14 +410,23 @@ internal object BlockScene {
             val sy = laid.y[s]
             val ex = laid.x[t]
             val ey = laid.y[t]
-            val mid = Point(sx + (ex - sx) / 2.0, sy + (ey - sy) / 2.0)
+            var mid = Point(sx + (ex - sx) / 2.0, sy + (ey - sy) / 2.0)
             val tail = geometryOf[s]
             val head = geometryOf[t]
             var from = Point(sx, sy)
             var to = Point(ex, ey)
             if (tail != null && head != null) {
-                from = BlockShapes.intersect(tail.intersect, sx, sy, mid)
-                to = BlockShapes.intersect(head.intersect, ex, ey, mid)
+                if (cap == 0) {
+                    from = BlockShapes.intersect(tail.intersect, sx, sy, mid)
+                    to = BlockShapes.intersect(head.intersect, ex, ey, mid)
+                } else {
+                    // Reflowed rows differ in height, so the halfway point often falls inside a block, and
+                    // Mermaid's cut there would turn the end back past it. Each end is cut towards the other
+                    // block's centre instead, and the link runs straight between the cuts.
+                    from = BlockShapes.intersect(tail.intersect, sx, sy, Point(ex, ey))
+                    to = BlockShapes.intersect(head.intersect, ex, ey, Point(sx, sy))
+                    mid = Point(from.x + (to.x - from.x) / 2.0, from.y + (to.y - from.y) / 2.0)
+                }
             }
             routed.add(Routed(k, from, to, mid.x, mid.y))
             val pts = ArrayList<Point>()

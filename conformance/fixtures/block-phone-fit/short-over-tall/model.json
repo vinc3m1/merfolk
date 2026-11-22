@@ -1,0 +1,539 @@
+{
+  "model": {
+    "database": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "edges": [
+      {
+        "arrowEnd": "arrow_point",
+        "arrowStart": "arrow_open",
+        "elementId": "edge:1-Frontend-Gateway",
+        "end": "Gateway",
+        "id": "1-Frontend-Gateway",
+        "range": {
+          "end": 263,
+          "endColumn": 23,
+          "endLine": 10,
+          "start": 243,
+          "startColumn": 3,
+          "startLine": 10
+        },
+        "start": "Frontend"
+      },
+      {
+        "arrowEnd": "arrow_point",
+        "arrowStart": "arrow_open",
+        "elementId": "edge:1-Mobile-Gateway",
+        "end": "Gateway",
+        "id": "1-Mobile-Gateway",
+        "range": {
+          "end": 284,
+          "endColumn": 21,
+          "endLine": 11,
+          "start": 266,
+          "startColumn": 3,
+          "startLine": 11
+        },
+        "start": "Mobile"
+      },
+      {
+        "arrowEnd": "arrow_point",
+        "arrowStart": "arrow_open",
+        "elementId": "edge:1-Gateway-Auth",
+        "end": "Auth",
+        "id": "1-Gateway-Auth",
+        "range": {
+          "end": 303,
+          "endColumn": 19,
+          "endLine": 12,
+          "start": 287,
+          "startColumn": 3,
+          "startLine": 12
+        },
+        "start": "Gateway"
+      },
+      {
+        "arrowEnd": "arrow_point",
+        "arrowStart": "arrow_open",
+        "elementId": "edge:1-Billing-Invoices",
+        "end": "Invoices",
+        "id": "1-Billing-Invoices",
+        "range": {
+          "end": 326,
+          "endColumn": 23,
+          "endLine": 13,
+          "start": 306,
+          "startColumn": 3,
+          "startLine": 13
+        },
+        "start": "Billing"
+      }
+    ],
+    "nodes": [
+      {
+        "children": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          7,
+          11,
+          12,
+          13
+        ],
+        "columns": "3",
+        "elementId": "block:root",
+        "id": "root",
+        "label": null,
+        "range": {
+          "end": 0,
+          "endColumn": 1,
+          "endLine": 1,
+          "start": 0,
+          "startColumn": 1,
+          "startLine": 1
+        },
+        "type": "composite"
+      },
+      {
+        "elementId": "block:Frontend",
+        "id": "Frontend",
+        "label": "Web app",
+        "range": {
+          "end": 44,
+          "endColumn": 22,
+          "endLine": 3,
+          "start": 25,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "type": "square",
+        "widthInColumns": "2"
+      },
+      {
+        "elementId": "block:Mobile",
+        "id": "Mobile",
+        "label": "Mobile app",
+        "range": {
+          "end": 69,
+          "endColumn": 47,
+          "endLine": 3,
+          "start": 47,
+          "startColumn": 25,
+          "startLine": 3
+        },
+        "type": "stadium",
+        "widthInColumns": "1"
+      },
+      {
+        "elementId": "block:id-1",
+        "generated": true,
+        "id": "id-1",
+        "label": "id-1",
+        "range": {
+          "end": 79,
+          "endColumn": 10,
+          "endLine": 4,
+          "start": 72,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "spaceCount": "3",
+        "type": "space"
+      },
+      {
+        "elementId": "block:id-1-0",
+        "generated": true,
+        "id": "id-1-0",
+        "label": "id-1",
+        "range": {
+          "end": 79,
+          "endColumn": 10,
+          "endLine": 4,
+          "start": 72,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "spaceCount": "3",
+        "type": "space"
+      },
+      {
+        "elementId": "block:id-1-1",
+        "generated": true,
+        "id": "id-1-1",
+        "label": "id-1",
+        "range": {
+          "end": 79,
+          "endColumn": 10,
+          "endLine": 4,
+          "start": 72,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "spaceCount": "3",
+        "type": "space"
+      },
+      {
+        "elementId": "block:id-1-2",
+        "generated": true,
+        "id": "id-1-2",
+        "label": "id-1",
+        "range": {
+          "end": 79,
+          "endColumn": 10,
+          "endLine": 4,
+          "start": 72,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "spaceCount": "3",
+        "type": "space"
+      },
+      {
+        "children": [
+          8,
+          9,
+          10
+        ],
+        "colorIndex": 0,
+        "columns": "3",
+        "elementId": "block:services",
+        "id": "services",
+        "label": "",
+        "range": {
+          "end": 98,
+          "endColumn": 19,
+          "endLine": 5,
+          "start": 82,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "type": "composite",
+        "widthInColumns": "3"
+      },
+      {
+        "elementId": "block:Gateway",
+        "id": "Gateway",
+        "label": "API gateway",
+        "range": {
+          "end": 141,
+          "endColumn": 29,
+          "endLine": 7,
+          "start": 117,
+          "startColumn": 5,
+          "startLine": 7
+        },
+        "type": "hexagon",
+        "widthInColumns": "1"
+      },
+      {
+        "elementId": "block:Auth",
+        "id": "Auth",
+        "label": "Auth",
+        "range": {
+          "end": 154,
+          "endColumn": 42,
+          "endLine": 7,
+          "start": 142,
+          "startColumn": 30,
+          "startLine": 7
+        },
+        "type": "square",
+        "widthInColumns": "1"
+      },
+      {
+        "elementId": "block:Billing",
+        "id": "Billing",
+        "label": "Billing",
+        "range": {
+          "end": 173,
+          "endColumn": 61,
+          "endLine": 7,
+          "start": 155,
+          "startColumn": 43,
+          "startLine": 7
+        },
+        "type": "square",
+        "widthInColumns": "1"
+      },
+      {
+        "elementId": "block:Users",
+        "id": "Users",
+        "label": "Users",
+        "range": {
+          "end": 198,
+          "endColumn": 19,
+          "endLine": 9,
+          "start": 182,
+          "startColumn": 3,
+          "startLine": 9
+        },
+        "type": "cylinder",
+        "widthInColumns": "1"
+      },
+      {
+        "elementId": "block:Orders",
+        "id": "Orders",
+        "label": "Orders",
+        "range": {
+          "end": 217,
+          "endColumn": 38,
+          "endLine": 9,
+          "start": 199,
+          "startColumn": 20,
+          "startLine": 9
+        },
+        "type": "cylinder",
+        "widthInColumns": "1"
+      },
+      {
+        "elementId": "block:Invoices",
+        "id": "Invoices",
+        "label": "Invoices",
+        "range": {
+          "end": 240,
+          "endColumn": 61,
+          "endLine": 9,
+          "start": 218,
+          "startColumn": 39,
+          "startLine": 9
+        },
+        "type": "cylinder",
+        "widthInColumns": "1"
+      }
+    ],
+    "type": "block"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 10,
+        "endColumn": 11,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 22,
+        "endColumn": 12,
+        "endLine": 2,
+        "start": 13,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 46,
+        "endColumn": 24,
+        "endLine": 3,
+        "start": 25,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 69,
+        "endColumn": 47,
+        "endLine": 3,
+        "start": 47,
+        "startColumn": 25,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 79,
+        "endColumn": 10,
+        "endLine": 4,
+        "start": 72,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 98,
+        "endColumn": 19,
+        "endLine": 5,
+        "start": 82,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 112,
+        "endColumn": 14,
+        "endLine": 6,
+        "start": 103,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 141,
+        "endColumn": 29,
+        "endLine": 7,
+        "start": 117,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 154,
+        "endColumn": 42,
+        "endLine": 7,
+        "start": 142,
+        "startColumn": 30,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 173,
+        "endColumn": 61,
+        "endLine": 7,
+        "start": 155,
+        "startColumn": 43,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 179,
+        "endColumn": 6,
+        "endLine": 8,
+        "start": 176,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 198,
+        "endColumn": 19,
+        "endLine": 9,
+        "start": 182,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 217,
+        "endColumn": 38,
+        "endLine": 9,
+        "start": 199,
+        "startColumn": 20,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 240,
+        "endColumn": 61,
+        "endLine": 9,
+        "start": 218,
+        "startColumn": 39,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 263,
+        "endColumn": 23,
+        "endLine": 10,
+        "start": 243,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 284,
+        "endColumn": 21,
+        "endLine": 11,
+        "start": 266,
+        "startColumn": 3,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 303,
+        "endColumn": 19,
+        "endLine": 12,
+        "start": 287,
+        "startColumn": 3,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": false,
+      "kind": "graph",
+      "range": {
+        "end": 326,
+        "endColumn": 23,
+        "endLine": 13,
+        "start": 306,
+        "startColumn": 3,
+        "startLine": 13
+      }
+    }
+  ]
+}

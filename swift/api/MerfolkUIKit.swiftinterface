@@ -34,6 +34,7 @@ public struct MermaidViewport : Swift::Hashable, Swift::Sendable, Swift::CustomS
   public let scale: CoreFoundation::CGFloat
   public let visibleRect: CoreFoundation::CGRect
   public let levels: MerfolkUIKit::MermaidZoomLevels
+  public let isTransformed: Swift::Bool
   public var isAtRest: Swift::Bool {
     get
   }
@@ -45,6 +46,18 @@ public struct MermaidViewport : Swift::Hashable, Swift::Sendable, Swift::CustomS
   public var hashValue: Swift::Int {
     get
   }
+}
+public struct MermaidViewportSnapshot : Swift::Hashable, Swift::Sendable, Swift::Codable {
+  public var scale: CoreFoundation::CGFloat
+  public var center: CoreFoundation::CGPoint
+  public init(scale: CoreFoundation::CGFloat, center: CoreFoundation::CGPoint)
+  public static func == (a: MerfolkUIKit::MermaidViewportSnapshot, b: MerfolkUIKit::MermaidViewportSnapshot) -> Swift::Bool
+  public func encode(to encoder: any Swift::Encoder) throws
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+  public init(from decoder: any Swift::Decoder) throws
 }
 public enum MermaidFit : Swift::Hashable, Swift::Sendable {
   case width
@@ -452,6 +465,13 @@ public struct MermaidStyle : Swift::Hashable, Swift::Sendable {
   @_Concurrency::MainActor final public func setSource(_ source: Swift::String, isComplete: Swift::Bool = true)
   @_Concurrency::MainActor final public func diagramFit() -> MerfolkUIKit::DiagramFit?
   @_Concurrency::MainActor final public func setZoomScale(_ scale: CoreFoundation::CGFloat, animated: Swift::Bool)
+  @_Concurrency::MainActor final public var isTransformed: Swift::Bool {
+    get
+  }
+  @_Concurrency::MainActor final public var viewportSnapshot: MerfolkUIKit::MermaidViewportSnapshot? {
+    get
+  }
+  @_Concurrency::MainActor final public func restoreViewport(_ snapshot: MerfolkUIKit::MermaidViewportSnapshot)
   @_Concurrency::MainActor final public func resetZoom(animated: Swift::Bool)
   @_Concurrency::MainActor final public var isDark: Swift::Bool {
     get

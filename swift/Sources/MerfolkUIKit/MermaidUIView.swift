@@ -64,7 +64,7 @@ public final class MermaidUIView: UIView {
     public var fit: MermaidFit = .readable {
         didSet {
             guard fit != oldValue else { return }
-            zoom.isUserTransformed = false
+            zoom.forgetTransform(dropPending: false)
             zoomOptionsChanged()
         }
     }
@@ -98,7 +98,7 @@ public final class MermaidUIView: UIView {
     public var isZoomEnabled = true {
         didSet {
             guard isZoomEnabled != oldValue else { return }
-            if !isZoomEnabled { zoom.isUserTransformed = false }
+            if !isZoomEnabled { zoom.forgetTransform(dropPending: false) }
             zoomOptionsChanged()
         }
     }
@@ -114,6 +114,9 @@ public final class MermaidUIView: UIView {
     /// loop, never from inside layout or a SwiftUI view update, so it may change state; several
     /// settles in one turn report once, with the latest viewport.
     public var onViewportChange: ((MermaidViewport) -> Void)?
+
+    /// Also called on every settle, after ``onViewportChange``: the SwiftUI view's viewport state.
+    package var onViewportSettle: ((MermaidViewport) -> Void)?
 
     /// Where the diagram is now, or nil before one is on screen.
     public var viewport: MermaidViewport? { zoom.viewport }
@@ -225,7 +228,7 @@ public final class MermaidUIView: UIView {
     /// with the last good diagram on screen (section 7). Call it with the whole text so far each time.
     public func setSource(_ source: String, isComplete: Bool = true) {
         // Text that does not continue the last (not a stream growing) is a new diagram: start at rest.
-        if !source.utf16.starts(with: self.source.utf16) { zoom.isUserTransformed = false }
+        if !source.utf16.starts(with: self.source.utf16) { zoom.forgetTransform(dropPending: true) }
         self.source = source
         self.isComplete = isComplete
         guard let next = stream.update(source, isComplete: isComplete) else { return }
@@ -242,8 +245,26 @@ public final class MermaidUIView: UIView {
     }
 
     /// Zooms to `scale` view points per diagram point, clamped to the pinch range, about the centre.
+    /// Before a diagram is on screen, it is applied (without animation) once one is; a new source
+    /// that does not continue the last drops it. Nothing happens with ``isZoomEnabled`` off, or for NaN.
     public func setZoomScale(_ scale: CGFloat, animated: Bool) {
         zoom.setZoom(scale, animated: animated)
+    }
+
+    /// True once a gesture or a call moved the diagram from its initial fit. ``resetZoom(animated:)``,
+    /// a new source and a new ``fit`` clear it.
+    public var isTransformed: Bool { zoom.isUserTransformed }
+
+    /// The zoom to keep when this view goes away (a scene saved, a screen left): the scale and the
+    /// diagram point at the centre of the view. Nil at the initial fit and before a diagram is on screen.
+    public var viewportSnapshot: MermaidViewportSnapshot? { zoom.snapshot }
+
+    /// Puts a ``viewportSnapshot`` back, clamped to this view's zoom range and edges: now if a diagram
+    /// is on screen, else once one is (a new source that does not continue the last drops it).
+    /// Nothing happens with ``isZoomEnabled`` off, or for a snapshot whose scale is not above 0 or
+    /// whose centre is not finite. No re-layout either way.
+    public func restoreViewport(_ snapshot: MermaidViewportSnapshot) {
+        zoom.restore(snapshot)
     }
 
     /// Back to the initial fit: the rest scale (``fit``), centred on the diagram's first node in
@@ -540,6 +561,7 @@ public final class MermaidUIView: UIView {
     func viewportDidSettle(_ viewport: MermaidViewport) {
         if window != nil && UIAccessibility.isVoiceOverRunning { UIAccessibility.post(notification: .layoutChanged, argument: nil) }
         onViewportChange?(viewport)
+        onViewportSettle?(viewport)
     }
 
     /// The element under view point `point` (zoom and scroll included), with `tolerance` points of

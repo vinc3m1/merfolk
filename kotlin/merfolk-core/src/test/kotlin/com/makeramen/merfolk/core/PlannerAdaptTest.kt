@@ -140,6 +140,78 @@ class PlannerAdaptTest {
         assertTrue(planned.layout.width <= phone.budget(14.0))
     }
 
+    /** The test measurer, with [extra] points added to every width from the second call on. */
+    private class SecondRoundWider(private val extra: Double) : TextMeasurer {
+        var calls = 0
+        var firstBatch = 0
+        override val fingerprint: String get() = "second-round-wider"
+
+        override fun measure(batch: List<TextRequest>): List<TextMeasurement> {
+            calls++
+            val measured = TestTextMeasurer().measure(batch)
+            if (calls == 1) {
+                firstBatch = batch.size
+                return measured
+            }
+            return measured.map { TextMeasurement(it.width + extra, it.height, it.lines, it.overflowed, it.breaks) }
+        }
+    }
+
+    @Test
+    fun aSecondRoundThatDisagreesWithTheArithmeticLaysOutOnceMore() {
+        // Labels whose re-wrapped widths the arithmetic gets exactly (on the test measurer, a line
+        // that does not start the label can differ in the last bit, which also lays out again).
+        val source = "flowchart TD\n  A[Requirements gathered first] --> B[Databases designed second]\n" +
+            "  A --> C[Interfaces sketched third]\n  A --> D[Pipelines planned fourth]\n"
+        val exact = assertNotNull(plan(source, SecondRoundWider(0.0)).planned)
+        val measurer = SecondRoundWider(3.0)
+        val planned = assertNotNull(plan(source, measurer).planned)
+        assertTrue(Adaptations.WRAP_LABELS in planned.report.adaptations)
+        assertEquals(2, planned.report.measureRounds)
+        assertEquals(exact.report.layouts + 1, planned.report.layouts)
+        assertEquals(exact.report.wrapWidth, planned.report.wrapWidth)
+        // The labels kept are the measurer's: the re-wrapped ones 3 wider than the arithmetic said.
+        for (i in planned.model.nodes.indices) {
+            val r = planned.labels.nodeRequest[i]
+            val test = TestTextMeasurer().measure(planned.labels.requests[r]).width
+            assertEquals(if (r >= measurer.firstBatch) test + 3.0 else test, planned.nodeLabels[i].width)
+            // The shapes are sized from them (all boxes here), at least the wrap width wide.
+            val box = maxOf(planned.nodeLabels[i].width, assertNotNull(planned.report.wrapWidth))
+            assertEquals(box + 2 * Theme.NEO_LITE.metrics.rectPaddingX, planned.shapes[i].width, 1e-9)
+        }
+        assertEquals(planned.layout.width <= phone.budget(14.0), planned.report.fits)
+        for (i in planned.model.nodes.indices) assertEquals(planned.shapes[i].width, planned.layout.nodes[i].width)
+        assertTrue(planned.layout.width > exact.layout.width)
+    }
+
+    @Test
+    fun narrowerNodesAloneAreNotWrappedLabels() {
+        val planned = assertNotNull(plan("graph LR\n  A[Request] --> B[Review] --> C[Approve]\n").planned)
+        assertEquals(listOf(Adaptations.COMPACT_SPACING, Adaptations.NARROW_NODES), planned.report.adaptations)
+        assertEquals(0, planned.report.wrappedLabels)
+        val wrapWidth = assertNotNull(planned.report.wrapWidth)
+        assertTrue(wrapWidth < Theme.NEO_LITE.metrics.nodeLabelMinWidth)
+        assertEquals(1, planned.report.measureRounds)
+    }
+
+    @Test
+    fun aSubgraphsOwnDirectionThatAnEdgeCrossesKeepsTheTopLevel() {
+        // An edge into the subgraph drops its `direction LR` (Mermaid's rule): it is drawn as the top
+        // level, so turning the top level would turn it too.
+        val source = "flowchart LR\n  start[Write the code] --> a\n  subgraph S [Own direction]\n    direction LR\n" +
+            "    a[Open a pull request] --> b[Review the change]\n  end\n  b --> c[Merge to main] --> d[Build the release] --> e[Ship to the store]\n"
+        val planned = assertNotNull(plan(source).planned)
+        assertFalse(Adaptations.FLIP_DIRECTION in planned.report.adaptations)
+        assertEquals(FlowDirection.LR, planned.direction)
+        assertEquals(FlowDirection.LR, planned.layout.clusters[0].direction)
+        // Not crossed, it keeps its own direction and the top level may turn.
+        val uncrossed = "flowchart LR\n  start[Write the code] --> S\n  subgraph S [Own direction]\n    direction LR\n" +
+            "    a[Open a pull request] --> b[Review the change]\n  end\n  S --> c[Merge to main] --> d[Build the release] --> e[Ship to the store]\n"
+        val turned = assertNotNull(plan(uncrossed).planned)
+        assertTrue(Adaptations.FLIP_DIRECTION in turned.report.adaptations)
+        assertEquals(FlowDirection.LR, turned.layout.clusters[0].direction)
+    }
+
     @Test
     fun aFailedSecondRoundMeasuresEverythingWithTheTestMeasurer() {
         val planned = assertNotNull(plan(fanOut, CountingMeasurer(failOn = 2)).planned)

@@ -149,6 +149,81 @@ struct PlannerAdaptTests {
         #expect(p.layout.width <= phone.budget(14.0))
     }
 
+    /// The test measurer, with `extra` points added to every width from the second call on.
+    private final class SecondRoundWider: TextMeasurer, @unchecked Sendable {
+        private let extra: Double
+        var calls = 0
+        var firstBatch = 0
+        var fingerprint: String { "second-round-wider" }
+
+        init(_ extra: Double) {
+            self.extra = extra
+        }
+
+        func measure(_ batch: [TextRequest]) -> [TextMeasurement] {
+            calls += 1
+            let measured = TestTextMeasurer().measure(batch)
+            if calls == 1 {
+                firstBatch = batch.count
+                return measured
+            }
+            return measured.map { TextMeasurement(width: $0.width + extra, height: $0.height, lines: $0.lines, overflowed: $0.overflowed, breaks: $0.breaks) }
+        }
+    }
+
+    @Test func aSecondRoundThatDisagreesWithTheArithmeticLaysOutOnceMore() throws {
+        // Labels whose re-wrapped widths the arithmetic gets exactly (on the test measurer, a line
+        // that does not start the label can differ in the last bit, which also lays out again).
+        let source = "flowchart TD\n  A[Requirements gathered first] --> B[Databases designed second]\n"
+            + "  A --> C[Interfaces sketched third]\n  A --> D[Pipelines planned fourth]\n"
+        let exact = try planned(source, SecondRoundWider(0.0))
+        let measurer = SecondRoundWider(3.0)
+        let p = try planned(source, measurer)
+        #expect(p.report.adaptations.contains(Adaptations.wrapLabels))
+        #expect(p.report.measureRounds == 2)
+        #expect(p.report.layouts == exact.report.layouts + 1)
+        #expect(p.report.wrapWidth == exact.report.wrapWidth)
+        // The labels kept are the measurer's: the re-wrapped ones 3 wider than the arithmetic said.
+        let wrapWidth = try #require(p.report.wrapWidth)
+        for i in p.model.nodes.indices {
+            let r = p.labels.nodeRequest[i]
+            let test = TestTextMeasurer().measure(p.labels.requests[r]).width
+            #expect(p.nodeLabels[i].width == (r >= measurer.firstBatch ? test + 3.0 : test))
+            // The shapes are sized from them (all boxes here), at least the wrap width wide.
+            let box = max(p.nodeLabels[i].width, wrapWidth)
+            #expect(abs(box + 2 * Theme.neoLite.metrics.rectPaddingX - p.shapes[i].width) < 1e-9)
+        }
+        #expect(p.report.fits == (p.layout.width <= phone.budget(14.0)))
+        for i in p.model.nodes.indices { #expect(p.shapes[i].width == p.layout.nodes[i].width) }
+        #expect(p.layout.width > exact.layout.width)
+    }
+
+    @Test func narrowerNodesAloneAreNotWrappedLabels() throws {
+        let p = try planned("graph LR\n  A[Request] --> B[Review] --> C[Approve]\n")
+        #expect(p.report.adaptations == [Adaptations.compactSpacing, Adaptations.narrowNodes])
+        #expect(p.report.wrappedLabels == 0)
+        let wrapWidth = try #require(p.report.wrapWidth)
+        #expect(wrapWidth < Theme.neoLite.metrics.nodeLabelMinWidth)
+        #expect(p.report.measureRounds == 1)
+    }
+
+    @Test func aSubgraphsOwnDirectionThatAnEdgeCrossesKeepsTheTopLevel() throws {
+        // An edge into the subgraph drops its `direction LR` (Mermaid's rule): it is drawn as the top
+        // level, so turning the top level would turn it too.
+        let source = "flowchart LR\n  start[Write the code] --> a\n  subgraph S [Own direction]\n    direction LR\n"
+            + "    a[Open a pull request] --> b[Review the change]\n  end\n  b --> c[Merge to main] --> d[Build the release] --> e[Ship to the store]\n"
+        let p = try planned(source)
+        #expect(!p.report.adaptations.contains(Adaptations.flipDirection))
+        #expect(p.direction == .lr)
+        #expect(p.layout.clusters[0].direction == .lr)
+        // Not crossed, it keeps its own direction and the top level may turn.
+        let uncrossed = "flowchart LR\n  start[Write the code] --> S\n  subgraph S [Own direction]\n    direction LR\n"
+            + "    a[Open a pull request] --> b[Review the change]\n  end\n  S --> c[Merge to main] --> d[Build the release] --> e[Ship to the store]\n"
+        let turned = try planned(uncrossed)
+        #expect(turned.report.adaptations.contains(Adaptations.flipDirection))
+        #expect(turned.layout.clusters[0].direction == .lr)
+    }
+
     @Test func aFailedSecondRoundMeasuresEverythingWithTheTestMeasurer() throws {
         let p = try planned(fanOut, CountingMeasurer(failOn: 2))
         #expect(p.report.measurerFallback)

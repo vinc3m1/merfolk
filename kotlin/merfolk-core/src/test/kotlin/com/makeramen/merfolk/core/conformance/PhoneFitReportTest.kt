@@ -8,8 +8,10 @@ import com.makeramen.merfolk.core.LayoutFlowchart
 import com.makeramen.merfolk.core.LayoutPolicy
 import com.makeramen.merfolk.core.Merfolk
 import com.makeramen.merfolk.core.ParseMode
+import com.makeramen.merfolk.core.Planner
 import com.makeramen.merfolk.core.Scene
 import com.makeramen.merfolk.core.TestTextMeasurer
+import com.makeramen.merfolk.core.Theme
 import com.makeramen.merfolk.core.Viewport
 import com.makeramen.merfolk.core.WidthClass
 import java.io.File
@@ -48,13 +50,14 @@ internal object PhoneFit {
         var adapted = 0
         var compact = 0
         var wrapped = 0
+        var narrowed = 0
         var flipped = 0
     }
 
     class Report(val all: Counts, val agreeing: Counts, val failures: List<String>) {
         fun summary(language: String): String =
             "phone fit at 358 pt ($language): ${all.flowcharts} flowcharts, readable as authored ${all.authored}, adapted ${all.adapted} " +
-                "(compact spacing ${all.compact}, wrapped labels ${all.wrapped}, flipped ${all.flipped}); " +
+                "(compact spacing ${all.compact}, wrapped labels ${all.wrapped}, narrowed nodes ${all.narrowed}, flipped ${all.flipped}); " +
                 "of the ${agreeing.flowcharts} agreeing with Mermaid: as authored ${agreeing.authored}, adapted ${agreeing.adapted}"
     }
 
@@ -85,6 +88,7 @@ internal object PhoneFit {
                 if (adapted.width <= readable) counts.adapted++
                 if (Adaptations.COMPACT_SPACING in adapted.report.adaptations) counts.compact++
                 if (Adaptations.WRAP_LABELS in adapted.report.adaptations) counts.wrapped++
+                if (Adaptations.NARROW_NODES in adapted.report.adaptations) counts.narrowed++
                 if (Adaptations.FLIP_DIRECTION in adapted.report.adaptations) counts.flipped++
             }
         }
@@ -95,7 +99,14 @@ internal object PhoneFit {
         val r = adapted.report
         // Every element accounted for, in the same order.
         if (authored.elements.map { it.id } != adapted.elements.map { it.id }) failures.add("$name: the adapted scene's elements differ")
-        if (r.measureRounds > 3 || r.layouts > 6) failures.add("$name: ${r.measureRounds} measure rounds, ${r.layouts} layouts")
+        // At most two measure rounds, and six layouts plus the re-check.
+        if (r.measureRounds > 2 || r.layouts > 7) failures.add("$name: ${r.measureRounds} measure rounds, ${r.layouts} layouts")
+        if ((Adaptations.WRAP_LABELS in r.adaptations) != (r.wrappedLabels > 0)) failures.add("$name: adaptations ${r.adaptations} with ${r.wrappedLabels} labels wrapped")
+        val narrowed = Adaptations.NARROW_NODES in r.adaptations
+        val wrapWidth = r.wrapWidth
+        if (narrowed && !(wrapWidth != null && wrapWidth < 120.0)) failures.add("$name: narrowNodes with wrap width $wrapWidth")
+        if ((wrapWidth != null) != (narrowed || r.wrappedLabels > 0)) failures.add("$name: wrap width $wrapWidth with adaptations ${r.adaptations}")
+        checkOwnDirections(name, model, viewport, failures)
         val budget = viewport.budget(14.0)
         if (r.fits != (adapted.width <= budget)) failures.add("$name: report says fits=${r.fits} at width ${adapted.width}")
         if (authored.width <= budget && r.adaptations.isNotEmpty()) failures.add("$name: fits as authored but adapted ${r.adaptations}")
@@ -126,6 +137,20 @@ internal object PhoneFit {
             val streaming = Viewport(WidthClass.of(2048.0), viewport.minTextSize, streaming = true)
             val held = merfolk.scene(model, TestTextMeasurer(), viewport = streaming, policy = LayoutPolicy.ADAPTIVE, prior = AdaptationDecision.FLIPPED).scene
             if (held == null || !held.report.decision.flipped) failures.add("$name: a flip did not hold while streaming")
+        }
+    }
+
+    /** Every cluster with its own `direction` is drawn in the same direction adapted as authored. */
+    private fun checkOwnDirections(name: String, model: FlowchartModel, viewport: Viewport, failures: MutableList<String>) {
+        if (model.clusters.none { it.direction != null }) return
+        val planner = Planner(Theme.NEO_LITE)
+        val authored = planner.run(model, TestTextMeasurer()).planned ?: return
+        val adapted = planner.run(model, TestTextMeasurer(), viewport = viewport, policy = LayoutPolicy.ADAPTIVE).planned ?: return
+        for (j in model.clusters.indices) {
+            if (model.clusters[j].direction == null) continue
+            val a = authored.layout.clusters[j].direction
+            val b = adapted.layout.clusters[j].direction
+            if (a != b) failures.add("$name: cluster ${model.clusters[j].id} drawn $a as authored but $b adapted")
         }
     }
 }

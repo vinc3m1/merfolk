@@ -43,6 +43,7 @@ enum PhoneFit {
         var adapted = 0
         var compact = 0
         var wrapped = 0
+        var narrowed = 0
         var flipped = 0
     }
 
@@ -53,7 +54,7 @@ enum PhoneFit {
 
         func summary(_ language: String) -> String {
             "phone fit at 358 pt (\(language)): \(all.flowcharts) flowcharts, readable as authored \(all.authored), adapted \(all.adapted) "
-                + "(compact spacing \(all.compact), wrapped labels \(all.wrapped), flipped \(all.flipped)); "
+                + "(compact spacing \(all.compact), wrapped labels \(all.wrapped), narrowed nodes \(all.narrowed), flipped \(all.flipped)); "
                 + "of the \(agreeing.flowcharts) agreeing with Mermaid: as authored \(agreeing.authored), adapted \(agreeing.adapted)"
         }
     }
@@ -84,6 +85,7 @@ enum PhoneFit {
                 if adapted.width <= readable { counts.adapted += 1 }
                 if adapted.report.adaptations.contains(Adaptations.compactSpacing) { counts.compact += 1 }
                 if adapted.report.adaptations.contains(Adaptations.wrapLabels) { counts.wrapped += 1 }
+                if adapted.report.adaptations.contains(Adaptations.narrowNodes) { counts.narrowed += 1 }
                 if adapted.report.adaptations.contains(Adaptations.flipDirection) { counts.flipped += 1 }
             }
             count(&all)
@@ -99,7 +101,17 @@ enum PhoneFit {
         let r = adapted.report
         // Every element accounted for, in the same order.
         if authored.elements.map({ $0.id }) != adapted.elements.map({ $0.id }) { failures.append("\(name): the adapted scene's elements differ") }
-        if r.measureRounds > 3 || r.layouts > 6 { failures.append("\(name): \(r.measureRounds) measure rounds, \(r.layouts) layouts") }
+        // At most two measure rounds, and six layouts plus the re-check.
+        if r.measureRounds > 2 || r.layouts > 7 { failures.append("\(name): \(r.measureRounds) measure rounds, \(r.layouts) layouts") }
+        if r.adaptations.contains(Adaptations.wrapLabels) != (r.wrappedLabels > 0) {
+            failures.append("\(name): adaptations \(r.adaptations) with \(r.wrappedLabels) labels wrapped")
+        }
+        let narrowed = r.adaptations.contains(Adaptations.narrowNodes)
+        if narrowed && !(r.wrapWidth.map { $0 < 120.0 } ?? false) { failures.append("\(name): narrowNodes with wrap width \(String(describing: r.wrapWidth))") }
+        if (r.wrapWidth != nil) != (narrowed || r.wrappedLabels > 0) {
+            failures.append("\(name): wrap width \(String(describing: r.wrapWidth)) with adaptations \(r.adaptations)")
+        }
+        checkOwnDirections(name, model, viewport, &failures)
         let budget = viewport.budget(14.0)
         if r.fits != (adapted.width <= budget) { failures.append("\(name): report says fits=\(r.fits) at width \(adapted.width)") }
         if authored.width <= budget && !r.adaptations.isEmpty { failures.append("\(name): fits as authored but adapted \(r.adaptations)") }
@@ -132,6 +144,19 @@ enum PhoneFit {
             let streaming = Viewport(WidthClass.of(2048.0), minTextSize: viewport.minTextSize, streaming: true)
             let held = merfolk.scene(.flowchart(model), TestTextMeasurer(), viewport: streaming, policy: .adaptive, prior: .flippedDecision).scene
             if held == nil || !(held?.report.decision.flipped ?? false) { failures.append("\(name): a flip did not hold while streaming") }
+        }
+    }
+
+    /// Every cluster with its own `direction` is drawn in the same direction adapted as authored.
+    private static func checkOwnDirections(_ name: String, _ model: FlowchartModel, _ viewport: Viewport, _ failures: inout [String]) {
+        if !model.clusters.contains(where: { $0.direction != nil }) { return }
+        let planner = Planner(Theme.neoLite)
+        guard let authored = planner.run(model, TestTextMeasurer()).planned else { return }
+        guard let adapted = planner.run(model, TestTextMeasurer(), viewport: viewport, policy: .adaptive).planned else { return }
+        for j in model.clusters.indices where model.clusters[j].direction != nil {
+            let a = authored.layout.clusters[j].direction
+            let b = adapted.layout.clusters[j].direction
+            if a != b { failures.append("\(name): cluster \(model.clusters[j].id) drawn \(a) as authored but \(b) adapted") }
         }
     }
 }

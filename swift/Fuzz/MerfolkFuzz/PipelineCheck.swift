@@ -226,6 +226,26 @@ enum PipelineCheck {
         if flips && !(model.direction == .lr || model.direction == .rl) { throw finding("adapted: flipped a \(model.direction) diagram", source) }
         if flips && !r.fits { throw finding("adapted: flipped but does not fit", source) }
         if r.measureRounds > 2 || r.layouts > 7 { throw finding("adapted: \(r.measureRounds) measure rounds, \(r.layouts) layouts", source) }
+        if r.adaptations.contains(Adaptations.wrapLabels) != (r.wrappedLabels > 0) {
+            throw finding("adapted: \(r.adaptations) with \(r.wrappedLabels) labels wrapped", source)
+        }
+        if r.adaptations.contains(Adaptations.narrowNodes) && !(r.wrapWidth.map { $0 < 120.0 } ?? false) {
+            throw finding("adapted: narrowNodes with wrap width \(String(describing: r.wrapWidth))", source)
+        }
+        try checkOwnDirections(source, model)
+    }
+
+    /// Every cluster with its own `direction` is drawn in the same direction on `phone` as authored.
+    private static func checkOwnDirections(_ source: String, _ model: FlowchartModel) throws {
+        if !model.clusters.contains(where: { $0.direction != nil }) { return }
+        let planner = Planner(Theme.neoLite)
+        guard let authored = planner.run(model, TestTextMeasurer()).planned else { return }
+        guard let adapted = planner.run(model, TestTextMeasurer(), viewport: phone, policy: .adaptive).planned else { return }
+        for j in model.clusters.indices where model.clusters[j].direction != nil {
+            let a = authored.layout.clusters[j].direction
+            let b = adapted.layout.clusters[j].direction
+            if a != b { throw finding("adapted: cluster \(model.clusters[j].id) drawn \(a) as authored but \(b) adapted", source) }
+        }
     }
 
     @discardableResult

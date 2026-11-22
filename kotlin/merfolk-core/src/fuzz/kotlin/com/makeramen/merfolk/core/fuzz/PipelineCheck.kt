@@ -19,11 +19,13 @@ import com.makeramen.merfolk.core.Merfolk
 import com.makeramen.merfolk.core.ParseMode
 import com.makeramen.merfolk.core.ParseResult
 import com.makeramen.merfolk.core.PathCommand
+import com.makeramen.merfolk.core.Planner
 import com.makeramen.merfolk.core.Point
 import com.makeramen.merfolk.core.Scene
 import com.makeramen.merfolk.core.SourceRange
 import com.makeramen.merfolk.core.Stroke
 import com.makeramen.merfolk.core.TestTextMeasurer
+import com.makeramen.merfolk.core.Theme
 import com.makeramen.merfolk.core.Viewport
 import com.makeramen.merfolk.core.WidthClass
 
@@ -177,6 +179,24 @@ internal object PipelineCheck {
         if (flips && !(model.direction == FlowDirection.LR || model.direction == FlowDirection.RL)) fail("adapted: flipped a ${model.direction} diagram", source)
         if (flips && !r.fits) fail("adapted: flipped but does not fit", source)
         if (r.measureRounds > 2 || r.layouts > 7) fail("adapted: ${r.measureRounds} measure rounds, ${r.layouts} layouts", source)
+        if ((Adaptations.WRAP_LABELS in r.adaptations) != (r.wrappedLabels > 0)) fail("adapted: ${r.adaptations} with ${r.wrappedLabels} labels wrapped", source)
+        val wrapWidth = r.wrapWidth
+        if (Adaptations.NARROW_NODES in r.adaptations && !(wrapWidth != null && wrapWidth < 120.0)) fail("adapted: narrowNodes with wrap width $wrapWidth", source)
+        checkOwnDirections(source, model)
+    }
+
+    /** Every cluster with its own `direction` is drawn in the same direction on [PHONE] as authored. */
+    private fun checkOwnDirections(source: String, model: FlowchartModel) {
+        if (model.clusters.none { it.direction != null }) return
+        val planner = Planner(Theme.NEO_LITE)
+        val authored = planner.run(model, TestTextMeasurer()).planned ?: return
+        val adapted = planner.run(model, TestTextMeasurer(), viewport = PHONE, policy = LayoutPolicy.ADAPTIVE).planned ?: return
+        for (j in model.clusters.indices) {
+            if (model.clusters[j].direction == null) continue
+            val a = authored.layout.clusters[j].direction
+            val b = adapted.layout.clusters[j].direction
+            if (a != b) fail("adapted: cluster ${model.clusters[j].id} drawn $a as authored but $b adapted", source)
+        }
     }
 
     private fun scene(

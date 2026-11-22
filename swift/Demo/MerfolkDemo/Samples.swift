@@ -165,7 +165,6 @@ enum Samples {
     /// A source with an error, for the failed state.
     static let broken = Sample(id: "broken", title: "Failed state: not a flowchart", source: "sequenceDiagram\n  Alice->>Bob: Hi")
 
-    /// Every sample the demo shows, or only `-sample <id>` when the app is launched with it.
     /// Class diagrams: classes with members and methods, generics, annotations, every relation marker,
     /// cardinalities, a namespace, a note and a lollipop interface. The Android demo's `classes`; not in
     /// `all`, which the long list's rows and the UI tests index.
@@ -218,6 +217,7 @@ enum Samples {
         ),
     ]
 
+    /// Every sample the demo shows, or only `-sample <id>` when the app is launched with it.
     static var shown: [Sample] {
         let everything = all + styled + [wide] + classes + [broken]
         guard let only = DemoSettings.onlySample else { return everything }

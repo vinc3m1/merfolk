@@ -19,7 +19,9 @@ import kotlin.math.floor
 // merfolk's changes: `columns 0`, which Mermaid's calculateBlockPosition throws on, is laid out as
 // `columns auto`; a width in columns of 0 (which makes Mermaid's widths infinite) counts as 1, and
 // widths and column counts above 1,000 as 1,000; the sizing passes are counted against [Control] and
-// stop at [MAX_PASSES]. For a phone, a column cap lays every grid out at most that many columns wide.
+// stop at [MAX_PASSES]. For a phone, a column cap lays every grid out at most that many columns wide,
+// each row as tall as its own tallest block (merfolk's adaptation, not Mermaid's arithmetic: with one
+// column, Mermaid's rule would make every block as tall as the tallest composite).
 
 /** Every block's centre and size after layout, by index into [BlockModel.nodes]; [sized] is false for a block with none. */
 internal class BlockLaidOut(
@@ -117,7 +119,7 @@ internal object BlockLayout {
             columns[i] = c
             span[i] = s
         }
-        if (!setBlockSizes(model, w, h, x, y, sized, columns, span, padding, control)) return null
+        if (!setBlockSizes(model, w, h, x, y, sized, columns, span, padding, cap > 0, control)) return null
         layoutBlocks(model, w, h, x, y, columns, span, padding)
         return BlockLaidOut(x, y, w, h, sized, mapped)
     }
@@ -128,6 +130,10 @@ internal object BlockLayout {
         var next = 0
         var maxWidth = 0.0
         var maxHeight = 0.0
+
+        /** Reflowed: the rows' heights added up, and how many rows. */
+        var rowSum = 0.0
+        var rowCount = 0
     }
 
     private fun setBlockSizes(
@@ -140,6 +146,7 @@ internal object BlockLayout {
         columns: DoubleArray,
         span: DoubleArray,
         p: Double,
+        compact: Boolean,
         control: Control,
     ): Boolean {
         val stack = ArrayList<Sizing>()
@@ -184,10 +191,38 @@ internal object BlockLayout {
                         if (normalized > maxWidth) maxWidth = normalized
                         if (height > maxHeight) maxHeight = height
                     }
-                    for (c in children) {
+                    // Reflowed for a phone, each row as tall as its own tallest block (Mermaid: all as the tallest).
+                    val rowOfChild = DoubleArray(children.size)
+                    val rowMax = HashMap<Double, Double>() // lookup only, never iterated
+                    val rows = ArrayList<Double>()
+                    if (compact) {
+                        var colPos = 0.0
+                        for (k in children.indices) {
+                            val c = children[k]
+                            val r = rowOf(columns[b], colPos)
+                            rowOfChild[k] = r
+                            if (rowMax[r] == null) {
+                                rowMax[r] = 0.0
+                                rows.add(r)
+                            }
+                            val height = if (sized[c]) h[c] else 0.0
+                            if (model.nodes[c].type != BlockType.SPACE && height > (rowMax[r] ?: 0.0)) rowMax[r] = height
+                            colPos += filled(span[c], columns[b], colPos)
+                        }
+                        var sum = 0.0
+                        for (r in rows) {
+                            val m = rowMax[r] ?: 0.0
+                            sum += if (m > 0.0) m else maxHeight
+                        }
+                        f.rowSum = sum
+                        f.rowCount = rows.size
+                    }
+                    for (k in children.indices) {
+                        val c = children[k]
                         if (!sized[c]) continue
                         w[c] = maxWidth * span[c] + p * (span[c] - 1.0)
-                        h[c] = maxHeight
+                        val m = if (compact) rowMax[rowOfChild[k]] ?: 0.0 else 0.0
+                        h[c] = if (m > 0.0) m else maxHeight
                         x[c] = 0.0
                         y[c] = 0.0
                     }
@@ -208,16 +243,16 @@ internal object BlockLayout {
                     if (cols > 0.0 && cols < numItems) xSize = cols
                     val ySize = ceilOf(numItems / xSize)
                     var width = xSize * (f.maxWidth + p) + p
-                    var height = ySize * (f.maxHeight + p) + p
+                    var height = if (compact) f.rowSum + f.rowCount * p + p else ySize * (f.maxHeight + p) + p
                     if (width < f.siblingWidth) {
                         width = f.siblingWidth
-                        height = f.siblingHeight
+                        if (!compact) height = f.siblingHeight
                         val childWidth = (f.siblingWidth - xSize * p - p) / xSize
                         val childHeight = (f.siblingHeight - ySize * p - p) / ySize
                         for (c in children) {
                             if (!sized[c]) continue
                             w[c] = childWidth
-                            h[c] = childHeight
+                            if (!compact) h[c] = childHeight
                             x[c] = 0.0
                             y[c] = 0.0
                         }

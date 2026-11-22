@@ -476,6 +476,8 @@ internal object BlockShapes {
         val px = cx - point.x
         val py = cy - point.y
         val det = sqrt(rx * rx * py * py + ry * ry * px * px)
+        // Towards the centre itself (a link from a circle to itself) Mermaid's answer is NaN: the right side here.
+        if (det == 0.0) return Point(cx + rx, cy)
         var dx = abs((rx * ry * px) / det)
         if (point.x < cx) dx = -dx
         var dy = abs((rx * ry * py) / det)

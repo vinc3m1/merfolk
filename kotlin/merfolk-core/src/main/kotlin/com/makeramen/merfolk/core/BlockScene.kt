@@ -500,12 +500,21 @@ internal object BlockScene {
         val shadow = ColorRef.Token(Tokens.SHADOW_COLOR)
         val ops = ArrayList<DrawOp>()
         val elements = ArrayList<SceneElement>()
-        // The composite each block is drawn in, for the element's parent.
+        // The composite each block is drawn in, for the element's parent: only when the block lies inside it,
+        // as Mermaid's grid can push a block out of its composite (a span wider than the columns).
+        val boxOf = arrayOfNulls<Box>(model.nodes.size)
+        for (s in shown) boxOf[s.node] = Box(s.box[0] + dx, s.box[1] + dy, s.box[2] - s.box[0], s.box[3] - s.box[1])
         val parent = arrayOfNulls<String>(model.nodes.size)
         for (s in shown) {
             val node = model.nodes[s.node]
             if (node.type != BlockType.COMPOSITE) continue
-            for (c in node.children) parent[c] = node.elementId
+            val outer = boxOf[s.node] ?: continue
+            for (c in node.children) {
+                val b = boxOf[c] ?: continue
+                if (b.x >= outer.x && b.y >= outer.y && b.x + b.width <= outer.x + outer.width && b.y + b.height <= outer.y + outer.height) {
+                    parent[c] = node.elementId
+                }
+            }
         }
         val labelOf = HashMap<String?, String>() // lookup only, never iterated
         for (s in shown) {
@@ -535,7 +544,7 @@ internal object BlockScene {
             ops.add(DrawOp.Group(node.elementId, group))
             val outline = ArrayList<Point>(s.geometry.outline.size)
             for (q in s.geometry.outline) outline.add(Point(q.x + cx, q.y + cy))
-            val box = Box(s.box[0] + dx, s.box[1] + dy, s.box[2] - s.box[0], s.box[3] - s.box[1])
+            val box = boxOf[s.node] ?: Box(0.0, 0.0, 0.0, 0.0)
             val spoken = spokenLabel(node)
             labelOf[node.id] = if (spoken.isNotEmpty()) spoken else if (composite) "group" else node.id ?: "block"
             val words = if (composite) (if (spoken.isEmpty()) "Group" else "Group: $spoken") else spoken.ifEmpty { node.id ?: "block" }

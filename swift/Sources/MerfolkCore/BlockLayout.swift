@@ -15,7 +15,9 @@
 // merfolk's changes: `columns 0`, which Mermaid's calculateBlockPosition throws on, is laid out as
 // `columns auto`; a width in columns of 0 (which makes Mermaid's widths infinite) counts as 1, and
 // widths and column counts above 1,000 as 1,000; the sizing passes are counted against `Control` and
-// stop at `maxPasses`. For a phone, a column cap lays every grid out at most that many columns wide.
+// stop at `maxPasses`. For a phone, a column cap lays every grid out at most that many columns wide,
+// each row as tall as its own tallest block (merfolk's adaptation, not Mermaid's arithmetic: with one
+// column, Mermaid's rule would make every block as tall as the tallest composite).
 
 /// Every block's centre and size after layout, by index into `BlockModel.nodes`; `sized` is false for a block with none.
 struct BlockLaidOut {
@@ -99,7 +101,7 @@ enum BlockLayout {
             columns[i] = c
             span[i] = s
         }
-        if !setBlockSizes(model, &out, columns, span, padding, control) { return nil }
+        if !setBlockSizes(model, &out, columns, span, padding, cap > 0, control) { return nil }
         layoutBlocks(model, &out, columns, span, padding)
         return out
     }
@@ -114,6 +116,10 @@ enum BlockLayout {
         var maxWidth = 0.0
         var maxHeight = 0.0
 
+        /// Reflowed: the rows' heights added up, and how many rows.
+        var rowSum = 0.0
+        var rowCount = 0
+
         init(_ block: Int, _ siblingWidth: Double, _ siblingHeight: Double) {
             self.block = block
             self.siblingWidth = siblingWidth
@@ -122,7 +128,8 @@ enum BlockLayout {
     }
 
     private static func setBlockSizes(
-        _ model: BlockModel, _ o: inout BlockLaidOut, _ columns: [Double], _ span: [Double], _ p: Double, _ control: Control
+        _ model: BlockModel, _ o: inout BlockLaidOut, _ columns: [Double], _ span: [Double], _ p: Double, _ compact: Bool,
+        _ control: Control
     ) -> Bool {
         var stack: [Sizing] = [Sizing(0, 0.0, 0.0)]
         var passes = 0
@@ -168,9 +175,35 @@ enum BlockLayout {
                     if normalized > maxWidth { maxWidth = normalized }
                     if height > maxHeight { maxHeight = height }
                 }
-                for c in children where o.sized[c] {
+                // Reflowed for a phone, each row as tall as its own tallest block (Mermaid: all as the tallest).
+                var rowOfChild = [Double](repeating: 0.0, count: children.count)
+                var rowMax: [Double: Double] = [:] // lookup only, never iterated
+                var rows: [Double] = []
+                if compact {
+                    var colPos = 0.0
+                    for (k, c) in children.enumerated() {
+                        let r = rowOf(columns[b], colPos)
+                        rowOfChild[k] = r
+                        if rowMax[r] == nil {
+                            rowMax[r] = 0.0
+                            rows.append(r)
+                        }
+                        let height = o.sized[c] ? o.height[c] : 0.0
+                        if model.nodes[c].type != .space && height > (rowMax[r] ?? 0.0) { rowMax[r] = height }
+                        colPos += filled(span[c], columns[b], colPos)
+                    }
+                    var sum = 0.0
+                    for r in rows {
+                        let m = rowMax[r] ?? 0.0
+                        sum += m > 0.0 ? m : maxHeight
+                    }
+                    f.rowSum = sum
+                    f.rowCount = rows.count
+                }
+                for (k, c) in children.enumerated() where o.sized[c] {
                     o.width[c] = maxWidth * span[c] + p * (span[c] - 1.0)
-                    o.height[c] = maxHeight
+                    let m = compact ? rowMax[rowOfChild[k]] ?? 0.0 : 0.0
+                    o.height[c] = m > 0.0 ? m : maxHeight
                     o.x[c] = 0.0
                     o.y[c] = 0.0
                 }
@@ -191,15 +224,15 @@ enum BlockLayout {
                 if cols > 0.0 && cols < numItems { xSize = cols }
                 let ySize = ceilOf(numItems / xSize)
                 var width = xSize * (f.maxWidth + p) + p
-                var height = ySize * (f.maxHeight + p) + p
+                var height = compact ? f.rowSum + Double(f.rowCount) * p + p : ySize * (f.maxHeight + p) + p
                 if width < f.siblingWidth {
                     width = f.siblingWidth
-                    height = f.siblingHeight
+                    if !compact { height = f.siblingHeight }
                     let childWidth = (f.siblingWidth - xSize * p - p) / xSize
                     let childHeight = (f.siblingHeight - ySize * p - p) / ySize
                     for c in children where o.sized[c] {
                         o.width[c] = childWidth
-                        o.height[c] = childHeight
+                        if !compact { o.height[c] = childHeight }
                         o.x[c] = 0.0
                         o.y[c] = 0.0
                     }

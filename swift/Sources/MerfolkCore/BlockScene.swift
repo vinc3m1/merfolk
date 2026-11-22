@@ -526,12 +526,21 @@ enum BlockScene {
         let shadow = ColorRef.token(Tokens.shadowColor)
         var ops: [DrawOp] = []
         var elements: [SceneElement] = []
-        // The composite each block is drawn in, for the element's parent.
+        // The composite each block is drawn in, for the element's parent: only when the block lies inside it,
+        // as Mermaid's grid can push a block out of its composite (a span wider than the columns).
+        var boxOf = [Box?](repeating: nil, count: model.nodes.count)
+        for s in shownList { boxOf[s.node] = Box(s.box.0 + dx, s.box.1 + dy, s.box.2 - s.box.0, s.box.3 - s.box.1) }
         var parent = [String?](repeating: nil, count: model.nodes.count)
         for s in shownList {
             let node = model.nodes[s.node]
             if node.type != .composite { continue }
-            for c in node.children where c >= 0 && c < parent.count { parent[c] = node.elementId }
+            guard let outer = boxOf[s.node] else { continue }
+            for c in node.children where c >= 0 && c < parent.count {
+                guard let b = boxOf[c] else { continue }
+                if b.x >= outer.x && b.y >= outer.y && b.x + b.width <= outer.x + outer.width && b.y + b.height <= outer.y + outer.height {
+                    parent[c] = node.elementId
+                }
+            }
         }
         var labelOf: [[UInt16]?: String] = [:] // lookup only, never iterated
         for s in shownList {
@@ -560,7 +569,7 @@ enum BlockScene {
             }
             ops.append(.group(DrawOp.Group(node.elementId, group)))
             let outline = s.geometry.outline.map { Point($0.x + cx, $0.y + cy) }
-            let box = Box(s.box.0 + dx, s.box.1 + dy, s.box.2 - s.box.0, s.box.3 - s.box.1)
+            let box = boxOf[s.node] ?? Box(0.0, 0.0, 0.0, 0.0)
             let spoken = speakable(node.label ?? "")
             labelOf[node.id.map { Array($0.utf16) }] = !spoken.isEmpty ? spoken : composite ? "group" : node.id ?? "block"
             let words = composite ? (spoken.isEmpty ? "Group" : "Group: \(spoken)") : (spoken.isEmpty ? node.id ?? "block" : spoken)

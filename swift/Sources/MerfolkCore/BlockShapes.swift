@@ -456,6 +456,8 @@ enum BlockShapes {
         let px = cx - point.x
         let py = cy - point.y
         let det = (rx * rx * py * py + ry * ry * px * px).squareRoot()
+        // Towards the centre itself (a link from a circle to itself) Mermaid's answer is NaN: the right side here.
+        if det == 0.0 { return Point(cx + rx, cy) }
         var dx = abs((rx * ry * px) / det)
         if point.x < cx { dx = -dx }
         var dy = abs((rx * ry * py) / det)

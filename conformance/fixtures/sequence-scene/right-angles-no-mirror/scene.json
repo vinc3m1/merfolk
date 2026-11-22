@@ -72,10 +72,10 @@
       "accessibilityLabel": "A to A: think",
       "accessibilityOrder": 2,
       "bounds": {
-        "height": 60.000,
+        "height": 44.000,
         "width": 99.000,
         "x": 102.000,
-        "y": 128.500
+        "y": 144.500
       },
       "hitShape": {
         "halfWidth": 6.000,
@@ -105,7 +105,7 @@
         "height": 20.000,
         "width": 48.000,
         "x": 102.000,
-        "y": 128.500
+        "y": 144.500
       },
       "parent": null,
       "sourceRange": {
@@ -121,10 +121,10 @@
       "accessibilityLabel": "A to B: tell",
       "accessibilityOrder": 3,
       "bounds": {
-        "height": 45.000,
+        "height": 29.000,
         "width": 192.000,
         "x": 126.000,
-        "y": 198.500
+        "y": 214.500
       },
       "hitShape": {
         "halfWidth": 6.000,
@@ -146,7 +146,7 @@
         "height": 20.000,
         "width": 38.400,
         "x": 202.800,
-        "y": 198.500
+        "y": 214.500
       },
       "parent": null,
       "sourceRange": {
@@ -162,10 +162,10 @@
       "accessibilityLabel": "B to B: think too",
       "accessibilityOrder": 4,
       "bounds": {
-        "height": 60.000,
+        "height": 44.000,
         "width": 115.800,
         "x": 285.200,
-        "y": 248.500
+        "y": 264.500
       },
       "hitShape": {
         "halfWidth": 6.000,
@@ -195,7 +195,7 @@
         "height": 20.000,
         "width": 81.600,
         "x": 285.200,
-        "y": 248.500
+        "y": 264.500
       },
       "parent": null,
       "sourceRange": {
@@ -451,14 +451,14 @@
             "height": 20.000,
             "width": 48.000,
             "x": 102.000,
-            "y": 128.500
+            "y": 144.500
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 141.300,
+              "baseline": 157.300,
               "end": 5,
               "start": 0,
               "width": 48.000,
@@ -537,14 +537,14 @@
             "height": 20.000,
             "width": 38.400,
             "x": 202.800,
-            "y": 198.500
+            "y": 214.500
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 211.300,
+              "baseline": 227.300,
               "end": 4,
               "start": 0,
               "width": 38.400,
@@ -633,14 +633,14 @@
             "height": 20.000,
             "width": 81.600,
             "x": 285.200,
-            "y": 248.500
+            "y": 264.500
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 261.300,
+              "baseline": 277.300,
               "end": 9,
               "start": 0,
               "width": 81.600,

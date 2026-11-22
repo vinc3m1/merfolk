@@ -132,10 +132,10 @@
       "accessibilityLabel": "A to B: request",
       "accessibilityOrder": 5,
       "bounds": {
-        "height": 45.000,
+        "height": 29.000,
         "width": 188.000,
         "x": 126.000,
-        "y": 153.500
+        "y": 169.500
       },
       "hitShape": {
         "halfWidth": 6.000,
@@ -157,7 +157,7 @@
         "height": 20.000,
         "width": 67.200,
         "x": 186.400,
-        "y": 153.500
+        "y": 169.500
       },
       "parent": null,
       "sourceRange": {
@@ -173,10 +173,10 @@
       "accessibilityLabel": "B to C: query",
       "accessibilityOrder": 6,
       "bounds": {
-        "height": 45.000,
+        "height": 29.000,
         "width": 184.000,
         "x": 330.000,
-        "y": 203.500
+        "y": 219.500
       },
       "hitShape": {
         "halfWidth": 6.000,
@@ -198,7 +198,7 @@
         "height": 20.000,
         "width": 48.000,
         "x": 398.000,
-        "y": 203.500
+        "y": 219.500
       },
       "parent": null,
       "sourceRange": {
@@ -214,10 +214,10 @@
       "accessibilityLabel": "C to B: rows",
       "accessibilityOrder": 7,
       "bounds": {
-        "height": 45.000,
+        "height": 29.000,
         "width": 184.000,
         "x": 336.000,
-        "y": 253.500
+        "y": 269.500
       },
       "hitShape": {
         "halfWidth": 6.000,
@@ -239,7 +239,7 @@
         "height": 20.000,
         "width": 38.400,
         "x": 408.800,
-        "y": 253.500
+        "y": 269.500
       },
       "parent": null,
       "sourceRange": {
@@ -255,10 +255,10 @@
       "accessibilityLabel": "B to A: response",
       "accessibilityOrder": 8,
       "bounds": {
-        "height": 45.000,
+        "height": 29.000,
         "width": 188.000,
         "x": 132.000,
-        "y": 303.500
+        "y": 319.500
       },
       "hitShape": {
         "halfWidth": 6.000,
@@ -280,7 +280,7 @@
         "height": 20.000,
         "width": 76.800,
         "x": 187.600,
-        "y": 303.500
+        "y": 319.500
       },
       "parent": null,
       "sourceRange": {
@@ -296,10 +296,10 @@
       "accessibilityLabel": "A to B: one",
       "accessibilityOrder": 11,
       "bounds": {
-        "height": 45.000,
+        "height": 29.000,
         "width": 192.000,
         "x": 126.000,
-        "y": 511.000
+        "y": 527.000
       },
       "hitShape": {
         "halfWidth": 6.000,
@@ -321,7 +321,7 @@
         "height": 20.000,
         "width": 28.800,
         "x": 207.600,
-        "y": 511.000
+        "y": 527.000
       },
       "parent": null,
       "sourceRange": {
@@ -337,10 +337,10 @@
       "accessibilityLabel": "A to C: two",
       "accessibilityOrder": 12,
       "bounds": {
-        "height": 45.000,
+        "height": 29.000,
         "width": 392.000,
         "x": 126.000,
-        "y": 606.000
+        "y": 622.000
       },
       "hitShape": {
         "halfWidth": 6.000,
@@ -362,7 +362,7 @@
         "height": 20.000,
         "width": 28.800,
         "x": 307.600,
-        "y": 606.000
+        "y": 622.000
       },
       "parent": null,
       "sourceRange": {
@@ -1407,14 +1407,14 @@
             "height": 20.000,
             "width": 67.200,
             "x": 186.400,
-            "y": 153.500
+            "y": 169.500
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 166.300,
+              "baseline": 182.300,
               "end": 7,
               "start": 0,
               "width": 67.200,
@@ -1493,14 +1493,14 @@
             "height": 20.000,
             "width": 48.000,
             "x": 398.000,
-            "y": 203.500
+            "y": 219.500
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 216.300,
+              "baseline": 232.300,
               "end": 5,
               "start": 0,
               "width": 48.000,
@@ -1582,14 +1582,14 @@
             "height": 20.000,
             "width": 38.400,
             "x": 408.800,
-            "y": 253.500
+            "y": 269.500
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 266.300,
+              "baseline": 282.300,
               "end": 4,
               "start": 0,
               "width": 38.400,
@@ -1671,14 +1671,14 @@
             "height": 20.000,
             "width": 76.800,
             "x": 187.600,
-            "y": 303.500
+            "y": 319.500
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 316.300,
+              "baseline": 332.300,
               "end": 8,
               "start": 0,
               "width": 76.800,
@@ -1757,14 +1757,14 @@
             "height": 20.000,
             "width": 28.800,
             "x": 207.600,
-            "y": 511.000
+            "y": 527.000
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 523.800,
+              "baseline": 539.800,
               "end": 3,
               "start": 0,
               "width": 28.800,
@@ -1843,14 +1843,14 @@
             "height": 20.000,
             "width": 28.800,
             "x": 307.600,
-            "y": 606.000
+            "y": 622.000
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 618.800,
+              "baseline": 634.800,
               "end": 3,
               "start": 0,
               "width": 28.800,

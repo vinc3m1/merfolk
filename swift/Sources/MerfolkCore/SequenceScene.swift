@@ -570,13 +570,14 @@ enum SequenceScene {
                 ops.append(.text(SceneText.centered(TextRequest(label, size: size), nm, centerX: sx(ax), centerY: y, color: tok(sequenceNumber))))
             }
         }
-        // The text above the line: its first line centred 15 below the message's top.
+        // The text above the line: drawText puts its first line 15 below the message's top, and
+        // drawMessage's dy of 1em moves it down one font size more (dominant-baseline middle).
         guard let req = m.textRequest, let tm = m.text else { return nil }
         let lines = tm.lines.isEmpty ? 1 : tm.lines.count
         let lineHeight = tm.height / Double(lines)
         let left = sx(min(m.startx, m.stopx))
         let width = abs(m.stopx - m.startx)
-        let top = sy(m.starty + 15.0) - lineHeight / 2.0
+        let top = sy(m.starty + 15.0 + g.messageFontSize) - lineHeight / 2.0
         let text: DrawOp.Text
         switch alignOf(conf.messageAlign) {
         case .center:

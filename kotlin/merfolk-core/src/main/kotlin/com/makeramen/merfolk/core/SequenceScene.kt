@@ -606,14 +606,15 @@ internal object SequenceScene {
             val nm = g.numbers[label]
             if (nm != null) ops.add(SceneText.centered(TextRequest(label, size), nm, sx(ax), y, tok(SEQUENCE_NUMBER)))
         }
-        // The text above the line: its first line centred 15 below the message's top.
+        // The text above the line: drawText puts its first line 15 below the message's top, and
+        // drawMessage's dy of 1em moves it down one font size more (dominant-baseline middle).
         val req = m.textRequest ?: return null
         val tm = m.text ?: return null
         val lines = if (tm.lines.isEmpty()) 1 else tm.lines.size
         val lineHeight = tm.height / lines
         val left = sx(min(m.startx, m.stopx))
         val width = abs(m.stopx - m.startx)
-        val top = sy(m.starty + 15.0) - lineHeight / 2.0
+        val top = sy(m.starty + 15.0 + g.messageFontSize) - lineHeight / 2.0
         val align = alignOf(conf.messageAlign)
         val text = when (align) {
             TextAlign.CENTER -> SceneText.placed(req, tm, left + width / 2.0 - tm.width / 2.0, top, tm.width, TextAlign.CENTER, tok(SIGNAL_TEXT))

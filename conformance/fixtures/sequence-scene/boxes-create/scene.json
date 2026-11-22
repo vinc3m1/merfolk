@@ -132,10 +132,10 @@
       "accessibilityLabel": "User to App: open",
       "accessibilityOrder": 4,
       "bounds": {
-        "height": 45.000,
+        "height": 29.000,
         "width": 192.000,
         "x": 131.000,
-        "y": 118.500
+        "y": 134.500
       },
       "hitShape": {
         "halfWidth": 6.000,
@@ -157,7 +157,7 @@
         "height": 20.000,
         "width": 38.400,
         "x": 207.800,
-        "y": 118.500
+        "y": 134.500
       },
       "parent": null,
       "sourceRange": {
@@ -173,10 +173,10 @@
       "accessibilityLabel": "App to Cache: warm up",
       "accessibilityOrder": 5,
       "bounds": {
-        "height": 45.000,
+        "height": 29.000,
         "width": 424.000,
         "x": 331.000,
-        "y": 168.500
+        "y": 184.500
       },
       "hitShape": {
         "halfWidth": 6.000,
@@ -198,7 +198,7 @@
         "height": 20.000,
         "width": 62.400,
         "x": 511.800,
-        "y": 168.500
+        "y": 184.500
       },
       "parent": null,
       "sourceRange": {
@@ -214,10 +214,10 @@
       "accessibilityLabel": "App to API: fetch",
       "accessibilityOrder": 6,
       "bounds": {
-        "height": 45.000,
+        "height": 29.000,
         "width": 212.000,
         "x": 331.000,
-        "y": 255.250
+        "y": 271.250
       },
       "hitShape": {
         "halfWidth": 6.000,
@@ -239,7 +239,7 @@
         "height": 20.000,
         "width": 48.000,
         "x": 413.000,
-        "y": 255.250
+        "y": 271.250
       },
       "parent": null,
       "sourceRange": {
@@ -255,10 +255,10 @@
       "accessibilityLabel": "API to Cache: evict",
       "accessibilityOrder": 7,
       "bounds": {
-        "height": 45.000,
+        "height": 29.000,
         "width": 204.000,
         "x": 551.000,
-        "y": 305.250
+        "y": 321.250
       },
       "hitShape": {
         "halfWidth": 6.000,
@@ -280,7 +280,7 @@
         "height": 20.000,
         "width": 48.000,
         "x": 629.000,
-        "y": 305.250
+        "y": 321.250
       },
       "parent": null,
       "sourceRange": {
@@ -1226,14 +1226,14 @@
             "height": 20.000,
             "width": 38.400,
             "x": 207.800,
-            "y": 118.500
+            "y": 134.500
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 131.300,
+              "baseline": 147.300,
               "end": 4,
               "start": 0,
               "width": 38.400,
@@ -1312,14 +1312,14 @@
             "height": 20.000,
             "width": 62.400,
             "x": 511.800,
-            "y": 168.500
+            "y": 184.500
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 181.300,
+              "baseline": 197.300,
               "end": 7,
               "start": 0,
               "width": 62.400,
@@ -1398,14 +1398,14 @@
             "height": 20.000,
             "width": 48.000,
             "x": 413.000,
-            "y": 255.250
+            "y": 271.250
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 268.050,
+              "baseline": 284.050,
               "end": 5,
               "start": 0,
               "width": 48.000,
@@ -1484,14 +1484,14 @@
             "height": 20.000,
             "width": 48.000,
             "x": 629.000,
-            "y": 305.250
+            "y": 321.250
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 318.050,
+              "baseline": 334.050,
               "end": 5,
               "start": 0,
               "width": 48.000,

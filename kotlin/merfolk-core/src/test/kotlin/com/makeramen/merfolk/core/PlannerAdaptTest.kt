@@ -275,6 +275,7 @@ class PlannerAdaptTest {
         val sources = listOf(
             wide,
             "stateDiagram-v2\n  direction LR\n  [*] --> Writing --> Reviewing --> Merging --> Releasing --> Shipping --> [*]\n",
+            "classDiagram\n  direction LR\n  Customer --> Order : places\n  Order *-- LineItem\n  LineItem --> Product\n  Product --> Supplier\n  Supplier --> Warehouse\n",
         )
         for (source in sources) {
             val model = assertNotNull(Merfolk().parse(source).model)

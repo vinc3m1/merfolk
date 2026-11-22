@@ -293,6 +293,12 @@ internal object FlowchartGenerator {
         "  {",
         "\t\ttab",
         "x %% kept in the id",
+        // Ids whose element ids could collide: a repeat's `#2` and a literal `a#2`, and ids holding `->`.
+        "  a",
+        "  a#2",
+        "  a->b",
+        "    b->c",
+        "    c",
         "mindmap",
         // Timelines: periods, events, sections, titles, comments, colons, entity codes.
         "2002 : LinkedIn",

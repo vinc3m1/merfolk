@@ -264,12 +264,13 @@ public class DiagramViewport {
     public val scrollY: Double get() = if (overflowsVertically) 0.0 - panY else 0.0
 
     /**
-     * The zoom a double tap goes to: the next of [fitZoom], [readableZoom] and twice [readableZoom]
-     * (at most [maxZoom]) above the current zoom, or back to the smallest after the largest.
+     * The zoom a double tap goes to: the first of [fitZoom], [readableZoom] and twice [readableZoom]
+     * (at most [maxZoom]) at least 1.2 times the current zoom, or else the smallest. So a double tap
+     * steps fit, readable, zoomed, and from anywhere zoomed in (a pinch) goes back to the whole diagram.
      */
     public fun doubleTapZoom(): Double {
         val levels = doubleTapLevels()
-        for (level in levels) if (level > zoom * (1.0 + LEVEL_TOLERANCE)) return level
+        for (level in levels) if (level >= zoom * DOUBLE_TAP_STEP) return level
         return levels[0]
     }
 
@@ -318,5 +319,8 @@ public class DiagramViewport {
 
         /** Double-tap levels closer than 1 % are one level. */
         const val LEVEL_TOLERANCE = 0.01
+
+        /** A double tap that would zoom in by less than this goes back to the whole diagram instead. */
+        const val DOUBLE_TAP_STEP = 1.2
     }
 }

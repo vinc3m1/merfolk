@@ -135,6 +135,12 @@ class DiagramViewportTest {
         assertEquals(0.2, v.doubleTapZoom(), 1e-12) // zoomed -> fit
         v.zoomTo(v.doubleTapZoom(), 0.0, 0.0)
         assertEquals(11.0 / 14.0, v.doubleTapZoom(), 1e-12) // fit -> readable
+        // Pinched to just under the zoomed level: a double tap goes back to the whole diagram.
+        v.zoomTo(1.5, 0.0, 0.0)
+        assertEquals(0.2, v.doubleTapZoom(), 1e-12)
+        // A level within 20 % above is skipped.
+        v.zoomTo(0.7, 0.0, 0.0)
+        assertEquals(22.0 / 14.0, v.doubleTapZoom(), 1e-12)
         // A small diagram has two levels: natural size and twice that.
         val small = DiagramViewport()
         small.update(100.0, 50.0, 2f, 400, 100, 14.0, readable, 0.0, 0.0)

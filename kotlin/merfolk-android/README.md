@@ -69,13 +69,16 @@ different chart) resets to the initial fit; streaming text that only grows does 
     hands the rest of the drag to the scrolling parent (View: it stops disallowing the parent's
     intercept; Compose: nested scrolling passes the unconsumed delta to the `LazyColumn`).
   - Anything else, including every vertical drag at the base zoom: the parent list scrolls.
+  - A list intercepts once a drag passes the same touch slop, so while the diagram can pan at all
+    the View asks its parent not to intercept on touch down, and lets go as soon as the drag turns
+    out to be the parent's (the list then starts one move later). Compose needs nothing extra.
 - **Fling** after a drag the view owned, within the pan bounds; an edge hit absorbs into the edge effect.
 - **Pinch** (two fingers): zooms about the point between the fingers, and pans as they move together.
   The parent never takes a two-finger gesture. On Android, scaling starts once the fingers are about
   27 mm apart (the platform's minimum scaling span). After a pinch, the finger left keeps panning.
-- **Double tap**: zooms about the tapped point to the next level above the current zoom, from
-  fit, readable and 2 × readable (at most `maxZoom`), and back to the smallest after the largest.
-  Animated over 250 ms. A double tap and drag (quick scale) zooms continuously, on the View.
+- **Double tap**: zooms about the tapped point to the first of fit, readable and 2 × readable (at
+  most `maxZoom`) that is at least 1.2 × the current zoom, or else back to fit. So it steps fit,
+  readable, zoomed, and from any pinched-in zoom it returns to the whole diagram. Animated over 250 ms. A double tap and drag (quick scale) zooms continuously, on the View.
 - **Tap**: hit-tested in diagram coordinates under the current transform. The tolerance
   (`tapToleranceDp`, 12 dp) is on screen, so it is divided by the zoom. With gestures on, a tap
   fires once the double-tap timeout (300 ms) has passed; with gestures off, at once. A finger that

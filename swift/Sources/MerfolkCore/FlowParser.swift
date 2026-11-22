@@ -39,6 +39,8 @@ final class FlowParser {
         var markdown: String?
         var spans: [TextSpan] = []
         var styleClass: [UInt16]?
+        /// Edge data, when the id is an edge's (`e1@{ … }`): Mermaid makes no node for it.
+        var edgeData: PendingEdgeData? = nil
     }
 
     /// A link. An inline label (`-- text -->`) is kept as its range, `labelStart` to `labelEnd`, and cleaned
@@ -300,8 +302,6 @@ final class FlowParser {
     /// The last group was followed by spaces that `parseNodeGroup` took.
     private var spaceAfterGroup = false
 
-    /// The statement is edge data (`e1@{ … }`), not vertices and links.
-    private var pendingEdgeData: PendingEdgeData?
     private var failure: Failure?
     private var pendingKind = StatementKind.graph
 
@@ -719,7 +719,6 @@ final class FlowParser {
         refs.removeAll()
         groupStarts.removeAll()
         pendingLinks.removeAll()
-        pendingEdgeData = nil
         nodeStarts.removeAll()
         guard let sep = parseStatementBody() else {
             if pendingKind == .end {
@@ -906,11 +905,10 @@ final class FlowParser {
 
     private func isSeparator(_ type: Tok) -> Bool { type == .NEWLINE || type == .SEMI || type == .EOF }
 
-    /// `node (link node)*`, then optional spaces, where a `node` is a node list (Mermaid's `vertexStatement`);
-    /// or edge data, `e1@{ … }`. Leaves the separator unconsumed.
+    /// `node (link node)*`, then optional spaces, where a `node` is a node list (Mermaid's `vertexStatement`).
+    /// Any vertex may carry edge data, `e1@{ … }`. Leaves the separator unconsumed.
     private func parseVertexStatement() -> Bool {
         if !parseNodeGroup(true) { return false }
-        if pendingEdgeData != nil { return true }
         while true {
             let t = peek()
             if isSeparator(t.type) { return true }
@@ -955,7 +953,7 @@ final class FlowParser {
     private func parseNode(_ first: Bool) -> VertexRef? {
         guard let ref = parseVertex(first) else { return nil }
         if peek().type != .SHAPE_DATA { return ref }
-        return parseShapeData(ref, first)
+        return parseShapeData(ref)
     }
 
     private func failAfterVertex(_ t: Token) -> Bool {
@@ -970,23 +968,19 @@ final class FlowParser {
 
     /// Shape data on an edge's id (Mermaid's `L_A_B_0`, or one the source gave), `v`'s: Mermaid's addVertex
     /// loads the YAML, then makes no node and gives the edge the data's `animate`, `animation` and `curve`
-    /// (see `EdgeData`). merfolk supports it as a statement of its own, `id@{ … }`: the statement's `first`
-    /// vertex, then a separator. `metadata` is the joined text; `start` to `end` is `@{` to the last `}`.
-    private func parseEdgeData(_ v: VertexRef, _ edge: Int, _ metadata: [UInt16], _ start: Int, _ end: Int, _ first: Bool) -> Bool {
+    /// (see `EdgeData`), wherever the vertex is in its statement (a node list, a chain). The statement
+    /// goes on: an edge it makes to or from the id is `MF2003` when it is applied (`danglingEnd`).
+    /// `metadata` is the joined text; `start` to `end` is `@{` to the last `}`. Returns `v` with the data,
+    /// or nil on failure.
+    private func parseEdgeData(_ v: VertexRef, _ edge: Int, _ metadata: [UInt16], _ start: Int, _ end: Int) -> VertexRef? {
         let outcome = EdgeData.read(metadata)
-        if outcome.code == .invalidShapeData { return fail(.invalidShapeData, outcome.message ?? "", start, end) }
-        if !first { return fail(.unsupportedEdge, danglingMessage(v.key), v.start, v.end) }
-        if peek().type == .SPACE { consume() }
-        let sep = peek()
-        if !isSeparator(sep.type) {
-            if sep.type == .LINK || sep.type == .START_LINK || sep.type == .LINK_ID || sep.type == .AMP {
-                return fail(.unsupportedEdge, danglingMessage(v.key), v.start, v.end)
-            }
-            return failUnexpected(sep, "a line break or ';' after the edge data")
+        guard let data = outcome.parsed else {
+            _ = fail(outcome.code ?? .unsupportedSyntax, outcome.message ?? "", start, end)
+            return nil
         }
-        guard let data = outcome.parsed else { return fail(outcome.code ?? .unsupportedSyntax, outcome.message ?? "", start, end) }
-        pendingEdgeData = PendingEdgeData(edge: edge, data: data)
-        return true
+        var with = v
+        with.edgeData = PendingEdgeData(edge: edge, data: data)
+        return with
     }
 
     private func danglingMessage(_ id: [UInt16]) -> String {
@@ -1001,8 +995,8 @@ final class FlowParser {
     }
 
     /// `idString` and an optional shape with its label. `first` is true for the statement's first
-    /// vertex, which is not looked up in `failedNodes`: what may follow it depends on its being first
-    /// (edge data, `parseEdgeData`), and a failed statement that started at it is always the one before.
+    /// vertex, which is not looked up in `failedNodes`: a failed statement that started at it is always
+    /// the one before.
     private func parseVertex(_ first: Bool) -> VertexRef? {
         let t = peek()
         // Id tokens never change the lexer stack, so it was empty before this one too.
@@ -1202,7 +1196,7 @@ final class FlowParser {
     /// `shapeData` rule). Read at once, so an error in it is reported before anything after it, as
     /// Mermaid's `addVertex` throws as soon as the rule is reduced. Returns `ref` with the data, or nil
     /// on failure. The current token is SHAPE_DATA.
-    private func parseShapeData(_ ref: VertexRef, _ first: Bool) -> VertexRef? {
+    private func parseShapeData(_ ref: VertexRef) -> VertexRef? {
         let open = peek()
         var metadata: [UInt16] = []
         var end = open.end
@@ -1238,7 +1232,7 @@ final class FlowParser {
         }
         let forCluster = clusterIndex[ref.key] != nil
         if !forCluster, let edge = edgeIds[ref.key] {
-            return parseEdgeData(ref, edge, metadata, open.start, end, first) ? ref : nil
+            return parseEdgeData(ref, edge, metadata, open.start, end)
         }
         let outcome = ShapeData.read(metadata, forCluster)
         if let code = outcome.code {
@@ -1527,16 +1521,13 @@ final class FlowParser {
     // ---- Applying a statement ----
 
     private func commit(_ sep: Token) {
-        if let data = pendingEdgeData {
-            commitEdgeData(data, sep)
-            return
-        }
         // Limits first, so a statement is applied whole or not at all. (A vertex Mermaid makes no node
-        // for, because an edge has its id, still counts towards the node limit here.)
+        // for, because an edge has its id, still counts towards the node limit here, unless it has edge
+        // data: then it is known to be an edge's.)
         var seen = Set<[UInt16]>()
         var count = nodes.count
         for r in refs {
-            if nodeIndex[r.key] == nil && seen.insert(r.key).inserted {
+            if r.edgeData == nil && nodeIndex[r.key] == nil && seen.insert(r.key).inserted {
                 count += 1
                 if count > limits.maxNodes {
                     fatal(.tooManyNodes, "More than \(limits.maxNodes) nodes", r.start, r.end, mode == .strict)
@@ -1557,7 +1548,8 @@ final class FlowParser {
         for i in refs.indices {
             let r = refs[i]
             if swallowed[i] {
-                // Mermaid makes no node, but `:::` still goes to the edge with the id (setClass).
+                // Mermaid makes no node: edge data goes to the edge, and so does `:::` (setClass).
+                if let edgeData = r.edgeData { applyEdgeData(edgeData) }
                 if let styleClass = r.styleClass { setClass(r.key, utf16String(styleClass)) }
                 continue
             }
@@ -1754,7 +1746,7 @@ final class FlowParser {
     }
 
     /// Edge data: the edge takes `animate`, `animation` and `curve`, as Mermaid's addVertex gives them.
-    private func commitEdgeData(_ pending: PendingEdgeData, _ sep: Token) {
+    private func applyEdgeData(_ pending: PendingEdgeData) {
         guard pending.edge >= 0 && pending.edge < edges.count && pending.edge < edgeInterpolate.count else {
             fault = true
             return
@@ -1778,7 +1770,6 @@ final class FlowParser {
             range: e.range, mermaidId: e.mermaidId, startHead: e.startHead, userId: e.userId, animate: animate, animation: animation,
             classes: e.classes, styles: e.styles, interpolate: e.interpolate, labelMarkdown: e.labelMarkdown, labelSpans: e.labelSpans
         )
-        addStatement(statementStart, statementEnd(sep), .graph, statementComplete(sep))
     }
 
     // ---- Styles, classes, clicks and accessibility ----

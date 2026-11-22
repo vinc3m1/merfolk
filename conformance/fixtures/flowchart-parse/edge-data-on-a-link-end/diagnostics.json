@@ -1,0 +1,45 @@
+{
+  "lenient": [
+    {
+      "code": "MF2003",
+      "message": "'e1' is an edge's id, so Mermaid makes no node for it; edges to it are not supported",
+      "range": {
+        "end": 46,
+        "endColumn": 11,
+        "endLine": 4,
+        "start": 44,
+        "startColumn": 9,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2003",
+      "message": "'L_B_C_0' is an edge's id, so Mermaid makes no node for it; edges to it are not supported",
+      "range": {
+        "end": 80,
+        "endColumn": 16,
+        "endLine": 5,
+        "start": 73,
+        "startColumn": 9,
+        "startLine": 5
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2003",
+      "message": "'e1' is an edge's id, so Mermaid makes no node for it; edges to it are not supported",
+      "range": {
+        "end": 46,
+        "endColumn": 11,
+        "endLine": 4,
+        "start": 44,
+        "startColumn": 9,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ]
+}

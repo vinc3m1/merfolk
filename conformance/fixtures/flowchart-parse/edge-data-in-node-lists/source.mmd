@@ -1,0 +1,6 @@
+flowchart LR
+  A e1@--> B
+  B --> C
+  X & e1@{ animate: true }
+  L_B_C_0@{ curve: linear } & Y
+  e1@{ animation: slow } & L_B_C_0@{ animation: fast } & Z

@@ -45,6 +45,8 @@ internal class FlowParser(
         val markdown: String? = null,
         val spans: List<TextSpan> = emptyList(),
         val styleClass: String? = null,
+        /** Edge data, when the id is an edge's (`e1@{ … }`): Mermaid makes no node for it. */
+        val edgeData: PendingEdgeData? = null,
     )
 
     /**
@@ -227,8 +229,6 @@ internal class FlowParser(
     /** The last group was followed by spaces that [parseNodeGroup] took. */
     private var spaceAfterGroup = false
 
-    /** The statement is edge data (`e1@{ … }`), not vertices and links. */
-    private var pendingEdgeData: PendingEdgeData? = null
     private var failure: Failure? = null
     private var pendingKind = StatementKind.GRAPH
 
@@ -596,7 +596,6 @@ internal class FlowParser(
         refs.clear()
         groupStarts.clear()
         pendingLinks.clear()
-        pendingEdgeData = null
         nodeStarts.clear()
         val sep = parseStatementBody()
         if (sep == null && pendingKind == StatementKind.END) {
@@ -790,12 +789,11 @@ internal class FlowParser(
     private fun isSeparator(type: Tok): Boolean = type == Tok.NEWLINE || type == Tok.SEMI || type == Tok.EOF
 
     /**
-     * `node (link node)*`, then optional spaces, where a `node` is a node list (Mermaid's `vertexStatement`);
-     * or edge data, `e1@{ … }`. Leaves the separator unconsumed.
+     * `node (link node)*`, then optional spaces, where a `node` is a node list (Mermaid's `vertexStatement`).
+     * Any vertex may carry edge data, `e1@{ … }`. Leaves the separator unconsumed.
      */
     private fun parseVertexStatement(): Boolean {
         if (!parseNodeGroup(true)) return false
-        if (pendingEdgeData != null) return true
         while (true) {
             val t = peek()
             if (isSeparator(t.type)) return true
@@ -842,7 +840,7 @@ internal class FlowParser(
     private fun parseNode(first: Boolean): VertexRef? {
         val ref = parseVertex(first) ?: return null
         if (peek().type != Tok.SHAPE_DATA) return ref
-        return parseShapeData(ref, first)
+        return parseShapeData(ref)
     }
 
     private fun failAfterVertex(t: Token): Boolean = when (t.type) {
@@ -856,25 +854,19 @@ internal class FlowParser(
     /**
      * Shape data on an edge's id (Mermaid's `L_A_B_0`, or one the source gave), [v]'s: Mermaid's addVertex
      * loads the YAML, then makes no node and gives the edge the data's `animate`, `animation` and `curve`
-     * (see [EdgeData]). merfolk supports it as a statement of its own, `id@{ … }`: the statement's [first]
-     * vertex, then a separator. [metadata] is the joined text; [start] to [end] is `@{` to the last `}`.
+     * (see [EdgeData]), wherever the vertex is in its statement (a node list, a chain). The statement
+     * goes on: an edge it makes to or from the id is `MF2003` when it is applied ([danglingEnd]).
+     * [metadata] is the joined text; [start] to [end] is `@{` to the last `}`. Returns [v] with the data,
+     * or null on failure.
      */
-    private fun parseEdgeData(v: VertexRef, edge: Int, metadata: String, start: Int, end: Int, first: Boolean): Boolean {
+    private fun parseEdgeData(v: VertexRef, edge: Int, metadata: String, start: Int, end: Int): VertexRef? {
         val outcome = EdgeData.read(metadata)
-        val code = outcome.code
-        if (code == DiagnosticCode.INVALID_SHAPE_DATA) return fail(code, outcome.message ?: "", start, end)
-        if (!first) return fail(DiagnosticCode.UNSUPPORTED_EDGE, danglingMessage(v.id), v.start, v.end)
-        if (peek().type == Tok.SPACE) consume()
-        val sep = peek()
-        if (!isSeparator(sep.type)) {
-            if (sep.type == Tok.LINK || sep.type == Tok.START_LINK || sep.type == Tok.LINK_ID || sep.type == Tok.AMP) {
-                return fail(DiagnosticCode.UNSUPPORTED_EDGE, danglingMessage(v.id), v.start, v.end)
-            }
-            return failUnexpected(sep, "a line break or ';' after the edge data")
+        val data = outcome.parsed
+        if (data == null) {
+            fail(outcome.code ?: DiagnosticCode.UNSUPPORTED_SYNTAX, outcome.message ?: "", start, end)
+            return null
         }
-        val data = outcome.parsed ?: return fail(code ?: DiagnosticCode.UNSUPPORTED_SYNTAX, outcome.message ?: "", start, end)
-        pendingEdgeData = PendingEdgeData(edge, data)
-        return true
+        return VertexRef(v.id, v.label, v.shape, v.start, v.end, v.data, v.markdown, v.spans, v.styleClass, PendingEdgeData(edge, data))
     }
 
     private fun danglingMessage(id: String): String =
@@ -888,8 +880,8 @@ internal class FlowParser(
 
     /**
      * `idString` and an optional shape with its label. [first] is true for the statement's first
-     * vertex, which is not looked up in [failedNodes]: what may follow it depends on its being first
-     * (edge data, [parseEdgeData]), and a failed statement that started at it is always the one before.
+     * vertex, which is not looked up in [failedNodes]: a failed statement that started at it is always
+     * the one before.
      */
     private fun parseVertex(first: Boolean): VertexRef? {
         val t = peek()
@@ -1079,11 +1071,11 @@ internal class FlowParser(
      * Shape data after a node, `@{ … }`: one block, or several back to back, which Mermaid joins
      * (its `shapeData` rule). Read at once, so an error in it is reported before anything after it,
      * as Mermaid's `addVertex` throws as soon as the rule is reduced. Returns [ref] with the data, or
-     * null on failure. The current token is SHAPE_DATA. [first] is true for the statement's first vertex.
+     * null on failure. The current token is SHAPE_DATA.
      * Data on a subgraph's id goes to the subgraph, and on an edge's id to the edge ([parseEdgeData]),
      * in FlowDB.addVertex's order.
      */
-    private fun parseShapeData(ref: VertexRef, first: Boolean): VertexRef? {
+    private fun parseShapeData(ref: VertexRef): VertexRef? {
         val open = peek()
         val metadata = StringBuilder()
         var end = open.end
@@ -1119,7 +1111,7 @@ internal class FlowParser(
         }
         val forCluster = clusterIndex.containsKey(ref.id)
         val edge = if (forCluster) null else edgeIds[ref.id]
-        if (edge != null) return if (parseEdgeData(ref, edge, metadata.toString(), open.start, end, first)) ref else null
+        if (edge != null) return parseEdgeData(ref, edge, metadata.toString(), open.start, end)
         val outcome = ShapeData.read(metadata.toString(), forCluster)
         val code = outcome.code
         if (code != null) {
@@ -1450,17 +1442,13 @@ internal class FlowParser(
     }
 
     private fun commit(sep: Token) {
-        val data = pendingEdgeData
-        if (data != null) {
-            commitEdgeData(data, sep)
-            return
-        }
         // Limits first, so a statement is applied whole or not at all. (A vertex Mermaid makes no node
-        // for, because an edge has its id, still counts towards the node limit here.)
+        // for, because an edge has its id, still counts towards the node limit here, unless it has edge
+        // data: then it is known to be an edge's.)
         val seen = HashSet<String>()
         var count = nodes.size
         for (r in refs) {
-            if (!nodeIndex.containsKey(r.id) && seen.add(r.id)) {
+            if (r.edgeData == null && !nodeIndex.containsKey(r.id) && seen.add(r.id)) {
                 count++
                 if (count > limits.maxNodes) {
                     fatal(DiagnosticCode.TOO_MANY_NODES, "More than ${limits.maxNodes} nodes", r.start, r.end, mode == ParseMode.STRICT)
@@ -1481,7 +1469,9 @@ internal class FlowParser(
         for (i in refs.indices) {
             val r = refs[i]
             if (swallowed[i]) {
-                // Mermaid makes no node, but `:::` still goes to the edge with the id (setClass).
+                // Mermaid makes no node: edge data goes to the edge, and so does `:::` (setClass).
+                val edgeData = r.edgeData
+                if (edgeData != null) applyEdgeData(edgeData)
                 val styleClass = r.styleClass
                 if (styleClass != null) setClass(r.id, styleClass)
                 continue
@@ -1661,7 +1651,7 @@ internal class FlowParser(
     }
 
     /** Edge data: the edge takes `animate`, `animation` and `curve`, as Mermaid's addVertex gives them. */
-    private fun commitEdgeData(pending: PendingEdgeData, sep: Token) {
+    private fun applyEdgeData(pending: PendingEdgeData) {
         // The curve is Mermaid's `interpolate`, which `linkStyle … interpolate` also sets: the later one wins.
         val e = edges[pending.edge]
         var animate = e.animate
@@ -1679,7 +1669,6 @@ internal class FlowParser(
             e.elementId, e.from, e.to, e.stroke, e.head, e.length, e.label, e.range, e.mermaidId, e.startHead, e.userId,
             animate, animation, e.classes, e.styles, e.interpolate, e.labelMarkdown, e.labelSpans,
         )
-        addStatement(statementStart, statementEnd(sep), StatementKind.GRAPH, statementComplete(sep))
     }
 
     /**

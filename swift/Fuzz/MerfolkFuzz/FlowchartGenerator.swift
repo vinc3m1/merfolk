@@ -296,6 +296,8 @@ enum FlowchartGenerator {
                 // Many of one statement, towards the participant, message and member limits.
                 let line = c.pick(familyStatements)
                 for k in 0..<c.pick(smallRepeatCounts) { sb += line + String(k) + "\n" }
+            case 3:
+                deepStates(&c, &sb)
             default:
                 sb += c.pick(familyStatements)
             }
@@ -343,6 +345,31 @@ enum FlowchartGenerator {
             sb += c.pick(separators)
         }
         sb += c.pick(subgraphEnds)
+    }
+
+    private static let deepCounts = [8, 33, 40, 66, 70]
+    private static let deepInnermost = ["x\n", "x\nnote right of x : n\n", "x --> x\n", "[*] --> x\n", "state T {\n y\n}\nT --> T\n"]
+
+    /// Deeply nested state diagrams, past the layout's nesting cap: composite states each used inside the
+    /// one before (Mermaid nests a state where it is first used, so the chain has no bound in the
+    /// source), or composites written inside each other, some with regions, with a note, a
+    /// self-transition or a start innermost.
+    private static func deepStates(_ c: inout ByteChoices, _ sb: inout String) {
+        let n = c.pick(deepCounts)
+        if c.bool() {
+            for i in 0..<n {
+                sb += "state C" + String(i) + " {\n a" + String(i) + " --> C" + String(i + 1) + "\n"
+                if c.int(4) == 0 { sb += " --\n b" + String(i) + "\n" }
+                sb += "}\n"
+            }
+            return
+        }
+        for i in 0..<n {
+            sb += "state N" + String(i) + " {\n"
+            if c.int(4) == 0 { sb += "r" + String(i) + "\n--\n" }
+        }
+        sb += c.pick(deepInnermost)
+        for _ in 0..<n { sb += "}\n" }
     }
 
     private static func chain(_ c: inout ByteChoices, _ sb: inout String) {

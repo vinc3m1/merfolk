@@ -269,6 +269,7 @@ internal object FlowchartGenerator {
                     val line = c.pick(familyStatements)
                     for (k in 0 until c.pick(smallRepeatCounts)) sb.append(line).append(k).append('\n')
                 }
+                3 -> deepStates(c, sb)
                 else -> sb.append(c.pick(familyStatements))
             }
             sb.append(c.pick(separators))
@@ -319,6 +320,33 @@ internal object FlowchartGenerator {
             sb.append(c.pick(separators))
         }
         sb.append(c.pick(subgraphEnds))
+    }
+
+    private val deepCounts = listOf(8, 33, 40, 66, 70)
+    private val deepInnermost = listOf("x\n", "x\nnote right of x : n\n", "x --> x\n", "[*] --> x\n", "state T {\n y\n}\nT --> T\n")
+
+    /**
+     * Deeply nested state diagrams, past the layout's nesting cap: composite states each used inside the
+     * one before (Mermaid nests a state where it is first used, so the chain has no bound in the
+     * source), or composites written inside each other, some with regions, with a note, a
+     * self-transition or a start innermost.
+     */
+    private fun deepStates(c: Choices, sb: StringBuilder) {
+        val n = c.pick(deepCounts)
+        if (c.bool()) {
+            for (i in 0 until n) {
+                sb.append("state C").append(i).append(" {\n a").append(i).append(" --> C").append(i + 1).append('\n')
+                if (c.int(4) == 0) sb.append(" --\n b").append(i).append('\n')
+                sb.append("}\n")
+            }
+            return
+        }
+        for (i in 0 until n) {
+            sb.append("state N").append(i).append(" {\n")
+            if (c.int(4) == 0) sb.append("r").append(i).append("\n--\n")
+        }
+        sb.append(c.pick(deepInnermost))
+        for (i in 0 until n) sb.append("}\n")
     }
 
     private fun chain(c: Choices, sb: StringBuilder) {

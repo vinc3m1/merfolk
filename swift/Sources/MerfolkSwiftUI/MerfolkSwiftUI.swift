@@ -321,6 +321,11 @@ private struct MermaidRepresentable: UIViewRepresentable {
     }
 
     static func dismantleUIView(_ view: MermaidUIView, coordinator: ()) {
+        // A list can dismantle a row's view and make a new one for the same row: the old view must not
+        // report into the row's state after the new one has (a late placeholder would undo a ready).
+        view.onStateChange = nil
+        view.onViewportChange = nil
+        view.onTap = nil
         view.cancelRender()
     }
 

@@ -143,11 +143,23 @@ enum SceneJson {
 
     private static func stroke(_ s: Stroke?) throws -> JsonValue {
         guard let s else { return .null }
-        return .object([
+        var members: [String: JsonValue] = [
             "color": color(s.color),
             "width": try Json.decimal(s.width),
             "dash": .array(try s.dash.map { try Json.decimal($0) }),
-        ])
+        ]
+        // Only a gradient stroke has the key, so scenes from before gradients are unchanged.
+        if let g = s.gradient {
+            members["gradient"] = .object([
+                "x1": try Json.decimal(g.x1),
+                "y1": try Json.decimal(g.y1),
+                "x2": try Json.decimal(g.x2),
+                "y2": try Json.decimal(g.y2),
+                "from": color(g.from),
+                "to": color(g.to),
+            ])
+        }
+        return .object(members)
     }
 
     private static func op(_ op: DrawOp) throws -> JsonValue {

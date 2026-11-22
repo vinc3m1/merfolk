@@ -90,6 +90,31 @@ class SceneRendererTest {
     }
 
     @Test
+    fun circleCrossAndInvisibleEdges() {
+        val d = diagram("flowchart TD\n  A[x] o--o B[y]\n  C[x] x--x D[y]\n")
+        val a = d.elements.single { it.id == "node:A" }
+        val nodeD = d.elements.single { it.id == "node:D" }
+        val bitmap = draw(d, false)
+        val line = SceneRenderer.argb(Theme.NEO_LITE.light.color("lineColor")!!)
+        // The filled circle at A's end (centre 9.8 out, radius 7) is wider than the line.
+        val ax = (a.left + a.width / 2).toInt()
+        val circleY = (a.top + a.height + 9.8).toInt()
+        near(line, bitmap.getPixel(ax + 4, circleY), 60)
+        // The cross at D's end (centre 8.16 out): its strokes meet at the centre.
+        val dx = (nodeD.left + nodeD.width / 2).toInt()
+        val crossY = (nodeD.top - 8.16).toInt()
+        near(line, bitmap.getPixel(dx, crossY), 80)
+
+        val hidden = diagram("flowchart TD\n  A[x] ~~~ B[y]\n")
+        val ha = hidden.elements.single { it.id == "node:A" }
+        val hb = hidden.elements.single { it.id == "node:B" }
+        val hiddenBitmap = draw(hidden, false)
+        val mid = ((ha.top + ha.height + hb.top) / 2).toInt()
+        // An invisible link is laid out but not drawn.
+        near(SceneRenderer.argb(Theme.NEO_LITE.light.color("background")!!), hiddenBitmap.getPixel((ha.left + ha.width / 2).toInt(), mid), 1)
+    }
+
+    @Test
     fun aSchemeSwitchReusesThePreparedPaths() {
         val d = diagram("flowchart LR\n  A --> B\n  B -.-> C\n")
         val renderer = SceneRenderer(measurer)

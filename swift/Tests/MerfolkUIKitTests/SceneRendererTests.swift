@@ -159,6 +159,32 @@ struct SceneRendererTests {
         }
     }
 
+    @Test func circleCrossAndInvisibleEdges() throws {
+        let d = try #require(TestSupport.diagram("flowchart TD\n  A[x] o--o B[y]\n  C[x] x--x D[y]\n"))
+        let a = try #require(d.elements.first { $0.id == "node:A" })
+        let d2 = try #require(d.elements.first { $0.id == "node:D" })
+        let pixels = try #require(Pixels(TestSupport.draw(d, dark: false, scale: 4)))
+        let line = rgb(Theme.neoLite.light.color(Tokens.lineColor))
+        // The filled circle at A's end (centre 9.8 out, radius 7) is wider than the line.
+        let ax = Int(a.frame.midX * 4)
+        let circleY = Int((a.frame.maxY + 9.8) * 4)
+        #expect(near(line, pixels.at(ax + 16, circleY), 60), "circle: \(pixels.at(ax + 16, circleY))")
+        // The cross at D's end (centre 8.16 out): its strokes meet at the centre and reach 5.2 to each side.
+        let dx = Int(d2.frame.midX * 4)
+        let crossY = Int((d2.frame.minY - 8.16) * 4)
+        #expect(near(line, pixels.at(dx, crossY), 60), "cross centre: \(pixels.at(dx, crossY))")
+        #expect(near(line, pixels.at(dx + 16, crossY - 16), 80), "cross arm: \(pixels.at(dx + 16, crossY - 16))")
+
+        let hidden = try #require(TestSupport.diagram("flowchart TD\n  A[x] ~~~ B[y]\n"))
+        let ha = try #require(hidden.elements.first { $0.id == "node:A" })
+        let hb = try #require(hidden.elements.first { $0.id == "node:B" })
+        let hp = try #require(Pixels(TestSupport.draw(hidden, dark: false)))
+        let bg = rgb(Theme.neoLite.light.color(Tokens.background))
+        let mid = Int((ha.frame.maxY + hb.frame.minY) / 2)
+        // An invisible link is laid out but not drawn.
+        #expect(near(bg, hp.at(Int(ha.frame.midX), mid), 1), "invisible link: \(hp.at(Int(ha.frame.midX), mid))")
+    }
+
     @Test func dottedEdgesHaveGaps() throws {
         let d = try #require(TestSupport.diagram("flowchart TD\n  A[x] -.- B[y]\n"))
         let a = try #require(d.elements.first { $0.id == "node:A" })

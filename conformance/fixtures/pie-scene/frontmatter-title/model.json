@@ -1,0 +1,73 @@
+{
+  "model": {
+    "frontmatterTitle": "From frontmatter",
+    "sections": [
+      {
+        "elementId": "node:a",
+        "label": "a",
+        "range": {
+          "end": 45,
+          "endColumn": 10,
+          "endLine": 5,
+          "start": 38,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "value": "1"
+      },
+      {
+        "elementId": "node:b",
+        "label": "b",
+        "range": {
+          "end": 55,
+          "endColumn": 10,
+          "endLine": 6,
+          "start": 48,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "value": "3"
+      }
+    ],
+    "showData": false,
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 36,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 32,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 46,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 38,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 56,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 48,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    }
+  ]
+}

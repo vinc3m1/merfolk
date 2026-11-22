@@ -1,0 +1,34 @@
+{
+  "model": {
+    "sections": [],
+    "showData": false,
+    "title": "Nothing yet",
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 3,
+        "endColumn": 4,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 22,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 4,
+        "startColumn": 5,
+        "startLine": 1
+      }
+    }
+  ]
+}

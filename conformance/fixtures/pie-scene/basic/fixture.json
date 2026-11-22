@@ -1,0 +1,14 @@
+{
+  "description": "The docs' pie: slices in source order from twelve o'clock, percentages at three quarters of the radius, the legend on the right, the title above.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

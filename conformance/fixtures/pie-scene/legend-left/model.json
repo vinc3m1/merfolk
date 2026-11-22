@@ -1,0 +1,98 @@
+{
+  "model": {
+    "legendPosition": "left",
+    "sections": [
+      {
+        "elementId": "node:Goalkeeper",
+        "label": "Goalkeeper",
+        "range": {
+          "end": 69,
+          "endColumn": 18,
+          "endLine": 7,
+          "start": 54,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "value": "2"
+      },
+      {
+        "elementId": "node:Back",
+        "label": "Back",
+        "range": {
+          "end": 81,
+          "endColumn": 12,
+          "endLine": 8,
+          "start": 72,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "value": "8"
+      },
+      {
+        "elementId": "node:Midfielder",
+        "label": "Midfielder",
+        "range": {
+          "end": 99,
+          "endColumn": 18,
+          "endLine": 9,
+          "start": 84,
+          "startColumn": 3,
+          "startLine": 9
+        },
+        "value": "5"
+      }
+    ],
+    "showData": false,
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 52,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 48,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 70,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 54,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 82,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 72,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 100,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 84,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    }
+  ]
+}

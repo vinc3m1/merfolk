@@ -35,11 +35,10 @@ internal object PieFamily {
         viewport: Viewport,
         policy: LayoutPolicy,
         prior: AdaptationDecision?,
-    ): SceneResult = Families.notDrawnYet("Pie charts")
+    ): SceneResult = PieScene.scene(model, measurer, theme, control, viewport, policy)
 
     /** [EstimatedSize.of] for [model], before it is fitted to a width: counts only, no text measured. */
-    @Suppress("UNUSED_PARAMETER")
-    fun estimate(model: PieModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = EstimatedSize.ZERO
+    fun estimate(model: PieModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = PieScene.estimate(model, viewport, policy)
 
     /** The element ids of [model]'s scene, in its element-table order: one per section. */
     fun elementIds(model: PieModel): List<String> {

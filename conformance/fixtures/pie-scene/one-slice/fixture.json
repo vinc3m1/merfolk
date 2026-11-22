@@ -1,0 +1,14 @@
+{
+  "description": "One section: a whole circle (d3's full-turn arc), no line to the centre.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "description": "Pie theme variables: a slice colour, the outer circle's width (which also widens its radius), the slices' opacity and the text sizes.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

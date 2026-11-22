@@ -1,0 +1,14 @@
+{
+  "description": "accTitle and accDescr are the scene's accessibility title and description; each section is read as its label, share and value, in order.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

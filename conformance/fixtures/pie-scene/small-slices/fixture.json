@@ -1,0 +1,14 @@
+{
+  "description": "Sections under 1% get no slice but keep their legend entry and colour; zero gets none either.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

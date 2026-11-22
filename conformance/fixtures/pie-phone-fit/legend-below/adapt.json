@@ -1,0 +1,3454 @@
+[
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "node:Time spent looking for movie",
+      "node:Time spent watching it"
+    ],
+    "report": {
+      "adaptations": [
+        "legendBelow"
+      ],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 12.490,
+      "fits": true,
+      "layouts": 2,
+      "measureRounds": 1,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "accessibility": {
+        "description": null,
+        "title": "NETFLIX"
+      },
+      "elements": [
+        {
+          "accessibilityLabel": "Time spent looking for movie, 90% (90)",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 369.957,
+            "width": 369.891,
+            "x": 40.098,
+            "y": 40.000
+          },
+          "hitShape": {
+            "points": [
+              {
+                "x": 225.000,
+                "y": 40.000
+              },
+              {
+                "x": 243.009,
+                "y": 40.879
+              },
+              {
+                "x": 260.846,
+                "y": 43.506
+              },
+              {
+                "x": 278.343,
+                "y": 47.857
+              },
+              {
+                "x": 295.333,
+                "y": 53.891
+              },
+              {
+                "x": 311.656,
+                "y": 61.550
+              },
+              {
+                "x": 327.155,
+                "y": 70.762
+              },
+              {
+                "x": 341.684,
+                "y": 81.438
+              },
+              {
+                "x": 355.104,
+                "y": 93.479
+              },
+              {
+                "x": 367.289,
+                "y": 106.768
+              },
+              {
+                "x": 378.122,
+                "y": 121.180
+              },
+              {
+                "x": 387.501,
+                "y": 136.579
+              },
+              {
+                "x": 395.337,
+                "y": 152.817
+              },
+              {
+                "x": 401.554,
+                "y": 169.741
+              },
+              {
+                "x": 406.095,
+                "y": 187.190
+              },
+              {
+                "x": 408.916,
+                "y": 204.998
+              },
+              {
+                "x": 409.989,
+                "y": 222.996
+              },
+              {
+                "x": 409.306,
+                "y": 241.013
+              },
+              {
+                "x": 406.872,
+                "y": 258.878
+              },
+              {
+                "x": 402.710,
+                "y": 276.421
+              },
+              {
+                "x": 396.861,
+                "y": 293.476
+              },
+              {
+                "x": 389.379,
+                "y": 309.880
+              },
+              {
+                "x": 380.336,
+                "y": 325.478
+              },
+              {
+                "x": 369.817,
+                "y": 340.122
+              },
+              {
+                "x": 357.923,
+                "y": 353.672
+              },
+              {
+                "x": 344.766,
+                "y": 366.000
+              },
+              {
+                "x": 330.472,
+                "y": 376.989
+              },
+              {
+                "x": 315.176,
+                "y": 386.534
+              },
+              {
+                "x": 299.024,
+                "y": 394.545
+              },
+              {
+                "x": 282.168,
+                "y": 400.945
+              },
+              {
+                "x": 264.770,
+                "y": 405.675
+              },
+              {
+                "x": 246.993,
+                "y": 408.688
+              },
+              {
+                "x": 229.008,
+                "y": 409.957
+              },
+              {
+                "x": 210.985,
+                "y": 409.468
+              },
+              {
+                "x": 193.094,
+                "y": 407.228
+              },
+              {
+                "x": 175.507,
+                "y": 403.257
+              },
+              {
+                "x": 158.390,
+                "y": 397.592
+              },
+              {
+                "x": 141.906,
+                "y": 390.289
+              },
+              {
+                "x": 126.211,
+                "y": 381.415
+              },
+              {
+                "x": 111.454,
+                "y": 371.056
+              },
+              {
+                "x": 97.776,
+                "y": 359.309
+              },
+              {
+                "x": 85.306,
+                "y": 346.287
+              },
+              {
+                "x": 74.163,
+                "y": 332.113
+              },
+              {
+                "x": 64.452,
+                "y": 316.921
+              },
+              {
+                "x": 56.267,
+                "y": 300.856
+              },
+              {
+                "x": 49.684,
+                "y": 284.071
+              },
+              {
+                "x": 44.767,
+                "y": 266.724
+              },
+              {
+                "x": 41.561,
+                "y": 248.982
+              },
+              {
+                "x": 40.098,
+                "y": 231.011
+              },
+              {
+                "x": 40.391,
+                "y": 212.984
+              },
+              {
+                "x": 42.437,
+                "y": 195.070
+              },
+              {
+                "x": 46.218,
+                "y": 177.441
+              },
+              {
+                "x": 51.696,
+                "y": 160.264
+              },
+              {
+                "x": 58.821,
+                "y": 143.701
+              },
+              {
+                "x": 67.524,
+                "y": 127.911
+              },
+              {
+                "x": 77.723,
+                "y": 113.043
+              },
+              {
+                "x": 89.321,
+                "y": 99.238
+              },
+              {
+                "x": 102.207,
+                "y": 86.628
+              },
+              {
+                "x": 116.260,
+                "y": 75.332
+              },
+              {
+                "x": 225.000,
+                "y": 225.000
+              }
+            ],
+            "type": "polygon"
+          },
+          "id": "node:Time spent looking for movie",
+          "kind": "node",
+          "labelBounds": {
+            "height": 22.150,
+            "width": 287.700,
+            "x": 69.900,
+            "y": 431.500
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 55,
+            "endColumn": 38,
+            "endLine": 2,
+            "start": 20,
+            "startColumn": 3,
+            "startLine": 2
+          }
+        },
+        {
+          "accessibilityLabel": "Time spent watching it, 10% (10)",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 185.000,
+            "width": 108.740,
+            "x": 116.260,
+            "y": 40.000
+          },
+          "hitShape": {
+            "points": [
+              {
+                "x": 116.260,
+                "y": 75.332
+              },
+              {
+                "x": 130.114,
+                "y": 66.187
+              },
+              {
+                "x": 144.732,
+                "y": 58.321
+              },
+              {
+                "x": 159.996,
+                "y": 51.797
+              },
+              {
+                "x": 175.783,
+                "y": 46.667
+              },
+              {
+                "x": 191.967,
+                "y": 42.973
+              },
+              {
+                "x": 208.417,
+                "y": 40.745
+              },
+              {
+                "x": 225.000,
+                "y": 40.000
+              },
+              {
+                "x": 225.000,
+                "y": 225.000
+              }
+            ],
+            "type": "polygon"
+          },
+          "id": "node:Time spent watching it",
+          "kind": "node",
+          "labelBounds": {
+            "height": 22.150,
+            "width": 231.600,
+            "x": 69.900,
+            "y": 453.500
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 87,
+            "endColumn": 32,
+            "endLine": 3,
+            "start": 58,
+            "startColumn": 3,
+            "startLine": 3
+          }
+        }
+      ],
+      "height": 494.000,
+      "ops": [
+        {
+          "centerX": 225.000,
+          "centerY": 225.000,
+          "fill": null,
+          "op": "ellipse",
+          "radiusX": 186.000,
+          "radiusY": 186.000,
+          "stroke": {
+            "color": {
+              "token": "pieOuterStrokeColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "element": "node:Time spent looking for movie",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 225.000,
+                  "y": 40.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 345.148,
+                  "x1": 269.049,
+                  "x2": 311.653,
+                  "y": 84.325,
+                  "y1": 40.000,
+                  "y2": 55.717
+                },
+                {
+                  "cmd": "C",
+                  "x": 407.722,
+                  "x1": 378.643,
+                  "x2": 400.832,
+                  "y": 196.060,
+                  "y1": 112.932,
+                  "y2": 152.553
+                },
+                {
+                  "cmd": "C",
+                  "x": 382.738,
+                  "x1": 414.613,
+                  "x2": 405.754,
+                  "y": 321.662,
+                  "y1": 239.566,
+                  "y2": 284.104
+                },
+                {
+                  "cmd": "C",
+                  "x": 282.168,
+                  "x1": 359.723,
+                  "x2": 324.061,
+                  "y": 400.945,
+                  "y1": 359.220,
+                  "y2": 387.334
+                },
+                {
+                  "cmd": "C",
+                  "x": 154.204,
+                  "x1": 240.275,
+                  "x2": 194.900,
+                  "y": 395.918,
+                  "y1": 414.557,
+                  "y2": 412.775
+                },
+                {
+                  "cmd": "C",
+                  "x": 60.164,
+                  "x1": 113.508,
+                  "x2": 80.162,
+                  "y": 308.988,
+                  "y1": 379.061,
+                  "y2": 348.236
+                },
+                {
+                  "cmd": "C",
+                  "x": 45.112,
+                  "x1": 40.166,
+                  "x2": 34.829,
+                  "y": 181.813,
+                  "y1": 269.740,
+                  "y2": 224.645
+                },
+                {
+                  "cmd": "C",
+                  "x": 116.260,
+                  "x1": 55.395,
+                  "x2": 80.623,
+                  "y": 75.332,
+                  "y1": 138.981,
+                  "y2": 101.223
+                },
+                {
+                  "cmd": "L",
+                  "x": 225.000,
+                  "y": 225.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "pieSliceFill[0]"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "pieSliceStroke"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "node:Time spent watching it",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 116.260,
+                  "y": 75.332
+                },
+                {
+                  "cmd": "C",
+                  "x": 225.000,
+                  "x1": 147.867,
+                  "x2": 185.932,
+                  "y": 40.000,
+                  "y1": 52.368,
+                  "y2": 40.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 225.000,
+                  "y": 225.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "pieSliceFill[1]"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "pieSliceStroke"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "node:Time spent looking for movie",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 21.250,
+                "width": 30.600,
+                "x": 252.576,
+                "y": 343.359
+              },
+              "color": {
+                "token": "pieSectionTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 356.959,
+                  "end": 3,
+                  "start": 0,
+                  "width": 30.600,
+                  "x": 252.576
+                }
+              ],
+              "op": "text",
+              "size": 17.000,
+              "text": "90%",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Time spent watching it",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 21.250,
+                "width": 30.600,
+                "x": 166.824,
+                "y": 79.441
+              },
+              "color": {
+                "token": "pieSectionTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 93.041,
+                  "end": 3,
+                  "start": 0,
+                  "width": 30.600,
+                  "x": 166.824
+                }
+              ],
+              "op": "text",
+              "size": 17.000,
+              "text": "10%",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "box": {
+            "height": 31.250,
+            "width": 105.000,
+            "x": 172.500,
+            "y": 5.000
+          },
+          "color": {
+            "token": "pieTitleTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 25.000,
+              "end": 7,
+              "start": 0,
+              "width": 105.000,
+              "x": 172.500
+            }
+          ],
+          "op": "text",
+          "size": 25.000,
+          "text": "NETFLIX",
+          "weight": 400
+        },
+        {
+          "element": "node:Time spent looking for movie",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "pie1"
+              },
+              "height": 18.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "pie1"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 18.000,
+              "x": 70.400,
+              "y": 432.000
+            },
+            {
+              "box": {
+                "height": 21.250,
+                "width": 265.200,
+                "x": 92.400,
+                "y": 432.400
+              },
+              "color": {
+                "token": "pieLegendTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 446.000,
+                  "end": 28,
+                  "start": 0,
+                  "width": 265.200,
+                  "x": 92.400
+                }
+              ],
+              "op": "text",
+              "size": 17.000,
+              "text": "Time spent looking for movie",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Time spent watching it",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "pie2"
+              },
+              "height": 18.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "pie2"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 18.000,
+              "x": 70.400,
+              "y": 454.000
+            },
+            {
+              "box": {
+                "height": 21.250,
+                "width": 209.100,
+                "x": 92.400,
+                "y": 454.400
+              },
+              "color": {
+                "token": "pieLegendTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 468.000,
+                  "end": 22,
+                  "start": 0,
+                  "width": 209.100,
+                  "x": 92.400
+                }
+              ],
+              "op": "text",
+              "size": 17.000,
+              "text": "Time spent watching it",
+              "weight": 400
+            }
+          ]
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#1e1a2eff",
+          "edgeLabelBackground": "#474949ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "pie1": "#f4a8ffff",
+          "pie10": "#bbf451ff",
+          "pie11": "#74d4ffff",
+          "pie12": "#ffa1adff",
+          "pie2": "#46ecd5ff",
+          "pie3": "#ffb86aff",
+          "pie4": "#dab2ffff",
+          "pie5": "#7bf1a8ff",
+          "pie6": "#c4b4ffff",
+          "pie7": "#ffa2a2ff",
+          "pie8": "#ffdf20ff",
+          "pie9": "#a3b3ffff",
+          "pieLegendTextColor": "#ccccccff",
+          "pieOpacity": "#000000b3",
+          "pieOuterStrokeColor": "#000000ff",
+          "pieSectionTextColor": "#28253dff",
+          "pieSliceFill[0]": "#f4a8ffb3",
+          "pieSliceFill[10]": "#74d4ffb3",
+          "pieSliceFill[11]": "#ffa1adb3",
+          "pieSliceFill[1]": "#46ecd5b3",
+          "pieSliceFill[2]": "#ffb86ab3",
+          "pieSliceFill[3]": "#dab2ffb3",
+          "pieSliceFill[4]": "#7bf1a8b3",
+          "pieSliceFill[5]": "#c4b4ffb3",
+          "pieSliceFill[6]": "#ffa2a2b3",
+          "pieSliceFill[7]": "#ffdf20b3",
+          "pieSliceFill[8]": "#a3b3ffb3",
+          "pieSliceFill[9]": "#bbf451b3",
+          "pieSliceStroke": "#000000b3",
+          "pieStrokeColor": "#000000ff",
+          "pieTitleTextColor": "#ccccccff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#f9f9fbff",
+          "edgeLabelBackground": "#ccccccff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "pie1": "#f4a8ffff",
+          "pie10": "#bbf451ff",
+          "pie11": "#74d4ffff",
+          "pie12": "#ffa1adff",
+          "pie2": "#46ecd5ff",
+          "pie3": "#ffb86aff",
+          "pie4": "#dab2ffff",
+          "pie5": "#7bf1a8ff",
+          "pie6": "#c4b4ffff",
+          "pie7": "#ffa2a2ff",
+          "pie8": "#ffdf20ff",
+          "pie9": "#a3b3ffff",
+          "pieLegendTextColor": "#28253dff",
+          "pieOpacity": "#000000b3",
+          "pieOuterStrokeColor": "#000000ff",
+          "pieSectionTextColor": "#28253dff",
+          "pieSliceFill[0]": "#f4a8ffb3",
+          "pieSliceFill[10]": "#74d4ffb3",
+          "pieSliceFill[11]": "#ffa1adb3",
+          "pieSliceFill[1]": "#46ecd5b3",
+          "pieSliceFill[2]": "#ffb86ab3",
+          "pieSliceFill[3]": "#dab2ffb3",
+          "pieSliceFill[4]": "#7bf1a8b3",
+          "pieSliceFill[5]": "#c4b4ffb3",
+          "pieSliceFill[6]": "#ffa2a2b3",
+          "pieSliceFill[7]": "#ffdf20b3",
+          "pieSliceFill[8]": "#a3b3ffb3",
+          "pieSliceFill[9]": "#bbf451b3",
+          "pieSliceStroke": "#000000b3",
+          "pieStrokeColor": "#000000ff",
+          "pieTitleTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [
+          "legendBelow"
+        ],
+        "measurerFallback": false
+      },
+      "width": 490.000
+    },
+    "streaming": false,
+    "widthClass": "w360"
+  },
+  {
+    "minTextSize": 11.000,
+    "policy": "asAuthored",
+    "prior": null,
+    "reading": [
+      "node:Time spent looking for movie",
+      "node:Time spent watching it"
+    ],
+    "report": {
+      "adaptations": [],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 7.866,
+      "fits": false,
+      "layouts": 1,
+      "measureRounds": 1,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "accessibility": {
+        "description": null,
+        "title": "NETFLIX"
+      },
+      "elements": [
+        {
+          "accessibilityLabel": "Time spent looking for movie, 90% (90)",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 369.957,
+            "width": 369.891,
+            "x": 40.098,
+            "y": 40.000
+          },
+          "hitShape": {
+            "points": [
+              {
+                "x": 225.000,
+                "y": 40.000
+              },
+              {
+                "x": 243.009,
+                "y": 40.879
+              },
+              {
+                "x": 260.846,
+                "y": 43.506
+              },
+              {
+                "x": 278.343,
+                "y": 47.857
+              },
+              {
+                "x": 295.333,
+                "y": 53.891
+              },
+              {
+                "x": 311.656,
+                "y": 61.550
+              },
+              {
+                "x": 327.155,
+                "y": 70.762
+              },
+              {
+                "x": 341.684,
+                "y": 81.438
+              },
+              {
+                "x": 355.104,
+                "y": 93.479
+              },
+              {
+                "x": 367.289,
+                "y": 106.768
+              },
+              {
+                "x": 378.122,
+                "y": 121.180
+              },
+              {
+                "x": 387.501,
+                "y": 136.579
+              },
+              {
+                "x": 395.337,
+                "y": 152.817
+              },
+              {
+                "x": 401.554,
+                "y": 169.741
+              },
+              {
+                "x": 406.095,
+                "y": 187.190
+              },
+              {
+                "x": 408.916,
+                "y": 204.998
+              },
+              {
+                "x": 409.989,
+                "y": 222.996
+              },
+              {
+                "x": 409.306,
+                "y": 241.013
+              },
+              {
+                "x": 406.872,
+                "y": 258.878
+              },
+              {
+                "x": 402.710,
+                "y": 276.421
+              },
+              {
+                "x": 396.861,
+                "y": 293.476
+              },
+              {
+                "x": 389.379,
+                "y": 309.880
+              },
+              {
+                "x": 380.336,
+                "y": 325.478
+              },
+              {
+                "x": 369.817,
+                "y": 340.122
+              },
+              {
+                "x": 357.923,
+                "y": 353.672
+              },
+              {
+                "x": 344.766,
+                "y": 366.000
+              },
+              {
+                "x": 330.472,
+                "y": 376.989
+              },
+              {
+                "x": 315.176,
+                "y": 386.534
+              },
+              {
+                "x": 299.024,
+                "y": 394.545
+              },
+              {
+                "x": 282.168,
+                "y": 400.945
+              },
+              {
+                "x": 264.770,
+                "y": 405.675
+              },
+              {
+                "x": 246.993,
+                "y": 408.688
+              },
+              {
+                "x": 229.008,
+                "y": 409.957
+              },
+              {
+                "x": 210.985,
+                "y": 409.468
+              },
+              {
+                "x": 193.094,
+                "y": 407.228
+              },
+              {
+                "x": 175.507,
+                "y": 403.257
+              },
+              {
+                "x": 158.390,
+                "y": 397.592
+              },
+              {
+                "x": 141.906,
+                "y": 390.289
+              },
+              {
+                "x": 126.211,
+                "y": 381.415
+              },
+              {
+                "x": 111.454,
+                "y": 371.056
+              },
+              {
+                "x": 97.776,
+                "y": 359.309
+              },
+              {
+                "x": 85.306,
+                "y": 346.287
+              },
+              {
+                "x": 74.163,
+                "y": 332.113
+              },
+              {
+                "x": 64.452,
+                "y": 316.921
+              },
+              {
+                "x": 56.267,
+                "y": 300.856
+              },
+              {
+                "x": 49.684,
+                "y": 284.071
+              },
+              {
+                "x": 44.767,
+                "y": 266.724
+              },
+              {
+                "x": 41.561,
+                "y": 248.982
+              },
+              {
+                "x": 40.098,
+                "y": 231.011
+              },
+              {
+                "x": 40.391,
+                "y": 212.984
+              },
+              {
+                "x": 42.437,
+                "y": 195.070
+              },
+              {
+                "x": 46.218,
+                "y": 177.441
+              },
+              {
+                "x": 51.696,
+                "y": 160.264
+              },
+              {
+                "x": 58.821,
+                "y": 143.701
+              },
+              {
+                "x": 67.524,
+                "y": 127.911
+              },
+              {
+                "x": 77.723,
+                "y": 113.043
+              },
+              {
+                "x": 89.321,
+                "y": 99.238
+              },
+              {
+                "x": 102.207,
+                "y": 86.628
+              },
+              {
+                "x": 116.260,
+                "y": 75.332
+              },
+              {
+                "x": 225.000,
+                "y": 225.000
+              }
+            ],
+            "type": "polygon"
+          },
+          "id": "node:Time spent looking for movie",
+          "kind": "node",
+          "labelBounds": {
+            "height": 22.150,
+            "width": 287.700,
+            "x": 440.500,
+            "y": 202.500
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 55,
+            "endColumn": 38,
+            "endLine": 2,
+            "start": 20,
+            "startColumn": 3,
+            "startLine": 2
+          }
+        },
+        {
+          "accessibilityLabel": "Time spent watching it, 10% (10)",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 185.000,
+            "width": 108.740,
+            "x": 116.260,
+            "y": 40.000
+          },
+          "hitShape": {
+            "points": [
+              {
+                "x": 116.260,
+                "y": 75.332
+              },
+              {
+                "x": 130.114,
+                "y": 66.187
+              },
+              {
+                "x": 144.732,
+                "y": 58.321
+              },
+              {
+                "x": 159.996,
+                "y": 51.797
+              },
+              {
+                "x": 175.783,
+                "y": 46.667
+              },
+              {
+                "x": 191.967,
+                "y": 42.973
+              },
+              {
+                "x": 208.417,
+                "y": 40.745
+              },
+              {
+                "x": 225.000,
+                "y": 40.000
+              },
+              {
+                "x": 225.000,
+                "y": 225.000
+              }
+            ],
+            "type": "polygon"
+          },
+          "id": "node:Time spent watching it",
+          "kind": "node",
+          "labelBounds": {
+            "height": 22.150,
+            "width": 231.600,
+            "x": 440.500,
+            "y": 224.500
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 87,
+            "endColumn": 32,
+            "endLine": 3,
+            "start": 58,
+            "startColumn": 3,
+            "startLine": 3
+          }
+        }
+      ],
+      "height": 450.000,
+      "ops": [
+        {
+          "centerX": 225.000,
+          "centerY": 225.000,
+          "fill": null,
+          "op": "ellipse",
+          "radiusX": 186.000,
+          "radiusY": 186.000,
+          "stroke": {
+            "color": {
+              "token": "pieOuterStrokeColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "element": "node:Time spent looking for movie",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 225.000,
+                  "y": 40.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 345.148,
+                  "x1": 269.049,
+                  "x2": 311.653,
+                  "y": 84.325,
+                  "y1": 40.000,
+                  "y2": 55.717
+                },
+                {
+                  "cmd": "C",
+                  "x": 407.722,
+                  "x1": 378.643,
+                  "x2": 400.832,
+                  "y": 196.060,
+                  "y1": 112.932,
+                  "y2": 152.553
+                },
+                {
+                  "cmd": "C",
+                  "x": 382.738,
+                  "x1": 414.613,
+                  "x2": 405.754,
+                  "y": 321.662,
+                  "y1": 239.566,
+                  "y2": 284.104
+                },
+                {
+                  "cmd": "C",
+                  "x": 282.168,
+                  "x1": 359.723,
+                  "x2": 324.061,
+                  "y": 400.945,
+                  "y1": 359.220,
+                  "y2": 387.334
+                },
+                {
+                  "cmd": "C",
+                  "x": 154.204,
+                  "x1": 240.275,
+                  "x2": 194.900,
+                  "y": 395.918,
+                  "y1": 414.557,
+                  "y2": 412.775
+                },
+                {
+                  "cmd": "C",
+                  "x": 60.164,
+                  "x1": 113.508,
+                  "x2": 80.162,
+                  "y": 308.988,
+                  "y1": 379.061,
+                  "y2": 348.236
+                },
+                {
+                  "cmd": "C",
+                  "x": 45.112,
+                  "x1": 40.166,
+                  "x2": 34.829,
+                  "y": 181.813,
+                  "y1": 269.740,
+                  "y2": 224.645
+                },
+                {
+                  "cmd": "C",
+                  "x": 116.260,
+                  "x1": 55.395,
+                  "x2": 80.623,
+                  "y": 75.332,
+                  "y1": 138.981,
+                  "y2": 101.223
+                },
+                {
+                  "cmd": "L",
+                  "x": 225.000,
+                  "y": 225.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "pieSliceFill[0]"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "pieSliceStroke"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "node:Time spent watching it",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 116.260,
+                  "y": 75.332
+                },
+                {
+                  "cmd": "C",
+                  "x": 225.000,
+                  "x1": 147.867,
+                  "x2": 185.932,
+                  "y": 40.000,
+                  "y1": 52.368,
+                  "y2": 40.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 225.000,
+                  "y": 225.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "pieSliceFill[1]"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "pieSliceStroke"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "node:Time spent looking for movie",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 21.250,
+                "width": 30.600,
+                "x": 252.576,
+                "y": 343.359
+              },
+              "color": {
+                "token": "pieSectionTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 356.959,
+                  "end": 3,
+                  "start": 0,
+                  "width": 30.600,
+                  "x": 252.576
+                }
+              ],
+              "op": "text",
+              "size": 17.000,
+              "text": "90%",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Time spent watching it",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 21.250,
+                "width": 30.600,
+                "x": 166.824,
+                "y": 79.441
+              },
+              "color": {
+                "token": "pieSectionTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 93.041,
+                  "end": 3,
+                  "start": 0,
+                  "width": 30.600,
+                  "x": 166.824
+                }
+              ],
+              "op": "text",
+              "size": 17.000,
+              "text": "10%",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "box": {
+            "height": 31.250,
+            "width": 105.000,
+            "x": 172.500,
+            "y": 5.000
+          },
+          "color": {
+            "token": "pieTitleTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 25.000,
+              "end": 7,
+              "start": 0,
+              "width": 105.000,
+              "x": 172.500
+            }
+          ],
+          "op": "text",
+          "size": 25.000,
+          "text": "NETFLIX",
+          "weight": 400
+        },
+        {
+          "element": "node:Time spent looking for movie",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "pie1"
+              },
+              "height": 18.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "pie1"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 18.000,
+              "x": 441.000,
+              "y": 203.000
+            },
+            {
+              "box": {
+                "height": 21.250,
+                "width": 265.200,
+                "x": 463.000,
+                "y": 203.400
+              },
+              "color": {
+                "token": "pieLegendTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 217.000,
+                  "end": 28,
+                  "start": 0,
+                  "width": 265.200,
+                  "x": 463.000
+                }
+              ],
+              "op": "text",
+              "size": 17.000,
+              "text": "Time spent looking for movie",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Time spent watching it",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "pie2"
+              },
+              "height": 18.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "pie2"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 18.000,
+              "x": 441.000,
+              "y": 225.000
+            },
+            {
+              "box": {
+                "height": 21.250,
+                "width": 209.100,
+                "x": 463.000,
+                "y": 225.400
+              },
+              "color": {
+                "token": "pieLegendTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 239.000,
+                  "end": 22,
+                  "start": 0,
+                  "width": 209.100,
+                  "x": 463.000
+                }
+              ],
+              "op": "text",
+              "size": 17.000,
+              "text": "Time spent watching it",
+              "weight": 400
+            }
+          ]
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#1e1a2eff",
+          "edgeLabelBackground": "#474949ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "pie1": "#f4a8ffff",
+          "pie10": "#bbf451ff",
+          "pie11": "#74d4ffff",
+          "pie12": "#ffa1adff",
+          "pie2": "#46ecd5ff",
+          "pie3": "#ffb86aff",
+          "pie4": "#dab2ffff",
+          "pie5": "#7bf1a8ff",
+          "pie6": "#c4b4ffff",
+          "pie7": "#ffa2a2ff",
+          "pie8": "#ffdf20ff",
+          "pie9": "#a3b3ffff",
+          "pieLegendTextColor": "#ccccccff",
+          "pieOpacity": "#000000b3",
+          "pieOuterStrokeColor": "#000000ff",
+          "pieSectionTextColor": "#28253dff",
+          "pieSliceFill[0]": "#f4a8ffb3",
+          "pieSliceFill[10]": "#74d4ffb3",
+          "pieSliceFill[11]": "#ffa1adb3",
+          "pieSliceFill[1]": "#46ecd5b3",
+          "pieSliceFill[2]": "#ffb86ab3",
+          "pieSliceFill[3]": "#dab2ffb3",
+          "pieSliceFill[4]": "#7bf1a8b3",
+          "pieSliceFill[5]": "#c4b4ffb3",
+          "pieSliceFill[6]": "#ffa2a2b3",
+          "pieSliceFill[7]": "#ffdf20b3",
+          "pieSliceFill[8]": "#a3b3ffb3",
+          "pieSliceFill[9]": "#bbf451b3",
+          "pieSliceStroke": "#000000b3",
+          "pieStrokeColor": "#000000ff",
+          "pieTitleTextColor": "#ccccccff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#f9f9fbff",
+          "edgeLabelBackground": "#ccccccff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "pie1": "#f4a8ffff",
+          "pie10": "#bbf451ff",
+          "pie11": "#74d4ffff",
+          "pie12": "#ffa1adff",
+          "pie2": "#46ecd5ff",
+          "pie3": "#ffb86aff",
+          "pie4": "#dab2ffff",
+          "pie5": "#7bf1a8ff",
+          "pie6": "#c4b4ffff",
+          "pie7": "#ffa2a2ff",
+          "pie8": "#ffdf20ff",
+          "pie9": "#a3b3ffff",
+          "pieLegendTextColor": "#28253dff",
+          "pieOpacity": "#000000b3",
+          "pieOuterStrokeColor": "#000000ff",
+          "pieSectionTextColor": "#28253dff",
+          "pieSliceFill[0]": "#f4a8ffb3",
+          "pieSliceFill[10]": "#74d4ffb3",
+          "pieSliceFill[11]": "#ffa1adb3",
+          "pieSliceFill[1]": "#46ecd5b3",
+          "pieSliceFill[2]": "#ffb86ab3",
+          "pieSliceFill[3]": "#dab2ffb3",
+          "pieSliceFill[4]": "#7bf1a8b3",
+          "pieSliceFill[5]": "#c4b4ffb3",
+          "pieSliceFill[6]": "#ffa2a2b3",
+          "pieSliceFill[7]": "#ffdf20b3",
+          "pieSliceFill[8]": "#a3b3ffb3",
+          "pieSliceFill[9]": "#bbf451b3",
+          "pieSliceStroke": "#000000b3",
+          "pieStrokeColor": "#000000ff",
+          "pieTitleTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [],
+        "measurerFallback": false
+      },
+      "width": 778.000
+    },
+    "streaming": false,
+    "widthClass": "w360"
+  },
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "node:Time spent looking for movie",
+      "node:Time spent watching it"
+    ],
+    "report": {
+      "adaptations": [],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 17.000,
+      "fits": true,
+      "layouts": 1,
+      "measureRounds": 1,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "accessibility": {
+        "description": null,
+        "title": "NETFLIX"
+      },
+      "elements": [
+        {
+          "accessibilityLabel": "Time spent looking for movie, 90% (90)",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 369.957,
+            "width": 369.891,
+            "x": 40.098,
+            "y": 40.000
+          },
+          "hitShape": {
+            "points": [
+              {
+                "x": 225.000,
+                "y": 40.000
+              },
+              {
+                "x": 243.009,
+                "y": 40.879
+              },
+              {
+                "x": 260.846,
+                "y": 43.506
+              },
+              {
+                "x": 278.343,
+                "y": 47.857
+              },
+              {
+                "x": 295.333,
+                "y": 53.891
+              },
+              {
+                "x": 311.656,
+                "y": 61.550
+              },
+              {
+                "x": 327.155,
+                "y": 70.762
+              },
+              {
+                "x": 341.684,
+                "y": 81.438
+              },
+              {
+                "x": 355.104,
+                "y": 93.479
+              },
+              {
+                "x": 367.289,
+                "y": 106.768
+              },
+              {
+                "x": 378.122,
+                "y": 121.180
+              },
+              {
+                "x": 387.501,
+                "y": 136.579
+              },
+              {
+                "x": 395.337,
+                "y": 152.817
+              },
+              {
+                "x": 401.554,
+                "y": 169.741
+              },
+              {
+                "x": 406.095,
+                "y": 187.190
+              },
+              {
+                "x": 408.916,
+                "y": 204.998
+              },
+              {
+                "x": 409.989,
+                "y": 222.996
+              },
+              {
+                "x": 409.306,
+                "y": 241.013
+              },
+              {
+                "x": 406.872,
+                "y": 258.878
+              },
+              {
+                "x": 402.710,
+                "y": 276.421
+              },
+              {
+                "x": 396.861,
+                "y": 293.476
+              },
+              {
+                "x": 389.379,
+                "y": 309.880
+              },
+              {
+                "x": 380.336,
+                "y": 325.478
+              },
+              {
+                "x": 369.817,
+                "y": 340.122
+              },
+              {
+                "x": 357.923,
+                "y": 353.672
+              },
+              {
+                "x": 344.766,
+                "y": 366.000
+              },
+              {
+                "x": 330.472,
+                "y": 376.989
+              },
+              {
+                "x": 315.176,
+                "y": 386.534
+              },
+              {
+                "x": 299.024,
+                "y": 394.545
+              },
+              {
+                "x": 282.168,
+                "y": 400.945
+              },
+              {
+                "x": 264.770,
+                "y": 405.675
+              },
+              {
+                "x": 246.993,
+                "y": 408.688
+              },
+              {
+                "x": 229.008,
+                "y": 409.957
+              },
+              {
+                "x": 210.985,
+                "y": 409.468
+              },
+              {
+                "x": 193.094,
+                "y": 407.228
+              },
+              {
+                "x": 175.507,
+                "y": 403.257
+              },
+              {
+                "x": 158.390,
+                "y": 397.592
+              },
+              {
+                "x": 141.906,
+                "y": 390.289
+              },
+              {
+                "x": 126.211,
+                "y": 381.415
+              },
+              {
+                "x": 111.454,
+                "y": 371.056
+              },
+              {
+                "x": 97.776,
+                "y": 359.309
+              },
+              {
+                "x": 85.306,
+                "y": 346.287
+              },
+              {
+                "x": 74.163,
+                "y": 332.113
+              },
+              {
+                "x": 64.452,
+                "y": 316.921
+              },
+              {
+                "x": 56.267,
+                "y": 300.856
+              },
+              {
+                "x": 49.684,
+                "y": 284.071
+              },
+              {
+                "x": 44.767,
+                "y": 266.724
+              },
+              {
+                "x": 41.561,
+                "y": 248.982
+              },
+              {
+                "x": 40.098,
+                "y": 231.011
+              },
+              {
+                "x": 40.391,
+                "y": 212.984
+              },
+              {
+                "x": 42.437,
+                "y": 195.070
+              },
+              {
+                "x": 46.218,
+                "y": 177.441
+              },
+              {
+                "x": 51.696,
+                "y": 160.264
+              },
+              {
+                "x": 58.821,
+                "y": 143.701
+              },
+              {
+                "x": 67.524,
+                "y": 127.911
+              },
+              {
+                "x": 77.723,
+                "y": 113.043
+              },
+              {
+                "x": 89.321,
+                "y": 99.238
+              },
+              {
+                "x": 102.207,
+                "y": 86.628
+              },
+              {
+                "x": 116.260,
+                "y": 75.332
+              },
+              {
+                "x": 225.000,
+                "y": 225.000
+              }
+            ],
+            "type": "polygon"
+          },
+          "id": "node:Time spent looking for movie",
+          "kind": "node",
+          "labelBounds": {
+            "height": 22.150,
+            "width": 287.700,
+            "x": 440.500,
+            "y": 202.500
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 55,
+            "endColumn": 38,
+            "endLine": 2,
+            "start": 20,
+            "startColumn": 3,
+            "startLine": 2
+          }
+        },
+        {
+          "accessibilityLabel": "Time spent watching it, 10% (10)",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 185.000,
+            "width": 108.740,
+            "x": 116.260,
+            "y": 40.000
+          },
+          "hitShape": {
+            "points": [
+              {
+                "x": 116.260,
+                "y": 75.332
+              },
+              {
+                "x": 130.114,
+                "y": 66.187
+              },
+              {
+                "x": 144.732,
+                "y": 58.321
+              },
+              {
+                "x": 159.996,
+                "y": 51.797
+              },
+              {
+                "x": 175.783,
+                "y": 46.667
+              },
+              {
+                "x": 191.967,
+                "y": 42.973
+              },
+              {
+                "x": 208.417,
+                "y": 40.745
+              },
+              {
+                "x": 225.000,
+                "y": 40.000
+              },
+              {
+                "x": 225.000,
+                "y": 225.000
+              }
+            ],
+            "type": "polygon"
+          },
+          "id": "node:Time spent watching it",
+          "kind": "node",
+          "labelBounds": {
+            "height": 22.150,
+            "width": 231.600,
+            "x": 440.500,
+            "y": 224.500
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 87,
+            "endColumn": 32,
+            "endLine": 3,
+            "start": 58,
+            "startColumn": 3,
+            "startLine": 3
+          }
+        }
+      ],
+      "height": 450.000,
+      "ops": [
+        {
+          "centerX": 225.000,
+          "centerY": 225.000,
+          "fill": null,
+          "op": "ellipse",
+          "radiusX": 186.000,
+          "radiusY": 186.000,
+          "stroke": {
+            "color": {
+              "token": "pieOuterStrokeColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "element": "node:Time spent looking for movie",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 225.000,
+                  "y": 40.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 345.148,
+                  "x1": 269.049,
+                  "x2": 311.653,
+                  "y": 84.325,
+                  "y1": 40.000,
+                  "y2": 55.717
+                },
+                {
+                  "cmd": "C",
+                  "x": 407.722,
+                  "x1": 378.643,
+                  "x2": 400.832,
+                  "y": 196.060,
+                  "y1": 112.932,
+                  "y2": 152.553
+                },
+                {
+                  "cmd": "C",
+                  "x": 382.738,
+                  "x1": 414.613,
+                  "x2": 405.754,
+                  "y": 321.662,
+                  "y1": 239.566,
+                  "y2": 284.104
+                },
+                {
+                  "cmd": "C",
+                  "x": 282.168,
+                  "x1": 359.723,
+                  "x2": 324.061,
+                  "y": 400.945,
+                  "y1": 359.220,
+                  "y2": 387.334
+                },
+                {
+                  "cmd": "C",
+                  "x": 154.204,
+                  "x1": 240.275,
+                  "x2": 194.900,
+                  "y": 395.918,
+                  "y1": 414.557,
+                  "y2": 412.775
+                },
+                {
+                  "cmd": "C",
+                  "x": 60.164,
+                  "x1": 113.508,
+                  "x2": 80.162,
+                  "y": 308.988,
+                  "y1": 379.061,
+                  "y2": 348.236
+                },
+                {
+                  "cmd": "C",
+                  "x": 45.112,
+                  "x1": 40.166,
+                  "x2": 34.829,
+                  "y": 181.813,
+                  "y1": 269.740,
+                  "y2": 224.645
+                },
+                {
+                  "cmd": "C",
+                  "x": 116.260,
+                  "x1": 55.395,
+                  "x2": 80.623,
+                  "y": 75.332,
+                  "y1": 138.981,
+                  "y2": 101.223
+                },
+                {
+                  "cmd": "L",
+                  "x": 225.000,
+                  "y": 225.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "pieSliceFill[0]"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "pieSliceStroke"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "node:Time spent watching it",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 116.260,
+                  "y": 75.332
+                },
+                {
+                  "cmd": "C",
+                  "x": 225.000,
+                  "x1": 147.867,
+                  "x2": 185.932,
+                  "y": 40.000,
+                  "y1": 52.368,
+                  "y2": 40.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 225.000,
+                  "y": 225.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "pieSliceFill[1]"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "pieSliceStroke"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "node:Time spent looking for movie",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 21.250,
+                "width": 30.600,
+                "x": 252.576,
+                "y": 343.359
+              },
+              "color": {
+                "token": "pieSectionTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 356.959,
+                  "end": 3,
+                  "start": 0,
+                  "width": 30.600,
+                  "x": 252.576
+                }
+              ],
+              "op": "text",
+              "size": 17.000,
+              "text": "90%",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Time spent watching it",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 21.250,
+                "width": 30.600,
+                "x": 166.824,
+                "y": 79.441
+              },
+              "color": {
+                "token": "pieSectionTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 93.041,
+                  "end": 3,
+                  "start": 0,
+                  "width": 30.600,
+                  "x": 166.824
+                }
+              ],
+              "op": "text",
+              "size": 17.000,
+              "text": "10%",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "box": {
+            "height": 31.250,
+            "width": 105.000,
+            "x": 172.500,
+            "y": 5.000
+          },
+          "color": {
+            "token": "pieTitleTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 25.000,
+              "end": 7,
+              "start": 0,
+              "width": 105.000,
+              "x": 172.500
+            }
+          ],
+          "op": "text",
+          "size": 25.000,
+          "text": "NETFLIX",
+          "weight": 400
+        },
+        {
+          "element": "node:Time spent looking for movie",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "pie1"
+              },
+              "height": 18.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "pie1"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 18.000,
+              "x": 441.000,
+              "y": 203.000
+            },
+            {
+              "box": {
+                "height": 21.250,
+                "width": 265.200,
+                "x": 463.000,
+                "y": 203.400
+              },
+              "color": {
+                "token": "pieLegendTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 217.000,
+                  "end": 28,
+                  "start": 0,
+                  "width": 265.200,
+                  "x": 463.000
+                }
+              ],
+              "op": "text",
+              "size": 17.000,
+              "text": "Time spent looking for movie",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Time spent watching it",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "pie2"
+              },
+              "height": 18.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "pie2"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 18.000,
+              "x": 441.000,
+              "y": 225.000
+            },
+            {
+              "box": {
+                "height": 21.250,
+                "width": 209.100,
+                "x": 463.000,
+                "y": 225.400
+              },
+              "color": {
+                "token": "pieLegendTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 239.000,
+                  "end": 22,
+                  "start": 0,
+                  "width": 209.100,
+                  "x": 463.000
+                }
+              ],
+              "op": "text",
+              "size": 17.000,
+              "text": "Time spent watching it",
+              "weight": 400
+            }
+          ]
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#1e1a2eff",
+          "edgeLabelBackground": "#474949ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "pie1": "#f4a8ffff",
+          "pie10": "#bbf451ff",
+          "pie11": "#74d4ffff",
+          "pie12": "#ffa1adff",
+          "pie2": "#46ecd5ff",
+          "pie3": "#ffb86aff",
+          "pie4": "#dab2ffff",
+          "pie5": "#7bf1a8ff",
+          "pie6": "#c4b4ffff",
+          "pie7": "#ffa2a2ff",
+          "pie8": "#ffdf20ff",
+          "pie9": "#a3b3ffff",
+          "pieLegendTextColor": "#ccccccff",
+          "pieOpacity": "#000000b3",
+          "pieOuterStrokeColor": "#000000ff",
+          "pieSectionTextColor": "#28253dff",
+          "pieSliceFill[0]": "#f4a8ffb3",
+          "pieSliceFill[10]": "#74d4ffb3",
+          "pieSliceFill[11]": "#ffa1adb3",
+          "pieSliceFill[1]": "#46ecd5b3",
+          "pieSliceFill[2]": "#ffb86ab3",
+          "pieSliceFill[3]": "#dab2ffb3",
+          "pieSliceFill[4]": "#7bf1a8b3",
+          "pieSliceFill[5]": "#c4b4ffb3",
+          "pieSliceFill[6]": "#ffa2a2b3",
+          "pieSliceFill[7]": "#ffdf20b3",
+          "pieSliceFill[8]": "#a3b3ffb3",
+          "pieSliceFill[9]": "#bbf451b3",
+          "pieSliceStroke": "#000000b3",
+          "pieStrokeColor": "#000000ff",
+          "pieTitleTextColor": "#ccccccff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#f9f9fbff",
+          "edgeLabelBackground": "#ccccccff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "pie1": "#f4a8ffff",
+          "pie10": "#bbf451ff",
+          "pie11": "#74d4ffff",
+          "pie12": "#ffa1adff",
+          "pie2": "#46ecd5ff",
+          "pie3": "#ffb86aff",
+          "pie4": "#dab2ffff",
+          "pie5": "#7bf1a8ff",
+          "pie6": "#c4b4ffff",
+          "pie7": "#ffa2a2ff",
+          "pie8": "#ffdf20ff",
+          "pie9": "#a3b3ffff",
+          "pieLegendTextColor": "#28253dff",
+          "pieOpacity": "#000000b3",
+          "pieOuterStrokeColor": "#000000ff",
+          "pieSectionTextColor": "#28253dff",
+          "pieSliceFill[0]": "#f4a8ffb3",
+          "pieSliceFill[10]": "#74d4ffb3",
+          "pieSliceFill[11]": "#ffa1adb3",
+          "pieSliceFill[1]": "#46ecd5b3",
+          "pieSliceFill[2]": "#ffb86ab3",
+          "pieSliceFill[3]": "#dab2ffb3",
+          "pieSliceFill[4]": "#7bf1a8b3",
+          "pieSliceFill[5]": "#c4b4ffb3",
+          "pieSliceFill[6]": "#ffa2a2b3",
+          "pieSliceFill[7]": "#ffdf20b3",
+          "pieSliceFill[8]": "#a3b3ffb3",
+          "pieSliceFill[9]": "#bbf451b3",
+          "pieSliceStroke": "#000000b3",
+          "pieStrokeColor": "#000000ff",
+          "pieTitleTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [],
+        "measurerFallback": false
+      },
+      "width": 778.000
+    },
+    "streaming": false,
+    "widthClass": "w1120"
+  },
+  {
+    "minTextSize": 11.000,
+    "policy": "transcript",
+    "prior": null,
+    "reading": [
+      "node:Time spent looking for movie",
+      "node:Time spent watching it"
+    ],
+    "report": {
+      "adaptations": [
+        "legendBelow"
+      ],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 12.490,
+      "fits": true,
+      "layouts": 2,
+      "measureRounds": 1,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "accessibility": {
+        "description": null,
+        "title": "NETFLIX"
+      },
+      "elements": [
+        {
+          "accessibilityLabel": "Time spent looking for movie, 90% (90)",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 369.957,
+            "width": 369.891,
+            "x": 40.098,
+            "y": 40.000
+          },
+          "hitShape": {
+            "points": [
+              {
+                "x": 225.000,
+                "y": 40.000
+              },
+              {
+                "x": 243.009,
+                "y": 40.879
+              },
+              {
+                "x": 260.846,
+                "y": 43.506
+              },
+              {
+                "x": 278.343,
+                "y": 47.857
+              },
+              {
+                "x": 295.333,
+                "y": 53.891
+              },
+              {
+                "x": 311.656,
+                "y": 61.550
+              },
+              {
+                "x": 327.155,
+                "y": 70.762
+              },
+              {
+                "x": 341.684,
+                "y": 81.438
+              },
+              {
+                "x": 355.104,
+                "y": 93.479
+              },
+              {
+                "x": 367.289,
+                "y": 106.768
+              },
+              {
+                "x": 378.122,
+                "y": 121.180
+              },
+              {
+                "x": 387.501,
+                "y": 136.579
+              },
+              {
+                "x": 395.337,
+                "y": 152.817
+              },
+              {
+                "x": 401.554,
+                "y": 169.741
+              },
+              {
+                "x": 406.095,
+                "y": 187.190
+              },
+              {
+                "x": 408.916,
+                "y": 204.998
+              },
+              {
+                "x": 409.989,
+                "y": 222.996
+              },
+              {
+                "x": 409.306,
+                "y": 241.013
+              },
+              {
+                "x": 406.872,
+                "y": 258.878
+              },
+              {
+                "x": 402.710,
+                "y": 276.421
+              },
+              {
+                "x": 396.861,
+                "y": 293.476
+              },
+              {
+                "x": 389.379,
+                "y": 309.880
+              },
+              {
+                "x": 380.336,
+                "y": 325.478
+              },
+              {
+                "x": 369.817,
+                "y": 340.122
+              },
+              {
+                "x": 357.923,
+                "y": 353.672
+              },
+              {
+                "x": 344.766,
+                "y": 366.000
+              },
+              {
+                "x": 330.472,
+                "y": 376.989
+              },
+              {
+                "x": 315.176,
+                "y": 386.534
+              },
+              {
+                "x": 299.024,
+                "y": 394.545
+              },
+              {
+                "x": 282.168,
+                "y": 400.945
+              },
+              {
+                "x": 264.770,
+                "y": 405.675
+              },
+              {
+                "x": 246.993,
+                "y": 408.688
+              },
+              {
+                "x": 229.008,
+                "y": 409.957
+              },
+              {
+                "x": 210.985,
+                "y": 409.468
+              },
+              {
+                "x": 193.094,
+                "y": 407.228
+              },
+              {
+                "x": 175.507,
+                "y": 403.257
+              },
+              {
+                "x": 158.390,
+                "y": 397.592
+              },
+              {
+                "x": 141.906,
+                "y": 390.289
+              },
+              {
+                "x": 126.211,
+                "y": 381.415
+              },
+              {
+                "x": 111.454,
+                "y": 371.056
+              },
+              {
+                "x": 97.776,
+                "y": 359.309
+              },
+              {
+                "x": 85.306,
+                "y": 346.287
+              },
+              {
+                "x": 74.163,
+                "y": 332.113
+              },
+              {
+                "x": 64.452,
+                "y": 316.921
+              },
+              {
+                "x": 56.267,
+                "y": 300.856
+              },
+              {
+                "x": 49.684,
+                "y": 284.071
+              },
+              {
+                "x": 44.767,
+                "y": 266.724
+              },
+              {
+                "x": 41.561,
+                "y": 248.982
+              },
+              {
+                "x": 40.098,
+                "y": 231.011
+              },
+              {
+                "x": 40.391,
+                "y": 212.984
+              },
+              {
+                "x": 42.437,
+                "y": 195.070
+              },
+              {
+                "x": 46.218,
+                "y": 177.441
+              },
+              {
+                "x": 51.696,
+                "y": 160.264
+              },
+              {
+                "x": 58.821,
+                "y": 143.701
+              },
+              {
+                "x": 67.524,
+                "y": 127.911
+              },
+              {
+                "x": 77.723,
+                "y": 113.043
+              },
+              {
+                "x": 89.321,
+                "y": 99.238
+              },
+              {
+                "x": 102.207,
+                "y": 86.628
+              },
+              {
+                "x": 116.260,
+                "y": 75.332
+              },
+              {
+                "x": 225.000,
+                "y": 225.000
+              }
+            ],
+            "type": "polygon"
+          },
+          "id": "node:Time spent looking for movie",
+          "kind": "node",
+          "labelBounds": {
+            "height": 22.150,
+            "width": 287.700,
+            "x": 69.900,
+            "y": 431.500
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 55,
+            "endColumn": 38,
+            "endLine": 2,
+            "start": 20,
+            "startColumn": 3,
+            "startLine": 2
+          }
+        },
+        {
+          "accessibilityLabel": "Time spent watching it, 10% (10)",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 185.000,
+            "width": 108.740,
+            "x": 116.260,
+            "y": 40.000
+          },
+          "hitShape": {
+            "points": [
+              {
+                "x": 116.260,
+                "y": 75.332
+              },
+              {
+                "x": 130.114,
+                "y": 66.187
+              },
+              {
+                "x": 144.732,
+                "y": 58.321
+              },
+              {
+                "x": 159.996,
+                "y": 51.797
+              },
+              {
+                "x": 175.783,
+                "y": 46.667
+              },
+              {
+                "x": 191.967,
+                "y": 42.973
+              },
+              {
+                "x": 208.417,
+                "y": 40.745
+              },
+              {
+                "x": 225.000,
+                "y": 40.000
+              },
+              {
+                "x": 225.000,
+                "y": 225.000
+              }
+            ],
+            "type": "polygon"
+          },
+          "id": "node:Time spent watching it",
+          "kind": "node",
+          "labelBounds": {
+            "height": 22.150,
+            "width": 231.600,
+            "x": 69.900,
+            "y": 453.500
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 87,
+            "endColumn": 32,
+            "endLine": 3,
+            "start": 58,
+            "startColumn": 3,
+            "startLine": 3
+          }
+        }
+      ],
+      "height": 494.000,
+      "ops": [
+        {
+          "centerX": 225.000,
+          "centerY": 225.000,
+          "fill": null,
+          "op": "ellipse",
+          "radiusX": 186.000,
+          "radiusY": 186.000,
+          "stroke": {
+            "color": {
+              "token": "pieOuterStrokeColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "element": "node:Time spent looking for movie",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 225.000,
+                  "y": 40.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 345.148,
+                  "x1": 269.049,
+                  "x2": 311.653,
+                  "y": 84.325,
+                  "y1": 40.000,
+                  "y2": 55.717
+                },
+                {
+                  "cmd": "C",
+                  "x": 407.722,
+                  "x1": 378.643,
+                  "x2": 400.832,
+                  "y": 196.060,
+                  "y1": 112.932,
+                  "y2": 152.553
+                },
+                {
+                  "cmd": "C",
+                  "x": 382.738,
+                  "x1": 414.613,
+                  "x2": 405.754,
+                  "y": 321.662,
+                  "y1": 239.566,
+                  "y2": 284.104
+                },
+                {
+                  "cmd": "C",
+                  "x": 282.168,
+                  "x1": 359.723,
+                  "x2": 324.061,
+                  "y": 400.945,
+                  "y1": 359.220,
+                  "y2": 387.334
+                },
+                {
+                  "cmd": "C",
+                  "x": 154.204,
+                  "x1": 240.275,
+                  "x2": 194.900,
+                  "y": 395.918,
+                  "y1": 414.557,
+                  "y2": 412.775
+                },
+                {
+                  "cmd": "C",
+                  "x": 60.164,
+                  "x1": 113.508,
+                  "x2": 80.162,
+                  "y": 308.988,
+                  "y1": 379.061,
+                  "y2": 348.236
+                },
+                {
+                  "cmd": "C",
+                  "x": 45.112,
+                  "x1": 40.166,
+                  "x2": 34.829,
+                  "y": 181.813,
+                  "y1": 269.740,
+                  "y2": 224.645
+                },
+                {
+                  "cmd": "C",
+                  "x": 116.260,
+                  "x1": 55.395,
+                  "x2": 80.623,
+                  "y": 75.332,
+                  "y1": 138.981,
+                  "y2": 101.223
+                },
+                {
+                  "cmd": "L",
+                  "x": 225.000,
+                  "y": 225.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "pieSliceFill[0]"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "pieSliceStroke"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "node:Time spent watching it",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 116.260,
+                  "y": 75.332
+                },
+                {
+                  "cmd": "C",
+                  "x": 225.000,
+                  "x1": 147.867,
+                  "x2": 185.932,
+                  "y": 40.000,
+                  "y1": 52.368,
+                  "y2": 40.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 225.000,
+                  "y": 225.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "pieSliceFill[1]"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "pieSliceStroke"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "node:Time spent looking for movie",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 21.250,
+                "width": 30.600,
+                "x": 252.576,
+                "y": 343.359
+              },
+              "color": {
+                "token": "pieSectionTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 356.959,
+                  "end": 3,
+                  "start": 0,
+                  "width": 30.600,
+                  "x": 252.576
+                }
+              ],
+              "op": "text",
+              "size": 17.000,
+              "text": "90%",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Time spent watching it",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 21.250,
+                "width": 30.600,
+                "x": 166.824,
+                "y": 79.441
+              },
+              "color": {
+                "token": "pieSectionTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 93.041,
+                  "end": 3,
+                  "start": 0,
+                  "width": 30.600,
+                  "x": 166.824
+                }
+              ],
+              "op": "text",
+              "size": 17.000,
+              "text": "10%",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "box": {
+            "height": 31.250,
+            "width": 105.000,
+            "x": 172.500,
+            "y": 5.000
+          },
+          "color": {
+            "token": "pieTitleTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 25.000,
+              "end": 7,
+              "start": 0,
+              "width": 105.000,
+              "x": 172.500
+            }
+          ],
+          "op": "text",
+          "size": 25.000,
+          "text": "NETFLIX",
+          "weight": 400
+        },
+        {
+          "element": "node:Time spent looking for movie",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "pie1"
+              },
+              "height": 18.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "pie1"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 18.000,
+              "x": 70.400,
+              "y": 432.000
+            },
+            {
+              "box": {
+                "height": 21.250,
+                "width": 265.200,
+                "x": 92.400,
+                "y": 432.400
+              },
+              "color": {
+                "token": "pieLegendTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 446.000,
+                  "end": 28,
+                  "start": 0,
+                  "width": 265.200,
+                  "x": 92.400
+                }
+              ],
+              "op": "text",
+              "size": 17.000,
+              "text": "Time spent looking for movie",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Time spent watching it",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "pie2"
+              },
+              "height": 18.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "pie2"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 18.000,
+              "x": 70.400,
+              "y": 454.000
+            },
+            {
+              "box": {
+                "height": 21.250,
+                "width": 209.100,
+                "x": 92.400,
+                "y": 454.400
+              },
+              "color": {
+                "token": "pieLegendTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 468.000,
+                  "end": 22,
+                  "start": 0,
+                  "width": 209.100,
+                  "x": 92.400
+                }
+              ],
+              "op": "text",
+              "size": 17.000,
+              "text": "Time spent watching it",
+              "weight": 400
+            }
+          ]
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#1e1a2eff",
+          "edgeLabelBackground": "#474949ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "pie1": "#f4a8ffff",
+          "pie10": "#bbf451ff",
+          "pie11": "#74d4ffff",
+          "pie12": "#ffa1adff",
+          "pie2": "#46ecd5ff",
+          "pie3": "#ffb86aff",
+          "pie4": "#dab2ffff",
+          "pie5": "#7bf1a8ff",
+          "pie6": "#c4b4ffff",
+          "pie7": "#ffa2a2ff",
+          "pie8": "#ffdf20ff",
+          "pie9": "#a3b3ffff",
+          "pieLegendTextColor": "#ccccccff",
+          "pieOpacity": "#000000b3",
+          "pieOuterStrokeColor": "#000000ff",
+          "pieSectionTextColor": "#28253dff",
+          "pieSliceFill[0]": "#f4a8ffb3",
+          "pieSliceFill[10]": "#74d4ffb3",
+          "pieSliceFill[11]": "#ffa1adb3",
+          "pieSliceFill[1]": "#46ecd5b3",
+          "pieSliceFill[2]": "#ffb86ab3",
+          "pieSliceFill[3]": "#dab2ffb3",
+          "pieSliceFill[4]": "#7bf1a8b3",
+          "pieSliceFill[5]": "#c4b4ffb3",
+          "pieSliceFill[6]": "#ffa2a2b3",
+          "pieSliceFill[7]": "#ffdf20b3",
+          "pieSliceFill[8]": "#a3b3ffb3",
+          "pieSliceFill[9]": "#bbf451b3",
+          "pieSliceStroke": "#000000b3",
+          "pieStrokeColor": "#000000ff",
+          "pieTitleTextColor": "#ccccccff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#f9f9fbff",
+          "edgeLabelBackground": "#ccccccff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "pie1": "#f4a8ffff",
+          "pie10": "#bbf451ff",
+          "pie11": "#74d4ffff",
+          "pie12": "#ffa1adff",
+          "pie2": "#46ecd5ff",
+          "pie3": "#ffb86aff",
+          "pie4": "#dab2ffff",
+          "pie5": "#7bf1a8ff",
+          "pie6": "#c4b4ffff",
+          "pie7": "#ffa2a2ff",
+          "pie8": "#ffdf20ff",
+          "pie9": "#a3b3ffff",
+          "pieLegendTextColor": "#28253dff",
+          "pieOpacity": "#000000b3",
+          "pieOuterStrokeColor": "#000000ff",
+          "pieSectionTextColor": "#28253dff",
+          "pieSliceFill[0]": "#f4a8ffb3",
+          "pieSliceFill[10]": "#74d4ffb3",
+          "pieSliceFill[11]": "#ffa1adb3",
+          "pieSliceFill[1]": "#46ecd5b3",
+          "pieSliceFill[2]": "#ffb86ab3",
+          "pieSliceFill[3]": "#dab2ffb3",
+          "pieSliceFill[4]": "#7bf1a8b3",
+          "pieSliceFill[5]": "#c4b4ffb3",
+          "pieSliceFill[6]": "#ffa2a2b3",
+          "pieSliceFill[7]": "#ffdf20b3",
+          "pieSliceFill[8]": "#a3b3ffb3",
+          "pieSliceFill[9]": "#bbf451b3",
+          "pieSliceStroke": "#000000b3",
+          "pieStrokeColor": "#000000ff",
+          "pieTitleTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [
+          "legendBelow"
+        ],
+        "measurerFallback": false
+      },
+      "width": 490.000
+    },
+    "streaming": false,
+    "widthClass": "w360"
+  }
+]

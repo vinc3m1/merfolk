@@ -4,11 +4,9 @@
   "mermaid": "reject",
   "mermaidError": "Trying to inactivate an inactive participant (Server)",
   "pendingIn": [
-    "kotlin",
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-family",
     "swift": "unsupported-family"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/diagrams/sequence/sequenceDiagram.spec.js parse call 40",

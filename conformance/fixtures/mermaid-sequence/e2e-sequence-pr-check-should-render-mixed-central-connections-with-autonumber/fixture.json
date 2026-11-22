@@ -3,11 +3,9 @@
   "licence": "MIT",
   "mermaid": "accept",
   "pendingIn": [
-    "kotlin",
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-family",
     "swift": "unsupported-family"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/pr-check/should-render-mixed-central-connections-with-autonumber.mmd (frontmatter removed)",

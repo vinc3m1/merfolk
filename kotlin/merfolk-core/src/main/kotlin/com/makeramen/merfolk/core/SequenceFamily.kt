@@ -1,40 +1,26 @@
 package com.makeramen.merfolk.core
 
-// The sequence diagram family's entry points: internal. A stub until the family lands
-// (milestone 4). Port changes line by line to SequenceFamily.swift.
+// The sequence diagram family's entry points: internal. Port changes line by line to SequenceFamily.swift.
 //
-// Extension point: the sequence family's code goes here and in new files of its own (Sequence*.kt):
-// its parser (on [ParseContext] and [MermaidLexing]), its model (SequenceModel.kt), its scene (with
-// [SceneMarkers] and [SceneText]), its size guess, its config section and its diagnostic codes.
-// [Families] and [DiagramModel] call only what is below; keep the signatures.
+// The parser is SequenceParser.kt (over SequenceLexer.kt), the model SequenceModel.kt, the settings
+// SequenceConfig.kt, the layout SequenceLayout.kt (Mermaid's sequenceRenderer maths) and the scene
+// SequenceScene.kt; SequenceTranscript.kt is the transcript a host can ask for instead.
+// [Families] and [DiagramModel] call only what is below.
 
 internal object SequenceFamily {
-    /**
-     * True once the family parses its diagrams. Until then its parser is the stub below, and the
-     * conformance runners count its oracle fixtures as `unsupported-family`. Set it when the family lands.
-     */
-    const val SUPPORTED: Boolean = false
+    /** The family parses and draws its diagrams. */
+    const val SUPPORTED: Boolean = true
 
-    /**
-     * The family's own diagnostic codes, in registry order: they join [DiagnosticCode.ALL]. Its range
-     * in conformance/diagnostics.md is MF1100-MF1199, MF2100-MF2199, MF3100-MF3199, MF4100-MF4199.
-     */
-    val CODES: List<DiagnosticCode> = emptyList()
+    /** The family's own diagnostic codes (conformance/diagnostics.md, "Sequence diagrams"). */
+    val CODES: List<DiagnosticCode> = SequenceParser.CODES
 
-    /**
-     * The family's settings: the `sequence:` object of the frontmatter `config:` and of directives.
-     * Mermaid moves a directive's top-level `config` to `sequence`.
-     */
-    fun configSection(): ConfigSection = IgnoredConfigSection("sequence", "sequence")
+    /** The `sequence:` settings of the frontmatter `config:` and of directives. */
+    fun configSection(): ConfigSection = SequenceConfigSection()
 
-    /**
-     * Parses [context]'s source, which Mermaid detects as a sequence diagram ([ParseContext.detected]
-     * has the header word). Strict mode must accept and reject as Mermaid 12.2.0 does; lenient mode
-     * skips bad statements with a warning.
-     */
-    fun parse(context: ParseContext): ParseResult = context.unsupportedFamily(configSection())
+    /** Parses [context]'s source, which Mermaid detects as a sequence diagram. */
+    fun parse(context: ParseContext): ParseResult = SequenceParser(context).parse()
 
-    /** [Merfolk.scene] for [model]: measure, lay out and build the scene, or say why not. */
+    /** [Merfolk.scene] for [model]: measure, lay out and build the scene. */
     @Suppress("UNUSED_PARAMETER")
     fun scene(
         model: SequenceModel,
@@ -50,7 +36,7 @@ internal object SequenceFamily {
     @Suppress("UNUSED_PARAMETER")
     fun estimate(model: SequenceModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = EstimatedSize.ZERO
 
-    /** [model] drawn in [direction], for the streaming session's direction hold. */
+    /** Sequence diagrams have no direction: the model as it is. */
     @Suppress("UNUSED_PARAMETER")
     fun withDirection(model: SequenceModel, direction: FlowDirection): SequenceModel = model
 }

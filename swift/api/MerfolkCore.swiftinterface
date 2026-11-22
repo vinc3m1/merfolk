@@ -565,7 +565,102 @@ public struct ParseResult : Swift::Sendable, Swift::CustomStringConvertible {
     @_spi(Preview) get
   }
 }
+@_spi(Preview) public enum StateShape : Swift::Hashable, Swift::Sendable {
+  @_spi(Preview) case rect
+  @_spi(Preview) case rectWithTitle
+  @_spi(Preview) case start
+  @_spi(Preview) case end
+  @_spi(Preview) case fork
+  @_spi(Preview) case join
+  @_spi(Preview) case choice
+  @_spi(Preview) case divider
+  @_spi(Preview) case composite
+  @_spi(Preview) case note
+  @_spi(Preview) case noteGroup
+  @_spi(Preview) public var mermaidName: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::StateShape, b: MerfolkCore::StateShape) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct StateNode : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let id: Swift::String
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let shape: MerfolkCore::StateShape?
+  @_spi(Preview) public let label: Swift::String
+  @_spi(Preview) public let descriptions: [Swift::String]
+  @_spi(Preview) public let parent: Swift::String?
+  @_spi(Preview) public let isGroup: Swift::Bool
+  @_spi(Preview) public let direction: MerfolkCore::FlowDirection?
+  @_spi(Preview) public let notePosition: Swift::String?
+  @_spi(Preview) public let noteFor: Swift::String?
+  @_spi(Preview) public let classes: [Swift::String]
+  @_spi(Preview) public let styles: [Swift::String]
+  @_spi(Preview) public let colorIndex: Swift::Int?
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::StateNode, b: MerfolkCore::StateNode) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct StateEdge : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let id: Swift::String
+  @_spi(Preview) public let from: Swift::String
+  @_spi(Preview) public let to: Swift::String
+  @_spi(Preview) public let label: Swift::String?
+  @_spi(Preview) public let isNote: Swift::Bool
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public init(elementId: Swift::String, id: Swift::String, from: Swift::String, to: Swift::String, label: Swift::String?, isNote: Swift::Bool, range: MerfolkCore::SourceRange)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::StateEdge, b: MerfolkCore::StateEdge) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct StateClassDef : Swift::Hashable, Swift::Sendable {
+  @_spi(Preview) public let id: Swift::String
+  @_spi(Preview) public let styles: [Swift::String]
+  @_spi(Preview) public let textStyles: [Swift::String]
+  @_spi(Preview) public init(id: Swift::String, styles: [Swift::String], textStyles: [Swift::String])
+  @_spi(Preview) public static func == (a: MerfolkCore::StateClassDef, b: MerfolkCore::StateClassDef) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct StateLink : Swift::Hashable, Swift::Sendable {
+  @_spi(Preview) public let id: Swift::String
+  @_spi(Preview) public let url: Swift::String
+  @_spi(Preview) public let tooltip: Swift::String
+  @_spi(Preview) public init(id: Swift::String, url: Swift::String, tooltip: Swift::String)
+  @_spi(Preview) public static func == (a: MerfolkCore::StateLink, b: MerfolkCore::StateLink) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
 @_spi(Preview) public struct StateModel : Swift::Hashable, Swift::Sendable {
+  @_spi(Preview) public let drawnDirection: MerfolkCore::FlowDirection
+  @_spi(Preview) public let nodes: [MerfolkCore::StateNode]
+  @_spi(Preview) public let edges: [MerfolkCore::StateEdge]
+  @_spi(Preview) public let classDefs: [MerfolkCore::StateClassDef]
+  @_spi(Preview) public let links: [MerfolkCore::StateLink]
+  @_spi(Preview) public let accTitle: Swift::String?
+  @_spi(Preview) public let accDescr: Swift::String?
+  @_spi(Preview) public let title: Swift::String?
+  @_spi(Preview) public let themeVariables: [MerfolkCore::ThemeVariable]
+  @_spi(Preview) public let markdownAutoWrap: Swift::Bool
   @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
     @_spi(Preview) get
   }

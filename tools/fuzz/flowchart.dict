@@ -41,6 +41,26 @@
 ">"
 "@{"
 ":::"
+"[("
+")]"
+"((("
+")))"
+"(-"
+"-)"
+"[\\"
+"\\]"
+"[|"
+
+# Shape data
+"shape: "
+"label: "
+"labelType: "
+"icon: "
+"img: "
+"form: "
+"constraint: "
+"w: "
+"|-"
 
 # Links
 "-->"

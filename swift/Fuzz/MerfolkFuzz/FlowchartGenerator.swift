@@ -45,6 +45,10 @@ enum FlowchartGenerator {
         ("[[", "]]"), ("[(", ")]"), ("{{", "}}"), ("[/", "/]"), ("[\\", "\\]"), (">", "]"), ("(((", ")))"), ("[/", "\\]"),
         ("[", ""), ("(", "]"), ("{", ")"), ("((", ")"),
     ]
+    private static let shapeData = [
+        "@{ shape: cyl }", "@{ shape: hex, label: \"x\" }", "@{ shape: nope }", "@{ shape: Rect }", "@{ label: |\n  a\n  b\n}", "@{ icon: \"fa:x\", form: circle }", "@{ img: \"u\", w: 40, h: 30, constraint: on }", "@{ shape: rect, shape: rect }",
+        "@{ label: [x] }", "@{\n  shape: doc\n  label: \"a\n  b\"\n}", "@{ shape: bang, label: 'it''s' }", "@{", "@{ label: \"\\q\" }", "@{ shape: fork }", "@{}", "@{ shape: tri, label: \"a<br>b\" }@{ shape: cloud }",
+    ]
     private static let links = [
         "-->", "-->", "---", "-.->", "-.-", "==>", "===", "--->", "---->", "-..->", "====>", "--------------->", "~~~",
         "--x", "--o", "<-->", "x--x", "o--o", "<-.->", "<==>", "->", "-", "--", "==", "-.", ".-", "-->>", "--&gt;",
@@ -189,6 +193,7 @@ enum FlowchartGenerator {
             let shape = c.pick(shapes)
             sb += shape.0 + label(&c) + shape.1
         }
+        if c.int(4) == 0 { sb += c.pick(shapeData) }
     }
 
     private static func link(_ c: inout ByteChoices, _ sb: inout String) {

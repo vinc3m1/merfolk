@@ -859,7 +859,8 @@ enum SceneEr {
                 // Dividers: under the header, between the rows (Mermaid outlines each row's rectangle,
                 // `row-rect-odd` and `row-rect-even`) and between the columns drawn.
                 if let borderColor {
-                    let divider = Stroke(borderColor, g.clusterStrokeWidth, [])
+                    // As wide as the outline: each row rectangle takes the entity's stroke width.
+                    let divider = Stroke(borderColor, border?.width ?? g.strokeWidth, [])
                     let top = y + b.headerHeight
                     let bottom = y + b.height
                     var lines: [PathCommand] = []

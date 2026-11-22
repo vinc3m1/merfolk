@@ -51,13 +51,15 @@ package enum PeleLayout {
     package static let maxMinlen = 10
 
     /// Why `nodes`, `edges` and `opt` cannot be laid out, or nil if they can. Checks, in order:
-    /// spacing; the graph's size; every size finite, at least 0 and at most 1e6 (a side span may
+    /// spacing; no `groups` and no `orderOnly` (the compound layout sets those itself, for each group
+    /// it lays out, so a caller's are never valid); the graph's size; every size finite, at least 0 and at most 1e6 (a side span may
     /// also be +∞, Pele's "no limit"); every parent -1 or a node, with no cycle and at most
     /// ``maxNesting`` deep; every edge end a node; every edge length 1 to ``maxMinlen``.
     package static func validate(_ nodes: [CNode], _ edges: [CEdge], _ opt: LayeredOptions) -> String? {
         if !isSize(opt.nodeSep) || !isSize(opt.edgeSep) || !isSize(opt.rankSep) || !isSize(opt.portSep) || !isSize(opt.headRoom) {
             return "spacing must be finite, at least 0 and at most 1e6"
         }
+        if opt.groups != nil || opt.orderOnly { return "groups and orderOnly are set by the compound layout, not the caller" }
         let n = nodes.count
         if n + edges.count > maxItems { return "too many nodes and edges to lay out (\(n + edges.count))" }
         for i in 0..<n {

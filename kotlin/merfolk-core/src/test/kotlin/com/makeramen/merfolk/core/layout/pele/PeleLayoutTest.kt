@@ -268,6 +268,22 @@ class PeleLayoutTest {
     }
 
     @Test
+    fun aCallersGroupsAndOrderOnlyAreRejected() {
+        // Only the compound layout sets these, per group. A caller's could index out of range
+        // (`of` 5 in a graph of 3), loop for ever (groups that are each other's parent) or return
+        // an empty layout (orderOnly), so the entry rejects them.
+        val bad = listOf(
+            opt.withGroups(LayeredGroups(intArrayOf(5, 5, 5), intArrayOf(0)), false),
+            opt.withGroups(LayeredGroups(intArrayOf(0, 0, 1), intArrayOf(1, 0)), false),
+            LayeredOptions(50.0, 16.0, 50.0, 20.0, orderOnly = true),
+        )
+        for (options in bad) {
+            val (nodes, edges) = simple()
+            assertTrue(rejected(nodes, edges, options).contains("groups and orderOnly"))
+        }
+    }
+
+    @Test
     fun tooManyItemsAreRejected() {
         val nodes = ArrayList<CNode>()
         for (i in 0 until PeleLayout.MAX_ITEMS + 1) nodes.add(cnode(1.0, 1.0))

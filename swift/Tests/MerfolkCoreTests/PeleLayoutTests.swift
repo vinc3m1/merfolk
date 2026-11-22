@@ -280,6 +280,21 @@ struct PeleLayoutTests {
         #expect(rejected(nodes, [CEdge(0, 1)], negativeHeadRoom).contains("spacing"))
     }
 
+    @Test func aCallersGroupsAndOrderOnlyAreRejected() {
+        // Only the compound layout sets these, per group. A caller's could index out of range
+        // (`of` 5 in a graph of 3), loop for ever (groups that are each other's parent) or return
+        // an empty layout (orderOnly), so the entry rejects them.
+        let bad = [
+            opt.withGroups(LayeredGroups([5, 5, 5], [0]), false),
+            opt.withGroups(LayeredGroups([0, 0, 1], [1, 0]), false),
+            LayeredOptions(nodeSep: 50.0, edgeSep: 16.0, rankSep: 50.0, portSep: 20.0, orderOnly: true),
+        ]
+        for options in bad {
+            let (nodes, edges) = simple()
+            #expect(rejected(nodes, edges, options).contains("groups and orderOnly"))
+        }
+    }
+
     @Test func tooManyItemsAreRejected() {
         var nodes: [CNode] = []
         for _ in 0..<(PeleLayout.maxItems + 1) { nodes.append(cnode(1.0, 1.0)) }

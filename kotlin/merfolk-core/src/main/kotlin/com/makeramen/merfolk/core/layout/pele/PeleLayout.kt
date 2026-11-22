@@ -41,7 +41,8 @@ internal object PeleLayout {
 
     /**
      * Why [nodes], [edges] and [opt] cannot be laid out, or null if they can. Checks, in order:
-     * spacing; the graph's size; every size finite, at least 0 and at most 1e6 (a side span may
+     * spacing; no `groups` and no `orderOnly` (the compound layout sets those itself, for each group
+     * it lays out, so a caller's are never valid); the graph's size; every size finite, at least 0 and at most 1e6 (a side span may
      * also be +∞, Pele's "no limit"); every parent -1 or a node, with no cycle and at most
      * [MAX_NESTING] deep; every edge end a node; every edge length 1 to [MAX_MINLEN].
      */
@@ -49,6 +50,7 @@ internal object PeleLayout {
         if (!isSize(opt.nodeSep) || !isSize(opt.edgeSep) || !isSize(opt.rankSep) || !isSize(opt.portSep) || !isSize(opt.headRoom)) {
             return "spacing must be finite, at least 0 and at most 1e6"
         }
+        if (opt.groups != null || opt.orderOnly) return "groups and orderOnly are set by the compound layout, not the caller"
         val n = nodes.size
         if (n.toLong() + edges.size.toLong() > MAX_ITEMS) return "too many nodes and edges to lay out (${n.toLong() + edges.size})"
         for (i in 0 until n) {

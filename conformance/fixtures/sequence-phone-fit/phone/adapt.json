@@ -13,6 +13,7 @@
       "Payment provider to Web shop: Authorised",
       "alt: in stock",
       "Web shop to Warehouse: Reserve and ship every item",
+      "else: out of stock",
       "Web shop to Customer: Sorry, later",
       "Warehouse to Customer: Delivered"
     ],
@@ -56,6 +57,7 @@
       "Payment provider to Web shop: Authorised",
       "alt: in stock",
       "Web shop to Warehouse: Reserve and ship every item",
+      "else: out of stock",
       "Web shop to Customer: Sorry, later",
       "Warehouse to Customer: Delivered"
     ],
@@ -95,6 +97,7 @@
       "Payment provider to Web shop: Authorised",
       "alt: in stock",
       "Web shop to Warehouse: Reserve and ship every item",
+      "else: out of stock",
       "Web shop to Customer: Sorry, later",
       "Warehouse to Customer: Delivered"
     ],
@@ -136,6 +139,7 @@
       "Payment provider to Web shop: Authorised",
       "alt: in stock",
       "Web shop to Warehouse: Reserve and ship every item",
+      "else: out of stock",
       "Web shop to Customer: Sorry, later",
       "Warehouse to Customer: Delivered"
     ],
@@ -175,6 +179,7 @@
       "Payment provider to Web shop: Authorised",
       "alt: in stock",
       "Web shop to Warehouse: Reserve and ship every item",
+      "else: out of stock",
       "Web shop to Customer: Sorry, later",
       "Warehouse to Customer: Delivered"
     ],

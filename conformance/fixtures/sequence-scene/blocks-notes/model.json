@@ -152,6 +152,7 @@
         "text": ""
       },
       {
+        "elementId": "block:10",
         "index": 10,
         "kind": "ALT_ELSE",
         "range": {
@@ -238,6 +239,7 @@
         "to": "B"
       },
       {
+        "elementId": "block:16",
         "index": 16,
         "kind": "PAR_AND",
         "range": {

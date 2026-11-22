@@ -213,6 +213,17 @@ enum SequenceScene {
             items.append(Item(at: at, order: items.count, op: .group(DrawOp.Group(e.elementId ?? "", ops))))
             elements.append(SceneElement(e.elementId ?? "", .cluster, r, .roundedRect(HitShape.RoundedRect(r, 0.0)), nil, blockLabel(e), 0, nil, e.range))
             orderKeys.append(loop.event)
+            // Each `else`, `and` and `option` is an element too, its section, so its condition is read.
+            for i in 0..<loop.sectionEvents.count {
+                let ev = loop.sectionEvents[i]
+                guard ev >= 0, ev < model.events.count, i < loop.sectionY.count else { continue }
+                let d = model.events[ev]
+                let top = sy(loop.sectionY[i])
+                let bottom = i + 1 < loop.sectionY.count ? sy(loop.sectionY[i + 1]) : r.y + r.height
+                let dr = Box(r.x, top, r.width, bottom - top)
+                elements.append(SceneElement(d.elementId ?? "", .cluster, dr, .roundedRect(HitShape.RoundedRect(dr, 0.0)), nil, blockLabel(d), 0, nil, d.range))
+                orderKeys.append(d.index)
+            }
         }
         // Notes at their event, activations after what they span, frames at their end (stable, as Kotlin's sort).
         let sortedItems = items.sorted { a, b in a.at != b.at ? a.at < b.at : a.order < b.order }
@@ -682,6 +693,9 @@ enum SequenceScene {
         case .parStart, .parOverStart: return "par"
         case .criticalStart: return "critical"
         case .breakStart: return "break"
+        case .altElse: return "else"
+        case .parAnd: return "and"
+        case .criticalOption: return "option"
         default: return "rect"
         }
     }
@@ -755,7 +769,7 @@ enum SequenceScene {
         return "Note " + place + " " + who + (text.isEmpty ? "" : ": " + text)
     }
 
-    /// "loop: Every minute".
+    /// "loop: Every minute", "else: bad".
     static func blockLabel(_ e: SequenceEvent) -> String {
         let text = speakable(e.text ?? "")
         let kw = keyword(e.kind)

@@ -98,7 +98,7 @@
     },
     {
       "accessibilityLabel": "Note over A and B: retry later",
-      "accessibilityOrder": 9,
+      "accessibilityOrder": 10,
       "bounds": {
         "height": 37.500,
         "width": 250.000,
@@ -294,7 +294,7 @@
     },
     {
       "accessibilityLabel": "A to B: one",
-      "accessibilityOrder": 11,
+      "accessibilityOrder": 12,
       "bounds": {
         "height": 29.000,
         "width": 192.000,
@@ -335,7 +335,7 @@
     },
     {
       "accessibilityLabel": "A to C: two",
-      "accessibilityOrder": 12,
+      "accessibilityOrder": 14,
       "bounds": {
         "height": 29.000,
         "width": 392.000,
@@ -439,8 +439,40 @@
       }
     },
     {
+      "accessibilityLabel": "else: failure",
+      "accessibilityOrder": 9,
+      "bounds": {
+        "height": 87.500,
+        "width": 450.000,
+        "x": 90.000,
+        "y": 363.500
+      },
+      "hitShape": {
+        "box": {
+          "height": 87.500,
+          "width": 450.000,
+          "x": 90.000,
+          "y": 363.500
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "block:10",
+      "kind": "cluster",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 196,
+        "endColumn": 15,
+        "endLine": 11,
+        "start": 184,
+        "startColumn": 3,
+        "startLine": 11
+      }
+    },
+    {
       "accessibilityLabel": "par: ask",
-      "accessibilityOrder": 10,
+      "accessibilityOrder": 11,
       "bounds": {
         "height": 190.000,
         "width": 422.000,
@@ -468,6 +500,38 @@
         "start": 242,
         "startColumn": 3,
         "startLine": 15
+      }
+    },
+    {
+      "accessibilityLabel": "and: tell",
+      "accessibilityOrder": 13,
+      "bounds": {
+        "height": 90.000,
+        "width": 422.000,
+        "x": 114.000,
+        "y": 571.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 90.000,
+          "width": 422.000,
+          "x": 114.000,
+          "y": 571.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "block:16",
+      "kind": "cluster",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 275,
+        "endColumn": 11,
+        "endLine": 17,
+        "start": 267,
+        "startColumn": 3,
+        "startLine": 17
       }
     }
   ],

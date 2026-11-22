@@ -138,9 +138,14 @@ enum SequenceTranscript {
                 y += m.height + rowGap
             } else if SequenceKinds.isDivider(e.kind), let b = open.last {
                 let dl = pad + Double(b.depth) * indent
-                let r = header(e, size, max(inner - Double(b.depth) * indent, 40.0))
+                let dw = max(inner - Double(b.depth) * indent, 40.0)
+                let r = header(e, size, dw)
                 let m = try measure.measure(r)
-                ops.append(.text(SceneText.placed(r, m, left: dl, top: y, width: max(inner - Double(b.depth) * indent, 40.0), align: .left, color: tok(SequenceScene.loopText))))
+                let id = e.elementId ?? ""
+                ops.append(.group(DrawOp.Group(id, [.text(SceneText.placed(r, m, left: dl, top: y, width: dw, align: .left, color: tok(SequenceScene.loopText)))])))
+                let box = Box(dl, y, dw, m.height)
+                elements.append(SceneElement(id, .cluster, box, .roundedRect(HitShape.RoundedRect(box, 0.0)), nil, SequenceScene.blockLabel(e), order, nil, e.range))
+                order += 1
                 y += m.height + rowGap
             } else if SequenceKinds.isBlockEnd(e.kind), let b = open.popLast() {
                 let bottom = y - rowGap / 2.0
@@ -187,13 +192,7 @@ enum SequenceTranscript {
 
     /// A block's or divider's row: the keyword in bold, then the label.
     private static func header(_ e: SequenceEvent, _ size: Double, _ avail: Double) -> TextRequest {
-        let kw: String
-        switch e.kind {
-        case .altElse: kw = "else"
-        case .parAnd: kw = "and"
-        case .criticalOption: kw = "option"
-        default: kw = SequenceScene.keyword(e.kind)
-        }
+        let kw = SequenceScene.keyword(e.kind)
         let label = e.kind == .rectStart ? "" : MermaidLexing.breakLines(e.text ?? "")
         let text = label.isEmpty ? kw : kw + " " + label
         return TextRequest(text, size: size, maxWidth: avail, weight: 400, spans: [TextSpan(0, kw.utf16.count, TextStyle(weight: bold))])

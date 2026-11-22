@@ -141,9 +141,13 @@ internal object SequenceTranscript {
                 SequenceKinds.isDivider(e.kind) && open.isNotEmpty() -> {
                     val b = open[open.size - 1]
                     val dl = PAD + b.depth * INDENT
-                    val r = header(e, size, max(inner - b.depth * INDENT, 40.0))
+                    val dw = max(inner - b.depth * INDENT, 40.0)
+                    val r = header(e, size, dw)
                     val m = measure.measure(r)
-                    ops.add(SceneText.placed(r, m, dl, y, max(inner - b.depth * INDENT, 40.0), TextAlign.LEFT, tok(SequenceScene.LOOP_TEXT)))
+                    val id = e.elementId ?: ""
+                    ops.add(DrawOp.Group(id, listOf(SceneText.placed(r, m, dl, y, dw, TextAlign.LEFT, tok(SequenceScene.LOOP_TEXT)))))
+                    val box = Box(dl, y, dw, m.height)
+                    elements.add(SceneElement(id, ElementKind.CLUSTER, box, HitShape.RoundedRect(box, 0.0), null, SequenceScene.blockLabel(e), order++, null, e.range))
                     y += m.height + ROW_GAP
                 }
                 SequenceKinds.isBlockEnd(e.kind) && open.isNotEmpty() -> {
@@ -178,12 +182,7 @@ internal object SequenceTranscript {
 
     /** A block's or divider's row: the keyword in bold, then the label. */
     private fun header(e: SequenceEvent, size: Double, avail: Double): TextRequest {
-        val kw = when (e.kind) {
-            SequenceEventKind.ALT_ELSE -> "else"
-            SequenceEventKind.PAR_AND -> "and"
-            SequenceEventKind.CRITICAL_OPTION -> "option"
-            else -> SequenceScene.keyword(e.kind)
-        }
+        val kw = SequenceScene.keyword(e.kind)
         val label = if (e.kind == SequenceEventKind.RECT_START) "" else MermaidLexing.breakLines(e.text ?: "")
         val text = if (label.isEmpty()) kw else "$kw $label"
         return TextRequest(text, size, avail, 400, listOf(TextSpan(0, kw.length, TextStyle(BOLD))))

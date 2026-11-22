@@ -178,12 +178,12 @@ public struct SequenceEvent: Hashable, Sendable, CustomStringConvertible {
         self.implicit = implicit
     }
 
-    /// The scene element id for a message (`message:<index>`), a note (`note:<index>`) or a block start
-    /// (`block:<index>`); nil otherwise.
+    /// The scene element id for a message (`message:<index>`), a note (`note:<index>`), a block start
+    /// or a block's `else`, `and` or `option` (`block:<index>`); nil otherwise.
     public var elementId: String? {
         if kind.isMessage { return "message:\(index)" }
         if kind == .note { return "note:\(index)" }
-        if SequenceKinds.isBlockStart(kind) { return "block:\(index)" }
+        if SequenceKinds.isBlockStart(kind) || SequenceKinds.isDivider(kind) { return "block:\(index)" }
         return nil
     }
 

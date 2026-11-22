@@ -122,7 +122,7 @@ struct SequenceConformance: FamilyConformance {
         for p in m.participants { ids.append(p.elementId) }
         for e in m.events where e.kind == .note { ids.append("note:\(e.index)") }
         for e in m.events where e.kind.isMessage { ids.append("message:\(e.index)") }
-        for e in m.events where SequenceKinds.isBlockStart(e.kind) { ids.append("block:\(e.index)") }
+        for e in m.events where SequenceKinds.isBlockStart(e.kind) || SequenceKinds.isDivider(e.kind) { ids.append("block:\(e.index)") }
         for i in 0..<m.boxes.count { ids.append("box:\(i)") }
         return ids
     }

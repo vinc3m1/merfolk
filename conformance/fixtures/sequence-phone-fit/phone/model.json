@@ -80,6 +80,7 @@
         "to": "S"
       },
       {
+        "elementId": "block:5",
         "index": 5,
         "kind": "ALT_ELSE",
         "range": {

@@ -232,6 +232,15 @@ internal object SequenceScene {
             items.add(Item(at, DrawOp.Group(e.elementId ?: "", ops)))
             elements.add(SceneElement(e.elementId ?: "", ElementKind.CLUSTER, r, HitShape.RoundedRect(r, 0.0), null, blockLabel(e), 0, null, e.range))
             orderKeys.add(loop.event)
+            // Each `else`, `and` and `option` is an element too, its section, so its condition is read.
+            for (i in loop.sectionEvents.indices) {
+                val d = model.events.getOrNull(loop.sectionEvents[i]) ?: continue
+                val top = sy(loop.sectionY[i])
+                val bottom = if (i + 1 < loop.sectionY.size) sy(loop.sectionY[i + 1]) else r.y + r.height
+                val dr = Box(r.x, top, r.width, bottom - top)
+                elements.add(SceneElement(d.elementId ?: "", ElementKind.CLUSTER, dr, HitShape.RoundedRect(dr, 0.0), null, blockLabel(d), 0, null, d.range))
+                orderKeys.add(d.index)
+            }
         }
         // Notes at their event, activations after what they span, frames at their end.
         val sortedItems = items.sortedWith(Comparator { a, b -> a.at.compareTo(b.at) })
@@ -711,6 +720,9 @@ internal object SequenceScene {
         SequenceEventKind.PAR_START, SequenceEventKind.PAR_OVER_START -> "par"
         SequenceEventKind.CRITICAL_START -> "critical"
         SequenceEventKind.BREAK_START -> "break"
+        SequenceEventKind.ALT_ELSE -> "else"
+        SequenceEventKind.PAR_AND -> "and"
+        SequenceEventKind.CRITICAL_OPTION -> "option"
         else -> "rect"
     }
 
@@ -777,7 +789,7 @@ internal object SequenceScene {
         return "Note $where $who" + if (text.isEmpty()) "" else ": $text"
     }
 
-    /** "loop: Every minute". */
+    /** "loop: Every minute", "else: bad". */
     fun blockLabel(e: SequenceEvent): String {
         val text = speakable(e.text ?: "")
         val kw = keyword(e.kind)

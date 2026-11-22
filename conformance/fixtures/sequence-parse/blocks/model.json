@@ -62,6 +62,7 @@
         "to": "A"
       },
       {
+        "elementId": "block:4",
         "index": 4,
         "kind": "ALT_ELSE",
         "range": {
@@ -91,6 +92,7 @@
         "to": "A"
       },
       {
+        "elementId": "block:6",
         "index": 6,
         "kind": "ALT_ELSE",
         "range": {
@@ -219,6 +221,7 @@
         "to": "B"
       },
       {
+        "elementId": "block:15",
         "index": 15,
         "kind": "PAR_AND",
         "range": {
@@ -291,6 +294,7 @@
         "to": "B"
       },
       {
+        "elementId": "block:20",
         "index": 20,
         "kind": "PAR_AND",
         "range": {
@@ -363,6 +367,7 @@
         "to": "B"
       },
       {
+        "elementId": "block:25",
         "index": 25,
         "kind": "CRITICAL_OPTION",
         "range": {

@@ -28,4 +28,18 @@ struct SequenceSceneTests {
             #expect(gap > 0.0 && gap <= 10.0, "\(e.id): label bottom \(label.y + label.height), line \(first.y)")
         }
     }
+
+    @Test func aScreenReaderHearsEveryBranchsCondition() throws {
+        let source = "sequenceDiagram\n  alt ok\n    A->>B: x\n  else bad\n    A->>B: y\n  end\n"
+            + "  par first\n    A->>B: p\n  and second\n    B->>A: q\n  end\n  critical c\n    A->>B: r\n  option o\n    B->>A: s\n  end\n"
+        let want = [
+            "A", "B", "alt: ok", "A to B: x", "else: bad", "A to B: y", "par: first", "A to B: p", "and: second", "B to A: q",
+            "critical: c", "A to B: r", "option: o", "B to A: s",
+        ]
+        for policy in [LayoutPolicy.asAuthored, .transcript] {
+            let s = try scene(source, policy)
+            #expect(s.accessibilityOrder().map(\.accessibilityLabel) == want, "\(policy)")
+            #expect(s.elements.contains { $0.id == "block:2" && $0.kind == .cluster }, "\(policy)")
+        }
+    }
 }

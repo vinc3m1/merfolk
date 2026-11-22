@@ -159,12 +159,15 @@ public class SequenceEvent internal constructor(
     /** Lenient mode closed a block the source left open, at the end of the input; strict mode never does. */
     internal val implicit: Boolean = false,
 ) {
-    /** The scene element id for a message (`message:<index>`), a note (`note:<index>`) or a block start (`block:<index>`); null otherwise. */
+    /**
+     * The scene element id for a message (`message:<index>`), a note (`note:<index>`), a block start
+     * or a block's `else`, `and` or `option` (`block:<index>`); null otherwise.
+     */
     public val elementId: String?
         get() = when {
             kind.isMessage -> "message:$index"
             kind == SequenceEventKind.NOTE -> "note:$index"
-            SequenceKinds.isBlockStart(kind) -> "block:$index"
+            SequenceKinds.isBlockStart(kind) || SequenceKinds.isDivider(kind) -> "block:$index"
             else -> null
         }
 

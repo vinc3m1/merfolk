@@ -124,7 +124,7 @@ internal object SequenceConformance : FamilyConformance {
         for (p in m.participants) ids.add(p.elementId)
         for (e in m.events) if (e.kind == SequenceEventKind.NOTE) ids.add("note:${e.index}")
         for (e in m.events) if (e.kind.isMessage) ids.add("message:${e.index}")
-        for (e in m.events) if (SequenceKinds.isBlockStart(e.kind)) ids.add("block:${e.index}")
+        for (e in m.events) if (SequenceKinds.isBlockStart(e.kind) || SequenceKinds.isDivider(e.kind)) ids.add("block:${e.index}")
         for (i in m.boxes.indices) ids.add("box:$i")
         return ids
     }

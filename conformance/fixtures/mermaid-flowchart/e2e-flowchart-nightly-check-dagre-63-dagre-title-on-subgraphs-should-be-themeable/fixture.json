@@ -6,14 +6,6 @@
   "description": "Verifies that subgraph title text color respects the titleColor theme variable when using the base theme with custom theme variables and dark mode enabled.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-directive",
-    "swift": "unsupported-directive"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/63-dagre-title-on-subgraphs-should-be-themeable.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

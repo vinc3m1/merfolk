@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1006",
+      "message": "Frontmatter is not valid YAML: tab characters must not be used in indentation",
+      "range": {
+        "end": 13,
+        "endColumn": 2,
+        "endLine": 3,
+        "start": 12,
+        "startColumn": 1,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1006",
+      "message": "Frontmatter is not valid YAML: tab characters must not be used in indentation",
+      "range": {
+        "end": 13,
+        "endColumn": 2,
+        "endLine": 3,
+        "start": 12,
+        "startColumn": 1,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

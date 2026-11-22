@@ -1,0 +1,156 @@
+{
+  "model": {
+    "config": {
+      "curve": "linear",
+      "nodeSpacing": 80.000,
+      "rankSpacing": 30.000,
+      "themeVariables": [
+        {
+          "name": "primaryColor",
+          "range": {
+            "end": 109,
+            "endColumn": 28,
+            "endLine": 7,
+            "start": 100,
+            "startColumn": 19,
+            "startLine": 7
+          },
+          "value": "#ffcc00"
+        },
+        {
+          "name": "lineColor",
+          "range": {
+            "end": 134,
+            "endColumn": 25,
+            "endLine": 8,
+            "start": 125,
+            "startColumn": 16,
+            "startLine": 8
+          },
+          "value": "#0000ff"
+        }
+      ]
+    },
+    "direction": "TB",
+    "edges": [
+      {
+        "elementId": "edge:A->B#0",
+        "from": "A",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "range": {
+          "end": 232,
+          "endColumn": 10,
+          "endLine": 15,
+          "start": 225,
+          "startColumn": 3,
+          "startLine": 15
+        },
+        "stroke": "solid",
+        "to": "B"
+      },
+      {
+        "elementId": "edge:A->C#0",
+        "from": "A",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "range": {
+          "end": 242,
+          "endColumn": 10,
+          "endLine": 16,
+          "start": 235,
+          "startColumn": 3,
+          "startLine": 16
+        },
+        "stroke": "solid",
+        "to": "C"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:A",
+        "id": "A",
+        "label": "A",
+        "range": {
+          "end": 226,
+          "endColumn": 4,
+          "endLine": 15,
+          "start": 225,
+          "startColumn": 3,
+          "startLine": 15
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "label": "B",
+        "range": {
+          "end": 232,
+          "endColumn": 10,
+          "endLine": 15,
+          "start": 231,
+          "startColumn": 9,
+          "startLine": 15
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:C",
+        "id": "C",
+        "label": "C",
+        "range": {
+          "end": 242,
+          "endColumn": 10,
+          "endLine": 16,
+          "start": 241,
+          "startColumn": 9,
+          "startLine": 16
+        },
+        "shape": "rectangle"
+      }
+    ],
+    "title": "Configured",
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 223,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 210,
+        "startColumn": 1,
+        "startLine": 14
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 233,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 225,
+        "startColumn": 3,
+        "startLine": 15
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 243,
+        "endColumn": 1,
+        "endLine": 17,
+        "start": 235,
+        "startColumn": 3,
+        "startLine": 16
+      }
+    }
+  ]
+}

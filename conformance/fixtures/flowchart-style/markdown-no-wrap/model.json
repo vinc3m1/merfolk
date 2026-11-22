@@ -1,0 +1,94 @@
+{
+  "model": {
+    "config": {
+      "markdownAutoWrap": false
+    },
+    "direction": "TB",
+    "edges": [
+      {
+        "elementId": "edge:A->B#0",
+        "from": "A",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "range": {
+          "end": 144,
+          "endColumn": 92,
+          "endLine": 3,
+          "start": 55,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "stroke": "solid",
+        "to": "B"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:A",
+        "id": "A",
+        "label": "A long Markdown label that would wrap",
+        "labelMarkdown": "A long **Markdown** label that would wrap",
+        "labelSpans": [
+          {
+            "end": 15,
+            "italic": false,
+            "role": "body",
+            "start": 7,
+            "weight": 700
+          }
+        ],
+        "range": {
+          "end": 103,
+          "endColumn": 51,
+          "endLine": 3,
+          "start": 55,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "label": "A long plain label that does wrap",
+        "range": {
+          "end": 144,
+          "endColumn": 92,
+          "endLine": 3,
+          "start": 108,
+          "startColumn": 56,
+          "startLine": 3
+        },
+        "shape": "rectangle"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 53,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 40,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 145,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 55,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    }
+  ]
+}

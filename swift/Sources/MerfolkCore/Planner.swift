@@ -40,24 +40,6 @@ package struct LabelBatch: Hashable, Sendable {
     }
 }
 
-/// Styled spans for labels, by node and edge index (a missing or empty list is plain text). The
-/// parser does not make spans yet (Markdown labels come later); hosts and tests set them here.
-package struct LabelStyles: Hashable, Sendable {
-    package let nodeSpans: [[TextSpan]]
-    package let edgeSpans: [[TextSpan]]
-
-    package init(nodeSpans: [[TextSpan]] = [], edgeSpans: [[TextSpan]] = []) {
-        self.nodeSpans = nodeSpans
-        self.edgeSpans = edgeSpans
-    }
-
-    package func node(_ index: Int) -> [TextSpan] { index >= 0 && index < nodeSpans.count ? nodeSpans[index] : [] }
-
-    package func edge(_ index: Int) -> [TextSpan] { index >= 0 && index < edgeSpans.count ? edgeSpans[index] : [] }
-
-    package static let none = LabelStyles()
-}
-
 /// A flowchart with its label measurements and its layout.
 package struct PlannedLayout: Hashable, Sendable {
     package let model: FlowchartModel
@@ -73,11 +55,15 @@ package struct PlannedLayout: Hashable, Sendable {
     package let report: AdaptationReport
     /// The requests the labels were measured with; the scene draws their spans and direction.
     package let labels: LabelBatch
+    /// Each node's, edge's and cluster's style (`ElementStyles`), in model order; empty lists draw the theme's.
+    package let nodeStyles: [ResolvedStyle]
+    package let edgeStyles: [ResolvedStyle]
+    package let clusterStyles: [ResolvedStyle]
 
     package init(
         _ model: FlowchartModel, _ nodeLabels: [TextMeasurement], _ edgeLabels: [TextMeasurement?],
         _ clusterTitles: [TextMeasurement?], _ shapes: [LayoutNodeInput], _ layout: PositionedLayout, _ report: AdaptationReport,
-        _ labels: LabelBatch
+        _ labels: LabelBatch, _ nodeStyles: [ResolvedStyle] = [], _ edgeStyles: [ResolvedStyle] = [], _ clusterStyles: [ResolvedStyle] = []
     ) {
         self.model = model
         self.nodeLabels = nodeLabels
@@ -87,7 +73,16 @@ package struct PlannedLayout: Hashable, Sendable {
         self.layout = layout
         self.report = report
         self.labels = labels
+        self.nodeStyles = nodeStyles
+        self.edgeStyles = edgeStyles
+        self.clusterStyles = clusterStyles
     }
+
+    package func nodeStyle(_ i: Int) -> ResolvedStyle { i >= 0 && i < nodeStyles.count ? nodeStyles[i] : .none }
+
+    package func edgeStyle(_ i: Int) -> ResolvedStyle { i >= 0 && i < edgeStyles.count ? edgeStyles[i] : .none }
+
+    package func clusterStyle(_ i: Int) -> ResolvedStyle { i >= 0 && i < clusterStyles.count ? clusterStyles[i] : .none }
 }
 
 /// A plan, or why there is none. `tooLarge` is set when the diagram is over the layout's size cap
@@ -112,18 +107,28 @@ package struct Planner: Sendable {
         self.theme = theme
     }
 
-    /// Measures, sizes and lays out `model`, its labels styled by `styles`. Calls `measurer` at most
-    /// once. When `control` stops the work, the outcome has no plan and ``Control/stopReason`` says why.
-    package func run(
-        _ model: FlowchartModel, _ measurer: any TextMeasurer, _ control: Control = Control(), styles: LabelStyles = .none
-    ) -> PlanOutcome {
+    /// Measures, sizes and lays out `model`: labels with the spans the model carries (Markdown) and the
+    /// size, weight and slant of each element's style, with the source config's spacings and wrap
+    /// width. Calls `measurer` at most once. When `control` stops the work, the outcome has no plan and
+    /// ``Control/stopReason`` says why.
+    package func run(_ model: FlowchartModel, _ measurer: any TextMeasurer, _ control: Control = Control()) -> PlanOutcome {
         // The layout's size cap counts nodes, clusters and edges, so it is checked before anything
         // is measured: a diagram too large to lay out costs no measuring.
         let items = model.nodes.count + model.clusters.count + model.edges.count
         if items > PeleLayout.maxItems {
             return PlanOutcome(nil, "too many nodes, clusters and edges to lay out (\(items))", tooLarge: TooLarge(items, PeleLayout.maxItems))
         }
-        let batch = Self.labelBatch(model, theme.metrics, styles)
+        let theme = Self.configured(self.theme, model.config)
+        var nodeStyles: [ResolvedStyle] = []
+        nodeStyles.reserveCapacity(model.nodes.count)
+        for node in model.nodes { nodeStyles.append(ElementStyles.resolve(ElementStyles.node(model, node))) }
+        var edgeStyles: [ResolvedStyle] = []
+        edgeStyles.reserveCapacity(model.edges.count)
+        for edge in model.edges { edgeStyles.append(ElementStyles.resolve(ElementStyles.edge(model, edge))) }
+        var clusterStyles: [ResolvedStyle] = []
+        clusterStyles.reserveCapacity(model.clusters.count)
+        for cluster in model.clusters { clusterStyles.append(ElementStyles.resolve(ElementStyles.cluster(model, cluster))) }
+        let batch = Self.labelBatch(model, theme.metrics, nodeStyles, edgeStyles, clusterStyles)
         if !control.charge(batch.requests.count) { return PlanOutcome(nil, "stopped") }
         var fallback = false
         var measurements = Self.measureOnce(measurer, batch.requests)
@@ -162,8 +167,63 @@ package struct Planner: Sendable {
         }
         let outcome = LayoutFlowchart.layout(model, shapes, edgeLabels, titles, theme, control)
         guard let layout = outcome.layout else { return PlanOutcome(nil, outcome.error ?? "layout failed") }
-        return PlanOutcome(PlannedLayout(model, nodeLabels, edgeLabels, titles, shapes, layout, AdaptationReport(adaptations, fallback), batch), nil)
+        return PlanOutcome(
+            PlannedLayout(
+                model, nodeLabels, edgeLabels, titles, shapes, layout, AdaptationReport(adaptations, fallback), batch,
+                nodeStyles, edgeStyles, clusterStyles
+            ),
+            nil
+        )
     }
+
+    /// `theme` with the source config's metric settings: `flowchart.wrappingWidth` for node labels,
+    /// `nodeSpacing` and `rankSpacing` for the layout.
+    package static func configured(_ theme: Theme, _ config: FlowConfig) -> Theme {
+        let wrap = config.wrappingWidth
+        let nodeSpacing = config.nodeSpacing
+        let rankSpacing = config.rankSpacing
+        if wrap == nil && nodeSpacing == nil && rankSpacing == nil { return theme }
+        let m = theme.metrics
+        let metrics = ThemeMetrics(
+            fontSize: m.fontSize,
+            nodeLabelMaxWidth: wrap ?? m.nodeLabelMaxWidth,
+            nodeLabelMinWidth: m.nodeLabelMinWidth,
+            edgeLabelMaxWidth: m.edgeLabelMaxWidth,
+            rectPaddingX: m.rectPaddingX,
+            rectPaddingY: m.rectPaddingY,
+            roundPadding: m.roundPadding,
+            stadiumPaddingX: m.stadiumPaddingX,
+            stadiumPaddingY: m.stadiumPaddingY,
+            diamondPadding: m.diamondPadding,
+            circlePadding: m.circlePadding,
+            nodeSpacing: nodeSpacing ?? m.nodeSpacing,
+            rankSpacing: rankSpacing ?? m.rankSpacing,
+            edgeSpacing: m.edgeSpacing,
+            portSpacing: m.portSpacing,
+            clusterPadding: m.clusterPadding,
+            diagramPadding: m.diagramPadding,
+            selfLoopSize: m.selfLoopSize
+        )
+        return Theme(metrics: metrics, geometry: theme.geometry, light: theme.light, dark: theme.dark)
+    }
+
+    /// A label's spans with its element's style: the base `weight` where a span is not bold, and italic
+    /// everywhere when `italic`. Plain text of the base style has none.
+    package static func labelSpans(_ text: String, _ spans: [TextSpan], _ weight: Int, _ italic: Bool) -> [TextSpan] {
+        if spans.isEmpty && !italic { return spans }
+        var out: [TextSpan] = []
+        out.reserveCapacity(spans.count + 1)
+        if italic { out.append(TextSpan(0, text.utf16.count, TextStyle(weight: weight, italic: true))) }
+        for span in spans {
+            let st = span.style
+            let w = st.weight >= bold ? st.weight : weight
+            out.append(TextSpan(span.start, span.end, TextStyle(weight: w, italic: st.italic || italic, role: st.role)))
+        }
+        return out
+    }
+
+    /// The weight from which a span counts as bold, as in the test measurer.
+    private static let bold = 600
 
     /// A `TextRequest` compared as Kotlin's `TextRequest.equals` does: text by UTF-16 code units (Swift's
     /// `String ==` would merge canonically equivalent labels), sizes by `Double.equals` (bit patterns,
@@ -190,9 +250,14 @@ package struct Planner: Sendable {
         private static func bits(_ v: Double) -> UInt64 { v.isNaN ? Double.nan.bitPattern : v.bitPattern }
     }
 
-    /// The measure batch: one request per distinct (text, wrap width, spans), size from the theme.
-    /// Cluster titles do not wrap (Pele and Mermaid give them the room they need).
-    package static func labelBatch(_ model: FlowchartModel, _ metrics: ThemeMetrics, _ styles: LabelStyles = .none) -> LabelBatch {
+    /// The measure batch: one request per distinct (text, size, wrap width, weight, spans), the size,
+    /// weight and slant from each element's style (else the theme's). A Markdown label does not wrap
+    /// when the config turns `markdownAutoWrap` off. Cluster titles do not wrap (Pele and Mermaid give
+    /// them the room they need).
+    package static func labelBatch(
+        _ model: FlowchartModel, _ metrics: ThemeMetrics, _ nodeStyles: [ResolvedStyle] = [], _ edgeStyles: [ResolvedStyle] = [],
+        _ clusterStyles: [ResolvedStyle] = []
+    ) -> LabelBatch {
         var requests: [TextRequest] = []
         var index: [RequestKey: Int] = [:] // lookup only, never iterated
         func add(_ request: TextRequest) -> Int {
@@ -203,29 +268,41 @@ package struct Planner: Sendable {
             index[key] = i
             return i
         }
+        func request(_ text: String, _ spans: [TextSpan], _ maxWidth: Double, _ markdown: Bool, _ style: ResolvedStyle) -> TextRequest {
+            let weight = style.fontWeight ?? SceneBuilder.labelWeight
+            let wrap = markdown && !model.config.markdownAutoWrap ? Double.infinity : maxWidth
+            return TextRequest(
+                text, size: style.fontSize ?? metrics.fontSize, maxWidth: wrap, weight: weight,
+                spans: labelSpans(text, spans, weight, style.italic == true)
+            )
+        }
         var nodeRequest: [Int] = []
         nodeRequest.reserveCapacity(model.nodes.count)
         for i in model.nodes.indices {
-            let request = TextRequest(
-                model.nodes[i].label, size: metrics.fontSize, maxWidth: metrics.nodeLabelMaxWidth, weight: SceneBuilder.labelWeight,
-                spans: styles.node(i)
-            )
-            nodeRequest.append(add(request))
+            let node = model.nodes[i]
+            let style = i < nodeStyles.count ? nodeStyles[i] : .none
+            nodeRequest.append(add(request(node.label, node.labelSpans, metrics.nodeLabelMaxWidth, node.labelMarkdown != nil, style)))
         }
         var edgeRequest: [Int] = []
         edgeRequest.reserveCapacity(model.edges.count)
         for e in model.edges.indices {
-            let label = model.edges[e].label
-            let request = label.map {
-                TextRequest($0, size: metrics.fontSize, maxWidth: metrics.edgeLabelMaxWidth, weight: SceneBuilder.labelWeight, spans: styles.edge(e))
+            let edge = model.edges[e]
+            let style = e < edgeStyles.count ? edgeStyles[e] : .none
+            if let label = edge.label {
+                edgeRequest.append(add(request(label, edge.labelSpans, metrics.edgeLabelMaxWidth, edge.labelMarkdown != nil, style)))
+            } else {
+                edgeRequest.append(-1)
             }
-            edgeRequest.append(request.map { add($0) } ?? -1)
         }
         var clusterRequest: [Int] = []
         clusterRequest.reserveCapacity(model.clusters.count)
-        for cluster in model.clusters {
+        for j in model.clusters.indices {
+            let cluster = model.clusters[j]
             let title = cluster.title
-            clusterRequest.append(title.isEmpty ? -1 : add(TextRequest(title, size: metrics.fontSize, maxWidth: Double.infinity, weight: SceneBuilder.labelWeight)))
+            let style = j < clusterStyles.count ? clusterStyles[j] : .none
+            clusterRequest.append(
+                title.isEmpty ? -1 : add(request(title, cluster.titleSpans, Double.infinity, cluster.titleMarkdown != nil, style))
+            )
         }
         return LabelBatch(requests, nodeRequest, edgeRequest, clusterRequest)
     }

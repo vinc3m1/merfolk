@@ -10,8 +10,8 @@
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-class",
-    "swift": "unsupported-class"
+    "kotlin": "unsupported-node-list",
+    "swift": "unsupported-node-list"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/multiple-nodes-and-chaining-in-one-statement-2.mmd (frontmatter removed)",
   "stages": [

@@ -1,0 +1,13 @@
+{
+  "description": "A key given twice is not YAML js-yaml reads.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "mermaidError": "duplicated mapping key (2:1)",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

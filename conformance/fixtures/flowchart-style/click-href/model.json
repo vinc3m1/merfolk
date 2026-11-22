@@ -1,0 +1,101 @@
+{
+  "model": {
+    "direction": "TB",
+    "edges": [
+      {
+        "elementId": "edge:A->B#0",
+        "from": "A",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "range": {
+          "end": 28,
+          "endColumn": 16,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "stroke": "solid",
+        "to": "B"
+      }
+    ],
+    "nodes": [
+      {
+        "classes": [
+          "clickable"
+        ],
+        "click": {
+          "link": "https://www.example.com/",
+          "target": "_blank"
+        },
+        "elementId": "node:A",
+        "id": "A",
+        "label": "Docs",
+        "range": {
+          "end": 22,
+          "endColumn": 10,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "shape": "rectangle",
+        "tooltip": "Open the docs"
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "label": "B",
+        "range": {
+          "end": 28,
+          "endColumn": 16,
+          "endLine": 2,
+          "start": 27,
+          "startColumn": 15,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 29,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 93,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 31,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    }
+  ]
+}

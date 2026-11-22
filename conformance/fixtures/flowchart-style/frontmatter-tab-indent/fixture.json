@@ -1,0 +1,13 @@
+{
+  "description": "A tab in the indentation is not YAML js-yaml reads.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "mermaidError": "tab characters must not be used in indentation (2:1)",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

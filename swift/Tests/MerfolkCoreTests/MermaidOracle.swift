@@ -9,6 +9,9 @@ enum MermaidOracle {
     static let stage = "mermaidDb"
     static let agree = "agree"
 
+    /// The harvested corpus: its categories make the summary table, and the regenerators manage its markers.
+    static let family = "mermaid-flowchart"
+
     /// Strict mode disagrees with Mermaid on purpose (`mermaidException`).
     static let exception = "exception"
 
@@ -138,10 +141,13 @@ enum MermaidOracle {
         }
     }
 
-    private static let topKeys = ["classDefs", "diagramType", "direction", "edges", "subgraphs", "vertices"]
-    private static let vertexKeys = ["id", "label", "labelType", "shape"]
-    private static let edgeKeys = ["end", "id", "label", "labelType", "length", "start", "stroke", "type"]
-    private static let subgraphKeys = ["dir", "id", "labelType", "nodes", "title"]
+    private static let topKeys = ["accDescr", "accTitle", "classDefs", "diagramType", "direction", "edgeDefaults", "edges", "subgraphs", "vertices"]
+    private static let vertexKeys = ["classes", "id", "label", "labelType", "link", "linkTarget", "shape", "styles", "tooltip"]
+    private static let edgeKeys = ["classes", "end", "id", "interpolate", "label", "labelType", "length", "start", "stroke", "style", "type"]
+    private static let subgraphKeys = ["classes", "dir", "id", "labelType", "nodes", "title"]
+
+    /// The keys of a vertex whose id is a subgraph's: its styles and classes are the cluster's.
+    private static let subgraphVertexKeys = ["classes", "id", "label", "labelType", "shape", "styles"]
 
     /// UTF-16 equality, as Kotlin's `==` (conformance/README.md, parser choice 12).
     private static func same(_ a: String, _ b: String) -> Bool { Array(a.utf16) == Array(b.utf16) }
@@ -177,10 +183,23 @@ enum MermaidOracle {
             c.bug("\(key): not modelled by merfolk")
         }
         let subgraphs = try array(db, "subgraphs")
-        let clusters = model.clusters.map { Cluster(id: $0.id, title: $0.title, direction: $0.direction?.rawValue, children: $0.children) }
-        try compareSubgraphs(subgraphs, clusters, &c)
-        let classDefs = try array(db, "classDefs")
-        if !classDefs.isEmpty { c.bug("classDefs: Mermaid has \(classDefs.count), merfolk models none") }
+        // A vertex whose id is a subgraph's carries the subgraph's styles and the classes it is drawn with.
+        var subgraphVertices: [[UInt16]: [String: JsonValue]] = [:]
+        for v in try array(db, "vertices") {
+            guard case .object(let o) = v else { throw JsonError("vertices must be objects") }
+            subgraphVertices[Array(try string(o, "id").utf16)] = o
+        }
+        let clusters = model.clusters.map {
+            Cluster(
+                id: $0.id, title: $0.title, direction: $0.direction?.rawValue, children: $0.children, classes: $0.classes, styles: $0.styles,
+                titleMarkdown: $0.titleMarkdown
+            )
+        }
+        try compareSubgraphs(subgraphs, clusters, &c, subgraphVertices)
+        try compareClassDefs(try array(db, "classDefs"), model, &c)
+        try compareEdgeDefaults(db["edgeDefaults"], model, &c)
+        compareOptional("accTitle", try optionalString(db, "accTitle"), model.accTitle, &c)
+        compareOptional("accDescr", try optionalString(db, "accDescr"), model.accDescr, &c)
         let direction: String
         switch db["direction"] {
         case nil, .null?: direction = "TB"
@@ -217,8 +236,17 @@ enum MermaidOracle {
             }
             let id = try string(v, "id")
             if !same(id, node.id) { c.bug("\(path).id: Mermaid \(quote(id)), merfolk \(quote(node.id))") }
-            compareLabel("\(path).label", try string(v, "label"), node.label, &c)
-            if try optionalString(v, "labelType") == "markdown" { c.bug("\(path).labelType: markdown, not modelled by merfolk") }
+            compareLabelOf("\(path).label", try string(v, "label"), try optionalString(v, "labelType"), node.label, node.labelMarkdown, &c)
+            compareStrings("\(path).classes", try stringList(v, "classes"), node.classes, &c)
+            compareStrings("\(path).styles", try stringList(v, "styles"), node.styles, &c)
+            compareOptional("\(path).link", try optionalString(v, "link"), node.click?.link, &c)
+            compareOptional("\(path).linkTarget", try optionalString(v, "linkTarget"), node.click?.target, &c)
+            let tooltip = try optionalString(v, "tooltip")
+            if let tooltip, let ours = node.tooltip {
+                compareLabel("\(path).tooltip", tooltip, ours, &c, breaks: false)
+            } else {
+                compareOptional("\(path).tooltip", tooltip, node.tooltip, &c)
+            }
             let shape = try optionalString(v, "shape")
             let expected: Bool
             switch node.shape {
@@ -240,6 +268,9 @@ enum MermaidOracle {
             for key in Json.sortedKeys(e) where !edgeKeys.contains(key) {
                 c.bug("\(path).\(key): not modelled by merfolk")
             }
+            compareStrings("\(path).classes", try stringList(e, "classes"), edge.classes, &c)
+            compareStrings("\(path).style", try stringList(e, "style"), edge.styles, &c)
+            compareOptional("\(path).interpolate", try optionalString(e, "interpolate"), edge.interpolate, &c)
             let start = try string(e, "start")
             let end = try string(e, "end")
             if !same(start, edge.from) || !same(end, edge.to) {
@@ -266,14 +297,15 @@ enum MermaidOracle {
             if case .number(let token)? = e["length"] { length = token }
             if length != String(edge.length) { c.bug("\(path).length: Mermaid \(length ?? "null"), merfolk \(edge.length)") }
             let label = try string(e, "label")
+            let labelType = try optionalString(e, "labelType")
+            let ours = labelType == "markdown" ? edge.labelMarkdown : edge.label
             if label.utf16.isEmpty {
-                if let ours = edge.label { c.bug("\(path).label: Mermaid none, merfolk \(quote(ours))") }
-            } else if let ours = edge.label {
-                compareLabel("\(path).label", label, ours, &c)
+                if let ours { c.bug("\(path).label: Mermaid none, merfolk \(quote(ours))") }
+            } else if ours != nil {
+                compareLabelOf("\(path).label", label, labelType, edge.label ?? "", edge.labelMarkdown, &c)
             } else {
                 c.bug("\(path).label: Mermaid \(quote(label)), merfolk none")
             }
-            if try optionalString(e, "labelType") == "markdown" { c.bug("\(path).labelType: markdown, not modelled by merfolk") }
         }
     }
 
@@ -284,6 +316,9 @@ enum MermaidOracle {
         let title: String
         let direction: String?
         let children: [String]
+        var classes: [String] = []
+        var styles: [String] = []
+        var titleMarkdown: String?
     }
 
     /// Mermaid's `subgraphs` against the model's clusters, both inner before outer: same count; per
@@ -291,7 +326,9 @@ enum MermaidOracle {
     /// `labelType` not `markdown`, and `nodes` the same ids as the cluster's children, in any order.
     /// A model with no clusters for a source that has some is one difference (the model does not have
     /// subgraphs yet).
-    static func compareSubgraphs(_ subgraphs: [JsonValue], _ clusters: [Cluster], _ c: inout Comparison) throws {
+    static func compareSubgraphs(
+        _ subgraphs: [JsonValue], _ clusters: [Cluster], _ c: inout Comparison, _ vertices: [[UInt16]: [String: JsonValue]] = [:]
+    ) throws {
         if subgraphs.isEmpty && clusters.isEmpty { return }
         if clusters.isEmpty {
             c.bug("subgraphs: Mermaid has \(subgraphs.count), merfolk models none")
@@ -307,8 +344,19 @@ enum MermaidOracle {
             }
             let id = try string(g, "id")
             if !same(id, cluster.id) { c.bug("\(path).id: Mermaid \(quote(id)), merfolk \(quote(cluster.id))") }
-            compareLabel("\(path).title", try string(g, "title"), cluster.title, &c)
-            if try optionalString(g, "labelType") == "markdown" { c.bug("\(path).labelType: markdown, not modelled by merfolk") }
+            compareLabelOf("\(path).title", try string(g, "title"), try optionalString(g, "labelType"), cluster.title, cluster.titleMarkdown, &c)
+            // Drawn with the classes and styles of the vertex with its id, when there is one (FlowDB.getData).
+            if let vertex = vertices[Array(id.utf16)] {
+                let vpath = "vertex \(quote(id))"
+                for key in Json.sortedKeys(vertex) where !subgraphVertexKeys.contains(key) {
+                    c.bug("\(vpath).\(key): not modelled by merfolk")
+                }
+                compareStrings("\(vpath).classes", try stringList(vertex, "classes"), cluster.classes, &c)
+                compareStrings("\(vpath).styles", try stringList(vertex, "styles"), cluster.styles, &c)
+            } else {
+                compareStrings("\(path).classes", try stringList(g, "classes"), cluster.classes, &c)
+                if !cluster.styles.isEmpty { c.bug("\(path).styles: Mermaid none, merfolk \(cluster.styles)") }
+            }
             var dir = try optionalString(g, "dir")
             if dir == "TD" { dir = "TB" }
             if dir != cluster.direction { c.bug("\(path).dir: Mermaid \(dir ?? "null"), merfolk \(cluster.direction ?? "null")") }
@@ -335,11 +383,80 @@ enum MermaidOracle {
         a.sorted { $0.utf16.lexicographicallyPrecedes($1.utf16) }
     }
 
-    /// A label matches when Mermaid's, with `<br>` turned into `\n` as merfolk does, is the same string.
-    /// Mermaid's labels went through DOMPurify (`<` can come back as `&lt;`), which merfolk does not port,
-    /// so a difference where either side holds `<`, `>` or `&` counts as `html-label`.
-    private static func compareLabel(_ field: String, _ mermaid: String, _ ours: String, _ c: inout Comparison) {
-        if same(lineBreaks(mermaid), ours) { return }
+    /// `classDefs`, in order: id, styles and text styles exactly.
+    private static func compareClassDefs(_ defs: [JsonValue], _ model: FlowchartModel, _ c: inout Comparison) throws {
+        if defs.count != model.classDefs.count { c.bug("classDefs: Mermaid has \(defs.count), merfolk \(model.classDefs.count)") }
+        for i in 0..<min(defs.count, model.classDefs.count) {
+            guard case .object(let d) = defs[i] else { throw JsonError("classDefs[\(i)] is not an object") }
+            let ours = model.classDefs[i]
+            let id = try string(d, "id")
+            if !same(id, ours.id) { c.bug("classDefs[\(i)].id: Mermaid \(quote(id)), merfolk \(quote(ours.id))") }
+            compareStrings("classDefs[\(i)].styles", try stringList(d, "styles"), ours.styles, &c)
+            compareStrings("classDefs[\(i)].textStyles", try stringList(d, "textStyles"), ours.textStyles, &c)
+        }
+    }
+
+    /// `edgeDefaults` (from `linkStyle default`): present exactly when the model has a default style or curve.
+    private static func compareEdgeDefaults(_ value: JsonValue?, _ model: FlowchartModel, _ c: inout Comparison) throws {
+        guard let value, value != .null else {
+            if model.defaultInterpolate != nil || !model.defaultEdgeStyles.isEmpty {
+                c.bug("edgeDefaults: Mermaid none, merfolk \(model.defaultInterpolate ?? "null") \(model.defaultEdgeStyles)")
+            }
+            return
+        }
+        guard case .object(let d) = value else { throw JsonError("edgeDefaults is not an object") }
+        compareOptional("edgeDefaults.interpolate", try optionalString(d, "interpolate"), model.defaultInterpolate, &c)
+        compareStrings("edgeDefaults.style", try stringList(d, "style"), model.defaultEdgeStyles, &c)
+    }
+
+    private static func compareOptional(_ field: String, _ mermaid: String?, _ ours: String?, _ c: inout Comparison) {
+        if let mermaid, let ours, same(mermaid, ours) { return }
+        if mermaid == nil && ours == nil { return }
+        c.bug("\(field): Mermaid \(mermaid.map { quote($0) } ?? "none"), merfolk \(ours.map { quote($0) } ?? "none")")
+    }
+
+    private static func compareStrings(_ field: String, _ mermaid: [String], _ ours: [String], _ c: inout Comparison) {
+        if mermaid.map({ Array($0.utf16) }) == ours.map({ Array($0.utf16) }) { return }
+        let theirs = mermaid.map { quote($0) }.joined(separator: ", ")
+        let mine = ours.map { quote($0) }.joined(separator: ", ")
+        c.bug("\(field): Mermaid [\(theirs)], merfolk [\(mine)]")
+    }
+
+    /// A string list key that may be missing (an empty list).
+    private static func stringList(_ obj: [String: JsonValue], _ key: String) throws -> [String] {
+        guard let v = obj[key] else { return [] }
+        guard case .array(let items) = v else { throw JsonError("\(key) must be an array") }
+        var out: [String] = []
+        for (j, n) in items.enumerated() {
+            guard case .string(let s) = n else { throw JsonError("\(key)[\(j)] must be a string") }
+            out.append(s)
+        }
+        return out
+    }
+
+    /// A label of the given Mermaid `labelType`: a Markdown one is compared with the model's Markdown source
+    /// (and the model must have one), any other with the label as drawn (and the model must have none).
+    private static func compareLabelOf(
+        _ field: String, _ mermaid: String, _ labelType: String?, _ ours: String, _ oursMarkdown: String?, _ c: inout Comparison
+    ) {
+        if labelType == "markdown" {
+            guard let oursMarkdown else {
+                c.bug("\(field): Mermaid has a Markdown string, merfolk plain text")
+                return
+            }
+            compareLabel(field, mermaid, oursMarkdown, &c, breaks: false)
+            return
+        }
+        if oursMarkdown != nil { c.bug("\(field): Mermaid has plain text, merfolk a Markdown string") }
+        compareLabel(field, mermaid, ours, &c)
+    }
+
+    /// A label matches when Mermaid's, with `<br>` turned into `\n` as merfolk does (unless `breaks` is
+    /// false), is the same string. Mermaid's labels went through DOMPurify (`<` can come back as `&lt;`),
+    /// which merfolk does not port, so a difference where either side holds `<`, `>` or `&` counts as
+    /// `html-label`.
+    private static func compareLabel(_ field: String, _ mermaid: String, _ ours: String, _ c: inout Comparison, breaks: Bool = true) {
+        if same(breaks ? lineBreaks(mermaid) : mermaid, ours) { return }
         let problem = "\(field): Mermaid \(quote(mermaid)), merfolk \(quote(ours))"
         if hasHtml(mermaid) || hasHtml(ours) { c.html(problem) } else { c.bug(problem) }
     }

@@ -38,25 +38,6 @@ public class LabelBatch(
     public val clusterRequest: List<Int>,
 )
 
-/**
- * Styled spans for labels, by node and edge index (a missing or empty list is plain text). The
- * parser does not make spans yet (Markdown labels come later); hosts and tests set them here.
- */
-@MerfolkInternal
-public class LabelStyles(
-    public val nodeSpans: List<List<TextSpan>> = emptyList(),
-    public val edgeSpans: List<List<TextSpan>> = emptyList(),
-) {
-    public fun node(index: Int): List<TextSpan> = if (index < nodeSpans.size) nodeSpans[index] else emptyList()
-
-    public fun edge(index: Int): List<TextSpan> = if (index < edgeSpans.size) edgeSpans[index] else emptyList()
-
-    public companion object {
-        @JvmField
-        public val NONE: LabelStyles = LabelStyles()
-    }
-}
-
 /** A flowchart with its label measurements and its layout. */
 @MerfolkInternal
 public class PlannedLayout(
@@ -73,7 +54,17 @@ public class PlannedLayout(
     public val report: AdaptationReport,
     /** The requests the labels were measured with; the scene draws their spans and direction. */
     public val labels: LabelBatch,
-)
+    /** Each node's, edge's and cluster's style ([ElementStyles]), in model order; empty lists draw the theme's. */
+    public val nodeStyles: List<ResolvedStyle> = emptyList(),
+    public val edgeStyles: List<ResolvedStyle> = emptyList(),
+    public val clusterStyles: List<ResolvedStyle> = emptyList(),
+) {
+    public fun nodeStyle(i: Int): ResolvedStyle = if (i < nodeStyles.size) nodeStyles[i] else ResolvedStyle.NONE
+
+    public fun edgeStyle(i: Int): ResolvedStyle = if (i < edgeStyles.size) edgeStyles[i] else ResolvedStyle.NONE
+
+    public fun clusterStyle(i: Int): ResolvedStyle = if (i < clusterStyles.size) clusterStyles[i] else ResolvedStyle.NONE
+}
 
 /**
  * A plan, or why there is none. [tooLarge] is set when the diagram is over the layout's size cap
@@ -86,14 +77,15 @@ public class PlanOutcome(public val planned: PlannedLayout?, public val error: S
 @MerfolkInternal
 public class Planner(public val theme: Theme) {
     /**
-     * Measures, sizes and lays out [model], its labels styled by [styles]. Calls [measurer] at most
-     * once. When [control] stops the work, the outcome has no plan and [Control.stopReason] says why.
+     * Measures, sizes and lays out [model]: labels with the spans the model carries (Markdown) and the
+     * size, weight and slant of each element's style, with the source config's spacings and wrap
+     * width. Calls [measurer] at most once. When [control] stops the work, the outcome has no plan and
+     * [Control.stopReason] says why.
      */
     public fun run(
         model: FlowchartModel,
         measurer: TextMeasurer,
         control: Control = Control(),
-        styles: LabelStyles = LabelStyles.NONE,
     ): PlanOutcome {
         // The layout's size cap counts nodes, clusters and edges, so it is checked before anything
         // is measured: a diagram too large to lay out costs no measuring.
@@ -101,7 +93,14 @@ public class Planner(public val theme: Theme) {
         if (items > PeleLayout.MAX_ITEMS.toLong()) {
             return PlanOutcome(null, "too many nodes, clusters and edges to lay out ($items)", TooLarge(items, PeleLayout.MAX_ITEMS))
         }
-        val batch = labelBatch(model, theme.metrics, styles)
+        val theme = configured(this.theme, model.config)
+        val nodeStyles = ArrayList<ResolvedStyle>(model.nodes.size)
+        for (node in model.nodes) nodeStyles.add(ElementStyles.resolve(ElementStyles.node(model, node)))
+        val edgeStyles = ArrayList<ResolvedStyle>(model.edges.size)
+        for (edge in model.edges) edgeStyles.add(ElementStyles.resolve(ElementStyles.edge(model, edge)))
+        val clusterStyles = ArrayList<ResolvedStyle>(model.clusters.size)
+        for (cluster in model.clusters) clusterStyles.add(ElementStyles.resolve(ElementStyles.cluster(model, cluster)))
+        val batch = labelBatch(model, theme.metrics, nodeStyles, edgeStyles, clusterStyles)
         if (!control.charge(batch.requests.size.toLong())) return PlanOutcome(null, "stopped")
         var fallback = false
         var measurements = measureOnce(measurer, batch.requests)
@@ -135,15 +134,81 @@ public class Planner(public val theme: Theme) {
         }
         val outcome = LayoutFlowchart.layout(model, shapes, edgeLabels, titles, theme, control)
         val layout = outcome.layout ?: return PlanOutcome(null, outcome.error ?: "layout failed")
-        return PlanOutcome(PlannedLayout(model, nodeLabels, edgeLabels, titles, shapes, layout, AdaptationReport(adaptations, fallback), batch), null)
+        return PlanOutcome(
+            PlannedLayout(
+                model, nodeLabels, edgeLabels, titles, shapes, layout, AdaptationReport(adaptations, fallback), batch,
+                nodeStyles, edgeStyles, clusterStyles,
+            ),
+            null,
+        )
     }
 
     public companion object {
         /**
-         * The measure batch: one request per distinct (text, wrap width, spans), size from the theme.
-         * Cluster titles do not wrap (Pele and Mermaid give them the room they need).
+         * [theme] with the source config's metric settings: `flowchart.wrappingWidth` for node labels,
+         * `nodeSpacing` and `rankSpacing` for the layout.
          */
-        public fun labelBatch(model: FlowchartModel, metrics: ThemeMetrics, styles: LabelStyles = LabelStyles.NONE): LabelBatch {
+        public fun configured(theme: Theme, config: FlowConfig): Theme {
+            val wrap = config.wrappingWidth
+            val nodeSpacing = config.nodeSpacing
+            val rankSpacing = config.rankSpacing
+            if (wrap == null && nodeSpacing == null && rankSpacing == null) return theme
+            val m = theme.metrics
+            val metrics = ThemeMetrics(
+                fontSize = m.fontSize,
+                nodeLabelMaxWidth = wrap ?: m.nodeLabelMaxWidth,
+                nodeLabelMinWidth = m.nodeLabelMinWidth,
+                edgeLabelMaxWidth = m.edgeLabelMaxWidth,
+                rectPaddingX = m.rectPaddingX,
+                rectPaddingY = m.rectPaddingY,
+                roundPadding = m.roundPadding,
+                stadiumPaddingX = m.stadiumPaddingX,
+                stadiumPaddingY = m.stadiumPaddingY,
+                diamondPadding = m.diamondPadding,
+                circlePadding = m.circlePadding,
+                nodeSpacing = nodeSpacing ?: m.nodeSpacing,
+                rankSpacing = rankSpacing ?: m.rankSpacing,
+                edgeSpacing = m.edgeSpacing,
+                portSpacing = m.portSpacing,
+                clusterPadding = m.clusterPadding,
+                diagramPadding = m.diagramPadding,
+                selfLoopSize = m.selfLoopSize,
+            )
+            return Theme(metrics, theme.geometry, theme.light, theme.dark)
+        }
+
+        /**
+         * A label's spans with its element's style: the base [weight] where a span is not bold, and italic
+         * everywhere when [italic]. Plain text of the base style has none.
+         */
+        public fun labelSpans(text: String, spans: List<TextSpan>, weight: Int, italic: Boolean): List<TextSpan> {
+            if (spans.isEmpty() && !italic) return spans
+            val out = ArrayList<TextSpan>(spans.size + 1)
+            if (italic) out.add(TextSpan(0, text.length, TextStyle(weight, true)))
+            for (span in spans) {
+                val st = span.style
+                val w = if (st.weight >= BOLD) st.weight else weight
+                out.add(TextSpan(span.start, span.end, TextStyle(w, st.italic || italic, st.role)))
+            }
+            return out
+        }
+
+        /** The weight from which a span counts as bold, as in the test measurer. */
+        private const val BOLD = 600
+
+        /**
+         * The measure batch: one request per distinct (text, size, wrap width, weight, spans), the size,
+         * weight and slant from each element's style (else the theme's). A Markdown label does not wrap
+         * when the config turns `markdownAutoWrap` off. Cluster titles do not wrap (Pele and Mermaid give
+         * them the room they need).
+         */
+        public fun labelBatch(
+            model: FlowchartModel,
+            metrics: ThemeMetrics,
+            nodeStyles: List<ResolvedStyle> = emptyList(),
+            edgeStyles: List<ResolvedStyle> = emptyList(),
+            clusterStyles: List<ResolvedStyle> = emptyList(),
+        ): LabelBatch {
             val requests = ArrayList<TextRequest>()
             val index = HashMap<TextRequest, Int>() // lookup only, never iterated
             fun add(request: TextRequest): Int {
@@ -154,21 +219,34 @@ public class Planner(public val theme: Theme) {
                 index[request] = i
                 return i
             }
+            fun request(text: String, spans: List<TextSpan>, maxWidth: Double, markdown: Boolean, style: ResolvedStyle): TextRequest {
+                val weight = style.fontWeight ?: SceneBuilder.LABEL_WEIGHT
+                val wrap = if (markdown && !model.config.markdownAutoWrap) Double.POSITIVE_INFINITY else maxWidth
+                return TextRequest(text, style.fontSize ?: metrics.fontSize, wrap, weight, labelSpans(text, spans, weight, style.italic == true))
+            }
             val nodeRequest = ArrayList<Int>(model.nodes.size)
             for (i in model.nodes.indices) {
-                val request = TextRequest(model.nodes[i].label, metrics.fontSize, metrics.nodeLabelMaxWidth, SceneBuilder.LABEL_WEIGHT, styles.node(i))
-                nodeRequest.add(add(request))
+                val node = model.nodes[i]
+                val style = if (i < nodeStyles.size) nodeStyles[i] else ResolvedStyle.NONE
+                nodeRequest.add(add(request(node.label, node.labelSpans, metrics.nodeLabelMaxWidth, node.labelMarkdown != null, style)))
             }
             val edgeRequest = ArrayList<Int>(model.edges.size)
             for (e in model.edges.indices) {
-                val label = model.edges[e].label
-                val request = if (label == null) null else TextRequest(label, metrics.fontSize, metrics.edgeLabelMaxWidth, SceneBuilder.LABEL_WEIGHT, styles.edge(e))
-                edgeRequest.add(if (request == null) -1 else add(request))
+                val edge = model.edges[e]
+                val label = edge.label
+                val style = if (e < edgeStyles.size) edgeStyles[e] else ResolvedStyle.NONE
+                edgeRequest.add(
+                    if (label == null) -1 else add(request(label, edge.labelSpans, metrics.edgeLabelMaxWidth, edge.labelMarkdown != null, style)),
+                )
             }
             val clusterRequest = ArrayList<Int>(model.clusters.size)
-            for (cluster in model.clusters) {
+            for (j in model.clusters.indices) {
+                val cluster = model.clusters[j]
                 val title = cluster.title
-                clusterRequest.add(if (title.isEmpty()) -1 else add(TextRequest(title, metrics.fontSize, Double.POSITIVE_INFINITY, SceneBuilder.LABEL_WEIGHT)))
+                val style = if (j < clusterStyles.size) clusterStyles[j] else ResolvedStyle.NONE
+                clusterRequest.add(
+                    if (title.isEmpty()) -1 else add(request(title, cluster.titleSpans, Double.POSITIVE_INFINITY, cluster.titleMarkdown != null, style)),
+                )
             }
             return LabelBatch(requests, nodeRequest, edgeRequest, clusterRequest)
         }

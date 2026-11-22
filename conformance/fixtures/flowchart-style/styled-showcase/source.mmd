@@ -1,0 +1,12 @@
+flowchart LR
+  accTitle: Deploy pipeline
+  accDescr: Code goes from build to test to deploy
+  subgraph ci ["`**CI**`"]
+    build["`**Build** _fast_`"]:::step --> test[Test]:::step
+  end
+  test --> deploy(Deploy)
+  deploy --> done((Done))
+  classDef step fill:#e0f2fe,stroke:#0284c7,color:#075985
+  style done fill:#dcfce7,stroke:#16a34a,stroke-width:3px
+  linkStyle 1 stroke:#f97316,stroke-width:3px
+  click deploy href "https://example.com/deploy" "Open the deploy page"

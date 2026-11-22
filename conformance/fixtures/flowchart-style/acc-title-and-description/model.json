@@ -1,0 +1,107 @@
+{
+  "model": {
+    "accDescr": "An order goes from cart to payment",
+    "accTitle": "The order flow",
+    "direction": "TB",
+    "edges": [
+      {
+        "elementId": "edge:A->B#0",
+        "from": "A",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "range": {
+          "end": 111,
+          "endColumn": 25,
+          "endLine": 4,
+          "start": 89,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "stroke": "solid",
+        "to": "B"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:A",
+        "id": "A",
+        "label": "Cart",
+        "range": {
+          "end": 96,
+          "endColumn": 10,
+          "endLine": 4,
+          "start": 89,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "label": "Payment",
+        "range": {
+          "end": 111,
+          "endColumn": 25,
+          "endLine": 4,
+          "start": 101,
+          "startColumn": 15,
+          "startLine": 4
+        },
+        "shape": "rectangle"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 40,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 87,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 42,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 112,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 89,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    }
+  ]
+}

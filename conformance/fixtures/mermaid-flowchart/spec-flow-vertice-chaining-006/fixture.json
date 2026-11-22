@@ -7,8 +7,8 @@
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-class",
-    "swift": "unsupported-class"
+    "kotlin": "unsupported-node-list",
+    "swift": "unsupported-node-list"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/diagrams/flowchart/parser/flow-vertice-chaining.spec.js parse call 6",
   "stages": [

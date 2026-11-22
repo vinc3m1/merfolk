@@ -7,8 +7,8 @@
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-markdown",
-    "swift": "unsupported-markdown"
+    "kotlin": "html-label",
+    "swift": "html-label"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/5824-should-be-able-to-render-string-and-markdown-labels.mmd (frontmatter removed)",
   "stages": [

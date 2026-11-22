@@ -49,7 +49,9 @@ class ConformanceTest {
             problems.addAll(Fixtures.oracleProblems(fixture))
             var marked = pending
             var stale: String? = null
-            if (MermaidOracle.STAGE in fixture.stages) {
+            // The oracle table and the managed markers are the mermaid-flowchart family's; a mermaidDb
+            // fixture elsewhere just has to agree (its stage problems are above).
+            if (MermaidOracle.STAGE in fixture.stages && name.startsWith(MermaidOracle.FAMILY + "/")) {
                 val check = try {
                     MermaidOracle.evaluate(fixture)
                 } catch (e: Exception) {

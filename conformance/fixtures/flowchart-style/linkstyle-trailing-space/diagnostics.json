@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected a style such as 'fill:#f9f', found a line break",
+      "range": {
+        "end": 56,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 55,
+        "startColumn": 33,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected a style such as 'fill:#f9f', found a line break",
+      "range": {
+        "end": 56,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 55,
+        "startColumn": 33,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

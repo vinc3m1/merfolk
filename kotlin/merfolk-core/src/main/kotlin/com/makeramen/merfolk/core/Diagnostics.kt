@@ -47,7 +47,13 @@ public class DiagnosticCode private constructor(
         /** The input ended inside a label, string, edge label or subgraph (a `subgraph` with no `end`). */
         public val UNTERMINATED: DiagnosticCode = DiagnosticCode("MF1005")
 
-        /** A statement merfolk does not support yet, such as `classDef` or `style`. */
+        /** The frontmatter is not YAML that Mermaid reads (js-yaml rejects it, so Mermaid rejects the source). */
+        public val INVALID_FRONTMATTER: DiagnosticCode = DiagnosticCode("MF1006")
+
+        /** `linkStyle` names an edge index the diagram does not have (yet). Mermaid rejects the source. */
+        public val LINK_STYLE_OUT_OF_RANGE: DiagnosticCode = DiagnosticCode("MF1007")
+
+        /** A statement merfolk does not support yet. None is left in flowcharts; kept for other diagram types. */
         public val UNSUPPORTED_STATEMENT: DiagnosticCode = DiagnosticCode("MF2001")
 
         /** A node shape merfolk does not support yet, such as `[[ ]]`. */
@@ -56,7 +62,7 @@ public class DiagnosticCode private constructor(
         /** An edge merfolk does not support yet, such as `--x`, `<-->` or `~~~`. */
         public val UNSUPPORTED_EDGE: DiagnosticCode = DiagnosticCode("MF2003")
 
-        /** Other syntax merfolk does not support yet, such as `&`, `:::` or frontmatter. */
+        /** Other syntax merfolk does not support yet, such as `&`, shape data or frontmatter YAML anchors. */
         public val UNSUPPORTED_SYNTAX: DiagnosticCode = DiagnosticCode("MF2004")
 
         /**
@@ -70,6 +76,12 @@ public class DiagnosticCode private constructor(
          * this but cannot draw it; merfolk leaves the link that closes the loop out. A warning in both modes.
          */
         public val SUBGRAPH_CYCLE: DiagnosticCode = DiagnosticCode("MF2006")
+
+        /**
+         * Configuration merfolk does not use: a frontmatter or `%%{init}%%` key such as `theme` or `look`, a
+         * curve it draws as its default one, a directive other than `init`. Information only, in both modes.
+         */
+        public val IGNORED_CONFIG: DiagnosticCode = DiagnosticCode("MF2008")
 
         /** The source is longer than [Limits.maxSourceLength]. */
         public val SOURCE_TOO_LONG: DiagnosticCode = DiagnosticCode("MF3001")
@@ -102,16 +114,20 @@ public class DiagnosticCode private constructor(
         /** A theme colour override (host or source `themeVariables`) that is not a colour. It is ignored. */
         public val INVALID_THEME_COLOR: DiagnosticCode = DiagnosticCode("MF4001")
 
+        /** A `style`, `classDef` or `linkStyle` value merfolk cannot draw, such as `fill:notacolor`. It is ignored. */
+        public val INVALID_STYLE_VALUE: DiagnosticCode = DiagnosticCode("MF4002")
+
         /** A bug in merfolk. The source may be fine. */
         public val INTERNAL_ERROR: DiagnosticCode = DiagnosticCode("MF9001")
 
         /** Every code, in registry order. */
         public val ALL: List<DiagnosticCode> = listOf(
             NOT_A_FLOWCHART, INVALID_DIRECTION, UNEXPECTED_TOKEN, UNRECOGNIZED_TEXT, UNTERMINATED,
+            INVALID_FRONTMATTER, LINK_STYLE_OUT_OF_RANGE,
             UNSUPPORTED_STATEMENT, UNSUPPORTED_SHAPE, UNSUPPORTED_EDGE, UNSUPPORTED_SYNTAX, REJECTED_BY_MERMAID,
-            SUBGRAPH_CYCLE, SOURCE_TOO_LONG, TOO_MANY_NODES, TOO_MANY_EDGES, WORK_BUDGET_EXCEEDED,
+            SUBGRAPH_CYCLE, IGNORED_CONFIG, SOURCE_TOO_LONG, TOO_MANY_NODES, TOO_MANY_EDGES, WORK_BUDGET_EXCEEDED,
             CANCELLED, TOO_LARGE_TO_LAY_OUT, SUBGRAPHS_TOO_DEEP, TOO_MANY_SUBGRAPHS, INVALID_THEME_COLOR,
-            INTERNAL_ERROR,
+            INVALID_STYLE_VALUE, INTERNAL_ERROR,
         )
     }
 }

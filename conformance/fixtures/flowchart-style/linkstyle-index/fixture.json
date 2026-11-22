@@ -1,0 +1,14 @@
+{
+  "description": "linkStyle by index sets an edge's colour, width and label colour; Mermaid adds fill:none.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "layout",
+    "scene"
+  ]
+}

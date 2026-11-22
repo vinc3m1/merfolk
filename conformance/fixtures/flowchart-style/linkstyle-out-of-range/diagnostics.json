@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1007",
+      "message": "linkStyle names edge 1, but the diagram has 1 edge before it (numbered from 0)",
+      "range": {
+        "end": 36,
+        "endColumn": 14,
+        "endLine": 3,
+        "start": 35,
+        "startColumn": 13,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1007",
+      "message": "linkStyle names edge 1, but the diagram has 1 edge before it (numbered from 0)",
+      "range": {
+        "end": 36,
+        "endColumn": 14,
+        "endLine": 3,
+        "start": 35,
+        "startColumn": 13,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

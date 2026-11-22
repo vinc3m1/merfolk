@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected a class name after ':::', found '-->'",
+      "range": {
+        "end": 23,
+        "endColumn": 11,
+        "endLine": 2,
+        "start": 20,
+        "startColumn": 8,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected a class name after ':::', found '-->'",
+      "range": {
+        "end": 23,
+        "endColumn": 11,
+        "endLine": 2,
+        "start": 20,
+        "startColumn": 8,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

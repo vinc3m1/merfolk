@@ -1,0 +1,38 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "A",
+      "label": "Docs",
+      "labelType": "text",
+      "link": "https://www.example.com/",
+      "linkTarget": "_blank",
+      "shape": "square",
+      "tooltip": "Open the docs"
+    },
+    {
+      "id": "B",
+      "label": "B",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

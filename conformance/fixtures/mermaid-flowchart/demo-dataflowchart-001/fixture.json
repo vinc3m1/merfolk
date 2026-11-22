@@ -7,8 +7,8 @@
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-accessibility",
-    "swift": "unsupported-accessibility"
+    "kotlin": "unsupported-shape-data",
+    "swift": "unsupported-shape-data"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 demos/dataflowchart.html block 1",
   "stages": [

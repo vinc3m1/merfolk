@@ -48,12 +48,15 @@ public struct DiagnosticCode : Swift::Hashable, Swift::Sendable, Swift::CustomSt
   public static let unexpectedToken: MerfolkCore::DiagnosticCode
   public static let unrecognizedText: MerfolkCore::DiagnosticCode
   public static let unterminated: MerfolkCore::DiagnosticCode
+  public static let invalidFrontmatter: MerfolkCore::DiagnosticCode
+  public static let linkStyleOutOfRange: MerfolkCore::DiagnosticCode
   public static let unsupportedStatement: MerfolkCore::DiagnosticCode
   public static let unsupportedShape: MerfolkCore::DiagnosticCode
   public static let unsupportedEdge: MerfolkCore::DiagnosticCode
   public static let unsupportedSyntax: MerfolkCore::DiagnosticCode
   public static let rejectedByMermaid: MerfolkCore::DiagnosticCode
   public static let subgraphCycle: MerfolkCore::DiagnosticCode
+  public static let ignoredConfig: MerfolkCore::DiagnosticCode
   public static let sourceTooLong: MerfolkCore::DiagnosticCode
   public static let tooManyNodes: MerfolkCore::DiagnosticCode
   public static let tooManyEdges: MerfolkCore::DiagnosticCode
@@ -63,6 +66,7 @@ public struct DiagnosticCode : Swift::Hashable, Swift::Sendable, Swift::CustomSt
   public static let subgraphsTooDeep: MerfolkCore::DiagnosticCode
   public static let tooManySubgraphs: MerfolkCore::DiagnosticCode
   public static let invalidThemeColor: MerfolkCore::DiagnosticCode
+  public static let invalidStyleValue: MerfolkCore::DiagnosticCode
   public static let internalError: MerfolkCore::DiagnosticCode
   public static let all: [MerfolkCore::DiagnosticCode]
   public static func == (a: MerfolkCore::DiagnosticCode, b: MerfolkCore::DiagnosticCode) -> Swift::Bool
@@ -120,6 +124,40 @@ public struct EstimatedSize : Swift::Hashable, Swift::Sendable, Swift::CustomStr
     get
   }
 }
+@_spi(Preview) public struct ThemeVariable : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let name: Swift::String
+  @_spi(Preview) public let value: Swift::String
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public init(name: Swift::String, value: Swift::String, range: MerfolkCore::SourceRange)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::ThemeVariable, b: MerfolkCore::ThemeVariable) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct FlowConfig : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let themeVariables: [MerfolkCore::ThemeVariable]
+  @_spi(Preview) public let curve: Swift::String?
+  @_spi(Preview) public let nodeSpacing: Swift::Double?
+  @_spi(Preview) public let rankSpacing: Swift::Double?
+  @_spi(Preview) public let wrappingWidth: Swift::Double?
+  @_spi(Preview) public let markdownAutoWrap: Swift::Bool
+  @_spi(Preview) public let inheritDir: Swift::Bool
+  @_spi(Preview) public init(themeVariables: [MerfolkCore::ThemeVariable] = [], curve: Swift::String? = nil, nodeSpacing: Swift::Double? = nil, rankSpacing: Swift::Double? = nil, wrappingWidth: Swift::Double? = nil, markdownAutoWrap: Swift::Bool = true, inheritDir: Swift::Bool = false)
+  @_spi(Preview) public static let `default`: MerfolkCore::FlowConfig
+  @_spi(Preview) public static let drawnCurves: [Swift::String]
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::FlowConfig, b: MerfolkCore::FlowConfig) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
 @_spi(Preview) public enum DiagramModel : Swift::Hashable, Swift::Sendable {
   @_spi(Preview) case flowchart(MerfolkCore::FlowchartModel)
   @_spi(Preview) public static func == (a: MerfolkCore::DiagramModel, b: MerfolkCore::DiagramModel) -> Swift::Bool
@@ -170,6 +208,21 @@ public struct EstimatedSize : Swift::Hashable, Swift::Sendable, Swift::CustomStr
     @_spi(Preview) get
   }
 }
+@_spi(Preview) public struct FlowClick : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let link: Swift::String?
+  @_spi(Preview) public let target: Swift::String?
+  @_spi(Preview) public let callback: Swift::String?
+  @_spi(Preview) public let callbackArgs: [Swift::String]
+  @_spi(Preview) public init(link: Swift::String?, target: Swift::String?, callback: Swift::String?, callbackArgs: [Swift::String])
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::FlowClick, b: MerfolkCore::FlowClick) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
 @_spi(Preview) public struct FlowNode : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
   @_spi(Preview) public let id: Swift::String
   @_spi(Preview) public let elementId: Swift::String
@@ -177,7 +230,13 @@ public struct EstimatedSize : Swift::Hashable, Swift::Sendable, Swift::CustomStr
   @_spi(Preview) public let shape: MerfolkCore::NodeShape
   @_spi(Preview) public let range: MerfolkCore::SourceRange
   @_spi(Preview) public let parent: Swift::String?
-  @_spi(Preview) public init(id: Swift::String, elementId: Swift::String, label: Swift::String, shape: MerfolkCore::NodeShape, range: MerfolkCore::SourceRange, parent: Swift::String? = nil)
+  @_spi(Preview) public let classes: [Swift::String]
+  @_spi(Preview) public let styles: [Swift::String]
+  @_spi(Preview) public let labelMarkdown: Swift::String?
+  @_spi(Preview) public let labelSpans: [MerfolkCore::TextSpan]
+  @_spi(Preview) public let click: MerfolkCore::FlowClick?
+  @_spi(Preview) public let tooltip: Swift::String?
+  @_spi(Preview) public init(id: Swift::String, elementId: Swift::String, label: Swift::String, shape: MerfolkCore::NodeShape, range: MerfolkCore::SourceRange, parent: Swift::String? = nil, classes: [Swift::String] = [], styles: [Swift::String] = [], labelMarkdown: Swift::String? = nil, labelSpans: [MerfolkCore::TextSpan] = [], click: MerfolkCore::FlowClick? = nil, tooltip: Swift::String? = nil)
   @_spi(Preview) public var description: Swift::String {
     @_spi(Preview) get
   }
@@ -196,7 +255,12 @@ public struct EstimatedSize : Swift::Hashable, Swift::Sendable, Swift::CustomStr
   @_spi(Preview) public let length: Swift::Int
   @_spi(Preview) public let label: Swift::String?
   @_spi(Preview) public let range: MerfolkCore::SourceRange
-  @_spi(Preview) public init(elementId: Swift::String, from: Swift::String, to: Swift::String, stroke: MerfolkCore::EdgeStroke, head: MerfolkCore::EdgeHead, length: Swift::Int, label: Swift::String?, range: MerfolkCore::SourceRange)
+  @_spi(Preview) public let classes: [Swift::String]
+  @_spi(Preview) public let styles: [Swift::String]
+  @_spi(Preview) public let interpolate: Swift::String?
+  @_spi(Preview) public let labelMarkdown: Swift::String?
+  @_spi(Preview) public let labelSpans: [MerfolkCore::TextSpan]
+  @_spi(Preview) public init(elementId: Swift::String, from: Swift::String, to: Swift::String, stroke: MerfolkCore::EdgeStroke, head: MerfolkCore::EdgeHead, length: Swift::Int, label: Swift::String?, range: MerfolkCore::SourceRange, classes: [Swift::String] = [], styles: [Swift::String] = [], interpolate: Swift::String? = nil, labelMarkdown: Swift::String? = nil, labelSpans: [MerfolkCore::TextSpan] = [])
   @_spi(Preview) public var description: Swift::String {
     @_spi(Preview) get
   }
@@ -214,11 +278,29 @@ public struct EstimatedSize : Swift::Hashable, Swift::Sendable, Swift::CustomStr
   @_spi(Preview) public let direction: MerfolkCore::FlowDirection?
   @_spi(Preview) public let children: [Swift::String]
   @_spi(Preview) public let range: MerfolkCore::SourceRange
-  @_spi(Preview) public init(id: Swift::String, elementId: Swift::String, title: Swift::String, parent: Swift::String?, direction: MerfolkCore::FlowDirection?, children: [Swift::String], range: MerfolkCore::SourceRange)
+  @_spi(Preview) public let classes: [Swift::String]
+  @_spi(Preview) public let styles: [Swift::String]
+  @_spi(Preview) public let titleMarkdown: Swift::String?
+  @_spi(Preview) public let titleSpans: [MerfolkCore::TextSpan]
+  @_spi(Preview) public init(id: Swift::String, elementId: Swift::String, title: Swift::String, parent: Swift::String?, direction: MerfolkCore::FlowDirection?, children: [Swift::String], range: MerfolkCore::SourceRange, classes: [Swift::String] = [], styles: [Swift::String] = [], titleMarkdown: Swift::String? = nil, titleSpans: [MerfolkCore::TextSpan] = [])
   @_spi(Preview) public var description: Swift::String {
     @_spi(Preview) get
   }
   @_spi(Preview) public static func == (a: MerfolkCore::FlowCluster, b: MerfolkCore::FlowCluster) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct FlowClassDef : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let id: Swift::String
+  @_spi(Preview) public let styles: [Swift::String]
+  @_spi(Preview) public let textStyles: [Swift::String]
+  @_spi(Preview) public init(id: Swift::String, styles: [Swift::String], textStyles: [Swift::String])
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::FlowClassDef, b: MerfolkCore::FlowClassDef) -> Swift::Bool
   @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
   @_spi(Preview) public var hashValue: Swift::Int {
     @_spi(Preview) get
@@ -229,7 +311,14 @@ public struct EstimatedSize : Swift::Hashable, Swift::Sendable, Swift::CustomStr
   @_spi(Preview) public let nodes: [MerfolkCore::FlowNode]
   @_spi(Preview) public let edges: [MerfolkCore::FlowEdge]
   @_spi(Preview) public let clusters: [MerfolkCore::FlowCluster]
-  @_spi(Preview) public init(direction: MerfolkCore::FlowDirection, nodes: [MerfolkCore::FlowNode], edges: [MerfolkCore::FlowEdge], clusters: [MerfolkCore::FlowCluster] = [])
+  @_spi(Preview) public let classDefs: [MerfolkCore::FlowClassDef]
+  @_spi(Preview) public let defaultEdgeStyles: [Swift::String]
+  @_spi(Preview) public let defaultInterpolate: Swift::String?
+  @_spi(Preview) public let accTitle: Swift::String?
+  @_spi(Preview) public let accDescr: Swift::String?
+  @_spi(Preview) public let title: Swift::String?
+  @_spi(Preview) public let config: MerfolkCore::FlowConfig
+  @_spi(Preview) public init(direction: MerfolkCore::FlowDirection, nodes: [MerfolkCore::FlowNode], edges: [MerfolkCore::FlowEdge], clusters: [MerfolkCore::FlowCluster] = [], classDefs: [MerfolkCore::FlowClassDef] = [], defaultEdgeStyles: [Swift::String] = [], defaultInterpolate: Swift::String? = nil, accTitle: Swift::String? = nil, accDescr: Swift::String? = nil, title: Swift::String? = nil, config: MerfolkCore::FlowConfig = .default)
   @_spi(Preview) public var description: Swift::String {
     @_spi(Preview) get
   }
@@ -288,6 +377,9 @@ public struct InvalidLimits : Swift::Error, Swift::Hashable, Swift::Sendable, Sw
   @_spi(Preview) case subgraph
   @_spi(Preview) case end
   @_spi(Preview) case direction
+  @_spi(Preview) case style
+  @_spi(Preview) case click
+  @_spi(Preview) case accessibility
   @_spi(Preview) case skipped
   @_spi(Preview) public static func == (a: MerfolkCore::StatementKind, b: MerfolkCore::StatementKind) -> Swift::Bool
   @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)

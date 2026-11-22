@@ -47,17 +47,64 @@ struct MermaidOracleTests {
 
     @Test func anythingElseMermaidRecordedIsADifference() throws {
         #expect(
-            try compare(base.replacingOccurrences(of: "\"shape\": \"square\"", with: "\"shape\": \"square\", \"classes\": [\"c\"]")).problems
-                == ["vertices[0].classes: not modelled by merfolk"]
+            try compare(base.replacingOccurrences(of: "\"shape\": \"square\"", with: "\"shape\": \"square\", \"icon\": \"fa:fa-car\"")).problems
+                == ["vertices[0].icon: not modelled by merfolk"]
         )
         #expect(
             try compare(base.replacingOccurrences(of: "\"subgraphs\": []", with: "\"subgraphs\": [\(subgraph)]")).problems
                 == ["subgraphs: Mermaid has 1, merfolk models none"]
         )
         #expect(
-            try compare(base.replacingOccurrences(of: "{\"classDefs\"", with: "{\"accTitle\": \"t\", \"classDefs\"")).problems
-                == ["accTitle: not modelled by merfolk"]
+            try compare(base.replacingOccurrences(of: "{\"classDefs\"", with: "{\"title\": \"t\", \"classDefs\"")).problems
+                == ["title: not modelled by merfolk"]
         )
+    }
+
+    @Test func comparesStylesClicksAndAccessibility() throws {
+        // The model has none of them, so each one Mermaid recorded is a difference.
+        #expect(
+            try compare(base.replacingOccurrences(of: "\"shape\": \"square\"", with: "\"shape\": \"square\", \"classes\": [\"c\"]")).problems
+                == ["vertices[0].classes: Mermaid [\"c\"], merfolk []"]
+        )
+        #expect(
+            try compare(base.replacingOccurrences(of: "\"shape\": \"square\"", with: "\"shape\": \"square\", \"link\": \"x.html\"")).problems
+                == ["vertices[0].link: Mermaid \"x.html\", merfolk none"]
+        )
+        #expect(
+            try compare(
+                base.replacingOccurrences(of: "\"type\": \"arrow_point\"", with: "\"type\": \"arrow_point\", \"style\": [\"stroke:red\", \"fill:none\"]")
+            ).problems == ["edges[0].style: Mermaid [\"stroke:red\", \"fill:none\"], merfolk []"]
+        )
+        #expect(
+            try compare(base.replacingOccurrences(of: "{\"classDefs\"", with: "{\"accTitle\": \"t\", \"classDefs\"")).problems
+                == ["accTitle: Mermaid \"t\", merfolk none"]
+        )
+        #expect(
+            try compare(
+                base.replacingOccurrences(of: "\"classDefs\": []", with: "\"classDefs\": [{\"id\": \"c\", \"styles\": [\"fill:red\"], \"textStyles\": []}]")
+            ).problems == ["classDefs: Mermaid has 1, merfolk 0"]
+        )
+        #expect(
+            try compare(
+                base.replacingOccurrences(of: "\"labelType\": \"text\", \"shape\": \"square\"", with: "\"labelType\": \"markdown\", \"shape\": \"square\"")
+            ).problems == ["vertices[0].label: Mermaid has a Markdown string, merfolk plain text"]
+        )
+        // And a model that has them matches.
+        guard case .flowchart(let styled) = Merfolk().parse(
+            "graph LR\nA:::c --> B\nclassDef c fill:red\nstyle B stroke:blue\nlinkStyle 0 stroke:red\nclick A \"x.html\" \"tip\"\naccTitle: t\n",
+            mode: .strict
+        ).model else { throw JsonError("no flowchart model") }
+        let db = #"""
+            {"accTitle": "t", "classDefs": [{"id": "c", "styles": ["fill:red"], "textStyles": []}], "diagramType": "flowchart-v2",
+            "direction": "LR", "edges": [{"end": "B", "id": "L_A_B_0", "label": "", "labelType": "text", "length": 1, "start": "A",
+            "stroke": "normal", "style": ["stroke:red", "fill:none"], "type": "arrow_point"}], "subgraphs": [],
+            "vertices": [{"classes": ["c", "clickable"], "id": "A", "label": "A", "labelType": "text", "link": "x.html", "shape": null,
+            "tooltip": "tip"}, {"id": "B", "label": "B", "labelType": "text", "shape": null, "styles": ["stroke:blue"]}]}
+            """#
+        guard case .object(let members) = try Json.parse(db) else { throw JsonError("not an object") }
+        var c = MermaidOracle.Comparison()
+        try MermaidOracle.compareModel(members, styled, &c)
+        #expect(c.problems == [])
     }
 
     private let cluster = MermaidOracle.Cluster(id: "s", title: "x\ny", direction: "TB", children: ["node:A", "node:B", "cluster:t"])
@@ -85,11 +132,11 @@ struct MermaidOracleTests {
         )
         #expect(
             try subgraphs(one.replacingOccurrences(of: "{\"dir\"", with: "{\"classes\": [\"c\"], \"dir\""), [cluster])
-                == ["subgraphs[0].classes: not modelled by merfolk"]
+                == ["subgraphs[0].classes: Mermaid [\"c\"], merfolk []"]
         )
         #expect(
             try subgraphs(one.replacingOccurrences(of: "\"text\"", with: "\"markdown\""), [cluster])
-                == ["subgraphs[0].labelType: markdown, not modelled by merfolk"]
+                == ["subgraphs[0].title: Mermaid has a Markdown string, merfolk plain text"]
         )
     }
 
@@ -114,15 +161,11 @@ struct MermaidOracleTests {
     }
 
     @Test func rejectCategories() {
-        #expect(category("graph TD\nclassDef c fill:#f00\n") == "unsupported-classDef")
-        #expect(category("graph TD\nA\nstyle A fill:#f00\n") == "unsupported-style")
         #expect(category("graph TD\nA[[x]]\n") == "unsupported-shape")
         #expect(category("graph TD\nA --x B\n") == "unsupported-edge")
         #expect(category("graph TD\nA & B --> C\n") == "unsupported-node-list")
-        #expect(category("graph TD\nA:::c\n") == "unsupported-class")
         #expect(category("graph TD\nA@{ shape: rect }\n") == "unsupported-shape-data")
-        #expect(category("---\ntitle: t\n---\ngraph TD\nA\n") == "unsupported-frontmatter")
-        #expect(category("%%{init: {}}%%\ngraph TD\nA\n") == "unsupported-directive")
+        #expect(category("---\ntitle: &t t\n---\ngraph TD\nA\n") == "unsupported-frontmatter")
         #expect(category("graph TD\nA[]\n") == "bug-rejects-valid")
     }
 

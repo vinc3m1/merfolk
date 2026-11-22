@@ -2,14 +2,6 @@
   "description": "Flowchart end-to-end test, as Mermaid 12.2.0 parses it.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-frontmatter",
-    "swift": "unsupported-frontmatter"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/platform/marker_unique_id.html block 3",
   "stages": [
     "mermaidDb"

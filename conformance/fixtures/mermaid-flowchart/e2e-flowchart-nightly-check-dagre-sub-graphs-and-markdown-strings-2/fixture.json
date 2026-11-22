@@ -10,8 +10,8 @@
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-directive",
-    "swift": "unsupported-directive"
+    "kotlin": "unsupported-shape",
+    "swift": "unsupported-shape"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/sub-graphs-and-markdown-strings-2.mmd (frontmatter removed)",
   "stages": [

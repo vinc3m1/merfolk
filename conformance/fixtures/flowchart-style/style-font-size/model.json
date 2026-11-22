@@ -1,0 +1,111 @@
+{
+  "model": {
+    "direction": "TB",
+    "edges": [
+      {
+        "elementId": "edge:A->B#0",
+        "from": "A",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "range": {
+          "end": 42,
+          "endColumn": 30,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "stroke": "solid",
+        "to": "B"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:A",
+        "id": "A",
+        "label": "Big label",
+        "range": {
+          "end": 27,
+          "endColumn": 15,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "shape": "rectangle",
+        "styles": [
+          "font-size:24px"
+        ]
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "label": "Slanted",
+        "range": {
+          "end": 42,
+          "endColumn": 30,
+          "endLine": 2,
+          "start": 32,
+          "startColumn": 20,
+          "startLine": 2
+        },
+        "shape": "rectangle",
+        "styles": [
+          "font-style:italic"
+        ]
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 43,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 68,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 45,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 96,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 70,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    }
+  ]
+}

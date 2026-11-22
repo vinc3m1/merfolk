@@ -4,10 +4,11 @@ package com.makeramen.merfolk.core
  * The source after Mermaid's preprocessing, with a map back to the original offsets.
  *
  * Steps, as `mermaid.parse` does them: line endings become `\n`; frontmatter at the start and
- * `%%{ … }%%` directives at a line start are cut out (and reported, since merfolk does not support
- * them yet); lines that start with `%%` plus at least one more character are comments and are removed
- * with their newline; leading white space is trimmed; and one `\n` is appended, as Mermaid does
- * before lexing.
+ * `%%{ … }%%` directives at a line start are cut out (the parser reads them with [ConfigReader]);
+ * lines that start with `%%` plus at least one more character are comments and are removed with their
+ * newline; leading white space is trimmed; the last `;` of a `style` or `classDef` line with a `#`
+ * colour is dropped (Mermaid's encodeEntities, [styleSemicolons]); and one `\n` is appended, as
+ * Mermaid does before lexing.
  *
  * Port changes line by line to `FlowSource.swift`.
  */
@@ -109,6 +110,22 @@ internal class FlowSource(private val original: String) {
             out.append(c)
             k++
         }
+        // 4. Mermaid's encodeEntities drops the last `;` of a line with a `style` or `classDef` colour.
+        val dropped = styleSemicolons(out)
+        if (dropped.isNotEmpty()) {
+            var w = 0
+            var d = 0
+            for (r in 0 until out.length) {
+                if (d < dropped.size && dropped[d] == r) {
+                    d++
+                    continue
+                }
+                out.setCharAt(w, out[r])
+                map[w] = map[r]
+                w++
+            }
+            out.setLength(w)
+        }
         virtualNewline = out.length
         map[out.length] = original.length
         out.append('\n')
@@ -176,6 +193,65 @@ internal class FlowSource(private val original: String) {
     }
 
     companion object {
+        /**
+         * The `;` that Mermaid's encodeEntities removes, in order: on each line, `/style.*:\S*#.*;/` and then
+         * `/classDef.*:\S*#.*;/` each drop the last `;` of their match (so `style A fill:#f9f;` reads as
+         * `style A fill:#f9f`). A match runs from the first `style` (or `classDef`) on the line, needs a
+         * `:` after it with a `#` after that and no white space between, and ends at the last `;` after
+         * that `#`. Lines end where JavaScript's `.` stops.
+         */
+        fun styleSemicolons(s: CharSequence): IntArray {
+            val dropped = ArrayList<Int>()
+            var lineStart = 0
+            val n = s.length
+            while (lineStart <= n) {
+                var lineEnd = lineStart
+                while (lineEnd < n && !isJsLineEnd(s[lineEnd])) lineEnd++
+                var first = -1
+                for (keyword in KEYWORDS) {
+                    val semi = matchEnd(s, lineStart, lineEnd, keyword, first)
+                    if (semi >= 0) {
+                        dropped.add(semi)
+                        first = semi
+                    }
+                }
+                lineStart = lineEnd + 1
+            }
+            dropped.sort()
+            val result = IntArray(dropped.size)
+            for (i in dropped.indices) result[i] = dropped[i]
+            return result
+        }
+
+        private val KEYWORDS = arrayOf("style", "classDef")
+
+        private fun isJsLineEnd(c: Char): Boolean = c == '\n' || c == '\r' || c == ' ' || c == ' '
+
+        /**
+         * The `;` the keyword's regex drops on the line [start] to [end], or -1. [skip] is a `;` an earlier
+         * regex already dropped (it is no longer in the text).
+         */
+        private fun matchEnd(s: CharSequence, start: Int, end: Int, keyword: String, skip: Int): Int {
+            val at = indexOf(s.subSequence(start, end), keyword, 0)
+            if (at < 0) return -1
+            var lastSemi = -1
+            for (i in start until end) {
+                if (s[i] == ';' && i != skip) lastSemi = i
+            }
+            if (lastSemi < 0) return -1
+            // A `:` after the keyword, then non-space characters to a `#` before the last `;`.
+            var c = start + at + keyword.length
+            while (c < lastSemi) {
+                if (s[c] == ':') {
+                    var h = c + 1
+                    while (h < lastSemi && s[h] != '#' && (h == skip || !CharClasses.isJsSpace(s[h]))) h++
+                    if (h < lastSemi && s[h] == '#') return lastSemi
+                }
+                c++
+            }
+            return -1
+        }
+
         fun startsWith(s: CharSequence, prefix: String, at: Int): Boolean {
             if (at < 0 || at + prefix.length > s.length) return false
             for (i in prefix.indices) {

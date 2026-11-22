@@ -1,0 +1,14 @@
+{
+  "description": "Frontmatter config: theme and look are ignored with an info; themeVariables colour the scene; the flowchart curve and spacings apply.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "layout",
+    "scene"
+  ]
+}

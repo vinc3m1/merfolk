@@ -1,0 +1,353 @@
+{
+  "model": {
+    "accDescr": "Code goes from build to test to deploy",
+    "accTitle": "Deploy pipeline",
+    "classDefs": [
+      {
+        "id": "step",
+        "styles": [
+          "fill:#e0f2fe",
+          "stroke:#0284c7",
+          "color:#075985"
+        ],
+        "textStyles": [
+          "color:#075985"
+        ]
+      }
+    ],
+    "clusters": [
+      {
+        "children": [
+          "node:build",
+          "node:test"
+        ],
+        "direction": null,
+        "elementId": "cluster:ci",
+        "id": "ci",
+        "parent": null,
+        "range": {
+          "end": 185,
+          "endColumn": 6,
+          "endLine": 6,
+          "start": 94,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "title": "CI",
+        "titleMarkdown": "**CI**",
+        "titleSpans": [
+          {
+            "end": 2,
+            "italic": false,
+            "role": "body",
+            "start": 0,
+            "weight": 700
+          }
+        ]
+      }
+    ],
+    "direction": "LR",
+    "edges": [
+      {
+        "elementId": "edge:build->test#0",
+        "from": "build",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "range": {
+          "end": 172,
+          "endColumn": 54,
+          "endLine": 5,
+          "start": 123,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "stroke": "solid",
+        "to": "test"
+      },
+      {
+        "elementId": "edge:test->deploy#0",
+        "from": "test",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "range": {
+          "end": 211,
+          "endColumn": 26,
+          "endLine": 7,
+          "start": 188,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "stroke": "solid",
+        "styles": [
+          "stroke:#f97316",
+          "stroke-width:3px",
+          "fill:none"
+        ],
+        "to": "deploy"
+      },
+      {
+        "elementId": "edge:deploy->done#0",
+        "from": "deploy",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "range": {
+          "end": 237,
+          "endColumn": 26,
+          "endLine": 8,
+          "start": 214,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "stroke": "solid",
+        "to": "done"
+      }
+    ],
+    "nodes": [
+      {
+        "classes": [
+          "step"
+        ],
+        "elementId": "node:build",
+        "id": "build",
+        "label": "Build fast",
+        "labelMarkdown": "**Build** _fast_",
+        "labelSpans": [
+          {
+            "end": 5,
+            "italic": false,
+            "role": "body",
+            "start": 0,
+            "weight": 700
+          },
+          {
+            "end": 10,
+            "italic": true,
+            "role": "body",
+            "start": 6,
+            "weight": 400
+          }
+        ],
+        "parent": "ci",
+        "range": {
+          "end": 150,
+          "endColumn": 32,
+          "endLine": 5,
+          "start": 123,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "shape": "rectangle"
+      },
+      {
+        "classes": [
+          "step"
+        ],
+        "elementId": "node:test",
+        "id": "test",
+        "label": "Test",
+        "parent": "ci",
+        "range": {
+          "end": 172,
+          "endColumn": 54,
+          "endLine": 5,
+          "start": 162,
+          "startColumn": 44,
+          "startLine": 5
+        },
+        "shape": "rectangle"
+      },
+      {
+        "classes": [
+          "clickable"
+        ],
+        "click": {
+          "link": "https://example.com/deploy"
+        },
+        "elementId": "node:deploy",
+        "id": "deploy",
+        "label": "Deploy",
+        "parent": null,
+        "range": {
+          "end": 211,
+          "endColumn": 26,
+          "endLine": 7,
+          "start": 197,
+          "startColumn": 12,
+          "startLine": 7
+        },
+        "shape": "round",
+        "tooltip": "Open the deploy page"
+      },
+      {
+        "elementId": "node:done",
+        "id": "done",
+        "label": "Done",
+        "parent": null,
+        "range": {
+          "end": 237,
+          "endColumn": 26,
+          "endLine": 8,
+          "start": 225,
+          "startColumn": 14,
+          "startLine": 8
+        },
+        "shape": "circle",
+        "styles": [
+          "fill:#dcfce7",
+          "stroke:#16a34a",
+          "stroke-width:3px"
+        ]
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 41,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 92,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 43,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 119,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 94,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 180,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 123,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 186,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 182,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 212,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 188,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 238,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 214,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 296,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 240,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 354,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 298,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 400,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 356,
+        "startColumn": 3,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 472,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 402,
+        "startColumn": 3,
+        "startLine": 12
+      }
+    }
+  ]
+}

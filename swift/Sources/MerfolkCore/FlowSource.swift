@@ -1,10 +1,11 @@
 /// The source after Mermaid's preprocessing, with a map back to the original offsets.
 ///
 /// Steps, as `mermaid.parse` does them: line endings become `\n`; frontmatter at the start and
-/// `%%{ … }%%` directives at a line start are cut out (and reported, since merfolk does not support
-/// them yet); lines that start with `%%` plus at least one more character are comments and are removed
-/// with their newline; leading white space is trimmed; and one `\n` is appended, as Mermaid does
-/// before lexing.
+/// `%%{ … }%%` directives at a line start are cut out (the parser reads them with `ConfigReader`);
+/// lines that start with `%%` plus at least one more character are comments and are removed with their
+/// newline; leading white space is trimmed; the last `;` of a `style` or `classDef` line with a `#`
+/// colour is dropped (Mermaid's encodeEntities, `styleSemicolons`); and one `\n` is appended, as
+/// Mermaid does before lexing.
 ///
 /// All text is UTF-16 code units, so every offset is a UTF-16 offset.
 ///
@@ -118,6 +119,22 @@ final class FlowSource {
             out.append(c)
             k += 1
         }
+        // 4. Mermaid's encodeEntities drops the last `;` of a line with a `style` or `classDef` colour.
+        let dropped = FlowSource.styleSemicolons(out)
+        if !dropped.isEmpty {
+            var w = 0
+            var d = 0
+            for r in 0..<out.count {
+                if d < dropped.count && dropped[d] == r {
+                    d += 1
+                    continue
+                }
+                out[w] = out[r]
+                map.checkedSet(w, map.checked(r, or: 0, fault: &fault), fault: &fault)
+                w += 1
+            }
+            out.removeLast(out.count - w)
+        }
         virtualNewline = out.count
         map.checkedSet(out.count, original.count, fault: &fault)
         out.append(ch("\n"))
@@ -185,6 +202,57 @@ final class FlowSource {
             if lineStarts.checked(mid, or: 0, fault: &faulted) <= offset { lo = mid } else { hi = mid - 1 }
         }
         return lo
+    }
+
+    /// The `;` that Mermaid's encodeEntities removes, in order: on each line, `/style.*:\S*#.*;/` and then
+    /// `/classDef.*:\S*#.*;/` each drop the last `;` of their match (so `style A fill:#f9f;` reads as
+    /// `style A fill:#f9f`). A match runs from the first `style` (or `classDef`) on the line, needs a
+    /// `:` after it with a `#` after that and no white space between, and ends at the last `;` after
+    /// that `#`. Lines end where JavaScript's `.` stops.
+    static func styleSemicolons(_ s: [UInt16]) -> [Int] {
+        var dropped: [Int] = []
+        var lineStart = 0
+        let n = s.count
+        while lineStart <= n {
+            var lineEnd = lineStart
+            while lineEnd < n && !isJsLineEnd(s[lineEnd]) { lineEnd += 1 }
+            var first = -1
+            for keyword in ["style", "classDef"] {
+                let semi = matchEnd(s, lineStart, lineEnd, keyword, first)
+                if semi >= 0 {
+                    dropped.append(semi)
+                    first = semi
+                }
+            }
+            lineStart = lineEnd + 1
+        }
+        dropped.sort()
+        return dropped
+    }
+
+    private static func isJsLineEnd(_ c: UInt16) -> Bool { c == ch("\n") || c == ch("\r") || c == 0x2028 || c == 0x2029 }
+
+    /// The `;` the keyword's regex drops on the line `start` to `end`, or -1. `skip` is a `;` an earlier
+    /// regex already dropped (it is no longer in the text).
+    private static func matchEnd(_ s: [UInt16], _ start: Int, _ end: Int, _ keyword: String, _ skip: Int) -> Int {
+        let at = indexOf(Array(s[start..<end]), keyword, 0)
+        if at < 0 { return -1 }
+        var lastSemi = -1
+        for i in start..<end where s[i] == ch(";") && i != skip {
+            lastSemi = i
+        }
+        if lastSemi < 0 { return -1 }
+        // A `:` after the keyword, then non-space characters to a `#` before the last `;`.
+        var c = start + at + keyword.utf16.count
+        while c < lastSemi {
+            if s[c] == ch(":") {
+                var h = c + 1
+                while h < lastSemi && s[h] != ch("#") && (h == skip || !CharClasses.isJsSpace(s[h])) { h += 1 }
+                if h < lastSemi && s[h] == ch("#") { return lastSemi }
+            }
+            c += 1
+        }
+        return -1
     }
 
     static func startsWith(_ s: [UInt16], _ prefix: String, _ at: Int) -> Bool {

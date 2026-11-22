@@ -15,19 +15,6 @@
     },
     {
       "code": "MF2004",
-      "message": "Classes with ':::' are not supported yet",
-      "range": {
-        "end": 33,
-        "endColumn": 7,
-        "endLine": 3,
-        "start": 30,
-        "startColumn": 4,
-        "startLine": 3
-      },
-      "severity": "warning"
-    },
-    {
-      "code": "MF2004",
       "message": "Shape data '@{ }' is not supported yet",
       "range": {
         "end": 49,
@@ -36,19 +23,6 @@
         "start": 47,
         "startColumn": 4,
         "startLine": 4
-      },
-      "severity": "warning"
-    },
-    {
-      "code": "MF2004",
-      "message": "Markdown strings are not supported yet",
-      "range": {
-        "end": 78,
-        "endColumn": 7,
-        "endLine": 5,
-        "start": 76,
-        "startColumn": 5,
-        "startLine": 5
       },
       "severity": "warning"
     }

@@ -1,0 +1,178 @@
+{
+  "model": {
+    "direction": "TB",
+    "edges": [
+      {
+        "elementId": "edge:A->B#0",
+        "from": "A",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "range": {
+          "end": 22,
+          "endColumn": 10,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "stroke": "solid",
+        "to": "B"
+      },
+      {
+        "elementId": "edge:B->C#0",
+        "from": "B",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "range": {
+          "end": 28,
+          "endColumn": 16,
+          "endLine": 2,
+          "start": 21,
+          "startColumn": 9,
+          "startLine": 2
+        },
+        "stroke": "solid",
+        "to": "C"
+      }
+    ],
+    "nodes": [
+      {
+        "classes": [
+          "clickable"
+        ],
+        "click": {
+          "callback": "callback",
+          "callbackArgs": [
+            "A"
+          ]
+        },
+        "elementId": "node:A",
+        "id": "A",
+        "label": "A",
+        "range": {
+          "end": 16,
+          "endColumn": 4,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "shape": "rectangle",
+        "tooltip": "Tip"
+      },
+      {
+        "classes": [
+          "clickable"
+        ],
+        "click": {
+          "callback": "show",
+          "callbackArgs": [
+            "B",
+            "x, y"
+          ]
+        },
+        "elementId": "node:B",
+        "id": "B",
+        "label": "B",
+        "range": {
+          "end": 22,
+          "endColumn": 10,
+          "endLine": 2,
+          "start": 21,
+          "startColumn": 9,
+          "startLine": 2
+        },
+        "shape": "rectangle",
+        "tooltip": "Shows B"
+      },
+      {
+        "classes": [
+          "clickable"
+        ],
+        "click": {
+          "callback": "go",
+          "callbackArgs": [
+            "C"
+          ]
+        },
+        "elementId": "node:C",
+        "id": "C",
+        "label": "C",
+        "range": {
+          "end": 28,
+          "endColumn": 16,
+          "endLine": 2,
+          "start": 27,
+          "startColumn": 15,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 29,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 54,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 31,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 95,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 56,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 115,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 97,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    }
+  ]
+}

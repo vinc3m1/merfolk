@@ -154,22 +154,28 @@ class FlowParserTest {
 
     @Test
     fun unsupportedSyntaxIsAnErrorInStrictAndAWarningInLenient() {
-        val source = "graph TD\nstyle A fill:#f00\nA --> B\nclassDef c fill:#f00\nC[[sub]]\nD --x E\nF & G\nH:::c"
+        val source = "graph TD\nA --> B\nC[[sub]]\nD --x E\nF & G"
         val s = strict(source)
-        assertEquals(listOf("MF2001"), codes(s))
+        assertEquals(listOf("MF2002"), codes(s))
         assertNull(s.model)
         val l = lenient(source)
-        assertEquals(listOf("MF2001", "MF2001", "MF2002", "MF2003", "MF2004", "MF2004"), codes(l))
+        assertEquals(listOf("MF2002", "MF2003", "MF2004"), codes(l))
         assertTrue(l.diagnostics.all { it.severity == Severity.WARNING })
         assertEquals(listOf("A", "B"), model(l).nodes.map { it.id })
     }
 
     @Test
     fun frontmatterAndDirectives() {
+        // `theme` is ignored with an info diagnostic: merfolk draws one look.
         val source = "---\ntitle: x\n---\n%%{init: {\"theme\": \"dark\"}}%%\ngraph TD\nA"
-        assertEquals(listOf("MF2004", "MF2004"), codes(lenient(source)))
+        assertEquals(listOf("MF2008"), codes(lenient(source)))
+        assertEquals(listOf(Severity.INFO), lenient(source).diagnostics.map { it.severity })
         assertEquals(1, model(lenient(source)).nodes.size)
-        assertEquals(listOf("MF2004"), codes(strict(source)))
+        assertEquals("x", model(strict(source)).title)
+        assertEquals(listOf("MF2008"), codes(strict(source)))
+        // YAML that js-yaml rejects, Mermaid rejects.
+        assertEquals(listOf("MF1006"), codes(strict("---\ntitle: x: y\n---\ngraph TD\nA")))
+        assertNull(strict("---\ntitle: x: y\n---\ngraph TD\nA").model)
     }
 
     @Test

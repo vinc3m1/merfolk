@@ -44,11 +44,50 @@ class MermaidOracleTest {
     @Test
     fun anythingElseMermaidRecordedIsADifference() {
         assertEquals(
-            listOf("vertices[0].classes: not modelled by merfolk"),
-            compare(base.replace("\"shape\": \"square\"", "\"shape\": \"square\", \"classes\": [\"c\"]")).problems,
+            listOf("vertices[0].icon: not modelled by merfolk"),
+            compare(base.replace("\"shape\": \"square\"", "\"shape\": \"square\", \"icon\": \"fa:fa-car\"")).problems,
         )
         assertEquals(listOf("subgraphs: Mermaid has 1, merfolk models none"), compare(base.replace("\"subgraphs\": []", "\"subgraphs\": [$subgraph]")).problems)
-        assertEquals(listOf("accTitle: not modelled by merfolk"), compare(base.replace("{\"classDefs\"", "{\"accTitle\": \"t\", \"classDefs\"")).problems)
+        assertEquals(listOf("title: not modelled by merfolk"), compare(base.replace("{\"classDefs\"", "{\"title\": \"t\", \"classDefs\"")).problems)
+    }
+
+    @Test
+    fun comparesStylesClicksAndAccessibility() {
+        // The model has none of them, so each one Mermaid recorded is a difference.
+        assertEquals(
+            listOf("vertices[0].classes: Mermaid [\"c\"], merfolk []"),
+            compare(base.replace("\"shape\": \"square\"", "\"shape\": \"square\", \"classes\": [\"c\"]")).problems,
+        )
+        assertEquals(
+            listOf("vertices[0].link: Mermaid \"x.html\", merfolk none"),
+            compare(base.replace("\"shape\": \"square\"", "\"shape\": \"square\", \"link\": \"x.html\"")).problems,
+        )
+        assertEquals(
+            listOf("edges[0].style: Mermaid [\"stroke:red\", \"fill:none\"], merfolk []"),
+            compare(base.replace("\"type\": \"arrow_point\"", "\"type\": \"arrow_point\", \"style\": [\"stroke:red\", \"fill:none\"]")).problems,
+        )
+        assertEquals(listOf("accTitle: Mermaid \"t\", merfolk none"), compare(base.replace("{\"classDefs\"", "{\"accTitle\": \"t\", \"classDefs\"")).problems)
+        assertEquals(
+            listOf("classDefs: Mermaid has 1, merfolk 0"),
+            compare(base.replace("\"classDefs\": []", "\"classDefs\": [{\"id\": \"c\", \"styles\": [\"fill:red\"], \"textStyles\": []}]")).problems,
+        )
+        assertEquals(
+            listOf("vertices[0].label: Mermaid has a Markdown string, merfolk plain text"),
+            compare(base.replace("\"labelType\": \"text\", \"shape\": \"square\"", "\"labelType\": \"markdown\", \"shape\": \"square\"")).problems,
+        )
+        // And a model that has them matches.
+        val styled = Merfolk().parse(
+            "graph LR\nA:::c --> B\nclassDef c fill:red\nstyle B stroke:blue\nlinkStyle 0 stroke:red\nclick A \"x.html\" \"tip\"\naccTitle: t\n",
+            ParseMode.STRICT,
+        ).model as FlowchartModel
+        val db = """{"accTitle": "t", "classDefs": [{"id": "c", "styles": ["fill:red"], "textStyles": []}], "diagramType": "flowchart-v2",
+            "direction": "LR", "edges": [{"end": "B", "id": "L_A_B_0", "label": "", "labelType": "text", "length": 1, "start": "A",
+            "stroke": "normal", "style": ["stroke:red", "fill:none"], "type": "arrow_point"}], "subgraphs": [],
+            "vertices": [{"classes": ["c", "clickable"], "id": "A", "label": "A", "labelType": "text", "link": "x.html", "shape": null,
+            "tooltip": "tip"}, {"id": "B", "label": "B", "labelType": "text", "shape": null, "styles": ["stroke:blue"]}]}"""
+        val c = MermaidOracle.Comparison()
+        MermaidOracle.compareModel(Json.parse(db) as JsonObject, styled, c)
+        assertEquals(emptyList(), c.problems)
     }
 
     private val cluster = MermaidOracle.Cluster("s", "x\ny", "TB", listOf("node:A", "node:B", "cluster:t"))
@@ -74,8 +113,11 @@ class MermaidOracleTest {
             listOf("subgraphs[0].nodes: Mermaid [\"B\", \"A\", \"u\"], merfolk [\"A\", \"B\", \"t\"]"),
             subgraphs(one.replace("\"t\"]", "\"u\"]"), listOf(cluster)),
         )
-        assertEquals(listOf("subgraphs[0].classes: not modelled by merfolk"), subgraphs(one.replace("{\"dir\"", "{\"classes\": [\"c\"], \"dir\""), listOf(cluster)))
-        assertEquals(listOf("subgraphs[0].labelType: markdown, not modelled by merfolk"), subgraphs(one.replace("\"text\"", "\"markdown\""), listOf(cluster)))
+        assertEquals(listOf("subgraphs[0].classes: Mermaid [\"c\"], merfolk []"), subgraphs(one.replace("{\"dir\"", "{\"classes\": [\"c\"], \"dir\""), listOf(cluster)))
+        assertEquals(
+            listOf("subgraphs[0].title: Mermaid has a Markdown string, merfolk plain text"),
+            subgraphs(one.replace("\"text\"", "\"markdown\""), listOf(cluster)),
+        )
     }
 
     @Test
@@ -99,15 +141,11 @@ class MermaidOracleTest {
 
     @Test
     fun rejectCategories() {
-        assertEquals("unsupported-classDef", category("graph TD\nclassDef c fill:#f00\n"))
-        assertEquals("unsupported-style", category("graph TD\nA\nstyle A fill:#f00\n"))
         assertEquals("unsupported-shape", category("graph TD\nA[[x]]\n"))
         assertEquals("unsupported-edge", category("graph TD\nA --x B\n"))
         assertEquals("unsupported-node-list", category("graph TD\nA & B --> C\n"))
-        assertEquals("unsupported-class", category("graph TD\nA:::c\n"))
         assertEquals("unsupported-shape-data", category("graph TD\nA@{ shape: rect }\n"))
-        assertEquals("unsupported-frontmatter", category("---\ntitle: t\n---\ngraph TD\nA\n"))
-        assertEquals("unsupported-directive", category("%%{init: {}}%%\ngraph TD\nA\n"))
+        assertEquals("unsupported-frontmatter", category("---\ntitle: &t t\n---\ngraph TD\nA\n"))
         assertEquals("bug-rejects-valid", category("graph TD\nA[]\n"))
     }
 

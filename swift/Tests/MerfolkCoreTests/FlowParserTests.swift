@@ -141,21 +141,27 @@ struct FlowParserTests {
     }
 
     @Test func unsupportedSyntaxIsAnErrorInStrictAndAWarningInLenient() throws {
-        let source = "graph TD\nstyle A fill:#f00\nA --> B\nclassDef c fill:#f00\nC[[sub]]\nD --x E\nF & G\nH:::c"
+        let source = "graph TD\nA --> B\nC[[sub]]\nD --x E\nF & G"
         let s = strict(source)
-        #expect(codes(s) == ["MF2001"])
+        #expect(codes(s) == ["MF2002"])
         #expect(s.model == nil)
         let l = lenient(source)
-        #expect(codes(l) == ["MF2001", "MF2001", "MF2002", "MF2003", "MF2004", "MF2004"])
+        #expect(codes(l) == ["MF2002", "MF2003", "MF2004"])
         #expect(l.diagnostics.allSatisfy { $0.severity == .warning })
         #expect(try model(l).nodes.map(\.id) == ["A", "B"])
     }
 
     @Test func frontmatterAndDirectives() throws {
+        // `theme` is ignored with an info diagnostic: merfolk draws one look.
         let source = "---\ntitle: x\n---\n%%{init: {\"theme\": \"dark\"}}%%\ngraph TD\nA"
-        #expect(codes(lenient(source)) == ["MF2004", "MF2004"])
+        #expect(codes(lenient(source)) == ["MF2008"])
+        #expect(lenient(source).diagnostics.map(\.severity) == [.info])
         #expect(try model(lenient(source)).nodes.count == 1)
-        #expect(codes(strict(source)) == ["MF2004"])
+        #expect(try model(strict(source)).title == "x")
+        #expect(codes(strict(source)) == ["MF2008"])
+        // YAML that js-yaml rejects, Mermaid rejects.
+        #expect(codes(strict("---\ntitle: x: y\n---\ngraph TD\nA")) == ["MF1006"])
+        #expect(strict("---\ntitle: x: y\n---\ngraph TD\nA").model == nil)
     }
 
     @Test func statementSpans() {

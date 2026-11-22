@@ -12,8 +12,8 @@
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-directive",
-    "swift": "unsupported-directive"
+    "kotlin": "unsupported-shape",
+    "swift": "unsupported-shape"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/dark-theme-legacy-graph.mmd (frontmatter removed)",
   "stages": [

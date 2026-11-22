@@ -6,7 +6,9 @@
 /// `( )`, stadium `([ ])`, diamond `{ }` and circle `(( ))` nodes with plain or quoted labels; solid,
 /// dotted and thick links with or without an arrow head, any length, with `|label|` or `-- label -->`
 /// labels; chains; `;` and newlines; `%%` comments; `subgraph` … `end` blocks, nested, and `direction`
-/// statements. Anything else is reported with an `MF2xxx` code.
+/// statements; Markdown string labels; `classDef`, `class`, `:::`, `style`, `linkStyle`, `click`,
+/// `accTitle` and `accDescr` statements; frontmatter and `%%{init}%%` directives (`ConfigReader`).
+/// Anything else is reported with an `MF2xxx` code.
 ///
 /// Subgraphs follow Mermaid's FlowDB.addSubGraph. The `subgraph` line, each statement inside and the
 /// `end` are statements of their own here (Mermaid's grammar makes the whole block one statement), so
@@ -21,7 +23,8 @@
 ///
 /// Port changes line by line to `FlowParser.kt`.
 final class FlowParser {
-    /// A node as one statement mentions it. Offsets are in the cleaned text.
+    /// A node as one statement mentions it. Offsets are in the cleaned text. `markdown` is a Markdown
+    /// label's source (then `label` is the text as drawn, styled by `spans`); `styleClass` is a `:::` class.
     private struct VertexRef {
         let id: String
         /// `id` as UTF-16 code units, the key for node and edge lookups.
@@ -30,12 +33,16 @@ final class FlowParser {
         let shape: NodeShape?
         let start: Int
         let end: Int
+        var markdown: String?
+        var spans: [TextSpan] = []
+        var styleClass: [UInt16]?
     }
 
     /// A link. An inline label (`-- text -->`) is kept as its range, `labelStart` to `labelEnd`, and cleaned
     /// only when the statement is applied: it can run over many lines to a link far ahead, and lenient
     /// recovery meets it again on every one of them. `label` is the pipe label; `labelStart` is -1 without
-    /// an inline label. `labelQuoted` is true for an inline label in quotes.
+    /// an inline label. `labelQuoted` is true for an inline label in quotes; `markdown` for a Markdown
+    /// label (pipe or inline), whose source `label` or the range holds.
     private struct LinkInfo {
         let stroke: EdgeStroke
         let head: EdgeHead
@@ -44,6 +51,7 @@ final class FlowParser {
         let labelStart: Int
         let labelEnd: Int
         let labelQuoted: Bool
+        var markdown = false
     }
 
     private struct EdgeRef {
@@ -60,6 +68,15 @@ final class FlowParser {
         var shape: NodeShape
         var start: Int
         var end: Int
+        var markdown: String?
+        var spans: [TextSpan] = []
+        var classes: [String] = []
+        var styles: [String] = []
+        var link: String?
+        var linkTarget: String?
+        var callback: String?
+        var callbackArgs: [String] = []
+        var clicked = false
     }
 
     /// Mermaid's destructured link: type such as `arrow_point`, stroke such as `normal`.
@@ -106,18 +123,25 @@ final class FlowParser {
         let start: Int
         let headerEnd: Int
         let skipped: Bool
+        let markdown: String?
+        let spans: [TextSpan]
         /// The ids its statements mention and its nested blocks' ids, in order, each once.
         private(set) var members: [[UInt16]] = []
         private var memberSet = Set<[UInt16]>() // lookup only, never iterated
         var direction: FlowDirection?
 
-        init(_ explicitId: [UInt16]?, _ title: String, _ name: [UInt16], _ start: Int, _ headerEnd: Int, _ skipped: Bool) {
+        init(
+            _ explicitId: [UInt16]?, _ title: String, _ name: [UInt16], _ start: Int, _ headerEnd: Int, _ skipped: Bool,
+            _ markdown: String? = nil, _ spans: [TextSpan] = []
+        ) {
             self.explicitId = explicitId
             self.title = title
             self.name = name
             self.start = start
             self.headerEnd = headerEnd
             self.skipped = skipped
+            self.markdown = markdown
+            self.spans = spans
         }
 
         func add(_ id: [UInt16]) {
@@ -137,6 +161,11 @@ final class FlowParser {
         var members: [[UInt16]] = []
         var parent = -1
         var height = 1
+        var markdown: String?
+        var spans: [TextSpan] = []
+
+        /// The classes given to the subgraph itself (Mermaid's `subGraph.classes`).
+        var classes: [String] = []
 
         init(_ id: [UInt16], _ title: String, _ direction: FlowDirection?, _ start: Int, _ end: Int) {
             self.id = id
@@ -170,6 +199,26 @@ final class FlowParser {
     private var edges: [FlowEdge] = []
     private var edgeCounts: [[UInt16]: Int] = [:]
 
+    // Styles, classes and clicks (Mermaid's FlowDB): per edge, its Mermaid id (`L_A_B_0`, for `class`),
+    // classes, `linkStyle` declarations and curve; the class definitions in order; `linkStyle default`;
+    // tooltips by id; accessibility; and what the frontmatter and directives say.
+    private var edgeDbIds: [[UInt16]] = []
+    private var edgeDbIndex: [[UInt16]: Int] = [:] // lookup only, never iterated
+    private var edgeClasses: [[String]] = []
+    private var edgeStyles: [[String]] = []
+    private var edgeInterpolate: [String?] = []
+    private var classDefIds: [[UInt16]] = []
+    private var classDefStyles: [[String]] = []
+    private var classDefTextStyles: [[String]] = []
+    private var classDefIndex: [[UInt16]: Int] = [:] // lookup only, never iterated
+    private var defaultEdgeStyles: [String] = []
+    private var defaultInterpolate: String?
+    private var tooltips: [[UInt16]: String] = [:] // lookup only, never iterated
+    private var accTitle: String?
+    private var accDescr: String?
+    private var title: String?
+    private var config = FlowConfig.default
+
     // Subgraphs: the open blocks (innermost last), how many of them are not skipped, the clusters in
     // the order they closed, and which cluster claimed each id. subCount is Mermaid's: every closed
     // block counts, so `subGraph` + subCount is the next made-up id.
@@ -193,13 +242,21 @@ final class FlowParser {
     private var failure: Failure?
     private var pendingKind = StatementKind.graph
 
-    // A `subgraph` line being parsed: its id (nil for a made-up one), title, and where its header ends.
+    // A `subgraph` line being parsed: its id (nil for a made-up one), title (the Markdown source for a
+    // Markdown title), and where its header ends.
     private var pendingId: [UInt16]?
     private var pendingTitle = ""
+    private var pendingTitleMarkdown: String?
     private var pendingHeaderEnd = 0
 
     // A `direction` statement being parsed.
     private var pendingDirection = FlowDirection.tb
+
+    // A `style`, `classDef`, `class`, `linkStyle`, `click` or accessibility statement being parsed.
+    private var pendingStyle: StyleStatement?
+
+    // The Markdown source of the label parseLabel last read, or nil for plain text.
+    private var labelMarkdown: String?
 
     // Lenient recovery cuts a failed statement at its first line end and parses the next line. A
     // statement can run on over many lines (a link takes the line break after it), so a long chain
@@ -236,13 +293,7 @@ final class FlowParser {
         virtualNewline = s.virtualNewline
         lexer = FlowLexer(text, strict: mode == .strict)
 
-        if let fm = s.frontmatter {
-            problemAt(.unsupportedSyntax, "Frontmatter is not supported yet", s.originalRange(pair(fm, 0), pair(fm, 1)))
-        }
-        for d in s.directives {
-            if stopped { break }
-            problemAt(.unsupportedSyntax, "Directives (%%{ }%%) are not supported yet", s.originalRange(pair(d, 0), pair(d, 1)))
-        }
+        readConfig(s)
         if !stopped { parseHeader() }
         while !stopped && !faulted {
             // One check per statement loop step: the tokens lexed since the last check, plus one.
@@ -275,9 +326,29 @@ final class FlowParser {
         for e in nodes {
             if clusterIndex[e.key] != nil { continue }
             let parent = owner[e.key].map { utf16String(cluster($0).id) }
+            let click: FlowClick? = e.clicked && (e.link != nil || e.callback != nil)
+                ? FlowClick(link: e.link, target: e.linkTarget, callback: e.callback, callbackArgs: e.callbackArgs) : nil
             list.append(FlowNode(
-                id: e.id, elementId: "node:" + e.id, label: e.label, shape: e.shape, range: range(e.start, e.end), parent: parent
+                id: e.id, elementId: "node:" + e.id, label: e.label, shape: e.shape, range: range(e.start, e.end), parent: parent,
+                classes: e.classes, styles: e.styles, labelMarkdown: e.markdown, labelSpans: e.spans, click: click, tooltip: tooltips[e.key]
             ))
+        }
+        var edgeList: [FlowEdge] = []
+        edgeList.reserveCapacity(edges.count)
+        for i in 0..<edges.count {
+            let e = edges[i]
+            let classes = edgeClasses.checked(i, or: [], fault: &fault)
+            let styles = edgeStyles.checked(i, or: [], fault: &fault)
+            let interpolate = edgeInterpolate.checked(i, or: nil, fault: &fault)
+            if classes.isEmpty && styles.isEmpty && interpolate == nil {
+                edgeList.append(e)
+            } else {
+                edgeList.append(FlowEdge(
+                    elementId: e.elementId, from: e.from, to: e.to, stroke: e.stroke, head: e.head, length: e.length, label: e.label,
+                    range: e.range, classes: classes, styles: styles, interpolate: interpolate, labelMarkdown: e.labelMarkdown,
+                    labelSpans: e.labelSpans
+                ))
+            }
         }
         var clusterList: [FlowCluster] = []
         clusterList.reserveCapacity(clusters.count)
@@ -294,12 +365,31 @@ final class FlowParser {
             }
             let parent: String? = c.parent < 0 ? nil : utf16String(cluster(c.parent).id)
             let id = utf16String(c.id)
+            // Mermaid draws a subgraph with the classes and styles of the node with its id, if there is one.
+            var classes = c.classes
+            var styles: [String] = []
+            if let ni = nodeIndex[c.id] {
+                let node = nodes.checked(ni, or: NodeEntry(id: "", key: [], label: "", shape: .rectangle, start: 0, end: 0), fault: &fault)
+                classes = node.classes
+                styles = node.styles
+            }
             clusterList.append(FlowCluster(
                 id: id, elementId: "cluster:" + id, title: c.title, parent: parent, direction: c.direction, children: children,
-                range: range(c.start, c.end)
+                range: range(c.start, c.end), classes: classes, styles: styles, titleMarkdown: c.markdown, titleSpans: c.spans
             ))
         }
-        return FlowchartModel(direction: direction, nodes: list, edges: edges, clusters: clusterList)
+        var defs: [FlowClassDef] = []
+        for i in 0..<classDefIds.count {
+            defs.append(FlowClassDef(
+                id: utf16String(classDefIds[i]), styles: classDefStyles.checked(i, or: [], fault: &fault),
+                textStyles: classDefTextStyles.checked(i, or: [], fault: &fault)
+            ))
+        }
+        return FlowchartModel(
+            direction: direction, nodes: list, edges: edgeList, clusters: clusterList, classDefs: defs,
+            defaultEdgeStyles: defaultEdgeStyles, defaultInterpolate: defaultInterpolate, accTitle: accTitle, accDescr: accDescr,
+            title: title, config: config
+        )
     }
 
     /// The input ended inside blocks: one problem for each (outermost first) whose `subgraph` line was good.
@@ -443,7 +533,6 @@ final class FlowParser {
     private func failUnexpected(_ t: Token, _ expected: String) -> Bool {
         switch t.type {
         case .ERROR: return failUnrecognized(t)
-        case .MD_START: return failToken(.unsupportedSyntax, "Markdown strings are not supported yet", t)
         case .EOF: if lexer.state() != .INITIAL { return failUnterminated(statementStart) }
         default: break
         }
@@ -467,6 +556,8 @@ final class FlowParser {
         case .STRING: what = "A string (\") is not closed"
         case .EDGE_TEXT, .THICK_EDGE_TEXT, .DOTTED_EDGE_TEXT: what = "An edge label is not closed with a link such as '-->'"
         case .MD_STRING: what = "A markdown string is not closed"
+        case .CALLBACK_NAME, .CALLBACK_ARGS: what = "A click callback is not closed with ')'"
+        case .ACC_DESCR_MULTILINE: what = "An accessibility description is not closed with '}'"
         default: what = "A label is not closed"
         }
         return fail(.unterminated, "\(what) before the end of the input", openStart, text.count)
@@ -586,6 +677,7 @@ final class FlowParser {
         case .subgraph: commitSubgraph(sep)
         case .end: commitEnd(sep)
         case .direction: commitDirection(sep)
+        case .style, .click, .accessibility: commitStyleStatement(sep)
         default: commit(sep)
         }
     }
@@ -616,12 +708,17 @@ final class FlowParser {
             default: pendingDirection = .tb
             }
             return consume()
+        case .STYLE, .CLASSDEF, .CLASS, .LINKSTYLE:
+            pendingKind = .style
+            return parseStyleStatement()
+        case .CLICK:
+            pendingKind = .click
+            return parseClickStatement()
+        case .ACC_TITLE, .ACC_DESCR, .ACC_DESCR_MULTILINE:
+            pendingKind = .accessibility
+            return parseAccessibilityStatement()
         default:
             pendingKind = .graph
-        }
-        if let unsupported = unsupportedStatement(t.type) {
-            failToken(.unsupportedStatement, "\(unsupported) not supported yet", t)
-            return nil
         }
         if !parseVertexStatement() { return nil }
         return consume()
@@ -661,10 +758,23 @@ final class FlowParser {
         let first = peek()
         var raw: [UInt16] = []
         var headerEnd = keyword.end
+        var markdown = false
+        pendingTitleMarkdown = nil
         if first.type == .STR {
             consume()
             raw.append(contentsOf: units(first.start, first.end))
             headerEnd = min(first.end + 1, text.count)
+        } else if first.type == .MD_START {
+            consume()
+            let md = peek()
+            if md.type != .MD_STR {
+                failUnexpected(md, "Markdown text")
+                return nil
+            }
+            consume()
+            raw.append(contentsOf: units(md.start, md.end))
+            headerEnd = min(md.end + 2, text.count)
+            markdown = true
         } else if isTextNoTagsToken(first.type) {
             // The loop below takes it.
         } else {
@@ -685,6 +795,10 @@ final class FlowParser {
             consume()
             guard let title = parseLabel() else { return nil }
             pendingTitle = title
+            if let titleMarkdown = labelMarkdown {
+                pendingTitleMarkdown = titleMarkdown
+                pendingTitle = titleMarkdown
+            }
             guard let e = expect(.SQE, next, "']'") else { return nil }
             headerEnd = e
             pendingId = FlowParser.jsTrim(raw)
@@ -704,6 +818,7 @@ final class FlowParser {
             }
             pendingId = hasSpace ? nil : raw
             pendingTitle = FlowParser.cleanLabel(raw)
+            if markdown { pendingTitleMarkdown = utf16String(FlowParser.jsTrim(raw)) }
         } else {
             failUnexpected(next, "a line break, ';' or '[' after the subgraph id")
             return nil
@@ -712,15 +827,11 @@ final class FlowParser {
         return consume()
     }
 
-    private func unsupportedStatement(_ type: Tok) -> String? {
+    /// A token that starts a statement other than a vertex statement, so it cannot be a node id.
+    private func isStatementKeyword(_ type: Tok) -> Bool {
         switch type {
-        case .STYLE: return "'style' statements are"
-        case .LINKSTYLE: return "'linkStyle' statements are"
-        case .CLASSDEF: return "'classDef' statements are"
-        case .CLASS: return "'class' statements are"
-        case .CLICK, .CALLBACK: return "'click' statements are"
-        case .ACC_TITLE, .ACC_DESCR, .ACC_DESCR_MULTILINE: return "Accessibility titles and descriptions are"
-        default: return nil
+        case .STYLE, .LINKSTYLE, .CLASSDEF, .CLASS, .CLICK, .CALLBACK, .ACC_TITLE, .ACC_DESCR, .ACC_DESCR_MULTILINE: return true
+        default: return false
         }
     }
 
@@ -754,7 +865,6 @@ final class FlowParser {
     private func failAfterVertex(_ t: Token) -> Bool {
         switch t.type {
         case .AMP: return failToken(.unsupportedSyntax, "Node lists with '&' are not supported yet", t)
-        case .STYLE_SEPARATOR: return failToken(.unsupportedSyntax, "Classes with ':::' are not supported yet", t)
         case .SHAPE_DATA: return failToken(.unsupportedSyntax, "Shape data '@{ }' is not supported yet", t)
         case .LINK_ID: return failToken(.unsupportedEdge, "Edge ids such as 'e1@' are not supported yet", t)
         default: return failUnexpected(t, "a link, ';' or a line break")
@@ -785,7 +895,7 @@ final class FlowParser {
             if t.type == .LINK_ID {
                 // Mermaid lexes any run of text up to an '@' as an edge id, which cannot start a node.
                 failToken(.unexpectedToken, "Expected a node id, found \(describe(t)); '@' outside quotes marks an edge id", t)
-            } else if unsupportedStatement(t.type) != nil || t.type == .GRAPH || t.type == .LINK_TARGET ||
+            } else if isStatementKeyword(t.type) || t.type == .GRAPH || t.type == .LINK_TARGET ||
                 t.type == .HREF || t.type == .INTERPOLATE || t.type == .SUBGRAPH || t.type == .END ||
                 t.type == .DIRECTION {
                 failToken(.unexpectedToken, "\(describe(t)) is a keyword and cannot be a node id", t)
@@ -804,6 +914,7 @@ final class FlowParser {
         let open = peek()
         let shape: NodeShape
         let label: String
+        labelMarkdown = nil
         switch open.type {
         case .SQS:
             consume()
@@ -852,9 +963,36 @@ final class FlowParser {
                 failToken(.unsupportedShape, "\(unsupported) not supported yet", open)
                 return nil
             }
-            return VertexRef(id: id, key: key, label: nil, shape: nil, start: start, end: end)
+            let styleClass = parseStyleClass()
+            if failure != nil { return nil }
+            return VertexRef(id: id, key: key, label: nil, shape: nil, start: start, end: end, styleClass: styleClass)
         }
-        return VertexRef(id: id, key: key, label: label, shape: shape, start: start, end: end)
+        let markdown = labelMarkdown
+        let styleClass = parseStyleClass()
+        if failure != nil { return nil }
+        if let markdown {
+            let drawn = MarkdownLabel.parse(FlowParser.cleanLabel(Array(markdown.utf16)))
+            return VertexRef(
+                id: id, key: key, label: drawn.text, shape: shape, start: start, end: end, markdown: markdown, spans: drawn.spans,
+                styleClass: styleClass
+            )
+        }
+        return VertexRef(id: id, key: key, label: label, shape: shape, start: start, end: end, styleClass: styleClass)
+    }
+
+    /// `vertex STYLE_SEPARATOR idString`: the class after `:::`, or nil when there is none (or with `failure` set).
+    private func parseStyleClass() -> [UInt16]? {
+        if peek().type != .STYLE_SEPARATOR { return nil }
+        consume()
+        let t = peek()
+        if !isIdToken(t.type) {
+            failUnexpected(t, "a class name after ':::'")
+            return nil
+        }
+        let start = t.start
+        var end = consume().end
+        while isIdToken(peek().type) { end = consume().end }
+        return units(start, end)
     }
 
     private func unsupportedShape(_ type: Tok) -> String? {
@@ -870,12 +1008,26 @@ final class FlowParser {
         }
     }
 
-    /// Label text: one TEXT or one STR token.
+    /// Label text: one TEXT or one STR token, or a Markdown string (one MD_STR). For Markdown, `labelMarkdown`
+    /// is set to its source, trimmed, and that is what is returned; otherwise it is nil.
     private func parseLabel() -> String? {
+        labelMarkdown = nil
         let t = peek()
         if t.type == .TEXT || t.type == .STR {
             consume()
             return FlowParser.cleanLabel(units(t.start, t.end))
+        }
+        if t.type == .MD_START {
+            consume()
+            let md = peek()
+            if md.type != .MD_STR {
+                failUnexpected(md, "Markdown text")
+                return nil
+            }
+            consume()
+            let source = utf16String(FlowParser.jsTrim(units(md.start, md.end)))
+            labelMarkdown = source
+            return source
         }
         failUnexpected(t, "label text")
         return nil
@@ -905,18 +1057,21 @@ final class FlowParser {
         var labelQuoted = false
         let info: MermaidLink
         let linkEnd: Int
+        var markdown = false
         if t.type == .LINK {
             linkEnd = t.end
             if peek().type == .PIPE {
                 let open = consume()
                 guard let l = parseLabel() else { return nil }
                 label = l
+                markdown = labelMarkdown != nil
                 guard expect(.PIPE, open, "'|'") != nil else { return nil }
                 if peek().type == .SPACE { consume() }
             }
             info = destructLink(units(t.start, t.end), nil)
         } else {
             labelQuoted = peek().type == .STR
+            markdown = peek().type == .MD_START
             guard let labelRange = parseEdgeLabel() else { return nil }
             let close = peek()
             if close.type != .LINK {
@@ -944,7 +1099,7 @@ final class FlowParser {
         let cleaned = label
         return LinkInfo(
             stroke: stroke, head: head, length: length, label: cleaned == nil || cleaned?.isEmpty == true ? nil : cleaned,
-            labelStart: labelStart, labelEnd: labelEnd, labelQuoted: labelQuoted
+            labelStart: labelStart, labelEnd: labelEnd, labelQuoted: labelQuoted, markdown: markdown
         )
     }
 
@@ -956,6 +1111,16 @@ final class FlowParser {
         if t.type == .STR {
             consume()
             return (t.start, t.end)
+        }
+        if t.type == .MD_START {
+            consume()
+            let md = peek()
+            if md.type != .MD_STR {
+                failUnexpected(md, "Markdown text")
+                return nil
+            }
+            consume()
+            return (md.start, md.end)
         }
         if t.type == .EDGE_TEXT {
             let start = t.start
@@ -1104,27 +1269,52 @@ final class FlowParser {
                     nodes[index].shape = shape
                     nodes[index].start = r.start
                     nodes[index].end = r.end
+                    nodes[index].markdown = r.markdown
+                    nodes[index].spans = r.spans
                 }
             } else {
                 nodeIndex[r.key] = nodes.count
-                nodes.append(NodeEntry(id: r.id, key: r.key, label: label ?? r.id, shape: shape ?? .rectangle, start: r.start, end: r.end))
+                var entry = NodeEntry(id: r.id, key: r.key, label: label ?? r.id, shape: shape ?? .rectangle, start: r.start, end: r.end)
+                entry.markdown = r.markdown
+                entry.spans = r.spans
+                nodes.append(entry)
             }
+            // `A:::name`, right after the node is added, as Mermaid's styledVertex does.
+            if let styleClass = r.styleClass { setClass(r.key, utf16String(styleClass)) }
         }
         for e in pendingEdges {
             let key = e.from.key + [0] + e.to.key
             let n = edgeCounts[key] ?? 0
             edgeCounts[key] = n + 1
             let id = "edge:" + e.from.id + "->" + e.to.id + "#" + String(n)
-            if e.link.labelStart >= 0 && !e.link.labelQuoted { warnIfMermaidRejects(e.link) }
-            var label = e.link.label
+            if e.link.labelStart >= 0 && !e.link.labelQuoted && !e.link.markdown { warnIfMermaidRejects(e.link) }
+            var raw = e.link.label
             if e.link.labelStart >= 0 {
                 let cleaned = FlowParser.cleanLabel(units(e.link.labelStart, e.link.labelEnd))
-                label = cleaned.isEmpty ? nil : cleaned
+                raw = cleaned.isEmpty ? nil : cleaned
+            }
+            var label = raw
+            var markdown: String?
+            var spans: [TextSpan] = []
+            if e.link.markdown, let raw {
+                let source = e.link.labelStart < 0 ? raw : utf16String(FlowParser.jsTrim(units(e.link.labelStart, e.link.labelEnd)))
+                markdown = source
+                let drawn = MarkdownLabel.parse(FlowParser.cleanLabel(Array(source.utf16)))
+                label = drawn.text.isEmpty ? nil : drawn.text
+                spans = drawn.spans
             }
             edges.append(FlowEdge(
                 elementId: id, from: e.from.id, to: e.to.id, stroke: e.link.stroke, head: e.link.head,
-                length: e.link.length, label: label, range: range(e.from.start, e.to.end)
+                length: e.link.length, label: label, range: range(e.from.start, e.to.end), labelMarkdown: markdown, labelSpans: spans
             ))
+            // Mermaid's own edge id (`class` names edges by it): `L_A_B_0`, then `L_A_B_2`, `L_A_B_3`, … for
+            // more edges from A to B (addSingleLink counts the earlier ones and adds one).
+            let dbId = Array("L_".utf16) + e.from.key + [ch("_")] + e.to.key + Array(("_" + String(n == 0 ? 0 : n + 1)).utf16)
+            if edgeDbIndex[dbId] == nil { edgeDbIndex[dbId] = edgeDbIds.count }
+            edgeDbIds.append(dbId)
+            edgeClasses.append([])
+            edgeStyles.append([])
+            edgeInterpolate.append(defaultInterpolate)
         }
         // Mermaid's vertex statement value: every node it mentions, for the enclosing subgraph.
         if let block = blocks.last {
@@ -1133,6 +1323,614 @@ final class FlowParser {
         let end = sep.type == .EOF ? sep.start : sep.start + 1
         let complete = sep.type != .EOF && sep.start < virtualNewline
         addStatement(statementStart, end, .graph, complete)
+    }
+
+    // ---- Styles, classes, clicks and accessibility ----
+
+    /// A `style`, `classDef`, `class`, `linkStyle`, `click`, `accTitle` or `accDescr` statement, parsed and
+    /// waiting to be applied. Offsets are in the cleaned text.
+    private final class StyleStatement {
+        let keyword: Tok
+        /// The id (`style`), the ids (`classDef`, `class`, `click`: comma-separated), and where they are.
+        var target: [UInt16] = []
+        var targetStart = 0
+        var targetEnd = 0
+
+        /// The declarations (`style`, `classDef`, `linkStyle`) as written, and where each is.
+        var styles: [String] = []
+        var styleStarts: [Int] = []
+        var styleEnds: [Int] = []
+
+        /// `class`: the class name.
+        var className = ""
+
+        /// `linkStyle`: the edge indices as written (or `default`), where each is, and the curve.
+        var indices: [[UInt16]] = []
+        var indexStarts: [Int] = []
+        var indexEnds: [Int] = []
+        var interpolate: String?
+
+        /// `click`: a link, its target, a callback, its arguments, a tooltip.
+        var link: [UInt16]?
+        var linkTarget: String?
+        var callback: String?
+        var callbackArgs: [UInt16]?
+        var tooltip: String?
+        var isCallback = false
+
+        /// `accTitle` and `accDescr`: the value, trimmed.
+        var value: [UInt16]?
+
+        init(_ keyword: Tok) {
+            self.keyword = keyword
+        }
+    }
+
+    /// `STYLE SPACE idString SPACE stylesOpt`, `CLASSDEF SPACE idString SPACE stylesOpt`,
+    /// `CLASS SPACE idString SPACE idString`, or `LINKSTYLE SPACE (DEFAULT | numList) SPACE
+    /// [INTERPOLATE SPACE alphaNum [SPACE stylesOpt] | stylesOpt]`. Returns the separator (consumed).
+    private func parseStyleStatement() -> Token? {
+        let keyword = consume()
+        let st = StyleStatement(keyword.type)
+        pendingStyle = st
+        let name = slice(keyword.start, keyword.end)
+        if !expectSpace("a space after '\(name)'") { return nil }
+        if keyword.type == .LINKSTYLE {
+            let first = peek()
+            if first.type == .DEFAULT {
+                consume()
+                st.indices.append(Array("default".utf16))
+                st.indexStarts.append(first.start)
+                st.indexEnds.append(first.end)
+            } else {
+                // numList: NUM (COMMA NUM)*.
+                while true {
+                    let n = peek()
+                    if n.type != .NUM {
+                        failUnexpected(n, "an edge number or 'default' after 'linkStyle'")
+                        return nil
+                    }
+                    consume()
+                    st.indices.append(units(n.start, n.end))
+                    st.indexStarts.append(n.start)
+                    st.indexEnds.append(n.end)
+                    if peek().type != .COMMA { break }
+                    consume()
+                }
+            }
+            if !expectSpace("a space and styles after the edge numbers") { return nil }
+            if peek().type == .INTERPOLATE {
+                consume()
+                if !expectSpace("a space and a curve name after 'interpolate'") { return nil }
+                let a = peek()
+                if !isAlphaNumToken(a.type) {
+                    failUnexpected(a, "a curve name after 'interpolate'")
+                    return nil
+                }
+                let start = a.start
+                var end = consume().end
+                while isAlphaNumToken(peek().type) { end = consume().end }
+                st.interpolate = slice(start, end)
+                if peek().type == .SPACE {
+                    consume()
+                    if !parseStyles(st) { return nil }
+                }
+            } else if !parseStyles(st) {
+                return nil
+            }
+            return separator("a line break or ';' after the styles")
+        }
+        let target = peek()
+        if !isIdToken(target.type) {
+            failUnexpected(target, keyword.type == .CLASSDEF ? "a class name after 'classDef'" : "a node id after '\(name)'")
+            return nil
+        }
+        st.targetStart = target.start
+        st.targetEnd = parseIdString()
+        st.target = units(st.targetStart, st.targetEnd)
+        if keyword.type == .CLASS {
+            if !expectSpace("a space and a class name after the node ids") { return nil }
+            let c = peek()
+            if !isIdToken(c.type) {
+                failUnexpected(c, "a class name")
+                return nil
+            }
+            let cs = c.start
+            st.className = slice(cs, parseIdString())
+            return separator("a line break or ';' after the class name")
+        }
+        if !expectSpace("a space and styles after the id") { return nil }
+        if !parseStyles(st) { return nil }
+        return separator("a line break or ';' after the styles")
+    }
+
+    /// One or more id tokens; returns the end of the last.
+    private func parseIdString() -> Int {
+        var end = consume().end
+        while isIdToken(peek().type) { end = consume().end }
+        return end
+    }
+
+    /// Mermaid's alphaNumToken: what a callback name or a curve name is made of.
+    private func isAlphaNumToken(_ type: Tok) -> Bool {
+        switch type {
+        case .NUM, .UNICODE_TEXT, .NODE_STRING, .DIR, .DOWN, .MINUS, .COMMA, .COLON, .AMP, .BRKT, .MULT: return true
+        default: return false
+        }
+    }
+
+    /// Mermaid's styleComponent (its UNIT and PCT tokens are never lexed).
+    private func isStyleComponent(_ type: Tok) -> Bool {
+        switch type {
+        case .NUM, .NODE_STRING, .COLON, .SPACE, .BRKT, .STYLE: return true
+        default: return false
+        }
+    }
+
+    /// `stylesOpt`: declarations separated by commas, each one or more style components, as written.
+    private func parseStyles(_ st: StyleStatement) -> Bool {
+        while true {
+            let first = peek()
+            if !isStyleComponent(first.type) {
+                failUnexpected(first, "a style such as 'fill:#f9f'")
+                return false
+            }
+            var end = consume().end
+            while isStyleComponent(peek().type) { end = consume().end }
+            st.styles.append(slice(first.start, end))
+            st.styleStarts.append(first.start)
+            st.styleEnds.append(end)
+            if peek().type != .COMMA { return true }
+            consume()
+        }
+    }
+
+    private func expectSpace(_ what: String) -> Bool {
+        let t = peek()
+        if t.type == .SPACE {
+            consume()
+            return true
+        }
+        failUnexpected(t, what)
+        return false
+    }
+
+    /// A separator, consumed and returned; or a failure.
+    private func separator(_ what: String) -> Token? {
+        let t = peek()
+        if isSeparator(t.type) {
+            if t.type == .EOF && lexer.state() != .INITIAL {
+                failUnterminated(statementStart)
+                return nil
+            }
+            return consume()
+        }
+        failUnexpected(t, what)
+        return nil
+    }
+
+    /// `click id` and one of: `call name(args)` or `name`, each with an optional tooltip; `href "url"` or
+    /// `"url"`, with an optional tooltip and target. Mermaid's lexer takes the id up to the first white
+    /// space, and that one white space with it, so `click A  "u"` (two spaces) is an error, as there.
+    private func parseClickStatement() -> Token? {
+        consume()
+        let st = StyleStatement(.CLICK)
+        pendingStyle = st
+        let id = peek()
+        if id.type != .CLICK {
+            failUnexpected(id, "a node id after 'click'")
+            return nil
+        }
+        consume()
+        st.target = units(id.start, id.end)
+        st.targetStart = id.start
+        st.targetEnd = id.end
+        let t = peek()
+        if t.type == .CALLBACK {
+            consume()
+            let name = peek()
+            if name.type != .CALLBACKNAME {
+                failUnexpected(name, "a callback name after 'call'")
+                return nil
+            }
+            consume()
+            st.isCallback = true
+            st.callback = utf16String(FlowParser.jsTrim(units(name.start, name.end)))
+            if peek().type == .CALLBACKARGS {
+                let args = consume()
+                st.callbackArgs = units(args.start, args.end)
+            }
+            if peek().type == .EOF && lexer.state() != .INITIAL {
+                failUnterminated(statementStart)
+                return nil
+            }
+            if !optionalTooltip(st) { return nil }
+        } else if t.type == .HREF || t.type == .STR {
+            if t.type == .HREF { consume() }
+            let url = peek()
+            if url.type != .STR {
+                failUnexpected(url, "a link in quotes")
+                return nil
+            }
+            consume()
+            st.link = units(url.start, url.end)
+            if peek().type == .SPACE {
+                consume()
+                let u = peek()
+                if u.type == .STR {
+                    consume()
+                    st.tooltip = slice(u.start, u.end)
+                    if peek().type == .SPACE {
+                        consume()
+                        if !linkTarget(st) { return nil }
+                    }
+                } else if !linkTarget(st) {
+                    return nil
+                }
+            }
+        } else if isAlphaNumToken(t.type) {
+            let start = t.start
+            var end = consume().end
+            while isAlphaNumToken(peek().type) { end = consume().end }
+            st.isCallback = true
+            st.callback = slice(start, end)
+            if !optionalTooltip(st) { return nil }
+        } else {
+            failUnexpected(t, "'call', 'href', a link in quotes or a callback name")
+            return nil
+        }
+        return separator("a line break or ';' after the click statement")
+    }
+
+    /// `SPACE STR` after a callback: the tooltip.
+    private func optionalTooltip(_ st: StyleStatement) -> Bool {
+        if peek().type != .SPACE { return true }
+        consume()
+        let t = peek()
+        if t.type != .STR {
+            failUnexpected(t, "a tooltip in quotes")
+            return false
+        }
+        consume()
+        st.tooltip = slice(t.start, t.end)
+        return true
+    }
+
+    private func linkTarget(_ st: StyleStatement) -> Bool {
+        let t = peek()
+        if t.type != .LINK_TARGET {
+            failUnexpected(t, "a tooltip in quotes or a link target such as '_blank'")
+            return false
+        }
+        consume()
+        st.linkTarget = slice(t.start, t.end)
+        return true
+    }
+
+    /// `accTitle: value`, `accDescr: value` (each to the line end) or `accDescr { value }`. They need no
+    /// separator after them. Returns the token that ends the statement: the value, or for `accDescr {`
+    /// the keyword when there is no value. An `accDescr {` with no `}` takes the rest of the input and,
+    /// as in Mermaid, sets nothing; the statement is then not complete.
+    private func parseAccessibilityStatement() -> Token? {
+        let keyword = consume()
+        let st = StyleStatement(keyword.type)
+        pendingStyle = st
+        let valueType: Tok
+        switch keyword.type {
+        case .ACC_TITLE: valueType = .ACC_TITLE_VALUE
+        case .ACC_DESCR: valueType = .ACC_DESCR_VALUE
+        default: valueType = .ACC_DESCR_MULTILINE_VALUE
+        }
+        let v = peek()
+        if v.type != valueType {
+            // `accDescr {}` (or `accDescr {` at the end): no value, and Mermaid sets none.
+            if keyword.type == .ACC_DESCR_MULTILINE { return keyword }
+            if v.type == .EOF {
+                st.value = []
+                return Token(valueType, v.start, v.start)
+            }
+            failUnexpected(v, "a value")
+            return nil
+        }
+        consume()
+        // Mermaid sets no description from a block the input ends inside.
+        let unclosed = keyword.type == .ACC_DESCR_MULTILINE && peek().type == .EOF && lexer.state() == .ACC_DESCR_MULTILINE
+        st.value = unclosed ? nil : FlowParser.jsTrim(units(v.start, v.end))
+        return v
+    }
+
+    /// Applies the pending style, click or accessibility statement ended by `sep`.
+    private func commitStyleStatement(_ sep: Token) {
+        guard let st = pendingStyle else { return }
+        switch st.keyword {
+        case .STYLE:
+            // Mermaid's addVertex: a `style` on an id nothing has named yet makes the node.
+            if nodeIndex[st.target] == nil {
+                if nodes.count + 1 > limits.maxNodes {
+                    fatal(.tooManyNodes, "More than \(limits.maxNodes) nodes", st.targetStart, st.targetEnd, mode == .strict)
+                    return
+                }
+                nodeIndex[st.target] = nodes.count
+                let id = utf16String(st.target)
+                nodes.append(NodeEntry(id: id, key: st.target, label: id, shape: .rectangle, start: st.targetStart, end: st.targetEnd))
+            }
+            guard let n = nodeIndex[st.target], n >= 0 && n < nodes.count else {
+                fault = true
+                return
+            }
+            checkStyles(st)
+            nodes[n].styles.append(contentsOf: st.styles)
+        case .CLASSDEF:
+            addClassDef(st)
+        case .CLASS:
+            setClass(st.target, st.className)
+        case .LINKSTYLE:
+            if !commitLinkStyle(st) { return }
+        case .CLICK:
+            commitClick(st)
+        case .ACC_TITLE:
+            accTitle = utf16String(leadingTrimmed(st.value ?? []))
+        case .ACC_DESCR, .ACC_DESCR_MULTILINE:
+            if let v = st.value { accDescr = utf16String(descriptionLines(v)) }
+        default:
+            break
+        }
+        switch pendingKind {
+        case .accessibility:
+            // The value runs to the line end (or the `}`); the span takes the separator after it.
+            var end = min(sep.end, virtualNewline)
+            let complete: Bool
+            if st.keyword == .ACC_DESCR_MULTILINE {
+                complete = end < virtualNewline && char(end) == ch("}")
+                if complete { end += 1 }
+            } else {
+                complete = end < virtualNewline
+            }
+            if end < virtualNewline && (char(end) == ch("\n") || char(end) == ch(";")) { end += 1 }
+            addStatement(statementStart, end, .accessibility, complete)
+        default:
+            let end = sep.type == .EOF ? sep.start : sep.start + 1
+            addStatement(statementStart, end, pendingKind, sep.type != .EOF && sep.start < virtualNewline)
+        }
+    }
+
+    /// `MF4002` for each declaration merfolk reads but cannot draw. A warning in both modes.
+    private func checkStyles(_ st: StyleStatement) {
+        for i in 0..<st.styles.count {
+            checkStyle(st.styles[i], st.styleStarts.checked(i, or: 0, fault: &fault), st.styleEnds.checked(i, or: 0, fault: &fault))
+        }
+    }
+
+    private func checkStyle(_ declaration: String, _ start: Int, _ end: Int) {
+        guard let problem = ElementStyles.problem(declaration) else { return }
+        let r = trimmed(Token(.TEXT, start, end))
+        diagnostics.append(Diagnostic(code: .invalidStyleValue, severity: .warning, message: problem, range: range(r.start, r.end)))
+    }
+
+    /// Mermaid's addClass: the declarations joined with `,`, `\,` kept as a comma, split at the rest; for
+    /// each id (split at `,`), a new class or more declarations for an old one. A declaration that
+    /// mentions `color` is also a text style, with `fill` turned into `bgFill`. The declarations are the
+    /// text from the first style to the last, which only commas separate.
+    private func addClassDef(_ st: StyleStatement) {
+        var declarations: [[UInt16]] = []
+        var current: [UInt16] = []
+        let from = st.styleStarts.first ?? 0
+        let to = st.styleEnds.last ?? 0
+        var declarationStart = from
+        var i = from
+        while i < to {
+            let c = char(i)
+            if c == ch("\\") && i + 1 < to && char(i + 1) == ch(",") {
+                current.append(ch(","))
+                i += 2
+                continue
+            }
+            if c == ch(",") {
+                declarations.append(current)
+                checkStyle(utf16String(current), declarationStart, i)
+                current.removeAll()
+                declarationStart = i + 1
+            } else {
+                current.append(c)
+            }
+            i += 1
+        }
+        declarations.append(current)
+        checkStyle(utf16String(current), declarationStart, to)
+        for id in splitIds(st.target) {
+            let k: Int
+            if let existing = classDefIndex[id] {
+                k = existing
+            } else {
+                k = classDefIds.count
+                classDefIndex[id] = k
+                classDefIds.append(id)
+                classDefStyles.append([])
+                classDefTextStyles.append([])
+            }
+            guard k >= 0 && k < classDefStyles.count && k < classDefTextStyles.count else {
+                fault = true
+                return
+            }
+            for d in declarations {
+                if FlowSource.indexOf(d, "color", 0) >= 0 { classDefTextStyles[k].append(utf16String(replaceFirst(d, "fill", "bgFill"))) }
+                classDefStyles[k].append(utf16String(d))
+            }
+        }
+    }
+
+    /// `s` with the first `old` replaced by `new`, as JavaScript's `String.replace` with a string.
+    private func replaceFirst(_ s: [UInt16], _ old: String, _ new: String) -> [UInt16] {
+        let i = FlowSource.indexOf(s, old, 0)
+        if i < 0 { return s }
+        return Array(s[0..<i]) + Array(new.utf16) + Array(s[(i + old.utf16.count)...])
+    }
+
+    /// JavaScript's `ids.split(',')`.
+    private func splitIds(_ ids: [UInt16]) -> [[UInt16]] {
+        var out: [[UInt16]] = []
+        var start = 0
+        while true {
+            let comma = FlowSource.indexOf(ids, ch(","), start)
+            if comma < 0 {
+                out.append(Array(ids[min(start, ids.count)...]))
+                return out
+            }
+            out.append(Array(ids[start..<comma]))
+            start = comma + 1
+        }
+    }
+
+    /// Mermaid's setClass: for each id (split at `,`), the class goes to the node with that id, the edge with
+    /// that Mermaid id, and the subgraph with that id once its `end` has been read.
+    private func setClass(_ ids: [UInt16], _ className: String) {
+        for id in splitIds(ids) {
+            if let n = nodeIndex[id] {
+                if n >= 0 && n < nodes.count { nodes[n].classes.append(className) } else { fault = true }
+            }
+            if let e = edgeDbIndex[id] {
+                if e >= 0 && e < edgeClasses.count { edgeClasses[e].append(className) } else { fault = true }
+            }
+            if let c = clusterIndex[id] { cluster(c).classes.append(className) }
+        }
+    }
+
+    /// Mermaid's updateLinkInterpolate, then updateLink, for each index in order. An index past the last
+    /// edge so far (or written with a leading zero, which JavaScript does not read as one) is an error
+    /// there: strict mode stops; lenient mode applies the indices before it and skips the rest.
+    private func commitLinkStyle(_ st: StyleStatement) -> Bool {
+        let interpolate = st.interpolate
+        for pass in 0...1 {
+            if pass == 0 && interpolate == nil { continue }
+            if pass == 1 && st.styles.isEmpty { continue }
+            for k in 0..<st.indices.count {
+                let word = st.indices[k]
+                if word == Array("default".utf16) {
+                    if pass == 0 { defaultInterpolate = interpolate } else { defaultEdgeStyles = st.styles }
+                    continue
+                }
+                let index = edgeIndex(word)
+                if index < 0 || index >= edges.count {
+                    let message = "linkStyle names edge \(utf16String(word)), but the diagram has \(edges.count) "
+                        + (edges.count == 1 ? "edge" : "edges") + " before it (numbered from 0)"
+                    problem(.linkStyleOutOfRange, message, st.indexStarts.checked(k, or: 0, fault: &fault), st.indexEnds.checked(k, or: 0, fault: &fault))
+                    if stopped { return false }
+                    // Lenient: the statement is kept as far as it got.
+                    if pass == 1 { checkStyles(st) }
+                    return true
+                }
+                if pass == 0 {
+                    edgeInterpolate.checkedSet(index, interpolate, fault: &fault)
+                } else {
+                    var styles = st.styles
+                    var fill = false
+                    for d in styles where d.utf16.starts(with: "fill".utf16) {
+                        fill = true
+                    }
+                    if !fill { styles.append("fill:none") }
+                    edgeStyles.checkedSet(index, styles, fault: &fault)
+                }
+            }
+        }
+        checkStyles(st)
+        return true
+    }
+
+    /// A `linkStyle` index as JavaScript reads `edges["n"]`: digits with no leading zero, or -1.
+    private func edgeIndex(_ word: [UInt16]) -> Int {
+        if word.isEmpty || (word.count > 1 && word[0] == ch("0")) || word.count > 9 { return -1 }
+        var v = 0
+        for c in word {
+            if !CharClasses.isDigit(c) { return -1 }
+            v = v * 10 + Int(c - ch("0"))
+        }
+        return v
+    }
+
+    /// Mermaid's setLink or setClickEvent, then setTooltip, for each id (split at `,`).
+    private func commitClick(_ st: StyleStatement) {
+        for id in splitIds(st.target) {
+            guard let n = nodeIndex[id] else { continue }
+            guard n >= 0 && n < nodes.count else {
+                fault = true
+                continue
+            }
+            nodes[n].clicked = true
+            if st.isCallback {
+                nodes[n].callback = st.callback
+                nodes[n].callbackArgs = CallbackArgs.split(st.callbackArgs, utf16String(id))
+            } else {
+                nodes[n].link = LinkUrl.format(st.link ?? [])
+                nodes[n].linkTarget = st.linkTarget
+            }
+        }
+        setClass(st.target, "clickable")
+        if let tooltip = st.tooltip {
+            for id in splitIds(st.target) { tooltips[id] = tooltip }
+        }
+    }
+
+    /// commonDb's setAccTitle: leading white space removed.
+    private func leadingTrimmed(_ s: [UInt16]) -> [UInt16] {
+        var i = 0
+        while i < s.count && CharClasses.isJsSpace(s[i]) { i += 1 }
+        return Array(s[i...])
+    }
+
+    /// commonDb's setAccDescription: white space after each line break removed.
+    private func descriptionLines(_ s: [UInt16]) -> [UInt16] {
+        var out: [UInt16] = []
+        out.reserveCapacity(s.count)
+        var i = 0
+        while i < s.count {
+            let c = s[i]
+            out.append(c)
+            i += 1
+            if c == ch("\n") {
+                while i < s.count && CharClasses.isJsSpace(s[i]) { i += 1 }
+            }
+        }
+        return out
+    }
+
+    // ---- Configuration ----
+
+    /// The frontmatter and directives: their problems first (in strict mode an `MF1006` or `MF2004` stops
+    /// the parse), then the source theme colours checked as the views will resolve them (`MF4001`).
+    private func readConfig(_ s: FlowSource) {
+        if s.frontmatter == nil && s.directives.isEmpty { return }
+        let reader = ConfigReader(source, s)
+        reader.read()
+        for p in reader.problems {
+            let r = s.originalRange(min(p.start, source.count), min(max(p.start, p.end), source.count))
+            if p.severity == .error {
+                problemAt(p.code, p.message, r)
+                if stopped { return }
+            } else {
+                diagnostics.append(Diagnostic(code: p.code, severity: p.severity, message: p.message, range: r))
+            }
+        }
+        config = reader.config()
+        title = reader.title
+        let variables = config.themeVariables
+        if variables.isEmpty { return }
+        var overrides: [ThemeOverride] = []
+        for v in variables { overrides.append(ThemeOverride(v.name, v.value, range: v.range)) }
+        // Where Mermaid's parse throws on a value, strict mode rejects the source; otherwise a warning.
+        var rejected = Set<SourceRange>() // lookup only, never iterated
+        for i in ThemeResolver.rejectedByMermaid(overrides) where i < overrides.count { rejected.insert(overrides[i].range) }
+        var seen = Set<Diagnostic>() // lookup only, never iterated
+        for dark in [false, true] {
+            for d in ThemeResolver.resolve(dark, [], overrides).diagnostics {
+                if !seen.insert(d).inserted { continue }
+                if rejected.contains(d.range) {
+                    problemAt(d.code, d.message, d.range)
+                    if stopped { return }
+                } else {
+                    diagnostics.append(d)
+                }
+            }
+        }
     }
 
     // ---- Subgraphs ----
@@ -1145,7 +1943,12 @@ final class FlowParser {
             fatal(.subgraphsTooDeep, message, statementStart, pendingHeaderEnd, mode == .strict)
             return
         }
-        blocks.append(Block(pendingId, pendingTitle, name, statementStart, pendingHeaderEnd, false))
+        if let markdown = pendingTitleMarkdown {
+            let drawn = MarkdownLabel.parse(FlowParser.cleanLabel(Array(markdown.utf16)))
+            blocks.append(Block(pendingId, drawn.text, name, statementStart, pendingHeaderEnd, false, markdown, drawn.spans))
+        } else {
+            blocks.append(Block(pendingId, pendingTitle, name, statementStart, pendingHeaderEnd, false))
+        }
         openDepth += 1
         let end = sep.type == .EOF ? sep.start : sep.start + 1
         addStatement(statementStart, end, .subgraph, sep.type != .EOF && sep.start < virtualNewline)
@@ -1228,7 +2031,11 @@ final class FlowParser {
         if let existing {
             entry = cluster(existing)
         } else {
-            entry = ClusterEntry(id, b.title, b.direction, b.start, after)
+            // `flowchart.inheritDir`: a subgraph without a `direction` takes the diagram's.
+            let dir = b.direction ?? (config.inheritDir ? direction : nil)
+            entry = ClusterEntry(id, b.title, dir, b.start, after)
+            entry.markdown = b.markdown
+            entry.spans = b.spans
             clusters.append(entry)
             clusterIndex[id] = index
         }

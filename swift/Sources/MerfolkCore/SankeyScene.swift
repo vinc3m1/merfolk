@@ -169,8 +169,9 @@ enum SankeyScene {
         let modelLink: [Int]
     }
 
-    /// The layout of `model`'s kept links in a `width` × `height` extent with node gap `padding`.
-    private static func layout(_ model: SankeyModel, _ kept: [Bool], _ width: Double, _ height: Double, _ padding: Double) -> Laid {
+    /// The layout of `model`'s kept links in a `width` × `height` extent with node gap `padding`,
+    /// charging `control` as it sorts; nil when `control` says stop.
+    private static func layout(_ model: SankeyModel, _ kept: [Bool], _ width: Double, _ height: Double, _ padding: Double, _ control: Control) -> Laid? {
         var src: [Int] = []
         var tgt: [Int] = []
         var value: [Double] = []
@@ -183,8 +184,8 @@ enum SankeyScene {
             index.append(k)
         }
         let s = model.settings
-        let layout = SankeyLayout(model.nodes.count, src, tgt, value, s.alignment, s.nodeWidth, padding, 0.0, 0.0, width, height)
-        layout.run()
+        let layout = SankeyLayout(model.nodes.count, src, tgt, value, s.alignment, s.nodeWidth, padding, 0.0, 0.0, width, height, control)
+        if !layout.run() { return nil }
         return Laid(layout: layout, modelLink: index)
     }
 
@@ -234,7 +235,7 @@ enum SankeyScene {
         let n = model.nodes.count
         if !control.charge(n + model.links.count * SankeyLayout.iterations + 8) { return nil }
         let padding = s.nodePadding + (s.showValues ? valuePadding : 0.0)
-        var laid = layout(model, kept, s.width, s.height, padding)
+        guard var laid = layout(model, kept, s.width, s.height, padding, control) else { return nil }
         var l = laid.layout
         var central = centralLayer(l, n)
         var texts: [String] = []
@@ -253,7 +254,8 @@ enum SankeyScene {
         if policy == .adaptive && budget != Double.infinity && authoredWidth > budget && n > 0 {
             let w = viewport.widthClass.floor
             var again = false
-            let fit = try self.fit(model, kept, measurer, texts, w, padding, &again)
+            let fit = try self.fit(model, kept, measurer, texts, w, padding, &again, control)
+            if control.stopReason != nil { return nil }
             if again { rounds += 1 }
             if let fit {
                 laid = fit.laid
@@ -529,15 +531,15 @@ enum SankeyScene {
     /// next column (the last column's before the canvas's edge, the chart's extent narrowed to leave it
     /// as much), the node gap as tall as the tallest label and the chart tall enough for the gaps to take
     /// at most half of its most crowded column. Nil when the room is under `minRoom` or a label does
-    /// not fit it.
+    /// not fit it, or when `control` says stop.
     private static func fit(
         _ model: SankeyModel, _ kept: [Bool], _ measurer: any TextMeasurer, _ texts: [String], _ width: Double, _ padding: Double,
-        _ measuredAgain: inout Bool
+        _ measuredAgain: inout Bool, _ control: Control
     ) throws -> Fit? {
         let s = model.settings
         let n = model.nodes.count
         // The number of columns depends only on the links: a first layout gives it.
-        let first = layout(model, kept, width, s.height, padding).layout
+        guard let first = layout(model, kept, width, s.height, padding, control)?.layout else { return nil }
         let columns = first.columns.count
         // Every label right of its column, the last column's past the chart, all rooms the same: the
         // chart's extent leaves the last column's labels as much room as a gap leaves the others.
@@ -560,7 +562,8 @@ enum SankeyScene {
         for c in first.columns where c.count > crowded { crowded = c.count }
         let needed = 2.0 * Double(crowded - 1) * fittedPadding
         let height = needed > s.height ? needed : s.height
-        return Fit(laid: layout(model, kept, extent, height, fittedPadding), requests: requests, measured: measured)
+        guard let laid = layout(model, kept, extent, height, fittedPadding, control) else { return nil }
+        return Fit(laid: laid, requests: requests, measured: measured)
     }
 
     /// `EstimatedSize.of` for `model`: the scene's size with each label counted by the test measurer,

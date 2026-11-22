@@ -149,6 +149,22 @@ struct SankeySceneTests {
         #expect(none.first?.color == .literal(Rgba(0, 0, 0, 0)))
     }
 
+    @Test func theRelaxationIsChargedAndAWorkBudgetStopsIt() throws {
+        // A star: d3 re-sorts the hub's 500 links after each leaf moves, work the links alone do not count.
+        var source = "sankey\n"
+        for i in 0..<500 { source += "Hub,T" + String(i) + "," + String(i % 7 + 1) + "\n" }
+        guard let model = Merfolk().parse(source).model else { throw Failure(description: "no model") }
+        let whole = Control()
+        #expect(Merfolk().scene(model, TestTextMeasurer(), control: whole).scene != nil)
+        #expect(whole.workUsed == Self.wholeStarUnits)
+        let cut = Control(workBudget: 100_000)
+        #expect(Merfolk().scene(model, TestTextMeasurer(), control: cut).scene == nil)
+        #expect(cut.stopReason == .workBudget)
+    }
+
+    /// The star's units, the same in Kotlin.
+    private static let wholeStarUnits = 1_519_030
+
     @Test func valuesThatAreNotNumbersStillDraw() throws {
         // Every value 0, NaN or infinite: d3's arithmetic gives no numbers; merfolk lays them out as 0.
         for source in ["sankey\nA,B,0\n", "sankey\nA,B,abc\nB,C,1e400\n"] {

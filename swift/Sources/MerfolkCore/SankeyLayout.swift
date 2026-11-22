@@ -16,6 +16,11 @@
 // not finite is laid out as 0; with one column the column step is 0 (d3 divides by zero); a scale
 // (`ky`) that is not finite (every value 0) is 0. Circular links (d3 throws `circular link`) never get
 // here: the scene leaves out each link that would close a loop first.
+//
+// Work: d3 sorts the link lists of a node's neighbours after every move, so the relaxation's cost
+// grows with the squares of the degrees, not with the links. Each sort charges `control` the length
+// of the list it sorts, plus one, after each node's reordering and each column's; when the charge
+// fails, the layout stops where it is and `run` says so.
 
 final class SankeyLayout {
     /// The number of nodes.
@@ -57,6 +62,13 @@ final class SankeyLayout {
 
     private var py: Double
 
+    /// Charged as the relaxation sorts; nil charges nothing.
+    private let control: Control?
+
+    /// Units sorted since the last charge, and whether a charge has failed.
+    private var pending = 0
+    private var stopped = false
+
     static let iterations = 6
 
     /// 0.99 raised to the power i, for i from 0 to 5, as V8 computes it.
@@ -64,9 +76,10 @@ final class SankeyLayout {
 
     init(
         _ n: Int, _ linkSource: [Int], _ linkTarget: [Int], _ linkValue: [Double], _ alignment: SankeyAlignment, _ dx: Double, _ dy: Double,
-        _ x0: Double, _ y0: Double, _ x1: Double, _ y1: Double
+        _ x0: Double, _ y0: Double, _ x1: Double, _ y1: Double, _ control: Control? = nil
     ) {
         self.n = n
+        self.control = control
         self.linkSource = linkSource
         self.linkTarget = linkTarget
         self.alignment = alignment
@@ -106,13 +119,27 @@ final class SankeyLayout {
         targetLinks = into
     }
 
-    /// Runs d3's `sankey()`: values, depths, heights, columns, breadths, link breadths.
-    func run() {
+    /// Runs d3's `sankey()`: values, depths, heights, columns, breadths, link breadths. False when
+    /// `control` said stop, leaving the layout unfinished.
+    @discardableResult
+    func run() -> Bool {
         computeNodeValues()
         computeNodeDepths()
         computeNodeHeights()
         computeNodeBreadths()
+        if stopped { return false }
         computeLinkBreadths()
+        return true
+    }
+
+    /// Charges the units sorted since the last charge; false once a charge has failed.
+    private func charge() -> Bool {
+        if stopped { return false }
+        guard let c = control else { return true }
+        let units = pending
+        pending = 0
+        if !c.charge(units) { stopped = true }
+        return !stopped
     }
 
     private func source(_ k: Int) -> Int { linkSource[k] }
@@ -220,10 +247,13 @@ final class SankeyLayout {
         for c in columns where c.count > longest { longest = c.count }
         py = SankeyLayout.jsMin(dy, (y1 - y0) / Double(longest - 1))
         initializeNodeBreadths()
+        if !charge() { return }
         for i in 0..<SankeyLayout.iterations {
+            if stopped { return }
             let alpha = SankeyLayout.alpha[i]
             let beta = SankeyLayout.jsMax(1.0 - alpha, Double(i + 1) / Double(SankeyLayout.iterations))
             relaxRightToLeft(alpha, beta)
+            if stopped { return }
             relaxLeftToRight(alpha, beta)
         }
     }
@@ -256,6 +286,7 @@ final class SankeyLayout {
                 ny1[i] += y * Double(j + 1)
             }
             reorderLinks(nodes)
+            if !charge() { return }
         }
     }
 
@@ -278,9 +309,11 @@ final class SankeyLayout {
                 ny0[target] += d
                 ny1[target] += d
                 reorderNodeLinks(target)
+                if !charge() { return }
             }
             sortByBreadth(c)
             resolveCollisions(columns[c], beta)
+            if !charge() { return }
         }
     }
 
@@ -303,9 +336,11 @@ final class SankeyLayout {
                 ny0[source] += d
                 ny1[source] += d
                 reorderNodeLinks(source)
+                if !charge() { return }
             }
             sortByBreadth(c)
             resolveCollisions(columns[c], beta)
+            if !charge() { return }
         }
     }
 
@@ -409,6 +444,7 @@ final class SankeyLayout {
     /// `ascendingTargetBreadth`: the targets' `y0`, then the link index where `||` reaches it (0 or NaN).
     private func sortSourceLinks(_ i: Int) {
         var list = sourceLinks[i]
+        pending += list.count + 1
         let top = ny0
         let tgt = linkTarget
         StableSort.sort(&list, 0, list.count) { a, b in SankeyLayout.order(top[tgt[a]] - top[tgt[b]], a - b) }
@@ -418,6 +454,7 @@ final class SankeyLayout {
     /// `ascendingSourceBreadth`.
     private func sortTargetLinks(_ i: Int) {
         var list = targetLinks[i]
+        pending += list.count + 1
         let top = ny0
         let src = linkSource
         StableSort.sort(&list, 0, list.count) { a, b in SankeyLayout.order(top[src[a]] - top[src[b]], a - b) }
@@ -427,6 +464,7 @@ final class SankeyLayout {
     /// `ascendingBreadth` on column `c`'s nodes: `a.y0 - b.y0`, NaN counting as equal.
     private func sortByBreadth(_ c: Int) {
         var list = columns[c]
+        pending += list.count + 1
         let top = ny0
         StableSort.sort(&list, 0, list.count) { a, b in SankeyLayout.order(top[a] - top[b], 0) }
         columns[c] = list

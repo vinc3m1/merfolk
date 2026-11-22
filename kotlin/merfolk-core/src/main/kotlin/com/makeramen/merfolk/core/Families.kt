@@ -5,9 +5,10 @@ package com.makeramen.merfolk.core
 // Each family has its own entry points in its own file (FlowParser and the flowchart's planner and
 // scene for flowcharts; SequenceFamily.kt, StateFamily.kt, ClassFamily.kt, ErFamily.kt,
 // PieFamily.kt, GanttFamily.kt, MindmapFamily.kt, TimelineFamily.kt, GitGraphFamily.kt,
-// JourneyFamily.kt and QuadrantFamily.kt for the others), and its model in its own file
-// (FlowchartModel.kt, SequenceModel.kt, StateModel.kt, ClassModel.kt, ErModel.kt, PieModel.kt,
-// GanttModel.kt, MindmapModel.kt, TimelineModel.kt, GitGraphModel.kt, JourneyModel.kt, QuadrantModel.kt).
+// JourneyFamily.kt, QuadrantFamily.kt, XyChartFamily.kt and RadarFamily.kt for the others), and its
+// model in its own file (FlowchartModel.kt, SequenceModel.kt, StateModel.kt, ClassModel.kt, ErModel.kt,
+// PieModel.kt, GanttModel.kt, MindmapModel.kt, TimelineModel.kt, GitGraphModel.kt, JourneyModel.kt,
+// QuadrantModel.kt, XyChartModel.kt, RadarModel.kt).
 // Everything is wired here and in the sealed DiagramModel, so a family adds code to its own files and a
 // line here.
 
@@ -36,6 +37,8 @@ internal object Families {
             DiagramFamily.GIT_GRAPH -> GitGraphFamily.parse(ParseContext(source, mode, limits, control, src, detected))
             DiagramFamily.JOURNEY -> JourneyFamily.parse(ParseContext(source, mode, limits, control, src, detected))
             DiagramFamily.QUADRANT -> QuadrantFamily.parse(ParseContext(source, mode, limits, control, src, detected))
+            DiagramFamily.XY_CHART -> XyChartFamily.parse(ParseContext(source, mode, limits, control, src, detected))
+            DiagramFamily.RADAR -> RadarFamily.parse(ParseContext(source, mode, limits, control, src, detected))
             null -> {
                 // The type's own config key, if it has one, is where its settings would be.
                 val id = detected.mermaidId
@@ -67,6 +70,8 @@ internal object Families {
         is GitGraphModel -> GitGraphFamily.scene(model, measurer, theme, control, viewport, noTranscript(policy), prior)
         is JourneyModel -> JourneyFamily.scene(model, measurer, theme, control, viewport, noTranscript(policy), prior)
         is QuadrantModel -> QuadrantFamily.scene(model, measurer, theme, control, viewport, noTranscript(policy), prior)
+        is XyChartModel -> XyChartFamily.scene(model, measurer, theme, control, viewport, noTranscript(policy), prior)
+        is RadarModel -> RadarFamily.scene(model, measurer, theme, control, viewport, noTranscript(policy), prior)
     }
 
     /** The size guess for [model] laid out for [viewport] under [policy], before it is fitted to a width. */
@@ -83,6 +88,8 @@ internal object Families {
         is GitGraphModel -> GitGraphFamily.estimate(model, viewport, noTranscript(policy))
         is JourneyModel -> JourneyFamily.estimate(model, viewport, noTranscript(policy))
         is QuadrantModel -> QuadrantFamily.estimate(model, viewport, noTranscript(policy))
+        is XyChartModel -> XyChartFamily.estimate(model, viewport, noTranscript(policy))
+        is RadarModel -> RadarFamily.estimate(model, viewport, noTranscript(policy))
     }
 
     /** Only sequence diagrams have a transcript: the other families draw [LayoutPolicy.TRANSCRIPT] as [LayoutPolicy.ADAPTIVE]. */
@@ -107,9 +114,11 @@ internal object Families {
         is MindmapModel -> MindmapFamily.withDirection(model, direction)
         is TimelineModel -> TimelineFamily.withDirection(model, direction)
         is GitGraphModel -> GitGraphFamily.withDirection(model, direction)
-        // Nor do user journeys and quadrant charts.
+        // Nor do user journeys, quadrant charts, XY charts and radar charts.
         is JourneyModel -> model
         is QuadrantModel -> model
+        is XyChartModel -> model
+        is RadarModel -> model
     }
 
     /** Whether [family] parses its diagrams yet (each stub family's `SUPPORTED`; flowcharts always). */
@@ -126,13 +135,15 @@ internal object Families {
         DiagramFamily.GIT_GRAPH -> GitGraphFamily.SUPPORTED
         DiagramFamily.JOURNEY -> JourneyFamily.SUPPORTED
         DiagramFamily.QUADRANT -> QuadrantFamily.SUPPORTED
+        DiagramFamily.XY_CHART -> XyChartFamily.SUPPORTED
+        DiagramFamily.RADAR -> RadarFamily.SUPPORTED
     }
 
     /** Every family's own diagnostic codes, in registry order (the shared ones are in [DiagnosticCode.ALL] first). */
     val familyCodes: List<DiagnosticCode>
         get() = SequenceFamily.CODES + StateFamily.CODES + ClassFamily.CODES + ErFamily.CODES + PieFamily.CODES +
             GanttFamily.CODES + MindmapFamily.CODES + TimelineFamily.CODES + GitGraphFamily.CODES + JourneyFamily.CODES +
-            QuadrantFamily.CODES
+            QuadrantFamily.CODES + XyChartFamily.CODES + RadarFamily.CODES
 
     /** The flowchart's stages 3 to 5: the planner, then the scene builder. */
     private fun flowchartScene(

@@ -385,14 +385,14 @@ package func layered(_ nodes: [LNode], _ edges: [LEdge], _ opt: LayeredOptions, 
     orient(nodes, edges)
     rank(nodes, edges, step)
 
-    var span = [Int](repeating: 0, count: m)
+    var span = [Int].filled(0, m)
     var dummies = 0
     for ei in 0..<m {
         let e = edges[ei]
         span[ei] = abs(nodes[e.head].rank - nodes[e.tail].rank)
         if span[ei] > 1 { dummies += span[ei] - 1 }
     }
-    var direct = [Bool](repeating: false, count: m)
+    var direct = [Bool].filled(false, m)
     if dummies > MAX_DUMMIES {
         var longest: [Int] = []
         for ei in 0..<m where span[ei] > 1 { longest.append(ei) }
@@ -406,10 +406,10 @@ package func layered(_ nodes: [LNode], _ edges: [LEdge], _ opt: LayeredOptions, 
     }
 
     let n = real + dummies
-    var W = [Double](repeating: 0.0, count: n)
-    var H = [Double](repeating: 0.0, count: n)
-    var KIND = [Int](repeating: 0, count: n)
-    var RANK = [Int](repeating: 0, count: n)
+    var W = [Double].filled(0.0, n)
+    var H = [Double].filled(0.0, n)
+    var KIND = [Int].filled(0, n)
+    var RANK = [Int].filled(0, n)
     var maxRank = 0
     for i in 0..<real {
         let node = nodes[i]
@@ -424,22 +424,22 @@ package func layered(_ nodes: [LNode], _ edges: [LEdge], _ opt: LayeredOptions, 
     var segments = 0
     for ei in 0..<m where !direct[ei] { segments += span[ei] }
     try work.charge(n + segments)
-    var EF = [Int](repeating: 0, count: segments)
-    var ET = [Int](repeating: 0, count: segments)
-    var EFD = [Double](repeating: 0.0, count: segments)
-    var ETD = [Double](repeating: 0.0, count: segments)
-    var firstDummy = [Int](repeating: -1, count: m)
+    var EF = [Int].filled(0, segments)
+    var ET = [Int].filled(0, segments)
+    var EFD = [Double].filled(0.0, segments)
+    var ETD = [Double].filled(0.0, segments)
+    var firstDummy = [Int].filled(-1, m)
     // Which way the edges with a label in each rank head: 1 down, 2 up, 3 both.
-    var heads = [Int](repeating: 0, count: maxRank + 1)
-    var labelNode = [Int](repeating: -1, count: m)
+    var heads = [Int].filled(0, maxRank + 1)
+    var labelNode = [Int].filled(-1, m)
     var spans = false
     for i in 0..<real where nodes[i].span > 0 && nodes[i].kind == Kind.NODE { spans = true }
     // What each segment's end is to the node it meets, for the ends that may move along the node's side.
-    var EFK: [Int]? = spans ? [Int](repeating: 0, count: segments) : nil
-    var ETK: [Int]? = spans ? [Int](repeating: 0, count: segments) : nil
-    var firstSeg = [Int](repeating: -1, count: m)
-    var lastSeg = [Int](repeating: -1, count: m)
-    var KEY = [Double](repeating: Double.nan, count: n)
+    var EFK: [Int]? = spans ? [Int].filled(0, segments) : nil
+    var ETK: [Int]? = spans ? [Int].filled(0, segments) : nil
+    var firstSeg = [Int].filled(-1, m)
+    var lastSeg = [Int].filled(-1, m)
+    var KEY = [Double].filled(Double.nan, n)
     for i in 0..<real { KEY[i] = nodes[i].key }
     var offsets = false
     do {
@@ -510,7 +510,7 @@ package func layered(_ nodes: [LNode], _ edges: [LEdge], _ opt: LayeredOptions, 
     if let groups {
         let of = groups.of
         let parent = groups.parent
-        var grp = [Int](repeating: 0, count: n)
+        var grp = [Int].filled(0, n)
         for i in 0..<real { grp[i] = of[i] }
         func depth(_ start: Int) -> Int {
             var gr = start
@@ -551,8 +551,8 @@ package func layered(_ nodes: [LNode], _ edges: [LEdge], _ opt: LayeredOptions, 
         GRP = grp
     }
 
-    var succStart = [Int](repeating: 0, count: n + 1)
-    var predStart = [Int](repeating: 0, count: n + 1)
+    var succStart = [Int].filled(0, n + 1)
+    var predStart = [Int].filled(0, n + 1)
     for e in 0..<segments {
         succStart[EF[e] + 1] += 1
         predStart[ET[e] + 1] += 1
@@ -561,8 +561,8 @@ package func layered(_ nodes: [LNode], _ edges: [LEdge], _ opt: LayeredOptions, 
         succStart[i + 1] += succStart[i]
         predStart[i + 1] += predStart[i]
     }
-    var succE = [Int](repeating: 0, count: segments)
-    var predE = [Int](repeating: 0, count: segments)
+    var succE = [Int].filled(0, segments)
+    var predE = [Int].filled(0, segments)
     do {
         var sf = Array(succStart[0..<n])
         var pf = Array(predStart[0..<n])
@@ -574,22 +574,22 @@ package func layered(_ nodes: [LNode], _ edges: [LEdge], _ opt: LayeredOptions, 
         }
     }
 
-    var layerStart = [Int](repeating: 0, count: maxRank + 2)
+    var layerStart = [Int].filled(0, maxRank + 2)
     for i in 0..<n { layerStart[RANK[i] + 1] += 1 }
     for r in 0...maxRank { layerStart[r + 1] += layerStart[r] }
-    var order = [Int](repeating: 0, count: n)
-    var pos = [Int](repeating: 0, count: n)
+    var order = [Int].filled(0, n)
+    var pos = [Int].filled(0, n)
 
     // Initial order: depth-first from the top so that subtrees start out contiguous.
     do {
-        var byRank = [Int](repeating: 0, count: n)
+        var byRank = [Int].filled(0, n)
         var fill = Array(layerStart[0..<(maxRank + 1)])
         for i in 0..<n {
             byRank[fill[RANK[i]]] = i
             fill[RANK[i]] += 1
         }
         for r in 0...maxRank { fill[r] = layerStart[r] }
-        var visited = [Bool](repeating: false, count: n)
+        var visited = [Bool].filled(false, n)
         var stack: [Int] = []
         for k in 0..<n {
             if visited[byRank[k]] { continue }
@@ -612,7 +612,7 @@ package func layered(_ nodes: [LNode], _ edges: [LEdge], _ opt: LayeredOptions, 
 
     // `layer.sort((a, b) => key(a) - key(b) || index.get(a) - index.get(b))`, with the index as
     // each node's place in the rank before sorting.
-    var rankKeys = [Double](repeating: 0.0, count: n)
+    var rankKeys = [Double].filled(0.0, n)
     func sortLayer(_ r: Int) {
         let s = layerStart[r]
         let e = layerStart[r + 1]
@@ -656,7 +656,7 @@ package func layered(_ nodes: [LNode], _ edges: [LEdge], _ opt: LayeredOptions, 
         }
     }
     // Preserve port order to avoid crossings outside the group.
-    var fixed = [Int](repeating: 0, count: maxRank + 1)
+    var fixed = [Int].filled(0, maxRank + 1)
     for r in [0, maxRank] { if sortRank(r, true) { fixed[r] = 1 } }
     // Swift: takes the order and the positions to fill, since once `g` is built they live in `g`.
     func setPositions(_ order: [Int], _ pos: inout [Int]) {
@@ -732,16 +732,16 @@ package func layered(_ nodes: [LNode], _ edges: [LEdge], _ opt: LayeredOptions, 
     // A rank that holds nothing but the bends of edges is only there because some other edge has a
     // label or a twin. Its bends move onto the straight line between the ends of their edges, and
     // one that gets there is left out of the route, so that the edge is drawn as a single curve.
-    var onLine = [Bool](repeating: false, count: n)
+    var onLine = [Bool].filled(false, n)
     if let empty, !opt.tracks { straighten(g, &xs, empty, firstDummy, span, opt.apart ? 0.0 : opt.edgeSep, &onLine) }
     if !opt.tracks { pastLabels(g, &xs, firstDummy, span, opt.edgeSep, &onLine) }
     // An edge is cut where it passes a rank that holds something, and each piece crosses one gap.
     // With `tracks`, every piece that does not run straight gets a track to run across on at
     // right angles. Otherwise, where edges spread along their nodes, a piece gets one only if it
     // needs a level to turn onto. `pieceStart` gives every edge's run of pieces.
-    var pieceStart = [Int](repeating: 0, count: m + 1)
+    var pieceStart = [Int].filled(0, m + 1)
     let pieces: Pieces? = opt.tracks || (EFK != nil && !opt.straight) ? Pieces() : nil
-    var trackCount = [Int](repeating: 0, count: maxRank + 1)
+    var trackCount = [Int].filled(0, maxRank + 1)
     if let pieces {
         for ei in 0..<m {
             pieceStart[ei] = pieces.from.count
@@ -791,21 +791,21 @@ package func layered(_ nodes: [LNode], _ edges: [LEdge], _ opt: LayeredOptions, 
     let startRanks = portOnly(0, Kind.START_PORT) ? step : 0
     let endRanks = portOnly(maxRank, Kind.END_PORT) ? step : 0
     // The longest way across that any edge travels in the gap below each rank.
-    var run = [Double](repeating: 0.0, count: maxRank + 1)
+    var run = [Double].filled(0.0, maxRank + 1)
     for e in 0..<segments {
         let across = (xs[EF[e]] + g.EFD[e] - xs[ET[e]] - g.ETD[e]).magnitude
         if across > run[RANK[EF[e]]] { run[RANK[EF[e]]] = across }
     }
-    var bandTop = [Double](repeating: 0.0, count: maxRank + 1)
-    var bandBottom = [Double](repeating: 0.0, count: maxRank + 1)
+    var bandTop = [Double].filled(0.0, maxRank + 1)
+    var bandBottom = [Double].filled(0.0, maxRank + 1)
     func usual(_ r: Int) -> Double { (r < startRanks || r >= maxRank - endRanks ? opt.portSep : opt.rankSep) / Double(step) }
     // The room under each rank. Edges that are not cut into pieces need more where they run far across.
-    var gapUnder = [Double](repeating: 0.0, count: maxRank + 1)
+    var gapUnder = [Double].filled(0.0, maxRank + 1)
     for r in 0..<maxRank {
         gapUnder[r] = pieces != nil ? usual(r) : Js.max(usual(r), Js.min((MAX_GAP * opt.rankSep) / Double(step), run[r] * MIN_SLOPE))
     }
     // A rank between two ranks of nodes, which holds labels and bends only.
-    var between = [Int](repeating: 1, count: maxRank + 1)
+    var between = [Int].filled(1, maxRank + 1)
     for i in 0..<real { between[RANK[i]] = 0 }
     for r in stride(from: 1, to: maxRank, by: 1) {
         if opt.tracks || between[r] == 0 || (heads[r] != 1 && heads[r] != 2) { continue }
@@ -825,9 +825,9 @@ package func layered(_ nodes: [LNode], _ edges: [LEdge], _ opt: LayeredOptions, 
     let margin = opt.tracks ? TRACK_MARGIN : LEVEL_MARGIN
     let leastPitch = opt.tracks ? TRACK_PITCH : LEVEL_PITCH
     let mostPitch = opt.tracks ? TRACK_SPREAD : LEVEL_PITCH
-    var below = [Int](repeating: 0, count: maxRank + 1)
+    var below = [Int].filled(0, maxRank + 1)
     if let pieces {
-        var room = [Double](repeating: 0.0, count: maxRank + 1)
+        var room = [Double].filled(0.0, maxRank + 1)
         for r in 0..<maxRank {
             if (empty?[r] ?? 0) != 0 { continue }
             var next = r + 1
@@ -839,7 +839,7 @@ package func layered(_ nodes: [LNode], _ edges: [LEdge], _ opt: LayeredOptions, 
             below[r] = next
         }
         for k in 0..<pieces.from.count { pieces.wide.append((pieces.from[k] - pieces.to[k]).magnitude > LEVEL_WIDE * room[pieces.rank[k]] ? 1 : 0) }
-        var tall = [Double](repeating: 0.0, count: maxRank + 1)
+        var tall = [Double].filled(0.0, maxRank + 1)
         try assignTracks(pieces, &trackCount, !opt.tracks, room, &tall, work)
         for r in 0..<maxRank {
             if trackCount[r] > 0 {
@@ -882,8 +882,8 @@ package func layered(_ nodes: [LNode], _ edges: [LEdge], _ opt: LayeredOptions, 
     // line, and a rank whose nodes only receive them hangs from one, so that the edges of nodes of
     // different heights set out from, or arrive at, the same level. In any other rank the nodes
     // are centered.
-    var arrives = [Bool](repeating: false, count: maxRank + 1)
-    var leaves = [Bool](repeating: false, count: maxRank + 1)
+    var arrives = [Bool].filled(false, maxRank + 1)
+    var leaves = [Bool].filled(false, maxRank + 1)
     for i in 0..<real {
         if KIND[i] != Kind.NODE || EFK == nil { continue }
         if predStart[i + 1] > predStart[i] { arrives[RANK[i]] = true }
@@ -1055,14 +1055,14 @@ private final class Graph {
 package func orient(_ nodes: [LNode], _ edges: [LEdge]) {
     let n = nodes.count
     let m = edges.count
-    var start = [Int](repeating: 0, count: n + 1)
+    var start = [Int].filled(0, n + 1)
     for i in 0..<m {
         let e = edges[i]
         e.reversed = nodes[e.head].kind == Kind.START_PORT || nodes[e.tail].kind == Kind.END_PORT
         if !e.reversed { start[e.tail + 1] += 1 }
     }
     for i in 0..<n { start[i + 1] += start[i] }
-    var out = [Int](repeating: 0, count: start[n])
+    var out = [Int].filled(0, start[n])
     do {
         var fill = Array(start[0..<n])
         for i in 0..<m where !edges[i].reversed {
@@ -1070,7 +1070,7 @@ package func orient(_ nodes: [LNode], _ edges: [LEdge]) {
             fill[edges[i].tail] += 1
         }
     }
-    var state = [Int](repeating: 0, count: n)
+    var state = [Int].filled(0, n)
     var cursor = Array(start[0..<n])
     var stack: [Int] = []
     for root in 0..<n {
@@ -1099,11 +1099,11 @@ package func orient(_ nodes: [LNode], _ edges: [LEdge]) {
 package func rank(_ nodes: [LNode], _ edges: [LEdge], _ step: Int) {
     let n = nodes.count
     let m = edges.count
-    var from = [Int](repeating: 0, count: m)
-    var to = [Int](repeating: 0, count: m)
-    var len = [Int](repeating: 0, count: m)
-    var outStart = [Int](repeating: 0, count: n + 1)
-    var inStart = [Int](repeating: 0, count: n + 1)
+    var from = [Int].filled(0, m)
+    var to = [Int].filled(0, m)
+    var len = [Int].filled(0, m)
+    var outStart = [Int].filled(0, n + 1)
+    var inStart = [Int].filled(0, n + 1)
     for i in 0..<m {
         let e = edges[i]
         let a = e.reversed ? e.head : e.tail
@@ -1118,8 +1118,8 @@ package func rank(_ nodes: [LNode], _ edges: [LEdge], _ step: Int) {
         outStart[i + 1] += outStart[i]
         inStart[i + 1] += inStart[i]
     }
-    var outE = [Int](repeating: 0, count: m)
-    var inE = [Int](repeating: 0, count: m)
+    var outE = [Int].filled(0, m)
+    var inE = [Int].filled(0, m)
     do {
         var of = Array(outStart[0..<n])
         var inf = Array(inStart[0..<n])
@@ -1131,12 +1131,12 @@ package func rank(_ nodes: [LNode], _ edges: [LEdge], _ step: Int) {
         }
     }
 
-    var r = [Int](repeating: 0, count: n)
+    var r = [Int].filled(0, n)
     // Start ports go above every node later, so they don't push their targets down a rank.
     for i in 0..<n where nodes[i].kind == Kind.START_PORT { r[i] = -step }
-    var indeg = [Int](repeating: 0, count: n)
+    var indeg = [Int].filled(0, n)
     for i in 0..<n { indeg[i] = inStart[i + 1] - inStart[i] }
-    var topo = [Int](repeating: 0, count: n)
+    var topo = [Int].filled(0, n)
     var count = 0
     for i in 0..<n where indeg[i] == 0 {
         topo[count] = i
@@ -1328,7 +1328,7 @@ private func alignPorts(_ g: Graph, _ xs: inout [Double], _ empty: [Int]?) {
 // the other. An end that has a side to itself keeps to the middle; ends that share one cannot
 // all be there, so those may move.
 private func freeEnds(_ g: Graph, _ EFK: [Int], _ ETK: [Int]) -> [[Int]] {
-    var free = [[Int](repeating: 0, count: g.n), [Int](repeating: 0, count: g.n)]
+    var free = [[Int].filled(0, g.n), [Int].filled(0, g.n)]
     for e in 0..<g.EF.count {
         if ETK[e] != End.HELD { free[0][g.ET[e]] += 1 }
         if EFK[e] != End.HELD { free[1][g.EF[e]] += 1 }
@@ -1404,7 +1404,7 @@ private func alignLabels(_ g: Graph, _ nodes: [LNode], _ xs: inout [Double], _ f
         if second >= lo && second <= hi { return second }
         return Js.max(lo, Js.min(hi, first))
     }
-    var done = [Bool](repeating: false, count: n)
+    var done = [Bool].filled(false, n)
     var chain: [Int] = []
     // Swift: a stride, since `1..<maxRank` traps when maxRank is 0.
     for r in stride(from: 1, to: maxRank, by: 1) {
@@ -1648,9 +1648,9 @@ private func snap(_ g: Graph, _ xs: inout [Double], _ empty: [Int]?, _ opt: Laye
     try work.charge(EF.count + n)
     func off(_ k: Int) -> Double { xs[b[k]] + db[k] - xs[a[k]] - da[k] }
     // The nodes in line with each other move as one.
-    var block = [Int](repeating: 0, count: n)
+    var block = [Int].filled(0, n)
     // Swift: Kotlin's nullable IntList array, every slot filled below; the lists live in `members` itself.
-    var members = [[Int]](repeating: [], count: n)
+    var members = [[Int]].filled([], n)
     for i in 0..<n {
         block[i] = i
         members[i] = [i]
@@ -1737,7 +1737,7 @@ private func emptyRanks(_ g: Graph) -> [Int]? {
     let KIND = g.KIND
     let layerStart = g.layerStart
     // Swift: `order` is a `var` of Graph, so it is read through `g`.
-    var empty = [Int](repeating: 0, count: maxRank + 1)
+    var empty = [Int].filled(0, maxRank + 1)
     var any = false
     // Swift: stride, since `1..<maxRank` traps when maxRank is 0.
     for r in stride(from: 1, to: maxRank, by: 1) {
@@ -1780,7 +1780,7 @@ private func assignTracks(
     let wide = pieces.wide
     let total = from.count
     // Upstream's `byRank` Map, in insertion order: the ranks as first seen, and each rank's pieces.
-    var byRank = [[Int]?](repeating: nil, count: trackCount.count)
+    var byRank = [[Int]?].filled(nil, trackCount.count)
     var rankOrder: [Int] = []
     for k in 0..<total {
         track.append(-1)
@@ -1797,8 +1797,8 @@ private func assignTracks(
     }
     if rankOrder.count == 0 { return }
     // The pieces are compared pair by pair, so where each begins and ends across the flow is worked out once.
-    var LO = [Double](repeating: 0, count: total)
-    var HI = [Double](repeating: 0, count: total)
+    var LO = [Double].filled(0, total)
+    var HI = [Double].filled(0, total)
     for k in 0..<total {
         LO[k] = Js.min(from[k], to[k])
         HI[k] = Js.max(from[k], to[k])
@@ -1878,7 +1878,7 @@ private func assignTracks(
             // above[j] lists the pieces that should be above list[j]. The order follows as many of
             // these as it can: a piece is placed once all that should be above it are, and when
             // none is free, the one with the fewest still waiting.
-            var waiting = [Int](repeating: 0, count: count)
+            var waiting = [Int].filled(0, count)
             var after: [[Int]] = []
             for _ in 0..<count {
                 above.append([])
@@ -1904,7 +1904,7 @@ private func assignTracks(
                 after[first].append(second)
                 waiting[second] += 1
             }
-            var placed = [Bool](repeating: false, count: count)
+            var placed = [Bool].filled(false, count)
             sequence = []
             sequence.reserveCapacity(count)
             try work.charge(count * count)
@@ -1922,7 +1922,7 @@ private func assignTracks(
             }
         }
         // `taken` holds the tracks of the pieces a piece clashes with; a stamp per track marks them.
-        var takenStamp = [Int](repeating: 0, count: count + 1)
+        var takenStamp = [Int].filled(0, count + 1)
         var stamp = 0
         var onTrack: [[Int]] = []
         var rows = 0
@@ -1958,8 +1958,8 @@ private func assignTracks(
             if t >= rows { rows = t + 1 }
         }
         try work.charge(steps + count)
-        var first = [Int](repeating: rows, count: count)
-        var last = [Int](repeating: -1, count: count)
+        var first = [Int].filled(rows, count)
+        var last = [Int].filled(-1, count)
         for i in 0..<count {
             let root = find(i)
             first[root] = Swift.min(first[root], track[list[i]])
@@ -1973,8 +1973,8 @@ private func assignTracks(
         return rows
     }
 
-    var lineA = [Double](repeating: 0, count: 2 * SAMPLES + 2)
-    var lineB = [Double](repeating: 0, count: 2 * SAMPLES + 2)
+    var lineA = [Double].filled(0, 2 * SAMPLES + 2)
+    var lineB = [Double].filled(0, 2 * SAMPLES + 2)
     // Swift: `out` is inout, since the Kotlin writes into the buffer it is given.
     func sample(_ k: Int, _ h: Double, _ out: inout [Double]) {
         let c = ease(to[k] - from[k], h)
@@ -2009,8 +2009,8 @@ private func assignTracks(
         return reaches(lineA, lineB, limit) || reaches(lineB, lineA, limit)
     }
 
-    var level = [Bool](repeating: false, count: total)
-    var beside = [Bool](repeating: false, count: total)
+    var level = [Bool].filled(false, total)
+    var beside = [Bool].filled(false, total)
     for ro in 0..<rankOrder.count {
         let r = rankOrder[ro]
         var all = byRank[r] ?? []
@@ -2122,10 +2122,10 @@ private func straighten(
     let predStart = g.predStart
     let layerStart = g.layerStart
 
-    var want = [Double](repeating: 0, count: xs.count)
+    var want = [Double].filled(0, xs.count)
     // The points that each bend's edge runs between, across the ranks that hold only bends.
-    var from = [Double](repeating: 0, count: xs.count)
-    var to = [Double](repeating: 0, count: xs.count)
+    var from = [Double].filled(0, xs.count)
+    var to = [Double].filled(0, xs.count)
     for ei in 0..<firstDummy.count {
         let d0 = firstDummy[ei]
         if d0 < 0 { continue }
@@ -2201,7 +2201,7 @@ private func pastLabels(
     let succStart = g.succStart
     let predStart = g.predStart
     let layerStart = g.layerStart
-    var labelled = [Bool](repeating: false, count: maxRank + 1)
+    var labelled = [Bool].filled(false, maxRank + 1)
     var any = false
     // Swift: stride, since `1..<maxRank` traps when maxRank is 0.
     for r in stride(from: 1, to: maxRank, by: 1) {
@@ -2280,13 +2280,13 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
     for r in 0...maxRank { widest = Swift.max(widest, layerStart[r + 1] - layerStart[r]) }
     if widest < 2 { return [0, 0] }
     // With offsets, edges that reach one node at different offsets take separate places along it.
-    var place: [Int]? = offsets ? [Int](repeating: 0, count: EF.count) : nil
+    var place: [Int]? = offsets ? [Int].filled(0, EF.count) : nil
     // Local offset indices and counts do not depend on node order.
-    var placeIn = [Int](repeating: 0, count: place != nil ? EF.count : 0)
-    var places = [Int](repeating: 0, count: place != nil ? n : 0)
+    var placeIn = [Int].filled(0, place != nil ? EF.count : 0)
+    var places = [Int].filled(0, place != nil ? n : 0)
     // Swift: a copy either way; without offsets `leaving` is never changed, so it matches `succE`.
     var leaving = succE
-    var mixed = [Bool](repeating: false, count: place != nil ? n : 0)
+    var mixed = [Bool].filled(false, place != nil ? n : 0)
     if place != nil {
         var arriving = predE
         func byOffset(_ list: inout [Int], _ from: Int, _ to: Int, _ dx: [Double]) -> Bool {
@@ -2310,8 +2310,8 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
     }
     var size = 1
     while size < (place != nil ? widest + EF.count : widest) { size = size << 1 }
-    var tree = [Int](repeating: 0, count: 2 * size)
-    var targets = [Int](repeating: 0, count: EF.count)
+    var tree = [Int].filled(0, 2 * size)
+    var targets = [Int].filled(0, EF.count)
     let countUnits = n + EF.count
 
     func count() throws(Stopped) -> Int {
@@ -2386,13 +2386,13 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
     }
 
     let declared = try count()
-    var bary = [Double](repeating: 0.0, count: n)
-    var moving = [Int](repeating: 0, count: widest)
-    var spare = [Int](repeating: 0, count: widest)
+    var bary = [Double].filled(0.0, n)
+    var moving = [Int].filled(0, widest)
+    var spare = [Int].filled(0, widest)
 
     // Keep groups contiguous, ordering each by its mean key.
     let groups = groupParent?.count ?? 0
-    var depth = [Int](repeating: 0, count: groups)
+    var depth = [Int].filled(0, groups)
     if let groupParent {
         for gr in 0..<groups {
             var p = gr
@@ -2402,9 +2402,9 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
             }
         }
     }
-    var groupSum = [Double](repeating: 0.0, count: groups)
-    var groupCount = [Int](repeating: 0, count: groups)
-    var groupFirst = [Int](repeating: 0, count: groups)
+    var groupSum = [Double].filled(0.0, groups)
+    var groupCount = [Int].filled(0, groups)
+    var groupFirst = [Int].filled(0, groups)
     func arrange(_ r: Int, _ key: [Double]) {
         // Swift: called only with groups; Kotlin's `GRP!!` and `groupParent!!`.
         guard let grp = GRP, let parent = groupParent else { return }
@@ -2461,7 +2461,7 @@ private func reduceCrossings(_ g: Graph, _ nodes: [LNode], _ work: Work) throws(
         for i in s..<e { g.pos[g.order[i]] = i - s }
     }
     if GRP != nil {
-        var at = [Double](repeating: 0.0, count: n)
+        var at = [Double].filled(0.0, n)
         for r in 0...maxRank {
             for i in layerStart[r]..<layerStart[r + 1] { at[g.order[i]] = Double(i - layerStart[r]) }
             arrange(r, at)
@@ -2693,11 +2693,11 @@ private func position(_ g: Graph, _ opt: LayeredOptions, _ work: Work) throws(St
     let segments = EF.count
     let units = n + segments
     try work.charge(units)
-    var gap = [Double](repeating: 0.0, count: n)
+    var gap = [Double].filled(0.0, n)
     for i in 0..<n { gap[i] = halfRoom(g, opt, i) }
 
     // Neighbours in left-to-right order, so the medians can be read off directly.
-    var key = [Int](repeating: 0, count: segments)
+    var key = [Int].filled(0, segments)
     for e in 0..<segments { key[e] = pos[ET[e]] }
     for v in 0..<n where succStart[v + 1] - succStart[v] > 1 { sortRange(&g.succE, succStart[v], succStart[v + 1], key) }
     for e in 0..<segments { key[e] = pos[EF[e]] }
@@ -2707,7 +2707,7 @@ private func position(_ g: Graph, _ opt: LayeredOptions, _ work: Work) throws(St
     let predE = g.predE
 
     // An edge between two real nodes may not cross a dummy-to-dummy segment; mark those that would.
-    var conflict = [Bool](repeating: false, count: segments)
+    var conflict = [Bool].filled(false, segments)
     // Swift: Kotlin's `1..maxRank` is empty when maxRank is 0; a Swift closed range would trap.
     for r in stride(from: 1, through: maxRank, by: 1) {
         let prevLen = layerStart[r] - layerStart[r - 1]
@@ -2741,19 +2741,19 @@ private func position(_ g: Graph, _ opt: LayeredOptions, _ work: Work) throws(St
 
     var results: [[Double]] = []
     results.reserveCapacity(4)
-    var root = [Int](repeating: 0, count: n)
-    var align = [Int](repeating: 0, count: n)
+    var root = [Int].filled(0, n)
+    var align = [Int].filled(0, n)
     // Offset of each node from its block's root, so that aligned edges meet at their attachment points.
-    var shift = [Double](repeating: 0.0, count: n)
-    var eFrom = [Int](repeating: 0, count: n)
-    var eTo = [Int](repeating: 0, count: n)
-    var eW = [Double](repeating: 0.0, count: n)
-    var indeg = [Int](repeating: 0, count: n)
-    var outStart = [Int](repeating: 0, count: n + 1)
-    var outE = [Int](repeating: 0, count: n)
-    var fill = [Int](repeating: 0, count: n)
-    var topo = [Int](repeating: 0, count: n)
-    var x = [Double](repeating: 0.0, count: n)
+    var shift = [Double].filled(0.0, n)
+    var eFrom = [Int].filled(0, n)
+    var eTo = [Int].filled(0, n)
+    var eW = [Double].filled(0.0, n)
+    var indeg = [Int].filled(0, n)
+    var outStart = [Int].filled(0, n + 1)
+    var outE = [Int].filled(0, n)
+    var fill = [Int].filled(0, n)
+    var topo = [Int].filled(0, n)
+    var x = [Double].filled(0.0, n)
 
     for variant in 0..<4 {
         try work.charge(units)
@@ -2859,15 +2859,15 @@ private func position(_ g: Graph, _ opt: LayeredOptions, _ work: Work) throws(St
             }
             if min != Double.infinity && min > x[v] { x[v] = min }
         }
-        var xs = [Double](repeating: 0.0, count: n)
+        var xs = [Double].filled(0.0, n)
         for i in 0..<n { xs[i] = (right ? -x[root[i]] : x[root[i]]) + shift[i] }
         results.append(xs)
     }
 
     var narrowest = 0
     var bestWidth = Double.infinity
-    var mins = [Double](repeating: 0.0, count: 4)
-    var maxs = [Double](repeating: 0.0, count: 4)
+    var mins = [Double].filled(0.0, 4)
+    var maxs = [Double].filled(0.0, 4)
     for k in 0..<4 {
         var lo = Double.infinity
         var hi = -Double.infinity
@@ -2892,7 +2892,7 @@ private func position(_ g: Graph, _ opt: LayeredOptions, _ work: Work) throws(St
         }
     }
 
-    var out = [Double](repeating: 0.0, count: n)
+    var out = [Double].filled(0.0, n)
     for i in 0..<n {
         var a = results[0][i]
         var b = results[1][i]

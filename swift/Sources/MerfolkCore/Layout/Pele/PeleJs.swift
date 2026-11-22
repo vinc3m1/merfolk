@@ -81,6 +81,21 @@ package enum Js {
     }
 }
 
+extension Array {
+    /// `count` copies of `value`: `Array(repeating:count:)`, which Kotlin's `IntArray(n)` and its kin
+    /// are. Swift: that initialiser allocates through a generic stdlib entry that looks up the buffer's
+    /// type at run time; reserving and appending allocates through code specialised here, about a third
+    /// cheaper for the small arrays a layout makes hundreds of (performance note,
+    /// docs/research/2026-11-22-performance.md). Traps on a negative count, as the initialiser does.
+    @inline(__always)
+    static func filled(_ value: Element, _ count: Int) -> [Element] {
+        var out: [Element] = []
+        out.reserveCapacity(count)
+        out.append(contentsOf: repeatElement(value, count: count))
+        return out
+    }
+}
+
 /// A stable sort of `list[from..<to]`. JavaScript's sort is stable and every comparator the port
 /// passes is a consistent order, so this gives the order V8 gives. `cmp` returns a negative, zero or
 /// positive Int, like a JavaScript comparator (pass doubles through `Js.order`). A merge sort written
@@ -109,7 +124,7 @@ package enum StableSort {
         }
         if count <= run { return }
         var src = Array(list[from..<to])
-        var dst = [Int](repeating: 0, count: count)
+        var dst = [Int].filled(0, count)
         var width = run
         while width < count {
             var lo = 0

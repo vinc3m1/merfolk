@@ -31,7 +31,7 @@ package func wrapComponents(_ nodes: [CNode], _ edges: [CEdge], _ width: Double,
     for i in 0..<nodes.count where nodes[i].parent >= 0 { join(i, nodes[i].parent) }
     for e in edges { join(e.src, e.dst) }
 
-    var partOf = [Int](repeating: -1, count: nodes.count)
+    var partOf = [Int].filled(-1, nodes.count)
     var parts: [Part] = []
     func include(_ p: Part, _ x: Double, _ y: Double, _ w: Double, _ h: Double) {
         p.left = Js.min(p.left, x - w / 2)
@@ -70,7 +70,7 @@ package func wrapComponents(_ nodes: [CNode], _ edges: [CEdge], _ width: Double,
     var right = 0.0
     var from = Double.infinity
     var to = -Double.infinity
-    var shifts = [Double](repeating: 0.0, count: parts.count * 2)
+    var shifts = [Double].filled(0.0, parts.count * 2)
     var s = 0
     for part in parts {
         let w = part.right - part.left

@@ -440,6 +440,7 @@ internal object StateLayout {
             cnodes[i].parent = add(StateKind.HIDDEN, c)
         }
         for (i in 0 until states) if (owners[i] != -1) cnodes[i].parent = cnodes[owners[i]].parent
+        capNesting(cnodes)
 
         // Numbers the tree so that, at every level, initial states come first and the rest follow in
         // the order the transitions introduce them.
@@ -480,7 +481,7 @@ internal object StateLayout {
             }
         }
 
-        // Nesting the layout takes: a group past it would make the layout refuse the graph.
+        // capNesting leaves no view deeper than the layout takes; this only guards against a cycle.
         if (!nestingFits(cnodes)) return StateLayoutOutcome(null, "groups nested more than ${PeleLayout.MAX_NESTING} deep")
 
         val options = LayeredOptions(
@@ -753,6 +754,42 @@ internal object StateLayout {
             placed[ring] = true
             queue.add(ring)
             settle()
+        }
+    }
+
+    /**
+     * Keeps every view within the nesting the layout takes: what would sit more than
+     * [PeleLayout.MAX_NESTING] groups deep goes into the deepest group that may still hold members, so
+     * the groups past the cap are drawn empty with their contents beside them. The source alone does not
+     * bound the nesting: Mermaid puts a state where it is first used, so composite states each used in
+     * the one before nest one more each, and regions and the unseen groups for notes and
+     * self-transitions add levels. Breadth first from the top level, no recursion.
+     */
+    private fun capNesting(cnodes: List<CNode>) {
+        val total = cnodes.size
+        val children = ArrayList<IntList>(total)
+        for (i in 0 until total) children.add(IntList())
+        val queue = IntList()
+        for (i in 0 until total) {
+            val p = cnodes[i].parent
+            if (p >= 0) children[p].add(i) else queue.add(i)
+        }
+        // How many groups each view is in, and the group that takes its members: itself, or at the cap
+        // the group it is in.
+        val depth = IntArray(total)
+        val host = IntArray(total)
+        var q = 0
+        while (q < queue.size) {
+            val i = queue[q]
+            q++
+            host[i] = if (depth[i] < PeleLayout.MAX_NESTING) i else cnodes[i].parent
+            val kids = children[i]
+            for (k in 0 until kids.size) {
+                val kid = kids[k]
+                cnodes[kid].parent = host[i]
+                depth[kid] = depth[host[i]] + 1
+                queue.add(kid)
+            }
         }
     }
 

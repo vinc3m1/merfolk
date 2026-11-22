@@ -429,6 +429,7 @@ enum StateLayout {
             cnodes[i].parent = add(StateKind.hidden, c)
         }
         for i in 0..<states where owners[i] != -1 { cnodes[i].parent = cnodes[owners[i]].parent }
+        capNesting(cnodes)
 
         // Numbers the tree so that, at every level, initial states come first and the rest follow in
         // the order the transitions introduce them.
@@ -462,7 +463,7 @@ enum StateLayout {
             }
         }
 
-        // Nesting the layout takes: a group past it would make the layout refuse the graph.
+        // capNesting leaves no view deeper than the layout takes; this only guards against a cycle.
         if !nestingFits(cnodes) { return StateLayoutOutcome(laidOut: nil, error: "groups nested more than \(PeleLayout.maxNesting) deep") }
 
         let options = LayeredOptions(nodeSep: nodeSep, edgeSep: edgeSep, rankSep: rankSep, portSep: 20.0, headRoom: markerTrim("arrow_point"))
@@ -720,6 +721,37 @@ enum StateLayout {
             placed[ring] = true
             queue.append(ring)
             settle()
+        }
+    }
+
+    /// Keeps every view within the nesting the layout takes: what would sit more than
+    /// `PeleLayout.maxNesting` groups deep goes into the deepest group that may still hold members, so
+    /// the groups past the cap are drawn empty with their contents beside them. The source alone does not
+    /// bound the nesting: Mermaid puts a state where it is first used, so composite states each used in
+    /// the one before nest one more each, and regions and the unseen groups for notes and
+    /// self-transitions add levels. Breadth first from the top level, no recursion.
+    private static func capNesting(_ cnodes: [CNode]) {
+        let total = cnodes.count
+        var children = [[Int]](repeating: [], count: total)
+        var queue: [Int] = []
+        for i in 0..<total {
+            let p = cnodes[i].parent
+            if p >= 0 { children[p].append(i) } else { queue.append(i) }
+        }
+        // How many groups each view is in, and the group that takes its members: itself, or at the cap
+        // the group it is in.
+        var depth = [Int](repeating: 0, count: total)
+        var host = [Int](repeating: 0, count: total)
+        var q = 0
+        while q < queue.count {
+            let i = queue[q]
+            q += 1
+            host[i] = depth[i] < PeleLayout.maxNesting ? i : cnodes[i].parent
+            for kid in children[i] {
+                cnodes[kid].parent = host[i]
+                depth[kid] = depth[host[i]] + 1
+                queue.append(kid)
+            }
         }
     }
 

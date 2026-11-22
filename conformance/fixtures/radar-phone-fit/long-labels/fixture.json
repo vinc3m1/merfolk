@@ -1,0 +1,13 @@
+{
+  "description": "Labels too long at the sides for a phone: the radius they would leave is under 60, so the chart keeps Mermaid's layout, widened for the labels, for the view to scale or pan; the estimate guesses the same fallback and width.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk, from a review finding",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

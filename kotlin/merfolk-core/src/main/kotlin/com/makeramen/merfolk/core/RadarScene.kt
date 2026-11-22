@@ -288,14 +288,9 @@ internal object RadarScene {
         val fontSize = theme.metrics.fontSize
         val n = model.axes.size
 
-        // The axes' directions: (sin, -cos) of i / n of a turn.
         val cosA = DoubleArray(n)
         val sinA = DoubleArray(n)
-        for (i in 0 until n) {
-            val sc = PieTrig.sinCosFraction(i, n)
-            cosA[i] = sc[0]
-            sinA[i] = -sc[1]
-        }
+        directions(cosA, sinA)
 
         // The texts, measured in one batch: the axis labels, the legend names, the title.
         val requests = ArrayList<TextRequest>(n + model.curves.size + 1)
@@ -309,18 +304,10 @@ internal object RadarScene {
         var radius = (if (style.width < style.height) style.width else style.height) / 2.0
         val canvasWidth = viewport.widthClass.floor
         if (adapted) {
-            // As large as the labels at the sides leave room for in half the width.
-            val half = canvasWidth / 2.0 - FIT_PAD
-            var r = half / (if (style.axisScale > 0.0) style.axisScale else 1.0)
-            val outer = ringOuter(model.ticks)
-            if (outer > 0.0 && half / outer < r) r = half / outer
-            for (i in 0 until n) {
-                val c = if (cosA[i] < 0.0) -cosA[i] else cosA[i]
-                if (c <= 0.01 || !(style.axisLabel > 0.0)) continue
-                val room = ((half - measured[i].width) / c - LABEL_PAD) / style.axisLabel
-                if (room < r) r = room
-            }
-            if (r < MIN_RADIUS || r.isNaN()) adapted = false else radius = r
+            val widths = DoubleArray(n)
+            for (i in 0 until n) widths[i] = measured[i].width
+            val r = fitRadius(model, style, cosA, widths, canvasWidth)
+            if (r == null) adapted = false else radius = r
         }
 
         // relativeRadius's ends: max is the option, else the largest entry of any curve.
@@ -535,6 +522,34 @@ internal object RadarScene {
         return Scene(sceneWidth, sceneHeight, light, dark, ops, elements, report, model.accTitle ?: model.drawnTitle, model.accDescr, source)
     }
 
+    /** The axes' directions into [cosA] and [sinA]: (sin, -cos) of i / n of a turn. */
+    private fun directions(cosA: DoubleArray, sinA: DoubleArray) {
+        val n = cosA.size
+        for (i in 0 until n) {
+            val sc = PieTrig.sinCosFraction(i, n)
+            cosA[i] = sc[0]
+            sinA[i] = -sc[1]
+        }
+    }
+
+    /**
+     * Fitted, the radius as large as the axis labels at the sides ([widths] wide) leave room for in half
+     * of [canvasWidth]; null for one under 60, where Mermaid's chart is kept.
+     */
+    private fun fitRadius(model: RadarModel, style: Style, cosA: DoubleArray, widths: DoubleArray, canvasWidth: Double): Double? {
+        val half = canvasWidth / 2.0 - FIT_PAD
+        var r = half / (if (style.axisScale > 0.0) style.axisScale else 1.0)
+        val outer = ringOuter(model.ticks)
+        if (outer > 0.0 && half / outer < r) r = half / outer
+        for (i in cosA.indices) {
+            val c = if (cosA[i] < 0.0) -cosA[i] else cosA[i]
+            if (c <= 0.01 || !(style.axisLabel > 0.0)) continue
+            val room = ((half - widths[i]) / c - LABEL_PAD) / style.axisLabel
+            if (room < r) r = room
+        }
+        return if (r < MIN_RADIUS || r.isNaN()) null else r
+    }
+
     /** At most this many rings: `ticks` is at most 32, so only a fraction can ask for one more. */
     private const val MAX_RINGS = 33
 
@@ -606,17 +621,76 @@ internal object RadarScene {
     }
 
     /**
-     * [EstimatedSize.of] for [model]: Mermaid's 700-point square; fitted to a narrow width, the width
-     * class's floor by about as much again below for the title and the legend.
+     * [EstimatedSize.of] for [model], with each text's width guessed at 0.6 em a character and its height
+     * 1.25 em: Mermaid's 700-point square, wider where axis labels or the legend reach past its sides;
+     * fitted to a narrow width, the width class's floor by the fitted scene's height (rings, axes and
+     * labels about the centre at [fitRadius]'s radius, the title above, the legend below), or the
+     * authored chart where that radius would be under 60.
      */
     fun estimate(model: RadarModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize {
         if (model.isEmpty) return EstimatedSize.ZERO
-        val s = model.settings
-        val height = (s.height ?: HEIGHT) + (s.marginTop ?: MARGIN) + (s.marginBottom ?: MARGIN)
-        if (!fitted(model, viewport, policy, 14.0)) return EstimatedSize(authoredWidth(model), height)
-        val w = viewport.widthClass.floor
-        val legend = if (model.showLegend) LEGEND_GAP + model.curves.size.toDouble() * LEGEND_LINE else 0.0
-        val title = if (model.drawnTitle.isNullOrEmpty()) 0.0 else TITLE_SIZE * 1.5 + FIT_PAD
-        return EstimatedSize(w, w + legend + title)
+        val style = Style(model)
+        val n = model.axes.size
+        val cosA = DoubleArray(n)
+        val sinA = DoubleArray(n)
+        directions(cosA, sinA)
+        val widths = DoubleArray(n)
+        for (i in 0 until n) widths[i] = guessWidth(model.axes[i].label, style.axisLabelSize)
+        val r = if (fitted(model, viewport, policy, 14.0)) fitRadius(model, style, cosA, widths, viewport.widthClass.floor) else null
+        if (r == null) {
+            // Mermaid's canvas, widened for the labels and the legend rows past its sides.
+            val radius = (if (style.width < style.height) style.width else style.height) / 2.0
+            var x0 = -(style.marginLeft + style.width / 2.0)
+            var x1 = style.width / 2.0 + style.marginRight
+            for (k in 0 until n) {
+                val x = radius * style.axisLabel * cosA[k] + LABEL_PAD * cosA[k]
+                val left = if (cosA[k] > 0.01) x else if (cosA[k] < -0.01) x - widths[k] else x - widths[k] / 2.0
+                if (left < x0) x0 = left
+                if (left + widths[k] > x1) x1 = left + widths[k]
+            }
+            if (model.showLegend) {
+                val legendX = ((style.width / 2.0 + style.marginRight) * 3.0) / 4.0
+                for (c in model.curves) {
+                    val right = legendX + LEGEND_TEXT_X + guessWidth(c.label, style.legendSize)
+                    if (right > x1) x1 = right
+                }
+            }
+            return EstimatedSize(x1 - x0, style.height + style.marginTop + style.marginBottom)
+        }
+        var top = 0.0
+        var bottom = 0.0
+        val outer = r * ringOuter(model.ticks)
+        if (-outer < top) top = -outer
+        if (outer > bottom) bottom = outer
+        val labelHeight = style.axisLabelSize * 1.25
+        for (k in 0 until n) {
+            val end = r * style.axisScale * sinA[k]
+            if (end < top) top = end
+            if (end > bottom) bottom = end
+            val y = r * style.axisLabel * sinA[k] + LABEL_PAD * sinA[k]
+            // Hanging below, standing on its baseline (0.8 em down) above, centred at the sides.
+            val t = if (sinA[k] > 0.01) y else if (sinA[k] < -0.01) y - style.axisLabelSize * 0.8 else y - labelHeight / 2.0
+            if (t < top) top = t
+            if (t + labelHeight > bottom) bottom = t + labelHeight
+        }
+        // As wide as the canvas, or the title or a legend row where wider.
+        var width = viewport.widthClass.floor
+        if (model.showLegend && model.curves.isNotEmpty()) {
+            val row = if (style.legendSize * 1.25 > LEGEND_BOX) style.legendSize * 1.25 else LEGEND_BOX
+            bottom += LEGEND_GAP + (model.curves.size - 1).toDouble() * LEGEND_LINE + row
+            for (c in model.curves) {
+                val w = FIT_PAD + LEGEND_TEXT_X + guessWidth(c.label, style.legendSize)
+                if (w > width) width = w
+            }
+        }
+        val title = model.drawnTitle ?: ""
+        if (title.isNotEmpty()) {
+            top -= FIT_PAD + style.titleSize * 1.25
+            if (guessWidth(title, style.titleSize) > width) width = guessWidth(title, style.titleSize)
+        }
+        return EstimatedSize(width, bottom - top + 2.0 * FIT_PAD)
     }
+
+    /** A guess at a text's width without measuring: 0.6 em a character. */
+    private fun guessWidth(text: String, size: Double): Double = text.length.toDouble() * size * 0.6
 }

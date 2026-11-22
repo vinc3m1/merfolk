@@ -100,6 +100,25 @@ tasks.register<JavaExec>("peleDiff") {
     args(providers.gradleProperty("pele.args").getOrElse("").split(' ').filter { it.isNotEmpty() })
 }
 
+// The core's benchmark (docs/research/2026-11-22-performance.md). A source set of its own, never
+// published; `check` compiles it so it does not rot.
+val bench: SourceSet by sourceSets.creating {
+    compileClasspath += sourceSets.main.get().output
+    runtimeClasspath += sourceSets.main.get().output
+}
+configurations[bench.implementationConfigurationName].extendsFrom(configurations.implementation.get())
+tasks.named("check") { dependsOn(tasks.named(bench.classesTaskName)) }
+
+tasks.register<JavaExec>("bench") {
+    description = "Times the core on the Mermaid oracle corpora: -Pbench.args=\"time <out.tsv> [rounds] [warmups]\" or \"memory [count]\"."
+    group = "verification"
+    classpath = bench.runtimeClasspath
+    mainClass.set("com.makeramen.merfolk.core.bench.Bench")
+    jvmArgs("-Xss512k", "-Xmx2g")
+    systemProperty("merfolk.conformanceDir", conformanceDir.absolutePath)
+    args(providers.gradleProperty("bench.args").getOrElse("time").split(' ').filter { it.isNotEmpty() })
+}
+
 // Fuzzing (tools/fuzz/README.md). A source set of its own, so Jazzer is never on the main or test
 // classpath and never in the published artifact.
 val fuzz: SourceSet by sourceSets.creating {

@@ -1,0 +1,180 @@
+package com.makeramen.merfolk.core.bench
+
+import com.makeramen.merfolk.core.DrawOp
+import com.makeramen.merfolk.core.LayoutPolicy
+import com.makeramen.merfolk.core.Merfolk
+import com.makeramen.merfolk.core.PathCommand
+import com.makeramen.merfolk.core.Scene
+import com.makeramen.merfolk.core.TestTextMeasurer
+import com.makeramen.merfolk.core.Viewport
+import com.makeramen.merfolk.core.WidthClass
+import java.io.File
+import kotlin.system.exitProcess
+
+// The core's benchmark (docs/research/2026-11-22-performance.md): the Kotlin twin of
+// swift/Bench/main.swift. Times parse, the as-authored scene and the adaptive scene at a phone width
+// (390 points) for every source.mmd under the Mermaid oracle corpora (conformance/fixtures/mermaid-*),
+// with the test measurer, so the numbers are the core's own and the same work in both languages.
+//
+//   ./gradlew :merfolk-core:bench -Pbench.args="<out.tsv> [rounds] [warmups]"
+//
+// Each round runs every fixture once, in corpus order; the warm-up rounds are not timed (the JIT).
+// The TSV holds each fixture's median per stage, in microseconds. Not a test and never published.
+
+internal object Bench {
+    private class Case(val family: String, val name: String, val source: String)
+
+    private val merfolk = Merfolk()
+    private val measurer = TestTextMeasurer()
+    private val phone = Viewport(WidthClass.of(390.0))
+
+    @JvmStatic
+    fun main(args: Array<String>) {
+        val dir = File(System.getProperty("merfolk.conformanceDir") ?: run {
+            System.err.println("merfolk.conformanceDir is not set")
+            exitProcess(2)
+        }).resolve("fixtures")
+        val mode = args.getOrNull(0) ?: "time"
+        if (mode == "memory") {
+            memory(dir, args.getOrNull(1)?.toInt() ?: 10)
+            return
+        }
+        val out = args.getOrNull(1)?.takeIf { it != "-" }?.let(::File)
+        val rounds = args.getOrNull(2)?.toInt() ?: 9
+        val warmups = args.getOrNull(3)?.toInt() ?: 5
+        val cases = cases(dir)
+        val stages = 3
+        val times = Array(cases.size) { Array(stages) { LongArray(rounds) } }
+        for (round in -warmups until rounds) {
+            for ((i, c) in cases.withIndex()) {
+                val t0 = System.nanoTime()
+                val parsed = merfolk.parse(c.source)
+                val t1 = System.nanoTime()
+                val model = parsed.model
+                var t2 = t1
+                var t3 = t1
+                if (model != null) {
+                    sink += merfolk.scene(model, measurer).scene?.ops?.size ?: 0
+                    t2 = System.nanoTime()
+                    sink += merfolk.scene(model, measurer, viewport = phone, policy = LayoutPolicy.ADAPTIVE).scene?.ops?.size ?: 0
+                    t3 = System.nanoTime()
+                }
+                if (round >= 0) {
+                    times[i][0][round] = t1 - t0
+                    times[i][1][round] = t2 - t1
+                    times[i][2][round] = t3 - t2
+                }
+            }
+        }
+        val medians = Array(cases.size) { i -> DoubleArray(stages) { s -> median(times[i][s]) } }
+        report(cases, medians)
+        if (out != null) {
+            out.parentFile?.mkdirs()
+            out.bufferedWriter().use { w ->
+                w.write("fixture\tparse_us\tscene_us\tadaptive_us\n")
+                for ((i, c) in cases.withIndex()) {
+                    w.write("${c.family}/${c.name}\t${"%.2f".format(medians[i][0])}\t${"%.2f".format(medians[i][1])}\t${"%.2f".format(medians[i][2])}\n")
+                }
+            }
+        }
+        if (sink == -1L) println(sink)
+    }
+
+    @Volatile
+    private var sink = 0L
+
+    private fun cases(dir: File): List<Case> {
+        val result = ArrayList<Case>()
+        val families = dir.listFiles { f -> f.isDirectory && f.name.startsWith("mermaid-") }.orEmpty().sortedBy { it.name }
+        for (family in families) {
+            for (fixture in family.listFiles { f -> f.isDirectory }.orEmpty().sortedBy { it.name }) {
+                val source = fixture.resolve("source.mmd")
+                if (source.isFile) result.add(Case(family.name.removePrefix("mermaid-"), fixture.name, source.readText(Charsets.UTF_8)))
+            }
+        }
+        return result
+    }
+
+    /** The median of [values], in microseconds. */
+    private fun median(values: LongArray): Double {
+        val sorted = values.sorted()
+        return sorted[sorted.size / 2] / 1000.0
+    }
+
+    private fun quantile(values: List<Double>, q: Double): Double {
+        if (values.isEmpty()) return 0.0
+        val sorted = values.sorted()
+        return sorted[minOf(sorted.size - 1, (q * sorted.size).toInt())]
+    }
+
+    private fun report(cases: List<Case>, medians: Array<DoubleArray>) {
+        println("family        n   parse med/p90/sum us        scene med/p90/sum us        adaptive med/p90/sum us")
+        val byFamily = cases.indices.groupBy { cases[it].family }
+        val rows = byFamily.keys.sorted().map { it to byFamily.getValue(it) } + listOf("ALL" to cases.indices.toList())
+        for ((family, indices) in rows) {
+            val cols = (0 until 3).joinToString("   ") { s ->
+                val v = indices.map { medians[it][s] }
+                "%7.1f %7.1f %9.0f".format(quantile(v, 0.5), quantile(v, 0.9), v.sum())
+            }
+            println("%-12s %4d   %s".format(family, indices.size, cols))
+        }
+        println("slowest (scene + adaptive):")
+        cases.indices.sortedByDescending { medians[it][1] + medians[it][2] }.take(8).forEach {
+            println("  %-40s parse %8.1f  scene %8.1f  adaptive %8.1f".format("${cases[it].family}/${cases[it].name}", medians[it][0], medians[it][1], medians[it][2]))
+        }
+    }
+
+    // Scene size: the [count] largest scenes by op count, with their retained heap per copy.
+    private fun memory(dir: File, count: Int) {
+        val cases = cases(dir)
+        val sized = cases.mapNotNull { c ->
+            val model = merfolk.parse(c.source).model ?: return@mapNotNull null
+            val scene = merfolk.scene(model, measurer).scene ?: return@mapNotNull null
+            Triple(c, scene, opCount(scene))
+        }.sortedByDescending { it.third }.take(count)
+        println("fixture                                   ops   elements  retained bytes per scene (as authored)")
+        for ((c, _, ops) in sized) {
+            val model = merfolk.parse(c.source).model ?: continue
+            val copies = 50
+            val held = arrayOfNulls<Scene>(copies)
+            val before = usedHeap()
+            for (k in 0 until copies) held[k] = merfolk.scene(model, measurer).scene
+            val after = usedHeap()
+            val elements = held[0]?.elements?.size ?: 0
+            println("%-40s %6d %8d   %10d".format("${c.family}/${c.name}", ops, elements, (after - before) / copies))
+            held.fill(null)
+        }
+    }
+
+    private fun usedHeap(): Long {
+        val rt = Runtime.getRuntime()
+        repeat(4) {
+            System.gc()
+            Thread.sleep(30)
+        }
+        return rt.totalMemory() - rt.freeMemory()
+    }
+
+    /** Draw ops in [scene], counting into groups and path commands as one op each. */
+    fun opCount(scene: Scene): Int {
+        var n = 0
+        val stack = ArrayList<List<DrawOp>>()
+        stack.add(scene.ops)
+        scene.stickyHeader?.let { stack.add(it.ops) }
+        scene.stickyColumn?.let {
+            stack.add(it.ops)
+            stack.add(it.corner)
+        }
+        while (stack.isNotEmpty()) {
+            for (op in stack.removeAt(stack.size - 1)) {
+                n++
+                when (op) {
+                    is DrawOp.Group -> stack.add(op.ops)
+                    is DrawOp.Path -> n += op.commands.count { it !is PathCommand.Close }
+                    else -> {}
+                }
+            }
+        }
+        return n
+    }
+}

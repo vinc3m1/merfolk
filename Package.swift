@@ -57,6 +57,12 @@ let package = Package(
             dependencies: ["MerfolkCore"],
             path: "swift/PeleDiff"
         ),
+        // The core's benchmark (docs/research/2026-11-22-performance.md). Not a product either.
+        .executableTarget(
+            name: "MerfolkBench",
+            dependencies: ["MerfolkCore"],
+            path: "swift/Bench"
+        ),
     ],
     swiftLanguageModes: [.v6]
 )

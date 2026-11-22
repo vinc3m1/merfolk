@@ -18,6 +18,7 @@ on:
       - "Package.swift"
       - "conformance/**"
       - "tools/check-float-ops.sh"
+      - "tools/swift-api-dump.sh"
       - ".github/workflows/ci.yml"
   pull_request:
     paths:
@@ -26,6 +27,7 @@ on:
       - "Package.swift"
       - "conformance/**"
       - "tools/check-float-ops.sh"
+      - "tools/swift-api-dump.sh"
       - ".github/workflows/ci.yml"
 
 concurrency:
@@ -63,13 +65,19 @@ jobs:
       - name: Install Android SDK platform
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
 
-      # Runs merfolk-core's unit and conformance tests on the JVM, then builds and lints the Android modules.
+      # Runs merfolk-core's unit and conformance tests on the JVM, then builds and lints the Android
+      # modules. Also checks the public API dumps in kotlin/*/api/ (./gradlew updateKotlinAbi rewrites them).
       - name: Check
         run: ./gradlew check --console=plain
 
       # Compiles the Jazzer fuzz harness (tools/fuzz/README.md) so it does not rot. The fuzzers do not run here.
       - name: Compile the fuzz harness
         run: ./gradlew :merfolk-core:compileFuzzKotlin --console=plain
+
+      # Builds the jars, AARs, POMs and Gradle module metadata into a local staging repository, so a
+      # publishing break shows before a release (docs/RELEASING.md). Unsigned; nothing is uploaded.
+      - name: Publish to a local staging repository
+        run: ./gradlew publishAllPublicationsToStagingRepository --console=plain
 
       - name: Upload reports on failure
         if: failure()
@@ -106,6 +114,11 @@ jobs:
           -destination 'generic/platform=iOS Simulator'
           -derivedDataPath .build/xcode
           -quiet
+
+      # The public interface in swift/api/ must match the code (tools/swift-api-dump.sh rewrites it).
+      # A different Xcode can change the text without an API change; then regenerate and commit.
+      - name: Public API dump is up to date
+        run: tools/swift-api-dump.sh --check
 
       # Builds the demo app (swift/Demo) for the iOS Simulator, reusing the package build above.
       # Build only: its UI tests need a booted simulator and run locally (see swift/Demo/project.yml).

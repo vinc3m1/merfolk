@@ -239,6 +239,39 @@ struct ViewportStateTests {
         #expect(!state.isTransformed)
     }
 
+    @Test func aNewSourceResetsTheSwiftUIState() async throws {
+        let state = MermaidViewportState()
+        let controller = UIHostingController(rootView: Host(source: Self.wide, viewport: state))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        var found: MermaidUIView?
+        #expect(await support.waitUntil(10) {
+            controller.view.layoutIfNeeded()
+            found = ZoomViewTests().findMermaidViews(in: controller.view).first
+            return found?.diagram != nil
+        })
+        let view = try #require(found)
+        state.zoom(to: 2)
+        #expect(await support.waitUntil { state.isTransformed })
+        // Streamed text that grows keeps the zoom...
+        controller.rootView = Host(source: Self.wide + "\n  A --> Z[Zed]", viewport: state)
+        #expect(await support.waitUntil {
+            controller.view.layoutIfNeeded()
+            return view.diagram?.elements.contains { $0.label == "Zed" } == true
+        })
+        #expect(close(view.zoomScale, 2))
+        #expect(state.isTransformed)
+        // ...another chart starts again from its fit, and the state says so.
+        controller.rootView = Host(source: TestSupport.samples[1].source, viewport: state)
+        #expect(await support.waitUntil {
+            controller.view.layoutIfNeeded()
+            return !state.isTransformed
+        })
+        #expect(state.snapshot == nil)
+        window.isHidden = true
+    }
+
     @Test func aViewMadeAgainGetsTheZoomBack() async throws {
         let state = MermaidViewportState()
         let (view, window) = try await hosted(state)

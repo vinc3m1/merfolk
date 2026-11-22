@@ -9,6 +9,8 @@
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",
-    "model"
+    "model",
+    "layout",
+    "scene"
   ]
 }

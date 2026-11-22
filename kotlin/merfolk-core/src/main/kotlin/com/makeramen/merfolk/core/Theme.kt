@@ -76,8 +76,23 @@ public object Tokens {
     /** The box behind an edge label. */
     public const val EDGE_LABEL_BACKGROUND: String = "edgeLabelBackground"
 
-    /** merfolk's own: the hard offset shadow under each node. */
+    /** merfolk's own: the hard offset shadow under each node and cluster. */
     public const val SHADOW_COLOR: String = "shadowColor"
+
+    /** Cluster titles (Mermaid's `.cluster-label` rule). */
+    public const val TITLE_COLOR: String = "titleColor"
+
+    /** How many cluster colour slots the palettes hold (Mermaid's 12-colour `borderColorArray`). */
+    public const val CLUSTER_SLOTS: Int = 12
+
+    /**
+     * The outline of a cluster in colour slot [slot] (0 to [CLUSTER_SLOTS] - 1): `borderColorArray[slot]`.
+     * Mermaid 12.2.0 colours each subgraph from the palette, by its declaration index mod 12.
+     */
+    public fun clusterBorder(slot: Int): String = "borderColorArray[$slot]"
+
+    /** The fill of a cluster in colour slot [slot]: `bkgColorArray[slot]`. */
+    public fun clusterFill(slot: Int): String = "bkgColorArray[$slot]"
 }
 
 /** One resolved token. */
@@ -123,21 +138,29 @@ public class ThemeMetrics(
     public val diamondPadding: Double = 15.0,
     /** `circle` under neo: added to the label's half diagonal. */
     public val circlePadding: Double = 16.0,
-    /** Gap between neighbouring nodes in a rank (`nodeSpacing`). */
-    public val nodeSpacing: Double = 50.0,
-    /** Gap between ranks (`rankSpacing`). */
-    public val rankSpacing: Double = 50.0,
-    /** Gap next to edge bend points (dagre's `edgesep` default). */
-    public val edgeSpacing: Double = 20.0,
-    /** Margin around the whole diagram (`diagramPadding`, dagre's `marginx`/`marginy`). */
+    /**
+     * Gap between neighbouring nodes in a rank. Pele's flowchart default (40), not Mermaid's 50 for
+     * dagre: the spacings below are the layout engine's, and Pele's are tuned for its routing.
+     */
+    public val nodeSpacing: Double = 40.0,
+    /** Gap between ranks: Pele's 48 (Mermaid's `rankSpacing` is 50 for dagre). */
+    public val rankSpacing: Double = 48.0,
+    /** Gap between edges side by side: Pele's 16. */
+    public val edgeSpacing: Double = 16.0,
+    /** Gap between edges that cross a cluster's border side by side: Pele's 20. */
+    public val portSpacing: Double = 20.0,
+    /** Room inside a cluster around its contents, on the sides and at the bottom: Pele's 20. */
+    public val clusterPadding: Double = 20.0,
+    /** Margin around the whole diagram (`diagramPadding`, dagre's `marginx`/`marginy`; Pele's 8 too). */
     public val diagramPadding: Double = 8.0,
-    /** How far a self-loop reaches out from its node. */
-    public val selfLoopSize: Double = 20.0,
+    /** How far the first self-loop on a node reaches out from it; each further one 8 more (Pele's 26). */
+    public val selfLoopSize: Double = 26.0,
 )
 
 /**
- * Geometry tokens: a change rebuilds the scene from the cached layout. One exception in v1:
- * [cornerRadius] is also read by the layout, which clips edge ends to the rounded outline.
+ * Geometry tokens: a change rebuilds the scene from the cached layout. Two exceptions in v1:
+ * [cornerRadius] is also read by the layout, which moves edge ends onto the rounded outline, and
+ * [arrowLength] is the room the layout leaves for an arrowhead when it places edge labels.
  */
 @MerfolkInternal
 public class ThemeGeometry(
@@ -145,6 +168,8 @@ public class ThemeGeometry(
     public val cornerRadius: Double = 12.0,
     /** Node outlines and normal edges (`strokeWidth`). */
     public val strokeWidth: Double = 2.0,
+    /** Cluster outlines (Mermaid's `.cluster rect`, 1px). Clusters have square corners, as in Mermaid. */
+    public val clusterStrokeWidth: Double = 1.0,
     /** `==>` edges (`.edge-thickness-thick`). */
     public val thickStrokeWidth: Double = 3.5,
     /** `-.->` edges: dash and gap (neo's `generateDashArray`). */
@@ -173,7 +198,11 @@ public class Theme(
          * neo-lite. Colours are what Mermaid 12.2.0 resolves for `redux-color` (light) and
          * `redux-dark-color` (dark) with no overrides, recorded with `mermaid.initialize({theme})` and
          * `mermaidAPI.getConfig().themeVariables`, converted to hex with khroma. The dark shadow is
-         * merfolk's (black at 24%, theming doc section 2); Mermaid's is white at 6%.
+         * merfolk's (black at 24%, theming doc section 2); Mermaid's is white at 6%. Clusters take
+         * the palette slots Mermaid stamps on them (`data-color-id`, declaration index mod 12):
+         * `borderColorArray` for the outline and `bkgColorArray` for the fill. `redux-dark-color`
+         * has no `bkgColorArray`, so its clusters fall back to `clusterBkg`, which the dark
+         * palette's fill slots hold.
          */
         public val NEO_LITE: Theme = Theme(
             ThemeMetrics(),
@@ -187,6 +216,31 @@ public class Theme(
                     PaletteEntry(Tokens.LINE_COLOR, Rgba(0x00, 0x00, 0x00, 0xff)), // #000000
                     PaletteEntry(Tokens.EDGE_LABEL_BACKGROUND, Rgba(0xcc, 0xcc, 0xcc, 0xff)), // hsl(-120, 0%, 80%)
                     PaletteEntry(Tokens.SHADOW_COLOR, Rgba(0x00, 0x00, 0x00, 0x0f)), // black, flood-opacity 0.06
+                    PaletteEntry(Tokens.TITLE_COLOR, Rgba(0x00, 0x00, 0x00, 0xff)), // #000000
+                    PaletteEntry(Tokens.clusterBorder(0), Rgba(0xe8, 0x79, 0xf9, 0xff)), // #E879F9
+                    PaletteEntry(Tokens.clusterBorder(1), Rgba(0x2d, 0xd4, 0xbf, 0xff)), // #2DD4BF
+                    PaletteEntry(Tokens.clusterBorder(2), Rgba(0xfb, 0x92, 0x3c, 0xff)), // #FB923C
+                    PaletteEntry(Tokens.clusterBorder(3), Rgba(0x22, 0xd3, 0xee, 0xff)), // #22D3EE
+                    PaletteEntry(Tokens.clusterBorder(4), Rgba(0x4a, 0xde, 0x80, 0xff)), // #4ADE80
+                    PaletteEntry(Tokens.clusterBorder(5), Rgba(0xa7, 0x8b, 0xfa, 0xff)), // #A78BFA
+                    PaletteEntry(Tokens.clusterBorder(6), Rgba(0xf8, 0x71, 0x71, 0xff)), // #F87171
+                    PaletteEntry(Tokens.clusterBorder(7), Rgba(0xfa, 0xcc, 0x15, 0xff)), // #FACC15
+                    PaletteEntry(Tokens.clusterBorder(8), Rgba(0x81, 0x8c, 0xf8, 0xff)), // #818CF8
+                    PaletteEntry(Tokens.clusterBorder(9), Rgba(0xa3, 0xe6, 0x35, 0xff)), // #A3E635 (the theme has a trailing space)
+                    PaletteEntry(Tokens.clusterBorder(10), Rgba(0x38, 0xbd, 0xf8, 0xff)), // #38BDF8
+                    PaletteEntry(Tokens.clusterBorder(11), Rgba(0xfb, 0x71, 0x85, 0xff)), // #FB7185
+                    PaletteEntry(Tokens.clusterFill(0), Rgba(0xfd, 0xf4, 0xff, 0xff)), // #FDF4FF
+                    PaletteEntry(Tokens.clusterFill(1), Rgba(0xf0, 0xfd, 0xfa, 0xff)), // #F0FDFA
+                    PaletteEntry(Tokens.clusterFill(2), Rgba(0xff, 0xf7, 0xed, 0xff)), // #FFF7ED
+                    PaletteEntry(Tokens.clusterFill(3), Rgba(0xec, 0xfe, 0xff, 0xff)), // #ECFEFF
+                    PaletteEntry(Tokens.clusterFill(4), Rgba(0xf0, 0xfd, 0xf4, 0xff)), // #F0FDF4
+                    PaletteEntry(Tokens.clusterFill(5), Rgba(0xf5, 0xf3, 0xff, 0xff)), // #F5F3FF
+                    PaletteEntry(Tokens.clusterFill(6), Rgba(0xfe, 0xf2, 0xf2, 0xff)), // #FEF2F2
+                    PaletteEntry(Tokens.clusterFill(7), Rgba(0xfe, 0xfc, 0xe8, 0xff)), // #FEFCE8
+                    PaletteEntry(Tokens.clusterFill(8), Rgba(0xee, 0xf2, 0xff, 0xff)), // #EEF2FF
+                    PaletteEntry(Tokens.clusterFill(9), Rgba(0xf7, 0xfe, 0xe7, 0xff)), // #F7FEE7
+                    PaletteEntry(Tokens.clusterFill(10), Rgba(0xf0, 0xf9, 0xff, 0xff)), // #F0F9FF
+                    PaletteEntry(Tokens.clusterFill(11), Rgba(0xff, 0xf1, 0xf2, 0xff)), // #FFF1F2
                 ),
             ),
             Palette(
@@ -198,6 +252,31 @@ public class Theme(
                     PaletteEntry(Tokens.LINE_COLOR, Rgba(0xcc, 0xcc, 0xcc, 0xff)), // #cccccc
                     PaletteEntry(Tokens.EDGE_LABEL_BACKGROUND, Rgba(0x47, 0x49, 0x49, 0xff)), // hsl(180, 1.587%, 28.353%)
                     PaletteEntry(Tokens.SHADOW_COLOR, Rgba(0x00, 0x00, 0x00, 0x3d)), // merfolk: black at 24%
+                    PaletteEntry(Tokens.TITLE_COLOR, Rgba(0xdf, 0xe0, 0xe0, 0xff)), // rgb(223, 223.67, 224)
+                    PaletteEntry(Tokens.clusterBorder(0), Rgba(0xe8, 0x79, 0xf9, 0xff)), // #E879F9
+                    PaletteEntry(Tokens.clusterBorder(1), Rgba(0x2d, 0xd4, 0xbf, 0xff)), // #2DD4BF
+                    PaletteEntry(Tokens.clusterBorder(2), Rgba(0xfb, 0x92, 0x3c, 0xff)), // #FB923C
+                    PaletteEntry(Tokens.clusterBorder(3), Rgba(0x22, 0xd3, 0xee, 0xff)), // #22D3EE
+                    PaletteEntry(Tokens.clusterBorder(4), Rgba(0x4a, 0xde, 0x80, 0xff)), // #4ADE80
+                    PaletteEntry(Tokens.clusterBorder(5), Rgba(0xa7, 0x8b, 0xfa, 0xff)), // #A78BFA
+                    PaletteEntry(Tokens.clusterBorder(6), Rgba(0xf8, 0x71, 0x71, 0xff)), // #F87171
+                    PaletteEntry(Tokens.clusterBorder(7), Rgba(0xfa, 0xcc, 0x15, 0xff)), // #FACC15
+                    PaletteEntry(Tokens.clusterBorder(8), Rgba(0x81, 0x8c, 0xf8, 0xff)), // #818CF8
+                    PaletteEntry(Tokens.clusterBorder(9), Rgba(0xa3, 0xe6, 0x35, 0xff)), // #A3E635 (the theme has a trailing space)
+                    PaletteEntry(Tokens.clusterBorder(10), Rgba(0x38, 0xbd, 0xf8, 0xff)), // #38BDF8
+                    PaletteEntry(Tokens.clusterBorder(11), Rgba(0xfb, 0x71, 0x85, 0xff)), // #FB7185
+                    PaletteEntry(Tokens.clusterFill(0), Rgba(0x1e, 0x1a, 0x2e, 0xff)), // clusterBkg #1E1A2E: the dark theme has no bkgColorArray
+                    PaletteEntry(Tokens.clusterFill(1), Rgba(0x1e, 0x1a, 0x2e, 0xff)), // clusterBkg #1E1A2E: the dark theme has no bkgColorArray
+                    PaletteEntry(Tokens.clusterFill(2), Rgba(0x1e, 0x1a, 0x2e, 0xff)), // clusterBkg #1E1A2E: the dark theme has no bkgColorArray
+                    PaletteEntry(Tokens.clusterFill(3), Rgba(0x1e, 0x1a, 0x2e, 0xff)), // clusterBkg #1E1A2E: the dark theme has no bkgColorArray
+                    PaletteEntry(Tokens.clusterFill(4), Rgba(0x1e, 0x1a, 0x2e, 0xff)), // clusterBkg #1E1A2E: the dark theme has no bkgColorArray
+                    PaletteEntry(Tokens.clusterFill(5), Rgba(0x1e, 0x1a, 0x2e, 0xff)), // clusterBkg #1E1A2E: the dark theme has no bkgColorArray
+                    PaletteEntry(Tokens.clusterFill(6), Rgba(0x1e, 0x1a, 0x2e, 0xff)), // clusterBkg #1E1A2E: the dark theme has no bkgColorArray
+                    PaletteEntry(Tokens.clusterFill(7), Rgba(0x1e, 0x1a, 0x2e, 0xff)), // clusterBkg #1E1A2E: the dark theme has no bkgColorArray
+                    PaletteEntry(Tokens.clusterFill(8), Rgba(0x1e, 0x1a, 0x2e, 0xff)), // clusterBkg #1E1A2E: the dark theme has no bkgColorArray
+                    PaletteEntry(Tokens.clusterFill(9), Rgba(0x1e, 0x1a, 0x2e, 0xff)), // clusterBkg #1E1A2E: the dark theme has no bkgColorArray
+                    PaletteEntry(Tokens.clusterFill(10), Rgba(0x1e, 0x1a, 0x2e, 0xff)), // clusterBkg #1E1A2E: the dark theme has no bkgColorArray
+                    PaletteEntry(Tokens.clusterFill(11), Rgba(0x1e, 0x1a, 0x2e, 0xff)), // clusterBkg #1E1A2E: the dark theme has no bkgColorArray
                 ),
             ),
         )

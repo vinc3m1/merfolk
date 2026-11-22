@@ -1,14 +1,30 @@
 package com.makeramen.merfolk.core
 
-import kotlin.math.sqrt
+import com.makeramen.merfolk.core.layout.pele.CEdge
+import com.makeramen.merfolk.core.layout.pele.CNode
+import com.makeramen.merfolk.core.layout.pele.EdgePath
+import com.makeramen.merfolk.core.layout.pele.LEAD
+import com.makeramen.merfolk.core.layout.pele.PathOp
+import com.makeramen.merfolk.core.layout.pele.loopPath
+import com.makeramen.merfolk.core.layout.pele.routePath
 
 // Builds the scene from a planned layout: internal tier. Port changes line by line to SceneBuilder.swift.
 // Arithmetic and sqrt only (tools/check-float-ops.sh).
+//
+// Edges are drawn as Pele draws them: `routePath` turns a route into curves, leaving room at the
+// end for the arrowhead, and `loopPath` draws a self-loop. The arrowhead is merfolk's (neo's
+// `pointEnd-margin` marker).
 
 @MerfolkInternal
 public object SceneBuilder {
     /** Label text weight. Mermaid's flowchart labels use the regular weight. */
     public const val LABEL_WEIGHT: Int = 400
+
+    /** How many straight pieces each curve of an edge becomes in its hit shape. */
+    public const val CURVE_PIECES: Int = 8
+
+    /** How far the patch behind a cluster title that an edge runs through reaches past the text. */
+    public const val TITLE_PATCH: Double = 2.0
 
     /**
      * The scene for [planned]. Charges [control] one unit per element; once it says stop, the rest is
@@ -20,32 +36,89 @@ public object SceneBuilder {
         val g = theme.geometry
         val lineColor = ColorRef.Token(Tokens.LINE_COLOR)
         val textColor = ColorRef.Token(Tokens.NODE_TEXT_COLOR)
+        val shadow = ColorRef.Token(Tokens.SHADOW_COLOR)
+        val sx = g.shadowOffsetX
+        val sy = g.shadowOffsetY
+        val nn = model.nodes.size
+        val nc = model.clusters.size
 
+        // Ends by id: a node i is i, a cluster j is nodes + j.
+        val endIndex = HashMap<String, Int>() // lookup only, never iterated
+        for (i in 0 until nn) endIndex[model.nodes[i].id] = i
+        for (j in 0 until nc) endIndex[model.clusters[j].id] = nn + j
+        val clusterIndex = HashMap<String, Int>() // lookup only, never iterated
+        for (j in 0 until nc) clusterIndex[model.clusters[j].id] = j
+
+        val clusterOps = ArrayList<DrawOp>()
         val edgeOps = ArrayList<DrawOp>()
+        val titleOps = ArrayList<DrawOp>()
         val labelOps = ArrayList<DrawOp>()
         val nodeOps = ArrayList<DrawOp>()
         val nodeElements = ArrayList<SceneElement>()
         val edgeElements = ArrayList<SceneElement>()
+        val clusterElements = ArrayList<SceneElement>()
+        val reading = readingOrder(model, layout)
 
-        // Reading order: nodes by rank, then position in the rank, then model order; then edges in
-        // model order.
-        val readingOrder = ArrayList<Int>(model.nodes.size)
-        for (i in model.nodes.indices) readingOrder.add(i)
-        val sortedReading = readingOrder.sortedWith(
-            Comparator { a, b ->
-                val na = layout.nodes[a]
-                val nb = layout.nodes[b]
-                if (na.rank != nb.rank) {
-                    na.rank.compareTo(nb.rank)
-                } else if (na.order != nb.order) {
-                    na.order.compareTo(nb.order)
-                } else {
-                    a.compareTo(b)
-                }
-            },
+        // Clusters, outer before inner: by depth, then last closed first (Pele's order).
+        val slot = colorSlots(model)
+        val depth = IntArray(nc)
+        for (j in 0 until nc) {
+            var d = 0
+            var p = model.clusters[j].parent
+            while (p != null && d <= nc) {
+                d++
+                val k = clusterIndex[p] ?: break
+                p = model.clusters[k].parent
+            }
+            depth[j] = d
+        }
+        val drawOrder = ArrayList<Int>(nc)
+        for (j in nc - 1 downTo 0) drawOrder.add(j)
+        val sortedClusters = drawOrder.sortedWith(
+            Comparator { a, b -> if (depth[a] != depth[b]) depth[a].compareTo(depth[b]) else b.compareTo(a) },
         )
-        val nodeReading = IntArray(model.nodes.size)
-        for (k in sortedReading.indices) nodeReading[sortedReading[k]] = k
+        for (j in sortedClusters) {
+            if (!control.charge(1)) break
+            val cluster = model.clusters[j]
+            val placed = layout.clusters[j]
+            val box = placed.box
+            val fill = ColorRef.Token(Tokens.clusterFill(slot[j]))
+            val ops = ArrayList<DrawOp>(3)
+            ops.add(DrawOp.Rect(box.x + sx, box.y + sy, box.width, box.height, 0.0, shadow, null))
+            ops.add(
+                DrawOp.Rect(
+                    box.x, box.y, box.width, box.height, 0.0, fill,
+                    Stroke(ColorRef.Token(Tokens.clusterBorder(slot[j])), g.clusterStrokeWidth, emptyList()),
+                ),
+            )
+            val title = planned.clusterTitles[j]
+            if (title != null) {
+                val text = text(cluster.title, title, placed.titleX, placed.titleY, theme, ColorRef.Token(Tokens.TITLE_COLOR))
+                if (placed.titleOverEdges) {
+                    // An edge runs through the title wherever it goes: draw it over the edges, on a
+                    // patch of the cluster's fill, so the line stops short of the letters.
+                    val b = text.box
+                    val patch = DrawOp.Rect(b.x - TITLE_PATCH, b.y, b.width + 2 * TITLE_PATCH, b.height, 0.0, fill, null)
+                    titleOps.add(DrawOp.Group(cluster.elementId, listOf(patch, text)))
+                } else {
+                    ops.add(text)
+                }
+            }
+            clusterOps.add(DrawOp.Group(cluster.elementId, ops))
+        }
+
+        // How far from each side of each node and cluster its edges start to turn: as far as the
+        // largest arrowhead there needs, so that none turns sooner than its neighbour (Pele's sideReach).
+        val reach = HashMap<Int, Double>() // lookup only, never iterated
+        val arrowReach = g.arrowLength + LEAD
+        for (e in model.edges.indices) {
+            val edge = model.edges[e]
+            val routed = layout.edges[e]
+            if (routed.loop >= 0 || routed.points.size < 2 || edge.head != EdgeHead.ARROW || routed.endSide < 0) continue
+            val key = (endIndex[edge.to] ?: continue) * 4 + routed.endSide
+            if (arrowReach > (reach[key] ?: 0.0)) reach[key] = arrowReach
+        }
+        fun reachOf(end: Int, side: Int): Double = if (side >= 0 && end >= 0) (reach[end * 4 + side] ?: 0.0) else 0.0
 
         for (e in model.edges.indices) {
             if (!control.charge(1)) break
@@ -53,42 +126,51 @@ public object SceneBuilder {
             val routed = layout.edges[e]
             val width = if (edge.stroke == EdgeStroke.THICK) g.thickStrokeWidth else g.strokeWidth
             val dash = if (edge.stroke == EdgeStroke.DOTTED) listOf(g.dottedDash, g.dottedGap) else emptyList()
-            val points = routed.points
-            val ops = ArrayList<DrawOp>()
-            val linePoints = ArrayList<Point>(points)
-            val boundsPoints = ArrayList<Point>(points)
-            if (edge.head == EdgeHead.ARROW && points.size >= 2) {
-                val tip = points[points.size - 1]
-                val before = points[points.size - 2]
-                val dx = tip.x - before.x
-                val dy = tip.y - before.y
-                val len = sqrt(dx * dx + dy * dy)
-                if (len > 0.0) {
-                    val ux = dx / len
-                    val uy = dy / len
-                    val inset = if (g.arrowLineInset < len) g.arrowLineInset else len
-                    linePoints[linePoints.size - 1] = Point(tip.x - ux * inset, tip.y - uy * inset)
-                    val baseX = tip.x - ux * g.arrowLength
-                    val baseY = tip.y - uy * g.arrowLength
+            val arrow = edge.head == EdgeHead.ARROW
+            val trim = if (arrow) g.arrowLineInset else 0.0
+            val from = endIndex[edge.from] ?: -1
+            val to = endIndex[edge.to] ?: -1
+            val path: EdgePath? = if (routed.loop >= 0) {
+                loop(from, routed, layout, nn, theme, trim)
+            } else if (routed.points.size >= 2) {
+                val route = DoubleArray(routed.points.size * 3)
+                for (k in routed.points.indices) {
+                    route[3 * k] = routed.points[k].x
+                    route[3 * k + 1] = routed.points[k].y
+                    route[3 * k + 2] = routed.axes[k].toDouble()
+                }
+                routePath(route, null, 0.0, trim, reachOf(from, routed.startSide), reachOf(to, routed.endSide))
+            } else {
+                null
+            }
+            val ops = ArrayList<DrawOp>(2)
+            val hitPoints = ArrayList<Point>()
+            val boundsPoints = ArrayList<Point>()
+            if (path != null) {
+                ops.add(DrawOp.Path(commands(path, hitPoints), null, Stroke(lineColor, width, dash)))
+                boundsPoints.addAll(hitPoints)
+                if (arrow) {
+                    val tipX = path.ex
+                    val tipY = path.ey
+                    val baseX = tipX - path.edx * g.arrowLength
+                    val baseY = tipY - path.edy * g.arrowLength
                     val half = g.arrowWidth / 2.0
-                    val leftX = baseX - uy * half
-                    val leftY = baseY + ux * half
-                    val rightX = baseX + uy * half
-                    val rightY = baseY - ux * half
-                    ops.add(polyline(linePoints, null, Stroke(lineColor, width, dash)))
-                    val arrow = ArrayList<PathCommand>(4)
-                    arrow.add(PathCommand.MoveTo(tip.x, tip.y))
-                    arrow.add(PathCommand.LineTo(leftX, leftY))
-                    arrow.add(PathCommand.LineTo(rightX, rightY))
-                    arrow.add(PathCommand.Close)
-                    ops.add(DrawOp.Path(arrow, lineColor, null))
+                    val leftX = baseX - path.edy * half
+                    val leftY = baseY + path.edx * half
+                    val rightX = baseX + path.edy * half
+                    val rightY = baseY - path.edx * half
+                    val head = ArrayList<PathCommand>(4)
+                    head.add(PathCommand.MoveTo(tipX, tipY))
+                    head.add(PathCommand.LineTo(leftX, leftY))
+                    head.add(PathCommand.LineTo(rightX, rightY))
+                    head.add(PathCommand.Close)
+                    ops.add(DrawOp.Path(head, lineColor, null))
+                    // The line stops short of the tip, under the arrowhead; the hit shape reaches it.
+                    hitPoints.add(Point(tipX, tipY))
+                    boundsPoints.add(Point(tipX, tipY))
                     boundsPoints.add(Point(leftX, leftY))
                     boundsPoints.add(Point(rightX, rightY))
-                } else {
-                    ops.add(polyline(linePoints, null, Stroke(lineColor, width, dash)))
                 }
-            } else {
-                ops.add(polyline(linePoints, null, Stroke(lineColor, width, dash)))
             }
             edgeOps.add(DrawOp.Group(edge.elementId, ops))
 
@@ -102,29 +184,24 @@ public object SceneBuilder {
                 boundsPoints.add(Point(label.x, label.y))
                 boundsPoints.add(Point(label.x + label.width, label.y + label.height))
             }
-            val fromLabel = labelOf(model, edge.from)
-            val toLabel = labelOf(model, edge.to)
-            var spoken = "$fromLabel to $toLabel"
+            var spoken = endLabel(model, from) + " to " + endLabel(model, to)
             if (edge.label != null) spoken = spoken + ": " + speakable(edge.label)
             edgeElements.add(
                 SceneElement(
                     edge.elementId, ElementKind.EDGE, boundsOf(boundsPoints),
-                    HitShape.Polyline(points, width / 2.0), label, spoken,
-                    model.nodes.size + e, null, edge.range,
+                    HitShape.Polyline(hitPoints, width / 2.0), label, spoken,
+                    reading[nn + nc + e], null, edge.range,
                 ),
             )
         }
 
-        val sx = g.shadowOffsetX
-        val sy = g.shadowOffsetY
         val fill = ColorRef.Token(Tokens.MAIN_BKG)
-        val shadow = ColorRef.Token(Tokens.SHADOW_COLOR)
         val border = Stroke(ColorRef.Token(Tokens.NODE_BORDER), g.strokeWidth, emptyList())
         for (i in model.nodes.indices) {
             if (!control.charge(1)) break
             val node = model.nodes[i]
             val placed = layout.nodes[i]
-            val input = planned.graph.nodes[i]
+            val input = planned.shapes[i]
             val x = placed.centerX - placed.width / 2.0
             val y = placed.centerY - placed.height / 2.0
             val ops = ArrayList<DrawOp>(3)
@@ -157,19 +234,282 @@ public object SceneBuilder {
             nodeElements.add(
                 SceneElement(
                     node.elementId, ElementKind.NODE, Box(x, y, placed.width, placed.height), hit, null,
-                    speakable(node.label), nodeReading[i], null, node.range,
+                    speakable(node.label), reading[i], parentId(model, node.parent, clusterIndex), node.range,
                 ),
             )
         }
 
-        val ops = ArrayList<DrawOp>(edgeOps.size + labelOps.size + nodeOps.size)
+        for (j in 0 until nc) {
+            if (!control.charge(1)) break
+            val cluster = model.clusters[j]
+            val box = layout.clusters[j].box
+            clusterElements.add(
+                SceneElement(
+                    cluster.elementId, ElementKind.CLUSTER, box, HitShape.RoundedRect(box, 0.0), null,
+                    speakable(cluster.title), reading[nn + j], parentId(model, cluster.parent, clusterIndex), cluster.range,
+                ),
+            )
+        }
+
+        val ops = ArrayList<DrawOp>(clusterOps.size + edgeOps.size + titleOps.size + labelOps.size + nodeOps.size)
+        ops.addAll(clusterOps)
         ops.addAll(edgeOps)
+        ops.addAll(titleOps)
         ops.addAll(labelOps)
         ops.addAll(nodeOps)
-        val elements = ArrayList<SceneElement>(nodeElements.size + edgeElements.size)
+        val elements = ArrayList<SceneElement>(nodeElements.size + edgeElements.size + clusterElements.size)
         elements.addAll(nodeElements)
         elements.addAll(edgeElements)
+        elements.addAll(clusterElements)
         return Scene(layout.width, layout.height, theme.light, theme.dark, ops, elements, planned.report)
+    }
+
+    /** A self-loop's path ([loopPath]) on the node or cluster at [end], with [trim] left for its arrowhead. */
+    private fun loop(end: Int, routed: PositionedEdge, layout: PositionedLayout, nn: Int, theme: Theme, trim: Double): EdgePath? {
+        if (end < 0) return null
+        val c: CNode
+        val w: Double
+        val h: Double
+        if (end < nn) {
+            val node = layout.nodes[end]
+            c = CNode(0.0, 0.0, -1)
+            c.x = node.centerX
+            c.y = node.centerY
+            w = node.width
+            h = node.height
+        } else {
+            val box = layout.clusters[end - nn].box
+            c = CNode(0.0, 0.0, -1)
+            c.x = box.x + box.width / 2
+            c.y = box.y + box.height / 2
+            w = box.width
+            h = box.height
+        }
+        // The label was placed by the layout; this edge only carries the path.
+        return loopPath(c, w, h, routed.loop, routed.loopSideways, theme.metrics.selfLoopSize, trim, CEdge(end, end))
+    }
+
+    /**
+     * [path] as scene commands, adding the points of its hit shape to [hit]: each curve becomes
+     * [CURVE_PIECES] straight pieces. A quadratic curve (only a stepped route has them) becomes the
+     * cubic that draws the same curve.
+     */
+    private fun commands(path: EdgePath, hit: MutableList<Point>): List<PathCommand> {
+        val out = ArrayList<PathCommand>(path.ops.size)
+        var a = 0
+        var atX = 0.0
+        var atY = 0.0
+        for (op in path.ops) {
+            when (op) {
+                PathOp.MOVE, PathOp.LINE -> {
+                    val x = path.args[a]
+                    val y = path.args[a + 1]
+                    a += 2
+                    out.add(if (op == PathOp.MOVE) PathCommand.MoveTo(x, y) else PathCommand.LineTo(x, y))
+                    hit.add(Point(x, y))
+                    atX = x
+                    atY = y
+                }
+                PathOp.CUBIC, PathOp.QUAD -> {
+                    val x1: Double
+                    val y1: Double
+                    val x2: Double
+                    val y2: Double
+                    val x: Double
+                    val y: Double
+                    if (op == PathOp.CUBIC) {
+                        x1 = path.args[a]
+                        y1 = path.args[a + 1]
+                        x2 = path.args[a + 2]
+                        y2 = path.args[a + 3]
+                        x = path.args[a + 4]
+                        y = path.args[a + 5]
+                        a += 6
+                    } else {
+                        val qx = path.args[a]
+                        val qy = path.args[a + 1]
+                        x = path.args[a + 2]
+                        y = path.args[a + 3]
+                        a += 4
+                        x1 = atX + (qx - atX) * 2.0 / 3.0
+                        y1 = atY + (qy - atY) * 2.0 / 3.0
+                        x2 = x + (qx - x) * 2.0 / 3.0
+                        y2 = y + (qy - y) * 2.0 / 3.0
+                    }
+                    out.add(PathCommand.CubicTo(x1, y1, x2, y2, x, y))
+                    for (k in 1..CURVE_PIECES) {
+                        val t = k.toDouble() / CURVE_PIECES
+                        val u = 1.0 - t
+                        val b0 = u * u * u
+                        val b1 = 3.0 * u * u * t
+                        val b2 = 3.0 * u * t * t
+                        val b3 = t * t * t
+                        hit.add(Point(b0 * atX + b1 * x1 + b2 * x2 + b3 * x, b0 * atY + b1 * y1 + b2 * y2 + b3 * y))
+                    }
+                    atX = x
+                    atY = y
+                }
+            }
+        }
+        return out
+    }
+
+    /**
+     * Each cluster's colour slot, as Mermaid 12.2.0 numbers them (`flowDb.getData`): a pre-order walk
+     * of the cluster tree, top-level clusters and each cluster's children in model order, mod
+     * [Tokens.CLUSTER_SLOTS]. Mermaid's `subGraphs` list closes inner subgraphs first; the walk
+     * gives the order they appear in the source.
+     */
+    public fun colorSlots(model: FlowchartModel): IntArray {
+        val nc = model.clusters.size
+        val index = HashMap<String, Int>() // lookup only, never iterated
+        for (j in 0 until nc) index[model.clusters[j].id] = j
+        val children = ArrayList<ArrayList<Int>>(nc)
+        for (j in 0 until nc) children.add(ArrayList())
+        val roots = ArrayList<Int>()
+        for (j in 0 until nc) {
+            val p = model.clusters[j].parent
+            val k = if (p == null) null else index[p]
+            if (k == null) roots.add(j) else children[k].add(j)
+        }
+        val slot = IntArray(nc)
+        val seen = BooleanArray(nc)
+        var next = 0
+        val stack = ArrayList<Int>()
+        for (r in roots.indices.reversed()) stack.add(roots[r])
+        while (stack.isNotEmpty()) {
+            val j = stack.removeAt(stack.size - 1)
+            if (seen[j]) continue
+            seen[j] = true
+            slot[j] = next % Tokens.CLUSTER_SLOTS
+            next++
+            val kids = children[j]
+            for (k in kids.indices.reversed()) stack.add(kids[k])
+        }
+        return slot
+    }
+
+    /**
+     * Reading positions, indexed by element: nodes (0 until nodes), then clusters, then edges.
+     *
+     * Each cluster is read before what it holds, and what is directly inside the diagram or a cluster
+     * is read in rows along its flow: items whose extents along the flow overlap share a row (a rank,
+     * for nodes), rows go first to last in the flow's direction, and within a row items go left to
+     * right (top to bottom when the flow runs across); ties go to model order, nodes before clusters.
+     * Edges come after every node and cluster, in model order.
+     */
+    public fun readingOrder(model: FlowchartModel, layout: PositionedLayout): IntArray {
+        val nn = model.nodes.size
+        val nc = model.clusters.size
+        val clusterIndex = HashMap<String, Int>() // lookup only, never iterated
+        for (j in 0 until nc) clusterIndex[model.clusters[j].id] = j
+        // Children of the diagram (level nc) and of each cluster (level j), as items: a node i is i,
+        // a cluster j is nodes + j.
+        val levels = ArrayList<ArrayList<Int>>(nc + 1)
+        for (j in 0..nc) levels.add(ArrayList())
+        for (i in 0 until nn) {
+            val p = model.nodes[i].parent
+            levels[if (p == null) nc else (clusterIndex[p] ?: nc)].add(i)
+        }
+        for (j in 0 until nc) {
+            val p = model.clusters[j].parent
+            levels[if (p == null) nc else (clusterIndex[p] ?: nc)].add(nn + j)
+        }
+        val lead = DoubleArray(nn + nc)
+        val trail = DoubleArray(nn + nc)
+        val cross = DoubleArray(nn + nc)
+        fun measure(item: Int, dir: FlowDirection) {
+            val left: Double
+            val top: Double
+            val w: Double
+            val h: Double
+            if (item < nn) {
+                val n = layout.nodes[item]
+                left = n.centerX - n.width / 2
+                top = n.centerY - n.height / 2
+                w = n.width
+                h = n.height
+            } else {
+                val b = layout.clusters[item - nn].box
+                left = b.x
+                top = b.y
+                w = b.width
+                h = b.height
+            }
+            when (dir) {
+                FlowDirection.TB -> {
+                    lead[item] = top
+                    trail[item] = top + h
+                    cross[item] = left + w / 2
+                }
+                FlowDirection.BT -> {
+                    lead[item] = -(top + h)
+                    trail[item] = -top
+                    cross[item] = left + w / 2
+                }
+                FlowDirection.LR -> {
+                    lead[item] = left
+                    trail[item] = left + w
+                    cross[item] = top + h / 2
+                }
+                FlowDirection.RL -> {
+                    lead[item] = -(left + w)
+                    trail[item] = -left
+                    cross[item] = top + h / 2
+                }
+            }
+        }
+        val ordered = ArrayList<List<Int>>(nc + 1)
+        for (level in 0..nc) {
+            val items = levels[level]
+            val dir = if (level == nc) model.direction else layout.clusters[level].direction
+            for (item in items) measure(item, dir)
+            val byLead = items.sortedWith(Comparator { a, b -> if (lead[a] != lead[b]) lead[a].compareTo(lead[b]) else a.compareTo(b) })
+            val result = ArrayList<Int>(items.size)
+            var start = 0
+            while (start < byLead.size) {
+                var end = start + 1
+                var rowEnd = trail[byLead[start]]
+                while (end < byLead.size && lead[byLead[end]] < rowEnd) {
+                    if (trail[byLead[end]] > rowEnd) rowEnd = trail[byLead[end]]
+                    end++
+                }
+                val row = byLead.subList(start, end).sortedWith(
+                    Comparator { a, b -> if (cross[a] != cross[b]) cross[a].compareTo(cross[b]) else a.compareTo(b) },
+                )
+                result.addAll(row)
+                start = end
+            }
+            ordered.add(result)
+        }
+        val position = IntArray(nn + nc + model.edges.size)
+        var next = 0
+        // Depth first, with an explicit stack of (level, next child).
+        val stackLevel = ArrayList<Int>()
+        val stackAt = ArrayList<Int>()
+        stackLevel.add(nc)
+        stackAt.add(0)
+        val visited = BooleanArray(nc)
+        while (stackLevel.isNotEmpty()) {
+            val top = stackLevel.size - 1
+            val list = ordered[stackLevel[top]]
+            val at = stackAt[top]
+            if (at >= list.size) {
+                stackLevel.removeAt(top)
+                stackAt.removeAt(top)
+                continue
+            }
+            stackAt[top] = at + 1
+            val item = list[at]
+            position[item] = next++
+            if (item >= nn && !visited[item - nn]) {
+                visited[item - nn] = true
+                stackLevel.add(item - nn)
+                stackAt.add(0)
+            }
+        }
+        for (e in model.edges.indices) position[nn + nc + e] = next++
+        return position
     }
 
     /** Text centred on ([centerX], [centerY]); each line centred in the measured box. */
@@ -180,15 +520,6 @@ public object SceneBuilder {
             lines.add(TextLine(line.start, line.end, box.x + (box.width - line.width) / 2.0, box.y + line.baseline, line.width))
         }
         return DrawOp.Text(value, theme.metrics.fontSize, LABEL_WEIGHT, color, box, lines)
-    }
-
-    private fun polyline(points: List<Point>, fill: ColorRef?, stroke: Stroke?): DrawOp.Path {
-        val commands = ArrayList<PathCommand>(points.size)
-        for (k in points.indices) {
-            val p = points[k]
-            commands.add(if (k == 0) PathCommand.MoveTo(p.x, p.y) else PathCommand.LineTo(p.x, p.y))
-        }
-        return DrawOp.Path(commands, fill, stroke)
     }
 
     private fun polygon(points: List<Point>, fill: ColorRef?, stroke: Stroke?): DrawOp.Path {
@@ -226,11 +557,17 @@ public object SceneBuilder {
         return Box(minX, minY, maxX - minX, maxY - minY)
     }
 
-    private fun labelOf(model: FlowchartModel, id: String): String {
-        for (node in model.nodes) {
-            if (node.id == id) return speakable(node.label)
-        }
-        return id
+    /** What an edge end is read as: a node's label or a cluster's title. */
+    private fun endLabel(model: FlowchartModel, end: Int): String {
+        if (end < 0) return ""
+        if (end < model.nodes.size) return speakable(model.nodes[end].label)
+        return speakable(model.clusters[end - model.nodes.size].title)
+    }
+
+    private fun parentId(model: FlowchartModel, parent: String?, clusterIndex: Map<String, Int>): String? {
+        if (parent == null) return null
+        val j = clusterIndex[parent] ?: return null
+        return model.clusters[j].elementId
     }
 
     /** Line breaks read as spaces. */

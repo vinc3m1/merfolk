@@ -1,7 +1,9 @@
 {
   "description": "Node labels with <br> breaks and a label that wraps at the 120-point node width.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [],
+  "pendingIn": [
+    "swift"
+  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "layout",

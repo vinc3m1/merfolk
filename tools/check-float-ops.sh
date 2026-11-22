@@ -20,7 +20,10 @@ set -f
 root=$(cd "$(dirname "$0")/.." && pwd)
 
 # The files that hold layout, scene, hit-testing and size-estimate code, by base name, in both languages.
-names='Layout* Layered* Planner* Scene* HitTest* Theme* EstimatedSize* Pele*'
+names='Layout* Planner* Scene* HitTest* Theme* EstimatedSize* Pele*'
+# Names in one language only, until the other catches up: the milestone 1 layout (LayeredLayout)
+# is gone from Kotlin and stays in Swift until Swift moves to the Pele layout.
+swift_only='Layered*'
 kotlin_dir="$root/kotlin/merfolk-core/src/main"
 swift_dir="$root/swift/Sources/MerfolkCore"
 
@@ -40,6 +43,16 @@ for name in $names; do
         fi
         files="$files $found"
     done
+done
+
+for name in $swift_only; do
+    found=''
+    [ -d "$swift_dir" ] && found=$(find "$swift_dir" -type f -name "$name.swift" | sort)
+    if [ -z "$found" ]; then
+        echo "error: no $name.swift under ${swift_dir#$root/}; update swift_only in tools/check-float-ops.sh" >&2
+        status=1
+    fi
+    files="$files $found"
 done
 
 checked=0

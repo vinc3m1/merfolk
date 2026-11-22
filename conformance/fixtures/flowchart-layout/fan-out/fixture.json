@@ -1,7 +1,9 @@
 {
   "description": "One node with seven children: children are centred under their parent, in declaration order.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [],
+  "pendingIn": [
+    "swift"
+  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "layout",

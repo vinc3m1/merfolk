@@ -1,8 +1,15 @@
 {
+  "clusters": [],
   "edges": [
     {
+      "axes": [
+        0,
+        0
+      ],
       "id": "edge:A->B#0",
       "label": null,
+      "loop": null,
+      "loopSideways": false,
       "points": [
         {
           "x": 84.000,
@@ -10,30 +17,29 @@
         },
         {
           "x": 84.000,
-          "y": 99.500
+          "y": 97.500
         }
       ],
-      "reversed": false
+      "sides": [
+        2,
+        0
+      ]
     }
   ],
-  "height": 149.000,
+  "height": 147.000,
   "nodes": [
     {
       "centerX": 84.000,
       "centerY": 28.750,
       "height": 41.500,
       "id": "node:A",
-      "order": 0,
-      "rank": 0,
       "width": 152.000
     },
     {
       "centerX": 84.000,
-      "centerY": 120.250,
+      "centerY": 118.250,
       "height": 41.500,
       "id": "node:B",
-      "order": 0,
-      "rank": 1,
       "width": 152.000
     }
   ],

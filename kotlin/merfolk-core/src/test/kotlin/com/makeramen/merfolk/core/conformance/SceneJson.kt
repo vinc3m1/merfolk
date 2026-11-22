@@ -30,8 +30,22 @@ internal object SceneJson {
                         "centerY" to Json.decimal(n.centerY),
                         "width" to Json.decimal(n.width),
                         "height" to Json.decimal(n.height),
-                        "rank" to Json.integer(n.rank),
-                        "order" to Json.integer(n.order),
+                    ),
+                ),
+            )
+        }
+        val clusters = ArrayList<JsonValue>()
+        for (j in model.clusters.indices) {
+            val c = layout.clusters[j]
+            clusters.add(
+                JsonObject(
+                    mapOf(
+                        "id" to JsonString(model.clusters[j].elementId),
+                        "box" to box(c.box),
+                        "titleX" to Json.decimal(c.titleX),
+                        "titleY" to Json.decimal(c.titleY),
+                        "titleOverEdges" to JsonBool(c.titleOverEdges),
+                        "direction" to JsonString(c.direction.name),
                     ),
                 ),
             )
@@ -44,8 +58,11 @@ internal object SceneJson {
                 JsonObject(
                     mapOf(
                         "id" to JsonString(model.edges[e].elementId),
-                        "reversed" to JsonBool(edge.reversed),
                         "points" to points(edge.points),
+                        "axes" to JsonArray(edge.axes.map { Json.integer(it) }),
+                        "sides" to JsonArray(listOf(Json.integer(edge.startSide), Json.integer(edge.endSide))),
+                        "loop" to (if (edge.loop < 0) JsonNull else Json.integer(edge.loop)),
+                        "loopSideways" to JsonBool(edge.loopSideways),
                         "label" to (if (label == null) JsonNull else box(label)),
                     ),
                 ),
@@ -56,6 +73,7 @@ internal object SceneJson {
                 "width" to Json.decimal(layout.width),
                 "height" to Json.decimal(layout.height),
                 "nodes" to JsonArray(nodes),
+                "clusters" to JsonArray(clusters),
                 "edges" to JsonArray(edges),
             ),
         )
@@ -73,7 +91,7 @@ internal object SceneJson {
                     JsonObject(
                         mapOf(
                             "id" to JsonString(el.id),
-                            "kind" to JsonString(if (el.kind == ElementKind.NODE) "node" else "edge"),
+                            "kind" to JsonString(kind(el.kind)),
                             "bounds" to box(el.bounds),
                             "hitShape" to hitShape(el.hitShape),
                             "labelBounds" to (if (labelBounds == null) JsonNull else box(labelBounds)),
@@ -93,6 +111,12 @@ internal object SceneJson {
             ),
         ),
     )
+
+    private fun kind(k: ElementKind): String = when (k) {
+        ElementKind.NODE -> "node"
+        ElementKind.EDGE -> "edge"
+        ElementKind.CLUSTER -> "cluster"
+    }
 
     private fun palette(p: Palette): JsonValue {
         val members = LinkedHashMap<String, JsonValue>()
@@ -180,6 +204,17 @@ internal object SceneJson {
     private fun command(c: PathCommand): JsonValue = when (c) {
         is PathCommand.MoveTo -> JsonObject(mapOf("cmd" to JsonString("M"), "x" to Json.decimal(c.x), "y" to Json.decimal(c.y)))
         is PathCommand.LineTo -> JsonObject(mapOf("cmd" to JsonString("L"), "x" to Json.decimal(c.x), "y" to Json.decimal(c.y)))
+        is PathCommand.CubicTo -> JsonObject(
+            mapOf(
+                "cmd" to JsonString("C"),
+                "x1" to Json.decimal(c.x1),
+                "y1" to Json.decimal(c.y1),
+                "x2" to Json.decimal(c.x2),
+                "y2" to Json.decimal(c.y2),
+                "x" to Json.decimal(c.x),
+                "y" to Json.decimal(c.y),
+            ),
+        )
         PathCommand.Close -> JsonObject(mapOf("cmd" to JsonString("Z")))
     }
 

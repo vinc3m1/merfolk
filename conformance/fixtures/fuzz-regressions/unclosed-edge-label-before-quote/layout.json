@@ -1,25 +1,22 @@
 {
+  "clusters": [],
   "edges": [],
-  "height": 57.500,
+  "height": 58.000,
   "nodes": [
     {
       "centerX": 84.000,
       "centerY": 28.750,
       "height": 41.500,
       "id": "node:C",
-      "order": 0,
-      "rank": 0,
       "width": 152.000
     },
     {
-      "centerX": 286.000,
+      "centerX": 276.000,
       "centerY": 28.750,
       "height": 41.500,
       "id": "node:D",
-      "order": 1,
-      "rank": 0,
       "width": 152.000
     }
   ],
-  "width": 370.000
+  "width": 360.000
 }

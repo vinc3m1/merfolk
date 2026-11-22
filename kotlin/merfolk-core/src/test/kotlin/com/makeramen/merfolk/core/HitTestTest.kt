@@ -84,4 +84,25 @@ class HitTestTest {
         assertEquals(2.0, HitTest.distance(line, 5.0, 3.0))
         assertEquals(4.0, HitTest.distance(line, 15.0, 0.0))
     }
+
+    @Test
+    fun clustersComeLastAndTheInnermostWins() {
+        val s = scene("flowchart TD\n  subgraph outer\n    subgraph inner\n      a --> b\n    end\n  end\n  b --> c")
+        val inner = element(s, "cluster:inner").bounds
+        val outer = element(s, "cluster:outer").bounds
+        val a = element(s, "node:a").bounds
+        // A node inside a cluster wins over the cluster.
+        assertEquals("node:a", s.hitTest(a.x + a.width / 2.0, a.y + a.height / 2.0, 0.0))
+        // Inside both clusters, away from nodes and edges: the inner one.
+        assertEquals("cluster:inner", s.hitTest(inner.x + 2.0, inner.y + 2.0, 0.0))
+        // Inside the outer one only.
+        assertEquals("cluster:outer", s.hitTest(outer.x + 2.0, outer.y + 2.0, 0.0))
+        // Near the inner one's border from outside but inside the outer: inside beats near.
+        assertEquals("cluster:outer", s.hitTest(inner.x - 1.0, inner.y + 2.0, 2.0))
+        // An edge inside a cluster wins over the cluster.
+        val line = (element(s, "edge:a->b#0").hitShape as HitShape.Polyline).points
+        val mid = line[line.size / 2]
+        assertEquals("edge:a->b#0", s.hitTest(mid.x, mid.y, 1.0))
+        assertNull(s.hitTest(outer.x - 6.0, outer.y - 6.0, 2.0))
+    }
 }

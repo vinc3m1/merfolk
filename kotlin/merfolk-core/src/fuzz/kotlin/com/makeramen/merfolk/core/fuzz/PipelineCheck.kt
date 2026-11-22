@@ -155,12 +155,8 @@ internal object PipelineCheck {
             if (d.code == DiagnosticCode.INTERNAL_ERROR) fail("scene: internal error: ${d.message}", source)
         }
         val scene = result.scene
-        // Until the layout draws clusters, a model with them gets one MF2007 note with its scene.
-        if (scene != null) {
-            val expected = if (model.clusters.isEmpty()) emptyList() else listOf(DiagnosticCode.SUBGRAPHS_NOT_DRAWN)
-            if (result.diagnostics.map { it.code } != expected) fail("scene: diagnostics ${result.diagnostics} with a scene", source)
-            for (d in result.diagnostics) checkRange(source, d.range, "scene: diagnostic ${d.code}")
-        }
+        // A scene comes with no diagnostics.
+        if (scene != null && result.diagnostics.isNotEmpty()) fail("scene: diagnostics ${result.diagnostics} with a scene", source)
         if (scene == null) {
             // A diagram too large to lay out is an MF3006 error, not a finding.
             val d = result.diagnostics.singleOrNull()
@@ -177,11 +173,24 @@ internal object PipelineCheck {
         for (el in scene.elements) {
             if (!ids.add(el.id)) fail("scene: duplicate element id ${el.id}", source)
         }
-        // Edges to or from a cluster are not drawn yet.
-        val clusterIds = model.clusters.map { it.id }.toSet()
-        val drawnEdges = model.edges.count { it.from !in clusterIds && it.to !in clusterIds }
-        if (scene.elements.size != model.nodes.size + drawnEdges) {
-            fail("scene: ${scene.elements.size} elements for ${model.nodes.size} nodes and $drawnEdges edges between nodes", source)
+        // One element per node, edge and cluster, in that order.
+        val expectedIds = model.nodes.map { it.elementId } + model.edges.map { it.elementId } + model.clusters.map { it.elementId }
+        if (scene.elements.map { it.id } != expectedIds) {
+            fail("scene: elements ${scene.elements.size} for ${model.nodes.size} nodes, ${model.edges.size} edges and ${model.clusters.size} clusters", source)
+        }
+        // Reading positions are 0 until the table's size, each once.
+        if (scene.elements.map { it.accessibilityOrder }.sorted() != scene.elements.indices.toList()) fail("scene: reading positions are not a permutation", source)
+        // Every node and cluster lies inside the cluster it is in.
+        val boxes = HashMap<String, Box>()
+        for (el in scene.elements) boxes[el.id] = el.bounds
+        for (el in scene.elements) {
+            val parent = el.parent ?: continue
+            val outer = boxes[parent] ?: fail("scene: ${el.id} has an unknown parent $parent", source)
+            val b = el.bounds
+            val eps = 1e-6
+            if (b.x < outer.x - eps || b.y < outer.y - eps || b.x + b.width > outer.x + outer.width + eps || b.y + b.height > outer.y + outer.height + eps) {
+                fail("scene: ${el.id} is outside its cluster $parent", source)
+            }
         }
         for (op in scene.ops) {
             val group = op as? DrawOp.Group ?: fail("scene: top-level op is not a group", source)
@@ -260,6 +269,10 @@ internal object PipelineCheck {
                         when (c) {
                             is PathCommand.MoveTo -> { out.append("M "); num(c.x, "path x"); num(c.y, "path y") }
                             is PathCommand.LineTo -> { out.append("L "); num(c.x, "path x"); num(c.y, "path y") }
+                            is PathCommand.CubicTo -> {
+                                out.append("C "); num(c.x1, "path x"); num(c.y1, "path y"); num(c.x2, "path x"); num(c.y2, "path y")
+                                num(c.x, "path x"); num(c.y, "path y")
+                            }
                             PathCommand.Close -> out.append("Z ")
                         }
                     }

@@ -398,7 +398,11 @@ public class MermaidView @JvmOverloads constructor(
             }
             node.contentDescription = element.label
             node.className = View::class.java.name
-            node.roleDescription = if (element.kind == MermaidElementKind.Node) "node" else "connection"
+            node.roleDescription = when (element.kind) {
+                MermaidElementKind.Node -> "node"
+                MermaidElementKind.Edge -> "connection"
+                MermaidElementKind.Cluster -> "group"
+            }
             node.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK)
             node.isClickable = true
             @Suppress("DEPRECATION")

@@ -200,6 +200,8 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
                 when (c) {
                     is PathCommand.MoveTo -> path.moveTo(c.x.toFloat(), c.y.toFloat())
                     is PathCommand.LineTo -> path.lineTo(c.x.toFloat(), c.y.toFloat())
+                    is PathCommand.CubicTo ->
+                        path.cubicTo(c.x1.toFloat(), c.y1.toFloat(), c.x2.toFloat(), c.y2.toFloat(), c.x.toFloat(), c.y.toFloat())
                     PathCommand.Close -> path.close()
                 }
             }

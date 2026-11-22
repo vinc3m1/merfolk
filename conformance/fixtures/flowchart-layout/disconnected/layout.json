@@ -1,8 +1,15 @@
 {
+  "clusters": [],
   "edges": [
     {
+      "axes": [
+        0,
+        0
+      ],
       "id": "edge:A->B#0",
       "label": null,
+      "loop": null,
+      "loopSideways": false,
       "points": [
         {
           "x": 84.000,
@@ -10,74 +17,76 @@
         },
         {
           "x": 84.000,
-          "y": 99.500
+          "y": 97.500
         }
       ],
-      "reversed": false
+      "sides": [
+        2,
+        0
+      ]
     },
     {
+      "axes": [
+        0,
+        0
+      ],
       "id": "edge:C->D#0",
       "label": null,
+      "loop": null,
+      "loopSideways": false,
       "points": [
         {
-          "x": 286.000,
+          "x": 276.000,
           "y": 49.500
         },
         {
-          "x": 286.000,
-          "y": 99.500
+          "x": 276.000,
+          "y": 97.500
         }
       ],
-      "reversed": false
+      "sides": [
+        2,
+        0
+      ]
     }
   ],
-  "height": 149.000,
+  "height": 147.000,
   "nodes": [
     {
       "centerX": 84.000,
       "centerY": 28.750,
       "height": 41.500,
       "id": "node:A",
-      "order": 0,
-      "rank": 0,
       "width": 152.000
     },
     {
       "centerX": 84.000,
-      "centerY": 120.250,
+      "centerY": 118.250,
       "height": 41.500,
       "id": "node:B",
-      "order": 0,
-      "rank": 1,
       "width": 152.000
     },
     {
-      "centerX": 286.000,
+      "centerX": 276.000,
       "centerY": 28.750,
       "height": 41.500,
       "id": "node:C",
-      "order": 1,
-      "rank": 0,
       "width": 152.000
     },
     {
-      "centerX": 286.000,
-      "centerY": 120.250,
+      "centerX": 276.000,
+      "centerY": 118.250,
       "height": 41.500,
       "id": "node:D",
-      "order": 1,
-      "rank": 1,
       "width": 152.000
     },
     {
-      "centerX": 488.000,
+      "centerX": 468.000,
       "centerY": 28.750,
       "height": 41.500,
       "id": "node:E",
-      "order": 2,
-      "rank": 0,
       "width": 152.000
     }
   ],
-  "width": 572.000
+  "width": 552.000
 }

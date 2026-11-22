@@ -1,7 +1,9 @@
 {
   "description": "Longer links (---> and ----->) span more ranks.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [],
+  "pendingIn": [
+    "swift"
+  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "layout",

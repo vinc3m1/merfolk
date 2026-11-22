@@ -3,7 +3,7 @@ package com.makeramen.merfolk.core
 import kotlin.math.abs
 import kotlin.math.sqrt
 
-// The layout engine's inputs and outputs: internal tier. Port changes line by line to LayoutGraph.swift.
+// The layout's inputs and outputs: internal tier. Port changes line by line to LayoutGraph.swift.
 //
 // Layout and scene code use only + - * / and sqrt, abs, floor, ceil, min, max (tools/check-float-ops.sh).
 
@@ -20,52 +20,13 @@ public enum class Boundary {
     ELLIPSE,
 }
 
-/** A node to place: its final size, not rotated by the direction. */
+/** A node's drawn size and outline, from its measured label: not rotated by the direction. */
 @MerfolkInternal
 public class LayoutNodeInput(
     public val width: Double,
     public val height: Double,
     public val boundary: Boundary,
     public val cornerRadius: Double,
-)
-
-/**
- * An edge to route, between node indices.
- *
- * @property minLength Mermaid's link length (1 for `-->`): the least number of ranks the edge spans.
- * @property labelWidth the label's box, or 0 × 0 with [hasLabel] false.
- */
-@MerfolkInternal
-public class LayoutEdgeInput(
-    public val from: Int,
-    public val to: Int,
-    public val minLength: Int,
-    public val hasLabel: Boolean,
-    public val labelWidth: Double,
-    public val labelHeight: Double,
-)
-
-@MerfolkInternal
-public class LayoutGraph(
-    public val direction: FlowDirection,
-    public val nodes: List<LayoutNodeInput>,
-    public val edges: List<LayoutEdgeInput>,
-)
-
-/** Spacing and work caps. All iteration counts are fixed, so layout is deterministic. */
-@MerfolkInternal
-public class LayoutOptions(
-    public val nodeSpacing: Double,
-    public val rankSpacing: Double,
-    public val edgeSpacing: Double,
-    public val padding: Double,
-    public val selfLoopSize: Double,
-    /** Down-and-up barycentre sweep pairs. */
-    public val orderingIterations: Int = 4,
-    /** Down-and-up coordinate passes. */
-    public val coordinateIterations: Int = 4,
-    /** Most nodes plus bend points the layout will build; above it, layout fails with [LayoutOutcome.tooLarge]. */
-    public val maxLayerNodes: Int = 100_000,
 )
 
 @MerfolkInternal
@@ -94,33 +55,58 @@ public class Box(public val x: Double, public val y: Double, public val width: D
     override fun toString(): String = "Box($x, $y, $width × $height)"
 }
 
-/**
- * A placed node.
- *
- * @property rank the layer, 0 first in the flow direction.
- * @property order the position among the nodes of its rank, 0 first (left in TB, top in LR).
- */
+/** A placed node: its centre and its drawn size (the layout's box may be wider, to hold self-loops). */
 @MerfolkInternal
 public class PositionedNode(
     public val centerX: Double,
     public val centerY: Double,
     public val width: Double,
     public val height: Double,
-    public val rank: Int,
-    public val order: Int,
 )
 
 /**
- * A routed edge: a polyline from the `from` node's outline to the `to` node's outline.
+ * A placed cluster (subgraph): its box, and the centre of its title.
  *
- * @property reversed true when the edge closed a cycle and was laid out pointing backwards.
- * @property label the label box, centred on the line; null when the edge has no label.
+ * @property direction the direction its contents flow in: its own, or the diagram's or its parent's
+ *   when it has none or an edge crosses its border (Mermaid's rule).
+ * @property titleOverEdges true when an edge runs through the title wherever it is put along the top,
+ *   so the title is drawn over the edges instead of under them.
+ */
+@MerfolkInternal
+public class PositionedCluster(
+    public val box: Box,
+    public val titleX: Double,
+    public val titleY: Double,
+    public val titleOverEdges: Boolean,
+    public val direction: FlowDirection,
+)
+
+/**
+ * A routed edge.
+ *
+ * For an edge between two different nodes or clusters, [points] is the route from the `from` end to
+ * the `to` end, both ends on their outlines (a node's shape, a cluster's box), and [axes] says for
+ * each point whether the route runs into it vertically (0) or horizontally (1). The scene turns it
+ * into curves (Pele's `routePath`). [startSide] and [endSide] are the sides of the ends' layout boxes
+ * that the route leaves and arrives at (0 top, 1 right, 2 bottom, 3 left, -1 none), which decide how
+ * far from a node its edges start to turn.
+ *
+ * For a self-loop, [loop] is its index among the loops on its node (0 first; -1 for any other
+ * edge), [loopSideways] says whether the loop sits below the node (a flow across) rather than to its
+ * right, [points] is the loop's cubic (start, two control points, end) without room for an
+ * arrowhead, and [axes] is empty.
+ *
+ * @property label the box behind the label, centred on its place; null when the edge has no label.
  */
 @MerfolkInternal
 public class PositionedEdge(
     public val points: List<Point>,
+    public val axes: List<Int>,
     public val label: Box?,
-    public val reversed: Boolean,
+    public val startSide: Int,
+    public val endSide: Int,
+    public val loop: Int,
+    public val loopSideways: Boolean,
 )
 
 /** The layout: everything in diagram points, inside `0..width` × `0..height`. */
@@ -128,65 +114,24 @@ public class PositionedEdge(
 public class PositionedLayout(
     public val width: Double,
     public val height: Double,
+    /** One per node, in model order. */
     public val nodes: List<PositionedNode>,
+    /** One per cluster, in model order. */
+    public val clusters: List<PositionedCluster>,
+    /** One per edge, in model order. */
     public val edges: List<PositionedEdge>,
 )
 
-/** A graph too large to lay out: its layer graph needs [layerNodes] nodes plus bend points, more than [limit]. */
+/** A graph too large to lay out: [items] nodes, clusters and edges, more than [limit]. */
 @MerfolkInternal
-public class TooLarge(public val layerNodes: Long, public val limit: Int)
-
-/** A layout, or why there is none. [tooLarge] is set when the graph is over [LayoutOptions.maxLayerNodes]. */
-@MerfolkInternal
-public class LayoutOutcome(public val layout: PositionedLayout?, public val error: String?, public val tooLarge: TooLarge? = null)
-
-/** The internal seam for layout engines: the simple layered layout now, the Pele port in milestone 2. */
-internal interface LayoutEngine {
-    /**
-     * Lays out a graph that [LayoutValidation.validate] accepted. Pure: same input, same output.
-     * Charges [control] at loop level and returns no layout once it says stop.
-     */
-    fun layout(graph: LayoutGraph, options: LayoutOptions, control: Control): LayoutOutcome
-}
+public class TooLarge(public val items: Long, public val limit: Int)
 
 @MerfolkInternal
 public object LayoutValidation {
     /** Largest accepted size or spacing, in points (native architecture doc, section 10). */
     public const val MAX_SIZE: Double = 1_000_000.0
-
-    /** Why [graph] cannot be laid out, or null if it can. Never call a layout engine on an invalid graph. */
-    public fun validate(graph: LayoutGraph, options: LayoutOptions): String? {
-        if (!isSize(options.nodeSpacing) || !isSize(options.rankSpacing) || !isSize(options.edgeSpacing) ||
-            !isSize(options.padding) || !isSize(options.selfLoopSize)
-        ) {
-            return "spacing must be finite, at least 0 and at most 1e6"
-        }
-        if (options.orderingIterations < 0 || options.coordinateIterations < 0 || options.maxLayerNodes < 0) {
-            return "iteration caps must not be negative"
-        }
-        for (i in graph.nodes.indices) {
-            val node = graph.nodes[i]
-            if (!isSize(node.width) || !isSize(node.height) || !isSize(node.cornerRadius)) {
-                return "node $i: sizes must be finite, at least 0 and at most 1e6"
-            }
-        }
-        for (i in graph.edges.indices) {
-            val edge = graph.edges[i]
-            if (edge.from < 0 || edge.from >= graph.nodes.size || edge.to < 0 || edge.to >= graph.nodes.size) {
-                return "edge $i: end out of range"
-            }
-            if (edge.minLength < 1 || edge.minLength > 10) return "edge $i: minLength must be 1 to 10"
-            if (!isSize(edge.labelWidth) || !isSize(edge.labelHeight)) {
-                return "edge $i: label sizes must be finite, at least 0 and at most 1e6"
-            }
-        }
-        return null
-    }
-
-    private fun isSize(v: Double): Boolean = v.isFinite() && v >= 0.0 && v <= MAX_SIZE
 }
 
-/** Where outlines are. Arithmetic and sqrt only, so Kotlin and Swift agree to the bit. */
 @MerfolkInternal
 public object Outline {
     /**
@@ -240,6 +185,44 @@ public object Outline {
             }
         }
         return Point(centerX + dx * t, centerY + dy * t)
+    }
+
+    /**
+     * How far inside its bounding box an outline is on one side, [along] from the middle of that
+     * side (to the right on the top and bottom, down on the left and right): 0 where the outline
+     * touches the box. [side] is 0 top, 1 right, 2 bottom, 3 left. Used to move a route end from a
+     * node's box onto its outline straight in from the side, as Pele's `insetRoute` does, so the
+     * route keeps its direction into the node.
+     */
+    public fun inset(boundary: Boundary, cornerRadius: Double, halfWidth: Double, halfHeight: Double, side: Int, along: Double): Double {
+        // The half-length of the side and the depth of the shape behind it.
+        val across = side == 1 || side == 3
+        val half = if (across) halfHeight else halfWidth
+        val depth = if (across) halfWidth else halfHeight
+        if (half <= 0.0 || depth <= 0.0) return 0.0
+        var t = abs(along)
+        if (t > half) t = half
+        return when (boundary) {
+            Boundary.BOX -> {
+                val r = clampRadius(cornerRadius, halfWidth, halfHeight)
+                var k = t - (half - r)
+                if (k <= 0.0) {
+                    0.0
+                } else {
+                    if (k > r) k = r
+                    var s = r * r - k * k
+                    if (s < 0.0) s = 0.0
+                    r - sqrt(s)
+                }
+            }
+            Boundary.DIAMOND -> depth * t / half
+            Boundary.ELLIPSE -> {
+                val k = t / half
+                var s = 1.0 - k * k
+                if (s < 0.0) s = 0.0
+                depth * (1.0 - sqrt(s))
+            }
+        }
     }
 
     /** The corner radius actually drawn: at most half the shorter side. */

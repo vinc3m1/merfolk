@@ -14,6 +14,16 @@ public sealed interface PathCommand {
 
     public class LineTo(public val x: Double, public val y: Double) : PathCommand
 
+    /** A cubic Bézier curve from the current point to ([x], [y]), with control points 1 and 2. */
+    public class CubicTo(
+        public val x1: Double,
+        public val y1: Double,
+        public val x2: Double,
+        public val y2: Double,
+        public val x: Double,
+        public val y: Double,
+    ) : PathCommand
+
     public object Close : PathCommand
 }
 
@@ -74,7 +84,7 @@ public sealed interface DrawOp {
 }
 
 @MerfolkInternal
-public enum class ElementKind { NODE, EDGE }
+public enum class ElementKind { NODE, EDGE, CLUSTER }
 
 /** The area that counts as the element for taps. */
 @MerfolkInternal
@@ -94,9 +104,9 @@ public sealed interface HitShape {
  * One row of the element table.
  *
  * @property bounds the element's drawn extent, without shadow.
- * @property labelBounds an edge's label box, hit before the edge line; null for nodes and unlabelled edges.
+ * @property labelBounds an edge's label box, hit before the edge line; null for nodes, clusters and unlabelled edges.
  * @property accessibilityOrder reading position, 0 first.
- * @property parent the containing element's id (a cluster, later); null in milestone 1.
+ * @property parent the id of the cluster a node or cluster is directly in; null at the top level and for edges.
  */
 @MerfolkInternal
 public class SceneElement(
@@ -121,9 +131,12 @@ public class Scene(
     public val height: Double,
     public val light: Palette,
     public val dark: Palette,
-    /** Groups in draw order: edge lines, then edge labels, then nodes. */
+    /**
+     * Groups in draw order: clusters (outer before inner), then edge lines, then cluster titles that
+     * an edge runs through, then edge labels, then nodes.
+     */
     public val ops: List<DrawOp>,
-    /** Nodes in model order, then edges in model order. */
+    /** Nodes in model order, then edges in model order, then clusters in model order. */
     public val elements: List<SceneElement>,
     public val report: AdaptationReport,
 ) {

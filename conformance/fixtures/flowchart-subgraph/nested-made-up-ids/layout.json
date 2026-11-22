@@ -1,0 +1,62 @@
+{
+  "clusters": [
+    {
+      "box": {
+        "height": 95.000,
+        "width": 192.000,
+        "x": 28.000,
+        "y": 41.500
+      },
+      "direction": "TB",
+      "id": "cluster:subGraph0",
+      "titleOverEdges": false,
+      "titleX": 86.100,
+      "titleY": 58.250
+    },
+    {
+      "box": {
+        "height": 95.000,
+        "width": 192.000,
+        "x": 260.000,
+        "y": 41.500
+      },
+      "direction": "TB",
+      "id": "cluster:subGraph1",
+      "titleOverEdges": false,
+      "titleX": 322.300,
+      "titleY": 58.250
+    },
+    {
+      "box": {
+        "height": 148.500,
+        "width": 464.000,
+        "x": 8.000,
+        "y": 8.000
+      },
+      "direction": "TB",
+      "id": "cluster:subGraph2",
+      "titleOverEdges": false,
+      "titleX": 66.100,
+      "titleY": 24.750
+    }
+  ],
+  "edges": [],
+  "height": 165.000,
+  "nodes": [
+    {
+      "centerX": 124.000,
+      "centerY": 95.750,
+      "height": 41.500,
+      "id": "node:x",
+      "width": 152.000
+    },
+    {
+      "centerX": 356.000,
+      "centerY": 95.750,
+      "height": 41.500,
+      "id": "node:y",
+      "width": 152.000
+    }
+  ],
+  "width": 480.000
+}

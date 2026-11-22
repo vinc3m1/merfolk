@@ -9,6 +9,7 @@
   "stages": [
     "diagnostics",
     "model",
-    "sceneDiagnostics"
+    "layout",
+    "scene"
   ]
 }

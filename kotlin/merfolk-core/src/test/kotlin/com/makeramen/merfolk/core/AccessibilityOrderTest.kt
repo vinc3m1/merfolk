@@ -29,4 +29,18 @@ class AccessibilityOrderTest {
         assertEquals(listOf("node:B", "node:A", "edge:A->B#0"), s.elements.map { it.id })
         assertEquals(listOf("node:A", "node:B", "edge:A->B#0"), s.accessibilityOrder().map { it.id })
     }
+
+    @Test
+    fun aClusterIsReadBeforeWhatItHolds() {
+        // x is declared first but sits below the cluster; the cluster reads as one item in its row.
+        val s = scene("flowchart TD\n  x\n  top --> s1\n  subgraph g [Group]\n    s2\n    s1 --> s2\n  end\n  s2 --> x\n")
+        assertEquals(
+            listOf("node:top", "cluster:g", "node:s1", "node:s2", "node:x", "edge:top->s1#0", "edge:s1->s2#0", "edge:s2->x#0"),
+            s.accessibilityOrder().map { it.id },
+        )
+        val g = s.elements.first { it.id == "cluster:g" }
+        assertEquals("Group", g.accessibilityLabel)
+        assertEquals(ElementKind.CLUSTER, g.kind)
+        assertEquals("cluster:g", s.elements.first { it.id == "node:s1" }.parent)
+    }
 }

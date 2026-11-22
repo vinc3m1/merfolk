@@ -3,6 +3,7 @@ package com.makeramen.merfolk.android
 import com.makeramen.merfolk.core.Control
 import com.makeramen.merfolk.core.DiagnosticCode
 import com.makeramen.merfolk.core.EstimatedSize
+import com.makeramen.merfolk.core.Line
 import com.makeramen.merfolk.core.Merfolk
 import com.makeramen.merfolk.core.TestTextMeasurer
 import com.makeramen.merfolk.core.TextMeasurement
@@ -167,18 +168,22 @@ class RenderPipelineTest {
     }
 
     @Test
-    fun aDiagramTooLargeToLayOutFailsAndIsNeverCached() {
-        // Within the parse limits, but the layout needs more than 100,000 nodes and bend points.
-        val text = StringBuilder("flowchart TD\n")
-        for (i in 0 until 49) text.append("  big$i -----------> big${i + 1}\n")
-        for (i in 0 until 49) for (k in 0 until 5) text.append("  big$i --> big49\n")
-        val source = text.toString()
+    fun aDiagramThatCannotBeLaidOutFailsAndIsNeverCached() {
+        // A label 999,999 wide is a valid measurement, but the node around it is wider than the
+        // layout takes (1e6): the scene is an internal error, and a failure is never cached.
+        val huge = object : TextMeasurer {
+            override val fingerprint: String = "huge"
+
+            override fun measure(batch: List<TextRequest>): List<TextMeasurement> =
+                batch.map { TextMeasurement(999_999.0, 10.0, listOf(Line(0, it.text.length, 999_999.0, 8.0, 2.0, 8.0)), false) }
+        }
+        val source = "flowchart TD\n  huge1 --> huge2\n"
         val builds = MermaidDebug.sceneBuilds
-        val failed = render(source) as RenderResult.Failed
-        assertEquals(listOf(DiagnosticCode.TOO_LARGE_TO_LAY_OUT), failed.diagnostics.map { it.code })
+        val failed = RenderPipeline.renderComplete(source, huge, style) as RenderResult.Failed
+        assertEquals(listOf(DiagnosticCode.INTERNAL_ERROR), failed.diagnostics.map { it.code })
         val request = assertNotNullAnd(MermaidStream().update(source, true)).core
-        assertNull(RenderPipeline.quick(request, MermaidRendering.key(request, measurer, style)))
-        assertTrue(render(source) is RenderResult.Failed)
+        assertNull(RenderPipeline.quick(request, MermaidRendering.key(request, huge, style)))
+        assertTrue(RenderPipeline.renderComplete(source, huge, style) is RenderResult.Failed)
         assertEquals(builds + 2, MermaidDebug.sceneBuilds)
     }
 

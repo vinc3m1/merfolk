@@ -71,12 +71,6 @@ public class DiagnosticCode private constructor(
          */
         public val SUBGRAPH_CYCLE: DiagnosticCode = DiagnosticCode("MF2006")
 
-        /**
-         * Information from `Merfolk.scene`: the layout does not draw subgraph boxes yet, so the clusters,
-         * and edges to or from them, are left out of the scene. Goes away with the milestone 2 layout.
-         */
-        public val SUBGRAPHS_NOT_DRAWN: DiagnosticCode = DiagnosticCode("MF2007")
-
         /** The source is longer than [Limits.maxSourceLength]. */
         public val SOURCE_TOO_LONG: DiagnosticCode = DiagnosticCode("MF3001")
 
@@ -93,8 +87,9 @@ public class DiagnosticCode private constructor(
         public val CANCELLED: DiagnosticCode = DiagnosticCode("MF3005")
 
         /**
-         * The diagram needs more nodes plus bend points than the layout allows (100,000): long links
-         * across many ranks. Comes from `Merfolk.scene`; nothing is drawn and nothing is cached.
+         * The diagram has more nodes, subgraphs and edges together than the layout takes (100,000),
+         * which only raised [Limits] allow. Comes from `Merfolk.scene`; nothing is drawn and nothing
+         * is cached.
          */
         public val TOO_LARGE_TO_LAY_OUT: DiagnosticCode = DiagnosticCode("MF3006")
 
@@ -111,7 +106,7 @@ public class DiagnosticCode private constructor(
         public val ALL: List<DiagnosticCode> = listOf(
             NOT_A_FLOWCHART, INVALID_DIRECTION, UNEXPECTED_TOKEN, UNRECOGNIZED_TEXT, UNTERMINATED,
             UNSUPPORTED_STATEMENT, UNSUPPORTED_SHAPE, UNSUPPORTED_EDGE, UNSUPPORTED_SYNTAX, REJECTED_BY_MERMAID,
-            SUBGRAPH_CYCLE, SUBGRAPHS_NOT_DRAWN, SOURCE_TOO_LONG, TOO_MANY_NODES, TOO_MANY_EDGES, WORK_BUDGET_EXCEEDED,
+            SUBGRAPH_CYCLE, SOURCE_TOO_LONG, TOO_MANY_NODES, TOO_MANY_EDGES, WORK_BUDGET_EXCEEDED,
             CANCELLED, TOO_LARGE_TO_LAY_OUT, SUBGRAPHS_TOO_DEEP, TOO_MANY_SUBGRAPHS, INTERNAL_ERROR,
         )
     }

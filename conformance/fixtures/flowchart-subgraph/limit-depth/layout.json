@@ -1,0 +1,29 @@
+{
+  "clusters": [
+    {
+      "box": {
+        "height": 95.000,
+        "width": 192.000,
+        "x": 8.000,
+        "y": 8.000
+      },
+      "direction": "TB",
+      "id": "cluster:first",
+      "titleOverEdges": false,
+      "titleX": 43.000,
+      "titleY": 24.750
+    }
+  ],
+  "edges": [],
+  "height": 111.000,
+  "nodes": [
+    {
+      "centerX": 104.000,
+      "centerY": 62.250,
+      "height": 41.500,
+      "id": "node:a",
+      "width": 152.000
+    }
+  ],
+  "width": 208.000
+}

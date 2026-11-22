@@ -1,7 +1,9 @@
 {
   "description": "Edges that skip ranks route through bend points, and sources sit just above their first child.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [],
+  "pendingIn": [
+    "swift"
+  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "layout",

@@ -1,17 +1,18 @@
 package com.makeramen.merfolk.core
 
+import com.makeramen.merfolk.core.layout.pele.PeleLayout
 import kotlin.math.sqrt
 
 // Measure and plan: internal tier. Port changes line by line to Planner.swift.
 //
 // The planner sits above measurement (native architecture doc, section 5): it builds one batch of
-// text requests, calls the measurer once, sizes the nodes, and runs the layout engine. Milestone 1
-// applies no adaptations; the slot where they go is marked below.
+// text requests, calls the measurer once, sizes the nodes, and runs the layout (the Pele port,
+// through LayoutFlowchart). No adaptations are applied yet; the slot where they go is marked below.
 
 /** What the planner changed to fit the viewport, for the host and for tests. */
 @MerfolkInternal
 public class AdaptationReport(
-    /** Adaptations applied, in order. Always empty in milestone 1. */
+    /** Adaptations applied, in order. Always empty so far. */
     public val adaptations: List<String>,
     /**
      * True when the host's measurer threw, returned the wrong count or a non-finite or negative size,
@@ -24,12 +25,17 @@ public class AdaptationReport(
 /** One batch of measure requests and which request each label uses. */
 @MerfolkInternal
 public class LabelBatch(
-    /** Distinct requests in first-use order: node labels in node order, then edge labels in edge order. */
+    /**
+     * Distinct requests in first-use order: node labels in node order, then edge labels in edge
+     * order, then cluster titles in cluster order.
+     */
     public val requests: List<TextRequest>,
     /** Index into [requests] for each node. */
     public val nodeRequest: List<Int>,
     /** Index into [requests] for each edge, or -1 for an edge without a label. */
     public val edgeRequest: List<Int>,
+    /** Index into [requests] for each cluster, or -1 for a cluster with an empty title. */
+    public val clusterRequest: List<Int>,
 )
 
 /** A flowchart with its label measurements and its layout. */
@@ -40,12 +46,19 @@ public class PlannedLayout(
     public val nodeLabels: List<TextMeasurement>,
     /** One per edge; null for an edge without a label. */
     public val edgeLabels: List<TextMeasurement?>,
-    public val graph: LayoutGraph,
+    /** One per cluster; null for a cluster with an empty title. */
+    public val clusterTitles: List<TextMeasurement?>,
+    /** Each node's drawn size and outline, in model order. */
+    public val shapes: List<LayoutNodeInput>,
     public val layout: PositionedLayout,
     public val report: AdaptationReport,
 )
 
-/** A plan, or why there is none. [tooLarge] is set when the layout's size cap stopped it (`MF3006`). */
+/**
+ * A plan, or why there is none. [tooLarge] is set when the diagram is over the layout's size cap
+ * (`MF3006`). Otherwise [error] is "stopped" when the [Control] stopped the work, or says what was
+ * wrong with the layout's input (a bug: an internal error).
+ */
 @MerfolkInternal
 public class PlanOutcome(public val planned: PlannedLayout?, public val error: String?, public val tooLarge: TooLarge? = null)
 
@@ -56,12 +69,11 @@ public class Planner(public val theme: Theme) {
      * work, the outcome has no plan and [Control.stopReason] says why.
      */
     public fun run(model: FlowchartModel, measurer: TextMeasurer, control: Control = Control()): PlanOutcome {
-        // The layout's size cap depends only on the edges' ends and lengths, so it is checked before
-        // anything is measured: a diagram too large to lay out costs no measuring.
-        val options = layoutOptions(theme.metrics)
-        val needed = LayeredLayout.layerNodeCount(model.nodes.size, edgeInputs(model, emptyList()))
-        if (needed > options.maxLayerNodes.toLong()) {
-            return PlanOutcome(null, "too many nodes and bend points to lay out ($needed)", TooLarge(needed, options.maxLayerNodes))
+        // The layout's size cap counts nodes, clusters and edges, so it is checked before anything
+        // is measured: a diagram too large to lay out costs no measuring.
+        val items = model.nodes.size.toLong() + model.clusters.size.toLong() + model.edges.size.toLong()
+        if (items > PeleLayout.MAX_ITEMS.toLong()) {
+            return PlanOutcome(null, "too many nodes, clusters and edges to lay out ($items)", TooLarge(items, PeleLayout.MAX_ITEMS))
         }
         val batch = labelBatch(model, theme.metrics)
         if (!control.charge(batch.requests.size.toLong())) return PlanOutcome(null, "stopped")
@@ -74,9 +86,9 @@ public class Planner(public val theme: Theme) {
             measurements = TestTextMeasurer().measure(batch.requests)
         }
 
-        // Planner slot. Milestone 1 applies no adaptations. Later rules (fit to width, re-wrapping
-        // labels from their break widths, a narrower wrap width measured once more, direction by
-        // fit) go here, re-measuring at most twice more, and are listed in the report.
+        // Planner slot. No adaptations yet. Later rules (fit to width, re-wrapping labels from their
+        // break widths, a narrower wrap width measured once more, direction by fit) go here,
+        // re-measuring at most twice more, and are listed in the report.
         val adaptations = ArrayList<String>()
 
         val nodeLabels = ArrayList<TextMeasurement>(model.nodes.size)
@@ -86,16 +98,25 @@ public class Planner(public val theme: Theme) {
             val r = batch.edgeRequest[e]
             edgeLabels.add(if (r < 0) null else measurements[r])
         }
-        val graph = layoutGraph(model, nodeLabels, edgeLabels, theme)
-        val invalid = LayoutValidation.validate(graph, options)
-        if (invalid != null) return PlanOutcome(null, "invalid layout input: $invalid")
-        val outcome = LayeredLayout.layout(graph, options, control)
-        val layout = outcome.layout ?: return PlanOutcome(null, outcome.error ?: "layout failed", outcome.tooLarge)
-        return PlanOutcome(PlannedLayout(model, nodeLabels, edgeLabels, graph, layout, AdaptationReport(adaptations, fallback)), null)
+        val titles = ArrayList<TextMeasurement?>(model.clusters.size)
+        for (j in model.clusters.indices) {
+            val r = batch.clusterRequest[j]
+            titles.add(if (r < 0) null else measurements[r])
+        }
+        val shapes = ArrayList<LayoutNodeInput>(model.nodes.size)
+        for (i in model.nodes.indices) {
+            shapes.add(nodeInput(model.nodes[i].shape, nodeLabels[i].width, nodeLabels[i].height, theme))
+        }
+        val outcome = LayoutFlowchart.layout(model, shapes, edgeLabels, titles, theme, control)
+        val layout = outcome.layout ?: return PlanOutcome(null, outcome.error ?: "layout failed")
+        return PlanOutcome(PlannedLayout(model, nodeLabels, edgeLabels, titles, shapes, layout, AdaptationReport(adaptations, fallback)), null)
     }
 
     public companion object {
-        /** The measure batch: one request per distinct (text, wrap width), size from the theme. */
+        /**
+         * The measure batch: one request per distinct (text, wrap width), size from the theme.
+         * Cluster titles do not wrap (Pele and Mermaid give them the room they need).
+         */
         public fun labelBatch(model: FlowchartModel, metrics: ThemeMetrics): LabelBatch {
             val requests = ArrayList<TextRequest>()
             val index = HashMap<TextRequest, Int>() // lookup only, never iterated
@@ -114,7 +135,12 @@ public class Planner(public val theme: Theme) {
                 val label = edge.label
                 edgeRequest.add(if (label == null) -1 else add(TextRequest(label, metrics.fontSize, metrics.edgeLabelMaxWidth)))
             }
-            return LabelBatch(requests, nodeRequest, edgeRequest)
+            val clusterRequest = ArrayList<Int>(model.clusters.size)
+            for (cluster in model.clusters) {
+                val title = cluster.title
+                clusterRequest.add(if (title.isEmpty()) -1 else add(TextRequest(title, metrics.fontSize, Double.POSITIVE_INFINITY)))
+            }
+            return LabelBatch(requests, nodeRequest, edgeRequest, clusterRequest)
         }
 
         /** The measurer's answer, or null if it is unusable (all or nothing). */
@@ -136,47 +162,6 @@ public class Planner(public val theme: Theme) {
         }
 
         private fun isSize(v: Double): Boolean = v.isFinite() && v >= 0.0 && v <= LayoutValidation.MAX_SIZE
-
-        public fun layoutOptions(metrics: ThemeMetrics): LayoutOptions = LayoutOptions(
-            nodeSpacing = metrics.nodeSpacing,
-            rankSpacing = metrics.rankSpacing,
-            edgeSpacing = metrics.edgeSpacing,
-            padding = metrics.diagramPadding,
-            selfLoopSize = metrics.selfLoopSize,
-        )
-
-        public fun layoutGraph(
-            model: FlowchartModel,
-            nodeLabels: List<TextMeasurement>,
-            edgeLabels: List<TextMeasurement?>,
-            theme: Theme,
-        ): LayoutGraph {
-            val nodes = ArrayList<LayoutNodeInput>(model.nodes.size)
-            for (i in model.nodes.indices) {
-                nodes.add(nodeInput(model.nodes[i].shape, nodeLabels[i].width, nodeLabels[i].height, theme))
-            }
-            return LayoutGraph(model.direction, nodes, edgeInputs(model, edgeLabels))
-        }
-
-        /** The layout's edges, between node indices. Without [edgeLabels] (empty), no edge has a label. */
-        private fun edgeInputs(model: FlowchartModel, edgeLabels: List<TextMeasurement?>): List<LayoutEdgeInput> {
-            val ids = HashMap<String, Int>() // lookup only, never iterated
-            for (i in model.nodes.indices) ids[model.nodes[i].id] = i
-            val edges = ArrayList<LayoutEdgeInput>(model.edges.size)
-            for (e in model.edges.indices) {
-                val edge = model.edges[e]
-                val label = if (e < edgeLabels.size) edgeLabels[e] else null
-                val from = ids[edge.from] ?: -1
-                val to = ids[edge.to] ?: -1
-                edges.add(
-                    LayoutEdgeInput(
-                        from, to, edge.length, label != null,
-                        label?.width ?: 0.0, label?.height ?: 0.0,
-                    ),
-                )
-            }
-            return edges
-        }
 
         /**
          * A node's size from its measured label, following Mermaid 12.2.0's neo-look shape code.

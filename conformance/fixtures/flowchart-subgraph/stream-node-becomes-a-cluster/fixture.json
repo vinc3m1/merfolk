@@ -9,6 +9,8 @@
   "stages": [
     "diagnostics",
     "model",
+    "layout",
+    "scene",
     "stream"
   ]
 }

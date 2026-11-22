@@ -1,7 +1,9 @@
 {
   "description": "Each of the five shapes in a chain, left to right: edges meet the side of each outline.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [],
+  "pendingIn": [
+    "swift"
+  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "layout",

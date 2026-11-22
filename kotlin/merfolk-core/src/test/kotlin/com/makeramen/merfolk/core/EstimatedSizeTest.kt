@@ -18,10 +18,10 @@ class EstimatedSizeTest {
 
     @Test
     fun aChainIsOneColumnOfRanks() {
-        // Three nodes, one column: 8 + 152 + 8 wide; 8 + 3 × 41.5 + 2 × 50 + 8 tall.
-        assertEquals(EstimatedSize(168.0, 240.5), merfolk.estimatedSize("flowchart TD\n  A --> B --> C\n"))
+        // Three nodes, one column: 8 + 152 + 8 wide; 8 + 3 × 41.5 + 2 × 48 + 8 tall.
+        assertEquals(EstimatedSize(168.0, 236.5), merfolk.estimatedSize("flowchart TD\n  A --> B --> C\n"))
         // LR swaps the axes.
-        assertEquals(EstimatedSize(572.0, 57.5), merfolk.estimatedSize("flowchart LR\n  A --> B --> C\n"))
+        assertEquals(EstimatedSize(568.0, 57.5), merfolk.estimatedSize("flowchart LR\n  A --> B --> C\n"))
     }
 
     @Test
@@ -38,8 +38,8 @@ class EstimatedSizeTest {
         for (i in 0 until 13) text.append("  n$i\n")
         // Thirteen nodes: three side by side, five ranks.
         val size = merfolk.estimatedSize(text.toString())
-        assertEquals(8.0 + 3 * 152.0 + 2 * 50.0 + 8.0, size.width)
-        assertEquals(8.0 + 5 * 41.5 + 4 * 50.0 + 8.0, size.height)
+        assertEquals(8.0 + 3 * 152.0 + 2 * 40.0 + 8.0, size.width)
+        assertEquals(8.0 + 5 * 41.5 + 4 * 48.0 + 8.0, size.height)
     }
 
     @Test
@@ -47,10 +47,10 @@ class EstimatedSizeTest {
         val natural = merfolk.estimatedSize("flowchart LR\n  A --> B --> C\n")
         assertSame(natural, natural.fitted(1000.0))
         assertSame(natural, natural.fitted(Double.POSITIVE_INFINITY))
-        val half = natural.fitted(286.0)
-        assertEquals(286.0, half.width)
+        val half = natural.fitted(284.0)
+        assertEquals(284.0, half.width)
         assertEquals(28.75, half.height)
-        assertEquals(half, merfolk.estimatedSize("flowchart LR\n  A --> B --> C\n", 286.0))
+        assertEquals(half, merfolk.estimatedSize("flowchart LR\n  A --> B --> C\n", 284.0))
         assertEquals(EstimatedSize.ZERO, natural.fitted(-1.0))
         assertEquals(EstimatedSize.ZERO, natural.fitted(Double.NaN))
         assertTrue(natural.fitted(0.0).height == 0.0)

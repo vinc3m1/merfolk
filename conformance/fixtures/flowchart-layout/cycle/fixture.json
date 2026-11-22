@@ -1,7 +1,9 @@
 {
   "description": "A three-node cycle: the back edge C --> A is reversed for ranking and still drawn from C to A.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [],
+  "pendingIn": [
+    "swift"
+  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "layout",

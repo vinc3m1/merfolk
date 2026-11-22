@@ -1,7 +1,9 @@
 {
   "description": "A graph whose declaration order crosses; the barycentre sweeps untangle it.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [],
+  "pendingIn": [
+    "swift"
+  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "layout",

@@ -1,7 +1,9 @@
 {
   "description": "Pipe and inline edge labels; a label on the bend point between ranks makes that gap taller.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [],
+  "pendingIn": [
+    "swift"
+  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "layout",

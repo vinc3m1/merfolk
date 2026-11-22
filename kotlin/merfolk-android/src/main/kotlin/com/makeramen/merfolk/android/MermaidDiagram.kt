@@ -8,8 +8,8 @@ import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.Scene
 import com.makeramen.merfolk.core.SourceRange
 
-/** What kind of element was tapped or focused. */
-public enum class MermaidElementKind { Node, Edge }
+/** What kind of element was tapped or focused. A [Cluster] is a subgraph's box. */
+public enum class MermaidElementKind { Node, Edge, Cluster }
 
 /** A rectangle in diagram points (dp), unscaled; [left], [top] is the top-left corner. */
 public class MermaidBounds(public val left: Double, public val top: Double, public val width: Double, public val height: Double) {
@@ -113,16 +113,22 @@ public class MermaidDiagram internal constructor(
     public val summary: String
         get() {
             val nodes = elements.count { it.kind == MermaidElementKind.Node }
-            val edges = elements.size - nodes
+            val edges = elements.count { it.kind == MermaidElementKind.Edge }
+            val groups = elements.count { it.kind == MermaidElementKind.Cluster }
             return "Flowchart, $nodes ${if (nodes == 1) "node" else "nodes"}, " +
-                "$edges ${if (edges == 1) "connection" else "connections"}"
+                "$edges ${if (edges == 1) "connection" else "connections"}" +
+                (if (groups == 0) "" else ", $groups ${if (groups == 1) "group" else "groups"}")
         }
 
     private companion object {
         fun buildElements(scene: Scene): List<MermaidElement> = scene.accessibilityOrder().map {
             MermaidElement(
                 it.id,
-                if (it.kind == ElementKind.NODE) MermaidElementKind.Node else MermaidElementKind.Edge,
+                when (it.kind) {
+                    ElementKind.NODE -> MermaidElementKind.Node
+                    ElementKind.EDGE -> MermaidElementKind.Edge
+                    ElementKind.CLUSTER -> MermaidElementKind.Cluster
+                },
                 it.accessibilityLabel,
                 it.bounds.x, it.bounds.y, it.bounds.width, it.bounds.height,
                 MermaidBounds.of(it.labelBounds),

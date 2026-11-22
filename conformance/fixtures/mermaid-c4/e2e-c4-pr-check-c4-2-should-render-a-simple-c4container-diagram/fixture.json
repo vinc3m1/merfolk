@@ -2,12 +2,6 @@
   "description": "Basic C4Container diagram: a System_Ext and a Person tagged with $tags=\"v1.0\", a Container_Boundary wrapping a single Container, and two Rel relationships connecting them.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/c4/pr-check/c4-2-should-render-a-simple-c4container-diagram.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

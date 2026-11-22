@@ -2,12 +2,6 @@
   "description": "A Person carrying a $link=\"https://example.com\" attribute — the current renderer accepts it without erroring but does not render it as a clickable anchor.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/c4/nightly-check/link-attribute-not-rendered.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

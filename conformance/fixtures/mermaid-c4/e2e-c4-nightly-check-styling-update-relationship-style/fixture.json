@@ -2,12 +2,6 @@
   "description": "Minimal C4Context diagram exercising UpdateRelStyle with textColor, lineColor and offsetX/offsetY overrides applied to a single Rel between two Systems.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/c4/nightly-check/styling/update-relationship-style.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

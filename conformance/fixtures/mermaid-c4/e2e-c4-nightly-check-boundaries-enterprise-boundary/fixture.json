@@ -2,12 +2,6 @@
   "description": "Minimal C4Context diagram exercising a single Enterprise_Boundary wrapping one System.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/c4/nightly-check/boundaries/enterprise-boundary.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

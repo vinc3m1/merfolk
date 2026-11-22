@@ -2,12 +2,6 @@
   "description": "Minimal C4Context diagram exercising the generic Boundary(...) syntax (with an explicit \"group\" type argument) wrapping a single System, as opposed to the more specific Enterprise_Boundary or System_Boundary.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/c4/nightly-check/boundaries/generic-boundary.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

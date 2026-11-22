@@ -2,12 +2,6 @@
   "description": "Minimal C4Container diagram exercising a System_Boundary wrapping a single Container.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/c4/nightly-check/boundaries/system-boundary.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

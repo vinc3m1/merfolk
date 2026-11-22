@@ -2,12 +2,6 @@
   "description": "Fuller C4Dynamic diagram than the simple pr/dynamic-diagram.mmd case: a ContainerDb, a standalone Container and a Container_Boundary wrapping two Components, chained together with three Rels (one carrying a technology argument) and three UpdateRelStyle calls each mixing textColor with offsetX/offsetY.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/c4/nightly-check/c4-4-should-render-a-simple-c4dynamic-diagram.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

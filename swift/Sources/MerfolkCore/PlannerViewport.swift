@@ -153,4 +153,8 @@ package enum Adaptations {
 
     /// A quadrant chart drawn as wide as the width class instead of Mermaid's 500 points, its text sizes kept.
     package static let fitChart = "fitChart"
+
+    /// A C4 diagram laid out for the width class: Mermaid's rows of elements wrapped at its floor, one
+    /// boundary to a row, tighter margins, narrower elements where nesting needs it.
+    package static let wrapRows = "wrapRows"
 }

@@ -2,12 +2,6 @@
   "description": "C4Context with 4 systems and UpdateLayoutConfig($c4ShapeInRow=\"4\", $c4BoundaryInRow=\"1\") — verifies the shapes wrap into rows of 4 (i.e.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/c4/visual-check/update-layout-config-4-shapes-per-row.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

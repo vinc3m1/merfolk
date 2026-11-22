@@ -118,6 +118,7 @@ struct ConformanceRulesTests {
             (TimelineFamily.codes, 560, 20),
             (GitGraphFamily.codes, 580, 20),
             (QuadrantFamily.codes, 600, 20),
+            (C4Family.codes, 640, 20),
             (JourneyFamily.codes, 620, 20),
         ]
         for (codes, first, size) in families {

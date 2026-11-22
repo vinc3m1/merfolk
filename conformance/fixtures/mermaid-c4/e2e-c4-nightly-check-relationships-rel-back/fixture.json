@@ -2,12 +2,6 @@
   "description": "Minimal C4Container diagram exercising the Rel_Back (reversed-arrow) relationship syntax with a technology argument between two Containers.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/c4/nightly-check/relationships/rel-back.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

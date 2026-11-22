@@ -114,12 +114,28 @@ struct C4SceneTests {
         let source = "C4Context\nSystemQueue_Ext(e0, \"beta\", \"Café\")\n"
             + "Node_R(b1, \"a very long boundary name that should wrap across several lines here\", \"HTTPS/JSON\", "
             + "\"a very long description that should wrap across several lines here\") {\n  SystemDb(e2, \"Orders\")\n}\n"
-        checkTexts(try scene(source, 320.0), "adaptive at 320")
+        for width in [320.0, 600.0] { checkTexts(try scene(source, width), "adaptive at \(width)") }
+        // As authored the name is centred on the narrower box, past its left edge: the canvas grows left.
+        let authored = try scene(source, 360.0, .asAuthored)
+        #expect(authored.report.adaptations.isEmpty)
+        checkTexts(authored, "as authored")
     }
 
     @Test func aRelBackIsReadTheWayItsArrowPoints() throws {
         let s = try scene(context, nil, .asAuthored)
         #expect(s.elements.first { $0.id == "rel:3" }?.accessibilityLabel == "E-mail system to Banking Customer: Sends e-mails to")
         #expect(s.elements.first { $0.id == "rel:2" }?.accessibilityLabel == "Internet Banking System to E-mail system: Sends e-mails [SMTP]")
+    }
+
+    @Test func anOffsetMovesALabelAtMostTheDiagramsSize() throws {
+        let source = "C4Context\nPerson(a, \"Customer\")\nSystem(b, \"Shop\")\nRel(a, b, \"Uses\")\n"
+            + "UpdateRelStyle(a, b, $offsetX=\"100000000000\", $offsetY=\"-100000000000\")\n"
+        let plain = try scene("C4Context\nPerson(a, \"Customer\")\nSystem(b, \"Shop\")\nRel(a, b, \"Uses\")\n", nil, .asAuthored)
+        let s = try scene(source, nil, .asAuthored)
+        #expect(s.width <= 2.0 * plain.width + 1.0 && s.height <= 2.0 * plain.height + 1.0, "\(s.width) × \(s.height) for \(plain.width) × \(plain.height)")
+        checkTexts(s, "unbounded")
+        for e in s.elements { #expect(inside(e.bounds, Box(0.0, 0.0, s.width, s.height)), "\(e.id) \(e.bounds)") }
+        #expect(Merfolk().estimatedSize(source).width == s.width)
+        #expect(try scene(source, 1600.0).report.adaptations.isEmpty)
     }
 }

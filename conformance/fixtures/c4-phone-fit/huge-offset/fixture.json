@@ -1,0 +1,13 @@
+{
+  "description": "An $offsetX of 100000000000 moves the label at most the diagram's own width: the canvas, the estimate and the choice to wrap rows stay those of a diagram this size.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

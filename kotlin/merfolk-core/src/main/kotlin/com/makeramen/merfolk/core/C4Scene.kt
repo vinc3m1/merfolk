@@ -29,7 +29,9 @@ import kotlin.math.sqrt
 //   Mermaid's quadratic curve, written as the cubic with the same points; an arrowhead at the end
 //   (`Rel_Back` at the start instead, `BiRel` at both); the label from the middle rightwards, the
 //   technology in brackets under it.
-// - The canvas: Mermaid's viewBox, 60 taller with a title, which is drawn where Mermaid puts it.
+// - The canvas: Mermaid's viewBox, 60 taller with a title, which is drawn where Mermaid puts it, grown
+//   on every side to hold what is drawn past it (a text wider than its box, a moved label), with
+//   `$offsetX` and `$offsetY` at most the diagram's own width and height.
 //
 // Adaptive, for a bounded width the authored layout does not fit at readable size
 // (Adaptations.WRAP_ROWS): the same grid with the width limit at the width class's floor less the
@@ -1016,7 +1018,7 @@ internal object C4Scene {
 
     /**
      * What [draw] builds up: the ops in drawing order, the element tables, each drawn element's shape
-     * box, and the canvas so far.
+     * box, and the canvas so far, from ([minX], [minY]) (0 or less) to ([width], [height]).
      */
     private class Sheet(var width: Double, var height: Double) {
         val ops = ArrayList<DrawOp>()
@@ -1024,11 +1026,15 @@ internal object C4Scene {
         val shapeBoxes = ArrayList<Box>()
         val boundaryElements = ArrayList<SceneElement>()
         val relElements = ArrayList<SceneElement>()
+        var minX = 0.0
+        var minY = 0.0
 
-        /** Grows the canvas to hold [b]. */
+        /** Grows the canvas to hold [b], on every side. */
         fun hold(b: Box) {
             if (b.x + b.width > width) width = b.x + b.width
             if (b.y + b.height > height) height = b.y + b.height
+            if (b.x < minX) minX = b.x
+            if (b.y < minY) minY = b.y
         }
     }
 
@@ -1094,7 +1100,67 @@ internal object C4Scene {
         elements.addAll(sheet.boundaryElements)
         elements.addAll(sheet.relElements)
         // Boundaries under elements, elements under relationships: in the op list as drawn.
+        if (sheet.minX < 0.0 || sheet.minY < 0.0) {
+            // Something reaches past the top or left edge (a centred text wider than its box, a label
+            // moved up or left): the whole drawing moves right and down, the canvas grows.
+            val mx = -sheet.minX
+            val my = -sheet.minY
+            val ops = ArrayList<DrawOp>(sheet.ops.size)
+            for (op in sheet.ops) ops.add(moved(op, mx, my))
+            val els = ArrayList<SceneElement>(elements.size)
+            for (e in elements) {
+                els.add(
+                    SceneElement(
+                        e.id, e.kind, movedBox(e.bounds, mx, my), movedShape(e.hitShape, mx, my), e.labelBounds?.let { movedBox(it, mx, my) },
+                        e.accessibilityLabel, e.accessibilityOrder, e.parent, e.sourceRange,
+                    ),
+                )
+            }
+            return Drawn(ops, els, sheet.width + mx, sheet.height + my)
+        }
         return Drawn(sheet.ops, elements, sheet.width, sheet.height)
+    }
+
+    private fun movedBox(b: Box, dx: Double, dy: Double): Box = Box(b.x + dx, b.y + dy, b.width, b.height)
+
+    private fun movedShape(s: HitShape, dx: Double, dy: Double): HitShape = when (s) {
+        is HitShape.Ellipse -> HitShape.Ellipse(s.centerX + dx, s.centerY + dy, s.radiusX, s.radiusY)
+        is HitShape.Polygon -> HitShape.Polygon(s.points.map { Point(it.x + dx, it.y + dy) })
+        is HitShape.RoundedRect -> HitShape.RoundedRect(movedBox(s.box, dx, dy), s.cornerRadius)
+        is HitShape.Polyline -> HitShape.Polyline(s.points.map { Point(it.x + dx, it.y + dy) }, s.halfWidth)
+    }
+
+    private fun movedText(op: DrawOp.Text, dx: Double, dy: Double): DrawOp.Text {
+        val lines = ArrayList<TextLine>(op.lines.size)
+        for (line in op.lines) lines.add(TextLine(line.start, line.end, line.x + dx, line.baseline + dy, line.width, line.rtl, line.hyphen))
+        val r = op.rotation?.let { TextRotation(it.degrees, it.pivotX + dx, it.pivotY + dy) }
+        return DrawOp.Text(op.text, op.size, op.weight, op.color, movedBox(op.box, dx, dy), lines, op.spans, op.direction, r)
+    }
+
+    /** [op] moved by ([dx], [dy]); a group's ops one level down (a C4 scene's groups hold no groups). */
+    private fun moved(op: DrawOp, dx: Double, dy: Double): DrawOp = when (op) {
+        is DrawOp.Group -> {
+            val inner = ArrayList<DrawOp>(op.ops.size)
+            for (o in op.ops) inner.add(if (o is DrawOp.Group) o else moved(o, dx, dy))
+            DrawOp.Group(op.elementId, inner)
+        }
+        is DrawOp.Path -> {
+            val c = ArrayList<PathCommand>(op.commands.size)
+            for (it in op.commands) {
+                c.add(
+                    when (it) {
+                        is PathCommand.MoveTo -> PathCommand.MoveTo(it.x + dx, it.y + dy)
+                        is PathCommand.LineTo -> PathCommand.LineTo(it.x + dx, it.y + dy)
+                        is PathCommand.CubicTo -> PathCommand.CubicTo(it.x1 + dx, it.y1 + dy, it.x2 + dx, it.y2 + dy, it.x + dx, it.y + dy)
+                        is PathCommand.Close -> it
+                    },
+                )
+            }
+            DrawOp.Path(c, op.fill, op.stroke)
+        }
+        is DrawOp.Rect -> DrawOp.Rect(op.x + dx, op.y + dy, op.width, op.height, op.cornerRadius, op.fill, op.stroke)
+        is DrawOp.Ellipse -> DrawOp.Ellipse(op.centerX + dx, op.centerY + dy, op.radiusX, op.radiusY, op.fill, op.stroke)
+        is DrawOp.Text -> movedText(op, dx, dy)
     }
 
     /**
@@ -1186,7 +1252,7 @@ internal object C4Scene {
             }
             sheet.shapeElements.add(SceneElement(e.elementId, ElementKind.NODE, union(box, labelBounds), hit, labelBounds, elementSpoken(e), orderOfShape[s], parentId, e.range))
             sheet.shapeBoxes.add(box)
-            sheet.hold(box)
+            sheet.hold(union(box, labelBounds))
         }
     }
 
@@ -1236,6 +1302,9 @@ internal object C4Scene {
         val drawnBoundaries = BooleanArray(model.boundaries.size)
         for (b in r.boundaries) if (!isGlobal(model, b)) drawnBoundaries[b] = true
         var relOrder = firstOrder
+        // Offsets reach at most the diagram's own size past where Mermaid puts the label.
+        val reachX = sheet.width
+        val reachY = sheet.height
         // Adaptive: the texts a label must not cover (each element's and boundary's, then the labels
         // placed), and the elements' shapes it had better miss too.
         val texts = ArrayList<Box>()
@@ -1284,8 +1353,8 @@ internal object C4Scene {
             val type = rel.type
             if (type != "rel_b") arrow(stop, endDir, 9.0, group)
             if (type == "birel" || type == "rel_b") arrow(start, Point(-startDir.x, -startDir.y), 9.0, group)
-            val offsetX = offset(rel.field("offsetX"))
-            val offsetY = offset(rel.field("offsetY"))
+            val offsetX = bounded(offset(rel.field("offsetX")), reachX)
+            val offsetY = bounded(offset(rel.field("offsetY")), reachY)
             val lq = requests[k * 3]
             val lm = measured[k * 3]
             val technM = measured[k * 3 + 1]
@@ -1354,7 +1423,7 @@ internal object C4Scene {
             SceneText.placed(request, titleM, maxD(0.0, boxWidth / 2.0 - 4.0 * plan.marginX), baseline - TITLE_SIZE * 0.8, titleM.width, TextAlign.LEFT, ColorRef.Token(TITLE_TEXT))
         }
         sheet.ops.add(op)
-        if (op.box.x + op.box.width > sheet.width) sheet.width = op.box.x + op.box.width
+        sheet.hold(op.box)
     }
 
     /**
@@ -1468,6 +1537,9 @@ internal object C4Scene {
         val h = minD(a.y + a.height, b.y + b.height) - maxD(a.y, b.y)
         return if (w > 0.0 && h > 0.0) w * h else 0.0
     }
+
+    /** [v] kept within [reach] either way. */
+    private fun bounded(v: Double, reach: Double): Double = if (v > reach) reach else if (v < -reach) -reach else v
 
     /** A centred text moved left or right to stay inside 0 to [limit] (infinite: not moved). */
     private fun placeInside(op: DrawOp.Text, limit: Double): DrawOp.Text {

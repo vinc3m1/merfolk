@@ -24,7 +24,9 @@
 //   Mermaid's quadratic curve, written as the cubic with the same points; an arrowhead at the end
 //   (`Rel_Back` at the start instead, `BiRel` at both); the label from the middle rightwards, the
 //   technology in brackets under it.
-// - The canvas: Mermaid's viewBox, 60 taller with a title, which is drawn where Mermaid puts it.
+// - The canvas: Mermaid's viewBox, 60 taller with a title, which is drawn where Mermaid puts it, grown
+//   on every side to hold what is drawn past it (a text wider than its box, a moved label), with
+//   `$offsetX` and `$offsetY` at most the diagram's own width and height.
 //
 // Adaptive, for a bounded width the authored layout does not fit at readable size
 // (Adaptations.wrapRows): the same grid with the width limit at the width class's floor less the
@@ -1046,7 +1048,7 @@ enum C4Scene {
     }
 
     /// What `draw` builds up: the ops in drawing order, the element tables, each drawn element's shape
-    /// box, and the canvas so far.
+    /// box, and the canvas so far, from (`minX`, `minY`) (0 or less) to (`width`, `height`).
     private final class Sheet {
         var ops: [DrawOp] = []
         var shapeElements: [SceneElement] = []
@@ -1055,16 +1057,20 @@ enum C4Scene {
         var relElements: [SceneElement] = []
         var width: Double
         var height: Double
+        var minX = 0.0
+        var minY = 0.0
 
         init(_ width: Double, _ height: Double) {
             self.width = width
             self.height = height
         }
 
-        /// Grows the canvas to hold `b`.
+        /// Grows the canvas to hold `b`, on every side.
         func hold(_ b: Box) {
             if b.x + b.width > width { width = b.x + b.width }
             if b.y + b.height > height { height = b.y + b.height }
+            if b.x < minX { minX = b.x }
+            if b.y < minY { minY = b.y }
         }
     }
 
@@ -1130,7 +1136,73 @@ enum C4Scene {
         elements.append(contentsOf: sheet.boundaryElements)
         elements.append(contentsOf: sheet.relElements)
         // Boundaries under elements, elements under relationships: in the op list as drawn.
+        if sheet.minX < 0.0 || sheet.minY < 0.0 {
+            // Something reaches past the top or left edge (a centred text wider than its box, a label
+            // moved up or left): the whole drawing moves right and down, the canvas grows.
+            let mx = -sheet.minX
+            let my = -sheet.minY
+            var ops: [DrawOp] = []
+            for op in sheet.ops { ops.append(moved(op, mx, my)) }
+            var els: [SceneElement] = []
+            for e in elements {
+                els.append(
+                    SceneElement(
+                        e.id, e.kind, movedBox(e.bounds, mx, my), movedShape(e.hitShape, mx, my), e.labelBounds.map { movedBox($0, mx, my) },
+                        e.accessibilityLabel, e.accessibilityOrder, e.parent, e.sourceRange
+                    )
+                )
+            }
+            return Drawn(ops: ops, elements: els, width: sheet.width + mx, height: sheet.height + my)
+        }
         return Drawn(ops: sheet.ops, elements: elements, width: sheet.width, height: sheet.height)
+    }
+
+    private static func movedBox(_ b: Box, _ dx: Double, _ dy: Double) -> Box { Box(b.x + dx, b.y + dy, b.width, b.height) }
+
+    private static func movedShape(_ s: HitShape, _ dx: Double, _ dy: Double) -> HitShape {
+        switch s {
+        case .ellipse(let e): .ellipse(HitShape.Ellipse(e.centerX + dx, e.centerY + dy, e.radiusX, e.radiusY))
+        case .polygon(let p): .polygon(HitShape.Polygon(p.points.map { Point($0.x + dx, $0.y + dy) }))
+        case .roundedRect(let r): .roundedRect(HitShape.RoundedRect(movedBox(r.box, dx, dy), r.cornerRadius))
+        case .polyline(let p): .polyline(HitShape.Polyline(p.points.map { Point($0.x + dx, $0.y + dy) }, p.halfWidth))
+        }
+    }
+
+    private static func movedText(_ t: DrawOp.Text, _ dx: Double, _ dy: Double) -> DrawOp.Text {
+        var lines: [TextLine] = []
+        for line in t.lines { lines.append(TextLine(line.start, line.end, line.x + dx, line.baseline + dy, line.width, line.rtl, line.hyphen)) }
+        let r = t.rotation.map { TextRotation($0.degrees, $0.pivotX + dx, $0.pivotY + dy) }
+        return DrawOp.Text(t.text, t.size, t.weight, t.color, movedBox(t.box, dx, dy), lines, t.spans, t.direction, rotation: r)
+    }
+
+    /// `op` moved by (`dx`, `dy`); a group's ops one level down (a C4 scene's groups hold no groups).
+    private static func moved(_ op: DrawOp, _ dx: Double, _ dy: Double) -> DrawOp {
+        switch op {
+        case .group(let g):
+            var inner: [DrawOp] = []
+            for o in g.ops {
+                if case .group = o { inner.append(o) } else { inner.append(moved(o, dx, dy)) }
+            }
+            return .group(DrawOp.Group(g.elementId, inner))
+        case .path(let p):
+            var commands: [PathCommand] = []
+            for c in p.commands {
+                switch c {
+                case .moveTo(let x, let y): commands.append(.moveTo(x: x + dx, y: y + dy))
+                case .lineTo(let x, let y): commands.append(.lineTo(x: x + dx, y: y + dy))
+                case .cubicTo(let x1, let y1, let x2, let y2, let x, let y):
+                    commands.append(.cubicTo(x1: x1 + dx, y1: y1 + dy, x2: x2 + dx, y2: y2 + dy, x: x + dx, y: y + dy))
+                case .close: commands.append(.close)
+                }
+            }
+            return .path(DrawOp.Path(commands, p.fill, p.stroke))
+        case .rect(let r):
+            return .rect(DrawOp.Rect(r.x + dx, r.y + dy, r.width, r.height, r.cornerRadius, r.fill, r.stroke))
+        case .ellipse(let e):
+            return .ellipse(DrawOp.Ellipse(e.centerX + dx, e.centerY + dy, e.radiusX, e.radiusY, e.fill, e.stroke))
+        case .text(let t):
+            return .text(movedText(t, dx, dy))
+        }
     }
 
     /// Boundaries first, under what is inside them (Mermaid draws a boundary's box after its contents,
@@ -1221,7 +1293,7 @@ enum C4Scene {
                 SceneElement(e.elementId, .node, union(box, labelBounds), hit, labelBounds, elementSpoken(e), orderOfShape[s], parentId, e.range)
             )
             sheet.shapeBoxes.append(box)
-            sheet.hold(box)
+            sheet.hold(union(box, labelBounds))
         }
     }
 
@@ -1265,6 +1337,9 @@ enum C4Scene {
         var drawnBoundaries = [Bool](repeating: false, count: model.boundaries.count)
         for b in r.boundaries where !isGlobal(model, b) { drawnBoundaries[b] = true }
         var relOrder = firstOrder
+        // Offsets reach at most the diagram's own size past where Mermaid puts the label.
+        let reachX = sheet.width
+        let reachY = sheet.height
         // Adaptive: the texts a label must not cover (each element's and boundary's, then the labels
         // placed), and the elements' shapes it had better miss too.
         var texts: [Box] = []
@@ -1313,8 +1388,8 @@ enum C4Scene {
             let type = rel.type
             if type != "rel_b" { arrow(stop, endDir, 9.0, &group) }
             if type == "birel" || type == "rel_b" { arrow(start, Point(-startDir.x, -startDir.y), 9.0, &group) }
-            let offsetX = offset(rel.field("offsetX"))
-            let offsetY = offset(rel.field("offsetY"))
+            let offsetX = bounded(offset(rel.field("offsetX")), reachX)
+            let offsetY = bounded(offset(rel.field("offsetY")), reachY)
             let lq = requests[k * 3]
             let lm = measured[k * 3]
             let technM = measured[k * 3 + 1]
@@ -1393,7 +1468,7 @@ enum C4Scene {
             )
         }
         sheet.ops.append(.text(op))
-        if op.box.x + op.box.width > sheet.width { sheet.width = op.box.x + op.box.width }
+        sheet.hold(op.box)
     }
 
     /// Where relationship `rel` starts and stops (the line between its ends' centres, cut at each end's
@@ -1515,6 +1590,9 @@ enum C4Scene {
         let h = minD(a.y + a.height, b.y + b.height) - maxD(a.y, b.y)
         return w > 0.0 && h > 0.0 ? w * h : 0.0
     }
+
+    /// `v` kept within `reach` either way.
+    private static func bounded(_ v: Double, _ reach: Double) -> Double { v > reach ? reach : v < -reach ? -reach : v }
 
     /// A centred text moved left or right to stay inside 0 to `limit` (infinite: not moved).
     private static func placeInside(_ op: DrawOp.Text, _ limit: Double) -> DrawOp.Text {

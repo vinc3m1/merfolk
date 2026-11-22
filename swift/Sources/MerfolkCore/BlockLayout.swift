@@ -35,7 +35,7 @@ enum BlockLayout {
     static let maxColumns = 1000.0
 
     /// The most sizing passes merfolk runs before it calls the diagram too large to lay out.
-    static let maxPasses = 4_000_000
+    static let maxPasses = 250_000
 
     /// The blocks of the hierarchy under the root, in Mermaid's order (performOperations: a block, then what is under it).
     static func preorder(_ model: BlockModel) -> [Int] {
@@ -192,18 +192,22 @@ enum BlockLayout {
                         if model.nodes[c].type != .space && height > (rowMax[r] ?? 0.0) { rowMax[r] = height }
                         colPos += filled(span[c], columns[b], colPos)
                     }
+                    // A row of spaces alone takes no room: spaces are not drawn.
                     var sum = 0.0
+                    var count = 0
                     for r in rows {
                         let m = rowMax[r] ?? 0.0
-                        sum += m > 0.0 ? m : maxHeight
+                        if m > 0.0 {
+                            sum += m
+                            count += 1
+                        }
                     }
                     f.rowSum = sum
-                    f.rowCount = rows.count
+                    f.rowCount = count
                 }
                 for (k, c) in children.enumerated() where o.sized[c] {
                     o.width[c] = maxWidth * span[c] + p * (span[c] - 1.0)
-                    let m = compact ? rowMax[rowOfChild[k]] ?? 0.0 : 0.0
-                    o.height[c] = m > 0.0 ? m : maxHeight
+                    o.height[c] = compact ? rowMax[rowOfChild[k]] ?? 0.0 : maxHeight
                     o.x[c] = 0.0
                     o.y[c] = 0.0
                 }

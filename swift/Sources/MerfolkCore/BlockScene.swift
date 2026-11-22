@@ -29,6 +29,9 @@ enum BlockScene {
     /// Mermaid's padding when `block.padding` is not set.
     static let padding = 8.0
 
+    /// How many times a reflowed grid is laid out again for shapes taller than their rows.
+    private static let growRounds = 3
+
     /// createText's default wrapping width, which edge labels take.
     private static let edgeLabelWidth = 200.0
 
@@ -245,16 +248,34 @@ enum BlockScene {
         var adaptations: [String] = []
         var layouts = 1
         if adaptive && drawing.width > budget {
-            // The widest grid that fits: every grid at most k columns wide, k from one less than the widest down to 1.
-            var k = widestGrid(model) - 1
-            while k >= 1 {
+            // The widest grid that fits: every grid at most k columns wide, the largest k below the widest
+            // that fits found by halving (a grid's width grows with k), else one column.
+            var lo = 1
+            var hi = widestGrid(model) - 1
+            var best: Drawing?
+            var one: Drawing?
+            while lo <= hi {
+                let k = (lo + hi) / 2
                 guard let reflowed = try draw(model, prepared, measure, theme, padding, k, control) else { return nil }
                 layouts += 1
-                drawing = reflowed
-                if reflowed.width <= budget { break }
-                k -= 1
+                if k == 1 { one = reflowed }
+                if reflowed.width <= budget {
+                    best = reflowed
+                    lo = k + 1
+                } else {
+                    hi = k - 1
+                }
             }
-            if layouts > 1 { adaptations.append(Adaptations.reflowColumns) }
+            if layouts > 1 {
+                if let chosen = best ?? one {
+                    drawing = chosen
+                } else {
+                    guard let reflowed = try draw(model, prepared, measure, theme, padding, 1, control) else { return nil }
+                    layouts += 1
+                    drawing = reflowed
+                }
+                adaptations.append(Adaptations.reflowColumns)
+            }
         }
         let widthClass = policy == .adaptive ? viewport.widthClass : WidthClass.unbounded
         let fits = !viewport.widthClass.isBounded || drawing.width <= budget
@@ -323,9 +344,38 @@ enum BlockScene {
     ) throws -> Drawing? {
         let g = theme.geometry
         let order = prepared.order
-        guard let laid = BlockLayout.layout(model, order, prepared.naturalWidth, prepared.naturalHeight, padding, cap, control) else {
-            if control.stopReason != nil { return nil }
-            throw Failure.tooDeep
+        // Reflowed, a row is as tall as its blocks: a shape that draws taller at its cell's width than
+        // from its label alone (a stretched cylinder, a double circle) grows its row, and the grid is
+        // laid out again (heights only grow, so a few rounds settle it).
+        var heights = prepared.naturalHeight
+        var laid: BlockLaidOut
+        var round = 0
+        while true {
+            guard let next = BlockLayout.layout(model, order, prepared.naturalWidth, heights, padding, cap, control) else {
+                if control.stopReason != nil { return nil }
+                throw Failure.tooDeep
+            }
+            laid = next
+            if cap == 0 || round == growRounds { break }
+            round += 1
+            var grown: [Double]?
+            for i in order {
+                if !laid.sized[i] || !shown(model, laid.mapped, i) { continue }
+                let node = model.nodes[i]
+                let l = prepared.labels[i]
+                let geo = BlockShapes.geometry(
+                    node.type, l?.width ?? 0.0, l?.height ?? 0.0, laid.width[i], laid.height[i], padding, node.directions,
+                    node.widthInColumns ?? 1.0, true
+                )
+                let drawn = geo.maxY - geo.minY
+                if drawn > laid.height[i] && drawn > heights[i] {
+                    var g2 = grown ?? heights
+                    g2[i] = drawn
+                    grown = g2
+                }
+            }
+            guard let g2 = grown else { break }
+            heights = g2
         }
         let ids = byId(model)
         // Labels drawn at the layout's size wrap at the shape's width there; most fit as measured.

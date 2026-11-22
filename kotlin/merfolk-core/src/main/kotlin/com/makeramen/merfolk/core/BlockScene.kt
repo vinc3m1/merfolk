@@ -31,6 +31,9 @@ internal object BlockScene {
     /** Mermaid's padding when `block.padding` is not set. */
     const val PADDING = 8.0
 
+    /** How many times a reflowed grid is laid out again for shapes taller than their rows. */
+    private const val GROW_ROUNDS = 3
+
     /** createText's default wrapping width, which edge labels take. */
     private const val EDGE_LABEL_WIDTH = 200.0
 
@@ -223,16 +226,28 @@ internal object BlockScene {
         val adaptations = ArrayList<String>()
         var layouts = 1
         if (adaptive && drawing.width > budget) {
-            // The widest grid that fits: every grid at most k columns wide, k from one less than the widest down to 1.
-            var k = widestGrid(model) - 1
-            while (k >= 1) {
+            // The widest grid that fits: every grid at most k columns wide, the largest k below the widest
+            // that fits found by halving (a grid's width grows with k), else one column.
+            var lo = 1
+            var hi = widestGrid(model) - 1
+            var best: Drawing? = null
+            var one: Drawing? = null
+            while (lo <= hi) {
+                val k = (lo + hi) / 2
                 val reflowed = draw(model, prepared, measure, theme, padding, k, control) ?: return null
                 layouts++
-                drawing = reflowed
-                if (reflowed.width <= budget) break
-                k--
+                if (k == 1) one = reflowed
+                if (reflowed.width <= budget) {
+                    best = reflowed
+                    lo = k + 1
+                } else {
+                    hi = k - 1
+                }
             }
-            if (layouts > 1) adaptations.add(Adaptations.REFLOW_COLUMNS)
+            if (layouts > 1) {
+                drawing = best ?: one ?: (draw(model, prepared, measure, theme, padding, 1, control) ?: return null).also { layouts++ }
+                adaptations.add(Adaptations.REFLOW_COLUMNS)
+            }
         }
         val widthClass = if (policy == LayoutPolicy.ADAPTIVE) viewport.widthClass else WidthClass.UNBOUNDED
         val fits = !viewport.widthClass.isBounded || drawing.width <= budget
@@ -291,10 +306,35 @@ internal object BlockScene {
     private fun draw(model: BlockModel, prepared: Prepared, measure: Measure, theme: Theme, padding: Double, cap: Int, control: Control): Drawing? {
         val g = theme.geometry
         val order = prepared.order
-        val laid = BlockLayout.layout(model, order, prepared.naturalWidth, prepared.naturalHeight, padding, cap, control)
-        if (laid == null) {
-            if (control.stopReason != null) return null
-            throw TooDeep()
+        // Reflowed, a row is as tall as its blocks: a shape that draws taller at its cell's width than
+        // from its label alone (a stretched cylinder, a double circle) grows its row, and the grid is
+        // laid out again (heights only grow, so a few rounds settle it).
+        var heights = prepared.naturalHeight
+        var laid: BlockLaidOut
+        var round = 0
+        while (true) {
+            laid = BlockLayout.layout(model, order, prepared.naturalWidth, heights, padding, cap, control) ?: run {
+                if (control.stopReason != null) return null
+                throw TooDeep()
+            }
+            if (cap == 0 || round == GROW_ROUNDS) break
+            round++
+            var grown: DoubleArray? = null
+            for (i in order) {
+                if (!laid.sized[i] || !shown(model, laid.mapped, i)) continue
+                val node = model.nodes[i]
+                val l = prepared.labels[i]
+                val geo = BlockShapes.geometry(
+                    node.type, l?.width ?: 0.0, l?.height ?: 0.0, laid.width[i], laid.height[i], padding, node.directions,
+                    node.widthInColumns ?: 1.0, true,
+                )
+                val drawn = geo.maxY - geo.minY
+                if (drawn > laid.height[i] && drawn > heights[i]) {
+                    val next = grown ?: heights.copyOf().also { grown = it }
+                    next[i] = drawn
+                }
+            }
+            heights = grown ?: break
         }
         // Labels drawn at the layout's size wrap at the shape's width there; most fit as measured.
         val again = ArrayList<TextRequest>()

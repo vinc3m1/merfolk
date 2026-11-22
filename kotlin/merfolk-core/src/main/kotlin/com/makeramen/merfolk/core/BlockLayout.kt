@@ -39,7 +39,7 @@ internal object BlockLayout {
     const val MAX_COLUMNS = 1000.0
 
     /** The most sizing passes merfolk runs before it calls the diagram too large to lay out. */
-    const val MAX_PASSES = 4_000_000L
+    const val MAX_PASSES = 250_000L
 
     /** The blocks of the hierarchy under the root, in Mermaid's order (performOperations: a block, then what is under it). */
     fun preorder(model: BlockModel): IntArray {
@@ -209,20 +209,24 @@ internal object BlockLayout {
                             if (model.nodes[c].type != BlockType.SPACE && height > (rowMax[r] ?: 0.0)) rowMax[r] = height
                             colPos += filled(span[c], columns[b], colPos)
                         }
+                        // A row of spaces alone takes no room: spaces are not drawn.
                         var sum = 0.0
+                        var count = 0
                         for (r in rows) {
                             val m = rowMax[r] ?: 0.0
-                            sum += if (m > 0.0) m else maxHeight
+                            if (m > 0.0) {
+                                sum += m
+                                count++
+                            }
                         }
                         f.rowSum = sum
-                        f.rowCount = rows.size
+                        f.rowCount = count
                     }
                     for (k in children.indices) {
                         val c = children[k]
                         if (!sized[c]) continue
                         w[c] = maxWidth * span[c] + p * (span[c] - 1.0)
-                        val m = if (compact) rowMax[rowOfChild[k]] ?: 0.0 else 0.0
-                        h[c] = if (m > 0.0) m else maxHeight
+                        h[c] = if (compact) rowMax[rowOfChild[k]] ?: 0.0 else maxHeight
                         x[c] = 0.0
                         y[c] = 0.0
                     }

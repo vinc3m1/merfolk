@@ -290,7 +290,8 @@ internal object ClassConformance : FamilyConformance {
                 val y = b.members[k]
                 val p = if (path.isEmpty()) k else "$path.$k"
                 if (x == null) {
-                    c.bug("$p: only merfolk has ${Json.write(y ?: JsonNull).trim()}")
+                    val only = "$p: only merfolk has ${Json.write(y ?: JsonNull).trim()}"
+                    if (y != null && htmlIn(y)) c.html(only) else c.bug(only)
                 } else if (y == null) {
                     if (htmlIn(x)) c.html("$p: only Mermaid has it") else c.bug("$p: only Mermaid has ${Json.write(x).trim()}")
                 } else {

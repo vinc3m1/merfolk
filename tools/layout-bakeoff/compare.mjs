@@ -10,6 +10,8 @@ const strict = args.includes('--strict');
 const [A, B, label = ''] = args.filter((a) => a !== '--strict');
 const flat = (r) => {
   const v = [r.width, r.height];
+  // components.mjs inputs: wrapComponents' result, [width, height] or null.
+  if ('wrapped' in r) v.push(...(r.wrapped === null ? [0, -1, -1] : [1, ...r.wrapped]));
   for (const b of r.nodes) v.push(...b);
   for (const e of r.edges) { const src = e.route ?? e.pts.flat(); v.push(src.length, ...src); }
   return v;

@@ -681,14 +681,16 @@ internal object ShapeData {
         return TextField(null, true)
     }
 
-    // `w` and `h`: Mermaid's `Number(doc.w)` when truthy. A plain number, or text that is one.
+    // `w` and `h`: Mermaid's `Number(doc.w)` when truthy. A plain number, or text that is one. A
+    // number too large for a double (Infinity to Mermaid, `null` in its recorded database) is left
+    // unset, so the model only holds finite sizes.
     private fun number(values: Map<String, YamlScalar>, key: String): NumberField {
         val v = values[key] ?: return NumberField(null, false)
         if (!v.truthy()) return NumberField(null, false)
-        if (v is YamlScalar.Number) return NumberField(v.value, false)
+        if (v is YamlScalar.Number) return NumberField(if (v.value.isFinite()) v.value else null, false)
         if (v is YamlScalar.Text) {
             val r = ShapeDataYaml.resolve(v.value)
-            if (r is YamlScalar.Number && r.value != 0.0) return NumberField(r.value, false)
+            if (r is YamlScalar.Number && r.value != 0.0) return NumberField(if (r.value.isFinite()) r.value else null, false)
         }
         return NumberField(null, true)
     }

@@ -785,13 +785,15 @@ enum ShapeData {
         return TextField(value: nil, unsupported: true)
     }
 
-    // `w` and `h`: Mermaid's `Number(doc.w)` when truthy. A plain number, or text that is one.
+    // `w` and `h`: Mermaid's `Number(doc.w)` when truthy. A plain number, or text that is one. A
+    // number too large for a double (Infinity to Mermaid, `null` in its recorded database) is left
+    // unset, so the model only holds finite sizes.
     private static func number(_ values: YamlMapping, _ key: String) -> NumberField {
         guard let v = values[key] else { return NumberField(value: nil, unsupported: false) }
         if !v.truthy() { return NumberField(value: nil, unsupported: false) }
-        if case .number(let n) = v { return NumberField(value: n, unsupported: false) }
+        if case .number(let n) = v { return NumberField(value: n.isFinite ? n : nil, unsupported: false) }
         if let t = v.textValue, case .number(let n) = ShapeDataYaml.resolve(t), n != 0.0 {
-            return NumberField(value: n, unsupported: false)
+            return NumberField(value: n.isFinite ? n : nil, unsupported: false)
         }
         return NumberField(value: nil, unsupported: true)
     }

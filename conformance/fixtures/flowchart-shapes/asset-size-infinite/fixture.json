@@ -1,0 +1,13 @@
+{
+  "description": "A w or h too large for a double, as a plain number or as text: Infinity to Mermaid (null in its recorded database), left unset by merfolk, so the icon and image take their default sizes.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "layout",
+    "scene"
+  ]
+}

@@ -311,9 +311,11 @@ public struct NodeAsset: Hashable, Sendable, CustomStringConvertible {
     public let pos: String?
     /// `on` to keep the image's aspect ratio.
     public let constraint: String?
-    /// The asset width (`w`), when given and not 0.
+    /// The asset width (`w`), when given, finite and not 0, as written; the scene draws it clamped
+    /// to 0 through 10,000.
     public let width: Double?
-    /// The asset height (`h`), when given and not 0.
+    /// The asset height (`h`), when given, finite and not 0, as written; the scene draws it clamped
+    /// to 0 through 10,000.
     public let height: Double?
 
     public init(

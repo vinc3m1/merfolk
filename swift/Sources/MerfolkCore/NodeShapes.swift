@@ -1205,6 +1205,8 @@ package enum NodeShapes {
         let bw = hasLabel ? labelWidth : 0.0
         let bh = hasLabel ? labelHeight : 0.0
         let topLabel = asset.pos == "t"
+        let assetWidth = assetSize(asset.width)
+        let assetHeight = assetSize(asset.height)
         let b = ShapeBuilder()
         let frameW: Double
         let frameH: Double
@@ -1213,17 +1215,17 @@ package enum NodeShapes {
         if asset.image != nil {
             // imageSquare.ts with an image whose size is unknown (taken as square, 48 when nothing
             // says): w, at least the wrap width with a label, by h; with `constraint: on`, h by h.
-            var raw = asset.width ?? 0.0
+            var raw = assetWidth ?? 0.0
             if hasLabel && theme.metrics.nodeLabelMaxWidth > raw { raw = theme.metrics.nodeLabelMaxWidth }
             if raw <= 0.0 { raw = 48.0 }
-            let iw = asset.constraint == "on" ? (asset.height ?? raw) : raw
-            let ih = asset.constraint == "on" ? iw : (asset.height ?? iw)
+            let iw = asset.constraint == "on" ? (assetHeight ?? raw) : raw
+            let ih = asset.constraint == "on" ? iw : (assetHeight ?? iw)
             frameW = iw
             frameH = ih
             frame = 1
             inner = 0.0
         } else {
-            let iconSize = max(asset.height ?? 48.0, asset.width ?? 48.0)
+            let iconSize = max(assetHeight ?? 48.0, assetWidth ?? 48.0)
             switch asset.form {
             case "square":
                 frameW = iconSize + p
@@ -1278,6 +1280,20 @@ package enum NodeShapes {
 
     /// √2.
     private static let sqrt2 = 1.4142135623730951
+
+    /// The largest icon or image size (`w`, `h`) merfolk draws: well inside the layout's 1e6 limit.
+    private static let maxAssetSize = 10000.0
+
+    /// Shape data's `w` or `h` as drawn: unset when not finite, otherwise clamped to 0 through
+    /// `maxAssetSize`. Mermaid takes any number (a negative size draws the label outside the node;
+    /// a huge one cannot be laid out), so merfolk draws within these bounds and the model keeps the
+    /// number as written.
+    private static func assetSize(_ v: Double?) -> Double? {
+        guard let v, v.isFinite else { return nil }
+        if v < 0.0 { return 0.0 }
+        if v > maxAssetSize { return maxAssetSize }
+        return v
+    }
 
     /// Relative arcs as bang.ts writes them: each step is (dx in widths, dy in heights, radius factor),
     /// all with the same flags, from the pen's current point.

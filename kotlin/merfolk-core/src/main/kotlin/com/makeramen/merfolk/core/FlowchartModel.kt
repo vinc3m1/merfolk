@@ -305,8 +305,10 @@ public enum class NodeShape {
  * @property form the icon's frame: `square`, `circle`, `rounded`, or anything else for none.
  * @property pos where the label goes: `t` above, anything else below.
  * @property constraint `on` to keep the image's aspect ratio.
- * @property width the asset width (`w`), when given and not 0.
- * @property height the asset height (`h`), when given and not 0.
+ * @property width the asset width (`w`), when given, finite and not 0, as written; the scene draws
+ *   it clamped to 0 through 10,000.
+ * @property height the asset height (`h`), when given, finite and not 0, as written; the scene draws
+ *   it clamped to 0 through 10,000.
  */
 @MerfolkPreview
 public class NodeAsset(

@@ -1,0 +1,74 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "A",
+      "id": "L_X_A_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "X",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "B",
+      "id": "L_X_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "X",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_X_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "X",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "X",
+      "label": "X",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "assetHeight": -50,
+      "assetWidth": -50,
+      "icon": "fa:x",
+      "id": "A",
+      "label": "neg",
+      "labelType": "markdown",
+      "shape": null
+    },
+    {
+      "assetHeight": -10,
+      "form": "square",
+      "icon": "fa:x",
+      "id": "B",
+      "label": "top",
+      "labelType": "markdown",
+      "pos": "t",
+      "shape": null
+    },
+    {
+      "assetHeight": -40,
+      "assetWidth": -60,
+      "id": "C",
+      "img": "https://example.com/a.png",
+      "label": "img",
+      "labelType": "markdown",
+      "shape": null
+    }
+  ]
+}

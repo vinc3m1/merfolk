@@ -1214,6 +1214,8 @@ public object NodeShapes {
         val bw = if (hasLabel) labelWidth else 0.0
         val bh = if (hasLabel) labelHeight else 0.0
         val topLabel = asset.pos == "t"
+        val assetWidth = assetSize(asset.width)
+        val assetHeight = assetSize(asset.height)
         val b = ShapeBuilder()
         val frameW: Double
         val frameH: Double
@@ -1222,17 +1224,17 @@ public object NodeShapes {
         if (asset.image != null) {
             // imageSquare.ts with an image whose size is unknown (taken as square, 48 when nothing
             // says): w, at least the wrap width with a label, by h; with `constraint: on`, h by h.
-            var raw = asset.width ?: 0.0
+            var raw = assetWidth ?: 0.0
             if (hasLabel && theme.metrics.nodeLabelMaxWidth > raw) raw = theme.metrics.nodeLabelMaxWidth
             if (raw <= 0.0) raw = 48.0
-            val iw = if (asset.constraint == "on") (asset.height ?: raw) else raw
-            val ih = if (asset.constraint == "on") iw else (asset.height ?: iw)
+            val iw = if (asset.constraint == "on") (assetHeight ?: raw) else raw
+            val ih = if (asset.constraint == "on") iw else (assetHeight ?: iw)
             frameW = iw
             frameH = ih
             frame = 1
             inner = 0.0
         } else {
-            val iconSize = maxOf(asset.height ?: 48.0, asset.width ?: 48.0)
+            val iconSize = maxOf(assetHeight ?: 48.0, assetWidth ?: 48.0)
             when (asset.form) {
                 "square" -> {
                     frameW = iconSize + p
@@ -1290,6 +1292,22 @@ public object NodeShapes {
 
     /** √2. */
     private const val SQRT2: Double = 1.4142135623730951
+
+    /** The largest icon or image size (`w`, `h`) merfolk draws: well inside the layout's 1e6 limit. */
+    private const val MAX_ASSET_SIZE: Double = 10000.0
+
+    /**
+     * Shape data's `w` or `h` as drawn: unset when not finite, otherwise clamped to 0 through
+     * [MAX_ASSET_SIZE]. Mermaid takes any number (a negative size draws the label outside the node;
+     * a huge one cannot be laid out), so merfolk draws within these bounds and the model keeps the
+     * number as written.
+     */
+    private fun assetSize(v: Double?): Double? {
+        if (v == null || !v.isFinite()) return null
+        if (v < 0.0) return 0.0
+        if (v > MAX_ASSET_SIZE) return MAX_ASSET_SIZE
+        return v
+    }
 
     /**
      * Relative arcs as bang.ts writes them: each step is (dx in widths, dy in heights, radius

@@ -1,0 +1,12 @@
+{
+  "description": "Icon and image sizes far past what can be laid out (2,000,000; a circle frame around 800,000; 1e29): the model keeps them as written, the scene draws them as 10,000. No model stage, since model.json cannot write 1e29.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "mermaidDb",
+    "layout",
+    "scene"
+  ]
+}

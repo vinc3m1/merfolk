@@ -1151,25 +1151,22 @@ final class ConfigReader {
     private func readDirectives() {
         var inits: [ConfigValue] = []
         var broken = false
-        for d in src.directives where d.count == 2 {
+        for d in src.directives where d.count == 7 {
             let start = d[0]
             let end = d[1]
-            var p = start + 3
-            while p < end && CharClasses.isJsSpace(c(p)) { p += 1 }
-            let typeStart = p
-            while p < end && CharClasses.isWord(c(p)) { p += 1 }
-            let type = slice(typeStart, p)
-            while p < end && CharClasses.isJsSpace(c(p)) { p += 1 }
-            if p < end && c(p) == ch(":") { p += 1 }
-            while p < end && CharClasses.isJsSpace(c(p)) { p += 1 }
-            var argsEnd = end - start >= 6 && FlowSource.startsWith(source, "}%%", end - 3) ? end - 3 : end
+            let type = slice(d[2], d[3])
+            // Mermaid's `JSON.parse(match[4].trim())`.
+            var p = d[5]
+            var argsEnd = d[6]
+            while p < argsEnd && CharClasses.isJsSpace(c(p)) { p += 1 }
             while argsEnd > p && CharClasses.isJsSpace(c(argsEnd - 1)) { argsEnd -= 1 }
             if !isInit(type) {
-                let name = type.isEmpty ? "%%{ }%%" : "%%{" + utf16String(type) + "}%%"
-                problems.append(Problem(code: .ignoredConfig, severity: .info, message: "The '\(name)' directive is ignored", start: start, end: end))
+                problems.append(Problem(
+                    code: .ignoredConfig, severity: .info, message: "The '%%{" + utf16String(type) + "}%%' directive is ignored", start: start, end: end
+                ))
                 continue
             }
-            if p >= argsEnd || CharClasses.isWord(c(p)) { continue }
+            if d[4] != FlowSource.argsBody || p >= argsEnd { continue }
             let reader = JsonConfigReader(source, p, argsEnd)
             guard let value = reader.read() else {
                 broken = true

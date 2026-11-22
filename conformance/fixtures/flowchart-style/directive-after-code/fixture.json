@@ -1,0 +1,12 @@
+{
+  "description": "A directive after code on a line is cut out and read, as Mermaid reads directives anywhere.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1001",
+      "message": "Expected a 'flowchart' or 'graph' header; found 'bar}%%'",
+      "range": {
+        "end": 19,
+        "endColumn": 20,
+        "endLine": 1,
+        "start": 13,
+        "startColumn": 14,
+        "startLine": 1
+      },
+      "severity": "error"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1001",
+      "message": "Expected a 'flowchart' or 'graph' header; found 'bar}%%'",
+      "range": {
+        "end": 19,
+        "endColumn": 20,
+        "endLine": 1,
+        "start": 13,
+        "startColumn": 14,
+        "startLine": 1
+      },
+      "severity": "error"
+    }
+  ]
+}

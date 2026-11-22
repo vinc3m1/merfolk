@@ -1,0 +1,13 @@
+{
+  "description": "A directive argument that is a word ends the directive there; the rest is text.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "mermaidError": "No diagram type detected matching given configuration for text: bar}",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

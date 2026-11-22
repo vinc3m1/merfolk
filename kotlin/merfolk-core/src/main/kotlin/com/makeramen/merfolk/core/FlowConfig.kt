@@ -1072,22 +1072,17 @@ internal class ConfigReader(private val source: String, private val src: FlowSou
         for (d in src.directives) {
             val start = d[0]
             val end = d[1]
-            var p = start + 3
-            while (p < end && CharClasses.isJsSpace(source[p])) p++
-            val typeStart = p
-            while (p < end && CharClasses.isWord(source[p])) p++
-            val type = source.substring(typeStart, p)
-            while (p < end && CharClasses.isJsSpace(source[p])) p++
-            if (p < end && source[p] == ':') p++
-            while (p < end && CharClasses.isJsSpace(source[p])) p++
-            var argsEnd = if (end - start >= 6 && FlowSource.startsWith(source, "}%%", end - 3)) end - 3 else end
+            val type = source.substring(d[2], d[3])
+            // Mermaid's `JSON.parse(match[4].trim())`.
+            var p = d[5]
+            var argsEnd = d[6]
+            while (p < argsEnd && CharClasses.isJsSpace(source[p])) p++
             while (argsEnd > p && CharClasses.isJsSpace(source[argsEnd - 1])) argsEnd--
             if (!isInit(type)) {
-                val name = if (type.isEmpty()) "%%{ }%%" else "%%{$type}%%"
-                problems.add(Problem(DiagnosticCode.IGNORED_CONFIG, Severity.INFO, "The '$name' directive is ignored", start, end))
+                problems.add(Problem(DiagnosticCode.IGNORED_CONFIG, Severity.INFO, "The '%%{$type}%%' directive is ignored", start, end))
                 continue
             }
-            if (p >= argsEnd || CharClasses.isWord(source[p])) continue
+            if (d[4] != FlowSource.ARGS_BODY || p >= argsEnd) continue
             val reader = JsonConfigReader(source, p, argsEnd)
             val value = reader.read()
             if (value == null) {

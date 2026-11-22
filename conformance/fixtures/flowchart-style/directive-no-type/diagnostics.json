@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected a link, ';' or a line break, found '%%'",
+      "range": {
+        "end": 22,
+        "endColumn": 10,
+        "endLine": 2,
+        "start": 20,
+        "startColumn": 8,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected a link, ';' or a line break, found '%%'",
+      "range": {
+        "end": 22,
+        "endColumn": 10,
+        "endLine": 2,
+        "start": 20,
+        "startColumn": 8,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "generated-1-0",
+        "blockArrowId1",
+        "generated-2-0",
+        "blockArrowId2",
+        "blockArrowId3",
+        "blockArrowId4",
+        "generated-3-0",
+        "blockArrowId5",
+        "generated-4-0",
+        "blockArrowId6",
+        "generated-5-0",
+        "blockArrowId7"
+      ],
+      "columns": 3,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "id": "generated-1",
+      "label": "generated-1",
+      "type": "space",
+      "width": 1
+    },
+    {
+      "children": [],
+      "id": "generated-1-0",
+      "label": "generated-1",
+      "type": "space",
+      "width": 1
+    },
+    {
+      "children": [],
+      "directions": [
+        "down"
+      ],
+      "id": "blockArrowId1",
+      "label": "down",
+      "type": "block_arrow",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "generated-2",
+      "label": "generated-2",
+      "type": "space",
+      "width": 1
+    },
+    {
+      "children": [],
+      "id": "generated-2-0",
+      "label": "generated-2",
+      "type": "space",
+      "width": 1
+    },
+    {
+      "children": [],
+      "directions": [
+        "right"
+      ],
+      "id": "blockArrowId2",
+      "label": "right",
+      "type": "block_arrow",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "directions": [
+        "x",
+        "y"
+      ],
+      "id": "blockArrowId3",
+      "label": "Sync",
+      "type": "block_arrow",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "directions": [
+        "left"
+      ],
+      "id": "blockArrowId4",
+      "label": "left",
+      "type": "block_arrow",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "generated-3",
+      "label": "generated-3",
+      "type": "space",
+      "width": 1
+    },
+    {
+      "children": [],
+      "id": "generated-3-0",
+      "label": "generated-3",
+      "type": "space",
+      "width": 1
+    },
+    {
+      "children": [],
+      "directions": [
+        "up"
+      ],
+      "id": "blockArrowId5",
+      "label": "up",
+      "type": "block_arrow",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "generated-4",
+      "label": "generated-4",
+      "type": "space",
+      "width": 1
+    },
+    {
+      "children": [],
+      "id": "generated-4-0",
+      "label": "generated-4",
+      "type": "space",
+      "width": 1
+    },
+    {
+      "children": [],
+      "directions": [
+        "x"
+      ],
+      "id": "blockArrowId6",
+      "label": "x",
+      "type": "block_arrow",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "generated-5",
+      "label": "generated-5",
+      "type": "space",
+      "width": 1
+    },
+    {
+      "children": [],
+      "id": "generated-5-0",
+      "label": "generated-5",
+      "type": "space",
+      "width": 1
+    },
+    {
+      "children": [],
+      "directions": [
+        "y"
+      ],
+      "id": "blockArrowId7",
+      "label": "y",
+      "type": "block_arrow",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": []
+}

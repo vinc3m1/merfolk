@@ -1,0 +1,23 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "__proto__"
+      ],
+      "columns": -1,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "id": "__proto__",
+      "label": "__proto__",
+      "type": "na",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": []
+}

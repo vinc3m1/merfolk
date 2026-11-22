@@ -1,0 +1,127 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "Frontend",
+        "blockArrowId6",
+        "Backend",
+        "generated-1-0",
+        "generated-1-1",
+        "down",
+        "Disk",
+        "left",
+        "Database"
+      ],
+      "columns": 3,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "classes": [
+        "front"
+      ],
+      "id": "Frontend",
+      "label": "Frontend",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "directions": [
+        "right"
+      ],
+      "id": "blockArrowId6",
+      "label": " ",
+      "type": "block_arrow",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "classes": [
+        "back"
+      ],
+      "id": "Backend",
+      "label": "Backend",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "generated-1",
+      "label": "generated-1",
+      "type": "space",
+      "width": 2
+    },
+    {
+      "children": [],
+      "id": "generated-1-0",
+      "label": "generated-1",
+      "type": "space",
+      "width": 2
+    },
+    {
+      "children": [],
+      "id": "generated-1-1",
+      "label": "generated-1",
+      "type": "space",
+      "width": 2
+    },
+    {
+      "children": [],
+      "directions": [
+        "down"
+      ],
+      "id": "down",
+      "label": " ",
+      "type": "block_arrow",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "Disk",
+      "label": "Disk",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "directions": [
+        "left"
+      ],
+      "id": "left",
+      "label": " ",
+      "type": "block_arrow",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "classes": [
+        "back"
+      ],
+      "id": "Database",
+      "label": "Database",
+      "type": "cylinder",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [
+    {
+      "id": "front",
+      "styles": [
+        "fill:#696",
+        "stroke:#333"
+      ]
+    },
+    {
+      "id": "back",
+      "styles": [
+        "fill:#969",
+        "stroke:#333"
+      ]
+    }
+  ],
+  "diagramType": "block",
+  "edges": []
+}

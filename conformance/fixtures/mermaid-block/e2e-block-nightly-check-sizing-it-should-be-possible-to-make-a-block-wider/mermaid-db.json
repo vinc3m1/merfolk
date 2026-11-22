@@ -1,0 +1,39 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "A",
+        "B",
+        "C"
+      ],
+      "columns": -1,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "id": "A",
+      "label": "rounded",
+      "type": "round",
+      "widthInColumns": 2
+    },
+    {
+      "children": [],
+      "id": "B",
+      "label": "B",
+      "type": "na",
+      "widthInColumns": 2
+    },
+    {
+      "children": [],
+      "id": "C",
+      "label": "C",
+      "type": "na",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": []
+}

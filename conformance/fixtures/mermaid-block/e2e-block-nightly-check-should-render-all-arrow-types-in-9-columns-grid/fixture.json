@@ -1,0 +1,15 @@
+{
+  "description": "A 9-column grid with nine rows of block pairs separated by `space`, exercising every combination of block-diagram edge style (plain `-`, thick `=`, dotted `.`) crossed with every arrowhead variant (none, one-directional, bidirectional) — a comprehensive smoke test of all edge types in a single diagram.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/nightly-check/should-render-all-arrow-types-in-9-columns-grid.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

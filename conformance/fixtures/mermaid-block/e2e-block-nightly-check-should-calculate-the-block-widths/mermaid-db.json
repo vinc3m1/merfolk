@@ -1,0 +1,48 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "generated-1",
+        "id"
+      ],
+      "columns": 2,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [
+        "id2",
+        "id1"
+      ],
+      "colorIndex": 0,
+      "id": "generated-1",
+      "label": "",
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "id": "id2",
+      "label": "I am a wide one",
+      "type": "square",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "id1",
+      "label": "id1",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "id",
+      "label": "Next row",
+      "type": "square",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": []
+}

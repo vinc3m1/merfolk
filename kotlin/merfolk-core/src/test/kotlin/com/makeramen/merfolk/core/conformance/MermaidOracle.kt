@@ -28,7 +28,7 @@ internal object MermaidOracle {
      */
     val FAMILIES = listOf(
         FAMILY, "mermaid-sequence", "mermaid-state", "mermaid-class", "mermaid-er", "mermaid-pie", "mermaid-gantt",
-        "mermaid-mindmap", "mermaid-timeline", "mermaid-gitgraph", "mermaid-journey", "mermaid-quadrant",
+        "mermaid-mindmap", "mermaid-timeline", "mermaid-gitgraph", "mermaid-journey", "mermaid-quadrant", "mermaid-block",
     )
 
     /** The harvested corpus fixture [name] is in, or null for a fixture in no oracle folder. */

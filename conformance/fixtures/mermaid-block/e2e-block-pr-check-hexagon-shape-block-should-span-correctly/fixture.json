@@ -1,0 +1,15 @@
+{
+  "description": "Hexagon-shaped blocks (`{{\"...\"}}`) at different positions in a 3-column grid, including two single-column hexagons flanking a spacer and one hexagon spanning all 3 columns via `:3`, verifying hexagon width and span calculation alongside plain square blocks with HTML-escaped label text.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/pr-check/hexagon-shape-block-should-span-correctly.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

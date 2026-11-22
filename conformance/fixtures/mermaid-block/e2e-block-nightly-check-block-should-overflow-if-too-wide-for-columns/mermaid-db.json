@@ -1,0 +1,47 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "fit",
+        "overflow",
+        "short",
+        "also_overflow"
+      ],
+      "columns": 2,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "id": "fit",
+      "label": "fit",
+      "type": "na",
+      "widthInColumns": 2
+    },
+    {
+      "children": [],
+      "id": "overflow",
+      "label": "overflow",
+      "type": "na",
+      "widthInColumns": 3
+    },
+    {
+      "children": [],
+      "id": "short",
+      "label": "short",
+      "type": "na",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "also_overflow",
+      "label": "also_overflow",
+      "type": "na",
+      "widthInColumns": 2
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": []
+}

@@ -1,0 +1,15 @@
+{
+  "description": "Seven block-arrows arranged in a compass-like 3-column layout (down, right, x+y combined \"Sync\", left, up, x, y), each surrounded by `space` blocks to position it on its own side — verifying block-arrows in every direction render correctly when laid out spatially around a center point.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/nightly-check/should-handle-block-arrows-in-different-directions.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "blocks": [
+    {
+      "children": [
+        "A1",
+        "A2",
+        "B1",
+        "C1",
+        "A3",
+        "B2",
+        "C2",
+        "D2"
+      ],
+      "columns": -1,
+      "id": "root",
+      "label": null,
+      "type": "composite"
+    },
+    {
+      "children": [],
+      "id": "A1",
+      "label": "stadium",
+      "type": "stadium",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "A2",
+      "label": "subroutine",
+      "type": "subroutine",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "B1",
+      "label": "cylinder",
+      "type": "cylinder",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "C1",
+      "label": "surprise",
+      "type": "rect_left_inv_arrow",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "A3",
+      "label": "lean right",
+      "type": "lean_right",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "B2",
+      "label": "lean left",
+      "type": "lean_left",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "C2",
+      "label": "trapezoid",
+      "type": "trapezoid",
+      "widthInColumns": 1
+    },
+    {
+      "children": [],
+      "id": "D2",
+      "label": "trapezoid",
+      "type": "inv_trapezoid",
+      "widthInColumns": 1
+    }
+  ],
+  "classDefs": [],
+  "diagramType": "block",
+  "edges": []
+}

@@ -1,0 +1,15 @@
+{
+  "description": "A sub-block containing two plain blocks (D, E) with no `columns` statement of its own, nested below a top-level 2-column row (C, A, B) — verifying sub-blocks fall back to sensible default layout when no explicit `columns` value is given.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/nightly-check/should-handle-sub-blocks-without-columns-statements.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

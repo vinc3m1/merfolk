@@ -1,0 +1,15 @@
+{
+  "description": "A sub-block containing a rounded block A with a long text label plus a plain block B is followed by a top-level block C — verifying that C, at the outer level, is widened to match the full width of the composite sub-block above it (whose own width is driven by A's label).",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/nightly-check/width-alignment-c-should-be-as-wide-as-the-composite-block.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

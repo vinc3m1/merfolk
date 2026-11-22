@@ -1,5 +1,6 @@
 package com.makeramen.merfolk.core.conformance
 
+import com.makeramen.merfolk.core.BlockFamily
 import com.makeramen.merfolk.core.ClassFamily
 import com.makeramen.merfolk.core.DiagnosticCode
 import com.makeramen.merfolk.core.ErFamily
@@ -139,6 +140,7 @@ class ConformanceRulesTest {
             Triple(GitGraphFamily.CODES, 580, 20),
             Triple(QuadrantFamily.CODES, 600, 20),
             Triple(JourneyFamily.CODES, 620, 20),
+            Triple(BlockFamily.CODES, 640, 20),
         )
         for ((codes, first, size) in families) {
             for (code in codes) {

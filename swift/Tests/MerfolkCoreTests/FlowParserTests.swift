@@ -348,13 +348,12 @@ struct FlowParserTests {
             "graph TD\n" + String(repeating: "A & B -->\n", count: 4_900),
             "graph TD\nA e1@--> B\n" + String(repeating: "e1@{ animate: true }\n", count: 2_000),
         ]
-        let clock = ContinuousClock()
         for input in inputs {
-            let elapsed = clock.measure {
+            let ms = cpuMillis(2000) {
                 _ = lenient(input)
                 _ = strict(input)
             }
-            #expect(elapsed < .seconds(2), "took \(elapsed) on input starting \((String(input.utf16.prefix(20)) ?? "").replacingNewlines())")
+            #expect(ms < 2000, "took \(ms) ms on input starting \((String(input.utf16.prefix(20)) ?? "").replacingNewlines())")
         }
     }
 

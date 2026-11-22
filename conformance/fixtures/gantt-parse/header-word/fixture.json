@@ -1,0 +1,15 @@
+{
+  "description": "Mermaid's detector takes `ganttish` as a Gantt chart; its lexer reads it as a task name, so the header is missing.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "mermaidError": "Parse error on line 1:",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

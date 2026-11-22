@@ -1,0 +1,14 @@
+{
+  "description": "click with href, call (with and without arguments) in either order, several ids, an id defined later (ignored), and Mermaid's URL sanitising.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

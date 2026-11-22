@@ -132,6 +132,12 @@ internal object SceneJson {
                 mapOf("top" to Json.decimal(sticky.top), "bottom" to Json.decimal(sticky.bottom), "ops" to JsonArray(sticky.ops.map { op(it) })),
             )
         }
+        val column = scene.stickyColumn
+        if (column != null) {
+            members["stickyColumn"] = JsonObject(
+                mapOf("left" to Json.decimal(column.left), "right" to Json.decimal(column.right), "ops" to JsonArray(column.ops.map { op(it) })),
+            )
+        }
         val title = scene.accessibilityTitle
         val description = scene.accessibilityDescription
         if (title != null || description != null) {

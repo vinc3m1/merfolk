@@ -1,0 +1,45 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected ':' and the task's data after 'no colon here', found a line break",
+      "range": {
+        "end": 75,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 74,
+        "startColumn": 18,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1501",
+      "message": "The task 'Done only' has only tags; Mermaid needs an end date or a duration after them",
+      "range": {
+        "end": 116,
+        "endColumn": 20,
+        "endLine": 6,
+        "start": 101,
+        "startColumn": 5,
+        "startLine": 6
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected ':' and the task's data after 'no colon here', found a line break",
+      "range": {
+        "end": 75,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 74,
+        "startColumn": 18,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ]
+}

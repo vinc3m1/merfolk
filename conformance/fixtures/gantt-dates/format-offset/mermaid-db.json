@@ -1,0 +1,28 @@
+{
+  "axisFormat": "",
+  "dateFormat": "YYYY-MM-DDTHH:mmZ",
+  "diagramType": "gantt",
+  "sections": [],
+  "tasks": [
+    {
+      "endTime": 1704106800000,
+      "id": "a",
+      "order": 0,
+      "processed": true,
+      "section": "",
+      "startTime": 1704096000000,
+      "task": "A "
+    },
+    {
+      "endTime": 1704133800000,
+      "id": "b",
+      "order": 1,
+      "processed": true,
+      "section": "",
+      "startTime": 1704123000000,
+      "task": "B "
+    }
+  ],
+  "todayMarker": "",
+  "weekday": "sunday"
+}

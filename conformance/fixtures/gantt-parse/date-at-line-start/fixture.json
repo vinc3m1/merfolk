@@ -1,0 +1,15 @@
+{
+  "description": "A line that starts with a date: Mermaid's lexer reads a date token, which no statement starts with.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "mermaidError": "Parse error on line 3:",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

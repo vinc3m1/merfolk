@@ -1,0 +1,12 @@
+{
+  "description": "Mermaid's documentation example on a phone: the task names in a pinned column (sticky), the axis at the top (sticky), a row for each section's name, and a timeline 12 points a day that scrolls sideways; as authored and on a tablet, Mermaid's layout at the class's width.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "adapt",
+    "estimate"
+  ]
+}

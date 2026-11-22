@@ -41,6 +41,11 @@ public class Merfolk(public val limits: Limits = Limits()) {
      *
      * [policy] [LayoutPolicy.ADAPTIVE] fits the diagram to [viewport] (tier 1 of the planner); the
      * scene's report says what changed and holds the decision to pass back as [prior] next time.
+     *
+     * [now] is the host's clock for a Gantt chart: its local wall-clock time, in milliseconds since
+     * 1970-01-01T00:00 in the host's time zone (the instant plus the zone's offset). The core never
+     * reads a clock: with null, the chart has no today line, and what Mermaid takes from today (a task
+     * after an id that does not exist, date fields a `dateFormat` leaves out) is 1970-01-01.
      */
     @MerfolkInternal
     public fun scene(
@@ -51,10 +56,11 @@ public class Merfolk(public val limits: Limits = Limits()) {
         viewport: Viewport = Viewport.UNBOUNDED,
         policy: LayoutPolicy = LayoutPolicy.AS_AUTHORED,
         prior: AdaptationDecision? = null,
+        now: Double? = null,
     ): SceneResult {
         val c = control ?: Control()
         try {
-            return Families.scene(model, measurer, theme, c, viewport, policy, prior)
+            return Families.scene(model, measurer, theme, c, viewport, policy, prior, now)
         } catch (e: Exception) {
             return SceneResult(null, listOf(internalErrorDiagnostic(e.toString())))
         } catch (e: StackOverflowError) {

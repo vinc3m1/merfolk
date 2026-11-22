@@ -1,0 +1,14 @@
+{
+  "description": "Lines that start with a keyword and white space are that statement whatever follows: 'Title of …' is a title, 'Section…' and 'click' too.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

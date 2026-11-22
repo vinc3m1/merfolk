@@ -1,0 +1,45 @@
+{
+  "lenient": [
+    {
+      "code": "MF1005",
+      "message": "A click callback has no '(' before the end of the input",
+      "range": {
+        "end": 78,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 35,
+        "startColumn": 5,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1005",
+      "message": "A click callback has no '(' before the end of the input",
+      "range": {
+        "end": 78,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 35,
+        "startColumn": 5,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1005",
+      "message": "A click callback has no '(' before the end of the input",
+      "range": {
+        "end": 78,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 35,
+        "startColumn": 5,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

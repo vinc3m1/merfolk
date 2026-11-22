@@ -3,10 +3,10 @@ package com.makeramen.merfolk.core
 // The one place that knows every diagram family: internal. Port changes line by line to Families.swift.
 //
 // Each family has its own entry points in its own file (FlowParser and the flowchart's planner and
-// scene for flowcharts; SequenceFamily.kt, StateFamily.kt, ClassFamily.kt and ErFamily.kt for the
-// others), and its model in its own file (FlowchartModel.kt, SequenceModel.kt, StateModel.kt,
-// ClassModel.kt, ErModel.kt). Everything is wired here and in the sealed DiagramModel already, so a
-// family adds code to its own files and never edits this one.
+// scene for flowcharts; SequenceFamily.kt, StateFamily.kt, ClassFamily.kt, ErFamily.kt and
+// GanttFamily.kt for the others), and its model in its own file (FlowchartModel.kt,
+// SequenceModel.kt, StateModel.kt, ClassModel.kt, ErModel.kt, GanttModel.kt). Everything is wired
+// here and in the sealed DiagramModel, so a family adds code to its own files and a line here.
 
 internal object Families {
     /**
@@ -26,6 +26,7 @@ internal object Families {
             DiagramFamily.STATE -> StateFamily.parse(ParseContext(source, mode, limits, control, src, detected))
             DiagramFamily.CLASS -> ClassFamily.parse(ParseContext(source, mode, limits, control, src, detected))
             DiagramFamily.ER -> ErFamily.parse(ParseContext(source, mode, limits, control, src, detected))
+            DiagramFamily.GANTT -> GanttFamily.parse(ParseContext(source, mode, limits, control, src, detected))
             null -> {
                 // The type's own config key, if it has one, is where its settings would be.
                 val id = detected.mermaidId
@@ -34,7 +35,7 @@ internal object Families {
         }
     }
 
-    /** The scene for [model]: [Merfolk.scene]'s work, by family. */
+    /** The scene for [model]: [Merfolk.scene]'s work, by family. [now] is the host's clock, for Gantt charts. */
     fun scene(
         model: DiagramModel,
         measurer: TextMeasurer,
@@ -43,12 +44,14 @@ internal object Families {
         viewport: Viewport,
         policy: LayoutPolicy,
         prior: AdaptationDecision?,
+        now: Double? = null,
     ): SceneResult = when (model) {
         is FlowchartModel -> flowchartScene(model, measurer, theme, control, viewport, noTranscript(policy), prior)
         is SequenceModel -> SequenceFamily.scene(model, measurer, theme, control, viewport, policy, prior)
         is StateModel -> StateFamily.scene(model, measurer, theme, control, viewport, noTranscript(policy), prior)
         is ClassModel -> ClassFamily.scene(model, measurer, theme, control, viewport, noTranscript(policy), prior)
         is ErModel -> ErFamily.scene(model, measurer, theme, control, viewport, noTranscript(policy), prior)
+        is GanttModel -> GanttFamily.scene(model, measurer, theme, control, viewport, noTranscript(policy), prior, now)
     }
 
     /** The size guess for [model] laid out for [viewport] under [policy], before it is fitted to a width. */
@@ -58,6 +61,7 @@ internal object Families {
         is StateModel -> StateFamily.estimate(model, viewport, noTranscript(policy))
         is ClassModel -> ClassFamily.estimate(model, viewport, noTranscript(policy))
         is ErModel -> ErFamily.estimate(model, viewport, noTranscript(policy))
+        is GanttModel -> GanttFamily.estimate(model, viewport, noTranscript(policy))
     }
 
     /** Only sequence diagrams have a transcript: the other families draw [LayoutPolicy.TRANSCRIPT] as [LayoutPolicy.ADAPTIVE]. */
@@ -76,6 +80,7 @@ internal object Families {
         is StateModel -> StateFamily.withDirection(model, direction)
         is ClassModel -> ClassFamily.withDirection(model, direction)
         is ErModel -> ErFamily.withDirection(model, direction)
+        is GanttModel -> GanttFamily.withDirection(model, direction)
     }
 
     /** Whether [family] parses its diagrams yet (each stub family's `SUPPORTED`; flowcharts always). */
@@ -85,11 +90,12 @@ internal object Families {
         DiagramFamily.STATE -> StateFamily.SUPPORTED
         DiagramFamily.CLASS -> ClassFamily.SUPPORTED
         DiagramFamily.ER -> ErFamily.SUPPORTED
+        DiagramFamily.GANTT -> GanttFamily.SUPPORTED
     }
 
     /** Every family's own diagnostic codes, in registry order (the shared ones are in [DiagnosticCode.ALL] first). */
     val familyCodes: List<DiagnosticCode>
-        get() = SequenceFamily.CODES + StateFamily.CODES + ClassFamily.CODES + ErFamily.CODES
+        get() = SequenceFamily.CODES + StateFamily.CODES + ClassFamily.CODES + ErFamily.CODES + GanttFamily.CODES
 
     /** The flowchart's stages 3 to 5: the planner, then the scene builder. */
     private fun flowchartScene(

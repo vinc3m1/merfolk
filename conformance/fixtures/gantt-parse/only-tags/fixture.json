@@ -1,0 +1,15 @@
+{
+  "description": "A task whose fields are all tags: Mermaid's getTaskTags tests a field that is not there and throws (MF1501); lenient mode leaves the task out.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "mermaidError": "Cannot read properties of undefined (reading 'match')",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

@@ -4,6 +4,7 @@ import com.makeramen.merfolk.core.ClassModel
 import com.makeramen.merfolk.core.DiagramModel
 import com.makeramen.merfolk.core.ErModel
 import com.makeramen.merfolk.core.FlowchartModel
+import com.makeramen.merfolk.core.GanttModel
 import com.makeramen.merfolk.core.SequenceModel
 import com.makeramen.merfolk.core.StateModel
 
@@ -36,6 +37,7 @@ internal interface FamilyConformance {
             is StateModel -> StateConformance
             is ClassModel -> ClassConformance
             is ErModel -> ErConformance
+            is GanttModel -> GanttConformance
         }
     }
 }

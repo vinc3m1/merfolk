@@ -106,7 +106,8 @@ public enum class StatementKind {
     /**
      * A line that opens a block: a flowchart's `subgraph` (the cluster is in the model once its `end`
      * is); a sequence diagram's `box`, `loop`, `alt`, `opt`, `par`, `critical`, `break` and `rect`; a
-     * state diagram's `state X {`; a class diagram's `namespace X {`.
+     * state diagram's `state X {`; a class diagram's `namespace X {`; a Gantt chart's `section`, which
+     * the next `section` ends.
      */
     SUBGRAPH,
 
@@ -135,7 +136,8 @@ public enum class StatementKind {
      * One thing declared without an edge: a sequence diagram's `participant`, `actor`, `create` and
      * `destroy`; a state diagram's `state "…" as id`, `id : description` and a lone state; a class
      * diagram's `class X`, a member line `X : +field` and a class body `class X { … }` (one statement
-     * from `class` to `}`); an entity relationship diagram's entity and its `{ … }` attributes.
+     * from `class` to `}`); an entity relationship diagram's entity and its `{ … }` attributes; a
+     * Gantt chart's task.
      */
     DECLARATION,
 
@@ -154,7 +156,11 @@ public enum class StatementKind {
     /** A `title` statement, drawn with the diagram (not the frontmatter `title`). */
     TITLE,
 
-    /** A statement that changes a diagram-wide setting, such as a sequence diagram's `autonumber`. */
+    /**
+     * A statement that changes a diagram-wide setting, such as a sequence diagram's `autonumber`, or a
+     * Gantt chart's `dateFormat`, `axisFormat`, `tickInterval`, `excludes`, `includes`, `todayMarker`,
+     * `weekday`, `weekend`, `inclusiveEndDates` and `topAxis`.
+     */
     SETTING,
 }
 

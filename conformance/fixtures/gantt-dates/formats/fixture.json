@@ -1,0 +1,14 @@
+{
+  "description": "Strict parsing in assorted dayjs formats: two-digit years, month names, ordinals, 12-hour clocks, quarters, seconds and milliseconds, offsets.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

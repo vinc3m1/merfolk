@@ -1,0 +1,15 @@
+{
+  "description": "`topAxis` as a statement: the grammar calls a function Mermaid's database lacks, so Mermaid rejects it (MF1502); lenient mode draws the top axis.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "mermaidError": "yy.TopAxis is not a function",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

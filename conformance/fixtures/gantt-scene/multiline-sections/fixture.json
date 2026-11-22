@@ -1,0 +1,14 @@
+{
+  "description": "Section names with <br>, drawn on more lines, centred on their rows; a section named like a number comes first in Mermaid's key order.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

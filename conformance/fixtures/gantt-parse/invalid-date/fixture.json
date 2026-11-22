@@ -1,0 +1,14 @@
+{
+  "description": "A start date neither the format nor JavaScript's date parser reads: Mermaid's getTasks throws 'Invalid date'; merfolk leaves that task unscheduled (MF2501).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

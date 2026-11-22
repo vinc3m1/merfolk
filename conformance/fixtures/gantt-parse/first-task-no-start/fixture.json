@@ -1,0 +1,14 @@
+{
+  "description": "The first task with one field starts where the task before it ends, and there is none: Mermaid's getTasks throws; merfolk starts it at the clock's day (MF2501).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

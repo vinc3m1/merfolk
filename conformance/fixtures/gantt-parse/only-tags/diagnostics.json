@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1501",
+      "message": "The task 'Broken' has only tags; Mermaid needs an end date or a duration after them",
+      "range": {
+        "end": 83,
+        "endColumn": 23,
+        "endLine": 4,
+        "start": 65,
+        "startColumn": 5,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1501",
+      "message": "The task 'Broken' has only tags; Mermaid needs an end date or a duration after them",
+      "range": {
+        "end": 83,
+        "endColumn": 23,
+        "endLine": 4,
+        "start": 65,
+        "startColumn": 5,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ]
+}

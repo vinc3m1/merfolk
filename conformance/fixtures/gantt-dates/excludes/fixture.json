@@ -1,0 +1,14 @@
+{
+  "description": "Excluded weekends, weekdays and dates push a task's end out (render end kept), a manual end date is left alone, includes win, and `weekend friday`.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

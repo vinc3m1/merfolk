@@ -1,0 +1,158 @@
+{
+  "model": {
+    "dateFormat": "YYYY-MM-DD",
+    "tasks": [
+      {
+        "elementId": "task:a",
+        "end": "1d",
+        "endTime": 1704153600000,
+        "id": "a",
+        "label": "A #35; ",
+        "order": 0,
+        "range": {
+          "end": 61,
+          "endColumn": 30,
+          "endLine": 3,
+          "start": 36,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "section": "",
+        "start": "2024-01-01",
+        "startTime": 1704067200000
+      },
+      {
+        "elementId": "task:b",
+        "end": "1d",
+        "endTime": 1704240000000,
+        "id": "b",
+        "label": ";B ",
+        "order": 1,
+        "range": {
+          "end": 79,
+          "endColumn": 48,
+          "endLine": 3,
+          "start": 61,
+          "startColumn": 30,
+          "startLine": 3
+        },
+        "section": "",
+        "start": "after a",
+        "startTime": 1704153600000
+      },
+      {
+        "elementId": "task:c",
+        "end": "1d",
+        "endTime": 1704326400000,
+        "id": "c",
+        "label": "C ",
+        "order": 2,
+        "range": {
+          "end": 102,
+          "endColumn": 23,
+          "endLine": 4,
+          "start": 84,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "section": "",
+        "start": "after b",
+        "startTime": 1704240000000
+      },
+      {
+        "elementId": "task:d",
+        "end": "1d",
+        "endTime": 1704412800000,
+        "id": "d",
+        "label": "#D ",
+        "order": 3,
+        "range": {
+          "end": 120,
+          "endColumn": 41,
+          "endLine": 4,
+          "start": 102,
+          "startColumn": 23,
+          "startLine": 4
+        },
+        "section": "",
+        "start": "after c",
+        "startTime": 1704326400000
+      }
+    ],
+    "type": "gantt"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 6,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 32,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 61,
+        "endColumn": 30,
+        "endLine": 3,
+        "start": 36,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 80,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 61,
+        "startColumn": 30,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 102,
+        "endColumn": 23,
+        "endLine": 4,
+        "start": 84,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 121,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 102,
+        "startColumn": 23,
+        "startLine": 4
+      }
+    }
+  ]
+}

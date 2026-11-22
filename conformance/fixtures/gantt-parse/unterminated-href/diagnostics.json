@@ -1,0 +1,45 @@
+{
+  "lenient": [
+    {
+      "code": "MF1005",
+      "message": "A link is not closed with '\"' before the end of the input",
+      "range": {
+        "end": 69,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 35,
+        "startColumn": 5,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1005",
+      "message": "A link is not closed with '\"' before the end of the input",
+      "range": {
+        "end": 69,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 35,
+        "startColumn": 5,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1005",
+      "message": "A link is not closed with '\"' before the end of the input",
+      "range": {
+        "end": 69,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 35,
+        "startColumn": 5,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

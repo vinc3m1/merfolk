@@ -1,0 +1,10 @@
+gantt
+    dateFormat YYYY-MM-DD
+    A :a, 2024-01-01, 1d
+    B :b, after a, 1d
+    C :c, after b, 1d
+    click a href "https://Example.com/x y"
+    click b call show("one", two)
+    click c,a call open() href "javascript:alert(1)"
+    click late href "https://late.example"
+    Late :late, after c, 1d

@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1502",
+      "message": "Mermaid's parser fails on 'topAxis' (its database has no 'TopAxis'); set 'gantt.topAxis' in the configuration instead",
+      "range": {
+        "end": 43,
+        "endColumn": 12,
+        "endLine": 3,
+        "start": 36,
+        "startColumn": 5,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1502",
+      "message": "Mermaid's parser fails on 'topAxis' (its database has no 'TopAxis'); set 'gantt.topAxis' in the configuration instead",
+      "range": {
+        "end": 43,
+        "endColumn": 12,
+        "endLine": 3,
+        "start": 36,
+        "startColumn": 5,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

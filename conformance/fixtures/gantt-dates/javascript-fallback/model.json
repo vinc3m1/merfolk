@@ -1,0 +1,189 @@
+{
+  "model": {
+    "dateFormat": "YYYY-MM-DD",
+    "tasks": [
+      {
+        "elementId": "task:a",
+        "end": "1d",
+        "endTime": 1705401000000,
+        "id": "a",
+        "label": "A ",
+        "order": 0,
+        "range": {
+          "end": 62,
+          "endColumn": 31,
+          "endLine": 3,
+          "start": 36,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "section": "",
+        "start": "2024-01-15 10:30",
+        "startTime": 1705314600000
+      },
+      {
+        "elementId": "task:b",
+        "end": "1d",
+        "endTime": 1705795200000,
+        "id": "b",
+        "label": "B ",
+        "order": 1,
+        "range": {
+          "end": 88,
+          "endColumn": 26,
+          "endLine": 4,
+          "start": 67,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "section": "",
+        "start": "Jan 20 2024",
+        "startTime": 1705708800000
+      },
+      {
+        "elementId": "task:c",
+        "end": "1d",
+        "endTime": 1706832000000,
+        "id": "c",
+        "label": "C ",
+        "order": 2,
+        "range": {
+          "end": 113,
+          "endColumn": 25,
+          "endLine": 5,
+          "start": 93,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "section": "",
+        "start": "2024/02/01",
+        "startTime": 1706745600000
+      },
+      {
+        "elementId": "task:d",
+        "end": "1d",
+        "endTime": 920592000000,
+        "id": "d",
+        "label": "D ",
+        "order": 3,
+        "range": {
+          "end": 134,
+          "endColumn": 21,
+          "endLine": 6,
+          "start": 118,
+          "startColumn": 5,
+          "startLine": 6
+        },
+        "section": "",
+        "start": "3/4/99",
+        "startTime": 920505600000
+      },
+      {
+        "elementId": "task:e",
+        "end": "1d",
+        "endTime": 1707638400000,
+        "id": "e",
+        "label": "E ",
+        "order": 4,
+        "range": {
+          "end": 169,
+          "endColumn": 35,
+          "endLine": 7,
+          "start": 139,
+          "startColumn": 5,
+          "startLine": 7
+        },
+        "section": "",
+        "start": "2024-02-10T08:00:00Z",
+        "startTime": 1707552000000
+      }
+    ],
+    "type": "gantt"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 6,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 32,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 63,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 36,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 89,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 67,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 114,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 93,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 135,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 118,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 170,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 139,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    }
+  ]
+}

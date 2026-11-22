@@ -1,0 +1,14 @@
+{
+  "description": "No dateFormat: every start goes to JavaScript's date parser, every end is a duration.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "description": "dateFormat yyyy-mm-dd (lower case: not dayjs tokens): starts go to JavaScript's date parser; ends in that form are not dates, so they are no duration.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

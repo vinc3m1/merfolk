@@ -1,0 +1,14 @@
+{
+  "description": "accTitle, accDescr and a multi-line accDescr (the last one wins), and the title.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

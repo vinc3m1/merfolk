@@ -1,0 +1,234 @@
+{
+  "model": {
+    "axisFormat": "%m/%d",
+    "dateFormat": " YYYY-MM-DD",
+    "excludes": [
+      "weekends",
+      "2024-01-10",
+      "friday"
+    ],
+    "includes": [
+      "2024-01-13"
+    ],
+    "inclusiveEndDates": true,
+    "sections": [
+      "A"
+    ],
+    "tasks": [
+      {
+        "elementId": "task:a1",
+        "end": "2024-01-12",
+        "endTime": 1705104000000,
+        "id": "a1",
+        "label": "One ",
+        "order": 0,
+        "range": {
+          "end": 320,
+          "endColumn": 36,
+          "endLine": 13,
+          "start": 289,
+          "startColumn": 5,
+          "startLine": 13
+        },
+        "section": "A",
+        "start": "2024-01-08",
+        "startTime": 1704672000000
+      },
+      {
+        "elementId": "task:task1",
+        "end": "3d",
+        "endTime": 1705363200000,
+        "id": "task1",
+        "label": "Two ",
+        "order": 1,
+        "range": {
+          "end": 342,
+          "endColumn": 22,
+          "endLine": 14,
+          "start": 325,
+          "startColumn": 5,
+          "startLine": 14
+        },
+        "renderEndTime": 1705363200000,
+        "section": "A",
+        "start": "after a1",
+        "startTime": 1705104000000
+      }
+    ],
+    "tickInterval": "1week",
+    "todayMarker": "stroke-width:5px,stroke:#00f",
+    "type": "gantt",
+    "weekday": "monday",
+    "weekend": "friday"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 6,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 33,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 54,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 37,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 77,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 58,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 111,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 81,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 142,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 115,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 166,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 146,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 211,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 170,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 230,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 215,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 249,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 234,
+        "startColumn": 5,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 271,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 253,
+        "startColumn": 5,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 285,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 275,
+        "startColumn": 5,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 321,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 289,
+        "startColumn": 5,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 343,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 325,
+        "startColumn": 5,
+        "startLine": 14
+      }
+    }
+  ]
+}

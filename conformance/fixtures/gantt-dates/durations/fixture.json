@@ -1,0 +1,14 @@
+{
+  "description": "Every duration unit, fractional days rounded, months keeping the day (Jan 31 + 1M is Feb 29), years, and a duration that is not one (zero length).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

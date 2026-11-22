@@ -1,0 +1,106 @@
+{
+  "model": {
+    "dateFormat": "YYYY-MM-DD",
+    "sections": [
+      "S"
+    ],
+    "tasks": [
+      {
+        "elementId": "task:a",
+        "end": "3d",
+        "endTime": 1704326400000,
+        "id": "a",
+        "label": "A ",
+        "order": 0,
+        "range": {
+          "end": 163,
+          "endColumn": 25,
+          "endLine": 10,
+          "start": 143,
+          "startColumn": 5,
+          "startLine": 10
+        },
+        "section": "S",
+        "start": "2024-01-01",
+        "startTime": 1704067200000
+      }
+    ],
+    "themeVariables": [
+      {
+        "name": "taskBkgColor",
+        "range": {
+          "end": 57,
+          "endColumn": 28,
+          "endLine": 4,
+          "start": 48,
+          "startColumn": 19,
+          "startLine": 4
+        },
+        "value": "#ffcc00"
+      },
+      {
+        "name": "sectionBkgColor",
+        "range": {
+          "end": 88,
+          "endColumn": 31,
+          "endLine": 5,
+          "start": 79,
+          "startColumn": 22,
+          "startLine": 5
+        },
+        "value": "#00aaff"
+      }
+    ],
+    "type": "gantt"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 99,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 93,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 125,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 103,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 139,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 129,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 164,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 143,
+        "startColumn": 5,
+        "startLine": 10
+      }
+    }
+  ]
+}

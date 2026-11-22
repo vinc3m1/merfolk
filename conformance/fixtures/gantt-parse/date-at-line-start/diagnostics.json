@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "A statement cannot start with a date: Mermaid reads the date '2024-01-01' as a date, not a task name",
+      "range": {
+        "end": 46,
+        "endColumn": 15,
+        "endLine": 3,
+        "start": 36,
+        "startColumn": 5,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "A statement cannot start with a date: Mermaid reads the date '2024-01-01' as a date, not a task name",
+      "range": {
+        "end": 46,
+        "endColumn": 15,
+        "endLine": 3,
+        "start": 36,
+        "startColumn": 5,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

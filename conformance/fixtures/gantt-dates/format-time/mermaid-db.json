@@ -1,0 +1,37 @@
+{
+  "axisFormat": "%H:%M",
+  "dateFormat": "HH:mm",
+  "diagramType": "gantt",
+  "sections": [],
+  "tasks": [
+    {
+      "endTime": 1715854500000,
+      "id": "a",
+      "order": 0,
+      "processed": true,
+      "section": "",
+      "startTime": 1715851800000,
+      "task": "A "
+    },
+    {
+      "endTime": 1715861700000,
+      "id": "b",
+      "order": 1,
+      "processed": true,
+      "section": "",
+      "startTime": 1715854500000,
+      "task": "B "
+    },
+    {
+      "endTime": 1715907600000,
+      "id": "c",
+      "order": 2,
+      "processed": true,
+      "section": "",
+      "startTime": 1715902200000,
+      "task": "C "
+    }
+  ],
+  "todayMarker": "",
+  "weekday": "sunday"
+}

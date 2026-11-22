@@ -7,7 +7,7 @@
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-family",
+    "kotlin": "unsupported-frontmatter",
     "swift": "unsupported-family"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/docs/syntax/gantt.md block 11",

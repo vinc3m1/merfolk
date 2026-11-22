@@ -1,0 +1,9 @@
+gantt
+    dateFormat YYYY-MM-DD
+    axisFormat %d %b
+    section Plan
+    Start :milestone, m1, 2024-01-02, 0d
+    Build :b, 2024-01-02, 6d
+    Ship :milestone, m2, after b, 0d
+    Freeze :vert, v1, 2024-01-05, 0d
+    click b href "https://example.com"

@@ -136,6 +136,9 @@ enum PieScene {
     private static let epsilon = 1e-12
     private static let tau = 6.283185307179586
 
+    /// The `highlightSlice` value that highlights the hovered slice instead of a named one.
+    private static let highlightHover = "hover"
+
     /// The scale of a highlighted slice (Mermaid's `.pieCircle.highlighted { scale: 1.05 }`).
     private static let highlightScale = 1.05
 
@@ -496,7 +499,10 @@ enum PieScene {
             let a = arcs[j]
             let section = model.sections[a.index]
             let slot = a.index % Tokens.clusterSlots
-            let highlighted = !model.highlightSlice.isEmpty && model.highlightSlice.utf16.elementsEqual(section.label.utf16)
+            // `hover` asks for the slice under the pointer to grow (Mermaid's highlightedOnHover), never
+            // for the section of that name; a static scene draws no slice highlighted then.
+            let highlighted = !model.highlightSlice.isEmpty && !model.highlightSlice.utf16.elementsEqual(PieScene.highlightHover.utf16)
+                && model.highlightSlice.utf16.elementsEqual(section.label.utf16)
             let scale = highlighted ? highlightScale : 1.0
             let r1 = r * scale
             let r0 = inner * scale

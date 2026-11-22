@@ -94,6 +94,7 @@ final class SamplesViewController: UIViewController {
             }
             model.renderStarted(key)
             diagram.adaptation = model.adaptation
+            diagram.now = Samples.ganttNow
             subscriptions.append(model.$adaptation.dropFirst().sink { diagram.adaptation = $0 })
             diagram.setSource(sample.source)
             stack.addArrangedSubview(diagram)

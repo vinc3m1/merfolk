@@ -1,3 +1,5 @@
+import Foundation
+
 /// A demo diagram.
 struct Sample: Identifiable, Sendable {
     let id: String
@@ -316,6 +318,58 @@ enum Samples {
         ),
     ]
 
+    /// Gantt charts, as in the Android demo: a release plan with sections, done, active and critical
+    /// tasks, dependencies, milestones and weekends left out; and a sprint by the hour with a vertical
+    /// marker and a link. On a phone the task names stay pinned on the left while the timeline pans.
+    /// Drawn with the clock at `ganttNow`, so the today line is in the same place on every run. Not in
+    /// `all`, which the long list's rows and the UI tests index.
+    static let gantt: [Sample] = [
+        Sample(
+            id: "gantt", title: "Gantt: a release plan, with dependencies and a today line",
+            source: """
+            gantt
+              title Release 2.0
+              dateFormat YYYY-MM-DD
+              excludes weekends
+              section Design
+                Research          :done, research, 2026-11-02, 5d
+                Wireframes        :done, wires, after research, 4d
+                Visual design     :active, visual, after wires, 6d
+              section Build
+                Parser            :crit, active, parser, 2026-11-12, 8d
+                Renderer          :crit, renderer, after parser, 10d
+                Phone layout      :phone, after visual, 7d
+              section Ship
+                Beta              :milestone, beta, after renderer, 0d
+                Store review      :review, after beta, 3d
+                Launch            :milestone, after review, 0d
+            """
+        ),
+        Sample(
+            id: "gantt-sprint", title: "Gantt: a sprint by the hour, with a vertical marker",
+            source: """
+            gantt
+              title Sprint 48
+              dateFormat YYYY-MM-DD HH:mm
+              axisFormat %a %d
+              tickInterval 1day
+              section Team A
+                Planning          :done, plan, 2026-11-16 09:00, 3h
+                Search API        :active, search, after plan, 2d
+                Code freeze       :vert, freeze, 2026-11-19 17:00, 0h
+              section Team B
+                Onboarding flow   :crit, onboard, 2026-11-16 13:00, 3d
+                Release notes     :notes, after onboard, 1d
+                Demo              :milestone, 2026-11-20 15:00, 0h
+              click search href "https://example.com/search"
+            """
+        ),
+    ]
+
+    /// The clock the demo gives every view: 2026-11-18T12:00Z, inside both Gantt charts. merfolk never
+    /// reads the clock; an app passes `Date()`.
+    static let ganttNow = Date(timeIntervalSince1970: 1_795_003_200)
+
     /// A source with an error, for the failed state.
     static let broken = Sample(id: "broken", title: "Failed state: not a diagram merfolk draws", source: "pie title Pets\n  \"Dogs\" : 386\n  \"Cats\" : 85")
 
@@ -373,7 +427,7 @@ enum Samples {
 
     /// Every sample the demo shows, or only `-sample <id>` when the app is launched with it.
     static var shown: [Sample] {
-        let everything = all + styled + sequence + states + [wide] + classes + er + [broken]
+        let everything = all + styled + sequence + states + [wide] + classes + er + gantt + [broken]
         guard let only = DemoSettings.onlySample else { return everything }
         return everything.filter { $0.id == only }
     }

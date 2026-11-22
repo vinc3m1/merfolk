@@ -359,6 +359,62 @@ object Samples {
         ),
     )
 
+    /**
+     * Gantt charts, as in the iOS demo: a release plan with sections, done, active and critical tasks,
+     * dependencies, milestones and weekends left out; and a sprint by the hour with a vertical marker
+     * and a link. On a phone the task names stay pinned on the left while the timeline pans. Drawn
+     * with the clock at [ganttNow], so the today line is in the same place on every run. Not in [all],
+     * which the list screen's rows and the tests index.
+     */
+    val gantt: List<Sample> = listOf(
+        Sample(
+            "gantt", "Gantt: a release plan, with dependencies and a today line",
+            """
+            gantt
+              title Release 2.0
+              dateFormat YYYY-MM-DD
+              excludes weekends
+              section Design
+                Research          :done, research, 2026-11-02, 5d
+                Wireframes        :done, wires, after research, 4d
+                Visual design     :active, visual, after wires, 6d
+              section Build
+                Parser            :crit, active, parser, 2026-11-12, 8d
+                Renderer          :crit, renderer, after parser, 10d
+                Phone layout      :phone, after visual, 7d
+              section Ship
+                Beta              :milestone, beta, after renderer, 0d
+                Store review      :review, after beta, 3d
+                Launch            :milestone, after review, 0d
+            """.trimIndent(),
+        ),
+        Sample(
+            "gantt-sprint", "Gantt: a sprint by the hour, with a vertical marker",
+            """
+            gantt
+              title Sprint 48
+              dateFormat YYYY-MM-DD HH:mm
+              axisFormat %a %d
+              tickInterval 1day
+              section Team A
+                Planning          :done, plan, 2026-11-16 09:00, 3h
+                Search API        :active, search, after plan, 2d
+                Code freeze       :vert, freeze, 2026-11-19 17:00, 0h
+              section Team B
+                Onboarding flow   :crit, onboard, 2026-11-16 13:00, 3d
+                Release notes     :notes, after onboard, 1d
+                Demo              :milestone, 2026-11-20 15:00, 0h
+              click search href "https://example.com/search"
+            """.trimIndent(),
+        ),
+    )
+
+    /**
+     * The clock the demo gives every view: 2026-11-18T12:00Z, inside both Gantt charts. merfolk never
+     * reads the clock; an app passes `System.currentTimeMillis()`.
+     */
+    const val ganttNow: Long = 1_795_003_200_000L
+
     /** A source with an error, for the failed state. */
     val broken: Sample = Sample("broken", "Failed state: not a diagram merfolk draws", "pie title Pets\n  \"Dogs\" : 386\n  \"Cats\" : 85")
 

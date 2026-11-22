@@ -910,18 +910,6 @@
         {
           "cornerRadius": 0.000,
           "fill": {
-            "token": "shadowColor"
-          },
-          "height": 40.000,
-          "op": "rect",
-          "stroke": null,
-          "width": 188.000,
-          "x": 435.200,
-          "y": 315.000
-        },
-        {
-          "cornerRadius": 0.000,
-          "fill": {
             "token": "noteBkgColor"
           },
           "height": 40.000,

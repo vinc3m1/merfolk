@@ -1186,18 +1186,6 @@
             {
               "cornerRadius": 0.000,
               "fill": {
-                "token": "shadowColor"
-              },
-              "height": 100.000,
-              "op": "rect",
-              "stroke": null,
-              "width": 156.000,
-              "x": 195.400,
-              "y": 290.000
-            },
-            {
-              "cornerRadius": 0.000,
-              "fill": {
                 "token": "noteBkgColor"
               },
               "height": 100.000,
@@ -4474,18 +4462,6 @@
           "element": "note:7",
           "op": "group",
           "ops": [
-            {
-              "cornerRadius": 0.000,
-              "fill": {
-                "token": "shadowColor"
-              },
-              "height": 100.000,
-              "op": "rect",
-              "stroke": null,
-              "width": 156.000,
-              "x": 195.400,
-              "y": 290.000
-            },
             {
               "cornerRadius": 0.000,
               "fill": {

@@ -1,0 +1,180 @@
+{
+  "model": {
+    "direction": "TB",
+    "entities": [
+      {
+        "attributes": [],
+        "elementId": "node:Person . CUSTOMER",
+        "name": "Person . CUSTOMER",
+        "range": {
+          "end": 33,
+          "endColumn": 24,
+          "endLine": 2,
+          "start": 14,
+          "startColumn": 5,
+          "startLine": 2
+        }
+      },
+      {
+        "attributes": [],
+        "elementId": "node:ORDER",
+        "name": "ORDER",
+        "range": {
+          "end": 46,
+          "endColumn": 37,
+          "endLine": 2,
+          "start": 41,
+          "startColumn": 32,
+          "startLine": 2
+        }
+      },
+      {
+        "attributes": [
+          {
+            "name": "line1",
+            "type": "string"
+          }
+        ],
+        "elementId": "node:Delivery address for the customer",
+        "name": "Delivery address for the customer",
+        "range": {
+          "end": 122,
+          "endColumn": 67,
+          "endLine": 3,
+          "start": 87,
+          "startColumn": 32,
+          "startLine": 3
+        }
+      },
+      {
+        "attributes": [],
+        "elementId": "node:ExtraordinarilyLongEntityNameWithoutSpaces",
+        "name": "ExtraordinarilyLongEntityNameWithoutSpaces",
+        "range": {
+          "end": 258,
+          "endColumn": 60,
+          "endLine": 7,
+          "start": 216,
+          "startColumn": 18,
+          "startLine": 7
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "cardA": "ZERO_OR_MORE",
+        "cardB": "ONLY_ONE",
+        "elementId": "edge:Person . CUSTOMER--ORDER#0",
+        "entityA": "Person . CUSTOMER",
+        "entityB": "ORDER",
+        "identifying": true,
+        "range": {
+          "end": 55,
+          "endColumn": 46,
+          "endLine": 2,
+          "start": 14,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "role": "places"
+      },
+      {
+        "cardA": "ONE_OR_MORE",
+        "cardB": "ONE_OR_MORE",
+        "elementId": "edge:Person . CUSTOMER--Delivery address for the customer#0",
+        "entityA": "Person . CUSTOMER",
+        "entityB": "Delivery address for the customer",
+        "identifying": false,
+        "range": {
+          "end": 129,
+          "endColumn": 74,
+          "endLine": 3,
+          "start": 60,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "role": "uses"
+      },
+      {
+        "cardA": "ONE_OR_MORE",
+        "cardB": "ONLY_ONE",
+        "elementId": "edge:ORDER--ExtraordinarilyLongEntityNameWithoutSpaces#0",
+        "entityA": "ORDER",
+        "entityB": "ExtraordinarilyLongEntityNameWithoutSpaces",
+        "identifying": true,
+        "range": {
+          "end": 269,
+          "endColumn": 71,
+          "endLine": 7,
+          "start": 203,
+          "startColumn": 5,
+          "startLine": 7
+        },
+        "role": "contains"
+      }
+    ],
+    "type": "er"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 10,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 56,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 14,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 130,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 60,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 199,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 134,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 270,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 203,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    }
+  ]
+}

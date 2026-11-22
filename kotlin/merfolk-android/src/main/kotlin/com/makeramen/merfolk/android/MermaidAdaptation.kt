@@ -51,6 +51,12 @@ public enum class MermaidAdaptationKind(public val id: String) {
 
     /** A sequence diagram without its bottom row of participants: the top row stays in sight instead. */
     HideFooter("hideFooter"),
+
+    /** A user journey's tasks stacked as cards down the width, each with its face and people. */
+    StackTasks("stackTasks"),
+
+    /** A quadrant chart drawn as wide as the view, its plot square and its labels wrapped. */
+    FitChart("fitChart"),
     ;
 
     public companion object {

@@ -177,6 +177,8 @@ final class DemoModel: ObservableObject {
         case .narrowNodes: "narrower nodes"
         case .flipDirection: "runs down"
         case .hideFooter: "participants pinned on top"
+        case .stackTasks: "tasks stacked"
+        case .fitChart: "chart fitted to the width"
         }
     }
 

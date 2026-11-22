@@ -285,6 +285,8 @@ public struct EstimatedSize : Swift::Hashable, Swift::Sendable, Swift::CustomStr
   @_spi(Preview) case state(MerfolkCore::StateModel)
   @_spi(Preview) case classDiagram(MerfolkCore::ClassModel)
   @_spi(Preview) case er(MerfolkCore::ErModel)
+  @_spi(Preview) case journey(MerfolkCore::JourneyModel)
+  @_spi(Preview) case quadrant(MerfolkCore::QuadrantModel)
   @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
     @_spi(Preview) get
   }
@@ -550,6 +552,51 @@ public struct EstimatedSize : Swift::Hashable, Swift::Sendable, Swift::CustomStr
     @_spi(Preview) get
   }
 }
+@_spi(Preview) public struct JourneyTask : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let name: Swift::String
+  @_spi(Preview) public let section: Swift::String
+  @_spi(Preview) public let score: Swift::Double
+  @_spi(Preview) public let people: [Swift::String]
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public static func == (a: MerfolkCore::JourneyTask, b: MerfolkCore::JourneyTask) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct JourneyModel : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let title: Swift::String?
+  @_spi(Preview) public let sections: [Swift::String]
+  @_spi(Preview) public let tasks: [MerfolkCore::JourneyTask]
+  @_spi(Preview) public let accTitle: Swift::String?
+  @_spi(Preview) public let accDescr: Swift::String?
+  @_spi(Preview) public let frontmatterTitle: Swift::String?
+  @_spi(Preview) public let themeVariables: [MerfolkCore::ThemeVariable]
+  @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var isEmpty: Swift::Bool {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var actors: [Swift::String] {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var drawnTitle: Swift::String? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::JourneyModel, b: MerfolkCore::JourneyModel) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
 public struct Merfolk : Swift::Sendable {
   public let limits: MerfolkCore::Limits
   public init(limits: MerfolkCore::Limits = Limits())
@@ -641,6 +688,81 @@ public struct ParseResult : Swift::Sendable, Swift::CustomStringConvertible {
   }
   public var description: Swift::String {
     get
+  }
+}
+@_spi(Preview) public struct QuadrantStyle : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let radius: Swift::Double?
+  @_spi(Preview) public let color: Swift::String?
+  @_spi(Preview) public let strokeColor: Swift::String?
+  @_spi(Preview) public let strokeWidth: Swift::String?
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::QuadrantStyle, b: MerfolkCore::QuadrantStyle) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct QuadrantPoint : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let label: Swift::String
+  @_spi(Preview) public let className: Swift::String
+  @_spi(Preview) public let x: Swift::Double
+  @_spi(Preview) public let y: Swift::Double
+  @_spi(Preview) public let style: MerfolkCore::QuadrantStyle
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public static func == (a: MerfolkCore::QuadrantPoint, b: MerfolkCore::QuadrantPoint) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct QuadrantClassDef : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let name: Swift::String
+  @_spi(Preview) public let style: MerfolkCore::QuadrantStyle
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::QuadrantClassDef, b: MerfolkCore::QuadrantClassDef) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct QuadrantModel : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let title: Swift::String?
+  @_spi(Preview) public let quadrants: [Swift::String]
+  @_spi(Preview) public let xAxisLeft: Swift::String
+  @_spi(Preview) public let xAxisRight: Swift::String
+  @_spi(Preview) public let yAxisBottom: Swift::String
+  @_spi(Preview) public let yAxisTop: Swift::String
+  @_spi(Preview) public let points: [MerfolkCore::QuadrantPoint]
+  @_spi(Preview) public let classDefs: [MerfolkCore::QuadrantClassDef]
+  @_spi(Preview) public let accTitle: Swift::String?
+  @_spi(Preview) public let accDescr: Swift::String?
+  @_spi(Preview) public let frontmatterTitle: Swift::String?
+  @_spi(Preview) public let themeVariables: [MerfolkCore::ThemeVariable]
+  @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var isEmpty: Swift::Bool {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var drawnTitle: Swift::String? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public func classDef(_ name: Swift::String) -> MerfolkCore::QuadrantClassDef?
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::QuadrantModel, b: MerfolkCore::QuadrantModel) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
   }
 }
 @_spi(Preview) public enum SequenceEventKind : Swift::String, Swift::Hashable, Swift::Sendable, Swift::CaseIterable {

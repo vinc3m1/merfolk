@@ -290,6 +290,48 @@ object Samples {
         ),
     )
 
+    /**
+     * A user journey (Mermaid's row of tasks; stacked as cards on a phone) and a quadrant chart (fitted
+     * to a phone's width). Shown after [er]; not in [all], which the list screen's rows and the tests index.
+     */
+    val charts: List<Sample> = listOf(
+        Sample(
+            "journey", "User journey: sections, scores and people",
+            """
+            journey
+              title A day of work
+              section Go to work
+                Make tea: 5: Me
+                Go upstairs: 3: Me
+                Do work: 1: Me, Cat
+              section Go home
+                Go downstairs: 5: Me
+                Sit down: 4: Me, Cat
+            """.trimIndent(),
+        ),
+        Sample(
+            "quadrant", "Quadrant chart: axes, quadrants and styled points",
+            """
+            quadrantChart
+              title Reach and engagement of campaigns
+              x-axis Low Reach --> High Reach
+              y-axis Low Engagement --> High Engagement
+              quadrant-1 We should expand
+              quadrant-2 Need to promote
+              quadrant-3 Re-evaluate
+              quadrant-4 May be improved
+              Campaign A: [0.3, 0.6]
+              Campaign B: [0.45, 0.23]
+              Campaign C: [0.57, 0.69]
+              Campaign D: [0.78, 0.34]
+              Campaign E: [0.40, 0.34]
+              Campaign F: [0.35, 0.78]
+              Launch:::big: [0.85, 0.85]
+              classDef big color: #ea580c, radius: 9, stroke-color: #7c2d12, stroke-width: 2px
+            """.trimIndent(),
+        ),
+    )
+
     /** Typed out character by character by the demo's Stream button. */
     val streaming: Sample = Sample(
         "stream", "Streaming: typed out as a chat reply would arrive",

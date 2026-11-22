@@ -372,8 +372,49 @@ enum Samples {
     ]
 
     /// Every sample the demo shows, or only `-sample <id>` when the app is launched with it.
+    /// A user journey (Mermaid's row of tasks; stacked as cards on a phone) and a quadrant chart (fitted
+    /// to a phone's width), as in the Android demo. Shown after `er`; not in `all`, which the long list's
+    /// rows and the UI tests index.
+    static let charts: [Sample] = [
+        Sample(
+            id: "journey", title: "User journey: sections, scores and people",
+            source: """
+                journey
+                  title A day of work
+                  section Go to work
+                    Make tea: 5: Me
+                    Go upstairs: 3: Me
+                    Do work: 1: Me, Cat
+                  section Go home
+                    Go downstairs: 5: Me
+                    Sit down: 4: Me, Cat
+                """
+        ),
+        Sample(
+            id: "quadrant", title: "Quadrant chart: axes, quadrants and styled points",
+            source: """
+                quadrantChart
+                  title Reach and engagement of campaigns
+                  x-axis Low Reach --> High Reach
+                  y-axis Low Engagement --> High Engagement
+                  quadrant-1 We should expand
+                  quadrant-2 Need to promote
+                  quadrant-3 Re-evaluate
+                  quadrant-4 May be improved
+                  Campaign A: [0.3, 0.6]
+                  Campaign B: [0.45, 0.23]
+                  Campaign C: [0.57, 0.69]
+                  Campaign D: [0.78, 0.34]
+                  Campaign E: [0.40, 0.34]
+                  Campaign F: [0.35, 0.78]
+                  Launch:::big: [0.85, 0.85]
+                  classDef big color: #ea580c, radius: 9, stroke-color: #7c2d12, stroke-width: 2px
+                """
+        ),
+    ]
+
     static var shown: [Sample] {
-        let everything = all + styled + sequence + states + [wide] + classes + er + [broken]
+        let everything = all + styled + sequence + states + [wide] + classes + er + charts + [broken]
         guard let only = DemoSettings.onlySample else { return everything }
         return everything.filter { $0.id == only }
     }

@@ -1,5 +1,5 @@
 {
-  "description": "themeVariables.packet colours, text sizes and outline width, as Mermaid's packet styles read them.",
+  "description": "All ten themeVariables.packet keys from frontmatter: as in Mermaid, whose sanitizeDirective keeps only names its config schema knows, labelColor, titleColor, labelFontSize and titleFontSize apply, and startByteColor, endByteColor, blockFillColor, blockStrokeColor, byteFontSize and blockStrokeWidth are dropped (MF2008), so those keep Mermaid's defaults (host colours can still set the four colours; ThemeResolverTest).",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
   "pendingIn": [],

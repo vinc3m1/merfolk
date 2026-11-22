@@ -401,8 +401,19 @@ final class StateLexer {
             return tok(.id, p, cut)
         case 67:
             pop()
-            // yytext.substr(2).trim(): the first two characters go, whatever they are.
+            // yytext.substr(2).trim(): the first two characters go, whatever they are. Mermaid cuts its
+            // encoded text, so when the second is an entity code's `#` the cut leaves the rest of the
+            // placeholder (`°name¶ß`, `°°123¶ß`), which its projection no longer turns back.
             let from = p + 2 < end ? p + 2 : end
+            if p + 1 < end && at(p + 1) == ch("#") && isEntity(p + 1) {
+                var j = p + 2
+                while j < end && at(j) != ch(";") { j += 1 }
+                let inner = slice(p + 2, j)
+                var digits = !inner.isEmpty
+                for c in inner.utf16 where !CharClasses.isDigit(c) { digits = false }
+                let rest = j + 1 <= end ? slice(j + 1, end) : ""
+                return StateToken(.noteText, p, end, MermaidLexing.jsTrim((digits ? "°°" : "°") + inner + "¶ß" + rest))
+            }
             return StateToken(.noteText, p, end, MermaidLexing.jsTrim(slice(from, end)))
         case 68:
             pop()

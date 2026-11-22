@@ -31,6 +31,22 @@
           "startLine": 6
         },
         "to": "C"
+      },
+      {
+        "elementId": "edge:C->C----note-2#0",
+        "from": "C",
+        "id": "C-C----note-2",
+        "isNote": true,
+        "label": null,
+        "range": {
+          "end": 208,
+          "endColumn": 39,
+          "endLine": 7,
+          "start": 174,
+          "startColumn": 5,
+          "startLine": 7
+        },
+        "to": "C----note-2"
       }
     ],
     "nodes": [
@@ -93,6 +109,40 @@
           "startLine": 6
         },
         "shape": "rect"
+      },
+      {
+        "elementId": "node:C----parent",
+        "id": "C----parent",
+        "isGroup": true,
+        "label": "°quot¶ßquoted#quot;",
+        "notePosition": "right of",
+        "parent": null,
+        "range": {
+          "end": 208,
+          "endColumn": 39,
+          "endLine": 7,
+          "start": 174,
+          "startColumn": 5,
+          "startLine": 7
+        },
+        "shape": "noteGroup"
+      },
+      {
+        "elementId": "node:C----note-2",
+        "id": "C----note-2",
+        "label": "°quot¶ßquoted#quot;",
+        "noteFor": "C",
+        "notePosition": "right of",
+        "parent": "C----parent",
+        "range": {
+          "end": 208,
+          "endColumn": 39,
+          "endLine": 7,
+          "start": 174,
+          "startColumn": 5,
+          "startLine": 7
+        },
+        "shape": "note"
       }
     ],
     "type": "state"
@@ -144,6 +194,18 @@
         "start": 153,
         "startColumn": 5,
         "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "note",
+      "range": {
+        "end": 209,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 174,
+        "startColumn": 5,
+        "startLine": 7
       }
     }
   ]

@@ -447,9 +447,21 @@ internal class StateLexer(private val text: String) {
             }
             67 -> {
                 pop()
-                // yytext.substr(2).trim(): the first two characters go, whatever they are.
+                // yytext.substr(2).trim(): the first two characters go, whatever they are. Mermaid cuts its
+                // encoded text, so when the second is an entity code's `#` the cut leaves the rest of the
+                // placeholder (`°name¶ß`, `°°123¶ß`), which its projection no longer turns back.
                 val from = if (p + 2 < end) p + 2 else end
-                StateToken(StateTok.NOTE_TEXT, p, end, MermaidLexing.jsTrim(text.substring(from, end)))
+                if (p + 1 < end && text[p + 1] == '#' && entity[p + 1]) {
+                    var j = p + 2
+                    while (j < end && text[j] != ';') j++
+                    val inner = text.substring(p + 2, j)
+                    var digits = inner.isNotEmpty()
+                    for (c in inner) if (!CharClasses.isDigit(c)) digits = false
+                    val rest = if (j + 1 <= end) text.substring(j + 1, end) else ""
+                    StateToken(StateTok.NOTE_TEXT, p, end, MermaidLexing.jsTrim((if (digits) "°°" else "°") + inner + "¶ß" + rest))
+                } else {
+                    StateToken(StateTok.NOTE_TEXT, p, end, MermaidLexing.jsTrim(text.substring(from, end)))
+                }
             }
             68 -> {
                 pop()

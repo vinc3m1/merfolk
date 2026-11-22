@@ -1,5 +1,5 @@
 {
-  "description": "Comments with %% and #; an id holding ;; entity codes, whose # and ; Mermaid has encoded away, inside descriptions and labels.",
+  "description": "Comments with %% and #; an id holding ;; entity codes, whose # and ; Mermaid has encoded away, inside descriptions and labels, and a note whose text Mermaid cuts two characters into its encoded entity.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
   "provenance": "hand-written for merfolk",

@@ -41,6 +41,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-22T05:36-08:00 (the `adapt` stage runs other families' scenes; class phone-fit fixtures; both languages)
 - **Revised**: 2026-11-22T04:55-08:00 (entity relationship diagrams: the ER family parses, lays out and draws in both languages; `mermaid-er` agrees on all 671 fixtures; new fixture folders `er-parse`, `er-scene` and `er-stream`; the ER `model.json` and `mermaidDb` comparison. See [the ER design](../docs/design/2026-11-22-er-diagrams.md))
 - **Revised**: 2026-11-22T05:25-08:00 (ER review fixes: `er-scene/hyphen-names` and `er-scene/markdown`, `er-stream/direction-across-lines` and `er-stream/accessibility-across-lines`; the runners check that scene ids are unique and that stream ids only grow; `clusterBkg` and `erEdgeLabelBackground` in the palettes, so every `scene.json` lists two more colours)
+- **Revised**: 2026-11-22T07:10-08:00 (the four families merged: another family's `adapt.json` holds its whole scene (the class form; the sequence phone-fit fixture regenerated); every scene's palettes carry the ER tokens `clusterBkg` and `erEdgeLabelBackground`; `transcript` draws every family but sequence as `adaptive`; the agreement of every corpus under "The Mermaid oracle")
 
 ## Running
 
@@ -231,6 +232,16 @@ Current exceptions:
 ## The Mermaid oracle
 
 Each diagram family has a harvested corpus, `fixtures/mermaid-<family>/`: `mermaid-flowchart`, `mermaid-sequence` (400 sources), `mermaid-state` (305), `mermaid-class` (602) and `mermaid-er` (671), built the same way (`harvest.mjs --family`, `write-corpus.mjs --family`), each with its family's database projection in `mermaid-db.json` (the shapes are in tools/oracle/README.md). A family that does not parse yet has every fixture pending in both languages with the reason `unsupported-family`; when it lands, its `<Family>Conformance.compareDb` compares the strict model with the database, and the regenerators take the markers off as fixtures agree. The rest of this section is about the flowchart corpus, and the rules carry over.
+
+After the four families were merged (2026-11-22T07:10-08:00), both runners agree with Mermaid 12.2.0 on:
+
+| Corpus | Fixtures | Kotlin `agree` | Swift `agree` | Others, each marked with its `pendingReason` |
+|---|---|---|---|---|
+| `mermaid-flowchart` | 1,500 | 1,489 | 1,489 | 11 |
+| `mermaid-sequence` | 400 | 400 | 400 | 0 |
+| `mermaid-state` | 305 | 299 | 299 | 6 |
+| `mermaid-class` | 602 | 599 | 599 | 3 |
+| `mermaid-er` | 671 | 671 | 671 | 0 |
 
 `fixtures/mermaid-flowchart/` holds 1,500 flowchart sources taken from Mermaid's own repository at `mermaid@12.2.0`: its end-to-end `.mmd` fixtures, documentation examples, demo pages and parser unit tests. `tools/oracle/` harvests them, de-duplicates them and records Mermaid's behaviour; [its README](../tools/oracle/README.md) says how, and gives the shape of `mermaid-db.json`. Each fixture has `source.mmd`, `fixture.json` (the `mermaid` verdict, `provenance` naming the repository, path and block, `licence` `MIT`, `stages: ["mermaidDb"]`) and, when Mermaid accepts it, `mermaid-db.json`, a projection of Mermaid's flowchart database. These fixtures measure milestone 3's goal, "accept and reject agree with Mermaid 12.2.0 on all flowchart fixtures except listed exceptions".
 
@@ -592,7 +603,7 @@ The parser, layout, scene and transcript are described in [the sequence design](
 6. **Link menus** (`link`, `links`) are kept as data in the model, `&amp;` turned back into `&` as Mermaid's menu does; no popup is drawn. `details` is `MF2102`.
 7. **Phone fit**: the adaptive policy leaves out the footer row (`hideFooter`), then wraps labels (`wrapLabels`), then packs participants closer (`compactSpacing`), each rung only while the diagram is still wider than the width allows at 11 points (the first one always on a bounded width). The report lists them in the order `compactSpacing`, `wrapLabels`, `hideFooter`.
 8. **`stickyHeader`** in `scene.json`: the top and bottom of the participant row and the ops that draw it, which views draw again at the visible top when the row scrolls out of sight. Only sequence scenes have one.
-9. **`transcript`** in `viewports.json` asks for `LayoutPolicy.TRANSCRIPT`: the list scene. Flowcharts treat it as `adaptive`.
+9. **`transcript`** in `viewports.json` asks for `LayoutPolicy.TRANSCRIPT`: the list scene. Every other family (flowchart, state, class, ER) treats it as `adaptive`.
 10. **Streaming**: a block is drawn from its opening line on (the cut text's open blocks are closed at its end, as lenient mode closes them), and its `MF1005` is held back until the source is complete.
 
 ## State diagrams

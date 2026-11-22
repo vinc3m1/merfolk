@@ -3,8 +3,9 @@
 How sequence, state, class and ER diagrams plug into merfolk, so the four families can be built at the same time without editing the same files. Milestones 4 (sequence) and 5 (state, class, ER) of the [native architecture doc](2026-11-16-native-architecture.md) build on this.
 
 - **Date**: 2026-11-22T03:50-08:00
-- **Status**: built in both cores (branch `families-prep`); the four families are stubs.
+- **Status**: built in both cores (branch `families-prep`); the four families have landed on it (branch `families-integration`).
 - **Revised**: 2026-11-22T05:30-08:00 (state diagrams landed in both cores: parser, StateDB port, Pele's state layout and the scene; conformance/README.md, "State diagrams")
+- **Revised**: 2026-11-22T07:10-08:00 (sequence, state, class and ER merged together: `Families` draws `LayoutPolicy.TRANSCRIPT` as `ADAPTIVE` for every family but sequence, in the scene and the size guess, the one edit to the shared files; the agreement of each corpus is in conformance/README.md, "The Mermaid oracle")
 
 ## What a source goes through
 

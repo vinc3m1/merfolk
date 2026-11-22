@@ -77,6 +77,32 @@ struct RenderPipelineTests {
         }
     }
 
+    @Test func aSequenceDiagramsDerivedFillsFollowTheHostAndAnIgnoredSourceTheme() throws {
+        let initLine = "%%{init: {\"themeVariables\": {\"actorBkg\": \"#ff0000\", \"signalColor\": \"#00ff00\", \"mainBkg\": \"#0000ff\"}}}%%\n"
+        let body = "sequenceDiagram\n  A->>B: hi\n  activate B\n  B->>A: ok\n  deactivate B\n"
+        let themed = try #require(ready(initLine + body))
+        let plain = try #require(ready(body))
+        let actor = "actorFill[0]"
+        let activation = "activationFill[0]"
+        // Honoured, the source colours the derived fills (dark has no palette slots, so actorBkg and mainBkg show).
+        #expect(MermaidStyle().palette(dark: true, diagram: themed).color(actor) == Rgba(0xff, 0, 0, 0xff))
+        #expect(MermaidStyle().palette(dark: true, diagram: themed).color(activation) == Rgba(0, 0, 0xff, 0xff))
+        // Ignored, the derived fills drop it too, as signalColor does.
+        let ignoring = MermaidStyle(sourceTheme: .ignore)
+        for dark in [false, true] {
+            let want = dark ? plain.scene.dark : plain.scene.light
+            let got = ignoring.palette(dark: dark, diagram: themed)
+            for name in [actor, activation, "rectBkgColor", "signalColor"] {
+                #expect(want.color(name) == got.color(name), "\(name), dark \(dark)")
+            }
+        }
+        // A host actorBkg reaches the participants' fill, a host mainBkg the activations'.
+        let host = MermaidStyle(colors: [MermaidToken("actorBkg"): MermaidColor(argb: 0xff123456)])
+        #expect(host.palette(dark: true, diagram: plain).color(actor) == Rgba(0x12, 0x34, 0x56, 0xff))
+        let main = MermaidStyle(colors: [.mainBkg: MermaidColor(argb: 0xff123456)])
+        #expect(main.palette(dark: true, diagram: plain).color(activation) == Rgba(0x12, 0x34, 0x56, 0xff))
+    }
+
     @Test func aFlowchartIsReadyWithItsElementsInReadingOrder() throws {
         let d = try #require(ready("flowchart LR\n  A[One] -->|go| B(Two)\n"))
         #expect(d.width > 0.0 && d.height > 0.0)

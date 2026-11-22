@@ -41,6 +41,16 @@ enum SequenceScene {
         var entries: [PaletteEntry] = []
         for e in base.entries { entries.append(PaletteEntry(e.name, resolved.color(e.name) ?? e.color)) }
         for t in tokens { entries.append(PaletteEntry(t, resolved.color(t) ?? Rgba(0, 0, 0, 0xff))) }
+        entries.append(contentsOf: derived(resolved, dark))
+        return Palette(entries)
+    }
+
+    /// The tokens a sequence scene derives from other colours, from `resolved` for `dark`: `rect`'s
+    /// default fill and each slot's participant and activation fills. `ResolvedColors.scenePalette`
+    /// derives them again when a view resolves host colours onto the scene's palette.
+    static func derived(_ resolved: ResolvedColors, _ dark: Bool) -> [PaletteEntry] {
+        var entries: [PaletteEntry] = []
+        entries.reserveCapacity(1 + 2 * Tokens.clusterSlots)
         // rect's default fill: Mermaid's `rectBkgColor || actorBkg || rgba(128, 128, 128, 0.5)`.
         entries.append(PaletteEntry(rectBkg, resolved.color(rectBkg) ?? resolved.color("actorBkg") ?? Rgba(128, 128, 128, 128)))
         let actorBkg = resolved.color("actorBkg") ?? Rgba(0xff, 0xff, 0xff, 0xff)
@@ -50,7 +60,7 @@ enum SequenceScene {
             entries.append(PaletteEntry(actorFill(k), dark ? actorBkg : slot ?? actorBkg))
             entries.append(PaletteEntry(activationFill(k), dark ? mainBkg : slot ?? mainBkg))
         }
-        return Palette(entries)
+        return entries
     }
 
     private static func tok(_ name: String) -> ColorRef { .token(name) }

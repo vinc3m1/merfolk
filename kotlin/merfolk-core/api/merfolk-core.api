@@ -869,6 +869,7 @@ public final class com/makeramen/merfolk/core/ResolvedColors {
 	public final fun getDiagnostics ()Ljava/util/List;
 	public final fun getEntries ()Ljava/util/List;
 	public final fun palette (Lcom/makeramen/merfolk/core/Palette;)Lcom/makeramen/merfolk/core/Palette;
+	public final fun scenePalette (Lcom/makeramen/merfolk/core/Palette;Z)Lcom/makeramen/merfolk/core/Palette;
 }
 
 public final class com/makeramen/merfolk/core/ResolvedStyle {

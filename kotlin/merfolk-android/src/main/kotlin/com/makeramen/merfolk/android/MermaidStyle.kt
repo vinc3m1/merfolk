@@ -172,9 +172,12 @@ public data class MermaidStyle(
         // With no host colours the scene's own palettes already hold the source's.
         if (colors.isEmpty() && !ignore) return if (dark) scene.dark else scene.light
         // The scene's palettes name the tokens its family draws with (a sequence diagram has more
-        // than neo-lite's); the host's colours, and the source's unless ignored, resolve onto them.
+        // than neo-lite's); the host's colours, and the source's unless ignored, resolve onto them,
+        // and the colours the family derives from those are derived again.
         val used = if (ignore) emptyList() else source
-        val p = diagram.palettes(colors to ignore) { arrayOf(resolve(false, used).palette(scene.light), resolve(true, used).palette(scene.dark)) }
+        val p = diagram.palettes(colors to ignore) {
+            arrayOf(resolve(false, used).scenePalette(scene.light, false), resolve(true, used).scenePalette(scene.dark, true))
+        }
         return p[if (dark) 1 else 0]
     }
 

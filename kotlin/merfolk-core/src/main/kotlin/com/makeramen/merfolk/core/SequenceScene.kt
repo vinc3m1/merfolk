@@ -43,6 +43,17 @@ internal object SequenceScene {
         val entries = ArrayList<PaletteEntry>(base.entries.size + TOKENS.size + 3 * Tokens.CLUSTER_SLOTS)
         for (e in base.entries) entries.add(PaletteEntry(e.name, resolved.color(e.name) ?: e.color))
         for (t in TOKENS) entries.add(PaletteEntry(t, resolved.color(t) ?: Rgba(0, 0, 0, 0xff)))
+        entries.addAll(derived(resolved, dark))
+        return Palette(entries)
+    }
+
+    /**
+     * The tokens a sequence scene derives from other colours, from [resolved] for [dark]: `rect`'s
+     * default fill and each slot's participant and activation fills. [ResolvedColors.scenePalette]
+     * derives them again when a view resolves host colours onto the scene's palette.
+     */
+    fun derived(resolved: ResolvedColors, dark: Boolean): List<PaletteEntry> {
+        val entries = ArrayList<PaletteEntry>(1 + 2 * Tokens.CLUSTER_SLOTS)
         // rect's default fill: Mermaid's `rectBkgColor || actorBkg || rgba(128, 128, 128, 0.5)`.
         entries.add(PaletteEntry(RECT_BKG, resolved.color(RECT_BKG) ?: resolved.color("actorBkg") ?: Rgba(128, 128, 128, 128)))
         val actorBkg = resolved.color("actorBkg") ?: Rgba(0xff, 0xff, 0xff, 0xff)
@@ -52,7 +63,7 @@ internal object SequenceScene {
             entries.add(PaletteEntry(actorFill(k), if (dark) actorBkg else slot ?: actorBkg))
             entries.add(PaletteEntry(activationFill(k), if (dark) mainBkg else slot ?: mainBkg))
         }
-        return Palette(entries)
+        return entries
     }
 
     private fun tok(name: String): ColorRef = ColorRef.Token(name)

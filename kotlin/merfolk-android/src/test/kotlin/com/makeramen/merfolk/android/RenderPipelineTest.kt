@@ -287,6 +287,33 @@ class RenderPipelineTest {
     }
 
     @Test
+    fun aSequenceDiagramsDerivedFillsFollowTheHostAndAnIgnoredSourceTheme() {
+        val init = "%%{init: {\"themeVariables\": {\"actorBkg\": \"#ff0000\", \"signalColor\": \"#00ff00\", \"mainBkg\": \"#0000ff\"}}}%%\n"
+        val body = "sequenceDiagram\n  A->>B: hi\n  activate B\n  B->>A: ok\n  deactivate B\n"
+        val themed = (render(init + body) as RenderResult.Ready).diagram
+        val plain = (render(body) as RenderResult.Ready).diagram
+        val actor = "actorFill[0]"
+        val activation = "activationFill[0]"
+        // Honoured, the source colours the derived fills (dark has no palette slots, so actorBkg and mainBkg show).
+        assertEquals(com.makeramen.merfolk.core.Rgba(0xff, 0, 0, 0xff), MermaidStyle().palette(true, themed).color(actor))
+        assertEquals(com.makeramen.merfolk.core.Rgba(0, 0, 0xff, 0xff), MermaidStyle().palette(true, themed).color(activation))
+        // Ignored, the derived fills drop it too, as signalColor does.
+        val ignoring = MermaidStyle(sourceTheme = MermaidSourceTheme.Ignore)
+        for (dark in listOf(false, true)) {
+            val want = if (dark) plain.scene.dark else plain.scene.light
+            val got = ignoring.palette(dark, themed)
+            for (name in listOf(actor, activation, "rectBkgColor", "signalColor")) {
+                assertEquals("$name, dark $dark", want.color(name), got.color(name))
+            }
+        }
+        // A host actorBkg reaches the participants' fill, a host mainBkg the activations'.
+        val host = MermaidStyle(colors = mapOf(MermaidToken("actorBkg") to MermaidColor(0xff123456.toInt())))
+        assertEquals(com.makeramen.merfolk.core.Rgba(0x12, 0x34, 0x56, 0xff), host.palette(true, plain).color(actor))
+        val main = MermaidStyle(colors = mapOf(MermaidToken.MainBkg to MermaidColor(0xff123456.toInt())))
+        assertEquals(com.makeramen.merfolk.core.Rgba(0x12, 0x34, 0x56, 0xff), main.palette(true, plain).color(activation))
+    }
+
+    @Test
     fun coloursPackAsArgb() {
         assertEquals(0x0f000000, SceneRenderer.argb(com.makeramen.merfolk.core.Rgba(0, 0, 0, 0x0f)))
         assertEquals(0xff28253d.toInt(), SceneRenderer.argb(com.makeramen.merfolk.core.Rgba(0x28, 0x25, 0x3d, 0xff)))

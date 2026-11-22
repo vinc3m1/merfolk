@@ -3,7 +3,7 @@
 Milestone 4 of the [native architecture doc](2026-11-16-native-architecture.md): Mermaid 12.2.0's sequence diagrams parsed, laid out and drawn in both cores, a participant row the views keep in sight on a phone, and a transcript a host can ask for instead. Built on [the diagram families plumbing](2026-11-22-diagram-families.md).
 
 - **Date**: 2026-11-22T05:15-08:00
-- **Revised**: 2026-11-22T06:15-08:00 (review fixes: JSON nested past 64 levels is `MF2103`; `JsObject` sets keys in O(1); message labels one em lower, as Mermaid's `dy`; autonumbers written as JavaScript writes them; `else`, `and` and `option` are elements)
+- **Revised**: 2026-11-22T06:15-08:00 (review fixes: JSON nested past 64 levels is `MF2103`; `JsObject` sets keys in O(1); message labels one em lower, as Mermaid's `dy`; autonumbers written as JavaScript writes them; `else`, `and` and `option` are elements; the views derive the participant and activation fills again from host colours)
 - **Status**: built in both cores and all four views (Kotlin first, then Swift line by line); every sequence fixture passes in both languages with no pending markers.
 
 ## Parser and model
@@ -73,7 +73,7 @@ Where Mermaid's maths breaks, merfolk draws what it can:
 - activations;
 - boxes, and `rect` backgrounds (nested ones drawn in reverse order of their ends, so the inner one is on top).
 
-Colours are Mermaid's own theme names, so host and source overrides apply. Per-participant slots (`actorFill[k]`, `activationFill[k]`) follow the redux palette by participant index. A sequence scene carries its own palettes, light and dark. The views resolve host colours onto the scene's token list instead of the flowchart's, so the 158 flowchart `scene.json` files did not change.
+Colours are Mermaid's own theme names, so host and source overrides apply. Per-participant slots (`actorFill[k]`, `activationFill[k]`) follow the redux palette by participant index. A sequence scene carries its own palettes, light and dark. The views resolve host colours onto the scene's token list instead of the flowchart's, so the 158 flowchart `scene.json` files did not change. The slots and `rect`'s fill are derived from other colours (`actorBkg`, `mainBkg`, the palette slots), so a view derives them again from the colours it resolved (`ResolvedColors.scenePalette`): a host's `actorBkg` reaches the participants, and a host that ignores the source's `themeVariables` drops them from the fills too.
 
 Element ids are `participant:<id>`, `message:<i>`, `note:<i>`, `block:<i>` and `box:<i>`; a block's `else`, `and` and `option` are `block:<i>` elements too (their section, read as "else: bad"), so a screen reader hears each branch's condition. The element table lists participants, notes, messages, blocks and boxes. The reading order is the participants, then everything else in source order. A message reads "Alice to Bob: Hello". Link menus are in the model; tap events do not carry them yet.
 

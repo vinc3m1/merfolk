@@ -2,12 +2,6 @@
   "description": "An edge (`BL --> B`) originates from a named composite block BL (which contains a child block D) and points to a sibling block B — verifying edges can be drawn from a composite block itself, not just from blocks inside it.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/nightly-check/should-handle-edges-from-composite-blocks.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

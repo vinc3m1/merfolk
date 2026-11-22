@@ -2,12 +2,6 @@
   "description": "A sub-block containing two plain, unsized blocks (D, E) sits above a top-level rounded block with a long text label — verifying D and E split the available width evenly between them, with that width driven by the wider labeled block below.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/nightly-check/width-alignment-d-and-e-should-share-available-space.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

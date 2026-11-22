@@ -2,9 +2,7 @@
   "description": "An empty composite title, a label with a line break and entity codes as written.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

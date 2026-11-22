@@ -2,9 +2,7 @@
   "description": "White space between a bracket and its label: no lexer rule reads it (MF1004); lenient mode skips the line.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "reject",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

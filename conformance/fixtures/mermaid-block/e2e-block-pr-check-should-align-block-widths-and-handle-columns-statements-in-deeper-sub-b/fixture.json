@@ -2,12 +2,6 @@
   "description": "Width-alignment test with two levels of nested anonymous sub-blocks, both explicitly set to `columns 1`: an outer sub-block holding two plain ids plus an inner sub-block containing a wider rounded block (\"Wider then\") and a circle, followed by a top-level id — verifying that the wider innermost content widens the blocks above it through two levels of nesting.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/pr-check/should-align-block-widths-and-handle-columns-statements-in-deeper-sub-blocks-then-1-level-alt.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

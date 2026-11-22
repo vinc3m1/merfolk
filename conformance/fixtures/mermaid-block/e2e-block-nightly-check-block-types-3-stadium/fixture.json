@@ -2,12 +2,6 @@
   "description": "Smoke test for a single stadium-shaped block (`([\"...\"])`).",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/nightly-check/block-types-3-stadium.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

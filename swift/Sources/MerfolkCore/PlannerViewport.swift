@@ -153,4 +153,7 @@ package enum Adaptations {
 
     /// A quadrant chart drawn as wide as the width class instead of Mermaid's 500 points, its text sizes kept.
     package static let fitChart = "fitChart"
+
+    /// A block diagram's grids laid out fewer columns wide, down to one, so the blocks stack down the width.
+    package static let reflowColumns = "reflowColumns"
 }

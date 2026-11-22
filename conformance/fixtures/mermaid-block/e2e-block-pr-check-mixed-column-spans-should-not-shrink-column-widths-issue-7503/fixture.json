@@ -2,12 +2,6 @@
   "description": "Regression test for issue #7503: a 5-column grid where each row mixes a narrow (`:1`) block with a long text label and a wide (`:4`) block with an even longer label, verifying that the wide, heavily-labeled blocks don't cause the narrow column's width to shrink or misalign across rows.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/pr-check/mixed-column-spans-should-not-shrink-column-widths-issue-7503.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

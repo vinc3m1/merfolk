@@ -2,12 +2,6 @@
   "description": "A 2-column block-beta grid where a sub-block contains a wide-labeled block (\"I am a wide one\") alongside a plain id, followed by a top-level block in the next row — verifying the outer grid's column width is calculated to accommodate the wide content inside the nested sub-block.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/nightly-check/should-calculate-the-block-widths.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

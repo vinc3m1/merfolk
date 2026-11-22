@@ -2,9 +2,7 @@
   "description": "classDef and style colours, widths and dashes on blocks and a composite; thick, dotted and labelled links.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

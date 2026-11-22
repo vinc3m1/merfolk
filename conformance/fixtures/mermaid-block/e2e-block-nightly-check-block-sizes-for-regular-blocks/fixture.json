@@ -2,12 +2,6 @@
   "description": "A single row in a 3-column grid mixes a single-column block with a long text label, two blocks each explicitly spanning 2 columns, and a trailing single-column block — verifying block width/sizing calculation when labeled and multi-column-span blocks overflow the declared column count.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/nightly-check/block-sizes-for-regular-blocks.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

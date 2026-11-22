@@ -2,12 +2,6 @@
   "description": "An outer `columns 1` sub-block nests an inner sub-block set to `columns 3` (holding two plain ids and a labeled circle), followed by a sibling id in the outer sub-block and a top-level id after it — verifying width alignment holds through two levels of nested `columns` statements before dropping back to a single top-level block.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/nightly-check/should-align-block-widths-and-handle-columns-statements-in-deeper-sub-blocks-then-1-level.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

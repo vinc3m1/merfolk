@@ -2,12 +2,6 @@
   "description": "Composite block e spans all 3 columns and contains a single unsized child block, f, which expands to fill the composite's entire available width, followed by a top-level block g in the next row.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/nightly-check/composite-block-with-a-set-width-f-should-use-the-available-space.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -7,12 +7,6 @@
   "description": "Two sibling containers under the \"redux-color\" redux colour theme, one of them (\"mine\") given an explicit `style` override — verifies explicit user styling keeps winning over the palette (style becomes an inline attribute; palette rules aren't !important).",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/visual-check/user-styled-redux-color-theme.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

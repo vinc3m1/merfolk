@@ -2,9 +2,7 @@
   "description": "A header Mermaid detects (block…) but its lexer reads as a node id.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "reject",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

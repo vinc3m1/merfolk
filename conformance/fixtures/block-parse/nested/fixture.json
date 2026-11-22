@@ -2,9 +2,7 @@
   "description": "Composite blocks with ids, widths and titles, anonymous ones, columns inside, spaces with counts and spans.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

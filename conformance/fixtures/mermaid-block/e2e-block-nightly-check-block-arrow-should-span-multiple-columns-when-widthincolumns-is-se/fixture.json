@@ -2,12 +2,6 @@
   "description": "A block-arrow (`<[\"span 10\"]>(x)`) is explicitly widened to span all 10 columns via `:10`, sitting above 10 single-letter blocks that fill the remaining grid — verifying block-arrows honor an explicit width-in-columns setting.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/nightly-check/block-arrow-should-span-multiple-columns-when-widthincolumns-is-set.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -2,12 +2,6 @@
   "description": "Block diagram demo page example, as Mermaid 12.2.0 parses it.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 demos/block.html block 5",
   "stages": [
     "mermaidDb"

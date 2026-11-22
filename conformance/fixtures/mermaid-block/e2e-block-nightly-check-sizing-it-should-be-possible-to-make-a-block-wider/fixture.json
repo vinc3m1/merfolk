@@ -2,12 +2,6 @@
   "description": "A rounded block A is explicitly widened to span 2 columns via `:2`, alongside another block B also spanning 2 columns and a plain single-column block C — verifying a plain (non-composite) block can be made wider than its default single-column width using the `:N` span suffix.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/nightly-check/sizing-it-should-be-possible-to-make-a-block-wider.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -2,12 +2,6 @@
   "description": "Smoke test for slash-bracket block shapes: a lean-right block using the matched `[/\"...\"/]` syntax, plus three blocks using only a single slash on one side of the brackets (`[\"lean left\"]`, `[/\"trapezoid\"]`, and `[\"trapezoid alt\"/]`) — exercising the shape parser's handling of the slash-delimiter family used for lean/trapezoid shapes.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/nightly-check/block-types-4-lean-right-lean-left-trapezoid-and-inv-trapezoid.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

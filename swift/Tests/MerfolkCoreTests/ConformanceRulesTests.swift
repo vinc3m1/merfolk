@@ -119,6 +119,7 @@ struct ConformanceRulesTests {
             (GitGraphFamily.codes, 580, 20),
             (QuadrantFamily.codes, 600, 20),
             (JourneyFamily.codes, 620, 20),
+            (BlockFamily.codes, 640, 20),
         ]
         for (codes, first, size) in families {
             for code in codes {

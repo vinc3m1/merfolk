@@ -2,9 +2,7 @@
   "description": "columns 0 parses, but Mermaid's renderer throws on it: MF2641, laid out as columns auto.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

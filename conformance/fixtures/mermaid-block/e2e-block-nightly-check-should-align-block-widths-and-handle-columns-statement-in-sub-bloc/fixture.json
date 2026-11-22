@@ -2,12 +2,6 @@
   "description": "A single anonymous sub-block explicitly set to `columns 1` holds three plain ids, followed by two top-level ids — verifying a `columns` statement inside one level of sub-block correctly aligns block widths with the top-level blocks around it.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/nightly-check/should-align-block-widths-and-handle-columns-statement-in-sub-blocks.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -2,9 +2,7 @@
   "description": "Every bracket pair and the type it makes, a pair that does not match (na), and a block arrow with each direction rule.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

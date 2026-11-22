@@ -2,12 +2,6 @@
   "description": "A plain-line edge (`a --- b`) between two blocks, using the arrowless link syntax, verifying the edge renders with no arrowheads on either end.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/nightly-check/edge-without-arrow-syntax-should-render-with-no-arrowheads.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

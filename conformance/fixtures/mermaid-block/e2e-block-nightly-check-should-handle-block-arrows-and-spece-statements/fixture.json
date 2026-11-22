@@ -2,12 +2,6 @@
   "description": "A 3-column grid combining a `space:3` full-row spacer, plain id rows, and a series of block-arrows exercising every supported direction keyword (right, left, up, down, x, y) plus a combined two-axis direction (`x, down`) — verifying block-arrow direction parsing and the `space:N` statement together in one diagram.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/nightly-check/should-handle-block-arrows-and-spece-statements.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

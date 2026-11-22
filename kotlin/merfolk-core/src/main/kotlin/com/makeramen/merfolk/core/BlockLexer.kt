@@ -61,48 +61,6 @@ internal object BlockTok {
     const val LINK_LABEL = 35
     const val SIZE = 36
     const val EOF = 37 // the grammar's EOF: the `<<EOF>>` rule
-
-    /** The token's name as Mermaid's parse errors print it. */
-    fun name(t: Int): String = when (t) {
-        END_INPUT -> "\$end"
-        ERROR -> "INVALID"
-        KEY -> "BLOCK_DIAGRAM_KEY"
-        ID_BLOCK -> "id-block"
-        COLUMNS -> "COLUMNS"
-        MD_STR -> "MD_STR"
-        STR -> "STR"
-        SPACE_BLOCK -> "SPACE_BLOCK"
-        DEFAULT -> "DEFAULT"
-        LINKSTYLE -> "LINKSTYLE"
-        INTERPOLATE -> "INTERPOLATE"
-        CLASSDEF -> "classDef"
-        DEFAULT_CLASSDEF_ID -> "DEFAULT_CLASSDEF_ID"
-        CLASSDEF_ID -> "CLASSDEF_ID"
-        CLASSDEF_STYLEOPTS -> "CLASSDEF_STYLEOPTS"
-        CLASS -> "class"
-        CLASSENTITY_IDS -> "CLASSENTITY_IDS"
-        STYLECLASS -> "STYLECLASS"
-        STYLE -> "style"
-        STYLE_ENTITY_IDS -> "STYLE_ENTITY_IDS"
-        STYLE_DEFINITION_DATA -> "STYLE_DEFINITION_DATA"
-        ACC_TITLE -> "acc_title"
-        ACC_TITLE_VALUE -> "acc_title_value"
-        ACC_DESCR -> "acc_descr"
-        ACC_DESCR_VALUE -> "acc_descr_value"
-        ACC_DESCR_MULTILINE_VALUE -> "acc_descr_multiline_value"
-        END -> "end"
-        NODE_DSTART -> "NODE_DSTART"
-        NODE_DEND -> "NODE_DEND"
-        BLOCK_ARROW_START -> "BLOCK_ARROW_START"
-        BLOCK_ARROW_END -> "BLOCK_ARROW_END"
-        DIR -> "DIR"
-        NODE_ID -> "NODE_ID"
-        LINK -> "LINK"
-        START_LINK -> "START_LINK"
-        LINK_LABEL -> "LINK_LABEL"
-        SIZE -> "SIZE"
-        else -> "EOF"
-    }
 }
 
 /** One token: its [type], where it is in the encoded text, and its [value] (Mermaid's `yytext` after the rule's action). */
@@ -227,7 +185,7 @@ internal class BlockLexer(private val t: String) {
                 if (d > s) return emit(BlockTok.COLUMNS, d, t.substring(s, d))
             }
         }
-        if (at(p) == '"') {
+        if (at(p) == '"' && p < n) {
             if (at(p + 1) == '`') {
                 push(MD_STRING)
                 p += 2
@@ -390,11 +348,9 @@ internal class BlockLexer(private val t: String) {
         val s = spaces(from)
         if (s >= n) return -1
         val q = if (at(s) == 'x' || at(s) == 'o' || at(s) == '<') s + 1 else s
-        if (q + 1 < n || q + 1 == n) {
-            val a = at(q)
-            val b = at(q + 1)
-            if (q + 1 < n && ((a == '-' && b == '-') || (a == '=' && b == '=') || (a == '-' && b == '.'))) return spaces(q + 2)
-        }
+        val a = at(q)
+        val b = at(q + 1)
+        if (q + 1 < n && ((a == '-' && b == '-') || (a == '=' && b == '=') || (a == '-' && b == '.'))) return spaces(q + 2)
         return -1
     }
 

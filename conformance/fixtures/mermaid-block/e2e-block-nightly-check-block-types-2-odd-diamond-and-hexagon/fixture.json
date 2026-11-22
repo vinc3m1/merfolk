@@ -2,12 +2,6 @@
   "description": "Smoke test for three more block shapes rendered one per row: the \"odd\"/rect-left-inverse-arrow shape (`>\"...\"]`), diamond (`{\"...\"}`), and hexagon (`{{\"...\"}}`).",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/block/nightly-check/block-types-2-odd-diamond-and-hexagon.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -131,6 +131,61 @@ object Samples {
         """.trimIndent(),
     )
 
+    /**
+     * Entity relationship diagrams: attribute tables with keys and comments, every kind of crow's
+     * foot, a self-relationship, aliases, a subgraph and a class. Shown after [wide]; not in [all],
+     * which the list screen's rows and the tests index.
+     */
+    val er: List<Sample> = listOf(
+        Sample(
+            "er", "Entity relationship: a shop's tables",
+            """
+            erDiagram
+              CUSTOMER ||--o{ ORDER : places
+              CUSTOMER {
+                string id PK
+                string name
+                string email UK "used to sign in"
+              }
+              ORDER ||--|{ LINE-ITEM : contains
+              ORDER {
+                int number PK
+                string customerId FK
+                date placed
+              }
+              LINE-ITEM }o--|| PRODUCT : "refers to"
+              LINE-ITEM {
+                string sku FK
+                int quantity
+              }
+              PRODUCT {
+                string sku PK
+                List~string~ tags
+              }
+            """.trimIndent(),
+        ),
+        Sample(
+            "er-org", "Entity relationship: left to right, a self-relationship and a subgraph",
+            """
+            erDiagram
+              direction LR
+              emp[Employee] {
+                int id PK
+                int managerId FK
+              }
+              emp |o--o{ emp : manages
+              emp }|..|| dept : "works in"
+              subgraph org [Organisation]
+                dept[Department]
+                team[Team]
+                dept ||--o{ team : has
+              end
+              classDef warm fill:#fff7ed,stroke:#ea580c
+              class dept warm
+            """.trimIndent(),
+        ),
+    )
+
     /** Typed out character by character by the demo's Stream button. */
     val streaming: Sample = Sample(
         "stream", "Streaming: typed out as a chat reply would arrive",

@@ -1,7 +1,7 @@
 {
   "elements": [
     {
-      "accessibilityLabel": "A, 2024-01-01 to 2024-01-03",
+      "accessibilityLabel": "A, 2024-01-01 to 2024-01-02",
       "accessibilityOrder": 1,
       "bounds": {
         "height": 25.000,
@@ -33,7 +33,7 @@
       }
     },
     {
-      "accessibilityLabel": "B, 2024-01-03 to 2024-01-05",
+      "accessibilityLabel": "B, 2024-01-03 to 2024-01-04",
       "accessibilityOrder": 3,
       "bounds": {
         "height": 25.000,

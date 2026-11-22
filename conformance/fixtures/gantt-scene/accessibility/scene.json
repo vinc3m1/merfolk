@@ -5,7 +5,7 @@
   },
   "elements": [
     {
-      "accessibilityLabel": "Code, done, 2024-01-01 to 2024-01-04",
+      "accessibilityLabel": "Code, done, 2024-01-01 to 2024-01-03",
       "accessibilityOrder": 1,
       "bounds": {
         "height": 25.000,
@@ -37,7 +37,7 @@
       }
     },
     {
-      "accessibilityLabel": "Review, critical, 2024-01-04 to 2024-01-05",
+      "accessibilityLabel": "Review, critical, 2024-01-04",
       "accessibilityOrder": 2,
       "bounds": {
         "height": 25.000,

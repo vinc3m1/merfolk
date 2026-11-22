@@ -1,7 +1,7 @@
 {
   "elements": [
     {
-      "accessibilityLabel": "Era, 1990-03-01 to 2030-03-01",
+      "accessibilityLabel": "Era, 1990-03-01 to 2030-02-28",
       "accessibilityOrder": 1,
       "bounds": {
         "height": 25.000,
@@ -33,7 +33,7 @@
       }
     },
     {
-      "accessibilityLabel": "Next, 2030-03-01 to 2055-03-01",
+      "accessibilityLabel": "Next, 2030-03-01 to 2055-02-28",
       "accessibilityOrder": 2,
       "bounds": {
         "height": 25.000,

@@ -30,7 +30,7 @@ The model (`GanttModel`, preview tier, `GanttModel.kt` and `GanttModel.swift`) h
 
 ## Elements and accessibility
 
-A task is `task:` + its id (or `task:@` + its index when it has none); a section is `section:` + its name (Mermaid draws one title for each name). Tasks before any `section` are in Mermaid's section `''`, which is no element. A task is read as its name, its states and its dates ("Parser, active, critical, 2026-11-12 to 2026-11-24", with the time when it is not midnight; "not scheduled" when Mermaid cannot place it), a `vert` marker as a marker on its date, a section as "Section " + its name. Reading order is by section, each section's name before its tasks, then the markers. A tap on a task returns its id and its `click` data.
+A task is `task:` + its id (or `task:@` + its index when it has none); a section is `section:` + its name (Mermaid draws one title for each name). Tasks before any `section` are in Mermaid's section `''`, which is no element. A task is read as its name, its states and its dates ("Parser, active, critical, 2026-11-12 to 2026-11-24", with the time when it is not midnight; a task of whole days to its last day, since Mermaid's end is the midnight after it, and a one-day task as its day; "not scheduled" when Mermaid cannot place it), a `vert` marker as a marker on its date, a section as "Section " + its name. Reading order is by section, each section's name before its tasks, then the markers. A tap on a task returns its id and its `click` data.
 
 ## Checked by
 

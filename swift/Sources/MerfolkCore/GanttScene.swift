@@ -232,11 +232,14 @@ enum GanttScene {
         return Stroke(color, width, dash)
     }
 
-    /// `YYYY-MM-DD`, with `HH:mm` (and seconds, milliseconds) when the time is not midnight: how a date is read out.
-    private static func spoken(_ t: Double) -> String {
+    /// Whether `t` is a midnight.
+    private static func midnight(_ t: Double) -> Bool { t - GanttDates.dayOf(t) * GanttDates.msPerDay == 0.0 }
+
+    /// `YYYY-MM-DD`, with `HH:mm` (and seconds, milliseconds) when the time is not midnight, or when
+    /// `withTime`: how a date is read out.
+    private static func spoken(_ t: Double, _ withTime: Bool = false) -> String {
         if t == GanttSchedule.unset || t.isNaN { return "?" }
-        let ms = t - GanttDates.dayOf(t) * GanttDates.msPerDay
-        if ms == 0.0 { return utf16String(GanttDates.isoDate(t)) }
+        if midnight(t) && !withTime { return utf16String(GanttDates.isoDate(t)) }
         let withSeconds = GanttDates.seconds(t) != 0 || GanttDates.milliseconds(t) != 0
         let time = (try? GanttDates.format(t, Array((withSeconds ? "HH:mm:ss" : "HH:mm").utf16))) ?? []
         return utf16String(GanttDates.isoDate(t)) + " " + utf16String(time)
@@ -263,8 +266,12 @@ enum GanttScene {
             dates = "not scheduled"
         } else if task.milestone || task.vert {
             dates = spoken(start)
+        } else if midnight(start) && midnight(end) && end > start {
+            // Mermaid's end is exclusive: a task of whole days is read out to its last day, not the day after.
+            let last = end - GanttDates.msPerDay
+            dates = last == start ? spoken(start) : spoken(start) + " to " + spoken(last)
         } else {
-            dates = spoken(start) + " to " + spoken(end)
+            dates = spoken(start) + " to " + spoken(end, !midnight(start))
         }
         let tags = parts.isEmpty ? "" : ", " + parts.joined(separator: ", ")
         return name + tags + ", " + dates

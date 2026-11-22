@@ -243,11 +243,16 @@ internal object GanttScene {
         return Stroke(color, width, dash)
     }
 
-    /** `YYYY-MM-DD`, with `HH:mm` (and seconds, milliseconds) when the time is not midnight: how a date is read out. */
-    private fun spoken(t: Double): String {
+    /** Whether [t] is a midnight. */
+    private fun midnight(t: Double): Boolean = t - GanttDates.dayOf(t) * GanttDates.MS_PER_DAY == 0.0
+
+    /**
+     * `YYYY-MM-DD`, with `HH:mm` (and seconds, milliseconds) when the time is not midnight, or when
+     * [withTime]: how a date is read out.
+     */
+    private fun spoken(t: Double, withTime: Boolean = false): String {
         if (t == GanttSchedule.UNSET || t.isNaN()) return "?"
-        val ms = t - GanttDates.dayOf(t) * GanttDates.MS_PER_DAY
-        if (ms == 0.0) return GanttDates.isoDate(t)
+        if (midnight(t) && !withTime) return GanttDates.isoDate(t)
         val withSeconds = GanttDates.seconds(t) != 0 || GanttDates.milliseconds(t) != 0
         return GanttDates.isoDate(t) + " " + GanttDates.format(t, if (withSeconds) "HH:mm:ss" else "HH:mm")
     }
@@ -266,7 +271,12 @@ internal object GanttScene {
         val dates = when {
             !scheduled -> "not scheduled"
             task.milestone || task.vert -> spoken(start)
-            else -> spoken(start) + " to " + spoken(end)
+            // Mermaid's end is exclusive: a task of whole days is read out to its last day, not the day after.
+            midnight(start) && midnight(end) && end > start -> {
+                val last = end - GanttDates.MS_PER_DAY
+                if (last == start) spoken(start) else spoken(start) + " to " + spoken(last)
+            }
+            else -> spoken(start) + " to " + spoken(end, !midnight(start))
         }
         val tags = if (parts.isEmpty()) "" else ", " + parts.joinToString(", ")
         return "$name$tags, $dates"

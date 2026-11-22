@@ -5,7 +5,7 @@
   },
   "elements": [
     {
-      "accessibilityLabel": "Completed task, done, 2014-01-06 to 2014-01-08",
+      "accessibilityLabel": "Completed task, done, 2014-01-06 to 2014-01-07",
       "accessibilityOrder": 1,
       "bounds": {
         "height": 25.000,
@@ -37,7 +37,7 @@
       }
     },
     {
-      "accessibilityLabel": "Active task, active, 2014-01-09 to 2014-01-14",
+      "accessibilityLabel": "Active task, active, 2014-01-09 to 2014-01-13",
       "accessibilityOrder": 2,
       "bounds": {
         "height": 25.000,
@@ -69,7 +69,7 @@
       }
     },
     {
-      "accessibilityLabel": "Future task, 2014-01-14 to 2014-01-21",
+      "accessibilityLabel": "Future task, 2014-01-14 to 2014-01-20",
       "accessibilityOrder": 3,
       "bounds": {
         "height": 25.000,
@@ -101,7 +101,7 @@
       }
     },
     {
-      "accessibilityLabel": "Future task2, 2014-01-21 to 2014-01-28",
+      "accessibilityLabel": "Future task2, 2014-01-21 to 2014-01-27",
       "accessibilityOrder": 4,
       "bounds": {
         "height": 25.000,
@@ -133,7 +133,7 @@
       }
     },
     {
-      "accessibilityLabel": "Completed task in the critical line, done, critical, 2014-01-06 to 2014-01-07",
+      "accessibilityLabel": "Completed task in the critical line, done, critical, 2014-01-06",
       "accessibilityOrder": 6,
       "bounds": {
         "height": 25.000,
@@ -165,7 +165,7 @@
       }
     },
     {
-      "accessibilityLabel": "Implement parser and jison, done, critical, 2014-01-08 to 2014-01-10",
+      "accessibilityLabel": "Implement parser and jison, done, critical, 2014-01-08 to 2014-01-09",
       "accessibilityOrder": 7,
       "bounds": {
         "height": 25.000,
@@ -197,7 +197,7 @@
       }
     },
     {
-      "accessibilityLabel": "Create tests for parser, active, critical, 2014-01-10 to 2014-01-15",
+      "accessibilityLabel": "Create tests for parser, active, critical, 2014-01-10 to 2014-01-14",
       "accessibilityOrder": 8,
       "bounds": {
         "height": 25.000,
@@ -229,7 +229,7 @@
       }
     },
     {
-      "accessibilityLabel": "Future task in critical line, critical, 2014-01-15 to 2014-01-22",
+      "accessibilityLabel": "Future task in critical line, critical, 2014-01-15 to 2014-01-21",
       "accessibilityOrder": 9,
       "bounds": {
         "height": 25.000,
@@ -261,7 +261,7 @@
       }
     },
     {
-      "accessibilityLabel": "Create tests for renderer, 2014-01-22 to 2014-01-24",
+      "accessibilityLabel": "Create tests for renderer, 2014-01-22 to 2014-01-23",
       "accessibilityOrder": 10,
       "bounds": {
         "height": 25.000,
@@ -293,7 +293,7 @@
       }
     },
     {
-      "accessibilityLabel": "Add to mermaid, 2014-01-24 to 2014-01-25",
+      "accessibilityLabel": "Add to mermaid, 2014-01-24",
       "accessibilityOrder": 11,
       "bounds": {
         "height": 25.000,

@@ -1,7 +1,7 @@
 {
   "elements": [
     {
-      "accessibilityLabel": "A, 2024-01-01 to 2024-01-04",
+      "accessibilityLabel": "A, 2024-01-01 to 2024-01-03",
       "accessibilityOrder": 1,
       "bounds": {
         "height": 25.000,
@@ -33,7 +33,7 @@
       }
     },
     {
-      "accessibilityLabel": "B, 2024-01-02 to 2024-01-05",
+      "accessibilityLabel": "B, 2024-01-02 to 2024-01-04",
       "accessibilityOrder": 2,
       "bounds": {
         "height": 25.000,
@@ -65,7 +65,7 @@
       }
     },
     {
-      "accessibilityLabel": "C, 2024-01-04 to 2024-01-06",
+      "accessibilityLabel": "C, 2024-01-04 to 2024-01-05",
       "accessibilityOrder": 3,
       "bounds": {
         "height": 25.000,
@@ -97,7 +97,7 @@
       }
     },
     {
-      "accessibilityLabel": "D, 2024-01-03 to 2024-01-05",
+      "accessibilityLabel": "D, 2024-01-03 to 2024-01-04",
       "accessibilityOrder": 5,
       "bounds": {
         "height": 25.000,

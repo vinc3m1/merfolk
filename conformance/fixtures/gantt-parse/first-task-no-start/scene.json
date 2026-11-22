@@ -1,7 +1,7 @@
 {
   "elements": [
     {
-      "accessibilityLabel": "Alone, 1970-01-01 to 1970-01-04",
+      "accessibilityLabel": "Alone, 1970-01-01 to 1970-01-03",
       "accessibilityOrder": 0,
       "bounds": {
         "height": 25.000,
@@ -33,7 +33,7 @@
       }
     },
     {
-      "accessibilityLabel": "Next, 1970-01-04 to 1970-01-05",
+      "accessibilityLabel": "Next, 1970-01-04",
       "accessibilityOrder": 1,
       "bounds": {
         "height": 25.000,

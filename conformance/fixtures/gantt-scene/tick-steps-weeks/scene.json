@@ -1,7 +1,7 @@
 {
   "elements": [
     {
-      "accessibilityLabel": "Build, 2024-01-03 to 2024-02-02",
+      "accessibilityLabel": "Build, 2024-01-03 to 2024-02-01",
       "accessibilityOrder": 1,
       "bounds": {
         "height": 25.000,
@@ -33,7 +33,7 @@
       }
     },
     {
-      "accessibilityLabel": "Ship, 2024-02-02 to 2024-02-22",
+      "accessibilityLabel": "Ship, 2024-02-02 to 2024-02-21",
       "accessibilityOrder": 2,
       "bounds": {
         "height": 25.000,

@@ -173,6 +173,29 @@ class DiagramViewportTest {
     }
 
     @Test
+    fun turningGesturesOffOrANewFitReturnsToTheInitialFit() {
+        val v = wide()
+        v.zoomTo(2.0, 200.0, 200.0)
+        assertTrue(v.isUserTransformed)
+        v.update(1000.0, 200.0, 2f, 400, 400, 14.0, readable.copy(gestures = false), 20.0, 100.0)
+        assertFalse(v.isUserTransformed)
+        assertEquals(v.baseZoom, v.zoom, 0.0)
+        // Gestures back on: still at the initial fit.
+        v.update(1000.0, 200.0, 2f, 400, 400, 14.0, readable, 20.0, 100.0)
+        assertFalse(v.isUserTransformed)
+        // A new fit, as on iOS.
+        v.zoomTo(2.0, 200.0, 200.0)
+        v.update(1000.0, 200.0, 2f, 400, 400, 14.0, width, 20.0, 100.0)
+        assertFalse(v.isUserTransformed)
+        assertEquals(0.2, v.zoom, 0.0)
+        // Another option (the largest zoom) keeps the transform, clamped.
+        v.zoomTo(3.0, 200.0, 200.0)
+        v.update(1000.0, 200.0, 2f, 400, 400, 14.0, width.copy(maxZoom = 2.0), 20.0, 100.0)
+        assertTrue(v.isUserTransformed)
+        assertEquals(2.0, v.zoom, 0.0)
+    }
+
+    @Test
     fun aNewBoxReplacesTheInitialFitUntilTheUserMovesIt() {
         val v = wide()
         v.update(1000.0, 200.0, 2f, 4000, 400, 14.0, readable, 20.0, 100.0)

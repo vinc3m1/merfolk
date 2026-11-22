@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.makeramen.merfolk.android.MermaidColorScheme
 import com.makeramen.merfolk.android.MermaidDebug
+import com.makeramen.merfolk.android.MermaidFit
 import com.makeramen.merfolk.android.MermaidState
 import com.makeramen.merfolk.android.MermaidStyle
 import com.makeramen.merfolk.android.MermaidZoom
@@ -365,6 +366,31 @@ class MermaidViewportStateTest {
         assertFalse(v().isTransformed)
         assertTrue(v().scale < 3f)
         assertTrue(base > 0f)
+    }
+
+    @Test
+    fun turningGesturesOffReturnsToTheInitialFit() {
+        setUp()
+        val base = v().scale
+        rule.runOnIdle { v().zoomTo(2f) }
+        rule.waitForIdle()
+        assertTrue(v().isTransformed)
+        rule.runOnIdle { zoom = MermaidZoom(gestures = false) }
+        rule.waitForIdle()
+        assertFalse(v().isTransformed)
+        assertEquals(base, v().scale, 0.0001f)
+        // On again: still at the initial fit, and zoomable.
+        rule.runOnIdle { zoom = MermaidZoom() }
+        rule.waitForIdle()
+        assertFalse(v().isTransformed)
+        rule.runOnIdle { v().zoomTo(2f) }
+        rule.waitForIdle()
+        assertTrue(v().isTransformed)
+        // A new fit returns to the initial fit too, as on iOS.
+        rule.runOnIdle { zoom = MermaidZoom(fit = MermaidFit.Width) }
+        rule.waitForIdle()
+        assertFalse(v().isTransformed)
+        assertEquals(v().minScale, v().scale, 0.0001f)
     }
 
     @Test

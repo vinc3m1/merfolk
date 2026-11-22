@@ -46,7 +46,7 @@ public class DiagramViewport {
     public var panY: Double = 0.0
         private set
 
-    /** True once a gesture or an action moved away from the initial fit. [reset] clears it. */
+    /** True once a gesture or an action moved away from the initial fit. [reset], a new fit and turning gestures off clear it. */
     public var isUserTransformed: Boolean = false
         private set
 
@@ -72,7 +72,9 @@ public class DiagramViewport {
      * content box (px), the body font size (for [MermaidFit.Readable]), the options, and the anchor
      * (diagram points) the initial fit centres on when the diagram overflows: views pass the centre of
      * the first element in reading order, so the chart opens where it starts. Before the first
-     * gesture, a change re-places the initial fit; after one, the zoom and pan are kept, clamped.
+     * gesture, a change re-places the initial fit; after one, the zoom and pan are kept, clamped,
+     * except that a new [MermaidZoom.fit] or turning [MermaidZoom.gestures] off returns to the
+     * initial fit and clears [isUserTransformed].
      *
      * @return true when anything changed.
      */
@@ -96,7 +98,8 @@ public class DiagramViewport {
         ) {
             return false
         }
-        val gesturesTurnedOff = this.options.gestures && !options.gestures
+        // Turning gestures off or a new fit goes back to the initial fit, as on iOS.
+        val dropTransform = (this.options.gestures && !options.gestures) || this.options.fit != options.fit
         this.diagramWidth = diagramWidth
         this.diagramHeight = diagramHeight
         this.density = d
@@ -107,7 +110,8 @@ public class DiagramViewport {
         this.anchorX = anchorX
         this.anchorY = anchorY
         computeLevels()
-        if (!isUserTransformed || gesturesTurnedOff) {
+        if (dropTransform) isUserTransformed = false
+        if (!isUserTransformed) {
             placeInitial()
         } else {
             zoom = clampZoom(zoom)

@@ -64,7 +64,10 @@ public class MermaidViewportState private constructor(restored: Pending?) {
     public var maxScale: Float by mutableFloatStateOf(1f)
         private set
 
-    /** True once a gesture or a call moved away from the initial fit; [resetZoom] and a new source clear it. */
+    /**
+     * True once a gesture or a call moved away from the initial fit; [resetZoom], a new source, a new
+     * `MermaidZoom.fit` and turning `MermaidZoom.gestures` off clear it.
+     */
     public var isTransformed: Boolean by mutableStateOf(false)
         private set
 
@@ -146,6 +149,8 @@ public class MermaidViewportState private constructor(restored: Pending?) {
      */
     internal fun sync(diagram: MermaidDiagram, density: Float, fontSize: Double, zoom: MermaidZoom): DiagramViewport {
         var moved = viewport.update(diagram, density, width, height, fontSize, zoom)
+        // A new fit or gestures turned off went back to the initial fit: the restore is over too.
+        if (!viewport.isUserTransformed) restoredTo = null
         val r = restoredTo
         if (moved && r != null && laidOut && zoom.gestures) place(r)
         if (!laidOut && width > 0 && height > 0 && diagram.width > 0.0 && diagram.height > 0.0) {

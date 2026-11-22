@@ -88,7 +88,8 @@ public class MermaidView @JvmOverloads constructor(
 
     /**
      * The initial fit and the gestures. Changing it re-measures the view (the readable fit is taller)
-     * but never re-renders the diagram.
+     * but never re-renders the diagram. A new [MermaidZoom.fit], or turning [MermaidZoom.gestures]
+     * off, returns to the initial fit.
      */
     public var zoom: MermaidZoom = MermaidZoom()
         set(value) {

@@ -1,0 +1,456 @@
+{
+  "elements": [
+    {
+      "accessibilityLabel": "Everything, 100% (42)",
+      "accessibilityOrder": 0,
+      "bounds": {
+        "height": 370.000,
+        "width": 370.000,
+        "x": 40.000,
+        "y": 40.000
+      },
+      "hitShape": {
+        "centerX": 225.000,
+        "centerY": 225.000,
+        "radiusX": 185.000,
+        "radiusY": 185.000,
+        "type": "ellipse"
+      },
+      "id": "node:Everything",
+      "kind": "node",
+      "labelBounds": {
+        "height": 22.150,
+        "width": 124.500,
+        "x": 440.500,
+        "y": 213.500
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 63,
+        "endColumn": 20,
+        "endLine": 3,
+        "start": 46,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    }
+  ],
+  "height": 450.000,
+  "ops": [
+    {
+      "centerX": 225.000,
+      "centerY": 225.000,
+      "fill": null,
+      "op": "ellipse",
+      "radiusX": 186.000,
+      "radiusY": 186.000,
+      "stroke": {
+        "color": {
+          "token": "pieOuterStrokeColor"
+        },
+        "dash": [],
+        "width": 2.000
+      }
+    },
+    {
+      "element": "node:Everything",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 225.000,
+              "y": 40.000
+            },
+            {
+              "cmd": "C",
+              "x": 355.815,
+              "x1": 274.065,
+              "x2": 321.121,
+              "y": 94.185,
+              "y1": 40.000,
+              "y2": 59.491
+            },
+            {
+              "cmd": "C",
+              "x": 410.000,
+              "x1": 390.509,
+              "x2": 410.000,
+              "y": 225.000,
+              "y1": 128.879,
+              "y2": 175.935
+            },
+            {
+              "cmd": "C",
+              "x": 355.815,
+              "x1": 410.000,
+              "x2": 390.509,
+              "y": 355.815,
+              "y1": 274.065,
+              "y2": 321.121
+            },
+            {
+              "cmd": "C",
+              "x": 225.000,
+              "x1": 321.121,
+              "x2": 274.065,
+              "y": 410.000,
+              "y1": 390.509,
+              "y2": 410.000
+            },
+            {
+              "cmd": "C",
+              "x": 94.185,
+              "x1": 175.935,
+              "x2": 128.879,
+              "y": 355.815,
+              "y1": 410.000,
+              "y2": 390.509
+            },
+            {
+              "cmd": "C",
+              "x": 40.000,
+              "x1": 59.491,
+              "x2": 40.000,
+              "y": 225.000,
+              "y1": 321.121,
+              "y2": 274.065
+            },
+            {
+              "cmd": "C",
+              "x": 94.185,
+              "x1": 40.000,
+              "x2": 59.491,
+              "y": 94.185,
+              "y1": 175.935,
+              "y2": 128.879
+            },
+            {
+              "cmd": "C",
+              "x": 225.000,
+              "x1": 128.879,
+              "x2": 175.935,
+              "y": 40.000,
+              "y1": 59.491,
+              "y2": 40.000
+            },
+            {
+              "cmd": "Z"
+            },
+            {
+              "cmd": "M",
+              "x": 225.000,
+              "y": 132.500
+            },
+            {
+              "cmd": "C",
+              "x": 159.593,
+              "x1": 200.467,
+              "x2": 176.940,
+              "y": 159.593,
+              "y1": 132.500,
+              "y2": 142.246
+            },
+            {
+              "cmd": "C",
+              "x": 132.500,
+              "x1": 142.246,
+              "x2": 132.500,
+              "y": 225.000,
+              "y1": 176.940,
+              "y2": 200.467
+            },
+            {
+              "cmd": "C",
+              "x": 159.593,
+              "x1": 132.500,
+              "x2": 142.246,
+              "y": 290.407,
+              "y1": 249.533,
+              "y2": 273.060
+            },
+            {
+              "cmd": "C",
+              "x": 225.000,
+              "x1": 176.940,
+              "x2": 200.467,
+              "y": 317.500,
+              "y1": 307.754,
+              "y2": 317.500
+            },
+            {
+              "cmd": "C",
+              "x": 290.407,
+              "x1": 249.533,
+              "x2": 273.060,
+              "y": 290.407,
+              "y1": 317.500,
+              "y2": 307.754
+            },
+            {
+              "cmd": "C",
+              "x": 317.500,
+              "x1": 307.754,
+              "x2": 317.500,
+              "y": 225.000,
+              "y1": 273.060,
+              "y2": 249.533
+            },
+            {
+              "cmd": "C",
+              "x": 290.407,
+              "x1": 317.500,
+              "x2": 307.754,
+              "y": 159.593,
+              "y1": 200.467,
+              "y2": 176.940
+            },
+            {
+              "cmd": "C",
+              "x": 225.000,
+              "x1": 273.060,
+              "x2": 249.533,
+              "y": 132.500,
+              "y1": 142.246,
+              "y2": 132.500
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "pieSliceFill[0]"
+          },
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "pieSliceStroke"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        }
+      ]
+    },
+    {
+      "element": "node:Everything",
+      "op": "group",
+      "ops": [
+        {
+          "box": {
+            "height": 21.250,
+            "width": 40.800,
+            "x": 204.600,
+            "y": 350.150
+          },
+          "color": {
+            "token": "pieSectionTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 363.750,
+              "end": 4,
+              "start": 0,
+              "width": 40.800,
+              "x": 204.600
+            }
+          ],
+          "op": "text",
+          "size": 17.000,
+          "text": "100%",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "node:Everything",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "pie1"
+          },
+          "height": 18.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "pie1"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 18.000,
+          "x": 441.000,
+          "y": 214.000
+        },
+        {
+          "box": {
+            "height": 21.250,
+            "width": 102.000,
+            "x": 463.000,
+            "y": 214.400
+          },
+          "color": {
+            "token": "pieLegendTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 228.000,
+              "end": 10,
+              "start": 0,
+              "width": 102.000,
+              "x": 463.000
+            }
+          ],
+          "op": "text",
+          "size": 17.000,
+          "text": "Everything",
+          "weight": 400
+        }
+      ]
+    }
+  ],
+  "palettes": {
+    "dark": {
+      "background": "#333333ff",
+      "bkgColorArray[0]": "#1e1a2eff",
+      "bkgColorArray[10]": "#1e1a2eff",
+      "bkgColorArray[11]": "#1e1a2eff",
+      "bkgColorArray[1]": "#1e1a2eff",
+      "bkgColorArray[2]": "#1e1a2eff",
+      "bkgColorArray[3]": "#1e1a2eff",
+      "bkgColorArray[4]": "#1e1a2eff",
+      "bkgColorArray[5]": "#1e1a2eff",
+      "bkgColorArray[6]": "#1e1a2eff",
+      "bkgColorArray[7]": "#1e1a2eff",
+      "bkgColorArray[8]": "#1e1a2eff",
+      "bkgColorArray[9]": "#1e1a2eff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#1e1a2eff",
+      "edgeLabelBackground": "#474949ff",
+      "erEdgeLabelBackground": "#16141fff",
+      "lineColor": "#ccccccff",
+      "mainBkg": "#111113ff",
+      "nodeBorder": "#ffffffff",
+      "nodeTextColor": "#e0dfdfff",
+      "pie1": "#f4a8ffff",
+      "pie10": "#bbf451ff",
+      "pie11": "#74d4ffff",
+      "pie12": "#ffa1adff",
+      "pie2": "#46ecd5ff",
+      "pie3": "#ffb86aff",
+      "pie4": "#dab2ffff",
+      "pie5": "#7bf1a8ff",
+      "pie6": "#c4b4ffff",
+      "pie7": "#ffa2a2ff",
+      "pie8": "#ffdf20ff",
+      "pie9": "#a3b3ffff",
+      "pieLegendTextColor": "#ccccccff",
+      "pieOpacity": "#000000b3",
+      "pieOuterStrokeColor": "#000000ff",
+      "pieSectionTextColor": "#28253dff",
+      "pieSliceFill[0]": "#f4a8ffb3",
+      "pieSliceFill[10]": "#74d4ffb3",
+      "pieSliceFill[11]": "#ffa1adb3",
+      "pieSliceFill[1]": "#46ecd5b3",
+      "pieSliceFill[2]": "#ffb86ab3",
+      "pieSliceFill[3]": "#dab2ffb3",
+      "pieSliceFill[4]": "#7bf1a8b3",
+      "pieSliceFill[5]": "#c4b4ffb3",
+      "pieSliceFill[6]": "#ffa2a2b3",
+      "pieSliceFill[7]": "#ffdf20b3",
+      "pieSliceFill[8]": "#a3b3ffb3",
+      "pieSliceFill[9]": "#bbf451b3",
+      "pieSliceStroke": "#000000b3",
+      "pieStrokeColor": "#000000ff",
+      "pieTitleTextColor": "#ccccccff",
+      "shadowColor": "#0000003d",
+      "titleColor": "#dfe0e0ff"
+    },
+    "light": {
+      "background": "#ffffffff",
+      "bkgColorArray[0]": "#fdf4ffff",
+      "bkgColorArray[10]": "#f0f9ffff",
+      "bkgColorArray[11]": "#fff1f2ff",
+      "bkgColorArray[1]": "#f0fdfaff",
+      "bkgColorArray[2]": "#fff7edff",
+      "bkgColorArray[3]": "#ecfeffff",
+      "bkgColorArray[4]": "#f0fdf4ff",
+      "bkgColorArray[5]": "#f5f3ffff",
+      "bkgColorArray[6]": "#fef2f2ff",
+      "bkgColorArray[7]": "#fefce8ff",
+      "bkgColorArray[8]": "#eef2ffff",
+      "bkgColorArray[9]": "#f7fee7ff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#f9f9fbff",
+      "edgeLabelBackground": "#ccccccff",
+      "erEdgeLabelBackground": "#ffffffff",
+      "lineColor": "#000000ff",
+      "mainBkg": "#ffffffff",
+      "nodeBorder": "#28253dff",
+      "nodeTextColor": "#28253dff",
+      "pie1": "#f4a8ffff",
+      "pie10": "#bbf451ff",
+      "pie11": "#74d4ffff",
+      "pie12": "#ffa1adff",
+      "pie2": "#46ecd5ff",
+      "pie3": "#ffb86aff",
+      "pie4": "#dab2ffff",
+      "pie5": "#7bf1a8ff",
+      "pie6": "#c4b4ffff",
+      "pie7": "#ffa2a2ff",
+      "pie8": "#ffdf20ff",
+      "pie9": "#a3b3ffff",
+      "pieLegendTextColor": "#28253dff",
+      "pieOpacity": "#000000b3",
+      "pieOuterStrokeColor": "#000000ff",
+      "pieSectionTextColor": "#28253dff",
+      "pieSliceFill[0]": "#f4a8ffb3",
+      "pieSliceFill[10]": "#74d4ffb3",
+      "pieSliceFill[11]": "#ffa1adb3",
+      "pieSliceFill[1]": "#46ecd5b3",
+      "pieSliceFill[2]": "#ffb86ab3",
+      "pieSliceFill[3]": "#dab2ffb3",
+      "pieSliceFill[4]": "#7bf1a8b3",
+      "pieSliceFill[5]": "#c4b4ffb3",
+      "pieSliceFill[6]": "#ffa2a2b3",
+      "pieSliceFill[7]": "#ffdf20b3",
+      "pieSliceFill[8]": "#a3b3ffb3",
+      "pieSliceFill[9]": "#bbf451b3",
+      "pieSliceStroke": "#000000b3",
+      "pieStrokeColor": "#000000ff",
+      "pieTitleTextColor": "#28253dff",
+      "shadowColor": "#0000000f",
+      "titleColor": "#000000ff"
+    }
+  },
+  "report": {
+    "adaptations": [],
+    "measurerFallback": false
+  },
+  "width": 614.000
+}

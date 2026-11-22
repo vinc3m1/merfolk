@@ -34,6 +34,7 @@ public final class com/makeramen/merfolk/core/Adaptations {
 	public static final field FLIP_DIRECTION Ljava/lang/String;
 	public static final field HIDE_FOOTER Ljava/lang/String;
 	public static final field INSTANCE Lcom/makeramen/merfolk/core/Adaptations;
+	public static final field LEGEND_BELOW Ljava/lang/String;
 	public static final field NARROW_NODES Ljava/lang/String;
 	public static final field WRAP_LABELS Ljava/lang/String;
 }
@@ -835,6 +836,48 @@ public final class com/makeramen/merfolk/core/PathCommand$MoveTo : com/makeramen
 	public fun <init> (DD)V
 	public final fun getX ()D
 	public final fun getY ()D
+}
+
+public final class com/makeramen/merfolk/core/PieLegendPosition : java/lang/Enum {
+	public static final field BOTTOM Lcom/makeramen/merfolk/core/PieLegendPosition;
+	public static final field CENTER Lcom/makeramen/merfolk/core/PieLegendPosition;
+	public static final field LEFT Lcom/makeramen/merfolk/core/PieLegendPosition;
+	public static final field RIGHT Lcom/makeramen/merfolk/core/PieLegendPosition;
+	public static final field TOP Lcom/makeramen/merfolk/core/PieLegendPosition;
+	public final fun getConfigName ()Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/core/PieLegendPosition;
+	public static fun values ()[Lcom/makeramen/merfolk/core/PieLegendPosition;
+}
+
+public final class com/makeramen/merfolk/core/PieModel : com/makeramen/merfolk/core/DiagramModel {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccDescr ()Ljava/lang/String;
+	public final fun getAccTitle ()Ljava/lang/String;
+	public fun getDirection ()Lcom/makeramen/merfolk/core/FlowDirection;
+	public final fun getDonutHole ()D
+	public final fun getDrawnTitle ()Ljava/lang/String;
+	public final fun getFrontmatterTitle ()Ljava/lang/String;
+	public final fun getHighlightSlice ()Ljava/lang/String;
+	public final fun getLegendPosition ()Lcom/makeramen/merfolk/core/PieLegendPosition;
+	public final fun getSections ()Ljava/util/List;
+	public final fun getShowData ()Z
+	public final fun getTextPosition ()D
+	public final fun getThemeVariables ()Ljava/util/List;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun isEmpty ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/PieSection {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getValue ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/makeramen/merfolk/core/PlacedMarker {

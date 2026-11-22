@@ -1,0 +1,72 @@
+{
+  "model": {
+    "sections": [
+      {
+        "elementId": "node:<b class='big'>Big</b>",
+        "label": "<b class='big'>Big</b>",
+        "range": {
+          "end": 34,
+          "endColumn": 31,
+          "endLine": 2,
+          "start": 6,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "value": "3"
+      },
+      {
+        "elementId": "node:plain",
+        "label": "plain",
+        "range": {
+          "end": 48,
+          "endColumn": 14,
+          "endLine": 3,
+          "start": 37,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "value": "1"
+      }
+    ],
+    "showData": false,
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 4,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 35,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 6,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 49,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 37,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    }
+  ]
+}

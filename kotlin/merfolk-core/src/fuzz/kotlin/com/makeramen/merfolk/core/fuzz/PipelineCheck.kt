@@ -261,10 +261,10 @@ internal object PipelineCheck {
                 fail("scene: ${el.id} is outside its cluster $parent", source)
             }
         }
-        // Every top-level op is an element's group; outside flowcharts a text may stand alone (a sequence
-        // diagram's title, which is decoration with no element).
+        // Every top-level op is an element's group; outside flowcharts a text or an ellipse may stand
+        // alone (a sequence diagram's or pie chart's title, a pie chart's outer circle: decoration with no element).
         for (op in scene.ops) {
-            if (flow == null && op is DrawOp.Text) continue
+            if (flow == null && (op is DrawOp.Text || op is DrawOp.Ellipse)) continue
             val group = op as? DrawOp.Group ?: fail("scene: top-level op is not a group", source)
             if (group.elementId !in ids) fail("scene: group for unknown element ${group.elementId}", source)
         }

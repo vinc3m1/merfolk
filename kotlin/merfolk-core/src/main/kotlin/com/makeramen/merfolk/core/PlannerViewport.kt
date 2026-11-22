@@ -183,4 +183,10 @@ public object Adaptations {
      * view keeps the top row in sight instead ([Scene.stickyHeader]).
      */
     public const val HIDE_FOOTER: String = "hideFooter"
+
+    /**
+     * A pie chart's legend drawn below the pie (Mermaid's `legendPosition: bottom`) where it was
+     * authored beside it, so the chart is about as wide as the pie alone.
+     */
+    public const val LEGEND_BELOW: String = "legendBelow"
 }

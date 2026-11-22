@@ -1,0 +1,18 @@
+{
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "Dog",
+      "value": "65"
+    },
+    {
+      "label": "Cat",
+      "value": "52"
+    },
+    {
+      "label": "Fish",
+      "value": "16"
+    }
+  ],
+  "title": "Owned Pet"
+}

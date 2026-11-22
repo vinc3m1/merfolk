@@ -1,0 +1,85 @@
+{
+  "model": {
+    "sections": [
+      {
+        "elementId": "node:Vegetables",
+        "label": "Vegetables",
+        "range": {
+          "end": 98,
+          "endColumn": 19,
+          "endLine": 2,
+          "start": 82,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "value": "25"
+      },
+      {
+        "elementId": "node:Fruit",
+        "label": "Fruit",
+        "range": {
+          "end": 112,
+          "endColumn": 14,
+          "endLine": 3,
+          "start": 101,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "value": "20"
+      }
+    ],
+    "showData": false,
+    "title": "Weekly Grocery Consumption for a Family of Four, by Category and Week",
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 3,
+        "endColumn": 4,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 80,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 4,
+        "startColumn": 5,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 99,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 82,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 113,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 101,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    }
+  ]
+}

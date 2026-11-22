@@ -1,0 +1,11 @@
+{
+  "description": "`highlightSlice: hover` grows the slice under the pointer in Mermaid, never the section named `hover`: no slice is drawn highlighted.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

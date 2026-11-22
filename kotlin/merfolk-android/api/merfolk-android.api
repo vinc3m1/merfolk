@@ -85,6 +85,7 @@ public final class com/makeramen/merfolk/android/MermaidAdaptationKind : java/la
 	public static final field Companion Lcom/makeramen/merfolk/android/MermaidAdaptationKind$Companion;
 	public static final field FlipDirection Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
 	public static final field HideFooter Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
+	public static final field LegendBelow Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
 	public static final field NarrowNodes Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
 	public static final field WrapLabels Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;

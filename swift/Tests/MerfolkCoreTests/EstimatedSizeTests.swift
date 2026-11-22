@@ -9,7 +9,8 @@ struct EstimatedSizeTests {
     @Test func nothingToDrawIsZero() {
         #expect(merfolk.estimatedSize("") == .zero)
         #expect(merfolk.estimatedSize("flowchart TD\n") == .zero)
-        #expect(merfolk.estimatedSize("pie title Pets\n") == .zero)
+        #expect(merfolk.estimatedSize("gantt\n  title Plan\n") == .zero)
+        #expect(merfolk.estimatedSize("pie\n") == .zero)
     }
 
     @Test func aChainIsOneColumnOfRanks() {

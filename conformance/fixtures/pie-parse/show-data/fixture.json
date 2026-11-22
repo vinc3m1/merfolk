@@ -1,0 +1,11 @@
+{
+  "description": "`pie showData`: the flag, then a title on its own line and decimal values.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

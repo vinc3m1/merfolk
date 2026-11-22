@@ -1,0 +1,18 @@
+{
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "__proto__",
+      "value": "386"
+    },
+    {
+      "label": "constructor",
+      "value": "85"
+    },
+    {
+      "label": "prototype",
+      "value": "15"
+    }
+  ],
+  "title": "Unsafe props test"
+}

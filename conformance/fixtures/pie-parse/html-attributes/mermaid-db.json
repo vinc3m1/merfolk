@@ -1,0 +1,13 @@
+{
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "<b class='big'>Big</b>",
+      "value": "3"
+    },
+    {
+      "label": "plain",
+      "value": "1"
+    }
+  ]
+}

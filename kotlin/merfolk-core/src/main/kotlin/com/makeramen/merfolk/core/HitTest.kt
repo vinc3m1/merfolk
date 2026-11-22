@@ -13,7 +13,9 @@ public object HitTest {
      * an element still counts, in diagram points (a view passes its touch slop divided by its zoom).
      *
      * Priority: a node, then an edge label, then an edge line, then a cluster. Within the first
-     * three the nearest wins (inside counts as nearer than on the outline). Among clusters, one the
+     * three the nearest wins (inside counts as nearer than on the outline). A node's own label box
+     * (only a pie section's legend row has one, drawn over the slices) is part of the node and comes
+     * first: a point inside one hits that node before any node shape. Among clusters, one the
      * point is inside wins over one it is only near, and of those inside, the smallest (the innermost,
      * since clusters nest and do not overlap otherwise); of those only near, the nearest. Ties go to
      * the earlier element in the table.
@@ -25,7 +27,23 @@ public object HitTest {
         for (i in elements.indices) {
             val element = elements[i]
             if (element.kind != ElementKind.NODE) continue
-            val d = distance(element.hitShape, x, y)
+            val box = element.labelBounds ?: continue
+            val d = boxDistance(box, 0.0, x, y)
+            if (d <= 0.0 && (bestNode < 0 || d < bestNodeDistance)) {
+                bestNode = i
+                bestNodeDistance = d
+            }
+        }
+        if (bestNode >= 0) return elements[bestNode].id
+        for (i in elements.indices) {
+            val element = elements[i]
+            if (element.kind != ElementKind.NODE) continue
+            var d = distance(element.hitShape, x, y)
+            val box = element.labelBounds
+            if (box != null) {
+                val e = boxDistance(box, 0.0, x, y)
+                if (e < d) d = e
+            }
             if (d <= t && (bestNode < 0 || d < bestNodeDistance)) {
                 bestNode = i
                 bestNodeDistance = d

@@ -1,0 +1,9 @@
+{
+  "description": "Simple pie diagram whose slice labels are written in all-caps (FRIENDS, FAMILY, NOSE), checking that label casing is preserved as written rather than being transformed.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/pie/pr-check/should-render-a-simple-pie-diagram-with-capital-letters-for-labels.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

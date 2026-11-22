@@ -31,7 +31,7 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
 
     /// The source is not a diagram merfolk draws: no Mermaid diagram header at all (`Expected a
     /// 'flowchart' or 'graph' header`), or the header of a diagram type merfolk does not support yet,
-    /// which the message names (`Pie charts are not supported yet (Mermaid diagram type 'pie')`). The
+    /// which the message names (`Gantt charts are not supported yet (Mermaid diagram type 'gantt')`). The
     /// name is from when flowcharts were the only family.
     public static let notAFlowchart = DiagnosticCode("MF1001")
 

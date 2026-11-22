@@ -70,6 +70,8 @@ public enum MermaidAdaptationKind: String, Hashable, Sendable, CaseIterable {
     case flipDirection
     /// A sequence diagram without its bottom row of participants: the top row stays in sight instead.
     case hideFooter
+    /// A pie chart's legend below the pie instead of beside it.
+    case legendBelow
 }
 
 /// What a view's width asks of the layout: its width class, the adaptation and the readable fit's

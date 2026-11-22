@@ -29,7 +29,7 @@ struct DiagramDetectorTests {
         #expect(detect("sequenceDiagramX\nA->>B: x") == "sequence sequence sequenceDiagramX")
         #expect(detect("stateDiagramFoo\ns1 --> s2") == "stateDiagram state stateDiagramFoo")
         #expect(detect("information") == "info - information")
-        #expect(detect("piex") == "pie - piex")
+        #expect(detect("piex") == "pie pie piex")
         #expect(detect("requirementDiagram") == "requirement - requirementDiagram")
         // `\b` after the word, and case-insensitive patterns.
         #expect(detect("swimlane-beta2") == "none")
@@ -44,7 +44,7 @@ struct DiagramDetectorTests {
     }
 
     @Test func whatComesBeforeTheHeader() {
-        #expect(detect("---\ntitle: x\n---\n%%{init: {\"theme\": \"dark\"}}%%\n%% c\npie\n\"a\": 1") == "pie - pie")
+        #expect(detect("---\ntitle: x\n---\n%%{init: {\"theme\": \"dark\"}}%%\n%% c\npie\n\"a\": 1") == "pie pie pie")
         #expect(detect("  \n%% c\nsequenceDiagram\nA->>B: x") == "sequence sequence sequenceDiagram")
         // A directive's body may run over lines: here it takes the header too.
         #expect(detect("%%{ \nflowchart TD\nA") == "none")
@@ -65,15 +65,15 @@ struct DiagramDetectorTests {
     }
 
     @Test func unsupportedFamiliesAreNamed() throws {
-        let result = Merfolk().parse("pie\n  \"Dogs\" : 386\n", mode: .lenient)
+        let result = Merfolk().parse("gantt\n  title Plan\n", mode: .lenient)
         #expect(result.model == nil)
         #expect(result.diagnostics.count == 1)
         let d = try #require(result.diagnostics.first)
         #expect(d.code == .notAFlowchart)
         #expect(d.severity == .error)
-        #expect(d.message == "Pie charts are not supported yet (Mermaid diagram type 'pie')")
+        #expect(d.message == "Gantt charts are not supported yet (Mermaid diagram type 'gantt')")
         #expect(d.range.start == 0)
-        #expect(d.range.end == 3)
+        #expect(d.range.end == 5)
         // No detector: the flowchart parser's message, as before families.
         #expect(Merfolk().parse("flow TD\nA").diagnostics.first?.message == "Expected a 'flowchart' or 'graph' header; found 'flow TD'")
     }

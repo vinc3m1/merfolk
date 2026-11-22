@@ -1,0 +1,196 @@
+{
+  "model": {
+    "sections": [
+      {
+        "elementId": "node:One",
+        "label": "One",
+        "range": {
+          "end": 247,
+          "endColumn": 12,
+          "endLine": 3,
+          "start": 238,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "value": "3"
+      },
+      {
+        "elementId": "node:Two",
+        "label": "Two",
+        "range": {
+          "end": 259,
+          "endColumn": 12,
+          "endLine": 4,
+          "start": 250,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "value": "2"
+      },
+      {
+        "elementId": "node:Three",
+        "label": "Three",
+        "range": {
+          "end": 273,
+          "endColumn": 14,
+          "endLine": 5,
+          "start": 262,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "value": "1"
+      }
+    ],
+    "showData": false,
+    "themeVariables": [
+      {
+        "name": "pie1",
+        "range": {
+          "end": 46,
+          "endColumn": 47,
+          "endLine": 1,
+          "start": 37,
+          "startColumn": 38,
+          "startLine": 1
+        },
+        "value": "#0b7285"
+      },
+      {
+        "name": "pieOuterStrokeWidth",
+        "range": {
+          "end": 76,
+          "endColumn": 77,
+          "endLine": 1,
+          "start": 71,
+          "startColumn": 72,
+          "startLine": 1
+        },
+        "value": "5px"
+      },
+      {
+        "name": "pieOpacity",
+        "range": {
+          "end": 97,
+          "endColumn": 98,
+          "endLine": 1,
+          "start": 92,
+          "startColumn": 93,
+          "startLine": 1
+        },
+        "value": "0.5"
+      },
+      {
+        "name": "pieTitleTextSize",
+        "range": {
+          "end": 125,
+          "endColumn": 126,
+          "endLine": 1,
+          "start": 119,
+          "startColumn": 120,
+          "startLine": 1
+        },
+        "value": "30px"
+      },
+      {
+        "name": "pieSectionTextSize",
+        "range": {
+          "end": 155,
+          "endColumn": 156,
+          "endLine": 1,
+          "start": 149,
+          "startColumn": 150,
+          "startLine": 1
+        },
+        "value": "12px"
+      },
+      {
+        "name": "pieLegendTextSize",
+        "range": {
+          "end": 184,
+          "endColumn": 185,
+          "endLine": 1,
+          "start": 178,
+          "startColumn": 179,
+          "startLine": 1
+        },
+        "value": "14px"
+      },
+      {
+        "name": "pieStrokeColor",
+        "range": {
+          "end": 213,
+          "endColumn": 214,
+          "endLine": 1,
+          "start": 204,
+          "startColumn": 205,
+          "startLine": 1
+        },
+        "value": "#ffffff"
+      }
+    ],
+    "title": "Themed",
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 222,
+        "endColumn": 4,
+        "endLine": 2,
+        "start": 219,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 236,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 223,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 248,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 238,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 260,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 250,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 274,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 262,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    }
+  ]
+}

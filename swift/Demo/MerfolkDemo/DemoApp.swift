@@ -177,6 +177,7 @@ final class DemoModel: ObservableObject {
         case .narrowNodes: "narrower nodes"
         case .flipDirection: "runs down"
         case .hideFooter: "participants pinned on top"
+        case .legendBelow: "legend below"
         }
     }
 

@@ -1,0 +1,103 @@
+{
+  "model": {
+    "donutHole": "0.3",
+    "frontmatterTitle": "Snacks",
+    "highlightSlice": "Chips",
+    "legendPosition": "bottom",
+    "sections": [
+      {
+        "elementId": "node:Chips",
+        "label": "Chips",
+        "range": {
+          "end": 240,
+          "endColumn": 14,
+          "endLine": 15,
+          "start": 229,
+          "startColumn": 3,
+          "startLine": 15
+        },
+        "value": "3"
+      },
+      {
+        "elementId": "node:Fruit",
+        "label": "Fruit",
+        "range": {
+          "end": 254,
+          "endColumn": 14,
+          "endLine": 16,
+          "start": 243,
+          "startColumn": 3,
+          "startLine": 16
+        },
+        "value": "2"
+      }
+    ],
+    "showData": false,
+    "textPosition": "0.6",
+    "themeVariables": [
+      {
+        "name": "pie1",
+        "range": {
+          "end": 187,
+          "endColumn": 20,
+          "endLine": 11,
+          "start": 178,
+          "startColumn": 11,
+          "startLine": 11
+        },
+        "value": "#ff0000"
+      },
+      {
+        "name": "pieOuterStrokeWidth",
+        "range": {
+          "end": 218,
+          "endColumn": 31,
+          "endLine": 12,
+          "start": 213,
+          "startColumn": 26,
+          "startLine": 12
+        },
+        "value": "5px"
+      }
+    ],
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 227,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 223,
+        "startColumn": 1,
+        "startLine": 14
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 241,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 229,
+        "startColumn": 3,
+        "startLine": 15
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 255,
+        "endColumn": 1,
+        "endLine": 17,
+        "start": 243,
+        "startColumn": 3,
+        "startLine": 16
+      }
+    }
+  ]
+}

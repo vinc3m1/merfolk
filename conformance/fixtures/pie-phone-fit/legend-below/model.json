@@ -1,0 +1,85 @@
+{
+  "model": {
+    "sections": [
+      {
+        "elementId": "node:Time spent looking for movie",
+        "label": "Time spent looking for movie",
+        "range": {
+          "end": 55,
+          "endColumn": 38,
+          "endLine": 2,
+          "start": 20,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "value": "90"
+      },
+      {
+        "elementId": "node:Time spent watching it",
+        "label": "Time spent watching it",
+        "range": {
+          "end": 87,
+          "endColumn": 32,
+          "endLine": 3,
+          "start": 58,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "value": "10"
+      }
+    ],
+    "showData": false,
+    "title": "NETFLIX",
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 3,
+        "endColumn": 4,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 18,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 4,
+        "startColumn": 5,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 56,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 20,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 88,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 58,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    }
+  ]
+}

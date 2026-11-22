@@ -1,0 +1,73 @@
+{
+  "model": {
+    "legendPosition": "bottom",
+    "sections": [
+      {
+        "elementId": "node:A section whose label is much longer than the pie is wide, so the legend widens it",
+        "label": "A section whose label is much longer than the pie is wide, so the legend widens it",
+        "range": {
+          "end": 143,
+          "endColumn": 90,
+          "endLine": 3,
+          "start": 56,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "value": "3"
+      },
+      {
+        "elementId": "node:Short",
+        "label": "Short",
+        "range": {
+          "end": 156,
+          "endColumn": 13,
+          "endLine": 4,
+          "start": 146,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "value": "1"
+      }
+    ],
+    "showData": false,
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 54,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 50,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 144,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 56,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 157,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 146,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    }
+  ]
+}

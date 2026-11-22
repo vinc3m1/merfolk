@@ -1,0 +1,9 @@
+{
+  "description": "Pie diagram configured with `pie.donutHole: 0.4` to render as a donut chart, using a three-slice dataset (Sleep, Eat, Roam) to verify the donut-hole rendering path.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/pie/pr-check/should-render-a-donut-diagram.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

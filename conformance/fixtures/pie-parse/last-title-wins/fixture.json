@@ -1,0 +1,11 @@
+{
+  "description": "Each `title`, `accTitle` and `accDescr` replaces the one before; an empty last one leaves none, as Langium keeps the last value and Mermaid sets only a non-empty one.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

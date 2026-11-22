@@ -1,0 +1,110 @@
+{
+  "model": {
+    "sections": [
+      {
+        "elementId": "node:Dogs",
+        "label": "Dogs",
+        "range": {
+          "end": 53,
+          "endColumn": 17,
+          "endLine": 2,
+          "start": 41,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "value": "386"
+      },
+      {
+        "elementId": "node:Cats",
+        "label": "Cats",
+        "range": {
+          "end": 69,
+          "endColumn": 16,
+          "endLine": 3,
+          "start": 58,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "value": "85"
+      },
+      {
+        "elementId": "node:Rats",
+        "label": "Rats",
+        "range": {
+          "end": 85,
+          "endColumn": 16,
+          "endLine": 4,
+          "start": 74,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "value": "15"
+      }
+    ],
+    "showData": false,
+    "title": "Pets adopted by volunteers",
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 3,
+        "endColumn": 4,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 37,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 4,
+        "startColumn": 5,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 54,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 41,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 70,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 58,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 86,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 74,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    }
+  ]
+}

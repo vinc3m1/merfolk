@@ -1,0 +1,11 @@
+{
+  "description": "The legend above the pie (`legendPosition: top`), which moves down.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

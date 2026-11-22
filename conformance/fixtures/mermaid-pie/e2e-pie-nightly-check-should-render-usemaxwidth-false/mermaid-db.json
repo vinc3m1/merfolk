@@ -1,0 +1,18 @@
+{
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "Bandy",
+      "value": "40"
+    },
+    {
+      "label": "Ice-Hockey",
+      "value": "80"
+    },
+    {
+      "label": "Football",
+      "value": "90"
+    }
+  ],
+  "title": "Sports in Sweden"
+}

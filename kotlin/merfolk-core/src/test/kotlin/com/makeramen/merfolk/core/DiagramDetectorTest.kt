@@ -34,7 +34,7 @@ class DiagramDetectorTest {
         assertEquals("sequence sequence sequenceDiagramX", detect("sequenceDiagramX\nA->>B: x"))
         assertEquals("stateDiagram state stateDiagramFoo", detect("stateDiagramFoo\ns1 --> s2"))
         assertEquals("info - information", detect("information"))
-        assertEquals("pie - piex", detect("piex"))
+        assertEquals("pie pie piex", detect("piex"))
         assertEquals("requirement - requirementDiagram", detect("requirementDiagram"))
         // `\b` after the word, and case-insensitive patterns.
         assertEquals("none", detect("swimlane-beta2"))
@@ -50,7 +50,7 @@ class DiagramDetectorTest {
 
     @Test
     fun whatComesBeforeTheHeader() {
-        assertEquals("pie - pie", detect("---\ntitle: x\n---\n%%{init: {\"theme\": \"dark\"}}%%\n%% c\npie\n\"a\": 1"))
+        assertEquals("pie pie pie", detect("---\ntitle: x\n---\n%%{init: {\"theme\": \"dark\"}}%%\n%% c\npie\n\"a\": 1"))
         assertEquals("sequence sequence sequenceDiagram", detect("  \n%% c\nsequenceDiagram\nA->>B: x"))
         // A directive's body may run over lines: here it takes the header too.
         assertEquals("none", detect("%%{ \nflowchart TD\nA"))
@@ -73,15 +73,15 @@ class DiagramDetectorTest {
 
     @Test
     fun unsupportedFamiliesAreNamed() {
-        val result = Merfolk().parse("pie\n  \"Dogs\" : 386\n", ParseMode.LENIENT)
+        val result = Merfolk().parse("gantt\n  title Plan\n", ParseMode.LENIENT)
         assertNull(result.model)
         assertEquals(1, result.diagnostics.size)
         val d = result.diagnostics[0]
         assertEquals(DiagnosticCode.NOT_A_FLOWCHART, d.code)
         assertEquals(Severity.ERROR, d.severity)
-        assertEquals("Pie charts are not supported yet (Mermaid diagram type 'pie')", d.message)
+        assertEquals("Gantt charts are not supported yet (Mermaid diagram type 'gantt')", d.message)
         assertEquals(0, d.range.start)
-        assertEquals(3, d.range.end)
+        assertEquals(5, d.range.end)
         // No detector: the flowchart parser's message, as before families.
         assertEquals("Expected a 'flowchart' or 'graph' header; found 'flow TD'", Merfolk().parse("flow TD\nA").diagnostics[0].message)
     }

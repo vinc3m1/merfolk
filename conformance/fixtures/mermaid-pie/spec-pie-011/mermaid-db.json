@@ -1,0 +1,16 @@
+{
+  "accDescr": "pie chart with 3 sections: dogs, cats, rats. Most are dogs.",
+  "accTitle": "simple pie char demo",
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "dogs",
+      "value": "0"
+    },
+    {
+      "label": "rats",
+      "value": "40.12"
+    }
+  ],
+  "title": "Default text position: Animal adoption"
+}

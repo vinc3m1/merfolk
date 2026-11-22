@@ -1,0 +1,15 @@
+{
+  "description": "Sections past `maxNodes` (a label given again does not count): MF3002.",
+  "licence": "MIT OR Apache-2.0",
+  "limits": {
+    "maxNodes": 2
+  },
+  "mermaid": "accept",
+  "mermaidException": "Mermaid has no limit on sections",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

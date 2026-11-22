@@ -1,0 +1,13 @@
+{
+  "description": "On a phone the adaptive layout draws the legend below the pie, about as wide as the pie alone; as authored keeps it on the right.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "adapt",
+    "estimate"
+  ]
+}

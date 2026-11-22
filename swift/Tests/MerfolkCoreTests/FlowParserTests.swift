@@ -39,7 +39,7 @@ struct FlowParserTests {
     @Test func headerErrors() throws {
         #expect(codes(strict("")) == ["MF1001"])
         #expect(codes(lenient("   \n")) == ["MF1001"])
-        #expect(lenient("pie\n\"a\": 1").model == nil)
+        #expect(lenient("gantt\n  title Plan").model == nil)
         #expect(codes(strict("graphs TD")) == ["MF1001"])
         #expect(codes(strict("graph td\nA")) == ["MF1002"])
         #expect(codes(strict("graph TD A-->B")) == ["MF1003"])

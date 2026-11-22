@@ -1,0 +1,18 @@
+{
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "Sleep",
+      "value": "20"
+    },
+    {
+      "label": "Eat",
+      "value": "3"
+    },
+    {
+      "label": "Roam",
+      "value": "1"
+    }
+  ],
+  "title": "What Koalas Do In A Day"
+}

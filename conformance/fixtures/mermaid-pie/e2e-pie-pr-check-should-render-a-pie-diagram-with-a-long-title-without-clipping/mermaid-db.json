@@ -1,0 +1,34 @@
+{
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "Vegetables",
+      "value": "25"
+    },
+    {
+      "label": "Fruits",
+      "value": "5"
+    },
+    {
+      "label": "Cheese",
+      "value": "5"
+    },
+    {
+      "label": "Milk",
+      "value": "15"
+    },
+    {
+      "label": "Eggs",
+      "value": "15"
+    },
+    {
+      "label": "Meat",
+      "value": "30"
+    },
+    {
+      "label": "Bread",
+      "value": "5"
+    }
+  ],
+  "title": "Weekly Grocery Consumption for a Family of 4"
+}

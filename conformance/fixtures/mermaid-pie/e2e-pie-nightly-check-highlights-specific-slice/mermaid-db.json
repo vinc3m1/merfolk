@@ -1,0 +1,18 @@
+{
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "Food",
+      "value": "300"
+    },
+    {
+      "label": "Entertainment",
+      "value": "80"
+    },
+    {
+      "label": "Rent",
+      "value": "500"
+    }
+  ],
+  "title": "Budget Allocation"
+}

@@ -1,0 +1,73 @@
+{
+  "model": {
+    "legendPosition": "top",
+    "sections": [
+      {
+        "elementId": "node:Goalkeeper",
+        "label": "Goalkeeper",
+        "range": {
+          "end": 68,
+          "endColumn": 18,
+          "endLine": 7,
+          "start": 53,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "value": "2"
+      },
+      {
+        "elementId": "node:Back",
+        "label": "Back",
+        "range": {
+          "end": 80,
+          "endColumn": 12,
+          "endLine": 8,
+          "start": 71,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "value": "8"
+      }
+    ],
+    "showData": false,
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 51,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 47,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 69,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 53,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 81,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 71,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    }
+  ]
+}

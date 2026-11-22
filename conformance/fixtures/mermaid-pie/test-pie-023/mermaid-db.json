@@ -1,0 +1,14 @@
+{
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "GitHub",
+      "value": "100"
+    },
+    {
+      "label": "GitLab",
+      "value": "50"
+    }
+  ],
+  "showData": true
+}

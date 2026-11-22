@@ -2,7 +2,7 @@
 // docs corpus), de-duplicated.
 // Usage: node harvest.mjs --mermaid <mermaid checkout at mermaid@12.2.0> [--family <name>] [--pele <flowchart-docs.json>]
 //                         --work <scratch dir> --out <harvest.json>
-// --family is flowchart (the default), sequence, state, class or er (families.mjs).
+// --family is flowchart (the default), sequence, state, class, er or pie (families.mjs).
 // The output is [{name, text, origins: [..]}], in a stable order. See README.md.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -140,9 +140,11 @@ const specFiles = [];
 for (const dir of FAMILIES[family].specs) {
   specFiles.push(...walk(path.join(root, dir), (p) => p.endsWith('.spec.js') || (family !== 'flowchart' && p.endsWith('.spec.ts'))));
 }
-for (const f of specFiles.sort()) {
+// A family's other test files (the Langium grammar's own tests in the parser package), after its specs.
+const testFiles = (FAMILIES[family].tests ?? []).map((f) => path.join(root, f));
+for (const f of [...specFiles.sort(), ...testFiles]) {
   const recorded = await recordSpec(f);
-  const base = 'spec-' + slug(path.basename(f).replace(/\.spec\.[jt]s$/, ''));
+  const base = (f.endsWith('.test.ts') ? 'test-' : 'spec-') + slug(path.basename(f).replace(/\.(spec|test)\.[jt]s$/, ''));
   recorded.forEach((text, i) => {
     if (looks(text)) found.push({ name: base + '-' + pad(i + 1), text, origin: { path: rel(f), call: i + 1 } });
   });
@@ -159,6 +161,8 @@ async function recordSpec(file) {
   });
   // Named imports: the test globals for vitest's names, a few real helpers, anything for the rest.
   const fixed = { setConfig: () => {}, setSiteConfig: () => {}, cleanupComments: (s) => s };
+  // Named imports that are parse calls themselves (the parser package's `pieParse`): they record too.
+  for (const name of FAMILIES[family].recordCalls ?? []) fixed[name] = (s) => (anything.parse(s), anything);
   const testNames = ['describe', 'it', 'test', 'expect', 'beforeEach', 'afterEach', 'beforeAll', 'afterAll'];
   const named = new Proxy(
     {},

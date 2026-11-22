@@ -24,7 +24,7 @@ public enum class ParseMode {
  *
  * - [maxNodes]: a flowchart's nodes; a sequence diagram's participants and actors; a state diagram's
  *   states (start, end, fork, join, choice and composite states included); a class diagram's classes;
- *   an entity relationship diagram's entities.
+ *   an entity relationship diagram's entities; a pie chart's sections.
  * - [maxEdges]: a flowchart's edges (Mermaid's `maxEdges`); a state diagram's transitions; a class
  *   diagram's relations; an entity relationship diagram's relationships.
  * - [maxMessages]: a sequence diagram's messages and notes.
@@ -94,7 +94,7 @@ public class Limits(
  */
 @MerfolkPreview
 public enum class StatementKind {
-    /** The header line: `flowchart`, `graph`, `sequenceDiagram`, `stateDiagram-v2`, `classDiagram`, `erDiagram`. */
+    /** The header line: `flowchart`, `graph`, `sequenceDiagram`, `stateDiagram-v2`, `classDiagram`, `erDiagram`, `pie` (with `showData`). */
     HEADER,
 
     /**
@@ -135,7 +135,8 @@ public enum class StatementKind {
      * One thing declared without an edge: a sequence diagram's `participant`, `actor`, `create` and
      * `destroy`; a state diagram's `state "…" as id`, `id : description` and a lone state; a class
      * diagram's `class X`, a member line `X : +field` and a class body `class X { … }` (one statement
-     * from `class` to `}`); an entity relationship diagram's entity and its `{ … }` attributes.
+     * from `class` to `}`); an entity relationship diagram's entity and its `{ … }` attributes; a pie
+     * chart's section `"label" : value`.
      */
     DECLARATION,
 

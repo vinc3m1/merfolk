@@ -1,4 +1,49 @@
 {
-  "model": null,
-  "statements": []
+  "model": {
+    "frontmatterTitle": "Pets",
+    "sections": [
+      {
+        "elementId": "node:Dogs",
+        "label": "Dogs",
+        "range": {
+          "end": 118,
+          "endColumn": 15,
+          "endLine": 10,
+          "start": 106,
+          "startColumn": 3,
+          "startLine": 10
+        },
+        "value": "386"
+      }
+    ],
+    "showData": false,
+    "textPosition": "0.5",
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 104,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 100,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 119,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 106,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    }
+  ]
 }

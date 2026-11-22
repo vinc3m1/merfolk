@@ -294,6 +294,20 @@ function projectEr(db, diagramType) {
   return { ...common(db), classDefs, diagramType, direction: str(db.getDirection()), entities, relationships, subgraphs };
 }
 
+// ---- Pie ----
+
+/**
+ * PieDB: the sections in insertion order (a label given twice keeps its first value, as addSection
+ * does), each `label` and `value`, the value as JavaScript's String() writes it (what `showData`
+ * prints: `-0` is `0`, a value past the largest double `Infinity`), and `showData`. The renderer's
+ * settings (`pie:` config) are not in the database.
+ */
+function projectPie(db, diagramType) {
+  const sections = [];
+  for (const [label, value] of db.getSections()) sections.push({ label: unencodeEntities(String(label)), value: String(value) });
+  return { ...common(db), diagramType, sections, showData: bool(db.getShowData()) };
+}
+
 const keep = (extra) => ['diagramType', ...extra];
 
 export const FAMILIES = {
@@ -332,6 +346,16 @@ export const FAMILIES = {
     project: projectEr,
     compact: (p) => strip(p, keep(['entities', 'relationships', 'direction', 'name', 'label', 'entityA', 'entityB', 'cardA', 'cardB', 'relType', 'roleA'])),
     specs: ['packages/mermaid/src/diagrams/er'],
+  },
+  pie: {
+    diagramTypes: ['pie'],
+    detectorIds: ['pie'],
+    project: projectPie,
+    compact: (p) => strip(p, keep(['sections', 'label', 'value'])),
+    specs: ['packages/mermaid/src/diagrams/pie'],
+    // The Langium grammar's own tests, which call the parser package's `pieParse` helper.
+    tests: ['packages/parser/tests/pie.test.ts'],
+    recordCalls: ['pieParse'],
   },
 };
 

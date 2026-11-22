@@ -1,0 +1,111 @@
+{
+  "model": {
+    "accDescr": "Two sections, one twice the other",
+    "accTitle": "Spoken title",
+    "sections": [
+      {
+        "elementId": "node:Big",
+        "label": "Big",
+        "range": {
+          "end": 104,
+          "endColumn": 12,
+          "endLine": 4,
+          "start": 95,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "value": "2"
+      },
+      {
+        "elementId": "node:Small",
+        "label": "Small",
+        "range": {
+          "end": 118,
+          "endColumn": 14,
+          "endLine": 5,
+          "start": 107,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "value": "1"
+      }
+    ],
+    "showData": false,
+    "title": "Shown title",
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 3,
+        "endColumn": 4,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 22,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 4,
+        "startColumn": 5,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 47,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 24,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 93,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 49,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 105,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 95,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 119,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 107,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    }
+  ]
+}

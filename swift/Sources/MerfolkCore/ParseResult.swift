@@ -17,7 +17,7 @@ public enum ParseMode: Hashable, Sendable {
 ///
 /// - `maxNodes`: a flowchart's nodes; a sequence diagram's participants and actors; a state diagram's
 ///   states (start, end, fork, join, choice and composite states included); a class diagram's classes;
-///   an entity relationship diagram's entities.
+///   an entity relationship diagram's entities; a pie chart's sections.
 /// - `maxEdges`: a flowchart's edges (Mermaid's `maxEdges`); a state diagram's transitions; a class
 ///   diagram's relations; an entity relationship diagram's relationships.
 /// - `maxMessages`: a sequence diagram's messages and notes.
@@ -100,7 +100,7 @@ public struct InvalidLimits: Error, Hashable, Sendable, CustomStringConvertible 
 /// statements of which family it covers. `model.json` writes them in lower case.
 @_spi(Preview)
 public enum StatementKind: Hashable, Sendable {
-    /// The header line: `flowchart`, `graph`, `sequenceDiagram`, `stateDiagram-v2`, `classDiagram`, `erDiagram`.
+    /// The header line: `flowchart`, `graph`, `sequenceDiagram`, `stateDiagram-v2`, `classDiagram`, `erDiagram`, `pie` (with `showData`).
     case header
 
     /// Nodes and edges that are in the model: a flowchart's nodes, links and chains; a state diagram's
@@ -134,7 +134,8 @@ public enum StatementKind: Hashable, Sendable {
     /// One thing declared without an edge: a sequence diagram's `participant`, `actor`, `create` and
     /// `destroy`; a state diagram's `state "…" as id`, `id : description` and a lone state; a class
     /// diagram's `class X`, a member line `X : +field` and a class body `class X { … }` (one statement
-    /// from `class` to `}`); an entity relationship diagram's entity and its `{ … }` attributes.
+    /// from `class` to `}`); an entity relationship diagram's entity and its `{ … }` attributes; a pie
+    /// chart's section `"label" : value`.
     case declaration
 
     /// A sequence diagram's message, such as `A->>B: text`.

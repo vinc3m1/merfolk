@@ -1,0 +1,15 @@
+{
+  "accTitle": "a neat acc title",
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "ash",
+      "value": "60"
+    },
+    {
+      "label": "bat",
+      "value": "40"
+    }
+  ],
+  "title": "a neat chart"
+}

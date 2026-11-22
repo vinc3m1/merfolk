@@ -13,7 +13,8 @@ class EstimatedSizeTest {
     fun nothingToDrawIsZero() {
         assertEquals(EstimatedSize.ZERO, merfolk.estimatedSize(""))
         assertEquals(EstimatedSize.ZERO, merfolk.estimatedSize("flowchart TD\n"))
-        assertEquals(EstimatedSize.ZERO, merfolk.estimatedSize("pie title Pets\n"))
+        assertEquals(EstimatedSize.ZERO, merfolk.estimatedSize("gantt\n  title Plan\n"))
+        assertEquals(EstimatedSize.ZERO, merfolk.estimatedSize("pie\n"))
     }
 
     @Test

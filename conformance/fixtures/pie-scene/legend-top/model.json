@@ -1,0 +1,136 @@
+{
+  "model": {
+    "legendPosition": "top",
+    "sections": [
+      {
+        "elementId": "node:Goalkeeper",
+        "label": "Goalkeeper",
+        "range": {
+          "end": 104,
+          "endColumn": 18,
+          "endLine": 7,
+          "start": 89,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "value": "2"
+      },
+      {
+        "elementId": "node:Back",
+        "label": "Back",
+        "range": {
+          "end": 116,
+          "endColumn": 12,
+          "endLine": 8,
+          "start": 107,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "value": "8"
+      },
+      {
+        "elementId": "node:Midfielder",
+        "label": "Midfielder",
+        "range": {
+          "end": 134,
+          "endColumn": 18,
+          "endLine": 9,
+          "start": 119,
+          "startColumn": 3,
+          "startLine": 9
+        },
+        "value": "5"
+      },
+      {
+        "elementId": "node:Striker",
+        "label": "Striker",
+        "range": {
+          "end": 149,
+          "endColumn": 15,
+          "endLine": 10,
+          "start": 137,
+          "startColumn": 3,
+          "startLine": 10
+        },
+        "value": "3"
+      }
+    ],
+    "showData": false,
+    "title": "Football Team Member Position",
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 50,
+        "endColumn": 4,
+        "endLine": 6,
+        "start": 47,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 87,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 51,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 105,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 89,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 117,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 107,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 135,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 119,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 150,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 137,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    }
+  ]
+}

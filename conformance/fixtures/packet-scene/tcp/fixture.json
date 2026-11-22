@@ -1,0 +1,13 @@
+{
+  "description": "Mermaid's packet geometry: 32-bit rows of 32-point bits, blocks 5 short of their bits, labels centred, first and last bit numbers 2 above each row, the title below the last row.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

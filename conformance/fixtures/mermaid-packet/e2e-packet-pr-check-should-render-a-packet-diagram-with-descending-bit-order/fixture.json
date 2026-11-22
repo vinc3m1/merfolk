@@ -1,0 +1,15 @@
+{
+  "description": "Packet diagram of a small 16-bit status register (DATA/TYPE/EN/RESERVED fields), configured with `bitOrder: descending` and `bitsPerRow: 16`, testing the descending bit-numbering layout option.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/packet/pr-check/should-render-a-packet-diagram-with-descending-bit-order.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

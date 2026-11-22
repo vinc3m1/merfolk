@@ -1,0 +1,45 @@
+{
+  "lenient": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text 'oops'",
+      "range": {
+        "end": 20,
+        "endColumn": 5,
+        "endLine": 3,
+        "start": 16,
+        "startColumn": 1,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1761",
+      "message": "Packet block 10 - 12 is not contiguous. It should start from 8.",
+      "range": {
+        "end": 33,
+        "endColumn": 13,
+        "endLine": 4,
+        "start": 21,
+        "startColumn": 1,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text 'oops'",
+      "range": {
+        "end": 20,
+        "endColumn": 5,
+        "endLine": 3,
+        "start": 16,
+        "startColumn": 1,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

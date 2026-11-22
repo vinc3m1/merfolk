@@ -1,0 +1,15 @@
+{
+  "description": "Minimal packet diagram with two single-bit fields (\"h\" at bit 0 and \"i\" at bit 1) specified as individual bit positions rather than ranges, verifying single-bit field syntax.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/packet/pr-check/should-render-a-simple-packet-diagram-without-ranges.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

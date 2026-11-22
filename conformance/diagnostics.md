@@ -107,6 +107,7 @@ The codes above are shared by every family: a sequence, state, class or ER parse
 | git graph | `MF1580` to `MF1599` | `MF2580` to `MF2599` | `MF3580` to `MF3599` | `MF4580` to `MF4599` |
 | quadrant chart | `MF1600` to `MF1619` | `MF2600` to `MF2619` | `MF3600` to `MF3619` | `MF4600` to `MF4619` |
 | user journey | `MF1620` to `MF1639` | `MF2620` to `MF2639` | `MF3620` to `MF3639` | `MF4620` to `MF4639` |
+| packet diagram | `MF1760` to `MF1779` | `MF2760` to `MF2779` | `MF3760` to `MF3779` | `MF4760` to `MF4779` |
 
 The severities by mode follow the shared rows: a family's `MF1xxx` and `MF2001`-like codes are strict-mode errors and lenient warnings, and so on; a family code with other rules says so in its row.
 
@@ -235,3 +236,11 @@ The quadrant parser (`QuadrantLexer.kt`, `QuadrantParser.kt` and the Swift files
 | Code | Constant | Meaning | Range |
 |---|---|---|---|
 | `MF1601` | `QuadrantFamily.INVALID_POINT_STYLE` | A point's or a `classDef`'s style that Mermaid's quadrant database throws on while parsing: `radius` that is not digits, `color` or `stroke-color` that is not a hex colour (`#` optional), `stroke-width` that is not digits and `px`, or any other style name. Messages are Mermaid's: `value for radius x is invalid, please use a valid number`, `style named fill is not supported.`. Lenient mode skips the statement. | the statement |
+
+### Packet diagrams
+
+The packet parser (`PacketParser.kt`, `PacketParser.swift`, on Mermaid 12.2.0's Langium grammar `packet.langium` and the populate step of `diagrams/packet/parser.ts`) reports the shared codes for syntax: `MF1003` for a token the grammar does not allow (`Expected ':' after the bits, …`, `Expected a quoted label after ':', …`, `Expected a line break after the field, …`, `Expected 'packet' or 'packet-beta', …`), `MF1004` for text no lexer rule reads (`Unrecognized text '.5'`: a bit number is `0` or digits not starting with `0`), `MF1005` for a quoted label or an accessibility block the input ends inside, `MF2008` for `packet:` settings merfolk does not use or cannot read (`useMaxWidth`, a `bitsPerRow` that is not a whole number from 1 to 4096), and `MF3002` for fields and their pieces past `maxNodes` (`More than <limit> packet fields and pieces`; Mermaid has no limit but its 10,000 rows). The packet range was picked on its branch while other families were being added, so it may move when they merge.
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF1761` | `PacketParser.INVALID_FIELD` | A field Mermaid's populate throws on, with Mermaid's message: its end before its start (`Packet block 25 - 20 is invalid. End must be greater than start.`), its start not right after the last bit (`Packet block 18 - 20 is not contiguous. It should start from 17.`), or no bits (`Packet block 0 is invalid. Cannot have a zero bit field.`). Lenient mode leaves the field out. | the field's statement |

@@ -1,0 +1,162 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The config key 'themeVariables.packet.startByteColor' is ignored: Mermaid does not know it",
+      "range": {
+        "end": 62,
+        "endColumn": 21,
+        "endLine": 5,
+        "start": 48,
+        "startColumn": 7,
+        "startLine": 5
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'themeVariables.packet.endByteColor' is ignored: Mermaid does not know it",
+      "range": {
+        "end": 92,
+        "endColumn": 19,
+        "endLine": 6,
+        "start": 80,
+        "startColumn": 7,
+        "startLine": 6
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'themeVariables.packet.blockStrokeColor' is ignored: Mermaid does not know it",
+      "range": {
+        "end": 182,
+        "endColumn": 23,
+        "endLine": 9,
+        "start": 166,
+        "startColumn": 7,
+        "startLine": 9
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'themeVariables.packet.blockFillColor' is ignored: Mermaid does not know it",
+      "range": {
+        "end": 214,
+        "endColumn": 21,
+        "endLine": 10,
+        "start": 200,
+        "startColumn": 7,
+        "startLine": 10
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'themeVariables.packet.byteFontSize' is ignored: Mermaid does not know it",
+      "range": {
+        "end": 244,
+        "endColumn": 19,
+        "endLine": 11,
+        "start": 232,
+        "startColumn": 7,
+        "startLine": 11
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'themeVariables.packet.blockStrokeWidth' is ignored: Mermaid does not know it",
+      "range": {
+        "end": 325,
+        "endColumn": 23,
+        "endLine": 14,
+        "start": 309,
+        "startColumn": 7,
+        "startLine": 14
+      },
+      "severity": "info"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The config key 'themeVariables.packet.startByteColor' is ignored: Mermaid does not know it",
+      "range": {
+        "end": 62,
+        "endColumn": 21,
+        "endLine": 5,
+        "start": 48,
+        "startColumn": 7,
+        "startLine": 5
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'themeVariables.packet.endByteColor' is ignored: Mermaid does not know it",
+      "range": {
+        "end": 92,
+        "endColumn": 19,
+        "endLine": 6,
+        "start": 80,
+        "startColumn": 7,
+        "startLine": 6
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'themeVariables.packet.blockStrokeColor' is ignored: Mermaid does not know it",
+      "range": {
+        "end": 182,
+        "endColumn": 23,
+        "endLine": 9,
+        "start": 166,
+        "startColumn": 7,
+        "startLine": 9
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'themeVariables.packet.blockFillColor' is ignored: Mermaid does not know it",
+      "range": {
+        "end": 214,
+        "endColumn": 21,
+        "endLine": 10,
+        "start": 200,
+        "startColumn": 7,
+        "startLine": 10
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'themeVariables.packet.byteFontSize' is ignored: Mermaid does not know it",
+      "range": {
+        "end": 244,
+        "endColumn": 19,
+        "endLine": 11,
+        "start": 232,
+        "startColumn": 7,
+        "startLine": 11
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The config key 'themeVariables.packet.blockStrokeWidth' is ignored: Mermaid does not know it",
+      "range": {
+        "end": 325,
+        "endColumn": 23,
+        "endLine": 14,
+        "start": 309,
+        "startColumn": 7,
+        "startLine": 14
+      },
+      "severity": "info"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "config": {
+    "bitOrder": "ascending",
+    "bitWidth": 32,
+    "bitsPerRow": 32,
+    "paddingX": 5,
+    "paddingY": 15,
+    "rowHeight": 32,
+    "showBits": true
+  },
+  "diagramType": "packet",
+  "words": [
+    [
+      {
+        "bits": 1,
+        "end": 0,
+        "label": "say \"hi\"",
+        "start": 0
+      },
+      {
+        "bits": 1,
+        "end": 1,
+        "label": "it's",
+        "start": 1
+      },
+      {
+        "bits": 1,
+        "end": 2,
+        "label": "tab\there",
+        "start": 2
+      },
+      {
+        "bits": 1,
+        "end": 3,
+        "label": "a #amp; b",
+        "start": 3
+      },
+      {
+        "bits": 1,
+        "end": 4,
+        "label": "",
+        "start": 4
+      }
+    ]
+  ]
+}

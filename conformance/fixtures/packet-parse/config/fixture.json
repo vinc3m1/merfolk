@@ -1,0 +1,12 @@
+{
+  "description": "The packet settings Mermaid's renderer reads, from the frontmatter: 16 bits a row, no bit numbers, descending order, other sizes.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

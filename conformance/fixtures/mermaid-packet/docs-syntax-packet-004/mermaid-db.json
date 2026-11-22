@@ -1,0 +1,36 @@
+{
+  "config": {
+    "bitOrder": "ascending",
+    "bitWidth": 32,
+    "bitsPerRow": 32,
+    "paddingX": 5,
+    "paddingY": 15,
+    "rowHeight": 32,
+    "showBits": true
+  },
+  "diagramType": "packet",
+  "words": [
+    [
+      {
+        "bits": 16,
+        "end": 15,
+        "label": "Source Port",
+        "start": 0
+      },
+      {
+        "bits": 16,
+        "end": 31,
+        "label": "Destination Port",
+        "start": 16
+      }
+    ],
+    [
+      {
+        "bits": 32,
+        "end": 63,
+        "label": "Sequence Number",
+        "start": 32
+      }
+    ]
+  ]
+}

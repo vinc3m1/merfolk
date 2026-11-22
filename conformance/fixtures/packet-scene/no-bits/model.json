@@ -1,0 +1,124 @@
+{
+  "model": {
+    "fields": [
+      {
+        "elementId": "field:0",
+        "end": "15",
+        "label": "Source Port",
+        "range": {
+          "end": 72,
+          "endColumn": 20,
+          "endLine": 7,
+          "start": 53,
+          "startColumn": 1,
+          "startLine": 7
+        },
+        "start": "0"
+      },
+      {
+        "elementId": "field:1",
+        "end": "31",
+        "label": "Destination Port",
+        "range": {
+          "end": 98,
+          "endColumn": 26,
+          "endLine": 8,
+          "start": 73,
+          "startColumn": 1,
+          "startLine": 8
+        },
+        "start": "16"
+      },
+      {
+        "elementId": "field:2",
+        "end": "63",
+        "label": "Sequence Number",
+        "range": {
+          "end": 123,
+          "endColumn": 25,
+          "endLine": 9,
+          "start": 99,
+          "startColumn": 1,
+          "startLine": 9
+        },
+        "start": "32"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "bits": "16",
+          "end": "15",
+          "field": 0,
+          "start": "0"
+        },
+        {
+          "bits": "16",
+          "end": "31",
+          "field": 1,
+          "start": "16"
+        }
+      ],
+      [
+        {
+          "bits": "32",
+          "end": "63",
+          "field": 2,
+          "start": "32"
+        }
+      ]
+    ],
+    "showBits": false,
+    "type": "packet"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 53,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 46,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 73,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 53,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 99,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 73,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 124,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 99,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    }
+  ]
+}

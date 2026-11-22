@@ -1,0 +1,104 @@
+{
+  "model": {
+    "bitOrder": "descending",
+    "bitWidth": "20",
+    "bitsPerRow": 16,
+    "fields": [
+      {
+        "elementId": "field:0",
+        "end": "7",
+        "label": "A",
+        "range": {
+          "end": 172,
+          "endColumn": 9,
+          "endLine": 13,
+          "start": 164,
+          "startColumn": 1,
+          "startLine": 13
+        },
+        "start": "0"
+      },
+      {
+        "elementId": "field:1",
+        "end": "23",
+        "label": "B",
+        "range": {
+          "end": 182,
+          "endColumn": 10,
+          "endLine": 14,
+          "start": 173,
+          "startColumn": 1,
+          "startLine": 14
+        },
+        "start": "8"
+      }
+    ],
+    "paddingX": "2",
+    "paddingY": "8",
+    "rowHeight": "40",
+    "rows": [
+      [
+        {
+          "bits": "8",
+          "end": "7",
+          "field": 0,
+          "start": "0"
+        },
+        {
+          "bits": "7",
+          "end": "15",
+          "field": 1,
+          "start": "8"
+        }
+      ],
+      [
+        {
+          "bits": "7",
+          "end": "23",
+          "field": 1,
+          "start": "16"
+        }
+      ]
+    ],
+    "showBits": false,
+    "type": "packet"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 164,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 157,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 173,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 164,
+        "startColumn": 1,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 183,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 173,
+        "startColumn": 1,
+        "startLine": 14
+      }
+    }
+  ]
+}

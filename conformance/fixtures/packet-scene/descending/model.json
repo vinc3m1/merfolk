@@ -1,0 +1,195 @@
+{
+  "model": {
+    "bitOrder": "descending",
+    "bitsPerRow": 16,
+    "fields": [
+      {
+        "elementId": "field:0",
+        "end": "7",
+        "label": "DATA",
+        "range": {
+          "end": 88,
+          "endColumn": 12,
+          "endLine": 8,
+          "start": 77,
+          "startColumn": 1,
+          "startLine": 8
+        },
+        "start": "0"
+      },
+      {
+        "elementId": "field:1",
+        "end": "11",
+        "label": "TYPE",
+        "range": {
+          "end": 101,
+          "endColumn": 13,
+          "endLine": 9,
+          "start": 89,
+          "startColumn": 1,
+          "startLine": 9
+        },
+        "start": "8"
+      },
+      {
+        "elementId": "field:2",
+        "end": "12",
+        "label": "EN",
+        "range": {
+          "end": 110,
+          "endColumn": 9,
+          "endLine": 10,
+          "start": 102,
+          "startColumn": 1,
+          "startLine": 10
+        },
+        "start": "12"
+      },
+      {
+        "elementId": "field:3",
+        "end": "19",
+        "label": "RESERVED",
+        "range": {
+          "end": 128,
+          "endColumn": 18,
+          "endLine": 11,
+          "start": 111,
+          "startColumn": 1,
+          "startLine": 11
+        },
+        "start": "13"
+      },
+      {
+        "elementId": "field:4",
+        "end": "31",
+        "label": "REST",
+        "range": {
+          "end": 142,
+          "endColumn": 14,
+          "endLine": 12,
+          "start": 129,
+          "startColumn": 1,
+          "startLine": 12
+        },
+        "start": "20"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "bits": "8",
+          "end": "7",
+          "field": 0,
+          "start": "0"
+        },
+        {
+          "bits": "4",
+          "end": "11",
+          "field": 1,
+          "start": "8"
+        },
+        {
+          "bits": "1",
+          "end": "12",
+          "field": 2,
+          "start": "12"
+        },
+        {
+          "bits": "2",
+          "end": "15",
+          "field": 3,
+          "start": "13"
+        }
+      ],
+      [
+        {
+          "bits": "3",
+          "end": "19",
+          "field": 3,
+          "start": "16"
+        },
+        {
+          "bits": "12",
+          "end": "31",
+          "field": 4,
+          "start": "20"
+        }
+      ]
+    ],
+    "type": "packet"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 77,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 70,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 89,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 77,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 102,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 89,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 111,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 102,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 129,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 111,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 143,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 129,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    }
+  ]
+}

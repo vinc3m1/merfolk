@@ -1,0 +1,36 @@
+{
+  "config": {
+    "bitOrder": "descending",
+    "bitWidth": 20,
+    "bitsPerRow": 16,
+    "paddingX": 2,
+    "paddingY": 8,
+    "rowHeight": 40,
+    "showBits": false
+  },
+  "diagramType": "packet",
+  "words": [
+    [
+      {
+        "bits": 8,
+        "end": 7,
+        "label": "A",
+        "start": 0
+      },
+      {
+        "bits": 7,
+        "end": 15,
+        "label": "B",
+        "start": 8
+      }
+    ],
+    [
+      {
+        "bits": 7,
+        "end": 23,
+        "label": "B",
+        "start": 16
+      }
+    ]
+  ]
+}

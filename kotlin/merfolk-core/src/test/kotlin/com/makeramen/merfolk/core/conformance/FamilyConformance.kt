@@ -8,6 +8,7 @@ import com.makeramen.merfolk.core.GanttModel
 import com.makeramen.merfolk.core.GitGraphModel
 import com.makeramen.merfolk.core.JourneyModel
 import com.makeramen.merfolk.core.MindmapModel
+import com.makeramen.merfolk.core.PacketModel
 import com.makeramen.merfolk.core.PieModel
 import com.makeramen.merfolk.core.QuadrantModel
 import com.makeramen.merfolk.core.SequenceModel
@@ -22,7 +23,7 @@ import com.makeramen.merfolk.core.TimelineModel
 
 /** One family's conformance hooks. */
 internal interface FamilyConformance {
-    /** The family's `model` object in `model.json` (its `type` first: `sequence`, `state`, `class`, `er`, `pie`, `gantt`, `mindmap`, `timeline`, `gitGraph`, `journey`, `quadrant`). */
+    /** The family's `model` object in `model.json` (its `type` first: `sequence`, `state`, `class`, `er`, `pie`, `gantt`, `mindmap`, `timeline`, `gitGraph`, `journey`, `quadrant`, `packet`). */
     fun modelJson(model: DiagramModel): JsonValue
 
     /** The model's element ids in `stream.json`, in the scene's element-table order. */
@@ -50,6 +51,7 @@ internal interface FamilyConformance {
             is GitGraphModel -> GitGraphConformance
             is JourneyModel -> JourneyConformance
             is QuadrantModel -> QuadrantConformance
+            is PacketModel -> PacketConformance
         }
     }
 }

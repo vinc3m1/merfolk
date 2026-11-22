@@ -1,0 +1,13 @@
+{
+  "config": {
+    "bitOrder": "ascending",
+    "bitWidth": 32,
+    "bitsPerRow": 32,
+    "paddingX": 5,
+    "paddingY": 15,
+    "rowHeight": 32,
+    "showBits": true
+  },
+  "diagramType": "packet",
+  "words": []
+}

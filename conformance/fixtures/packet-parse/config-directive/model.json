@@ -1,0 +1,98 @@
+{
+  "model": {
+    "bitsPerRow": 8,
+    "fields": [
+      {
+        "elementId": "field:0",
+        "end": "3",
+        "label": "nibble",
+        "range": {
+          "end": 84,
+          "endColumn": 14,
+          "endLine": 3,
+          "start": 71,
+          "startColumn": 1,
+          "startLine": 3
+        },
+        "start": "0"
+      },
+      {
+        "elementId": "field:1",
+        "end": "11",
+        "label": "byte",
+        "range": {
+          "end": 97,
+          "endColumn": 13,
+          "endLine": 4,
+          "start": 85,
+          "startColumn": 1,
+          "startLine": 4
+        },
+        "start": "4"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "bits": "4",
+          "end": "3",
+          "field": 0,
+          "start": "0"
+        },
+        {
+          "bits": "3",
+          "end": "7",
+          "field": 1,
+          "start": "4"
+        }
+      ],
+      [
+        {
+          "bits": "3",
+          "end": "11",
+          "field": 1,
+          "start": "8"
+        }
+      ]
+    ],
+    "type": "packet"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 71,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 64,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 85,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 71,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 98,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 85,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    }
+  ]
+}

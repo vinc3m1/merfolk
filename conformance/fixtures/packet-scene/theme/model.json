@@ -1,0 +1,152 @@
+{
+  "model": {
+    "fields": [
+      {
+        "elementId": "field:0",
+        "end": "15",
+        "label": "Source Port",
+        "range": {
+          "end": 376,
+          "endColumn": 20,
+          "endLine": 18,
+          "start": 357,
+          "startColumn": 1,
+          "startLine": 18
+        },
+        "start": "0"
+      },
+      {
+        "elementId": "field:1",
+        "end": "31",
+        "label": "Destination Port",
+        "range": {
+          "end": 402,
+          "endColumn": 26,
+          "endLine": 19,
+          "start": 377,
+          "startColumn": 1,
+          "startLine": 19
+        },
+        "start": "16"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "bits": "16",
+          "end": "15",
+          "field": 0,
+          "start": "0"
+        },
+        {
+          "bits": "16",
+          "end": "31",
+          "field": 1,
+          "start": "16"
+        }
+      ]
+    ],
+    "themeVariables": [
+      {
+        "name": "packet.labelColor",
+        "range": {
+          "end": 131,
+          "endColumn": 28,
+          "endLine": 7,
+          "start": 122,
+          "startColumn": 19,
+          "startLine": 7
+        },
+        "value": "#008000"
+      },
+      {
+        "name": "packet.titleColor",
+        "range": {
+          "end": 159,
+          "endColumn": 28,
+          "endLine": 8,
+          "start": 150,
+          "startColumn": 19,
+          "startLine": 8
+        },
+        "value": "#800080"
+      },
+      {
+        "name": "packet.labelFontSize",
+        "range": {
+          "end": 276,
+          "endColumn": 26,
+          "endLine": 12,
+          "start": 272,
+          "startColumn": 22,
+          "startLine": 12
+        },
+        "value": "14px"
+      },
+      {
+        "name": "packet.titleFontSize",
+        "range": {
+          "end": 302,
+          "endColumn": 26,
+          "endLine": 13,
+          "start": 298,
+          "startColumn": 22,
+          "startLine": 13
+        },
+        "value": "20px"
+      }
+    ],
+    "title": "Coloured",
+    "type": "packet"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 342,
+        "endColumn": 1,
+        "endLine": 17,
+        "start": 335,
+        "startColumn": 1,
+        "startLine": 16
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 357,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 342,
+        "startColumn": 1,
+        "startLine": 17
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 377,
+        "endColumn": 1,
+        "endLine": 19,
+        "start": 357,
+        "startColumn": 1,
+        "startLine": 18
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 403,
+        "endColumn": 1,
+        "endLine": 20,
+        "start": 377,
+        "startColumn": 1,
+        "startLine": 19
+      }
+    }
+  ]
+}

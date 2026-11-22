@@ -1,0 +1,140 @@
+{
+  "model": {
+    "accDescr": "Two fields\nof a header",
+    "accTitle": "The header",
+    "fields": [
+      {
+        "elementId": "field:0",
+        "end": "7",
+        "label": "a",
+        "range": {
+          "end": 150,
+          "endColumn": 11,
+          "endLine": 10,
+          "start": 142,
+          "startColumn": 3,
+          "startLine": 10
+        },
+        "start": "0"
+      },
+      {
+        "elementId": "field:1",
+        "end": "15",
+        "label": "b",
+        "range": {
+          "end": 179,
+          "endColumn": 12,
+          "endLine": 11,
+          "start": 170,
+          "startColumn": 3,
+          "startLine": 11
+        },
+        "start": "8"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "bits": "8",
+          "end": "7",
+          "field": 0,
+          "start": "0"
+        },
+        {
+          "bits": "8",
+          "end": "15",
+          "field": 1,
+          "start": "8"
+        }
+      ]
+    ],
+    "title": "Second",
+    "type": "packet"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 7,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 21,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 9,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 59,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 38,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 109,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 61,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 140,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 111,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 168,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 142,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 180,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 170,
+        "startColumn": 3,
+        "startLine": 11
+      }
+    }
+  ]
+}

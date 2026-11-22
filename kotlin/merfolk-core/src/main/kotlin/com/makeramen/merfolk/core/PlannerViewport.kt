@@ -202,4 +202,7 @@ public object Adaptations {
 
     /** A quadrant chart drawn as wide as the width class instead of Mermaid's 500 points, its text sizes kept. */
     public const val FIT_CHART: String = "fitChart"
+
+    /** A packet diagram's fields packed into rows of fewer bits (a whole fraction of `bitsPerRow`), so the rows fit the width. */
+    public const val SPLIT_ROWS: String = "splitRows"
 }

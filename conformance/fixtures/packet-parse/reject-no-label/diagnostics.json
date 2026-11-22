@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected a quoted label after ':', found a line break",
+      "range": {
+        "end": 12,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 11,
+        "startColumn": 5,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected a quoted label after ':', found a line break",
+      "range": {
+        "end": 12,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 11,
+        "startColumn": 5,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

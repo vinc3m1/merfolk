@@ -7,14 +7,15 @@ Fuzzers for the Kotlin and Swift cores. The core must never throw (Kotlin) or tr
 - **Revised**: 2026-11-16T06:10-08:00 (the layout-size finding fixed with `MF3006`; CI compiles both harnesses)
 - **Revised**: 2026-11-21T19:30-08:00 (subgraphs: the Kotlin generator makes `subgraph` blocks and the checks cover clusters, Swift pending; a 5-minute Kotlin `structured` run after it, 61,580 inputs, found nothing)
 - **Revised**: 2026-11-21T19:33-08:00 (subgraphs in Swift: the Swift generator and checks match Kotlin's; a 5-minute Swift release `structured` run after it, 5,410,681 inputs, found nothing)
+- **Revised**: 2026-11-21T20:20-08:00 (the Pele layout: clusters are drawn, so the scene checks drop `MF2007` and check the element table, reading positions and children inside their clusters, in both languages; a 5-minute Swift release `structured` run after it, 6,117,689 inputs, found nothing)
 
 Both fuzzers drive the whole pipeline on each input and check the same things (`PipelineCheck.kt` and `PipelineCheck.swift`, kept line by line):
 
 - parse in strict and lenient mode with the default limits, and in lenient mode with tight limits (400 units, 6 nodes, 4 edges, subgraphs 2 deep and 3 in all);
 - for each model: measure with the test measurer, lay out, build the scene, hit test at a grid of points, at each node's centre (which must hit that node) and at NaN and infinite points;
 - no internal error (MF9001), a scene for every model unless it is too large to lay out (one MF3006 error, which is not a finding), every range inside the source, strict mode has a model exactly when it has no errors and then the lenient one, edge lengths 1 to 10, node and edge counts within the limits;
-- clusters: unique ids, no node with a cluster's id, edge ends that are nodes or clusters, `parent` and `children` agreeing both ways, parent chains no deeper than `maxSubgraphDepth` (so no cycle), no more clusters than `maxSubgraphs`, and with a scene exactly one `MF2007` note when there are clusters and none otherwise;
-- every scene number finite, no negative sizes, element ids unique, one element per node and per edge between nodes (edges to or from a cluster are not drawn yet), text lines inside their text;
+- clusters: unique ids, no node with a cluster's id, edge ends that are nodes or clusters, `parent` and `children` agreeing both ways, parent chains no deeper than `maxSubgraphDepth` (so no cycle), no more clusters than `maxSubgraphs`, and no diagnostics with a scene;
+- every scene number finite, no negative sizes, element ids unique, one element per node, edge and cluster in that order, reading positions a permutation of the table, every node and cluster inside the cluster it is in, text lines inside their text;
 - the whole run done twice gives equal results (determinism), and one run takes under 2 s.
 
 There are two targets in each language:

@@ -17,7 +17,10 @@ androidx-activity = "1.13.0"
 androidx-recyclerview = "1.4.0"
 # Compose 1.11.4.
 compose-bom = "2026.06.01"
-kotlinx-coroutines = "1.11.0"
+# The newest built with Kotlin 2.1 and depending on its standard library: 1.11 depends on kotlin-stdlib
+# 2.2.20, which would raise every app's standard library above the kotlin-floor, and R8 in Android
+# Gradle plugin 8.6 cannot read its metadata (found with an AGP 8.6 app, docs/RELEASING.md).
+kotlinx-coroutines = "1.10.2"
 junit4 = "4.13.2"
 androidx-test-core = "1.7.0"
 androidx-test-runner = "1.7.0"

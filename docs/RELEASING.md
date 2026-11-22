@@ -5,6 +5,7 @@ How to cut a release later. Nothing has been released yet.
 - **Date**: 2026-11-21T19:10-08:00 (first version: publishing set up, no release)
 - **Revised**: 2026-11-21T20:08-08:00 (Dokka for merfolk-core's javadoc jar; Kotlin 2.1 floor)
 - **Revised**: 2026-11-21T20:53-08:00 (Android floor: compileSdk 35 and AGP 8.6, androidx.core 1.16 and Compose 1.11)
+- **Revised**: 2026-11-22T13:30-08:00 (an AGP 8.6 app built against merfolk; kotlinx-coroutines back to 1.10.2 for the Kotlin floor)
 
 One version number covers both languages: the Maven version of the Kotlin modules and the git tag that SwiftPM reads are the same.
 
@@ -19,7 +20,9 @@ The version is set once, in `kotlin/gradle.properties` (`version=`). Every javad
 
 The published modules compile at Kotlin language and API version 2.1 and depend on that standard library (`kotlin-floor` in `kotlin/gradle/libs.versions.toml`), so apps on Kotlin 2.1 or newer can use them; the build itself uses the newest Kotlin. Raise the floor only on purpose, and note it in the CHANGELOG.
 
-The Android floor works the same way. The AARs declare `minCompileSdk` 35, and they depend on androidx.core 1.16.0 (core-ktx) and the Compose BOM 2026.06.01 (Compose 1.11.4): the newest that apps on `compileSdk` 35 and Android Gradle plugin 8.6 can use. Every AAR on the published modules' runtime classpath asks for `compileSdk` 35 at most and AGP 8.6 at most (read from their AAR metadata on 2026-11-21; androidx.core 1.17 asks for 36, Compose 1.12 for 37 and AGP 9.1). No AGP 8 app has been built against merfolk yet. The build itself compiles against the newest SDK (37.1).
+The Android floor works the same way. The AARs declare `minCompileSdk` 35, and they depend on androidx.core 1.16.0 (core-ktx) and the Compose BOM 2026.06.01 (Compose 1.11.4): the newest that apps on `compileSdk` 35 and Android Gradle plugin 8.6 can use. Every AAR on the published modules' runtime classpath asks for `compileSdk` 35 at most and AGP 8.6 at most (read from their AAR metadata on 2026-11-21; androidx.core 1.17 asks for 36, Compose 1.12 for 37 and AGP 9.1). kotlinx-coroutines stays at 1.10.2, the newest that depends on a 2.1 standard library: 1.11.0 pulls in kotlin-stdlib 2.2.20, which lifted every app above the Kotlin floor and made R8 in AGP 8.6 warn that it cannot read the Kotlin metadata. The build itself compiles against the newest SDK (37.1).
+
+**Checked with a floor app** on 2026-11-22 ([performance and compatibility note](research/2026-11-22-performance.md)): a throwaway app on Gradle 8.10.2, AGP 8.6.0, Kotlin 2.1.0, `compileSdk` 35, `minSdk` 24 and the Compose BOM 2024.12.01, against `publishToMavenLocal` output, builds debug and R8-minified release (no rules of its own) and draws every family with `Mermaid()` and `MermaidView` on API 36 and API 24 emulators. Its runtime classpath resolves kotlin-stdlib 2.1.21. Rerun it before a release that changes a dependency.
 
 ## One-time setup
 

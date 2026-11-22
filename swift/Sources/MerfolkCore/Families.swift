@@ -57,25 +57,28 @@ enum Families {
         policy: LayoutPolicy, prior: AdaptationDecision?
     ) -> SceneResult {
         switch model {
-        // Flowcharts have no transcript: they draw adaptive.
-        case .flowchart(let m):
-            flowchartScene(m, measurer, theme, control, viewport: viewport, policy: policy == .transcript ? .adaptive : policy, prior: prior)
+        case .flowchart(let m): flowchartScene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
         case .sequence(let m): SequenceFamily.scene(m, measurer, theme, control, viewport: viewport, policy: policy, prior: prior)
-        case .state(let m): StateFamily.scene(m, measurer, theme, control, viewport: viewport, policy: policy, prior: prior)
-        case .classDiagram(let m): ClassFamily.scene(m, measurer, theme, control, viewport: viewport, policy: policy, prior: prior)
-        case .er(let m): ErFamily.scene(m, measurer, theme, control, viewport: viewport, policy: policy, prior: prior)
+        case .state(let m): StateFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
+        case .classDiagram(let m): ClassFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
+        case .er(let m): ErFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
         }
     }
 
     /// The size guess for `model` laid out for `viewport` under `policy`, before it is fitted to a width.
     static func estimate(_ model: DiagramModel, viewport: Viewport, policy: LayoutPolicy) -> EstimatedSize {
         switch model {
-        case .flowchart(let m): EstimatedSize.ofFlowchart(m, viewport: viewport, policy: policy)
+        case .flowchart(let m): EstimatedSize.ofFlowchart(m, viewport: viewport, policy: noTranscript(policy))
         case .sequence(let m): SequenceFamily.estimate(m, viewport: viewport, policy: policy)
-        case .state(let m): StateFamily.estimate(m, viewport: viewport, policy: policy)
-        case .classDiagram(let m): ClassFamily.estimate(m, viewport: viewport, policy: policy)
-        case .er(let m): ErFamily.estimate(m, viewport: viewport, policy: policy)
+        case .state(let m): StateFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
+        case .classDiagram(let m): ClassFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
+        case .er(let m): ErFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
         }
+    }
+
+    /// Only sequence diagrams have a transcript: the other families draw `.transcript` as `.adaptive`.
+    private static func noTranscript(_ policy: LayoutPolicy) -> LayoutPolicy {
+        policy == .transcript ? .adaptive : policy
     }
 
     /// `model` drawn in `direction` instead of its own, for the streaming session's direction hold.

@@ -41,6 +41,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-22T05:36-08:00 (the `adapt` stage runs other families' scenes; class phone-fit fixtures; both languages)
 - **Revised**: 2026-11-22T04:55-08:00 (entity relationship diagrams: the ER family parses, lays out and draws in both languages; `mermaid-er` agrees on all 671 fixtures; new fixture folders `er-parse`, `er-scene` and `er-stream`; the ER `model.json` and `mermaidDb` comparison. See [the ER design](../docs/design/2026-11-22-er-diagrams.md))
 - **Revised**: 2026-11-22T05:25-08:00 (ER review fixes: `er-scene/hyphen-names` and `er-scene/markdown`, `er-stream/direction-across-lines` and `er-stream/accessibility-across-lines`; the runners check that scene ids are unique and that stream ids only grow; `clusterBkg` and `erEdgeLabelBackground` in the palettes, so every `scene.json` lists two more colours)
+- **Revised**: 2026-11-22T09:40-08:00 (user journeys and quadrant charts: the `mermaid-journey` (28) and `mermaid-quadrant` (50) corpora, all agreeing in both languages; `journey-*` and `quadrant-*` fixtures; their `model.json`; `rotation` on a text op in `scene.json`. See [the design](../docs/design/2026-11-22-journeys-and-quadrant-charts.md))
 - **Revised**: 2026-11-22T07:10-08:00 (the four families merged: another family's `adapt.json` holds its whole scene (the class form; the sequence phone-fit fixture regenerated); every scene's palettes carry the ER tokens `clusterBkg` and `erEdgeLabelBackground`; `transcript` draws every family but sequence as `adaptive`; the agreement of every corpus under "The Mermaid oracle")
 
 ## Running
@@ -231,7 +232,7 @@ Current exceptions:
 
 ## The Mermaid oracle
 
-Each diagram family has a harvested corpus, `fixtures/mermaid-<family>/`: `mermaid-flowchart`, `mermaid-sequence` (400 sources), `mermaid-state` (305), `mermaid-class` (602) and `mermaid-er` (671), built the same way (`harvest.mjs --family`, `write-corpus.mjs --family`), each with its family's database projection in `mermaid-db.json` (the shapes are in tools/oracle/README.md). A family that does not parse yet has every fixture pending in both languages with the reason `unsupported-family`; when it lands, its `<Family>Conformance.compareDb` compares the strict model with the database, and the regenerators take the markers off as fixtures agree. The rest of this section is about the flowchart corpus, and the rules carry over.
+Each diagram family has a harvested corpus, `fixtures/mermaid-<family>/`: `mermaid-flowchart`, `mermaid-sequence` (400 sources), `mermaid-state` (305), `mermaid-class` (602), `mermaid-er` (671), `mermaid-journey` (28) and `mermaid-quadrant` (50), built the same way (`harvest.mjs --family`, `write-corpus.mjs --family`), each with its family's database projection in `mermaid-db.json` (the shapes are in tools/oracle/README.md). A family that does not parse yet has every fixture pending in both languages with the reason `unsupported-family`; when it lands, its `<Family>Conformance.compareDb` compares the strict model with the database, and the regenerators take the markers off as fixtures agree. The rest of this section is about the flowchart corpus, and the rules carry over.
 
 After the four families were merged (2026-11-22T07:10-08:00), both runners agree with Mermaid 12.2.0 on:
 
@@ -242,6 +243,8 @@ After the four families were merged (2026-11-22T07:10-08:00), both runners agree
 | `mermaid-state` | 305 | 299 | 299 | 6 |
 | `mermaid-class` | 602 | 599 | 599 | 3 |
 | `mermaid-er` | 671 | 671 | 671 | 0 |
+| `mermaid-journey` (added 2026-11-22T09:40-08:00) | 28 | 28 | 28 | 0 |
+| `mermaid-quadrant` (added 2026-11-22T09:40-08:00) | 50 | 50 | 50 | 0 |
 
 `fixtures/mermaid-flowchart/` holds 1,500 flowchart sources taken from Mermaid's own repository at `mermaid@12.2.0`: its end-to-end `.mmd` fixtures, documentation examples, demo pages and parser unit tests. `tools/oracle/` harvests them, de-duplicates them and records Mermaid's behaviour; [its README](../tools/oracle/README.md) says how, and gives the shape of `mermaid-db.json`. Each fixture has `source.mmd`, `fixture.json` (the `mermaid` verdict, `provenance` naming the repository, path and block, `licence` `MIT`, `stages: ["mermaidDb"]`) and, when Mermaid accepts it, `mermaid-db.json`, a projection of Mermaid's flowchart database. These fixtures measure milestone 3's goal, "accept and reject agree with Mermaid 12.2.0 on all flowchart fixtures except listed exceptions".
 
@@ -660,6 +663,20 @@ The ER family (`ErLexer`, `ErParser`, `ErModel`, `SceneEr` and `ErFamily` in eac
 - `er-stream/` (5): streaming every prefix (an attribute block draws once its line ends), a direction that arrives later, a subgraph, and lines ending in `direction`, `accTitle` or `accDescr`, which the next line may turn into one token. The stream runners check that each render keeps every id the one before had (a node may become the cluster with its id).
 
 `model.json` for an ER model is `{"type": "er", "direction", "entities", "relationships"}`, plus `subgraphs`, `classDefs`, `accTitle`, `accDescr`, `title` and `themeVariables` when set. Each entity: `name`, `elementId` (`node:` + name), `alias` when set, `attributes` (each `type`, `name`, and `keys` and `comment` when set), `classes` and `styles` when set, `range`. Each relationship: `elementId` (`edge:A--B#n`, n raised past an id an earlier relationship has, as `A-` with `B` and `A` with `-B` join to the same text), `entityA`, `entityB`, `role`, `cardA`, `cardB` (Mermaid's names), `identifying`, `range`. Each subgraph: `id`, `elementId` (`cluster:` + id), `title`, `members`, `direction` (or `null`), `classes` and `styles` when set, `range`. The `stream.json` ids are the scene's elements: the entities drawn (not one whose name a subgraph took), the relationships, then each subgraph id once.
+
+## User journeys and quadrant charts
+
+The two families (`Journey*` and `Quadrant*` files in each language, the same line by line) are described in [their design](../docs/design/2026-11-22-journeys-and-quadrant-charts.md). Their fixtures:
+
+- `mermaid-journey/` (28) and `mermaid-quadrant/` (50, one rejected), harvested from Mermaid's repository; all agree in both languages. A differential run of 16,000 generated sources (8,000 of each) through Mermaid 12.2.0 and both cores' strict mode agreed on every verdict and database, but for one accessibility description that DOMPurify rewrites (`html-label`);
+- `journey-parse/` (16) and `quadrant-parse/` (12): scores and coordinates as JavaScript's `Number()` reads them, comments, entities, statements without separators, bare `title` and `section` taking the next line, styles and classes, quoted and Markdown strings, each kind of rejection with its lenient recovery, and a limit each (`mermaidException`);
+- `journey-scene/` (5), `quadrant-scene/` (5): the scene under the test measurer (the legend and its wrapping, faces for every score, runs of sections, an empty journey, source theme colours; the quadrant geometry with and without points, styles, one-sided axes, a point off the chart, source theme colours);
+- `journey-phone-fit/stacked` and `quadrant-phone-fit/fit-chart`: the `adapt` stage at 360 or 320 points (stacked cards, a fitted chart), as authored and wide, with the size estimates;
+- `journey-stream/` (2), `quadrant-stream/` (2): every prefix, and the lines the next line may still change (a bare `title`, a point's label before its `: [` on the next line), held until it comes.
+
+`model.json` for a journey is `{"type": "journey", "sections", "tasks", "actors"}`, plus `title`, `accTitle`, `accDescr`, `frontmatterTitle` and `themeVariables` when set; each task `elementId` (`task:` and its index), `name`, `section`, `score` (a number as JavaScript writes it, or the string `"NaN"`), `people`, `range`. For a quadrant chart: `{"type": "quadrant", "quadrants", "xAxisLeft", "xAxisRight", "yAxisBottom", "yAxisTop", "points"}`, plus `title`, `classDefs` (`name` and the styles), `accTitle`, `accDescr`, `frontmatterTitle` and `themeVariables` when set; each point `elementId` (`point:` and its index), `label`, `className` when set, `x`, `y`, `radius`, `color`, `strokeColor`, `strokeWidth` when set, `range`. The `mermaidDb` comparison is field by field against the projections in tools/oracle/README.md; scores and coordinates are compared as JavaScript writes them.
+
+In `scene.json` a text op has `rotation` (degrees clockwise about its box's centre) when it is not 0: the quadrant chart's y-axis labels.
 
 ## Not here yet
 

@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'gitGraph.mainBranchOrder' is ignored: it is not a number",
+      "range": {
+        "end": 43,
+        "endColumn": 20,
+        "endLine": 4,
+        "start": 28,
+        "startColumn": 5,
+        "startLine": 4
+      },
+      "severity": "info"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'gitGraph.mainBranchOrder' is ignored: it is not a number",
+      "range": {
+        "end": 43,
+        "endColumn": 20,
+        "endLine": 4,
+        "start": 28,
+        "startColumn": 5,
+        "startLine": 4
+      },
+      "severity": "info"
+    }
+  ]
+}

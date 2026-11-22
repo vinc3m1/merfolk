@@ -100,7 +100,8 @@ public class GitBranch internal constructor(
 /**
  * The `gitGraph` settings (frontmatter `config: gitGraph:` or a directive), Mermaid's defaults when
  * not given: [mainBranchName] (`main`), [mainBranchOrder] (0), [showBranches], [showCommitLabel] and
- * [rotateCommitLabel] (true), [parallelCommits] (false). The flags are read as JavaScript reads them.
+ * [rotateCommitLabel] (true), [parallelCommits] (false). The flags are read as JavaScript reads them for
+ * truth, and [mainBranchOrder] as JavaScript's `Number()` of the setting, so it may be infinite.
  */
 @MerfolkPreview
 public class GitGraphConfig internal constructor(

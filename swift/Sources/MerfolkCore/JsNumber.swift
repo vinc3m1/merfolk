@@ -7,6 +7,81 @@
 // Internal. Port changes line by line to JsNumber.kt.
 
 enum JsNumber {
+    /// `Number(text)` in JavaScript (ECMAScript's StringToNumber), or nil where that is NaN: white
+    /// space trimmed as JavaScript trims it, empty is 0, `Infinity` with an optional sign, a decimal
+    /// literal correctly rounded, and `0x`, `0o` and `0b` integers, except that one past 2^53 is nil
+    /// (merfolk does not round those). `text` is UTF-16 code units.
+    static func parse(_ text: [UInt16]) -> Double? {
+        var s = 0
+        var e = text.count
+        while s < e && isSpace(text[s]) { s += 1 }
+        while e > s && isSpace(text[e - 1]) { e -= 1 }
+        if s == e { return 0.0 }
+        if e - s > 2 && text[s] == 0x30 {
+            let base: Int
+            switch text[s + 1] {
+            case 0x78, 0x58: base = 16
+            case 0x6F, 0x4F: base = 8
+            case 0x62, 0x42: base = 2
+            default: base = 0
+            }
+            if base != 0 {
+                var v: Int64 = 0
+                for i in (s + 2)..<e {
+                    let d = digit(text[i])
+                    if d < 0 || d >= base { return nil }
+                    v = v * Int64(base) + Int64(d)
+                    if v > 9007199254740992 { return nil }
+                }
+                return Double(v)
+            }
+        }
+        var i = s
+        if text[i] == 0x2B || text[i] == 0x2D { i += 1 }
+        if e - i == 8 && Array(text[i..<e]) == Array("Infinity".utf16) {
+            return text[s] == 0x2D ? -Double.infinity : Double.infinity
+        }
+        var digits = 0
+        while i < e && isDigit(text[i]) {
+            i += 1
+            digits += 1
+        }
+        if i < e && text[i] == 0x2E {
+            i += 1
+            while i < e && isDigit(text[i]) {
+                i += 1
+                digits += 1
+            }
+        }
+        if digits == 0 { return nil }
+        if i < e && (text[i] == 0x65 || text[i] == 0x45) {
+            i += 1
+            if i < e && (text[i] == 0x2B || text[i] == 0x2D) { i += 1 }
+            let x = i
+            while i < e && isDigit(text[i]) { i += 1 }
+            if i == x { return nil }
+        }
+        if i != e { return nil }
+        return Double(String(decoding: text[s..<e], as: UTF16.self))
+    }
+
+    /// JavaScript's StrWhiteSpaceChar: its white space and line terminators.
+    private static func isSpace(_ c: UInt16) -> Bool {
+        (0x09...0x0D).contains(c) || c == 0x20 || c == 0xA0 || c == 0x1680 || (0x2000...0x200A).contains(c) || c == 0x2028
+            || c == 0x2029 || c == 0x202F || c == 0x205F || c == 0x3000 || c == 0xFEFF
+    }
+
+    private static func isDigit(_ c: UInt16) -> Bool { c >= 0x30 && c <= 0x39 }
+
+    private static func digit(_ c: UInt16) -> Int {
+        switch c {
+        case 0x30...0x39: return Int(c) - 0x30
+        case 0x41...0x46: return Int(c) - 0x41 + 10
+        case 0x61...0x66: return Int(c) - 0x61 + 10
+        default: return -1
+        }
+    }
+
     /// `String(d)` in JavaScript.
     static func string(_ d: Double) -> String {
         if d.isNaN { return "NaN" }

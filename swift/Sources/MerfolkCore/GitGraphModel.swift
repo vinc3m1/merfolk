@@ -99,7 +99,8 @@ public struct GitBranch: Hashable, Sendable, CustomStringConvertible {
 
 /// The `gitGraph` settings (frontmatter `config: gitGraph:` or a directive), Mermaid's defaults when
 /// not given: `mainBranchName` (`main`), `mainBranchOrder` (0), `showBranches`, `showCommitLabel` and
-/// `rotateCommitLabel` (true), `parallelCommits` (false). The flags are read as JavaScript reads them.
+/// `rotateCommitLabel` (true), `parallelCommits` (false). The flags are read as JavaScript reads them for
+/// truth, and `mainBranchOrder` as JavaScript's `Number()` of the setting, so it may be infinite.
 @_spi(Preview)
 public struct GitGraphConfig: Hashable, Sendable, CustomStringConvertible {
     public let mainBranchName: String

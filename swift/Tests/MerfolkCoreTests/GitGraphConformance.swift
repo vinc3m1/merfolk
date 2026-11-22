@@ -53,7 +53,7 @@ enum GitGraphConformance {
                     var j: [String: JsonValue] = [:]
                     j["name"] = .string(b.name)
                     j["elementId"] = .string(b.elementId)
-                    j["order"] = (try? Json.decimal(b.order)) ?? .null
+                    j["order"] = Hooks.order(b.order)
                     if let h = b.head { j["head"] = .string(h) }
                     if let r = b.range { j["range"] = Fixtures.rangeJson(r) }
                     return .object(j)
@@ -67,7 +67,7 @@ enum GitGraphConformance {
             {
                 var j: [String: JsonValue] = [:]
                 if cfg.mainBranchName != "main" { j["mainBranchName"] = .string(cfg.mainBranchName) }
-                if cfg.mainBranchOrder != 0.0 { j["mainBranchOrder"] = (try? Json.decimal(cfg.mainBranchOrder)) ?? .null }
+                if cfg.mainBranchOrder != 0.0 { j["mainBranchOrder"] = Hooks.order(cfg.mainBranchOrder) }
                 if !cfg.showBranches { j["showBranches"] = .bool(false) }
                 if !cfg.showCommitLabel { j["showCommitLabel"] = .bool(false) }
                 if !cfg.rotateCommitLabel { j["rotateCommitLabel"] = .bool(false) }
@@ -99,13 +99,37 @@ enum GitGraphConformance {
             diff("", .object(truthyConfig(db)), strip(projection(m)), &c)
         }
 
+        /// An order: a decimal, or for one `model.json` cannot write (infinite, 10^15 or more) JavaScript's String() of it.
+        private static func order(_ d: Double) -> JsonValue {
+            if d.isFinite && abs(d) < 1e15, let j = try? Json.decimal(d) { return j }
+            return .string(JsNumber.string(d))
+        }
+
+        /// A number as families.mjs's `plain` records it: finite as a number, otherwise its String().
+        private static func plainNumber(_ d: Double) -> JsonValue { d.isFinite ? .number(JsNumber.string(d)) : .string(JsNumber.string(d)) }
+
+        /// Mermaid's `mainBranchOrder` as its branch sort reads it (`a.order - b.order`): JavaScript's
+        /// Number() of the value, recorded as `plain` records a number; a value that is NaN as it is.
+        private func sortOrder(_ v: JsonValue) -> JsonValue {
+            let d: Double?
+            switch v {
+            case .number(let t): d = JsNumber.parse(Array(t.utf16))
+            case .string(let s): d = JsNumber.parse(Array(s.utf16))
+            case .bool(let b): d = b ? 1.0 : 0.0
+            default: d = nil
+            }
+            guard let d else { return v }
+            return Hooks.plainNumber(d)
+        }
+
         /// Mermaid's settings as JavaScript reads them: its renderer tests the four flags for truth, so a
-        /// flag given as a string or a number is compared as true or false.
+        /// flag given as a string or a number is compared as true or false, and its branch sort subtracts
+        /// `mainBranchOrder`, so that is compared as a number (`sortOrder`).
         private func truthyConfig(_ db: [String: JsonValue]) -> [String: JsonValue] {
             guard case .object(let config)? = db["config"] else { return db }
             var flags: [String: JsonValue] = [:]
             for (k, v) in config {
-                flags[k] = k == "mainBranchName" || k == "mainBranchOrder" ? v : .bool(truthy(v))
+                flags[k] = k == "mainBranchName" ? v : (k == "mainBranchOrder" ? sortOrder(v) : .bool(truthy(v)))
             }
             var out = db
             out["config"] = .object(flags)
@@ -153,7 +177,7 @@ enum GitGraphConformance {
             let cfg = m.config
             let config: JsonValue = .object([
                 "mainBranchName": .string(cfg.mainBranchName),
-                "mainBranchOrder": .number(JsNumber.string(cfg.mainBranchOrder)),
+                "mainBranchOrder": Hooks.plainNumber(cfg.mainBranchOrder),
                 "parallelCommits": .bool(cfg.parallelCommits),
                 "rotateCommitLabel": .bool(cfg.rotateCommitLabel),
                 "showBranches": .bool(cfg.showBranches),

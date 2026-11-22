@@ -1457,6 +1457,13 @@ final class ConfigReader {
         return variables
     }
 
+    /// An `MF2008` info: merfolk ignores the value of the config key `name`, because `why`, between `start` and `end`.
+    func ignoredValue(_ name: String, _ why: String, _ start: Int, _ end: Int) {
+        problems.append(Problem(
+            code: .ignoredConfig, severity: .info, message: "The value of '\(name)' is ignored: \(why)", start: start, end: end
+        ))
+    }
+
     /// An `MF2008` info: merfolk does not use the config key `name`, between `start` and `end`.
     func ignored(_ name: String, _ start: Int, _ end: Int) {
         problems.append(Problem(

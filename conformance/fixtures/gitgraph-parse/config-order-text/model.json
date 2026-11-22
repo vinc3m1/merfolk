@@ -1,0 +1,178 @@
+{
+  "model": {
+    "branches": [
+      {
+        "elementId": "cluster:a",
+        "head": "1-3c6ef36",
+        "name": "a",
+        "order": 1.000,
+        "range": {
+          "end": 90,
+          "endColumn": 20,
+          "endLine": 4,
+          "start": 73,
+          "startColumn": 3,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "cluster:main",
+        "head": "0-9e3779b",
+        "name": "main",
+        "order": 2.000
+      },
+      {
+        "elementId": "cluster:b",
+        "head": "2-daa66d1",
+        "name": "b",
+        "order": 3.000,
+        "range": {
+          "end": 119,
+          "endColumn": 20,
+          "endLine": 6,
+          "start": 102,
+          "startColumn": 3,
+          "startLine": 6
+        }
+      }
+    ],
+    "commits": [
+      {
+        "branch": "main",
+        "elementId": "node:0-9e3779b",
+        "generatedId": true,
+        "id": "0-9e3779b",
+        "parents": [],
+        "range": {
+          "end": 70,
+          "endColumn": 9,
+          "endLine": 3,
+          "start": 64,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "seq": 0,
+        "type": "NORMAL"
+      },
+      {
+        "branch": "a",
+        "elementId": "node:1-3c6ef36",
+        "generatedId": true,
+        "id": "1-3c6ef36",
+        "parents": [
+          "0-9e3779b"
+        ],
+        "range": {
+          "end": 99,
+          "endColumn": 9,
+          "endLine": 5,
+          "start": 93,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "seq": 1,
+        "type": "NORMAL"
+      },
+      {
+        "branch": "b",
+        "elementId": "node:2-daa66d1",
+        "generatedId": true,
+        "id": "2-daa66d1",
+        "parents": [
+          "1-3c6ef36"
+        ],
+        "range": {
+          "end": 128,
+          "endColumn": 9,
+          "endLine": 7,
+          "start": 122,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "seq": 2,
+        "type": "NORMAL"
+      }
+    ],
+    "config": {
+      "mainBranchOrder": 2.000
+    },
+    "currentBranch": "b",
+    "direction": "LR",
+    "head": "2-daa66d1",
+    "type": "gitGraph"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 62,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 53,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 71,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 64,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 91,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 73,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 100,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 93,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 120,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 102,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 129,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 122,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    }
+  ]
+}

@@ -929,14 +929,20 @@ final class GitGraphConfigSection: ConfigSection {
                 if v.kind == ConfigValue.string {
                     mainBranchName = utf16String(v.text)
                 } else {
-                    reader.ignored("gitGraph.\(key)", map.keyStarts.checkedValue(i), map.keyEnds.checkedValue(i))
+                    reader.ignoredValue("gitGraph.\(key)", "it is not text", map.keyStarts.checkedValue(i), map.keyEnds.checkedValue(i))
                 }
             case "mainBranchOrder":
-                let d = v.kind == ConfigValue.number ? Double(utf16String(v.text)) : nil
-                if let d, !d.isNaN, !d.isInfinite {
+                // Mermaid sorts the branches on `a.order - b.order`, so JavaScript's Number() of the value.
+                let d: Double?
+                switch v.kind {
+                case ConfigValue.number, ConfigValue.string: d = JsNumber.parse(v.text)
+                case ConfigValue.bool: d = utf16String(v.text) == "true" ? 1.0 : 0.0
+                default: d = nil
+                }
+                if let d {
                     mainBranchOrder = d
                 } else {
-                    reader.ignored("gitGraph.\(key)", map.keyStarts.checkedValue(i), map.keyEnds.checkedValue(i))
+                    reader.ignoredValue("gitGraph.\(key)", "it is not a number", map.keyStarts.checkedValue(i), map.keyEnds.checkedValue(i))
                 }
             case "showBranches": showBranches = v.truthy()
             case "showCommitLabel": showCommitLabel = v.truthy()

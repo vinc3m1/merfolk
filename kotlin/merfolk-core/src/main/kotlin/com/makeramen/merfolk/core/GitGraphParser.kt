@@ -798,11 +798,20 @@ internal class GitGraphConfigSection : ConfigSection() {
                 "mainBranchName" -> if (v.kind == ConfigValue.STRING) {
                     mainBranchName = v.text
                 } else {
-                    reader.ignored("gitGraph.$key", map.keyStarts[i], map.keyEnds[i])
+                    reader.ignoredValue("gitGraph.$key", "it is not text", map.keyStarts[i], map.keyEnds[i])
                 }
                 "mainBranchOrder" -> {
-                    val d = if (v.kind == ConfigValue.NUMBER) v.text.toDoubleOrNull() else null
-                    if (d != null && !d.isNaN() && !d.isInfinite()) mainBranchOrder = d else reader.ignored("gitGraph.$key", map.keyStarts[i], map.keyEnds[i])
+                    // Mermaid sorts the branches on `a.order - b.order`, so JavaScript's Number() of the value.
+                    val d = when (v.kind) {
+                        ConfigValue.NUMBER, ConfigValue.STRING -> JsNumber.parse(v.text)
+                        ConfigValue.BOOL -> if (v.text == "true") 1.0 else 0.0
+                        else -> null
+                    }
+                    if (d != null) {
+                        mainBranchOrder = d
+                    } else {
+                        reader.ignoredValue("gitGraph.$key", "it is not a number", map.keyStarts[i], map.keyEnds[i])
+                    }
                 }
                 "showBranches" -> showBranches = v.truthy()
                 "showCommitLabel" -> showCommitLabel = v.truthy()

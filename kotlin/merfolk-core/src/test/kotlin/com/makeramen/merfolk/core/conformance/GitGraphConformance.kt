@@ -54,7 +54,7 @@ internal object GitGraphConformance : FamilyConformance {
                 val j = LinkedHashMap<String, JsonValue>()
                 j["name"] = JsonString(b.name)
                 j["elementId"] = JsonString(b.elementId)
-                j["order"] = Json.decimal(b.order)
+                j["order"] = order(b.order)
                 b.head?.let { j["head"] = JsonString(it) }
                 b.range?.let { j["range"] = Fixtures.rangeJson(it) }
                 JsonObject(j)
@@ -68,7 +68,7 @@ internal object GitGraphConformance : FamilyConformance {
         ) {
             val j = LinkedHashMap<String, JsonValue>()
             if (cfg.mainBranchName != "main") j["mainBranchName"] = JsonString(cfg.mainBranchName)
-            if (cfg.mainBranchOrder != 0.0) j["mainBranchOrder"] = Json.decimal(cfg.mainBranchOrder)
+            if (cfg.mainBranchOrder != 0.0) j["mainBranchOrder"] = order(cfg.mainBranchOrder)
             if (!cfg.showBranches) j["showBranches"] = JsonBool(false)
             if (!cfg.showCommitLabel) j["showCommitLabel"] = JsonBool(false)
             if (!cfg.rotateCommitLabel) j["rotateCommitLabel"] = JsonBool(false)
@@ -89,6 +89,27 @@ internal object GitGraphConformance : FamilyConformance {
         return JsonObject(o)
     }
 
+    /** An order: a decimal, or for one `model.json` cannot write (infinite, 10^15 or more) JavaScript's String() of it. */
+    private fun order(d: Double): JsonValue =
+        if (d.isFinite() && kotlin.math.abs(d) < 1e15) Json.decimal(d) else JsonString(JsNumber.string(d))
+
+    /** A number as families.mjs's `plain` records it: finite as a number, otherwise its String(). */
+    private fun plainNumber(d: Double): JsonValue = if (d.isFinite()) JsonNumber(JsNumber.string(d)) else JsonString(JsNumber.string(d))
+
+    /**
+     * Mermaid's `mainBranchOrder` as its branch sort reads it (`a.order - b.order`): JavaScript's
+     * Number() of the value, recorded as `plain` records a number; a value that is NaN as it is.
+     */
+    private fun sortOrder(v: JsonValue): JsonValue {
+        val d = when (v) {
+            is JsonNumber -> JsNumber.parse(v.token)
+            is JsonString -> JsNumber.parse(v.value)
+            is JsonBool -> if (v.value) 1.0 else 0.0
+            else -> null
+        } ?: return v
+        return plainNumber(d)
+    }
+
     private fun strings(list: List<String>): JsonValue = JsonArray(list.map { JsonString(it) })
 
     override fun elementIds(model: DiagramModel): List<String> = GitGraphFamily.elementIds(model as GitGraphModel)
@@ -100,13 +121,14 @@ internal object GitGraphConformance : FamilyConformance {
 
     /**
      * Mermaid's settings as JavaScript reads them: its renderer tests the four flags for truth, so a
-     * flag given as a string or a number is compared as true or false.
+     * flag given as a string or a number is compared as true or false, and its branch sort subtracts
+     * `mainBranchOrder`, so that is compared as a number ([sortOrder]).
      */
     private fun truthyConfig(db: JsonObject): JsonObject {
         val config = db.members["config"] as? JsonObject ?: return db
         val flags = LinkedHashMap<String, JsonValue>()
         for ((k, v) in config.members) {
-            flags[k] = if (k == "mainBranchName" || k == "mainBranchOrder") v else JsonBool(truthy(v))
+            flags[k] = if (k == "mainBranchName") v else if (k == "mainBranchOrder") sortOrder(v) else JsonBool(truthy(v))
         }
         val out = LinkedHashMap(db.members)
         out["config"] = JsonObject(flags)
@@ -153,7 +175,7 @@ internal object GitGraphConformance : FamilyConformance {
         val config = JsonObject(
             mapOf(
                 "mainBranchName" to JsonString(cfg.mainBranchName),
-                "mainBranchOrder" to JsonNumber(JsNumber.string(cfg.mainBranchOrder)),
+                "mainBranchOrder" to plainNumber(cfg.mainBranchOrder),
                 "parallelCommits" to JsonBool(cfg.parallelCommits),
                 "rotateCommitLabel" to JsonBool(cfg.rotateCommitLabel),
                 "showBranches" to JsonBool(cfg.showBranches),

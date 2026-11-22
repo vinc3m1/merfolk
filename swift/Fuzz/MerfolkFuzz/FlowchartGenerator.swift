@@ -39,6 +39,7 @@ enum FlowchartGenerator {
         "---\ntitle: a: b\n---\n", "---\nx: &a 1\n---\n", "---\nconfig: {flowchart: {inheritDir: true}, [\n---\n",
         "%%{init: {'themeVariables': {'lineColor': 'tomato'}, 'markdownAutoWrap': false}}%%\n", "%%{init: {bad json}}%%\n",
         "%%{init: {\"flowchart\": {\"wrappingWidth\": 40, \"rankSpacing\": 200}}}%%\n",
+        "---\nconfig:\n  pie:\n    donutHole: 0.4\n    legendPosition: left\n    highlightSlice: Dogs\n  themeVariables:\n    pieOpacity: \"0.5\"\n---\n",
     ]
     private static let headers = ["flowchart", "graph", "flowchart", "graph", "flowchart", "Flowchart", "GRAPH", "flowchart-elk", "sequenceDiagram", ""]
     private static let directions = ["TD", "TB", "BT", "LR", "RL", "TD", "LR", "", "XY", "td", "\tLR", " TB", "TD;"]
@@ -134,6 +135,10 @@ enum FlowchartGenerator {
         "info",
         "erdiagram",
         "  stateDiagram",
+        "pie showData",
+        "pie title Pets",
+        "pieX",
+        "pie",
     ]
     private static let familyStatements = [
         "participant A as Alice",
@@ -288,6 +293,55 @@ enum FlowchartGenerator {
         "",
     ]
 
+    // A pie chart's statements: sections with every kind of number and label (escapes, line breaks, entity
+    // codes, HTML attributes), titles, accessibility, the hidden YAML and directive blocks, Mermaid's rejects.
+    private static let pieStatements = [
+        "\"Dogs\" : 386",
+        "\"Cats\" : 85",
+        "'Rats' : 15",
+        "\"a\\\"b\\n\" : 1",
+        "\"\" : 0",
+        "\"neg\" : -1",
+        "\"z\" : -0",
+        "\"big\" : 123456789012345678901234567890",
+        "\"x\" : 0.5",
+        "\"y\" : 00.5",
+        "\"bad\" : 1.",
+        "\"bad\" : .5",
+        "\"e\" : 1e3",
+        "\"two\nlines\" : 2",
+        "\"a\" : 1 \"b\" : 2",
+        "\"a\" : 1;",
+        "\"a\" 1",
+        "\"unclosed : 1",
+        "\"esc\\",
+        "title Pets",
+        "title",
+        "title  a   b",
+        "titlex",
+        "accTitle: t",
+        "accTitle:",
+        "accDescr: d",
+        "accDescr {\n  a\n\n  b\n}",
+        "accDescr {",
+        "accDescr",
+        "{\n  later\n}",
+        "showData",
+        "pie",
+        "---\nhidden\n---",
+        "---",
+        "%%{ \n\"in\" : 1\n}%%",
+        "%%{",
+        "}%%",
+        "%% c",
+        "\"c\" : 3 %% after",
+        "\"<b class=\"x\">\" : 4",
+        "\"#quot;q\" : 5",
+        "\"tab\t\" :\t6",
+        "\"Dogs\" : 1",
+        "\"long\" : " + String(repeating: "9", count: 330),
+    ]
+
     // A sequence diagram's own statements, more of them than in familyStatements: every participant
     // type, create and destroy, the half arrows, notes, activations, autonumber, links, properties
     // (with deep and large JSON), details, wrap directives, entity codes and blocks nested a few deep
@@ -412,6 +466,7 @@ enum FlowchartGenerator {
         let header = c.pick(familyHeaders)
         sb += header
         let sequence = header.utf16.elementsEqual("sequenceDiagram".utf16)
+        let pie = header.hasPrefix("pie")
         if c.int(4) == 0 { sb += " " + c.pick(directions) }
         sb += c.pick(separators)
         let count = c.int(40)
@@ -424,11 +479,17 @@ enum FlowchartGenerator {
             case 2:
                 // Many of one statement, towards the participant, message and member limits.
                 let line = c.pick(familyStatements)
-                for k in 0..<c.pick(smallRepeatCounts) { sb += line + String(k) + "\n" }
+                let times = c.pick(smallRepeatCounts)
+                // A pie chart's sections, each its own label, towards the slice limit.
+                if pie {
+                    for k in 0..<times { sb += "\"s" + String(k) + "\" : " + String(k) + "\n" }
+                } else {
+                    for k in 0..<times { sb += line + String(k) + "\n" }
+                }
             case 3:
                 if sequence { sequenceBlock(&c, &sb, 0) } else { deepStates(&c, &sb) }
             default:
-                sb += sequence && c.bool() ? c.pick(sequenceStatements) : c.pick(familyStatements)
+                sb += sequence && c.bool() ? c.pick(sequenceStatements) : pie && c.int(4) != 0 ? c.pick(pieStatements) : c.pick(familyStatements)
             }
             sb += c.pick(separators)
         }

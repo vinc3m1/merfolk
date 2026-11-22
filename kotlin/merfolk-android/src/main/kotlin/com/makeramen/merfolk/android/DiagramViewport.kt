@@ -260,8 +260,8 @@ public class DiagramViewport {
     public val maxScrollY: Double get() = if (overflowsVertically) scaledHeight - viewHeight else 0.0
 
     /** The scroll position matching the pan: 0 at the left (top) edge, [maxScrollX] at the right. */
-    public val scrollX: Double get() = if (overflowsHorizontally) -panX else 0.0
-    public val scrollY: Double get() = if (overflowsVertically) -panY else 0.0
+    public val scrollX: Double get() = if (overflowsHorizontally) 0.0 - panX else 0.0
+    public val scrollY: Double get() = if (overflowsVertically) 0.0 - panY else 0.0
 
     /**
      * The zoom a double tap goes to: the next of [fitZoom], [readableZoom] and twice [readableZoom]

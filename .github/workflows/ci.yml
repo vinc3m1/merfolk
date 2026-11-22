@@ -116,7 +116,8 @@ jobs:
           -quiet
 
       # The public interface in swift/api/ must match the code (tools/swift-api-dump.sh rewrites it).
-      # A different Xcode can change the text without an API change; then regenerate and commit.
+      # The text depends on the Xcode, so the script builds with the one in swift/api/TOOLCHAIN
+      # (/Applications/Xcode_<version>.app) and warns and skips when the runner does not have it.
       - name: Public API dump is up to date
         run: tools/swift-api-dump.sh --check
 

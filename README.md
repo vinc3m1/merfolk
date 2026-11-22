@@ -150,7 +150,7 @@ Anything else, such as subgraphs, `classDef`, `style`, other shapes, `&`, or oth
 | iOS Simulator build | `xcodebuild build -scheme Merfolk-Package -destination 'generic/platform=iOS Simulator'` |
 | Demo apps | `kotlin/demo` (Gradle module `:demo`), `swift/Demo/MerfolkDemo.xcodeproj` |
 
-**Public API.** The public API is recorded in `kotlin/*/api/*.api` and `swift/api/*.swiftinterface`, and CI fails when the code no longer matches them, so every API change shows in review. After an intended change, run `cd kotlin && ./gradlew updateKotlinAbi` or `tools/swift-api-dump.sh` and commit the result.
+**Public API.** The public API is recorded in `kotlin/*/api/*.api` and `swift/api/*.swiftinterface`, and CI fails when the code no longer matches them, so every API change shows in review. After an intended change, run `cd kotlin && ./gradlew updateKotlinAbi` or `tools/swift-api-dump.sh` and commit the result. The Swift dump depends on the Xcode that made it (recorded in `swift/api/TOOLCHAIN`); the check skips with a warning under another Xcode.
 
 Releasing: [docs/RELEASING.md](docs/RELEASING.md). Changes: [CHANGELOG.md](CHANGELOG.md).
 

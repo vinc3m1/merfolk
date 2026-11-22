@@ -103,6 +103,47 @@ struct ViewportStateTests {
         window.isHidden = true
     }
 
+    @Test func aNonFiniteSnapshotOrZoomIsIgnored() async throws {
+        let (view, window) = try await support.ready(Self.wide)
+        let renders = view.renderCount
+        let offset = view.scrollView.contentOffset
+        let bad: [MermaidViewportSnapshot] = [
+            MermaidViewportSnapshot(scale: .nan, center: CGPoint(x: 10, y: 10)),
+            MermaidViewportSnapshot(scale: 2, center: CGPoint(x: CGFloat.nan, y: 0)),
+            MermaidViewportSnapshot(scale: 2, center: CGPoint(x: 0, y: CGFloat.infinity)),
+            MermaidViewportSnapshot(scale: 0, center: .zero),
+            MermaidViewportSnapshot(scale: -1, center: .zero),
+        ]
+        for snapshot in bad {
+            view.restoreViewport(snapshot)
+            window.layoutIfNeeded()
+            #expect(close(view.zoomScale, Self.floor), "\(snapshot)")
+            #expect(view.scrollView.contentOffset == offset)
+            #expect(!view.isTransformed)
+        }
+        view.setZoomScale(.nan, animated: false)
+        #expect(close(view.zoomScale, Self.floor))
+        #expect(!view.isTransformed)
+        // An infinite scale is a valid ask: it clamps to the largest zoom.
+        view.restoreViewport(MermaidViewportSnapshot(scale: .infinity, center: CGPoint(x: 10, y: 10)))
+        #expect(close(view.zoomScale, 4))
+        #expect(view.renderCount == renders, "no re-layout")
+        window.isHidden = true
+
+        // Before a diagram: nothing waits, and a NaN zoom does not replace a waiting one.
+        let early = MermaidUIView()
+        early.restoreViewport(MermaidViewportSnapshot(scale: .nan, center: .zero))
+        #expect(early.viewportSnapshot == nil)
+        early.setZoomScale(2, animated: false)
+        early.setZoomScale(.nan, animated: false)
+        early.setSource(Self.wide)
+        let window2 = support.host(early)
+        #expect(await support.waitUntil { early.diagram != nil })
+        window2.layoutIfNeeded()
+        #expect(close(early.zoomScale, 2))
+        window2.isHidden = true
+    }
+
     // MARK: SwiftUI
 
     struct Host: View {
@@ -187,6 +228,15 @@ struct ViewportStateTests {
         #expect(close(restored.x, centre.x, 0.5) && close(restored.y, centre.y, 0.5), "\(restored) vs \(centre)")
         #expect(await support.waitUntil { second.isTransformed })
         window2.isHidden = true
+    }
+
+    @Test func theSwiftUIStateDropsANonFiniteSnapshot() {
+        let state = MermaidViewportState(restoring: MermaidViewportSnapshot(scale: .nan, center: .zero))
+        #expect(state.snapshot == nil)
+        state.restore(MermaidViewportSnapshot(scale: 2, center: CGPoint(x: CGFloat.infinity, y: 0)))
+        #expect(state.snapshot == nil)
+        state.zoom(to: .nan)
+        #expect(!state.isTransformed)
     }
 
     @Test func aViewMadeAgainGetsTheZoomBack() async throws {

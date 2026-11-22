@@ -409,8 +409,9 @@ public final class MermaidViewportState: ObservableObject {
     private var detachedSource: String?
 
     /// A state at the initial fit, or one that puts `snapshot` back once the diagram is on screen.
+    /// A snapshot whose scale is not above 0 or whose centre is not finite is dropped.
     public init(restoring snapshot: MermaidViewportSnapshot? = nil) {
-        pendingRestore = snapshot
+        pendingRestore = snapshot.flatMap { $0.isValid ? $0 : nil }
     }
 
     /// Back to the initial fit: the rest scale, centred on the diagram's first node, clamped.
@@ -423,8 +424,9 @@ public final class MermaidViewportState: ObservableObject {
 
     /// Zooms to `scale` view points per diagram point, clamped to the pinch range, about the centre of
     /// the view. Before the diagram is on screen, applied (without animation) once it is. Nothing
-    /// happens with zoom off (`.mermaidZoom(false)`).
+    /// happens with zoom off (`.mermaidZoom(false)`), or for NaN.
     public func zoom(to scale: CGFloat, animated: Bool = false) {
+        guard !scale.isNaN else { return }
         guard let view else {
             pendingZoom = scale
             return
@@ -433,7 +435,9 @@ public final class MermaidViewportState: ObservableObject {
     }
 
     /// Puts a saved ``snapshot`` back, clamped: now if the diagram is on screen, else once it is.
+    /// A snapshot whose scale is not above 0 or whose centre is not finite does nothing.
     public func restore(_ snapshot: MermaidViewportSnapshot) {
+        guard snapshot.isValid else { return }
         guard let view else {
             pendingRestore = snapshot
             pendingZoom = nil

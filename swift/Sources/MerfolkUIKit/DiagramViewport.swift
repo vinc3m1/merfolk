@@ -37,6 +37,10 @@ public struct MermaidViewportSnapshot: Hashable, Sendable, Codable {
         self.scale = scale
         self.center = center
     }
+
+    /// A scale above 0 and a finite centre. A restore drops anything else (a corrupt or hand-built
+    /// snapshot): a NaN would reach the scroll view's zoom and offset, which UIKit rejects.
+    package var isValid: Bool { scale > 0 && center.x.isFinite && center.y.isFinite }
 }
 
 /// The inner scroll view. Horizontal pans scroll with deceleration; a pan it should not take never
@@ -404,9 +408,10 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     // MARK: Zooming and scrolling
 
     /// Zooms to `scale` (clamped to the pinch range) about the view's centre. True when it zoomed.
-    /// Before the views are set up for a diagram, it waits for them (``pending``).
+    /// Before the views are set up for a diagram, it waits for them (``pending``). NaN does nothing.
     @discardableResult
     func setZoom(_ scale: CGFloat, animated: Bool) -> Bool {
+        guard !scale.isNaN else { return false }
         guard levels != nil else {
             pending = .zoom(scale)
             return false
@@ -556,8 +561,10 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
         settle()
     }
 
-    /// Puts `snapshot` back now if a diagram is set up, else at the next set-up that has one.
+    /// Puts `snapshot` back now if a diagram is set up, else at the next set-up that has one. An
+    /// invalid snapshot (``MermaidViewportSnapshot/isValid``) does nothing.
     func restore(_ snapshot: MermaidViewportSnapshot) {
+        guard snapshot.isValid else { return }
         pending = .restore(snapshot)
         if levels != nil {
             applyPending()

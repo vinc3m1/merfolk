@@ -219,7 +219,7 @@ public final class MermaidUIView: UIView {
 
     /// Zooms to `scale` view points per diagram point, clamped to the pinch range, about the centre.
     /// Before a diagram is on screen, it is applied (without animation) once one is; a new source
-    /// that does not continue the last drops it. Nothing happens with ``isZoomEnabled`` off.
+    /// that does not continue the last drops it. Nothing happens with ``isZoomEnabled`` off, or for NaN.
     public func setZoomScale(_ scale: CGFloat, animated: Bool) {
         zoom.setZoom(scale, animated: animated)
     }
@@ -234,7 +234,8 @@ public final class MermaidUIView: UIView {
 
     /// Puts a ``viewportSnapshot`` back, clamped to this view's zoom range and edges: now if a diagram
     /// is on screen, else once one is (a new source that does not continue the last drops it).
-    /// Nothing happens with ``isZoomEnabled`` off. No re-layout either way.
+    /// Nothing happens with ``isZoomEnabled`` off, or for a snapshot whose scale is not above 0 or
+    /// whose centre is not finite. No re-layout either way.
     public func restoreViewport(_ snapshot: MermaidViewportSnapshot) {
         zoom.restore(snapshot)
     }

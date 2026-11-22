@@ -1,0 +1,25 @@
+{
+  "diagramType": "timeline",
+  "direction": "LR",
+  "sections": [
+    "Empty",
+    "Work"
+  ],
+  "tasks": [
+    {
+      "events": [
+        "Plan"
+      ],
+      "section": "",
+      "task": "Kickoff "
+    },
+    {
+      "events": [
+        "Code ",
+        "Test"
+      ],
+      "section": "Work",
+      "task": "Build "
+    }
+  ]
+}

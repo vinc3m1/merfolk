@@ -1,0 +1,94 @@
+{
+  "model": {
+    "actors": [
+      "Me"
+    ],
+    "sections": [
+      "A"
+    ],
+    "tasks": [
+      {
+        "elementId": "task:0",
+        "name": "Task",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 116,
+          "endColumn": 16,
+          "endLine": 4,
+          "start": 105,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "score": "4",
+        "section": "A"
+      }
+    ],
+    "themeVariables": [
+      {
+        "name": "fillType0",
+        "range": {
+          "end": 51,
+          "endColumn": 52,
+          "endLine": 1,
+          "start": 42,
+          "startColumn": 43,
+          "startLine": 1
+        },
+        "value": "#ffd8a8"
+      },
+      {
+        "name": "textColor",
+        "range": {
+          "end": 75,
+          "endColumn": 76,
+          "endLine": 1,
+          "start": 66,
+          "startColumn": 67,
+          "startLine": 1
+        },
+        "value": "#123456"
+      }
+    ],
+    "type": "journey"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 89,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 81,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 101,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 91,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 117,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 105,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    }
+  ]
+}

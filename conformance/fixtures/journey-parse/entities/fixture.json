@@ -1,0 +1,12 @@
+{
+  "description": "Entities (#amp;) are text, not comments, as Mermaid's encodeEntities hides them before lexing; actors sort as Mermaid's database holds them (encoded).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

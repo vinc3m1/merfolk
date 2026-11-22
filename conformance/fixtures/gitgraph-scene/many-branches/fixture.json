@@ -1,0 +1,10 @@
+{
+  "description": "Thirteen branches: commit colours cycle through seven palette slots after the main branch, branch labels through eleven.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "scene",
+    "estimate"
+  ]
+}

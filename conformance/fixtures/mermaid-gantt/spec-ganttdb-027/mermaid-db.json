@@ -1,0 +1,10 @@
+{
+  "axisFormat": "",
+  "dateFormat": "YYYYMMDD",
+  "diagramType": "gantt",
+  "sections": [],
+  "tasks": [],
+  "tasksError": "Invalid date:202304",
+  "todayMarker": "",
+  "weekday": "sunday"
+}

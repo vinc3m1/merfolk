@@ -290,7 +290,9 @@ class TestTextMeasurerTest {
             val maxWidth = (next(8) * 500).toDouble()
             val m = measurer.measure(TextRequest(text.toString(), 1000.0, maxWidth, spans = spans, reportBreaks = true))
             val expected = m.lines.map { Span(it.start, it.end, it.width) }
-            assertEquals(expected, rewrap(m.breaks!!, maxWidth), "case $case: \"$text\" at $maxWidth")
+            // A word wider than maxWidth widens the fill to it (TextRequest.breakWords false).
+            val fill = maxOf(maxWidth, LabelWrap.widestWord(m.breaks!!))
+            assertEquals(expected, rewrap(m.breaks!!, fill), "case $case: \"$text\" at $maxWidth")
         }
     }
 

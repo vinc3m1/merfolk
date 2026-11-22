@@ -1,10 +1,13 @@
 // The one place that knows every diagram family: internal. Port changes line by line to Families.kt.
 //
 // Each family has its own entry points in its own file (FlowParser and the flowchart's planner and
-// scene for flowcharts; SequenceFamily.swift, StateFamily.swift, ClassFamily.swift and ErFamily.swift
-// for the others), and its model in its own file (FlowchartModel.swift, SequenceModel.swift,
-// StateModel.swift, ClassModel.swift, ErModel.swift). Everything is wired here and in DiagramModel
-// already, so a family adds code to its own files and never edits this one.
+// scene for flowcharts; SequenceFamily.swift, StateFamily.swift, ClassFamily.swift, ErFamily.swift,
+// PieFamily.swift, GanttFamily.swift, MindmapFamily.swift, TimelineFamily.swift, GitGraphFamily.swift,
+// JourneyFamily.swift and QuadrantFamily.swift for the others), and its model in its own file
+// (FlowchartModel.swift, SequenceModel.swift, StateModel.swift, ClassModel.swift, ErModel.swift,
+// PieModel.swift, GanttModel.swift, MindmapModel.swift, TimelineModel.swift, GitGraphModel.swift,
+// JourneyModel.swift, QuadrantModel.swift). Everything is wired here and in DiagramModel, so a family adds
+// code to its own files and a line here.
 
 enum Families {
     /// Parses `source`: the source length limit, Mermaid's preprocessing, Mermaid's detectType, then
@@ -36,6 +39,27 @@ enum Families {
         case .er:
             context = ParseContext(source, mode, limits, control, src, detected)
             result = ErFamily.parse(context)
+        case .pie:
+            context = ParseContext(source, mode, limits, control, src, detected)
+            result = PieFamily.parse(context)
+        case .gantt:
+            context = ParseContext(source, mode, limits, control, src, detected)
+            result = GanttFamily.parse(context)
+        case .mindmap:
+            context = ParseContext(source, mode, limits, control, src, detected)
+            result = MindmapFamily.parse(context)
+        case .timeline:
+            context = ParseContext(source, mode, limits, control, src, detected)
+            result = TimelineFamily.parse(context)
+        case .gitGraph:
+            context = ParseContext(source, mode, limits, control, src, detected)
+            result = GitGraphFamily.parse(context)
+        case .journey:
+            context = ParseContext(source, mode, limits, control, src, detected)
+            result = JourneyFamily.parse(context)
+        case .quadrant:
+            context = ParseContext(source, mode, limits, control, src, detected)
+            result = QuadrantFamily.parse(context)
         case nil:
             // The type's own config key, if it has one, is where its settings would be.
             let id = detected.mermaidId
@@ -51,10 +75,10 @@ enum Families {
         return parser.faulted ? nil : result
     }
 
-    /// The scene for `model`: `Merfolk.scene`'s work, by family.
+    /// The scene for `model`: `Merfolk.scene`'s work, by family. `now` is the host's clock, for Gantt charts.
     static func scene(
         _ model: DiagramModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
-        policy: LayoutPolicy, prior: AdaptationDecision?
+        policy: LayoutPolicy, prior: AdaptationDecision?, now: Double? = nil
     ) -> SceneResult {
         switch model {
         case .flowchart(let m): flowchartScene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
@@ -62,6 +86,14 @@ enum Families {
         case .state(let m): StateFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
         case .classDiagram(let m): ClassFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
         case .er(let m): ErFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
+        case .pie(let m): PieFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
+        case .gantt(let m):
+            GanttFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior, now: now)
+        case .mindmap(let m): MindmapFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
+        case .timeline(let m): TimelineFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
+        case .gitGraph(let m): GitGraphFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
+        case .journey(let m): JourneyFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
+        case .quadrant(let m): QuadrantFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
         }
     }
 
@@ -73,6 +105,13 @@ enum Families {
         case .state(let m): StateFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
         case .classDiagram(let m): ClassFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
         case .er(let m): ErFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
+        case .pie(let m): PieFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
+        case .gantt(let m): GanttFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
+        case .mindmap(let m): MindmapFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
+        case .timeline(let m): TimelineFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
+        case .gitGraph(let m): GitGraphFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
+        case .journey(let m): JourneyFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
+        case .quadrant(let m): QuadrantFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
         }
     }
 
@@ -93,6 +132,15 @@ enum Families {
         case .state(let m): .state(StateFamily.withDirection(m, direction))
         case .classDiagram(let m): .classDiagram(ClassFamily.withDirection(m, direction))
         case .er(let m): .er(ErFamily.withDirection(m, direction))
+        // A pie chart has no direction, so the session never holds one for it.
+        case .pie: model
+        case .gantt(let m): .gantt(GanttFamily.withDirection(m, direction))
+        case .mindmap(let m): .mindmap(MindmapFamily.withDirection(m, direction))
+        case .timeline(let m): .timeline(TimelineFamily.withDirection(m, direction))
+        case .gitGraph(let m): .gitGraph(GitGraphFamily.withDirection(m, direction))
+        // Nor do user journeys and quadrant charts.
+        case .journey: model
+        case .quadrant: model
         }
     }
 
@@ -104,12 +152,21 @@ enum Families {
         case .state: StateFamily.supported
         case .classDiagram: ClassFamily.supported
         case .er: ErFamily.supported
+        case .pie: PieFamily.supported
+        case .gantt: GanttFamily.supported
+        case .mindmap: MindmapFamily.supported
+        case .timeline: TimelineFamily.supported
+        case .gitGraph: GitGraphFamily.supported
+        case .journey: JourneyFamily.supported
+        case .quadrant: QuadrantFamily.supported
         }
     }
 
     /// Every family's own diagnostic codes, in registry order (the shared ones are in `DiagnosticCode.all` first).
     static var familyCodes: [DiagnosticCode] {
-        SequenceFamily.codes + StateFamily.codes + ClassFamily.codes + ErFamily.codes
+        SequenceFamily.codes + StateFamily.codes + ClassFamily.codes + ErFamily.codes + PieFamily.codes
+            + GanttFamily.codes + MindmapFamily.codes + TimelineFamily.codes + GitGraphFamily.codes + JourneyFamily.codes
+            + QuadrantFamily.codes
     }
 
     /// The flowchart's stages 3 to 5: the planner, then the scene builder.

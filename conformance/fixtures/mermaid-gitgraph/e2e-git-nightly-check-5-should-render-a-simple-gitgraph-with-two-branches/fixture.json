@@ -1,0 +1,16 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/nightly-check/77-should-show-branch-lines-when-showbranches-is-true-default.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/nightly-check/78-should-hide-branch-lines-when-showbranches-is-false.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/nightly-check/79-should-show-commit-labels-when-showcommitlabel-is-true-default.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/nightly-check/80-should-hide-commit-labels-when-showcommitlabel-is-false.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/nightly-check/82-should-hide-both-branches-and-commit-labels-when-both-directives-are-false.mmd (frontmatter removed)"
+  ],
+  "description": "Default-orientation gitgraph where a develop branch diverges from main and is never merged back, the default-orientation counterpart of the vertical two-branches-without-merge test.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/nightly-check/5-should-render-a-simple-gitgraph-with-two-branches.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "diagramType": "timeline",
+  "direction": "LR",
+  "sections": [
+    "Go to work"
+  ],
+  "tasks": [
+    {
+      "events": [
+        "first step ",
+        "second step",
+        "third step"
+      ],
+      "section": "Go to work",
+      "task": "1930 "
+    },
+    {
+      "events": [
+        "fourth step ",
+        "fifth step"
+      ],
+      "section": "Go to work",
+      "task": "1940 "
+    }
+  ],
+  "title": "My day"
+}

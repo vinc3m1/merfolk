@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected ':' and the task's data after 'A', found ':'",
+      "range": {
+        "end": 13,
+        "endColumn": 8,
+        "endLine": 2,
+        "start": 12,
+        "startColumn": 7,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected ':' and the task's data after 'A', found ':'",
+      "range": {
+        "end": 13,
+        "endColumn": 8,
+        "endLine": 2,
+        "start": 12,
+        "startColumn": 7,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

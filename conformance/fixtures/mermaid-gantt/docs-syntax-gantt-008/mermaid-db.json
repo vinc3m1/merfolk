@@ -1,0 +1,40 @@
+{
+  "axisFormat": "",
+  "dateFormat": " YYYY-MM-DD",
+  "diagramType": "gantt",
+  "sections": [
+    "Section"
+  ],
+  "tasks": [
+    {
+      "endTime": 1391126400000,
+      "id": "a1",
+      "order": 0,
+      "processed": true,
+      "section": "Section",
+      "startTime": 1388534400000,
+      "task": "A task           "
+    },
+    {
+      "endTime": 1392336000000,
+      "id": "a2",
+      "order": 1,
+      "processed": true,
+      "section": "Section",
+      "startTime": 1390176000000,
+      "task": "Another task     "
+    },
+    {
+      "endTime": 1393718400000,
+      "id": "a3",
+      "order": 2,
+      "processed": true,
+      "section": "Section",
+      "startTime": 1391990400000,
+      "task": "Another one      "
+    }
+  ],
+  "title": "A Gantt Diagram",
+  "todayMarker": "",
+  "weekday": "sunday"
+}

@@ -1,0 +1,49 @@
+{
+  "axisFormat": "",
+  "dateFormat": "x",
+  "diagramType": "gantt",
+  "sections": [
+    "testa1",
+    "testa2"
+  ],
+  "tasks": [
+    {
+      "endTime": 20,
+      "id": "id1",
+      "order": 0,
+      "processed": true,
+      "section": "testa1",
+      "startTime": 0,
+      "task": "test1 "
+    },
+    {
+      "endTime": 25,
+      "id": "id2",
+      "order": 1,
+      "processed": true,
+      "section": "testa1",
+      "startTime": 20,
+      "task": "test2 "
+    },
+    {
+      "endTime": 30,
+      "id": "id3",
+      "order": 2,
+      "processed": true,
+      "section": "testa2",
+      "startTime": 20,
+      "task": "test3 "
+    },
+    {
+      "endTime": 35,
+      "id": "id4",
+      "order": 3,
+      "processed": true,
+      "section": "testa2",
+      "startTime": 30,
+      "task": "test4 "
+    }
+  ],
+  "todayMarker": "",
+  "weekday": "sunday"
+}

@@ -307,7 +307,9 @@ struct TestTextMeasurerTests {
             }
             let maxWidth = Double(next(8) * 500)
             let m = measurer.measure(TextRequest(text, size: 1000, maxWidth: maxWidth, spans: styled, reportBreaks: true))
-            #expect(rewrap(m.breaks ?? [], maxWidth) == spans(m), "case \(c): \"\(text)\" at \(maxWidth)")
+            // A word wider than maxWidth widens the fill to it (TextRequest.breakWords false).
+            let fill = max(maxWidth, LabelWrap.widestWord(m.breaks ?? []))
+            #expect(rewrap(m.breaks ?? [], fill) == spans(m), "case \(c): \"\(text)\" at \(maxWidth)")
         }
     }
 

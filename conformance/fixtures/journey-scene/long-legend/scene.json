@@ -1,0 +1,590 @@
+{
+  "accessibility": {
+    "description": null,
+    "title": "A legend that grows the margin"
+  },
+  "elements": [
+    {
+      "accessibilityLabel": "Task one with a long name that wraps in its box, score 3, A very long actor name that goes well past the width the legend allows for one line and Short",
+      "accessibilityOrder": 0,
+      "bounds": {
+        "height": 348.000,
+        "width": 150.000,
+        "x": 498.600,
+        "y": 127.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 50.000,
+          "width": 150.000,
+          "x": 498.600,
+          "y": 135.000
+        },
+        "cornerRadius": 3.000,
+        "type": "roundedRect"
+      },
+      "id": "task:0",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 191,
+        "endColumn": 145,
+        "endLine": 3,
+        "start": 49,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "accessibilityLabel": "Actor: A very long actor name that goes well past the width the legend allows for one line",
+      "accessibilityOrder": 1,
+      "bounds": {
+        "height": 40.300,
+        "width": 385.600,
+        "x": 13.000,
+        "y": 78.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 40.300,
+          "width": 385.600,
+          "x": 13.000,
+          "y": 78.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "actor:A very long actor name that goes well past the width the legend allows for one line",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 191,
+        "endColumn": 145,
+        "endLine": 3,
+        "start": 49,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "accessibilityLabel": "Actor: Short",
+      "accessibilityOrder": 2,
+      "bounds": {
+        "height": 20.300,
+        "width": 79.000,
+        "x": 13.000,
+        "y": 118.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 20.300,
+          "width": 79.000,
+          "x": 13.000,
+          "y": 118.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "actor:Short",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 191,
+        "endColumn": 145,
+        "endLine": 3,
+        "start": 49,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    }
+  ],
+  "height": 485.000,
+  "ops": [
+    {
+      "element": "actor:A very long actor name that goes well past the width the legend allows for one line",
+      "op": "group",
+      "ops": [
+        {
+          "centerX": 20.000,
+          "centerY": 85.000,
+          "fill": {
+            "literal": "#8fbc8fff"
+          },
+          "op": "ellipse",
+          "radiusX": 7.000,
+          "radiusY": 7.000,
+          "stroke": {
+            "color": {
+              "literal": "#000000ff"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 348.600,
+            "x": 50.000,
+            "y": 80.800
+          },
+          "color": {
+            "token": "textColor"
+          },
+          "lines": [
+            {
+              "baseline": 92.000,
+              "end": 46,
+              "start": 0,
+              "width": 348.600,
+              "x": 50.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "A very long actor name that goes well past the",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 277.200,
+            "x": 50.000,
+            "y": 100.800
+          },
+          "color": {
+            "token": "textColor"
+          },
+          "lines": [
+            {
+              "baseline": 112.000,
+              "end": 36,
+              "start": 0,
+              "width": 277.200,
+              "x": 50.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "width the legend allows for one line",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "actor:Short",
+      "op": "group",
+      "ops": [
+        {
+          "centerX": 20.000,
+          "centerY": 125.000,
+          "fill": {
+            "literal": "#7cfc00ff"
+          },
+          "op": "ellipse",
+          "radiusX": 7.000,
+          "radiusY": 7.000,
+          "stroke": {
+            "color": {
+              "literal": "#000000ff"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 42.000,
+            "x": 50.000,
+            "y": 120.800
+          },
+          "color": {
+            "token": "textColor"
+          },
+          "lines": [
+            {
+              "baseline": 132.000,
+              "end": 5,
+              "start": 0,
+              "width": 42.000,
+              "x": 50.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Short",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "task:0",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 573.600,
+              "y": 135.000
+            },
+            {
+              "cmd": "L",
+              "x": 573.600,
+              "y": 475.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "textColor"
+            },
+            "dash": [
+              4.000,
+              2.000
+            ],
+            "width": 1.000
+          }
+        },
+        {
+          "centerX": 573.600,
+          "centerY": 385.000,
+          "fill": {
+            "literal": "#fff8dcff"
+          },
+          "op": "ellipse",
+          "radiusX": 15.000,
+          "radiusY": 15.000,
+          "stroke": {
+            "color": {
+              "literal": "#999999ff"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "centerX": 568.600,
+          "centerY": 380.000,
+          "fill": {
+            "literal": "#666666ff"
+          },
+          "op": "ellipse",
+          "radiusX": 1.500,
+          "radiusY": 1.500,
+          "stroke": {
+            "color": {
+              "literal": "#666666ff"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "centerX": 578.600,
+          "centerY": 380.000,
+          "fill": {
+            "literal": "#666666ff"
+          },
+          "op": "ellipse",
+          "radiusX": 1.500,
+          "radiusY": 1.500,
+          "stroke": {
+            "color": {
+              "literal": "#666666ff"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 568.600,
+              "y": 392.000
+            },
+            {
+              "cmd": "L",
+              "x": 578.600,
+              "y": 392.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "literal": "#666666ff"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "cornerRadius": 3.000,
+          "fill": {
+            "token": "fillType0"
+          },
+          "height": 50.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "literal": "#666666ff"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 150.000,
+          "x": 498.600,
+          "y": 135.000
+        },
+        {
+          "centerX": 512.600,
+          "centerY": 135.000,
+          "fill": {
+            "literal": "#8fbc8fff"
+          },
+          "op": "ellipse",
+          "radiusX": 7.000,
+          "radiusY": 7.000,
+          "stroke": {
+            "color": {
+              "literal": "#000000ff"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "centerX": 522.600,
+          "centerY": 135.000,
+          "fill": {
+            "literal": "#7cfc00ff"
+          },
+          "op": "ellipse",
+          "radiusX": 7.000,
+          "radiusY": 7.000,
+          "stroke": {
+            "color": {
+              "literal": "#000000ff"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "box": {
+            "height": 52.500,
+            "width": 121.800,
+            "x": 512.700,
+            "y": 135.000
+          },
+          "color": {
+            "token": "textColor"
+          },
+          "lines": [
+            {
+              "baseline": 146.200,
+              "end": 16,
+              "start": 0,
+              "width": 113.400,
+              "x": 516.900
+            },
+            {
+              "baseline": 163.700,
+              "end": 31,
+              "start": 16,
+              "width": 109.200,
+              "x": 519.000
+            },
+            {
+              "baseline": 181.200,
+              "end": 47,
+              "start": 31,
+              "width": 121.800,
+              "x": 512.700
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Task one with a long name that wraps in its box",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "box": {
+        "height": 35.000,
+        "width": 508.200,
+        "x": 498.600,
+        "y": 27.600
+      },
+      "color": {
+        "token": "textColor"
+      },
+      "lines": [
+        {
+          "baseline": 50.000,
+          "end": 30,
+          "start": 0,
+          "width": 508.200,
+          "x": 498.600
+        }
+      ],
+      "op": "text",
+      "size": 28.000,
+      "text": "A legend that grows the margin",
+      "weight": 700
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 498.600,
+          "y": 225.000
+        },
+        {
+          "cmd": "L",
+          "x": 694.600,
+          "y": 225.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "textColor"
+        },
+        "dash": [],
+        "width": 4.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 674.600,
+          "y": 217.000
+        },
+        {
+          "cmd": "L",
+          "x": 674.600,
+          "y": 233.000
+        },
+        {
+          "cmd": "L",
+          "x": 698.600,
+          "y": 225.000
+        },
+        {
+          "cmd": "Z"
+        }
+      ],
+      "fill": {
+        "token": "textColor"
+      },
+      "op": "path",
+      "stroke": null
+    }
+  ],
+  "palettes": {
+    "dark": {
+      "background": "#333333ff",
+      "bkgColorArray[0]": "#1e1a2eff",
+      "bkgColorArray[10]": "#1e1a2eff",
+      "bkgColorArray[11]": "#1e1a2eff",
+      "bkgColorArray[1]": "#1e1a2eff",
+      "bkgColorArray[2]": "#1e1a2eff",
+      "bkgColorArray[3]": "#1e1a2eff",
+      "bkgColorArray[4]": "#1e1a2eff",
+      "bkgColorArray[5]": "#1e1a2eff",
+      "bkgColorArray[6]": "#1e1a2eff",
+      "bkgColorArray[7]": "#1e1a2eff",
+      "bkgColorArray[8]": "#1e1a2eff",
+      "bkgColorArray[9]": "#1e1a2eff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#1e1a2eff",
+      "edgeLabelBackground": "#474949ff",
+      "erEdgeLabelBackground": "#16141fff",
+      "fillType0": "#701a75ff",
+      "fillType1": "#134e4aff",
+      "fillType2": "#7c2d12ff",
+      "fillType3": "#581c87ff",
+      "fillType4": "#14532dff",
+      "fillType5": "#4c1d95ff",
+      "fillType6": "#7f1d1dff",
+      "lineColor": "#ccccccff",
+      "mainBkg": "#111113ff",
+      "nodeBorder": "#ffffffff",
+      "nodeTextColor": "#e0dfdfff",
+      "shadowColor": "#0000003d",
+      "textColor": "#ccccccff",
+      "titleColor": "#dfe0e0ff"
+    },
+    "light": {
+      "background": "#ffffffff",
+      "bkgColorArray[0]": "#fdf4ffff",
+      "bkgColorArray[10]": "#f0f9ffff",
+      "bkgColorArray[11]": "#fff1f2ff",
+      "bkgColorArray[1]": "#f0fdfaff",
+      "bkgColorArray[2]": "#fff7edff",
+      "bkgColorArray[3]": "#ecfeffff",
+      "bkgColorArray[4]": "#f0fdf4ff",
+      "bkgColorArray[5]": "#f5f3ffff",
+      "bkgColorArray[6]": "#fef2f2ff",
+      "bkgColorArray[7]": "#fefce8ff",
+      "bkgColorArray[8]": "#eef2ffff",
+      "bkgColorArray[9]": "#f7fee7ff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#f9f9fbff",
+      "edgeLabelBackground": "#ccccccff",
+      "erEdgeLabelBackground": "#ffffffff",
+      "fillType0": "#fdf4ffff",
+      "fillType1": "#f0fdfaff",
+      "fillType2": "#fff7edff",
+      "fillType3": "#ecfeffff",
+      "fillType4": "#f0fdf4ff",
+      "fillType5": "#f5f3ffff",
+      "fillType6": "#fef2f2ff",
+      "lineColor": "#000000ff",
+      "mainBkg": "#ffffffff",
+      "nodeBorder": "#28253dff",
+      "nodeTextColor": "#28253dff",
+      "shadowColor": "#0000000f",
+      "textColor": "#28253dff",
+      "titleColor": "#000000ff"
+    }
+  },
+  "report": {
+    "adaptations": [],
+    "measurerFallback": false
+  },
+  "width": 1016.800
+}

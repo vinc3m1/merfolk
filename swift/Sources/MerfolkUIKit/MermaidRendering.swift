@@ -42,8 +42,9 @@ public enum MermaidAdaptation: Hashable, Sendable {
     /// long labels wrapped narrower, and a left-to-right (or right-to-left) flowchart drawn top to
     /// bottom (or bottom to top) when that is what makes it fit; a sequence diagram without its
     /// bottom row of participants (the top row stays in sight while it scrolls), wrapped and packed
-    /// closer. Node and edge sets, labels, shapes, subgraphs and the directions written inside them
-    /// never change. The default.
+    /// closer; a Gantt chart on a phone with its task names in a column that stays in sight while the
+    /// timeline scrolls sideways. Node and edge sets, labels, shapes, subgraphs and the directions
+    /// written inside them never change. The default.
     case adaptive
 
     /// As the source asks, at any width: a wide diagram pans (``MermaidFit/readable``) or shrinks
@@ -70,22 +71,54 @@ public enum MermaidAdaptationKind: String, Hashable, Sendable, CaseIterable {
     case flipDirection
     /// A sequence diagram without its bottom row of participants: the top row stays in sight instead.
     case hideFooter
+    /// A pie chart's legend below the pie instead of beside it.
+    case legendBelow
+    /// A Gantt chart's task names in a column that stays in sight while its timeline, wider than the
+    /// view, scrolls sideways.
+    case pinnedColumn
+    /// A user journey's tasks stacked as cards down the width, each with its face and people.
+    case stackTasks
+    /// A quadrant chart drawn as wide as the view, its plot square and its labels wrapped.
+    case fitChart
 }
 
 /// What a view's width asks of the layout: its width class, the adaptation and the readable fit's
-/// smallest text size. Values for widths in one class are equal, so a small resize renders nothing
-/// new (native architecture doc, section 9). Views make one per render.
+/// smallest text size; and the host's clock, for a Gantt chart (``withClock(_:timeZone:)``). Values
+/// for widths in one class are equal, so a small resize renders nothing new (native architecture doc,
+/// section 9). Views make one per render.
 public struct MermaidLayoutTarget: Hashable, Sendable, CustomStringConvertible {
     let widthClass: WidthClass
     let adaptive: Bool
     let minimumTextSize: Double
     let transcript: Bool
+    /// The core's clock: local wall-clock milliseconds since 1970-01-01T00:00, or nil for none.
+    let now: Double?
 
-    private init(_ widthClass: WidthClass, _ adaptive: Bool, _ minimumTextSize: Double, _ transcript: Bool = false) {
+    private init(_ widthClass: WidthClass, _ adaptive: Bool, _ minimumTextSize: Double, _ transcript: Bool = false, now: Double? = nil) {
         self.widthClass = widthClass
         self.adaptive = adaptive
         self.minimumTextSize = minimumTextSize
         self.transcript = transcript
+        self.now = now
+    }
+
+    /// This target with the host's clock, for a Gantt chart: the today line at `date` read in
+    /// `timeZone`, and that day for what Mermaid takes from today (a task after an id that does not
+    /// exist, date fields the `dateFormat` leaves out). Nil, the default, draws no today line and takes
+    /// 1970-01-01. merfolk never reads the clock itself, so a chart draws the same until the host passes
+    /// a new time. Other diagrams ignore it. Whole milliseconds, as on Android.
+    public func withClock(_ date: Date?, timeZone: TimeZone = .current) -> MermaidLayoutTarget {
+        let local = date.map { d -> Double in
+            let ms = (d.timeIntervalSince1970 * 1000).rounded(.down)
+            return ms + Double(timeZone.secondsFromGMT(for: d)) * 1000
+        }
+        if local == now { return self }
+        return MermaidLayoutTarget(widthClass, adaptive, minimumTextSize, transcript, now: local)
+    }
+
+    /// This target without the clock: the key for a diagram that does not read it.
+    var withoutClock: MermaidLayoutTarget {
+        now == nil ? self : MermaidLayoutTarget(widthClass, adaptive, minimumTextSize, transcript)
     }
 
     /// The width class planned for, such as `w320`, or `unbounded` (as authored).
@@ -98,8 +131,10 @@ public struct MermaidLayoutTarget: Hashable, Sendable, CustomStringConvertible {
     func viewport(streaming: Bool) -> Viewport { Viewport(widthClass, minTextSize: minimumTextSize, streaming: streaming) }
 
     public var description: String {
-        if transcript { return "MermaidLayoutTarget(transcript, \(widthClassName))" }
-        return adaptive ? "MermaidLayoutTarget(\(widthClassName), minimumTextSize=\(minimumTextSize))" : "MermaidLayoutTarget(asAuthored)"
+        let base =
+            transcript ? "transcript, \(widthClassName)" : adaptive ? "\(widthClassName), minimumTextSize=\(minimumTextSize)" : "asAuthored"
+        guard let now else { return "MermaidLayoutTarget(\(base))" }
+        return "MermaidLayoutTarget(\(base), now=\(Int64(now)))"
     }
 
     /// No width to fit: the layout the source asks for.
@@ -178,8 +213,8 @@ public final class MermaidStream {
 /// One render's layout inputs. Equal keys give the same scene, so this is also the scene cache key.
 /// The source compares by UTF-16 code units, as Kotlin compares strings: two canonically equivalent
 /// sources can still hold different ids. The planner's inputs are as it reads them: `priorFlipped`
-/// only for an LR or RL diagram that adapts, `hold` (a flip held while streaming) only with it, so
-/// renders that cannot differ share a key.
+/// only for an LR or RL diagram that adapts, `hold` (a flip held while streaming) only with it, and
+/// the target's clock only for a Gantt chart, so renders that cannot differ share a key.
 struct RenderKey: Hashable, Sendable {
     let source: String
     let direction: FlowDirection?
@@ -255,7 +290,8 @@ enum RenderPipeline {
         MermaidDebug.counters.withLock { $0.sceneBuilds += 1 }
         let prior: AdaptationDecision? = key.priorFlipped ? .flippedDecision : nil
         let result = merfolk.scene(
-            model, measurer, theme, control: control, viewport: key.target.viewport(streaming: key.hold), policy: key.target.policy, prior: prior
+            model, measurer, theme, control: control, viewport: key.target.viewport(streaming: key.hold), policy: key.target.policy, prior: prior,
+            now: key.target.now
         )
         guard let scene = result.scene else {
             if control.stopReason != nil {
@@ -407,8 +443,10 @@ public enum MermaidRendering {
         let direction = request.model?.direction
         let canFlip = direction == .lr || direction == .rl
         let priorFlipped = target.adaptive && canFlip && (prior?.flipped ?? false)
+        var keyTarget = target.withoutClock
+        if case .gantt = request.model { keyTarget = target }
         return RenderKey(
-            source: request.source, direction: direction, fingerprint: measurer.fingerprint, fontSize: style.fontSize, target: target,
+            source: request.source, direction: direction, fingerprint: measurer.fingerprint, fontSize: style.fontSize, target: keyTarget,
             priorFlipped: priorFlipped, hold: priorFlipped && !request.isFinal
         )
     }

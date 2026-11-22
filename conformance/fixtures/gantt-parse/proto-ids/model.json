@@ -1,0 +1,158 @@
+{
+  "model": {
+    "dateFormat": "YYYY-MM-DD",
+    "tasks": [
+      {
+        "elementId": "task:constructor",
+        "end": "2d",
+        "endTime": 1704240000000,
+        "id": "constructor",
+        "label": "A ",
+        "order": 0,
+        "range": {
+          "end": 66,
+          "endColumn": 35,
+          "endLine": 3,
+          "start": 36,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "section": "",
+        "start": "2024-01-01",
+        "startTime": 1704067200000
+      },
+      {
+        "elementId": "task:task1",
+        "end": "1d",
+        "endTime": 1704326400000,
+        "id": "task1",
+        "label": "B ",
+        "order": 1,
+        "range": {
+          "end": 95,
+          "endColumn": 29,
+          "endLine": 4,
+          "start": 71,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "section": "",
+        "start": "after constructor",
+        "startTime": 1704240000000
+      },
+      {
+        "elementId": "task:__proto__",
+        "end": "2d",
+        "endTime": 1704585600000,
+        "id": "__proto__",
+        "label": "C ",
+        "order": 2,
+        "range": {
+          "end": 128,
+          "endColumn": 33,
+          "endLine": 5,
+          "start": 100,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "section": "",
+        "start": "2024-01-05",
+        "startTime": 1704412800000
+      },
+      {
+        "elementId": "task:d",
+        "end": "1d",
+        "endTime": 1715904000000,
+        "id": "d",
+        "label": "D ",
+        "order": 3,
+        "range": {
+          "end": 158,
+          "endColumn": 30,
+          "endLine": 6,
+          "start": 133,
+          "startColumn": 5,
+          "startLine": 6
+        },
+        "section": "",
+        "start": "after __proto__",
+        "startTime": 1715817600000
+      }
+    ],
+    "type": "gantt"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 6,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 32,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 67,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 36,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 96,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 71,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 129,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 100,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 159,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 133,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    }
+  ]
+}

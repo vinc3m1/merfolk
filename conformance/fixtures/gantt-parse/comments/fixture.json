@@ -1,0 +1,12 @@
+{
+  "description": "Comments: a `%%` line, a `%` after any character but `}` (white space too) ends the line, and a lone `%` comment takes the line breaks after it.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

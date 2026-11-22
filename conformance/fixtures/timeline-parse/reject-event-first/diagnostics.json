@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1561",
+      "message": "An event needs a time period before it",
+      "range": {
+        "end": 19,
+        "endColumn": 11,
+        "endLine": 2,
+        "start": 11,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1561",
+      "message": "An event needs a time period before it",
+      "range": {
+        "end": 19,
+        "endColumn": 11,
+        "endLine": 2,
+        "start": 11,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

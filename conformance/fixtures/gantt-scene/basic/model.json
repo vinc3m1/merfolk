@@ -1,0 +1,464 @@
+{
+  "model": {
+    "dateFormat": " YYYY-MM-DD",
+    "diagramTitle": "      Adding GANTT diagram functionality to mermaid",
+    "excludes": [
+      "weekends"
+    ],
+    "sections": [
+      "A section",
+      "Critical tasks"
+    ],
+    "tasks": [
+      {
+        "elementId": "task:des1",
+        "end": "2014-01-08",
+        "endTime": 1389139200000,
+        "id": "des1",
+        "label": "Completed task            ",
+        "order": 0,
+        "range": {
+          "end": 210,
+          "endColumn": 68,
+          "endLine": 7,
+          "start": 147,
+          "startColumn": 5,
+          "startLine": 7
+        },
+        "section": "A section",
+        "start": "2014-01-06",
+        "startTime": 1388966400000,
+        "tags": [
+          "done"
+        ]
+      },
+      {
+        "elementId": "task:des2",
+        "end": "3d",
+        "endTime": 1389657600000,
+        "id": "des2",
+        "label": "Active task               ",
+        "order": 1,
+        "range": {
+          "end": 271,
+          "endColumn": 61,
+          "endLine": 8,
+          "start": 215,
+          "startColumn": 5,
+          "startLine": 8
+        },
+        "renderEndTime": 1389657600000,
+        "section": "A section",
+        "start": "2014-01-09",
+        "startTime": 1389225600000,
+        "tags": [
+          "active"
+        ]
+      },
+      {
+        "elementId": "task:des3",
+        "end": "5d",
+        "endTime": 1390262400000,
+        "id": "des3",
+        "label": "Future task               ",
+        "order": 2,
+        "range": {
+          "end": 332,
+          "endColumn": 61,
+          "endLine": 9,
+          "start": 276,
+          "startColumn": 5,
+          "startLine": 9
+        },
+        "renderEndTime": 1390262400000,
+        "section": "A section",
+        "start": "after des2",
+        "startTime": 1389657600000
+      },
+      {
+        "elementId": "task:des4",
+        "end": "5d",
+        "endTime": 1390867200000,
+        "id": "des4",
+        "label": "Future task2              ",
+        "order": 3,
+        "range": {
+          "end": 393,
+          "endColumn": 61,
+          "endLine": 10,
+          "start": 337,
+          "startColumn": 5,
+          "startLine": 10
+        },
+        "renderEndTime": 1390867200000,
+        "section": "A section",
+        "start": "after des3",
+        "startTime": 1390262400000
+      },
+      {
+        "elementId": "task:task1",
+        "end": "24h",
+        "endTime": 1389052800000,
+        "id": "task1",
+        "label": "Completed task in the critical line ",
+        "order": 4,
+        "range": {
+          "end": 489,
+          "endColumn": 68,
+          "endLine": 13,
+          "start": 426,
+          "startColumn": 5,
+          "startLine": 13
+        },
+        "renderEndTime": 1389052800000,
+        "section": "Critical tasks",
+        "start": "2014-01-06",
+        "startTime": 1388966400000,
+        "tags": [
+          "done",
+          "crit"
+        ]
+      },
+      {
+        "elementId": "task:task2",
+        "end": "2d",
+        "endTime": 1389312000000,
+        "id": "task2",
+        "label": "Implement parser and jison          ",
+        "order": 5,
+        "range": {
+          "end": 557,
+          "endColumn": 68,
+          "endLine": 14,
+          "start": 494,
+          "startColumn": 5,
+          "startLine": 14
+        },
+        "renderEndTime": 1389312000000,
+        "section": "Critical tasks",
+        "start": "after des1",
+        "startTime": 1389139200000,
+        "tags": [
+          "done",
+          "crit"
+        ]
+      },
+      {
+        "elementId": "task:task3",
+        "end": "3d",
+        "endTime": 1389744000000,
+        "id": "task3",
+        "label": "Create tests for parser             ",
+        "order": 6,
+        "range": {
+          "end": 615,
+          "endColumn": 58,
+          "endLine": 15,
+          "start": 562,
+          "startColumn": 5,
+          "startLine": 15
+        },
+        "renderEndTime": 1389744000000,
+        "section": "Critical tasks",
+        "start": null,
+        "startTime": 1389312000000,
+        "tags": [
+          "active",
+          "crit"
+        ]
+      },
+      {
+        "elementId": "task:task4",
+        "end": "5d",
+        "endTime": 1390348800000,
+        "id": "task4",
+        "label": "Future task in critical line        ",
+        "order": 7,
+        "range": {
+          "end": 665,
+          "endColumn": 50,
+          "endLine": 16,
+          "start": 620,
+          "startColumn": 5,
+          "startLine": 16
+        },
+        "renderEndTime": 1390348800000,
+        "section": "Critical tasks",
+        "start": null,
+        "startTime": 1389744000000,
+        "tags": [
+          "crit"
+        ]
+      },
+      {
+        "elementId": "task:task5",
+        "end": "2d",
+        "endTime": 1390521600000,
+        "id": "task5",
+        "label": "Create tests for renderer           ",
+        "order": 8,
+        "range": {
+          "end": 709,
+          "endColumn": 44,
+          "endLine": 17,
+          "start": 670,
+          "startColumn": 5,
+          "startLine": 17
+        },
+        "renderEndTime": 1390521600000,
+        "section": "Critical tasks",
+        "start": null,
+        "startTime": 1390348800000
+      },
+      {
+        "elementId": "task:task6",
+        "end": "until isadded",
+        "endTime": 1390780800000,
+        "id": "task6",
+        "label": "Add to mermaid                      ",
+        "order": 9,
+        "range": {
+          "end": 764,
+          "endColumn": 55,
+          "endLine": 18,
+          "start": 714,
+          "startColumn": 5,
+          "startLine": 18
+        },
+        "renderEndTime": 1390608000000,
+        "section": "Critical tasks",
+        "start": null,
+        "startTime": 1390521600000
+      },
+      {
+        "elementId": "task:isadded",
+        "end": "0d",
+        "endTime": 1390608000000,
+        "id": "isadded",
+        "label": "Functionality added                 ",
+        "order": 10,
+        "range": {
+          "end": 840,
+          "endColumn": 76,
+          "endLine": 19,
+          "start": 769,
+          "startColumn": 5,
+          "startLine": 19
+        },
+        "section": "Critical tasks",
+        "start": "2014-01-25",
+        "startTime": 1390608000000,
+        "tags": [
+          "milestone"
+        ]
+      }
+    ],
+    "type": "gantt"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 6,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 33,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 95,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 37,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 120,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 99,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 143,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 125,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 211,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 147,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 272,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 215,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 333,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 276,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 394,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 337,
+        "startColumn": 5,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 422,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 399,
+        "startColumn": 5,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 490,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 426,
+        "startColumn": 5,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 558,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 494,
+        "startColumn": 5,
+        "startLine": 14
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 616,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 562,
+        "startColumn": 5,
+        "startLine": 15
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 666,
+        "endColumn": 1,
+        "endLine": 17,
+        "start": 620,
+        "startColumn": 5,
+        "startLine": 16
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 710,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 670,
+        "startColumn": 5,
+        "startLine": 17
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 765,
+        "endColumn": 1,
+        "endLine": 19,
+        "start": 714,
+        "startColumn": 5,
+        "startLine": 18
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 841,
+        "endColumn": 1,
+        "endLine": 20,
+        "start": 769,
+        "startColumn": 5,
+        "startLine": 19
+      }
+    }
+  ]
+}

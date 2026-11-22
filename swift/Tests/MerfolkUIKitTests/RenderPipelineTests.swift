@@ -185,7 +185,7 @@ struct RenderPipelineTests {
     }
 
     @Test func anErrorFails() {
-        guard case .failed(let diagnostics) = render("pie title Pets\n") else {
+        guard case .failed(let diagnostics) = render("requirementDiagram\n") else {
             Issue.record("not failed")
             return
         }
@@ -195,7 +195,7 @@ struct RenderPipelineTests {
     @Test func aFailureKeepsTheLastGoodDiagram() throws {
         let good = try #require(ready("flowchart TD\n  A --> B\n"))
         let readyState = MermaidRendering.next(.ready(good), isComplete: true, current: .placeholder(estimate: .zero))
-        let broken = render("pie\n")
+        let broken = render("requirementDiagram\n")
         let failed = MermaidRendering.next(broken, isComplete: true, current: readyState)
         guard case .failed(_, let lastGood) = failed else {
             Issue.record("not failed")
@@ -211,7 +211,7 @@ struct RenderPipelineTests {
     @Test func errorsAreHeldBackWhileStreaming() throws {
         let good = try #require(ready("flowchart TD\n  A --> B\n"))
         let readyState = MermaidState.ready(good)
-        let broken = render("pie\n")
+        let broken = render("requirementDiagram\n")
         #expect(MermaidRendering.next(broken, isComplete: false, current: readyState) == readyState)
     }
 

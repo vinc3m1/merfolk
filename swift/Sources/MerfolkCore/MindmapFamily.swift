@@ -1,0 +1,100 @@
+// The mindmap family's entry points: internal. Port changes line by line to MindmapFamily.kt.
+//
+// The parser is MindmapParser.swift (Mermaid 12.2.0's mindmap.jison and MindmapDB), the model
+// MindmapModel.swift, the layout and scene MindmapScene.swift (Pele's tree layout, Mermaid's
+// redux-color shapes and colours). `Families` and `DiagramModel` call only what is below.
+
+enum MindmapFamily {
+    /// `MF1541`: a node no more indented than the root (Mermaid: "There can be only one root").
+    static var secondRoot: DiagnosticCode { DiagnosticCode.family("MF1541") }
+
+    /// `MF1542`: `::icon(…)` or `:::class` before any node, which is a TypeError in Mermaid's MindmapDB.
+    static var decorationWithoutNode: DiagnosticCode { DiagnosticCode.family("MF1542") }
+
+    static let supported = true
+
+    /// The family's own diagnostic codes, in registry order: they join `DiagnosticCode.all`. Its range
+    /// in conformance/diagnostics.md is MF1500-MF1599, MF2500-MF2599, MF3500-MF3599, MF4500-MF4599.
+    static var codes: [DiagnosticCode] { [secondRoot, decorationWithoutNode] }
+
+    /// The family's settings: the `mindmap:` object of the frontmatter `config:` and of directives.
+    static func configSection() -> ConfigSection { MindmapConfigSection() }
+
+    /// Parses `context`'s source, which Mermaid detects as a mindmap. Strict mode accepts and rejects
+    /// as Mermaid 12.2.0 does; lenient mode skips bad statements with a warning.
+    static func parse(_ context: ParseContext) -> ParseResult { MindmapParser(context).parse() }
+
+    /// `Merfolk.scene` for `model`. Under `LayoutPolicy.adaptive`, a map whose branches spread to both
+    /// sides and do not fit `viewport` at readable size is drawn as an outline running down instead,
+    /// when that is narrower (Pele's `turnToFit`); after that (`prior`) the narrower of the two is kept.
+    static func scene(
+        _ model: MindmapModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, viewport: Viewport,
+        policy: LayoutPolicy, prior: AdaptationDecision?
+    ) -> SceneResult {
+        MindmapScene.scene(model, measurer, theme, control, viewport: viewport, policy: policy, prior: prior)
+    }
+
+    /// `EstimatedSize.of` for `model`, before it is fitted to a width: counts only, no text measured.
+    static func estimate(_ model: MindmapModel, viewport: Viewport, policy: LayoutPolicy) -> EstimatedSize {
+        MindmapScene.estimate(model, viewport: viewport, policy: policy)
+    }
+
+    /// The element ids of `model`'s scene, in its element-table order: the nodes, then the edges.
+    static func elementIds(_ model: MindmapModel) -> [String] {
+        var ids: [String] = []
+        for n in model.nodes { ids.append(n.elementId) }
+        for e in model.edges { ids.append(e.elementId) }
+        return ids
+    }
+
+    /// A mindmap has no direction; never called.
+    static func withDirection(_ model: MindmapModel, _ direction: FlowDirection) -> MindmapModel { model }
+
+    /// `s` on one line, for messages: each line break as a space.
+    static func oneLine(_ s: [UInt16]) -> [UInt16] { s.map { $0 == ch("\n") ? ch(" ") : $0 } }
+}
+
+/// The `mindmap:` settings merfolk draws with: `maxNodeWidth` (where labels wrap) and `colorBy`
+/// (`depth` colours each level alike instead of each branch). The others (`padding`, `useMaxWidth`,
+/// `layoutAlgorithm`, …) are reported as ignored.
+final class MindmapConfigSection: ConfigSection {
+    override var key: String { "mindmap" }
+    override var directiveConfigKey: String { "mindmap" }
+
+    var maxNodeWidth: Double?
+    var colorByDepth = false
+
+    override func clear() {
+        maxNodeWidth = nil
+        colorByDepth = false
+    }
+
+    override func read(_ map: ConfigValue, _ clearOnNull: Bool, _ reader: ConfigReader) {
+        for i in 0..<map.keys.count where i < map.values.count {
+            let key = utf16String(map.keys[i])
+            let v = map.values[i]
+            if v.kind == ConfigValue.null {
+                if !clearOnNull { continue }
+                switch key {
+                case "maxNodeWidth": maxNodeWidth = nil
+                case "colorBy": colorByDepth = false
+                default: break
+                }
+                continue
+            }
+            switch key {
+            case "colorBy":
+                // MindmapDB tests `colorBy === 'depth'`.
+                colorByDepth = v.kind == ConfigValue.string && v.text == Array("depth".utf16)
+            case "maxNodeWidth":
+                if let d = ConfigReader.number(v), d > 0.0, d < Double.infinity {
+                    maxNodeWidth = d > 2000.0 ? 2000.0 : d
+                } else {
+                    reader.ignored("mindmap.\(key)", map.keyStarts.checkedValue(i), map.keyEnds.checkedValue(i))
+                }
+            default:
+                reader.ignored("mindmap.\(key)", map.keyStarts.checkedValue(i), map.keyEnds.checkedValue(i))
+            }
+        }
+    }
+}

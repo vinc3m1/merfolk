@@ -1,0 +1,59 @@
+{
+  "actors": [
+    "Me"
+  ],
+  "diagramType": "journey",
+  "sections": [
+    "Numbers"
+  ],
+  "tasks": [
+    {
+      "people": [
+        "Me"
+      ],
+      "score": 1e+308,
+      "section": "Numbers",
+      "task": "Huge"
+    },
+    {
+      "people": [
+        "Me"
+      ],
+      "score": 31,
+      "section": "Numbers",
+      "task": "Hex"
+    },
+    {
+      "people": [
+        "Me"
+      ],
+      "score": 0,
+      "section": "Numbers",
+      "task": "Negative zero"
+    },
+    {
+      "people": [
+        "Me"
+      ],
+      "score": 2.9999999999999996,
+      "section": "Numbers",
+      "task": "Nearly three"
+    },
+    {
+      "people": [
+        "Me"
+      ],
+      "score": 5e-324,
+      "section": "Numbers",
+      "task": "Tiny"
+    },
+    {
+      "people": [
+        "Me"
+      ],
+      "score": "Infinity",
+      "section": "Numbers",
+      "task": "Too big"
+    }
+  ]
+}

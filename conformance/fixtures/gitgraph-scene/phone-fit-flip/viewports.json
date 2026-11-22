@@ -1,0 +1,22 @@
+[
+  {
+    "policy": "adaptive",
+    "width": 320
+  },
+  {
+    "policy": "asAuthored",
+    "width": 320
+  },
+  {
+    "policy": "adaptive",
+    "width": null
+  },
+  {
+    "policy": "adaptive",
+    "prior": {
+      "flipped": true
+    },
+    "streaming": true,
+    "width": 320
+  }
+]

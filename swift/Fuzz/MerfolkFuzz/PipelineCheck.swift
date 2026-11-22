@@ -100,7 +100,7 @@ enum PipelineCheck {
         }
         if let model = lenient.model {
             let authored = try scene(source, defaultMerfolk, model, &out)
-            let adapted = try scene(source, defaultMerfolk, model, &out, phone, .adaptive, nil)
+            let adapted = try scene(source, defaultMerfolk, model, &out, phone, .adaptive, nil, fuzzNow)
             if let authored, let adapted, case .flowchart(let f) = model { try checkAdapted(source, f, authored, adapted) }
             try scene(source, defaultMerfolk, model, &out, narrowStreaming, .adaptive, .flippedDecision)
         }
@@ -214,6 +214,8 @@ enum PipelineCheck {
     /// A phone's content width, and a narrow one while streaming (a flip held).
     private static let phone = Viewport(WidthClass.of(358.0))
     private static let narrowStreaming = Viewport(WidthClass.of(200.0), streaming: true)
+    /// The host clock for the phone scene: 2024-05-16T12:34:56.789, as the Gantt fixtures record.
+    private static let fuzzNow = 1715862896789.0
 
     /// What the adaptive plan for `phone` must keep, against the authored one.
     private static func checkAdapted(_ source: String, _ model: FlowchartModel, _ authored: Scene, _ adapted: Scene) throws {
@@ -248,20 +250,30 @@ enum PipelineCheck {
         }
     }
 
+    private static func isGroup(_ op: DrawOp) -> Bool {
+        if case .group = op { return true }
+        return false
+    }
+
     @discardableResult
     private static func scene(
         _ source: String, _ merfolk: Merfolk, _ model: DiagramModel, _ out: inout RunOutput, _ viewport: Viewport = .unbounded,
-        _ policy: LayoutPolicy = .asAuthored, _ prior: AdaptationDecision? = nil
+        _ policy: LayoutPolicy = .asAuthored, _ prior: AdaptationDecision? = nil, _ now: Double? = nil
     ) throws -> Scene? {
         // The flowchart's own checks below need its model; every family gets the rest.
         var flow: FlowchartModel?
         if case .flowchart(let f) = model { flow = f }
-        let result = merfolk.scene(model, TestTextMeasurer(), viewport: viewport, policy: policy, prior: prior)
+        let result = merfolk.scene(model, TestTextMeasurer(), viewport: viewport, policy: policy, prior: prior, now: now)
         for d in result.diagnostics where d.code == .internalError {
             throw finding("scene: internal error: \(d.message)", source)
         }
-        // A scene comes with no diagnostics.
-        if result.scene != nil && !result.diagnostics.isEmpty { throw finding("scene: diagnostics \(result.diagnostics) with a scene", source) }
+        // A scene comes with no diagnostics, but a Gantt chart Mermaid cannot schedule (MF2521, a warning).
+        if result.scene != nil && result.diagnostics.contains(where: { $0.code.code != "MF2521" || $0.severity != .warning }) {
+            throw finding("scene: diagnostics \(result.diagnostics) with a scene", source)
+        }
+        if result.scene != nil {
+            for d in result.diagnostics { try checkRange(source, source.utf16.count, d.range, "scene: diagnostic \(d.code)") }
+        }
         guard let scene = result.scene else {
             // A diagram too large to lay out is an MF3006 error, not a finding.
             guard result.diagnostics.count == 1, let d = result.diagnostics.first, d.code == .tooLargeToLayOut else {
@@ -314,10 +326,17 @@ enum PipelineCheck {
                 throw finding("scene: \(el.id) is outside its cluster \(parent)", source)
             }
         }
-        // Every top-level op is an element's group; outside flowcharts a text may stand alone (a sequence
-        // diagram's title, which is decoration with no element).
+        // Every top-level op is an element's group; outside flowcharts a text, an ellipse or a path may
+        // stand alone (decoration with no element: a sequence diagram's, pie chart's title, a pie chart's
+        // outer circle, a journey's timeline arrow, a quadrant chart's borders), and a Gantt chart's grid,
+        // axis, excluded days, today line, title and the bands of Mermaid's section '' are decoration too.
+        var gantt = false
+        if case .gantt = model { gantt = true }
         for op in scene.ops {
             if flow == nil, case .text = op { continue }
+            if flow == nil, case .ellipse = op { continue }
+            if flow == nil, case .path = op { continue }
+            if gantt, !isGroup(op) { continue }
             guard case .group(let group) = op else { throw finding("scene: top-level op is not a group", source) }
             if !ids.contains(Array(group.elementId.utf16)) { throw finding("scene: group for unknown element \(group.elementId)", source) }
         }

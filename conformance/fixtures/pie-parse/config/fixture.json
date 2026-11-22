@@ -1,0 +1,11 @@
+{
+  "description": "The frontmatter title, `pie:` settings Mermaid's renderer reads, ones merfolk ignores, and `themeVariables`.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

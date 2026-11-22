@@ -126,6 +126,8 @@ public class DiagramViewport {
      * order (a subgraph can span the whole diagram, so clusters are passed over), else of the first
      * element, else of the diagram. Reading order follows the flow, so after clamping a left-to-right
      * chart opens at its left edge, a right-to-left one at its right edge, a top-down tree at its root.
+     * A diagram with a pinned column (a Gantt chart's task names on a phone) opens with the column in
+     * its own place, so nothing starts hidden under it.
      */
     public fun update(
         diagram: MermaidDiagram,
@@ -137,7 +139,12 @@ public class DiagramViewport {
     ): Boolean {
         val elements = diagram.elements
         val first = elements.firstOrNull { it.kind == MermaidElementKind.Node } ?: elements.firstOrNull()
-        val anchorX = if (first != null) first.left + first.width / 2.0 else diagram.width / 2.0
+        val column = diagram.scene.stickyColumn
+        val anchorX = when {
+            column != null -> (column.left + column.right) / 2.0
+            first != null -> first.left + first.width / 2.0
+            else -> diagram.width / 2.0
+        }
         val anchorY = if (first != null) first.top + first.height / 2.0 else diagram.height / 2.0
         return update(diagram.width, diagram.height, density, contentWidth, contentHeight, fontSize, options, anchorX, anchorY)
     }

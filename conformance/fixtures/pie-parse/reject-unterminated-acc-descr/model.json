@@ -1,0 +1,71 @@
+{
+  "model": {
+    "sections": [
+      {
+        "elementId": "node:a",
+        "label": "a",
+        "range": {
+          "end": 41,
+          "endColumn": 10,
+          "endLine": 4,
+          "start": 34,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "value": "1"
+      }
+    ],
+    "showData": false,
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 4,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": false,
+      "kind": "skipped",
+      "range": {
+        "end": 17,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 6,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 32,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 19,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 42,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 34,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    }
+  ]
+}

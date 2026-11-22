@@ -48,6 +48,57 @@ class StaticLayoutTextMeasurerTest {
         assertFalse(m.overflowed)
     }
 
+    /** The text of each line, with a hyphen where the line has one. */
+    private fun texts(text: String, m: TextMeasurement): List<String> =
+        m.lines.map { text.substring(it.start, it.end).trimEnd() + if (it.hyphen) "-" else "" }
+
+    @Test
+    fun aWordWiderThanTheWidthIsNeverSplit() {
+        val text = "[everything in stock]"
+        val word = one("[everything").width
+        // Narrower than the first word: the text wraps at that word instead of splitting it.
+        val m = one(text, word - 10.0)
+        assertEquals(listOf("[everything", "in stock]"), texts(text, m))
+        assertTrue(m.overflowed)
+    }
+
+    @Test
+    fun textThatFitsSkipsTheWidestWordPass() {
+        val before = measurer.wordPasses.get()
+        // A short label well within its width: one layout, no word pass.
+        val m = one("Short label", 200.0)
+        assertEquals(1, m.lines.size)
+        assertEquals(before, measurer.wordPasses.get())
+        // Text that wraps still looks for its widest word.
+        one("[everything in stock]", 40.0)
+        assertEquals(before + 1, measurer.wordPasses.get())
+    }
+
+    @Test
+    fun breakWordsBreaksAnOverlongWordWithHyphensAsMermaid() {
+        val text = "one Supercalifragilisticexpialidocious two"
+        val maxWidth = one("Supercalifra").width
+        val m = measurer.measure(listOf(TextRequest(text, 14.0, maxWidth, breakWords = true)))[0]
+        val lines = texts(text, m)
+        assertEquals("one", lines[0])
+        assertTrue("$lines", lines.size >= 3)
+        // The long word's pieces but its last end with a hyphen and reach the width; words that fit stay whole.
+        assertTrue("$lines", m.lines[1].hyphen)
+        for (line in m.lines) if (line.hyphen) assertTrue("$lines", line.width >= maxWidth)
+        assertFalse("$lines", m.lines.last().hyphen)
+        assertEquals("two", lines.last().substringAfterLast(' '))
+        assertEquals(text.replace(" ", ""), lines.joinToString("") { it.removeSuffix("-") }.replace(" ", ""))
+    }
+
+    @Test
+    fun breakWordsKeepsAWordThatFits() {
+        val text = "[everything in stock]"
+        val maxWidth = one("[everything").width + 1.0
+        val m = measurer.measure(listOf(TextRequest(text, 14.0, maxWidth, breakWords = true)))[0]
+        assertEquals(listOf("[everything", "in stock]"), texts(text, m))
+        assertTrue(m.lines.none { it.hyphen })
+    }
+
     @Test
     fun trailingSpacesAreInTheRangeButNotTheWidth() {
         val bare = one("ab")

@@ -39,6 +39,7 @@ enum FlowchartGenerator {
         "---\ntitle: a: b\n---\n", "---\nx: &a 1\n---\n", "---\nconfig: {flowchart: {inheritDir: true}, [\n---\n",
         "%%{init: {'themeVariables': {'lineColor': 'tomato'}, 'markdownAutoWrap': false}}%%\n", "%%{init: {bad json}}%%\n",
         "%%{init: {\"flowchart\": {\"wrappingWidth\": 40, \"rankSpacing\": 200}}}%%\n",
+        "---\nconfig:\n  pie:\n    donutHole: 0.4\n    legendPosition: left\n    highlightSlice: Dogs\n  themeVariables:\n    pieOpacity: \"0.5\"\n---\n",
     ]
     private static let headers = ["flowchart", "graph", "flowchart", "graph", "flowchart", "Flowchart", "GRAPH", "flowchart-elk", "sequenceDiagram", ""]
     private static let directions = ["TD", "TB", "BT", "LR", "RL", "TD", "LR", "", "XY", "td", "\tLR", " TB", "TD;"]
@@ -134,6 +135,81 @@ enum FlowchartGenerator {
         "info",
         "erdiagram",
         "  stateDiagram",
+        "pie showData",
+        "pie title Pets",
+        "pieX",
+        "pie",
+        "mindmap",
+        "mindmap",
+        "timeline",
+        "timeline TD",
+        "timeline LR",
+        "mindmapX",
+        "timelineX",
+        "MindMap",
+        "gitGraph",
+        "gitGraph",
+        "gitGraph:",
+        "gitGraph TB:",
+        "gitGraph BT:",
+        "gitGraphX",
+        "journey",
+        "quadrantChart",
+        "journey",
+        "quadrantChart",
+        "journeyX",
+        "quadrantChart title T",
+    ]
+    // A git graph's statements: every statement and option, the database's errors, the Langium lexer's
+    // quirks (a keyword at the start of a name, a number before a dot, `title` inside a word).
+    private static let gitStatements = [
+        "commit",
+        "commit id: \"A\"",
+        "commit id: \"B\" tag: \"v1\"",
+        "commit type: HIGHLIGHT",
+        "commit type: REVERSE msg: \"m\"",
+        "commit 'bare' tag: 'x' tag: \"\"",
+        "commit id: \"\"",
+        "commit id: \"A\"",
+        "commit type: normal",
+        "commit msg:",
+        "commit id: \"multi\\nline\"",
+        "commit msg: \"two\nlines\"",
+        "branch develop",
+        "branch feature order: 2",
+        "branch \"quoted name\"",
+        "branch 1.0.1",
+        "branch 12.0",
+        "branch titles",
+        "branch a.b-c/d",
+        "branch develop",
+        "branch x order: 01",
+        "checkout develop",
+        "checkout main",
+        "switch feature",
+        "checkout \"quoted name\"",
+        "checkout nowhere",
+        "merge develop",
+        "merge feature id: \"M\" tag: \"rel\" type: HIGHLIGHT",
+        "merge main",
+        "merge \"quoted name\" type: REVERSE",
+        "cherry-pick id: \"A\"",
+        "cherry-pick id: \"B\" tag: \"picked\"",
+        "cherry-pick id: \"M\" parent: \"A\"",
+        "cherry-pick",
+        "title Release",
+        "title",
+        "titlex",
+        "accTitle: t",
+        "accDescr: d",
+        "accDescr {\n  a\n}",
+        "accDescr {",
+        "---\nfoo: 1\n---",
+        "---",
+        "commit %% c",
+        "é",
+        "\"",
+        "gitGraph",
     ]
     private static let familyStatements = [
         "participant A as Alice",
@@ -285,7 +361,178 @@ enum FlowchartGenerator {
         "accDescr {",
         "%% comment",
         "%%{init: {\"theme\": \"dark\"}}%%",
+        // Gantt charts: every setting, dateFormat tokens (week tokens too, which Mermaid cannot use), task
+        // states and fields, `after` and `until` (a cycle, an id that is not there), durations from a
+        // millisecond to 275,000 years, `vert`, `click`.
+        "dateFormat YYYY-MM-DD",
+        "dateFormat X",
+        "dateFormat x",
+        "dateFormat YYYY-MM-DDTHH:mm:ss.SSSZ",
+        "dateFormat gggg-ww",
+        "dateFormat DD/MM/YY hh:mm A",
+        "axisFormat %Y-%m-%d %H:%M",
+        "axisFormat %a %e %b %U %W %j %Q %s %%",
+        "tickInterval 1day",
+        "tickInterval 3month",
+        "tickInterval 10000000millisecond",
+        "tickInterval 0week",
+        "excludes weekends",
+        "excludes 2024-01-03, friday, sunday",
+        "includes 2024-01-06",
+        "weekday monday",
+        "weekend friday",
+        "todayMarker off",
+        "todayMarker stroke-width:5px,stroke:#00f",
+        "inclusiveEndDates",
+        "topAxis",
+        "section Build",
+        "section ",
+        "Task one :done, t1, 2024-01-01, 3d",
+        "Task two :active, crit, t2, after t1 t9, 12h",
+        "Task three :milestone, t3, until t1, 0d",
+        "Task four :t4, 2024-01-01T10:00, 2024-02-30",
+        "Task five :1w",
+        "Task six :t6, after t6, 1d",
+        "Task seven :done, active, crit, milestone",
+        "Marker :vert, v1, 2024-01-02, 0d",
+        "Far :t8, 1715862896789, 99999y",
+        "Back :2024-01-01, -3d",
+        "Odd #59; name :t10, after __proto__, 1.5d",
+        "Huge :t11, 1970-01-01, 275000y",
+        "Late :after t1, until t3",
+        "click t1 href \"https://example.com\"",
+        "click t2 call cb(\"a\", 1)",
+        "click t1 call cb() href \"javascript:alert(1)\"",
+        "title A plan",
+        "Task :a1, 2024-01-01, 30d\nTask :after a1, 30d\nTask :after a1, 2000d",
+        // Mindmaps: indentation, every bracket shape, strings, decorations, a blank line, a lone brace.
+        "root((The root))",
+        "  child",
+        "    grand(child)",
+        "  sq[Square]",
+        "  cl)Cloud(",
+        "  bg))Bang((",
+        "  hx{{Hexagon}}",
+        "  (Text only)",
+        "  mix(Cloud by closer]",
+        "  q[\"`**md** _x_`\"]",
+        "  s(\"quoted (text)\")",
+        "  ::icon(fa fa-book)",
+        "  :::urgent large",
+        "::icon(x",
+        "a}b",
+        "  {",
+        "\t\ttab",
+        "x %% kept in the id",
+        // Ids whose element ids could collide: a repeat's `#2` and a literal `a#2`, and ids holding `->`.
+        "  a",
+        "  a#2",
+        "  a->b",
+        "    b->c",
+        "    c",
+        "mindmap",
+        // Timelines: periods, events, sections, titles, comments, colons, entity codes.
+        "2002 : LinkedIn",
+        "2004 : Facebook : Google",
+        ": event",
+        "    : more",
+        "section Stone Age",
+        "section",
+        "title History",
+        "title",
+        "12:00 : lunch",
+        "a : b: c : d:e",
+        "100% done",
+        "Tom #amp; Jerry : #35;1",
+        "x :",
+        "timeline",
+        "section Go to work",
+        "Make tea: 5: Me",
+        "Do work: 1: Me, Cat",
+        "Odd: 0x1F: A,  B ,",
+        "Words: abc",
+        "Empty person: 3:",
+        "Extra: 2: Me: ignored",
+        "Signed: -2.5e1: Me",
+        "title",
+        "section",
+        "Journey word: 1",
+        "No score:",
+        "Task without colon",
+        "x%% comment",
+        "% one percent",
+        "# hash comment",
+        "Fish #amp; chips: 4: #quot;Zed#quot;",
+        "x-axis Low Reach --> High Reach",
+        "y-axis Low -->",
+        "X-AXIS \"Quoted\" --> \"`md`\"",
+        "quadrant-1 We should expand",
+        "quadrant-4 May be improved",
+        "quadrant-5 nope",
+        "Campaign A: [0.3, 0.6]",
+        "Point B:::cls: [0.8, 0.1] radius: 10, color: #ff3300",
+        "Point C: [0.7, 0.2] stroke-color: #10f0f0, stroke-width: 5px",
+        "Hex: [0x5, 0.5]",
+        "Comma: [0,5, 0.5]",
+        "Bad: [1.5, 0.5]",
+        "Label \n : [\n 0.25 ,\n 0.75 ]",
+        "classDef cls color: #109060, radius : 10",
+        "classDef  c color: #fff",
+        "classDef c fill: #fff",
+        "A: [0.5, 0.5] radius: big",
+        "\"open: [0.1, 0.1]",
+        "quadrant-2 the x-axis label",
+        "a+b=c*d.e_f!g$h'i?j/k: [1, 1]",
         "",
+    ]
+
+    // A pie chart's statements: sections with every kind of number and label (escapes, line breaks, entity
+    // codes, HTML attributes), titles, accessibility, the hidden YAML and directive blocks, Mermaid's rejects.
+    private static let pieStatements = [
+        "\"Dogs\" : 386",
+        "\"Cats\" : 85",
+        "'Rats' : 15",
+        "\"a\\\"b\\n\" : 1",
+        "\"\" : 0",
+        "\"neg\" : -1",
+        "\"z\" : -0",
+        "\"big\" : 123456789012345678901234567890",
+        "\"x\" : 0.5",
+        "\"y\" : 00.5",
+        "\"bad\" : 1.",
+        "\"bad\" : .5",
+        "\"e\" : 1e3",
+        "\"two\nlines\" : 2",
+        "\"a\" : 1 \"b\" : 2",
+        "\"a\" : 1;",
+        "\"a\" 1",
+        "\"unclosed : 1",
+        "\"esc\\",
+        "title Pets",
+        "title",
+        "title  a   b",
+        "titlex",
+        "accTitle: t",
+        "accTitle:",
+        "accDescr: d",
+        "accDescr {\n  a\n\n  b\n}",
+        "accDescr {",
+        "accDescr",
+        "{\n  later\n}",
+        "showData",
+        "pie",
+        "---\nhidden\n---",
+        "---",
+        "%%{ \n\"in\" : 1\n}%%",
+        "%%{",
+        "}%%",
+        "%% c",
+        "\"c\" : 3 %% after",
+        "\"<b class=\"x\">\" : 4",
+        "\"#quot;q\" : 5",
+        "\"tab\t\" :\t6",
+        "\"Dogs\" : 1",
+        "\"long\" : " + String(repeating: "9", count: 330),
     ]
 
     // A sequence diagram's own statements, more of them than in familyStatements: every participant
@@ -333,6 +580,9 @@ enum FlowchartGenerator {
         "A->>B:text;C->>D: two",
         "A->>B: wrap:a long message that will be wrapped onto more lines on a phone",
         "A->>B: nowrap:no",
+        "A->>A: wrap:Fetch https://example.com/a/very/long/path/without/any/break/at/all and wait",
+        "Note right of B: wrap:pneumonoultramicroscopicsilicovolcanoconiosis\u{0301}\u{0301} e\u{0301}e\u{0301}e\u{0301}e\u{0301}e\u{0301}e\u{0301}e\u{0301}e\u{0301}e\u{0301}e\u{0301}e\u{0301}e\u{0301}e\u{0301}e\u{0301}e\u{0301}e\u{0301}e\u{0301}e\u{0301}e\u{0301}e\u{0301}",
+        "loop Supercalifragilisticexpialidocious中文😀😀😀😀😀😀😀😀😀😀😀😀😀😀 שלוםשלוםשלוםשלוםשלוםשלום",
         "Note left of A: left",
         "Note right of B: right<br/>two",
         "Note over A: over",
@@ -412,6 +662,8 @@ enum FlowchartGenerator {
         let header = c.pick(familyHeaders)
         sb += header
         let sequence = header.utf16.elementsEqual("sequenceDiagram".utf16)
+        let pie = header.hasPrefix("pie")
+        let git = header.hasPrefix("gitGraph")
         if c.int(4) == 0 { sb += " " + c.pick(directions) }
         sb += c.pick(separators)
         let count = c.int(40)
@@ -423,12 +675,26 @@ enum FlowchartGenerator {
                 chain(&c, &sb)
             case 2:
                 // Many of one statement, towards the participant, message and member limits.
-                let line = c.pick(familyStatements)
-                for k in 0..<c.pick(smallRepeatCounts) { sb += line + String(k) + "\n" }
+                let line = git ? c.pick(gitStatements) : c.pick(familyStatements)
+                let times = c.pick(smallRepeatCounts)
+                // A pie chart's sections, each its own label, towards the slice limit.
+                if pie {
+                    for k in 0..<times { sb += "\"s" + String(k) + "\" : " + String(k) + "\n" }
+                } else {
+                    for k in 0..<times { sb += line + String(k) + "\n" }
+                }
             case 3:
-                if sequence { sequenceBlock(&c, &sb, 0) } else { deepStates(&c, &sb) }
+                if sequence { sequenceBlock(&c, &sb, 0) } else if header == "mindmap" { deepMindmap(&c, &sb) } else { deepStates(&c, &sb) }
             default:
-                sb += sequence && c.bool() ? c.pick(sequenceStatements) : c.pick(familyStatements)
+                if sequence && c.bool() {
+                    sb += c.pick(sequenceStatements)
+                } else if pie && c.int(4) != 0 {
+                    sb += c.pick(pieStatements)
+                } else if git && c.int(4) != 0 {
+                    sb += c.pick(gitStatements)
+                } else {
+                    sb += c.pick(familyStatements)
+                }
             }
             sb += c.pick(separators)
         }
@@ -497,6 +763,17 @@ enum FlowchartGenerator {
     /// one before (Mermaid nests a state where it is first used, so the chain has no bound in the
     /// source), or composites written inside each other, some with regions, with a note, a
     /// self-transition or a start innermost.
+    /// A mindmap nested by indentation, one level a line (or a wide fan of one level), towards the node limits.
+    private static func deepMindmap(_ c: inout ByteChoices, _ sb: inout String) {
+        let n = c.pick(deepCounts)
+        let wide = c.bool()
+        for i in 0..<n {
+            sb += String(repeating: " ", count: wide ? 2 : i + 1)
+            if c.int(3) == 0 { sb += "n((" + String(i) + "))" } else { sb += "n" + String(i) }
+            sb += "\n"
+        }
+    }
+
     private static func deepStates(_ c: inout ByteChoices, _ sb: inout String) {
         let n = c.pick(deepCounts)
         if c.bool() {

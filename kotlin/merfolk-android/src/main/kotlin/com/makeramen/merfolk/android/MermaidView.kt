@@ -123,6 +123,19 @@ public class MermaidView @JvmOverloads constructor(
             restartRender()
         }
 
+    /**
+     * The time a Gantt chart's today line marks, in milliseconds since the epoch
+     * (`System.currentTimeMillis()`), read in the device's time zone; null, the default, for no today
+     * line ([MermaidLayoutTarget.withClock]). merfolk never reads the clock: set a new time to move
+     * the line. Changing it renders a Gantt chart again; other diagrams ignore it.
+     */
+    public var now: Long? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            submit()
+        }
+
     /** Called on the main thread when an element is tapped (or clicked through accessibility). */
     public var onTap: ((MermaidTapEvent) -> Unit)? = null
 
@@ -266,9 +279,9 @@ public class MermaidView @JvmOverloads constructor(
      * measure to know the width.
      */
     private fun target(): MermaidLayoutTarget? = when {
-        adaptation == MermaidAdaptation.AsAuthored -> MermaidLayoutTarget.AsAuthored
+        adaptation == MermaidAdaptation.AsAuthored -> MermaidLayoutTarget.AsAuthored.withClock(now)
         availableWidthDp.isNaN() -> null
-        else -> MermaidLayoutTarget.of(availableWidthDp, adaptation, zoom.minTextSize)
+        else -> MermaidLayoutTarget.of(availableWidthDp, adaptation, zoom.minTextSize).withClock(now)
     }
 
     /**
@@ -450,6 +463,7 @@ public class MermaidView @JvmOverloads constructor(
                     renderer.draw(this, d, style, dark)
                 }
                 drawStickyHeader(this, d, fit, dark)
+                drawStickyColumn(this, d, fit, dark)
             }
         } else {
             val s = state
@@ -473,11 +487,30 @@ public class MermaidView @JvmOverloads constructor(
         }
     }
 
+    /**
+     * A Gantt chart's task names on a phone, pinned to the left of what shows once the chart has
+     * scrolled sideways past them: panned inside the view, or with the view scrolled partly out of a
+     * scrolling parent. They move up and down with the chart, under the pinned axis's corner.
+     */
+    private fun drawStickyColumn(canvas: Canvas, d: MermaidDiagram, fit: DiagramFit, dark: Boolean) {
+        if (!d.hasStickyColumn) return
+        var visibleLeft = 0f
+        var visibleTop = 0f
+        if (getLocalVisibleRect(visibleRect)) {
+            if (visibleRect.left - paddingLeft > visibleLeft) visibleLeft = (visibleRect.left - paddingLeft).toFloat()
+            if (visibleRect.top - paddingTop > visibleTop) visibleTop = (visibleRect.top - paddingTop).toFloat()
+        }
+        canvas.withTranslation(paddingLeft.toFloat(), paddingTop.toFloat()) {
+            renderer.drawStickyColumn(this, d, style, dark, fit, visibleLeft, visibleTop, contentHeight().toFloat())
+        }
+    }
+
     private val visibleRect = Rect()
 
-    /** Redraws the pinned header when a scrolling parent moves the view. */
+    /** Redraws the pinned header and column when a scrolling parent moves the view. */
     private val scrollListener = ViewTreeObserver.OnScrollChangedListener {
-        if (diagram?.hasStickyHeader == true) invalidate()
+        val d = diagram
+        if (d != null && (d.hasStickyHeader || d.hasStickyColumn)) invalidate()
     }
 
     override fun draw(canvas: Canvas) {

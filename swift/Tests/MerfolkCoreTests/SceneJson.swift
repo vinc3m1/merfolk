@@ -103,6 +103,13 @@ enum SceneJson {
                 "top": try Json.decimal(sticky.top), "bottom": try Json.decimal(sticky.bottom), "ops": .array(try sticky.ops.map { try op($0) }),
             ])
         }
+        if let column = scene.stickyColumn {
+            var fields: [String: JsonValue] = [
+                "left": try Json.decimal(column.left), "right": try Json.decimal(column.right), "ops": .array(try column.ops.map { try op($0) }),
+            ]
+            if !column.corner.isEmpty { fields["corner"] = .array(try column.corner.map { try op($0) }) }
+            members["stickyColumn"] = .object(fields)
+        }
         if scene.accessibilityTitle != nil || scene.accessibilityDescription != nil {
             members["accessibility"] = .object([
                 "title": scene.accessibilityTitle.map { .string($0) } ?? .null,
@@ -181,7 +188,8 @@ enum SceneJson {
     }
 
     /// A text op. `spans` is written only when there are some, `direction` only when it is not
-    /// `auto` and a line's `rtl` only when true, so files from before these existed stay as they were.
+    /// `auto`, a line's `rtl` only when true and `rotation` only when set, so files from before
+    /// these existed stay as they were.
     private static func text(_ op: DrawOp.Text) throws -> JsonValue {
         var members: [String: JsonValue] = [:]
         members["op"] = .string("text")
@@ -199,6 +207,7 @@ enum SceneJson {
                 l["baseline"] = try Json.decimal(line.baseline)
                 l["width"] = try Json.decimal(line.width)
                 if line.rtl { l["rtl"] = .bool(true) }
+                if line.hyphen { l["hyphen"] = .bool(true) }
                 return .object(l)
             }
         )
@@ -207,6 +216,9 @@ enum SceneJson {
         case .auto: break
         case .ltr: members["direction"] = .string("ltr")
         case .rtl: members["direction"] = .string("rtl")
+        }
+        if let r = op.rotation {
+            members["rotation"] = .object(["degrees": try Json.decimal(r.degrees), "x": try Json.decimal(r.pivotX), "y": try Json.decimal(r.pivotY)])
         }
         return .object(members)
     }

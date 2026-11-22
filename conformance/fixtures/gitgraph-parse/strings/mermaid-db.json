@@ -1,0 +1,71 @@
+{
+  "branches": [
+    {
+      "head": "m1",
+      "name": "main"
+    },
+    {
+      "head": "#quot;",
+      "name": "my branch"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "a\"b\tc",
+      "message": "it's",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "generated-1",
+      "message": "bare message",
+      "parents": [
+        "a\"b\tc"
+      ],
+      "seq": 1,
+      "tags": [
+        "x",
+        "y"
+      ],
+      "type": "NORMAL"
+    },
+    {
+      "branch": "my branch",
+      "id": "#quot;",
+      "message": "",
+      "parents": [
+        "generated-1"
+      ],
+      "seq": 2,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "customId": true,
+      "customType": "HIGHLIGHT",
+      "id": "m1",
+      "message": "merged branch my branch into main",
+      "parents": [
+        "generated-1",
+        "#quot;"
+      ],
+      "seq": 3,
+      "type": "MERGE"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "main",
+  "diagramType": "gitGraph",
+  "direction": "LR",
+  "head": "m1"
+}

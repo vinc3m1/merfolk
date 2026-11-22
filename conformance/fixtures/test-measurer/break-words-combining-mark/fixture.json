@@ -1,0 +1,9 @@
+{
+  "description": "With breakWords, combining marks after the character that ends a piece stay with that piece.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "measure"
+  ]
+}

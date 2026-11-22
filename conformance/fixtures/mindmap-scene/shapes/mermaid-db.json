@@ -1,0 +1,76 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "Shapes",
+      "id": 0,
+      "level": 0,
+      "nodeId": "root",
+      "parent": null,
+      "type": "HEXAGON"
+    },
+    {
+      "descr": "Square",
+      "id": 1,
+      "level": 2,
+      "nodeId": "sq",
+      "parent": 0,
+      "section": 0,
+      "type": "RECT"
+    },
+    {
+      "descr": "Rounded",
+      "id": 2,
+      "level": 2,
+      "nodeId": "rd",
+      "parent": 0,
+      "section": 1,
+      "type": "ROUNDED_RECT"
+    },
+    {
+      "descr": "Cloud",
+      "id": 3,
+      "level": 2,
+      "nodeId": "cl",
+      "parent": 0,
+      "section": 2,
+      "type": "CLOUD"
+    },
+    {
+      "descr": "Bang",
+      "id": 4,
+      "level": 2,
+      "nodeId": "bg",
+      "parent": 0,
+      "section": 3,
+      "type": "BANG"
+    },
+    {
+      "descr": "Circle",
+      "id": 5,
+      "level": 2,
+      "nodeId": "ci",
+      "parent": 0,
+      "section": 4,
+      "type": "CIRCLE"
+    },
+    {
+      "descr": "Hexagon",
+      "id": 6,
+      "level": 2,
+      "nodeId": "hx",
+      "parent": 0,
+      "section": 5,
+      "type": "HEXAGON"
+    },
+    {
+      "descr": "plain",
+      "id": 7,
+      "level": 2,
+      "nodeId": "plain",
+      "parent": 0,
+      "section": 6,
+      "type": "DEFAULT"
+    }
+  ]
+}

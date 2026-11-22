@@ -1,0 +1,112 @@
+{
+  "model": {
+    "highlightSlice": "Food",
+    "sections": [
+      {
+        "elementId": "node:Food",
+        "label": "Food",
+        "range": {
+          "end": 111,
+          "endColumn": 14,
+          "endLine": 8,
+          "start": 100,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "value": "300"
+      },
+      {
+        "elementId": "node:Entertainment",
+        "label": "Entertainment",
+        "range": {
+          "end": 133,
+          "endColumn": 22,
+          "endLine": 9,
+          "start": 114,
+          "startColumn": 3,
+          "startLine": 9
+        },
+        "value": "80"
+      },
+      {
+        "elementId": "node:Rent",
+        "label": "Rent",
+        "range": {
+          "end": 147,
+          "endColumn": 14,
+          "endLine": 10,
+          "start": 136,
+          "startColumn": 3,
+          "startLine": 10
+        },
+        "value": "500"
+      }
+    ],
+    "showData": false,
+    "textPosition": "0.5",
+    "title": "Budget Allocation",
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 73,
+        "endColumn": 4,
+        "endLine": 7,
+        "start": 70,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 98,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 74,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 112,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 100,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 134,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 114,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 148,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 136,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    }
+  ]
+}

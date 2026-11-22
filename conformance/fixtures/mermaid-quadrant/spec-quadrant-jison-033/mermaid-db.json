@@ -1,0 +1,50 @@
+{
+  "diagramType": "quadrantChart",
+  "points": [
+    {
+      "className": "",
+      "radius": 10,
+      "text": "Microsoft",
+      "x": 0.75,
+      "y": 0.75
+    },
+    {
+      "className": "",
+      "color": "#ff0000",
+      "radius": 10,
+      "text": "Salesforce",
+      "x": 0.55,
+      "y": 0.6
+    },
+    {
+      "className": "",
+      "color": "#ff0000",
+      "radius": 10,
+      "strokeColor": "#ff00ff",
+      "text": "IBM",
+      "x": 0.51,
+      "y": 0.4
+    },
+    {
+      "className": "",
+      "color": "#ff0000",
+      "radius": 10,
+      "strokeColor": "#ff00ff",
+      "strokeWidth": "10px",
+      "text": "Incorta",
+      "x": 0.2,
+      "y": 0.3
+    }
+  ],
+  "quadrants": [
+    "Leaders",
+    "Challengers",
+    "Niche",
+    "Visionaries"
+  ],
+  "title": "Analytics and Business Intelligence Platforms",
+  "xAxisLeft": "Completeness of Vision ❤",
+  "xAxisRight": "x-axis-2",
+  "yAxisBottom": "Ability to Execute",
+  "yAxisTop": "y-axis-2"
+}

@@ -1,0 +1,45 @@
+{
+  "axisFormat": "",
+  "dateFormat": " YYYY-MM-DD",
+  "diagramType": "gantt",
+  "sections": [
+    "A section",
+    "Critical tasks"
+  ],
+  "tasks": [
+    {
+      "done": true,
+      "endTime": 1389052800000,
+      "id": "task1",
+      "order": 0,
+      "processed": true,
+      "section": "A section",
+      "startTime": 1388966400000,
+      "task": "A very long label that will not fit inside the short bar "
+    },
+    {
+      "active": true,
+      "endTime": 1389139200000,
+      "id": "task2",
+      "order": 1,
+      "processed": true,
+      "section": "A section",
+      "startTime": 1389052800000,
+      "task": "Active short bar                                         "
+    },
+    {
+      "crit": true,
+      "done": true,
+      "endTime": 1389052800000,
+      "id": "task3",
+      "order": 2,
+      "processed": true,
+      "section": "Critical tasks",
+      "startTime": 1388966400000,
+      "task": "A very long label that will not fit inside the short bar "
+    }
+  ],
+  "title": "Gantt dark mode done-task outside-text readability",
+  "todayMarker": "",
+  "weekday": "sunday"
+}

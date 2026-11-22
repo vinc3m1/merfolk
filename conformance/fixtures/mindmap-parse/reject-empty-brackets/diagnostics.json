@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected the node's text after '(', found ')'",
+      "range": {
+        "end": 18,
+        "endColumn": 6,
+        "endLine": 3,
+        "start": 17,
+        "startColumn": 5,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected the node's text after '(', found ')'",
+      "range": {
+        "end": 18,
+        "endColumn": 6,
+        "endLine": 3,
+        "start": 17,
+        "startColumn": 5,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

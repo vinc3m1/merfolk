@@ -1,0 +1,74 @@
+{
+  "branches": [
+    {
+      "head": "Epsilon",
+      "name": "main"
+    },
+    {
+      "head": "Delta",
+      "name": "develop"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "Alpha",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "Beta",
+      "message": "",
+      "parents": [
+        "Alpha"
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "Gamma",
+      "message": "",
+      "parents": [
+        "Beta"
+      ],
+      "seq": 2,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "Delta",
+      "message": "",
+      "parents": [
+        "Gamma"
+      ],
+      "seq": 3,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "Epsilon",
+      "message": "",
+      "parents": [
+        "Beta"
+      ],
+      "seq": 4,
+      "type": "NORMAL"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "main",
+  "diagramType": "gitGraph",
+  "direction": "LR",
+  "head": "Epsilon"
+}

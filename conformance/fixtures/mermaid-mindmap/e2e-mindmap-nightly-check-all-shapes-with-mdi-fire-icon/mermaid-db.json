@@ -1,0 +1,84 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "MindMap",
+      "icon": "mdi:fire",
+      "id": 0,
+      "level": 0,
+      "nodeId": "root",
+      "parent": null,
+      "type": "CIRCLE"
+    },
+    {
+      "descr": "I am a square",
+      "icon": "mdi:fire",
+      "id": 1,
+      "level": 2,
+      "nodeId": "square",
+      "parent": 0,
+      "section": 0,
+      "type": "RECT"
+    },
+    {
+      "descr": "I am a rounded square",
+      "icon": "mdi:fire",
+      "id": 2,
+      "level": 2,
+      "nodeId": "rounded",
+      "parent": 0,
+      "section": 1,
+      "type": "ROUNDED_RECT"
+    },
+    {
+      "descr": "I am a circle",
+      "icon": "mdi:fire",
+      "id": 3,
+      "level": 2,
+      "nodeId": "circle",
+      "parent": 0,
+      "section": 2,
+      "type": "CIRCLE"
+    },
+    {
+      "descr": "I am a bang",
+      "icon": "mdi:fire",
+      "id": 4,
+      "level": 2,
+      "nodeId": "bang",
+      "parent": 0,
+      "section": 3,
+      "type": "BANG"
+    },
+    {
+      "descr": "I am a cloud",
+      "icon": "mdi:fire",
+      "id": 5,
+      "level": 2,
+      "nodeId": "cloud",
+      "parent": 0,
+      "section": 4,
+      "type": "CLOUD"
+    },
+    {
+      "descr": "I am a hexagon",
+      "icon": "mdi:fire",
+      "id": 6,
+      "level": 2,
+      "nodeId": "hex",
+      "parent": 0,
+      "section": 5,
+      "type": "HEXAGON"
+    },
+    {
+      "descr": "I am the default shape",
+      "icon": "mdi:fire",
+      "id": 7,
+      "level": 2,
+      "nodeId": "I am the default shape",
+      "parent": 0,
+      "section": 6,
+      "type": "DEFAULT"
+    }
+  ]
+}

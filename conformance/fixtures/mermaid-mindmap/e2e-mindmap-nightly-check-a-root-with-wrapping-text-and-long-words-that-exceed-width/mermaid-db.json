@@ -1,0 +1,13 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "A few smaller words but then averylongsetofcharacterswithoutwhitespacetoseparate that we expect to wrapontonextlinesandnotexceedwidthparameters",
+      "id": 0,
+      "level": 0,
+      "nodeId": "root",
+      "parent": null,
+      "type": "RECT"
+    }
+  ]
+}

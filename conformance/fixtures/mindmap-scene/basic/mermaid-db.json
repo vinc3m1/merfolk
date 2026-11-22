@@ -1,0 +1,140 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "mindmap",
+      "id": 0,
+      "level": 0,
+      "nodeId": "root",
+      "parent": null,
+      "type": "CIRCLE"
+    },
+    {
+      "descr": "Origins",
+      "id": 1,
+      "level": 2,
+      "nodeId": "Origins",
+      "parent": 0,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Long history",
+      "icon": "fa fa-book",
+      "id": 2,
+      "level": 4,
+      "nodeId": "Long history",
+      "parent": 1,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Popularisation",
+      "id": 3,
+      "level": 4,
+      "nodeId": "Popularisation",
+      "parent": 1,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "British popular psychology author Tony Buzan",
+      "id": 4,
+      "level": 6,
+      "nodeId": "British popular psychology author Tony Buzan",
+      "parent": 3,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Research",
+      "id": 5,
+      "level": 2,
+      "nodeId": "Research",
+      "parent": 0,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "On effectiveness<br>and features",
+      "id": 6,
+      "level": 4,
+      "nodeId": "On effectiveness<br>and features",
+      "parent": 5,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "On Automatic creation",
+      "id": 7,
+      "level": 4,
+      "nodeId": "On Automatic creation",
+      "parent": 5,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Uses",
+      "id": 8,
+      "level": 6,
+      "nodeId": "Uses",
+      "parent": 7,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Creative techniques",
+      "id": 9,
+      "level": 10,
+      "nodeId": "Creative techniques",
+      "parent": 8,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Strategic planning",
+      "id": 10,
+      "level": 10,
+      "nodeId": "Strategic planning",
+      "parent": 8,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Argument mapping",
+      "id": 11,
+      "level": 10,
+      "nodeId": "Argument mapping",
+      "parent": 8,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Tools",
+      "id": 12,
+      "level": 2,
+      "nodeId": "Tools",
+      "parent": 0,
+      "section": 2,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Pen and paper",
+      "id": 13,
+      "level": 4,
+      "nodeId": "Pen and paper",
+      "parent": 12,
+      "section": 2,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Mermaid",
+      "id": 14,
+      "level": 4,
+      "nodeId": "Mermaid",
+      "parent": 12,
+      "section": 2,
+      "type": "DEFAULT"
+    }
+  ]
+}

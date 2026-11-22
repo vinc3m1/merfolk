@@ -1,0 +1,172 @@
+{
+  "model": {
+    "nodes": [
+      {
+        "elementId": "node:root",
+        "id": "root",
+        "index": 0,
+        "label": "root",
+        "level": 0,
+        "parent": null,
+        "range": {
+          "end": 12,
+          "endColumn": 5,
+          "endLine": 2,
+          "start": 8,
+          "startColumn": 1,
+          "startLine": 2
+        },
+        "section": null,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:trailing   ",
+        "id": "trailing   ",
+        "index": 1,
+        "label": "trailing   ",
+        "level": 2,
+        "parent": 0,
+        "range": {
+          "end": 26,
+          "endColumn": 14,
+          "endLine": 3,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "section": 0,
+        "shape": "default",
+        "text": "trailing"
+      },
+      {
+        "elementId": "node:with %% not a comment",
+        "id": "with %% not a comment",
+        "index": 2,
+        "label": "with %% not a comment",
+        "level": 2,
+        "parent": 0,
+        "range": {
+          "end": 50,
+          "endColumn": 24,
+          "endLine": 4,
+          "start": 29,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "section": 1,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:mindmapper",
+        "id": "mindmapper",
+        "index": 3,
+        "label": "mindmapper",
+        "level": 2,
+        "parent": 0,
+        "range": {
+          "end": 63,
+          "endColumn": 13,
+          "endLine": 5,
+          "start": 53,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "section": 2,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:MindMapX",
+        "id": "MindMapX",
+        "index": 4,
+        "label": "MindMapX",
+        "level": 2,
+        "parent": 0,
+        "range": {
+          "end": 74,
+          "endColumn": 11,
+          "endLine": 6,
+          "start": 66,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "section": 3,
+        "shape": "default"
+      }
+    ],
+    "type": "mindmap"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 8,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 8,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 27,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 13,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 51,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 27,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 64,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 51,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 75,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 64,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    }
+  ]
+}

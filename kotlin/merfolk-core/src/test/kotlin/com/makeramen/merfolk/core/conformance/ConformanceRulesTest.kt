@@ -3,8 +3,15 @@ package com.makeramen.merfolk.core.conformance
 import com.makeramen.merfolk.core.ClassFamily
 import com.makeramen.merfolk.core.DiagnosticCode
 import com.makeramen.merfolk.core.ErFamily
+import com.makeramen.merfolk.core.GanttFamily
+import com.makeramen.merfolk.core.GitGraphFamily
+import com.makeramen.merfolk.core.JourneyFamily
+import com.makeramen.merfolk.core.MindmapFamily
+import com.makeramen.merfolk.core.PieFamily
+import com.makeramen.merfolk.core.QuadrantFamily
 import com.makeramen.merfolk.core.SequenceFamily
 import com.makeramen.merfolk.core.StateFamily
+import com.makeramen.merfolk.core.TimelineFamily
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -105,7 +112,10 @@ class ConformanceRulesTest {
 
     /**
      * Every code is in conformance/diagnostics.md's table, once, and each family's own codes are in its
-     * range there (sequence `MFx1xx`, state `MFx2xx`, class `MFx3xx`, ER `MFx4xx`).
+     * range there (sequence `MFx1xx`, state `MFx2xx`, class `MFx3xx`, ER `MFx4xx`, then blocks of 20:
+     * pie `MFx500` to `MFx519`, Gantt `MFx520` to `MFx539`, mindmap `MFx540` to `MFx559`, timeline
+     * `MFx560` to `MFx579`, git graph `MFx580` to `MFx599`, quadrant chart `MFx600` to `MFx619`, user
+     * journey `MFx620` to `MFx639`).
      */
     @Test
     fun everyCodeIsRegistered() {
@@ -116,11 +126,24 @@ class ConformanceRulesTest {
             assertTrue(seen.add(code.code), "${code.code} is in DiagnosticCode.ALL twice")
             assertTrue(doc.contains("| `${code.code}` |"), "${code.code} is not in conformance/diagnostics.md")
         }
-        val families = listOf(SequenceFamily.CODES to 1, StateFamily.CODES to 2, ClassFamily.CODES to 3, ErFamily.CODES to 4)
-        for ((codes, hundred) in families) {
+        // Each family's block within every thousand: its first code and its size.
+        val families = listOf(
+            Triple(SequenceFamily.CODES, 100, 100),
+            Triple(StateFamily.CODES, 200, 100),
+            Triple(ClassFamily.CODES, 300, 100),
+            Triple(ErFamily.CODES, 400, 100),
+            Triple(PieFamily.CODES, 500, 20),
+            Triple(GanttFamily.CODES, 520, 20),
+            Triple(MindmapFamily.CODES, 540, 20),
+            Triple(TimelineFamily.CODES, 560, 20),
+            Triple(GitGraphFamily.CODES, 580, 20),
+            Triple(QuadrantFamily.CODES, 600, 20),
+            Triple(JourneyFamily.CODES, 620, 20),
+        )
+        for ((codes, first, size) in families) {
             for (code in codes) {
-                val n = code.code.removePrefix("MF").toInt()
-                assertEquals(hundred, n % 1000 / 100, "${code.code} is outside its family's range")
+                val n = code.code.removePrefix("MF").toInt() % 1000
+                assertTrue(n >= first && n < first + size, "${code.code} is outside its family's range")
             }
         }
     }

@@ -1,0 +1,9 @@
+{
+  "description": "Tests a timeline with long, multi-line event text (including `<br>` line breaks) and multiple stacked events per time period across two sections (Stone Age, Bronze Age), exercising text wrapping and layout for verbose event content.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/timeline/pr-check/3-should-render-a-complex-timeline-with-sections-and-long-events-text-with-br.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

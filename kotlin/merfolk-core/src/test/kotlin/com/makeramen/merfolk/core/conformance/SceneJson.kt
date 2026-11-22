@@ -132,6 +132,14 @@ internal object SceneJson {
                 mapOf("top" to Json.decimal(sticky.top), "bottom" to Json.decimal(sticky.bottom), "ops" to JsonArray(sticky.ops.map { op(it) })),
             )
         }
+        val column = scene.stickyColumn
+        if (column != null) {
+            val fields = linkedMapOf<String, JsonValue>(
+                "left" to Json.decimal(column.left), "right" to Json.decimal(column.right), "ops" to JsonArray(column.ops.map { op(it) }),
+            )
+            if (column.corner.isNotEmpty()) fields["corner"] = JsonArray(column.corner.map { op(it) })
+            members["stickyColumn"] = JsonObject(fields)
+        }
         val title = scene.accessibilityTitle
         val description = scene.accessibilityDescription
         if (title != null || description != null) {
@@ -214,7 +222,8 @@ internal object SceneJson {
 
     /**
      * A text op. `spans` is written only when there are some, `direction` only when it is not
-     * `auto` and a line's `rtl` only when true, so files from before these existed stay as they were.
+     * `auto`, a line's `rtl` only when true and `rotation` only when set, so files from before
+     * these existed stay as they were.
      */
     private fun text(op: DrawOp.Text): JsonValue {
         val members = LinkedHashMap<String, JsonValue>()
@@ -233,6 +242,7 @@ internal object SceneJson {
                 l["baseline"] = Json.decimal(line.baseline)
                 l["width"] = Json.decimal(line.width)
                 if (line.rtl) l["rtl"] = JsonBool(true)
+                if (line.hyphen) l["hyphen"] = JsonBool(true)
                 JsonObject(l)
             },
         )
@@ -241,6 +251,12 @@ internal object SceneJson {
             TextDirection.AUTO -> {}
             TextDirection.LTR -> members["direction"] = JsonString("ltr")
             TextDirection.RTL -> members["direction"] = JsonString("rtl")
+        }
+        val r = op.rotation
+        if (r != null) {
+            members["rotation"] = JsonObject(
+                mapOf("degrees" to Json.decimal(r.degrees), "x" to Json.decimal(r.pivotX), "y" to Json.decimal(r.pivotY)),
+            )
         }
         return JsonObject(members)
     }

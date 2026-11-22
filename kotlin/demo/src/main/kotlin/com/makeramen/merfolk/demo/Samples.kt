@@ -290,6 +290,188 @@ object Samples {
         ),
     )
 
+    /**
+     * Pie charts: Mermaid's docs example with its values in the legend, and a donut with its legend
+     * below, a highlighted slice and the percentages nearer the middle. Shown after [er]; not in [all].
+     */
+    val pie: List<Sample> = listOf(
+        Sample(
+            "pie", "Pie: pets adopted by volunteers",
+            """
+            pie showData
+              title Pets adopted by volunteers
+              "Dogs" : 386
+              "Cats" : 85
+              "Rats" : 15
+            """.trimIndent(),
+        ),
+        Sample(
+            "pie-donut", "Pie: a donut, its legend below and one slice highlighted",
+            """
+            ---
+            config:
+              pie:
+                donutHole: 0.45
+                legendPosition: bottom
+                textPosition: 0.72
+                highlightSlice: Sleep
+            ---
+            pie title What koalas do in a day
+              accTitle: A koala's day
+              accDescr: Most of it is sleep
+              "Sleep" : 20
+              "Eat" : 3
+              "Roam" : 1
+            """.trimIndent(),
+        ),
+    )
+
+    /**
+     * Mindmaps and timelines: a mindmap with every node shape, Markdown and an icon; a timeline with
+     * sections across, and one running down. Shown after [er]; not in [all], which the list screen's
+     * rows and the tests index.
+     */
+    val mindmapsAndTimelines: List<Sample> = listOf(
+        Sample(
+            "mindmap", "Mindmap: branches both sides, every node shape",
+            """
+            mindmap
+              root((Mobile app))
+                Goals
+                  Ship 1.0
+                  Grow to **10k** users
+                Risks
+                  Budget))tight((
+                  Timeline slips
+                  ::icon(fa fa-clock)
+                People
+                  Design[Design]
+                  Engineering
+                    iOS
+                    Android
+                Ideas)Cloud sync(
+                  {{Offline first}}
+            """.trimIndent(),
+        ),
+        Sample(
+            "timeline", "Timeline: sections, periods and their events",
+            """
+            timeline
+              title England's History Timeline
+              section Stone Age
+                7600 BC : Britain's oldest known house was built in Orkney, Scotland
+                6000 BC : Sea levels rise and Britain becomes an island.
+              section Bronze Age
+                2300 BC : People arrive from Europe and settle in Britain.
+                        : They bring farming and metalworking.
+                2200 BC : The last major building works are completed at Stonehenge.
+            """.trimIndent(),
+        ),
+        Sample(
+            "timeline-td", "Timeline running down (timeline TD)",
+            """
+            timeline TD
+              title Releases
+              section Beta
+                March : Private beta
+                June : Public beta : Feedback round
+              section Launch
+                September : 1.0
+                December : 1.1 : Widgets
+            """.trimIndent(),
+        ),
+    )
+
+    /**
+     * Git graphs: branches, merges with tags, every commit type and a cherry-pick, left to right
+     * (turned to run down on a phone) and top to bottom. Shown after [er]; not in [all].
+     */
+    val git: List<Sample> = listOf(
+        Sample(
+            "git", "Git graph: a release with a hotfix and a cherry-pick",
+            """
+            gitGraph
+              commit id: "init"
+              commit id: "setup" tag: "v0.1"
+              branch develop
+              checkout develop
+              commit id: "feat-a"
+              commit id: "feat-b" type: HIGHLIGHT
+              checkout main
+              merge develop tag: "v1.0"
+              branch hotfix
+              commit id: "fix" type: REVERSE
+              checkout main
+              merge hotfix id: "release" tag: "v1.0.1"
+              checkout develop
+              commit id: "feat-c"
+              cherry-pick id: "fix"
+            """.trimIndent(),
+        ),
+        Sample(
+            "git-tb", "Git graph: top to bottom, parallel commits",
+            """
+            ---
+            config:
+              gitGraph:
+                parallelCommits: true
+            ---
+            gitGraph TB:
+              commit id: "1"
+              branch feature
+              commit id: "2"
+              checkout main
+              commit id: "3" tag: "rc"
+              checkout feature
+              commit id: "4"
+              checkout main
+              merge feature id: "ship"
+            """.trimIndent(),
+        ),
+    )
+
+    /**
+     * A user journey (Mermaid's row of tasks; stacked as cards on a phone) and a quadrant chart (fitted
+     * to a phone's width). Shown after [er]; not in [all], which the list screen's rows and the tests index.
+     */
+    val charts: List<Sample> = listOf(
+        Sample(
+            "journey", "User journey: sections, scores and people",
+            """
+            journey
+              title A day of work
+              section Go to work
+                Make tea: 5: Me
+                Go upstairs: 3: Me
+                Do work: 1: Me, Cat
+              section Go home
+                Go downstairs: 5: Me
+                Sit down: 4: Me, Cat
+            """.trimIndent(),
+        ),
+        Sample(
+            "quadrant", "Quadrant chart: axes, quadrants and styled points",
+            """
+            quadrantChart
+              title Reach and engagement of campaigns
+              x-axis Low Reach --> High Reach
+              y-axis Low Engagement --> High Engagement
+              quadrant-1 We should expand
+              quadrant-2 Need to promote
+              quadrant-3 Re-evaluate
+              quadrant-4 May be improved
+              Campaign A: [0.3, 0.6]
+              Campaign B: [0.45, 0.23]
+              Campaign C: [0.57, 0.69]
+              Campaign D: [0.78, 0.34]
+              Campaign E: [0.40, 0.34]
+              Campaign F: [0.35, 0.78]
+              Launch:::big: [0.85, 0.85]
+              classDef big color: #ea580c, radius: 9, stroke-color: #7c2d12, stroke-width: 2px
+            """.trimIndent(),
+        ),
+    )
+
     /** Typed out character by character by the demo's Stream button. */
     val streaming: Sample = Sample(
         "stream", "Streaming: typed out as a chat reply would arrive",
@@ -359,8 +541,64 @@ object Samples {
         ),
     )
 
+    /**
+     * Gantt charts, as in the iOS demo: a release plan with sections, done, active and critical tasks,
+     * dependencies, milestones and weekends left out; and a sprint by the hour with a vertical marker
+     * and a link. On a phone the task names stay pinned on the left while the timeline pans. Drawn
+     * with the clock at [ganttNow], so the today line is in the same place on every run. Not in [all],
+     * which the list screen's rows and the tests index.
+     */
+    val gantt: List<Sample> = listOf(
+        Sample(
+            "gantt", "Gantt: a release plan, with dependencies and a today line",
+            """
+            gantt
+              title Release 2.0
+              dateFormat YYYY-MM-DD
+              excludes weekends
+              section Design
+                Research          :done, research, 2026-11-02, 5d
+                Wireframes        :done, wires, after research, 4d
+                Visual design     :active, visual, after wires, 6d
+              section Build
+                Parser            :crit, active, parser, 2026-11-12, 8d
+                Renderer          :crit, renderer, after parser, 10d
+                Phone layout      :phone, after visual, 7d
+              section Ship
+                Beta              :milestone, beta, after renderer, 0d
+                Store review      :review, after beta, 3d
+                Launch            :milestone, after review, 0d
+            """.trimIndent(),
+        ),
+        Sample(
+            "gantt-sprint", "Gantt: a sprint by the hour, with a vertical marker",
+            """
+            gantt
+              title Sprint 48
+              dateFormat YYYY-MM-DD HH:mm
+              axisFormat %a %d
+              tickInterval 1day
+              section Team A
+                Planning          :done, plan, 2026-11-16 09:00, 3h
+                Search API        :active, search, after plan, 2d
+                Code freeze       :vert, freeze, 2026-11-19 17:00, 0h
+              section Team B
+                Onboarding flow   :crit, onboard, 2026-11-16 13:00, 3d
+                Release notes     :notes, after onboard, 1d
+                Demo              :milestone, 2026-11-20 15:00, 0h
+              click search href "https://example.com/search"
+            """.trimIndent(),
+        ),
+    )
+
+    /**
+     * The clock the demo gives every view: 2026-11-18T12:00Z, inside both Gantt charts. merfolk never
+     * reads the clock; an app passes `System.currentTimeMillis()`.
+     */
+    const val ganttNow: Long = 1_795_003_200_000L
+
     /** A source with an error, for the failed state. */
-    val broken: Sample = Sample("broken", "Failed state: not a diagram merfolk draws", "pie title Pets\n  \"Dogs\" : 386\n  \"Cats\" : 85")
+    val broken: Sample = Sample("broken", "Failed state: not a diagram merfolk draws", "requirementDiagram\n  requirement test_req {\n    id: 1\n    text: the test text.\n    risk: high\n    verifymethod: test\n  }")
 
     /** The long-list screen's rows: the samples above in turn, each with a row number node so no two are alike. */
     val list: List<Sample> = (1..30).map { i ->

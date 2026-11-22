@@ -1,0 +1,11 @@
+{
+  "description": "accTitle with only white space after it takes the last line break, so Mermaid's grammar never sees the end of the input.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

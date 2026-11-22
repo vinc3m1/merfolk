@@ -23,6 +23,12 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-11-22T04:16-08:00 (class diagrams: new `MF1301` and `MF1302` for what Mermaid's class database throws on; the shared codes' class cases; Kotlin first, then Swift)
 - **Revised**: 2026-11-22T05:36-08:00 (class diagrams: `MF3007` counts the depth of a dotted namespace name; both languages)
 - **Revised**: 2026-11-22T04:45-08:00 (entity relationship diagrams: the ER section below; the family reports shared codes only, `MF1400` to `MF4499` stay free)
+- **Revised**: 2026-11-22T09:00-08:00 (Gantt charts: the Gantt section below, `MF1521`, `MF1522` and `MF2521` (written `MF1501`, `MF1502` and `MF2501` on the Gantt branch); Kotlin first, then Swift)
+- **Revised**: 2026-11-22T11:13-08:00 (integration of the new families: there are more families than hundreds, so from pie on each family has a block of 20 codes in each hundred, from `MFx500` in merge order (pie `MFx500` to `MFx519`, Gantt `MFx520` to `MFx539`, and so on); codes the family branches took twice were renumbered into their family's block)
+- **Revised**: 2026-11-22T09:40-08:00 (mindmaps and timelines: ranges `MFx540` to `MFx559` and `MFx560` to `MFx579`, new `MF1541`, `MF1542` and `MF1561` (written `MFx5xx`, `MFx6xx`, `MF1501`, `MF1502` and `MF1601` on the branch); Kotlin first, then Swift)
+- **Revised**: 2026-11-22T10:30-08:00 (git graphs: the range `MFx580` to `MFx599`, new `MF1581` and `MF2581` (written `MFx5xx`, `MF1501` and `MF2501` on the branch); Kotlin first, then Swift)
+- **Revised**: 2026-11-22T09:34-08:00 (git graphs: an `MF2008` for a `mainBranchName` or `mainBranchOrder` value says the value is ignored, not the key; a numeric `mainBranchOrder` string, a boolean and an infinite number are now used; no new codes; both languages)
+- **Revised**: 2026-11-22T09:40-08:00 (user journeys and quadrant charts: their sections below, ranges `MFx620` to `MFx639` (journey) and `MFx600` to `MFx619` (quadrant; `MFx5xx` and `MFx6xx` on the branch); new `MF1601` for a point style Mermaid's quadrant database throws on; Kotlin first, then Swift)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Diagnostics.swift`, with the same constants in lower camel case (`NOT_A_FLOWCHART` is `.notAFlowchart`).
 
 ## Severity by mode
@@ -50,7 +56,7 @@ Strict mode reports only the first error, as Mermaid stops at the first. Lenient
 
 | Code | Kotlin constant | Meaning | Range |
 |---|---|---|---|
-| `MF1001` | `NOT_A_FLOWCHART` | The source is not a diagram merfolk parses. Two messages. No Mermaid detector matches (Mermaid's `UnknownDiagramError`; after comments, frontmatter and directives are removed, as detectType does), the empty source included: `Expected a 'flowchart' or 'graph' header; found '<first line>'` (or `; the source is empty`), as the flowchart parser has always said. Mermaid detects a diagram type merfolk has no parser for yet, other types (`pie`, `gantt`, Mermaid's `error` diagram, a C4 diagram, which `C4Container` anywhere in the text makes) and the families still stubbed (sequence, state, class and ER until each lands): `<Type name> are not supported yet (Mermaid diagram type '<id>')`, such as `Pie charts are not supported yet (Mermaid diagram type 'pie')`; the frontmatter and directives are read first, so their own problems come before it. The constant's name is from when flowcharts were the only family. | the first line |
+| `MF1001` | `NOT_A_FLOWCHART` | The source is not a diagram merfolk parses. Two messages. No Mermaid detector matches (Mermaid's `UnknownDiagramError`; after comments, frontmatter and directives are removed, as detectType does), the empty source included: `Expected a 'flowchart' or 'graph' header; found '<first line>'` (or `; the source is empty`), as the flowchart parser has always said. Mermaid detects a diagram type merfolk has no parser for yet, other types (`gantt`, Mermaid's `error` diagram, a C4 diagram, which `C4Container` anywhere in the text makes; `pie` until 2026-11-22) and the families still stubbed (sequence, state, class and ER until each landed): `<Type name> are not supported yet (Mermaid diagram type '<id>')`, such as `Gantt charts are not supported yet (Mermaid diagram type 'gantt')`; the frontmatter and directives are read first, so their own problems come before it. The constant's name is from when flowcharts were the only family. | the first line |
 | `MF1002` | `INVALID_DIRECTION` | The header's direction is not one Mermaid knows, such as `graph td` or `graph ;`. Lenient mode uses TB and skips the rest of the header line. | the direction |
 | `MF1003` | `UNEXPECTED_TOKEN` | A token where the grammar does not allow it: an empty label `A[]`, a space before a shape `A [x]`, a keyword as an id (`end`, `style`, `graph`), a missing separator after the header, text after a statement, a node list without a space on each side of `&` (`A &B`, `A[a]& B`), an edge id not followed by a link (`A e1@ B`). | the token |
 | `MF1004` | `UNRECOGNIZED_TEXT` | Text no lexer rule matches: a stray `)`, an emoji in an id, an entity code such as `#quot;` outside a label. | the text |
@@ -94,6 +100,13 @@ The codes above are shared by every family: a sequence, state, class or ER parse
 | state | `MF1200` to `MF1299` | `MF2200` to `MF2299` | `MF3200` to `MF3299` | `MF4200` to `MF4299` |
 | class | `MF1300` to `MF1399` | `MF2300` to `MF2399` | `MF3300` to `MF3399` | `MF4300` to `MF4399` |
 | ER | `MF1400` to `MF1499` | `MF2400` to `MF2499` | `MF3400` to `MF3499` | `MF4400` to `MF4499` |
+| pie | `MF1500` to `MF1519` | `MF2500` to `MF2519` | `MF3500` to `MF3519` | `MF4500` to `MF4519` |
+| Gantt | `MF1520` to `MF1539` | `MF2520` to `MF2539` | `MF3520` to `MF3539` | `MF4520` to `MF4539` |
+| mindmap | `MF1540` to `MF1559` | `MF2540` to `MF2559` | `MF3540` to `MF3559` | `MF4540` to `MF4559` |
+| timeline | `MF1560` to `MF1579` | `MF2560` to `MF2579` | `MF3560` to `MF3579` | `MF4560` to `MF4579` |
+| git graph | `MF1580` to `MF1599` | `MF2580` to `MF2599` | `MF3580` to `MF3599` | `MF4580` to `MF4599` |
+| quadrant chart | `MF1600` to `MF1619` | `MF2600` to `MF2619` | `MF3600` to `MF3619` | `MF4600` to `MF4619` |
+| user journey | `MF1620` to `MF1639` | `MF2620` to `MF2639` | `MF3620` to `MF3639` | `MF4620` to `MF4639` |
 
 The severities by mode follow the shared rows: a family's `MF1xxx` and `MF2001`-like codes are strict-mode errors and lenient warnings, and so on; a family code with other rules says so in its row.
 
@@ -146,3 +159,79 @@ The ER parser (`ErParser.kt`, `ErParser.swift`, on Mermaid 12.2.0's `erDiagram.j
 | `MF3002`, `MF3003`, `MF3010` | Entities past `maxNodes` (`More than <limit> entities`), relationships past `maxEdges` (`… relationships`), attributes past `maxMembers` in all (`… attributes`). The statement that would go over is not applied. |
 | `MF3007`, `MF3008` | A `subgraph` nested past `maxSubgraphDepth`; an `end` past `maxSubgraphs` subgraphs (each `end` counts, as Mermaid adds a subgraph for each, even with an id it has). |
 | `MF4002` | A `classDef` or `style` declaration of a property merfolk draws with a value it cannot use, as for flowcharts. |
+
+### Pie charts
+
+- **Date**: 2026-11-22T10:40-08:00 (the pie chart parser, on Mermaid 12.2.0's Langium grammar and PieDB; Kotlin first, then Swift)
+
+The pie parser (`PieParser.kt`, `PieParser.swift`) reports the shared codes for most problems, with messages of its own. Strict mode accepts and rejects what Mermaid does; lenient mode skips the bad statement through its line break and goes on.
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF1501` | `PieParser.NEGATIVE_VALUE` | A section's value is negative (`"Dogs" : -3`): Mermaid's PieDB throws. `-0` is not negative. Lenient mode leaves the section out. Message: Mermaid's, `"<label>" has invalid value: <value>. Negative values are not allowed in pie charts. All slice values must be >= 0.`, the value as JavaScript's `String()` writes it. | the value |
+
+| Code | When, in a pie chart |
+|---|---|
+| `MF1003` | A token the grammar does not allow there: `Expected 'pie', found …` (the first line), `Expected ':' after the label, …`, `Expected a number after ':', …`, `Expected a line break after the section, …` (two sections on a line, a `;`), `Expected a line break after the title, …`, `'showData' only belongs right after 'pie'`, `Expected a section such as "label" : 1, a title or an accessibility statement, found …`. |
+| `MF1004` | `Unrecognized text 'x'`: characters no rule of Mermaid's pie lexer matches, as Chevrotain skips them (a number such as `1.` or `.5` or `1e3`, a bare word, `pieX`, `titlex`'s `x`, a `---` with no closing `---`, a no-break space). |
+| `MF1005` | `A quoted text is not closed with '"'` (or `'`): a label whose quote has no partner, or an escape before a line break; `An accessibility description is not closed with '}'`. |
+| `MF2008` | A `pie:` key merfolk does not draw with (`useMaxWidth`), or a `textPosition`, `donutHole`, `legendPosition` or `highlightSlice` of the wrong kind. |
+| `MF3002` | Sections past `maxNodes` (`More than <limit> slices`); a label given again does not count. |
+
+### Gantt charts
+
+Added 2026-11-22T09:00-08:00 with the Gantt chart family (`GanttParser.kt`, `GanttScene.kt` and the Swift files of the same names, on Mermaid 12.2.0's `gantt.jison` and `ganttDb.js`). The parser also reports these shared codes, with messages of its own: `MF1003` for a token the grammar does not allow there (`Expected ':' and the task's data after 'name', found a line break`, `A task needs a name before ':'`, `A statement cannot start with a date: …`, `'accDescription' is not a statement Mermaid's grammar has; …`, `Expected 'href "…"' or 'call name()' after 'click a', …`, `Expected 'gantt', found 'ganttish'` for a header word Mermaid's detector takes and its lexer does not); `MF1004` for `%%{` that no directive took (Mermaid's lexer enters a state it never defines); `MF1005` for input that ends inside a link's quotes, a callback's parentheses or name, or a multi-line accessibility description (Mermaid's grammar never sees its end: `A link is not closed with '"' before the end of the input`, `A click callback is not closed with ')' …`, `A click callback has no '(' …`, `An accessibility description is not closed with '}' …`); `MF2008` for `gantt` settings merfolk does not use (`fontSize` and `sectionFontSize`: the host sets the font; `weekday`, which Mermaid's renderer never reads); `MF3002` for tasks past `maxNodes` (`More than <n> tasks`). Lenient mode skips a bad statement through its line break and goes on.
+
+Mermaid's `parse` accepts a chart whose dates its renderer then cannot work out (its `getTasks()` throws): strict mode accepts it too, and the scene reports `MF2521`.
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF1521` | `GanttParser.ONLY_TAGS` | A task whose fields are all tags (`Task :done, crit`): Mermaid's `getTaskTags` then tests a field that is not there and throws a TypeError, so its parse fails. Lenient mode leaves the task out. Message: `The task '<name>' has only tags; Mermaid needs an end date or a duration after them`. | the task |
+| `MF1522` | `GanttParser.TOP_AXIS_STATEMENT` | `topAxis` as a statement: Mermaid's grammar calls `yy.TopAxis()`, which its database does not have, so its parse fails (`gantt.topAxis: true` in the configuration works). Lenient mode draws the axis at the top too. Message: `Mermaid's parser fails on 'topAxis' (its database has no 'TopAxis'); set 'gantt.topAxis' in the configuration instead`. | the keyword |
+| `MF2521` | `GanttScene.CANNOT_SCHEDULE` | From `Merfolk.scene`, a warning with the scene: Mermaid's `getTasks()` throws on this chart, so Mermaid draws nothing (a start date neither the format nor JavaScript's date parser reads, a first task with no start, a task with more than three fields, a week or zone name token in the date format, excluded days without end), or, where Mermaid would walk excluded days for seconds, more than 200,000 days of that walk for one task (a task of more than about 520 years) or 1,000,000 in all (`The Gantt chart takes too much work to schedule`). merfolk draws the tasks it can place (with a walk of at most 200,000 days in all; the tasks after that point keep the ends their durations give): the first task starts at the clock's day, the others stay unscheduled (their rows and names drawn, no bar). Message: `Mermaid cannot draw this Gantt chart (<Mermaid's error>); merfolk draws the tasks it can place`. | the tasks |
+
+### Mindmaps
+
+The mindmap parser (`MindmapParser.kt`, `MindmapParser.swift`, on Mermaid 12.2.0's `mindmap.jison` and `MindmapDB`) reports the shared codes for the grammar: `MF1003` for a token the grammar does not allow (`Expected a line break after the node, found …`, `Expected a closing bracket after the node's text, …`, `Mermaid does not allow a blank line right after 'mindmap'`, a header that is not `mindmap`), `MF1004` for a character Mermaid's lexer has no rule for (a lone `{` or `}` where a node starts, a backtick inside a `"`…`"` string), `MF1005` when the input ends inside brackets, a string or an icon, `MF2008` for `mindmap:` settings merfolk does not use (all but `maxNodeWidth` and `colorBy`), `MF3002` and `MF3003` for nodes past `maxNodes` and their links past `maxEdges`. Strict mode accepts and rejects what Mermaid does (all 84 `mermaid-mindmap` fixtures and 12,000 generated sources). Lenient mode skips the line with the problem and goes on.
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF1541` | `MindmapFamily.SECOND_ROOT` | A node no more indented than the root: it has no parent, and Mermaid's MindmapDB throws (`There can be only one root`). Lenient mode leaves the node out; the lines after it hang from the nodes before it. Message: `A mindmap has one root: '<text>' is not indented more than the root`. | the node |
+| `MF1542` | `MindmapFamily.DECORATION_WITHOUT_NODE` | `::icon(…)` or `:::class` before any node: Mermaid's decorateNode reads the missing last node and throws a TypeError. Lenient mode leaves it out. Message: `An icon needs a node before it` (or `A class …`). | the decoration |
+
+### Timelines
+
+The timeline parser (`TimelineParser.kt`, `TimelineParser.swift`, on Mermaid 12.2.0's `timeline.jison` and `timelineDb.js`) reports the shared codes for the grammar: `MF1003` for a token the grammar does not allow (`'timeline' only belongs on the first line`, a header that is not `timeline`, `timeline LR` or `timeline TD`), `MF1004` for a character Mermaid's lexer reads as `INVALID` (a `:` without white space after it at the start of a token: `Unrecognized text ':': an event needs white space after ':'`), `MF1005` for an `accDescr {` never closed and an `accTitle:` or `accDescr:` with nothing after it at the end of the input (Mermaid's lexer then gives no EOF token), `MF2008` for `timeline:` settings merfolk does not use (all but `disableMulticolor`), `MF3002` for time periods and events past `maxNodes` and `MF3008` for sections past `maxSubgraphs`. Strict mode accepts and rejects what Mermaid does (all 44 `mermaid-timeline` fixtures and 10,000 generated sources). Lenient mode skips the statement with the problem.
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF1561` | `TimelineFamily.EVENT_WITHOUT_PERIOD` | An event (`: text`) before any time period: Mermaid's addEvent reads the missing period and throws a TypeError. Lenient mode leaves the event out. Message: `An event needs a time period before it`. | the event |
+
+### Git graphs
+
+Added 2026-11-22T10:30-08:00 with the git graph family (`GitGraphFamily.kt`, `GitGraphFamily.swift`; parser `GitGraphLexer` and `GitGraphParser`, on Mermaid 12.2.0's `gitGraph.langium` and its database `gitGraphAst.ts`). Mermaid parses the whole text before its database runs a statement, so strict mode reports the first syntax error when there is one, and otherwise the first statement the database throws on. The shared codes, with messages of their own: `MF1003` for a token the grammar does not allow (`Expected a branch name, found 'commit'`, `Expected a line break, found 'x'`, `Expected ':' after the direction, found 'TB'`, `Expected 'gitGraph', found 'gitGraphTB'`, which Mermaid's detector takes and its grammar does not), `MF1004` for characters no token of Mermaid's lexer matches (`Unrecognized text 'é'`; Chevrotain skips them, and any skipped character rejects the source), `MF1005` for a quote that starts no string (`A string (") is not closed before the end of the input`; a string may span lines, an escape may not end one), `MF2008` for `gitGraph` settings merfolk does not use (`titleTopMargin`, `diagramPadding`, `nodeLabel`, `arrowMarkerAbsolute`, `useMaxWidth`, and, with `The value of 'gitGraph.<key>' is ignored: it is not text` or `…: it is not a number`, a `mainBranchName` that is not text and a `mainBranchOrder` that JavaScript's `Number()` reads as NaN; a numeric string (hexadecimal, octal and binary past 2^53 rounded as JavaScript rounds them), a boolean or an infinite number is used, as Mermaid's branch sort uses it), `MF3002` past `maxNodes` commits (`More than <n> commits`), `MF3003` past `maxEdges` parent links (`More than <n> parent links`) and `MF3008` past `maxSubgraphs` branches (`More than <n> branches`); Mermaid has none of these limits. Lenient mode skips a bad statement to the end of its line and goes on.
+
+| Code | Kotlin constant | Meaning | Range |
+|---|---|---|---|
+| `MF1581` | `GitGraphFamily.REJECTED_BY_DATABASE` | A statement Mermaid's git graph database throws on, with Mermaid's own message: a `branch` that exists (`Trying to create an existing branch. (Help: Either use a new name if you want create a new branch or try using "checkout <name>")`), a `checkout` or `switch` of a branch that does not (`Trying to checkout branch which is not yet created. (Help try using "branch <name>")`), a `merge` of the current branch, of a branch that does not exist or has no commits, into a branch with no commits, of two branches with the same head, or with an `id:` already used (`Incorrect usage of "merge". …`, `Cannot merge branch '<name>' into itself.`), a `cherry-pick` of a commit that does not exist, is on the current branch, onto a branch with no commits, of a merge without `parent:`, or with a `parent:` that is not the commit's (`Incorrect usage of "cherryPick". …`, `Incorrect usage of cherry-pick: …`, `Invalid operation: …`). Lenient mode skips the statement. | the statement |
+| `MF2581` | `GitGraphFamily.DUPLICATE_COMMIT_ID` | A commit with an id an earlier commit has. Mermaid accepts it and keeps only the later commit in its map (the earlier one is not drawn, and a line from it now starts at the later one). A warning in both modes; the model is kept. Message: `Commit ID <id> already exists; Mermaid keeps only the later commit`. | the statement |
+
+### User journeys
+
+The journey parser (`JourneyParser.kt`, `JourneyParser.swift`, on Mermaid 12.2.0's `journey.jison` and `journeyDb.js`) has no codes of its own: every problem is a shared code, with messages of its own. Strict mode accepts and rejects what Mermaid does (agreement on all 28 `mermaid-journey` fixtures and on 8,000 generated sources); lenient mode skips the bad statement through its line break and goes on.
+
+| Code | When, in a user journey |
+|---|---|
+| `MF1003` | A token the grammar does not allow there: `Expected ':' and a score after the task 'Make tea', found a line break` (a task with no colon), `Expected a score after ':' after the task …` (a colon with nothing after it on the line), `'journey' may only start the diagram` (the word `journey` where a statement starts, which Mermaid's lexer reads as its header token), `Expected 'journey', found 'journeyX'` (Mermaid's detector takes a longer word, its lexer does not), `Expected text after 'accTitle:', found the end of the input` (`accTitle:` with only white space after it takes the last line break, so Mermaid's grammar never sees the end of the input). |
+| `MF1004` | `Unrecognized text ';'`: the one character Mermaid's journey lexer has no rule of its own for. |
+| `MF1005` | `An accessibility description is not closed with '}'`. |
+| `MF2008` | A key under `journey:` in the frontmatter `config:` or a directive (merfolk draws with none of them yet). |
+| `MF3002` | Tasks past `maxNodes` (`More than <limit> tasks`). |
+
+### Quadrant charts
+
+The quadrant parser (`QuadrantLexer.kt`, `QuadrantParser.kt` and the Swift files of the same names, on Mermaid 12.2.0's `quadrant.jison` and `quadrantDb.ts`) reports the shared codes for syntax: `MF1003` for a token the grammar does not allow (`Expected ':' and '[' after the point's label, …`, `Expected one space after 'classDef', …`, `Expected a line break or ';' after the statement, …`, `Expected 'quadrantChart', …`), `MF1004` for a character no lexer rule of the current state reads (`(`, `[` outside a point, `]`, `{`, a coordinate such as `1.5` or `0.5.5`), `MF1005` for a quoted or Markdown text or a multi-line accessibility description the input ends inside, `MF2008` for keys under `quadrantChart:`, and `MF3002` for points past `maxNodes` (`More than <limit> points`). Strict mode agrees with Mermaid on all 50 `mermaid-quadrant` fixtures and on 8,000 generated sources; lenient mode skips the bad statement through its line break or `;`.
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF1601` | `QuadrantFamily.INVALID_POINT_STYLE` | A point's or a `classDef`'s style that Mermaid's quadrant database throws on while parsing: `radius` that is not digits, `color` or `stroke-color` that is not a hex colour (`#` optional), `stroke-width` that is not digits and `px`, or any other style name. Messages are Mermaid's: `value for radius x is invalid, please use a valid number`, `style named fill is not supported.`. Lenient mode skips the statement. | the statement |

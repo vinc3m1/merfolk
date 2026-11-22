@@ -37,8 +37,8 @@ public class DiagnosticCode private constructor(
         /**
          * The source is not a diagram merfolk draws: no Mermaid diagram header at all (`Expected a
          * 'flowchart' or 'graph' header`), or the header of a diagram type merfolk does not support
-         * yet, which the message names (`Pie charts are not supported yet (Mermaid diagram type
-         * 'pie')`). The name is from when flowcharts were the only family.
+         * yet, which the message names (`Requirement diagrams are not supported yet (Mermaid diagram
+         * type 'requirement')`). The name is from when flowcharts were the only family.
          */
         public val NOT_A_FLOWCHART: DiagnosticCode = DiagnosticCode("MF1001")
 

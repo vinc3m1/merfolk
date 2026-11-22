@@ -341,7 +341,10 @@ struct PlannerAdapt {
         let pitch = m.height / Double(m.lines.count)
         let estimate = TextMeasurement(width: lines.width, height: Double(lines.count) * pitch, lines: [], overflowed: lines.overflowed)
         return Rewrapped(
-            request: TextRequest(request.text, size: request.size, maxWidth: wrapAt, weight: request.weight, spans: request.spans, direction: request.direction),
+            request: TextRequest(
+                request.text, size: request.size, maxWidth: wrapAt, weight: request.weight, spans: request.spans,
+                direction: request.direction, breakWords: request.breakWords
+            ),
             estimate: estimate
         )
     }
@@ -485,8 +488,24 @@ enum LabelWrap {
         let overflowed: Bool
     }
 
-    /// The lines `breaks` fill at `maxWidth`: how many, the widest, and whether one is wider.
+    /// The widest word in `breaks`: the widest run from one break (or a paragraph start) to the
+    /// next, without its trailing spaces.
+    static func widestWord(_ breaks: [Break]) -> Double {
+        var widest = 0.0
+        var start = 0.0
+        for b in breaks {
+            let w = b.widthBefore - start
+            if w > widest { widest = w }
+            start = b.forced ? 0.0 : b.widthBefore + b.trailingSpace
+        }
+        return widest
+    }
+
+    /// The lines `breaks` fill at `maxWidth`: how many, the widest, and whether one is wider. As a
+    /// request that does not break words, they fill to the widest word when that is wider.
     static func lines(_ breaks: [Break], _ maxWidth: Double) -> Lines {
+        let longest = widestWord(breaks)
+        let fill = longest > maxWidth ? longest : maxWidth
         var count = 0
         var widest = 0.0
         var overflowed = false
@@ -495,7 +514,7 @@ enum LabelWrap {
         var endWidth = 0.0
         var nextStart = 0.0
         for b in breaks {
-            if open && b.widthBefore - start > maxWidth {
+            if open && b.widthBefore - start > fill {
                 let w = endWidth - start
                 count += 1
                 if w > widest { widest = w }

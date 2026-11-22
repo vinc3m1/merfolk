@@ -29,7 +29,7 @@ package struct AdaptationReport: Hashable, Sendable {
     /// Body text size, in points, when the whole diagram is scaled to the class's floor width: the
     /// font size times the fit scale (at most 1). The font size itself when unbounded.
     package let fitTextSize: Double
-    /// How many times the measurer was called: 1, or 2 when wrapped labels were measured again.
+    /// How many times the measurer was called: 1, or more when labels were measured again (2 for wrapped graph labels, up to 3 for a fitted quadrant chart).
     package let measureRounds: Int
     /// How many layouts the planner ran, the one kept included.
     package let layouts: Int
@@ -379,6 +379,7 @@ package struct Planner: Sendable {
         let spans: [TextSpan]
         let direction: TextDirection
         let reportBreaks: Bool
+        let breakWords: Bool
 
         init(_ request: TextRequest) {
             text = Array(request.text.utf16)
@@ -388,6 +389,7 @@ package struct Planner: Sendable {
             spans = request.spans
             direction = request.direction
             reportBreaks = request.reportBreaks
+            breakWords = request.breakWords
         }
 
         private static func bits(_ v: Double) -> UInt64 { v.isNaN ? Double.nan.bitPattern : v.bitPattern }

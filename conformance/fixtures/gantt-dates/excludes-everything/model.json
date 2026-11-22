@@ -1,0 +1,84 @@
+{
+  "model": {
+    "dateFormat": "YYYY-MM-DD",
+    "excludes": [
+      "weekends",
+      "monday",
+      "tuesday",
+      "wednesday",
+      "thursday",
+      "friday"
+    ],
+    "scheduleError": "Failed to find a valid date that was not excluded by `excludes` after 10,000 iterations.",
+    "tasks": [
+      {
+        "elementId": "task:a",
+        "end": "2d",
+        "id": "a",
+        "label": "A ",
+        "order": 0,
+        "range": {
+          "end": 124,
+          "endColumn": 25,
+          "endLine": 4,
+          "start": 104,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "section": "",
+        "start": "2024-01-01"
+      }
+    ],
+    "type": "gantt"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 6,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 32,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 100,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 36,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 125,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 104,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    }
+  ]
+}

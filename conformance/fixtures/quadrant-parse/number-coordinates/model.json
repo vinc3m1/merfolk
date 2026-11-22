@@ -1,0 +1,149 @@
+{
+  "model": {
+    "points": [
+      {
+        "elementId": "point:0",
+        "label": "Sum",
+        "range": {
+          "end": 63,
+          "endColumn": 34,
+          "endLine": 3,
+          "start": 32,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "x": "0.30000000000000004",
+        "y": "0.5"
+      },
+      {
+        "elementId": "point:1",
+        "label": "Exponent",
+        "range": {
+          "end": 92,
+          "endColumn": 29,
+          "endLine": 4,
+          "start": 66,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "x": "0",
+        "y": "0.1234567"
+      },
+      {
+        "elementId": "point:2",
+        "label": "Binary",
+        "range": {
+          "end": 113,
+          "endColumn": 21,
+          "endLine": 5,
+          "start": 95,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "x": "1",
+        "y": "1"
+      },
+      {
+        "elementId": "point:3",
+        "label": "Big radius",
+        "radius": "1e+23",
+        "range": {
+          "end": 171,
+          "endColumn": 58,
+          "endLine": 6,
+          "start": 116,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "x": "0.5",
+        "y": "0.5"
+      }
+    ],
+    "quadrants": [
+      "",
+      "",
+      "",
+      ""
+    ],
+    "title": "Numbers",
+    "type": "quadrant",
+    "xAxisLeft": "",
+    "xAxisRight": "",
+    "yAxisBottom": "",
+    "yAxisTop": ""
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 14,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 30,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 16,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 64,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 32,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 93,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 66,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 114,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 95,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 172,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 116,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    }
+  ]
+}

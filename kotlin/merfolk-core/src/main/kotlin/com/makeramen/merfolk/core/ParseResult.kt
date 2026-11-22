@@ -24,7 +24,7 @@ public enum class ParseMode {
  *
  * - [maxNodes]: a flowchart's nodes; a sequence diagram's participants and actors; a state diagram's
  *   states (start, end, fork, join, choice and composite states included); a class diagram's classes;
- *   an entity relationship diagram's entities.
+ *   an entity relationship diagram's entities; a pie chart's sections.
  * - [maxEdges]: a flowchart's edges (Mermaid's `maxEdges`); a state diagram's transitions; a class
  *   diagram's relations; an entity relationship diagram's relationships.
  * - [maxMessages]: a sequence diagram's messages and notes.
@@ -94,7 +94,7 @@ public class Limits(
  */
 @MerfolkPreview
 public enum class StatementKind {
-    /** The header line: `flowchart`, `graph`, `sequenceDiagram`, `stateDiagram-v2`, `classDiagram`, `erDiagram`. */
+    /** The header line: `flowchart`, `graph`, `sequenceDiagram`, `stateDiagram-v2`, `classDiagram`, `erDiagram`, `pie` (with `showData`), `gantt`, `mindmap`, `timeline`. */
     HEADER,
 
     /**
@@ -106,7 +106,8 @@ public enum class StatementKind {
     /**
      * A line that opens a block: a flowchart's `subgraph` (the cluster is in the model once its `end`
      * is); a sequence diagram's `box`, `loop`, `alt`, `opt`, `par`, `critical`, `break` and `rect`; a
-     * state diagram's `state X {`; a class diagram's `namespace X {`.
+     * state diagram's `state X {`; a class diagram's `namespace X {`; a Gantt chart's `section`, which
+     * the next `section` ends; a timeline's `section`.
      */
     SUBGRAPH,
 
@@ -116,7 +117,7 @@ public enum class StatementKind {
     /** A `direction` statement: inside a subgraph it sets the cluster's direction; outside, Mermaid ignores it (flowcharts). */
     DIRECTION,
 
-    /** A `style`, `classDef`, `class`, `cssClass` or `linkStyle` statement. */
+    /** A `style`, `classDef`, `class`, `cssClass` or `linkStyle` statement; a mindmap's `::icon(…)` and `:::class`. */
     STYLE,
 
     /**
@@ -135,7 +136,9 @@ public enum class StatementKind {
      * One thing declared without an edge: a sequence diagram's `participant`, `actor`, `create` and
      * `destroy`; a state diagram's `state "…" as id`, `id : description` and a lone state; a class
      * diagram's `class X`, a member line `X : +field` and a class body `class X { … }` (one statement
-     * from `class` to `}`); an entity relationship diagram's entity and its `{ … }` attributes.
+     * from `class` to `}`); an entity relationship diagram's entity and its `{ … }` attributes; a pie
+     * chart's section `"label" : value`; a Gantt chart's task; a mindmap's node; a timeline's time
+     * period and each of its events.
      */
     DECLARATION,
 
@@ -154,7 +157,11 @@ public enum class StatementKind {
     /** A `title` statement, drawn with the diagram (not the frontmatter `title`). */
     TITLE,
 
-    /** A statement that changes a diagram-wide setting, such as a sequence diagram's `autonumber`. */
+    /**
+     * A statement that changes a diagram-wide setting, such as a sequence diagram's `autonumber`, or a
+     * Gantt chart's `dateFormat`, `axisFormat`, `tickInterval`, `excludes`, `includes`, `todayMarker`,
+     * `weekday`, `weekend`, `inclusiveEndDates` and `topAxis`.
+     */
     SETTING,
 }
 

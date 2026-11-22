@@ -1,0 +1,31 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "**Root** with\na second line\nUnicode works too: 🤓",
+      "id": 0,
+      "level": 0,
+      "nodeId": "id1",
+      "parent": null,
+      "type": "RECT"
+    },
+    {
+      "descr": "The dog in **the** hog... a *very long text* that wraps to a new line",
+      "id": 1,
+      "level": 2,
+      "nodeId": "id2",
+      "parent": 0,
+      "section": 0,
+      "type": "RECT"
+    },
+    {
+      "descr": "Regular labels still works",
+      "id": 2,
+      "level": 2,
+      "nodeId": "id3",
+      "parent": 0,
+      "section": 1,
+      "type": "RECT"
+    }
+  ]
+}

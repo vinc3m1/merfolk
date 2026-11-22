@@ -1,0 +1,50 @@
+{
+  "branches": [
+    {
+      "head": "Three",
+      "name": "main"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "One",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "Two",
+      "message": "",
+      "parents": [
+        "One"
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "Three",
+      "message": "",
+      "parents": [
+        "Two"
+      ],
+      "seq": 2,
+      "type": "NORMAL"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "main",
+  "diagramType": "gitGraph",
+  "direction": "LR",
+  "head": "Three"
+}

@@ -1,0 +1,15 @@
+{
+  "description": "maxNodes stops the parse at the node past it.",
+  "licence": "MIT OR Apache-2.0",
+  "limits": {
+    "maxNodes": 3
+  },
+  "mermaid": "accept",
+  "mermaidException": "Mermaid has no node limit",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

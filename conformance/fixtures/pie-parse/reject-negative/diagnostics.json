@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1501",
+      "message": "\"ash\" has invalid value: -60.67. Negative values are not allowed in pie charts. All slice values must be >= 0.",
+      "range": {
+        "end": 20,
+        "endColumn": 17,
+        "endLine": 2,
+        "start": 14,
+        "startColumn": 11,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1501",
+      "message": "\"ash\" has invalid value: -60.67. Negative values are not allowed in pie charts. All slice values must be >= 0.",
+      "range": {
+        "end": 20,
+        "endColumn": 17,
+        "endLine": 2,
+        "start": 14,
+        "startColumn": 11,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

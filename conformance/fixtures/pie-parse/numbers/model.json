@@ -1,0 +1,172 @@
+{
+  "model": {
+    "sections": [
+      {
+        "elementId": "node:zero",
+        "label": "zero",
+        "range": {
+          "end": 25,
+          "endColumn": 13,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "value": "0"
+      },
+      {
+        "elementId": "node:negative zero",
+        "label": "negative zero",
+        "range": {
+          "end": 48,
+          "endColumn": 23,
+          "endLine": 3,
+          "start": 28,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "value": "0"
+      },
+      {
+        "elementId": "node:leading",
+        "label": "leading",
+        "range": {
+          "end": 67,
+          "endColumn": 19,
+          "endLine": 4,
+          "start": 51,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "value": "0.5"
+      },
+      {
+        "elementId": "node:decimal",
+        "label": "decimal",
+        "range": {
+          "end": 87,
+          "endColumn": 20,
+          "endLine": 5,
+          "start": 70,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "value": "60.67"
+      },
+      {
+        "elementId": "node:huge",
+        "label": "huge",
+        "range": {
+          "end": 129,
+          "endColumn": 42,
+          "endLine": 6,
+          "start": 90,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "value": "1.2345678901234568e+29"
+      },
+      {
+        "elementId": "node:past",
+        "label": "past",
+        "range": {
+          "end": 461,
+          "endColumn": 332,
+          "endLine": 7,
+          "start": 132,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "value": "Infinity"
+      }
+    ],
+    "showData": true,
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 26,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 49,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 28,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 68,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 51,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 88,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 70,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 130,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 90,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 462,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 132,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    }
+  ]
+}

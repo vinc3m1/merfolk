@@ -185,7 +185,7 @@
               "literal": "#333333ff"
             },
             "dash": [],
-            "width": 1.000
+            "width": 2.000
           }
         },
         {
@@ -278,7 +278,7 @@
               "literal": "#ff6666ff"
             },
             "dash": [],
-            "width": 1.000
+            "width": 2.000
           }
         },
         {
@@ -371,7 +371,7 @@
               "token": "borderColorArray[2]"
             },
             "dash": [],
-            "width": 1.000
+            "width": 2.000
           }
         },
         {

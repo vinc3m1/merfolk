@@ -39,14 +39,17 @@ package struct TextLine: Hashable, Sendable {
     package let width: Double
     /// The line's paragraph runs right to left, as measured: draw it in that direction from `x`.
     package let rtl: Bool
+    /// The line ends inside a word too wide for a line of its own: draw a hyphen after its text (``Line/hyphen``).
+    package let hyphen: Bool
 
-    package init(_ start: Int, _ end: Int, _ x: Double, _ baseline: Double, _ width: Double, _ rtl: Bool = false) {
+    package init(_ start: Int, _ end: Int, _ x: Double, _ baseline: Double, _ width: Double, _ rtl: Bool = false, _ hyphen: Bool = false) {
         self.start = start
         self.end = end
         self.x = x
         self.baseline = baseline
         self.width = width
         self.rtl = rtl
+        self.hyphen = hyphen
     }
 }
 
@@ -134,10 +137,13 @@ package enum DrawOp: Hashable, Sendable {
         package let lines: [TextLine]
         package let spans: [TextSpan]
         package let direction: TextDirection
+        /// When set, turns the text as laid out about a point: a git graph's commit labels, and a quadrant
+        /// chart's y-axis labels, -90 degrees about the centre of `box`. `box` and `lines` are before the turn.
+        package let rotation: TextRotation?
 
         package init(
             _ text: String, _ size: Double, _ weight: Int, _ color: ColorRef, _ box: Box, _ lines: [TextLine],
-            _ spans: [TextSpan] = [], _ direction: TextDirection = .auto
+            _ spans: [TextSpan] = [], _ direction: TextDirection = .auto, rotation: TextRotation? = nil
         ) {
             self.text = text
             self.size = size
@@ -147,7 +153,23 @@ package enum DrawOp: Hashable, Sendable {
             self.lines = lines
             self.spans = spans
             self.direction = direction
+            self.rotation = rotation
         }
+    }
+}
+
+/// A turn of a `DrawOp.Text` by `degrees` about (`pivotX`, `pivotY`), in diagram points: positive turns
+/// clockwise on screen (y grows downwards), as SVG's `rotate()` does. Renderers turn the context about
+/// the pivot, then draw the text as laid out.
+package struct TextRotation: Hashable, Sendable {
+    package let degrees: Double
+    package let pivotX: Double
+    package let pivotY: Double
+
+    package init(_ degrees: Double, _ pivotX: Double, _ pivotY: Double) {
+        self.degrees = degrees
+        self.pivotX = pivotX
+        self.pivotY = pivotY
     }
 }
 
@@ -266,6 +288,31 @@ package struct StickyHeader: Hashable, Sendable {
     }
 }
 
+/// The part of a scene a view pins to the left of what it shows once the scene's own copy has scrolled
+/// out of sight sideways: the ops between `left` and `right` (diagram points), drawn again over a band
+/// of the `background` colour that spans the scene's height, moved right by how far the scene has
+/// scrolled past `left` (and up and down with it), at most until `right` reaches the scene's right
+/// edge. The ops are the column's: its labels as in `Scene.ops`, over its part of the row bands, so
+/// the band looks like the column it repeats. A Gantt chart's task names on a phone (layout strategy
+/// doc, section 4.4).
+///
+/// `corner` is the column's part of `Scene.stickyHeader` (its background and rules, without the header's
+/// text), drawn after the column, moved right as the column is and down as the header is, so the
+/// header's text never shows over the column and the column never shows over the header.
+package struct StickyColumn: Hashable, Sendable {
+    package let left: Double
+    package let right: Double
+    package let ops: [DrawOp]
+    package let corner: [DrawOp]
+
+    package init(_ left: Double, _ right: Double, _ ops: [DrawOp], corner: [DrawOp] = []) {
+        self.left = left
+        self.right = right
+        self.ops = ops
+        self.corner = corner
+    }
+}
+
 package struct Scene: Hashable, Sendable {
     package let width: Double
     package let height: Double
@@ -289,13 +336,17 @@ package struct Scene: Hashable, Sendable {
     /// A band at the top that a view keeps in sight while the diagram scrolls up (a sequence diagram's
     /// participant row), or nil. Layout strategy doc, section 4.4.
     package let stickyHeader: StickyHeader?
+    /// A band at the left that a view keeps in sight while the diagram scrolls sideways (a Gantt chart's
+    /// task names on a phone), or nil. Drawn over `stickyHeader` where the two meet.
+    package let stickyColumn: StickyColumn?
 
     package init(
         _ width: Double, _ height: Double, _ light: Palette, _ dark: Palette, _ ops: [DrawOp], _ elements: [SceneElement],
         _ report: AdaptationReport, accessibilityTitle: String? = nil, accessibilityDescription: String? = nil,
-        sourceTheme: [ThemeOverride] = [], stickyHeader: StickyHeader? = nil
+        sourceTheme: [ThemeOverride] = [], stickyHeader: StickyHeader? = nil, stickyColumn: StickyColumn? = nil
     ) {
         self.stickyHeader = stickyHeader
+        self.stickyColumn = stickyColumn
         self.width = width
         self.height = height
         self.light = light

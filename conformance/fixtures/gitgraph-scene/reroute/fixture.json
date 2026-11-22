@@ -1,0 +1,10 @@
+{
+  "description": "Lines between lanes that have commits along the way: they take the strip between two lanes instead of running along either.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "scene",
+    "estimate"
+  ]
+}

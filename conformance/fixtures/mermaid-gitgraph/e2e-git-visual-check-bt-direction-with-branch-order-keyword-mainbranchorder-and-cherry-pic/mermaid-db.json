@@ -1,0 +1,117 @@
+{
+  "branches": [
+    {
+      "head": "generated-6",
+      "name": "main"
+    },
+    {
+      "head": "rel-1",
+      "name": "release/v2"
+    },
+    {
+      "head": "auth-2",
+      "name": "feature/auth"
+    },
+    {
+      "head": "hf-1",
+      "name": "hotfix/bug"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "1",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "feature/auth",
+      "id": "auth-1",
+      "message": "",
+      "parents": [
+        "1"
+      ],
+      "seq": 1,
+      "type": "HIGHLIGHT"
+    },
+    {
+      "branch": "feature/auth",
+      "id": "auth-2",
+      "message": "",
+      "parents": [
+        "auth-1"
+      ],
+      "seq": 2,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "hotfix/bug",
+      "id": "hf-1",
+      "message": "",
+      "parents": [
+        "1"
+      ],
+      "seq": 3,
+      "tags": [
+        "bugfix"
+      ],
+      "type": "REVERSE"
+    },
+    {
+      "branch": "release/v2",
+      "id": "rel-1",
+      "message": "",
+      "parents": [
+        "1"
+      ],
+      "seq": 4,
+      "tags": [
+        "v2.0-rc1"
+      ],
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "customId": true,
+      "id": "release-merge",
+      "message": "merged branch release/v2 into main",
+      "parents": [
+        "1",
+        "rel-1"
+      ],
+      "seq": 5,
+      "tags": [
+        "v2.0"
+      ],
+      "type": "MERGE"
+    },
+    {
+      "branch": "main",
+      "id": "generated-6",
+      "message": "cherry-picked  into main",
+      "parents": [
+        "release-merge",
+        "hf-1"
+      ],
+      "seq": 6,
+      "tags": [
+        "hf-cherry"
+      ],
+      "type": "CHERRY_PICK"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "main",
+  "diagramType": "gitGraph",
+  "direction": "BT",
+  "head": "generated-6"
+}

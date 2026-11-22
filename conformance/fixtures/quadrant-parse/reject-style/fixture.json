@@ -1,0 +1,11 @@
+{
+  "description": "Styles Mermaid's quadrant database throws on: MF1601; lenient mode skips each statement.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

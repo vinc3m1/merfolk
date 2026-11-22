@@ -1,0 +1,9 @@
+{
+  "description": "Minimal smoke test for a horizontal timeline diagram (default orientation, no `TD` keyword) with no `section` blocks, using the \"History of Social Media Platform\" dataset.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/timeline/pr-check/1-should-render-a-simple-timeline-with-no-specific-sections.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

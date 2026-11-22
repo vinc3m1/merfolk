@@ -1,0 +1,125 @@
+{
+  "model": {
+    "direction": "LR",
+    "periods": [
+      {
+        "elementId": "period:0",
+        "events": [
+          {
+            "elementId": "event:0.0",
+            "range": {
+              "end": 60,
+              "endColumn": 52,
+              "endLine": 2,
+              "start": 57,
+              "startColumn": 49,
+              "startLine": 2
+            },
+            "text": "a"
+          }
+        ],
+        "range": {
+          "end": 57,
+          "endColumn": 49,
+          "endLine": 2,
+          "start": 13,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "section": null,
+        "text": "Supercalifragilisticexpialidocious and more "
+      },
+      {
+        "elementId": "period:1",
+        "events": [
+          {
+            "elementId": "event:1.0",
+            "range": {
+              "end": 70,
+              "endColumn": 10,
+              "endLine": 3,
+              "start": 67,
+              "startColumn": 7,
+              "startLine": 3
+            },
+            "text": "c"
+          }
+        ],
+        "range": {
+          "end": 67,
+          "endColumn": 7,
+          "endLine": 3,
+          "start": 65,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "section": null,
+        "text": "b "
+      }
+    ],
+    "sections": [],
+    "type": "timeline"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 57,
+        "endColumn": 49,
+        "endLine": 2,
+        "start": 13,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 61,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 57,
+        "startColumn": 49,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 67,
+        "endColumn": 7,
+        "endLine": 3,
+        "start": 65,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 71,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 67,
+        "startColumn": 7,
+        "startLine": 3
+      }
+    }
+  ]
+}

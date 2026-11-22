@@ -1,0 +1,59 @@
+{
+  "branches": [
+    {
+      "head": "Highlight Commit",
+      "name": "main"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "Normal Commit with tag",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "tags": [
+        "v1.0.0"
+      ],
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "Reverse Commit with tag",
+      "message": "",
+      "parents": [
+        "Normal Commit with tag"
+      ],
+      "seq": 1,
+      "tags": [
+        "RC_1"
+      ],
+      "type": "REVERSE"
+    },
+    {
+      "branch": "main",
+      "id": "Highlight Commit",
+      "message": "",
+      "parents": [
+        "Reverse Commit with tag"
+      ],
+      "seq": 2,
+      "tags": [
+        "8.8.4"
+      ],
+      "type": "HIGHLIGHT"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "main",
+  "diagramType": "gitGraph",
+  "direction": "TB",
+  "head": "Highlight Commit"
+}

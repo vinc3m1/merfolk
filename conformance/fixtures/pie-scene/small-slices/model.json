@@ -1,0 +1,160 @@
+{
+  "model": {
+    "sections": [
+      {
+        "elementId": "node:Dogs",
+        "label": "Dogs",
+        "range": {
+          "end": 51,
+          "endColumn": 15,
+          "endLine": 2,
+          "start": 39,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "value": "386"
+      },
+      {
+        "elementId": "node:Cats",
+        "label": "Cats",
+        "range": {
+          "end": 65,
+          "endColumn": 14,
+          "endLine": 3,
+          "start": 54,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "value": "85"
+      },
+      {
+        "elementId": "node:Rats",
+        "label": "Rats",
+        "range": {
+          "end": 79,
+          "endColumn": 14,
+          "endLine": 4,
+          "start": 68,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "value": "15"
+      },
+      {
+        "elementId": "node:Hamsters",
+        "label": "Hamsters",
+        "range": {
+          "end": 96,
+          "endColumn": 17,
+          "endLine": 5,
+          "start": 82,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "value": "2"
+      },
+      {
+        "elementId": "node:Snakes",
+        "label": "Snakes",
+        "range": {
+          "end": 111,
+          "endColumn": 15,
+          "endLine": 6,
+          "start": 99,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "value": "0"
+      }
+    ],
+    "showData": false,
+    "title": "Pets adopted by volunteers",
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 3,
+        "endColumn": 4,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 37,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 4,
+        "startColumn": 5,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 52,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 39,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 66,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 54,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 80,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 68,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 97,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 82,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 112,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 99,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    }
+  ]
+}

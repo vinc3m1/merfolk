@@ -1,0 +1,29 @@
+{
+  "diagramType": "timeline",
+  "direction": "LR",
+  "sections": [],
+  "tasks": [
+    {
+      "events": [
+        "LinkedIn"
+      ],
+      "section": "",
+      "task": "2002 "
+    },
+    {
+      "events": [
+        "Facebook ",
+        "Google"
+      ],
+      "section": "",
+      "task": "2004 "
+    },
+    {
+      "events": [
+        "YouTube"
+      ],
+      "section": "",
+      "task": "2005 "
+    }
+  ]
+}

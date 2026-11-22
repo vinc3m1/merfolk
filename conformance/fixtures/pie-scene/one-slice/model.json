@@ -1,0 +1,47 @@
+{
+  "model": {
+    "sections": [
+      {
+        "elementId": "node:Everything",
+        "label": "Everything",
+        "range": {
+          "end": 23,
+          "endColumn": 20,
+          "endLine": 2,
+          "start": 6,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "value": "42"
+      }
+    ],
+    "showData": false,
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 4,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 24,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 6,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    }
+  ]
+}

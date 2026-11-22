@@ -1,0 +1,13 @@
+{
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "shown",
+      "value": "1"
+    },
+    {
+      "label": "also shown",
+      "value": "4"
+    }
+  ]
+}

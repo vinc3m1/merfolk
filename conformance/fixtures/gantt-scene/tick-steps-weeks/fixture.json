@@ -1,0 +1,11 @@
+{
+  "description": "tickInterval 2week with weekday monday: a tick every other Monday (Mermaid: 01-15, 01-29, 02-12).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk, from a Kotlin fuzzer finding",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "FRIENDS",
+      "value": "2"
+    },
+    {
+      "label": "FAMILY",
+      "value": "3"
+    },
+    {
+      "label": "NOSE",
+      "value": "45"
+    }
+  ],
+  "title": "What Voldemort doesn't have?"
+}

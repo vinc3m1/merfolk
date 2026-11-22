@@ -1,0 +1,12 @@
+{
+  "description": "Point styles and classDefs as parseStyles reads them; a class defined twice keeps its place and takes the last styles.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,242 @@
+{
+  "model": {
+    "events": [
+      {
+        "elementId": "message:0",
+        "from": "A",
+        "index": 0,
+        "kind": "SOLID",
+        "range": {
+          "end": 134,
+          "endColumn": 1,
+          "endLine": 5,
+          "start": 70,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "text": "Fetch https://example.com/a/very/long/path and wait",
+        "to": "A",
+        "wrap": true
+      },
+      {
+        "elementId": "message:1",
+        "from": "A",
+        "index": 1,
+        "kind": "SOLID",
+        "range": {
+          "end": 222,
+          "endColumn": 1,
+          "endLine": 6,
+          "start": 136,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "text": "First line<br/>a second line that is long but has a line break of its own",
+        "to": "B",
+        "wrap": true
+      },
+      {
+        "elementId": "block:2",
+        "index": 2,
+        "kind": "LOOP_START",
+        "range": {
+          "end": 271,
+          "endColumn": 50,
+          "endLine": 6,
+          "start": 224,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "text": "Supercalifragilisticexpialidocious retries"
+      },
+      {
+        "elementId": "message:3",
+        "from": "B",
+        "index": 3,
+        "kind": "DOTTED",
+        "range": {
+          "end": 287,
+          "endColumn": 1,
+          "endLine": 8,
+          "start": 276,
+          "startColumn": 5,
+          "startLine": 7
+        },
+        "text": "ok",
+        "to": "B"
+      },
+      {
+        "index": 4,
+        "kind": "LOOP_END",
+        "range": {
+          "end": 292,
+          "endColumn": 6,
+          "endLine": 8,
+          "start": 289,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "text": ""
+      },
+      {
+        "elementId": "note:5",
+        "from": "B",
+        "index": 5,
+        "kind": "NOTE",
+        "placement": "RIGHTOF",
+        "range": {
+          "end": 379,
+          "endColumn": 1,
+          "endLine": 10,
+          "start": 295,
+          "startColumn": 3,
+          "startLine": 9
+        },
+        "text": "Notes break pneumonoultramicroscopicsilicovolcanoconiosis too",
+        "to": "B",
+        "wrap": true
+      }
+    ],
+    "participants": [
+      {
+        "elementId": "participant:A",
+        "id": "A",
+        "label": "Client",
+        "range": {
+          "end": 42,
+          "endColumn": 1,
+          "endLine": 3,
+          "start": 18,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "type": "participant"
+      },
+      {
+        "elementId": "participant:B",
+        "id": "B",
+        "label": "Server",
+        "range": {
+          "end": 68,
+          "endColumn": 1,
+          "endLine": 4,
+          "start": 44,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "type": "participant"
+      }
+    ],
+    "type": "sequence"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 42,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 18,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 68,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 44,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 134,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 70,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 222,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 136,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 272,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 224,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 287,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 276,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 293,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 289,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "note",
+      "range": {
+        "end": 379,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 295,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    }
+  ]
+}

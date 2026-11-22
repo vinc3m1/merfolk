@@ -1,0 +1,9 @@
+{
+  "description": "A two-section user journey (Onboarding, Engagement) with short task labels, rendered with journey.maxLabelWidth set to 320 — checks that the diagram content starts with a 150px left margin to make room for the legend.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/journey/nightly-check/left-margin-150px.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

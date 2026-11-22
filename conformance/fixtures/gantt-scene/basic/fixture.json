@@ -1,0 +1,12 @@
+{
+  "description": "Mermaid's documentation example: sections, done, active and critical tasks, after, durations; labels inside, right and left of their bars.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

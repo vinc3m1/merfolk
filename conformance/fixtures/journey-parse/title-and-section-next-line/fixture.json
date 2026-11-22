@@ -1,0 +1,12 @@
+{
+  "description": "A bare 'title' or 'section' takes the next line as its text: the white space Mermaid's rule needs after the word may be the line break.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

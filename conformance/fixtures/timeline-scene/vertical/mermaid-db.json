@@ -1,0 +1,33 @@
+{
+  "diagramType": "timeline",
+  "direction": "TD",
+  "sections": [
+    "Beta",
+    "Launch"
+  ],
+  "tasks": [
+    {
+      "events": [
+        "Private beta"
+      ],
+      "section": "Beta",
+      "task": "March "
+    },
+    {
+      "events": [
+        "Public beta ",
+        "Feedback round"
+      ],
+      "section": "Beta",
+      "task": "June "
+    },
+    {
+      "events": [
+        "1.0"
+      ],
+      "section": "Launch",
+      "task": "September "
+    }
+  ],
+  "title": "Releases"
+}

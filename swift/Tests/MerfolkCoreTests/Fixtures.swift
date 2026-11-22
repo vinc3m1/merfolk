@@ -38,6 +38,8 @@ enum Fixtures {
         let mermaidException: String?
         let limits: Limits
         let pendingReason: [String: String]
+        /// The host's clock (milliseconds of local wall-clock time) given to every scene, or nil for none.
+        var now: Double? = nil
     }
 
     enum Outcome { case passed, failed, pending, pendingButPassed }
@@ -91,8 +93,16 @@ enum Fixtures {
         }
         return Fixture(
             name: name, dir: dir, stages: stages, pendingIn: pendingIn, mermaid: mermaid,
-            mermaidException: mermaidException, limits: try readLimits(meta["limits"]), pendingReason: pendingReason
+            mermaidException: mermaidException, limits: try readLimits(meta["limits"]), pendingReason: pendingReason,
+            now: try readNow(meta["now"])
         )
+    }
+
+    /// `"now": 1715862896789`: the clock for the scenes, an integer number of milliseconds.
+    private static func readNow(_ value: JsonValue?) throws -> Double? {
+        guard let value else { return nil }
+        guard case .number(let token) = value, let ms = Int64(token) else { throw JsonError("now must be an integer number of milliseconds") }
+        return Double(ms)
     }
 
     private static func optionalString(_ meta: [String: JsonValue], _ key: String) throws -> String? {
@@ -268,7 +278,7 @@ enum Fixtures {
     private static func sceneJson(_ fixture: Fixture) throws -> JsonValue {
         guard let model = try parseSource(fixture).lenient.model else { throw JsonError("source.mmd has no model") }
         if case .flowchart = model { return try SceneJson.scene(uniqueIds(SceneBuilder.build(plan(fixture), Theme.neoLite))) }
-        let result = Merfolk(limits: fixture.limits).scene(model, TestTextMeasurer())
+        let result = Merfolk(limits: fixture.limits).scene(model, TestTextMeasurer(), now: fixture.now)
         guard let scene = result.scene else { throw JsonError("no scene: \(result.diagnostics)") }
         return try SceneJson.scene(uniqueIds(scene))
     }
@@ -286,7 +296,7 @@ enum Fixtures {
     /// a diagram that parses but cannot be drawn: whether there is a scene, and the diagnostics.
     private static func sceneDiagnosticsJson(_ fixture: Fixture) throws -> JsonValue {
         guard let model = try parseSource(fixture).lenient.model else { throw JsonError("source.mmd has no model") }
-        let result = Merfolk(limits: fixture.limits).scene(model, TestTextMeasurer())
+        let result = Merfolk(limits: fixture.limits).scene(model, TestTextMeasurer(), now: fixture.now)
         return .object(["scene": .bool(result.scene != nil), "diagnostics": diagnosticsJson(result.diagnostics)])
     }
 
@@ -588,7 +598,7 @@ enum Fixtures {
     /// (as in `scene.json`, its sticky header too) and the reading order.
     private static func familyAdaptJson(_ fixture: Fixture, _ model: DiagramModel) throws -> JsonValue {
         .array(try readViewports(fixture).map { c in
-            let result = Merfolk(limits: fixture.limits).scene(model, TestTextMeasurer(), viewport: c.viewport, policy: c.policy, prior: c.prior)
+            let result = Merfolk(limits: fixture.limits).scene(model, TestTextMeasurer(), viewport: c.viewport, policy: c.policy, prior: c.prior, now: fixture.now)
             guard let scene = result.scene else { throw JsonError("no scene: \(result.diagnostics)") }
             return .object([
                 "widthClass": .string(c.viewport.widthClass.name),
@@ -876,10 +886,19 @@ enum Fixtures {
         case .bool(let value): breaks = value
         default: throw JsonError("request.json: breaks must be a boolean")
         }
-        return TextRequest(text, size: size, maxWidth: maxWidth, weight: weight, spans: spans, direction: direction, reportBreaks: breaks)
+        let breakWords: Bool
+        switch json["breakWords"] {
+        case nil: breakWords = false
+        case .bool(let value): breakWords = value
+        default: throw JsonError("request.json: breakWords must be a boolean")
+        }
+        return TextRequest(
+            text, size: size, maxWidth: maxWidth, weight: weight, spans: spans, direction: direction, reportBreaks: breaks,
+            breakWords: breakWords
+        )
     }
 
-    private static let requestKeys: Set<String> = ["text", "size", "maxWidth", "weight", "spans", "direction", "breaks"]
+    private static let requestKeys: Set<String> = ["text", "size", "maxWidth", "weight", "spans", "direction", "breaks", "breakWords"]
     private static let spanKeys: Set<String> = ["start", "end", "weight", "italic", "role"]
 
     /// A list of spans, each `{"start", "end", "weight", "italic", "role"}`; the last three default to 400, false and "body".
@@ -934,6 +953,7 @@ enum Fixtures {
             l["descent"] = try Json.decimal(line.descent)
             l["baseline"] = try Json.decimal(line.baseline)
             if line.rtl { l["rtl"] = .bool(true) }
+            if line.hyphen { l["hyphen"] = .bool(true) }
             return .object(l)
         })
         if let breaks = m.breaks {

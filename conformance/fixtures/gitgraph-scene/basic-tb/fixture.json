@@ -1,0 +1,10 @@
+{
+  "description": "The same graph top to bottom: lanes side by side, ids turned to the left, tags in a row beside each commit.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "scene",
+    "estimate"
+  ]
+}

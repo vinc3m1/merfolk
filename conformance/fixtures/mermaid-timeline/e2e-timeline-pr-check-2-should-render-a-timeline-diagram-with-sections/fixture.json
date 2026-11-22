@@ -1,0 +1,9 @@
+{
+  "description": "Renders the same \"Industrial Revolution\" two-section timeline dataset as the `TD` vertical variant, but without the `TD` keyword, exercising the default horizontal orientation for direct visual comparison.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/timeline/pr-check/2-should-render-a-timeline-diagram-with-sections.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

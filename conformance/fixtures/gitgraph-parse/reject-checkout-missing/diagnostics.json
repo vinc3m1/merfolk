@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1581",
+      "message": "Trying to checkout branch which is not yet created. (Help try using \"branch develop\")",
+      "range": {
+        "end": 36,
+        "endColumn": 19,
+        "endLine": 3,
+        "start": 20,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1581",
+      "message": "Trying to checkout branch which is not yet created. (Help try using \"branch develop\")",
+      "range": {
+        "end": 36,
+        "endColumn": 19,
+        "endLine": 3,
+        "start": 20,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

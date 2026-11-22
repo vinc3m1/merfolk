@@ -25,6 +25,9 @@ public final class SceneRenderer {
     private var prepared: PreparedScene?
     /// A diagram's pinned header, prepared on first use.
     private var preparedSticky: PreparedScene?
+    /// A diagram's pinned column and its corner, prepared on first use.
+    private var preparedColumn: PreparedScene?
+    private var preparedCorner: PreparedScene?
     // Resolved colours for the last two palettes drawn with (light and dark, usually).
     private var paletteA: Palette?
     private var colorsA: [ColorRef: CGColor] = [:]
@@ -94,17 +97,73 @@ public final class SceneRenderer {
         drawPrepared(p.ops, in: context, palette: palette)
     }
 
-    /// How far down, in diagram points, `diagram`'s pinned header (a sequence diagram's participant row)
-    /// is drawn so it shows at `visibleTop` (view points) with the diagram placed by `fit`, or 0 when its
-    /// own row is in sight or it has none. It stops when the diagram's bottom comes up to it.
+    /// How far down, in diagram points, `diagram`'s pinned header (a sequence diagram's participant row,
+    /// a Gantt chart's axis on a phone) is drawn so it shows at `visibleTop` (view points) with the
+    /// diagram placed by `fit`, or 0 when its own row is in sight or it has none. It stops when the
+    /// diagram's bottom comes up to it.
     public func stickyShift(_ diagram: MermaidDiagram, fit: DiagramFit, visibleTop: CGFloat) -> CGFloat {
-        guard let sticky = diagram.scene.stickyHeader, fit.scale > 0 else { return 0 }
-        let natural = fit.offsetY + CGFloat(sticky.top) * fit.scale
-        if natural >= visibleTop { return 0 }
-        var dy = (visibleTop - natural) / fit.scale
-        let most = CGFloat(diagram.scene.height - sticky.bottom)
-        if dy > most { dy = most }
-        return dy > 0 ? dy : 0
+        guard let sticky = diagram.scene.stickyHeader else { return 0 }
+        return Self.pin(sticky.top, sticky.bottom, diagram.scene.height, origin: fit.offsetY, scale: fit.scale, visible: visibleTop)
+    }
+
+    /// How far right, in diagram points, `diagram`'s pinned column (a Gantt chart's task names on a
+    /// phone) is drawn so it shows at `visibleLeft` (view points) with the diagram placed by `fit`, or 0
+    /// when its own column is in sight or it has none. It stops when the diagram's right edge comes up
+    /// to it.
+    public func stickyColumnShift(_ diagram: MermaidDiagram, fit: DiagramFit, visibleLeft: CGFloat) -> CGFloat {
+        guard let column = diagram.scene.stickyColumn else { return 0 }
+        return Self.pin(column.left, column.right, diagram.scene.width, origin: fit.offsetX, scale: fit.scale, visible: visibleLeft)
+    }
+
+    /// The shift that pins the band from `start` to `end` (diagram points, along one axis of a scene
+    /// `length` long, drawn from `origin` at `scale` view points per diagram point) to `visible`.
+    static func pin(_ start: Double, _ end: Double, _ length: Double, origin: CGFloat, scale: CGFloat, visible: CGFloat) -> CGFloat {
+        guard scale > 0 else { return 0 }
+        let natural = origin + CGFloat(start) * scale
+        if natural >= visible { return 0 }
+        var d = (visible - natural) / scale
+        let most = CGFloat(length - end)
+        if d > most { d = most }
+        return d > 0 ? d : 0
+    }
+
+    /// Draws `diagram`'s pinned column `shift` diagram points right of its own place
+    /// (``stickyColumnShift(_:fit:visibleLeft:)``), over a band of the background colour as tall as the
+    /// view (`height` points), moving up and down with the diagram placed by `fit`; then the corner
+    /// where it meets the pinned header, `headerShift` points down (``stickyShift(_:fit:visibleTop:)``),
+    /// so draw it after ``drawStickyHeader(_:in:style:dark:fit:shift:width:)``. `context` is in the view's points.
+    public func drawStickyColumn(
+        _ diagram: MermaidDiagram, in context: CGContext, style: MermaidStyle, dark: Bool, fit: DiagramFit, shift: CGFloat,
+        headerShift: CGFloat, height: CGFloat
+    ) {
+        guard let column = diagram.scene.stickyColumn, shift > 0, fit.scale > 0 else { return }
+        let palette = self.palette(style, dark: dark, diagram: diagram)
+        let ops = prepared(column.ops, for: diagram, cache: &preparedColumn)
+        let corner = prepared(column.corner, for: diagram, cache: &preparedCorner)
+        context.saveGState()
+        defer { context.restoreGState() }
+        context.translateBy(x: fit.offsetX, y: fit.offsetY)
+        context.scaleBy(x: fit.scale, y: fit.scale)
+        context.translateBy(x: shift, y: 0)
+        let top = -fit.offsetY / fit.scale
+        let bottom = (height - fit.offsetY) / fit.scale
+        if let c = palette.color(Tokens.background) {
+            context.setFillColor(Self.cgColor(c))
+            context.fill(CGRect(x: CGFloat(column.left), y: top, width: CGFloat(column.right - column.left), height: bottom - top))
+        }
+        drawPrepared(ops, in: context, palette: palette)
+        context.translateBy(x: 0, y: headerShift)
+        drawPrepared(corner, in: context, palette: palette)
+    }
+
+    /// `ops` prepared for `diagram`, from `cache` when it holds them.
+    private func prepared(_ ops: [DrawOp], for diagram: MermaidDiagram, cache: inout PreparedScene?) -> [PreparedOp] {
+        if let cached = cache, cached.diagram === diagram { return cached.ops }
+        var out: [PreparedOp] = []
+        var fonts: [FontKey: CTFont] = [:]
+        flatten(ops, &out, &fonts)
+        cache = PreparedScene(diagram: diagram, ops: out)
+        return out
     }
 
     /// Draws `diagram`'s pinned header `shift` diagram points below its own place (``stickyShift(_:fit:visibleTop:)``),
@@ -164,12 +223,19 @@ public final class SceneRenderer {
             case .text(let label):
                 guard let color = color(label.color, palette, slotB), color.alpha > 0 else { continue }
                 context.setFillColor(color)
+                if let turn = label.rotation {
+                    context.saveGState()
+                    context.translateBy(x: CGFloat(turn.pivotX), y: CGFloat(turn.pivotY))
+                    context.rotate(by: CGFloat(turn.degrees * Double.pi / 180.0))
+                    context.translateBy(x: CGFloat(-turn.pivotX), y: CGFloat(-turn.pivotY))
+                }
                 // UIKit contexts are flipped; CoreText draws upright with a flipped text matrix.
                 context.textMatrix = CGAffineTransform(scaleX: 1, y: -1)
                 for line in label.lines {
                     context.textPosition = line.origin
                     CTLineDraw(line.line, context)
                 }
+                if label.rotation != nil { context.restoreGState() }
             }
         }
     }
@@ -307,10 +373,20 @@ public final class SceneRenderer {
             let start = line.start < 0 ? 0 : (line.start > units.count ? units.count : line.start)
             let end = CoreTextMeasurer.visibleEnd(units, start, line.end)
             if end <= start { continue }
-            let ctLine = CTTypesetterCreateLine(typesetter, CFRange(location: start, length: end - start))
+            var ctLine = CTTypesetterCreateLine(typesetter, CFRange(location: start, length: end - start))
+            if line.hyphen,
+                let piece = CFAttributedStringCreateWithSubstring(nil, string, CFRange(location: start, length: end - start)),
+                let hyphenated = CFAttributedStringCreateMutableCopy(nil, 0, piece)
+            {
+                // A word broken across lines (TextRequest.breakWords): its piece and a hyphen, in the base font.
+                let at = CFAttributedStringGetLength(hyphenated)
+                CFAttributedStringReplaceString(hyphenated, CFRange(location: at, length: 0), "-" as CFString)
+                CFAttributedStringSetAttribute(hyphenated, CFRange(location: at, length: 1), kCTFontAttributeName, font)
+                ctLine = CTLineCreateWithAttributedString(hyphenated)
+            }
             lines.append(PreparedLine(line: ctLine, origin: CGPoint(x: line.x, y: line.baseline)))
         }
-        return PreparedText(color: text.color, lines: lines)
+        return PreparedText(color: text.color, lines: lines, rotation: text.rotation)
     }
 
     static func path(_ commands: [PathCommand]) -> CGPath {
@@ -354,6 +430,8 @@ public final class SceneRenderer {
     private struct PreparedText {
         let color: ColorRef
         let lines: [PreparedLine]
+        /// A turned label (a git graph's commit ids): degrees clockwise on screen about a pivot.
+        let rotation: TextRotation?
     }
 
     private enum PreparedOp {

@@ -1,0 +1,11 @@
+{
+  "description": "An event before any time period is a TypeError in Mermaid's timeline DB; lenient mode leaves it out.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

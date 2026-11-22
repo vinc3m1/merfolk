@@ -185,7 +185,8 @@ enum StateScene {
             var bounds = hitPoints
             var ops: [DrawOp] = []
             if edge.isNote {
-                ops.append(.path(DrawOp.Path(commands, nil, Stroke(nodeBorder, g.clusterStrokeWidth, [3.0, 4.0]))))
+                // Mermaid draws a note's line as a dashed edge: the neo look's 2 on, 2 off, edge colour and width.
+                ops.append(.path(DrawOp.Path(commands, nil, Stroke(lineColor, g.strokeWidth, [2.0, 2.0]))))
             } else {
                 ops.append(.path(DrawOp.Path(commands, nil, Stroke(lineColor, g.strokeWidth, []))))
                 let p = route.path

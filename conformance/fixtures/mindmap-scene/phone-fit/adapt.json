@@ -1,0 +1,7241 @@
+[
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "node:root",
+      "node:Goals",
+      "node:Ship the app",
+      "node:Grow the team",
+      "node:Risks",
+      "node:Budget",
+      "node:Timeline slips",
+      "node:People",
+      "node:Design",
+      "node:Engineering",
+      "node:Mobile",
+      "node:Backend",
+      "edge:Goals",
+      "edge:Ship the app",
+      "edge:Grow the team",
+      "edge:Risks",
+      "edge:Budget",
+      "edge:Timeline slips",
+      "edge:People",
+      "edge:Design",
+      "edge:Engineering",
+      "edge:Mobile",
+      "edge:Backend"
+    ],
+    "report": {
+      "adaptations": [
+        "flipDirection"
+      ],
+      "decision": {
+        "flipped": true
+      },
+      "direction": "TB",
+      "fitTextSize": 14.000,
+      "fits": true,
+      "layouts": 2,
+      "measureRounds": 2,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "elements": [
+        {
+          "accessibilityLabel": "Project",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 45.000,
+            "width": 109.300,
+            "x": 8.000,
+            "y": 8.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 109.300,
+              "x": 8.000,
+              "y": 8.000
+            },
+            "cornerRadius": 22.500,
+            "type": "roundedRect"
+          },
+          "id": "node:root",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 25,
+            "endColumn": 18,
+            "endLine": 2,
+            "start": 10,
+            "startColumn": 3,
+            "startLine": 2
+          }
+        },
+        {
+          "accessibilityLabel": "Goals",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 45.000,
+            "width": 78.000,
+            "x": 36.000,
+            "y": 73.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 78.000,
+              "x": 36.000,
+              "y": 73.000
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Goals",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 35,
+            "endColumn": 10,
+            "endLine": 3,
+            "start": 30,
+            "startColumn": 5,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "Ship the app",
+          "accessibilityOrder": 2,
+          "bounds": {
+            "height": 45.000,
+            "width": 128.400,
+            "x": 64.000,
+            "y": 128.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 128.400,
+              "x": 64.000,
+              "y": 128.000
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Ship the app",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 54,
+            "endColumn": 19,
+            "endLine": 4,
+            "start": 42,
+            "startColumn": 7,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "Grow the team",
+          "accessibilityOrder": 3,
+          "bounds": {
+            "height": 45.000,
+            "width": 136.800,
+            "x": 64.000,
+            "y": 183.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 136.800,
+              "x": 64.000,
+              "y": 183.000
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Grow the team",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 74,
+            "endColumn": 20,
+            "endLine": 5,
+            "start": 61,
+            "startColumn": 7,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "Risks",
+          "accessibilityOrder": 4,
+          "bounds": {
+            "height": 45.000,
+            "width": 78.000,
+            "x": 36.000,
+            "y": 248.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 78.000,
+              "x": 36.000,
+              "y": 248.000
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Risks",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 84,
+            "endColumn": 10,
+            "endLine": 6,
+            "start": 79,
+            "startColumn": 5,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "Budget",
+          "accessibilityOrder": 5,
+          "bounds": {
+            "height": 45.000,
+            "width": 86.400,
+            "x": 64.000,
+            "y": 303.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 86.400,
+              "x": 64.000,
+              "y": 303.000
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Budget",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 97,
+            "endColumn": 13,
+            "endLine": 7,
+            "start": 91,
+            "startColumn": 7,
+            "startLine": 7
+          }
+        },
+        {
+          "accessibilityLabel": "Timeline slips",
+          "accessibilityOrder": 6,
+          "bounds": {
+            "height": 45.000,
+            "width": 149.400,
+            "x": 64.000,
+            "y": 358.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 149.400,
+              "x": 64.000,
+              "y": 358.000
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Timeline slips",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 118,
+            "endColumn": 21,
+            "endLine": 8,
+            "start": 104,
+            "startColumn": 7,
+            "startLine": 8
+          }
+        },
+        {
+          "accessibilityLabel": "People",
+          "accessibilityOrder": 7,
+          "bounds": {
+            "height": 45.000,
+            "width": 86.400,
+            "x": 36.000,
+            "y": 423.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 86.400,
+              "x": 36.000,
+              "y": 423.000
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:People",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 129,
+            "endColumn": 11,
+            "endLine": 9,
+            "start": 123,
+            "startColumn": 5,
+            "startLine": 9
+          }
+        },
+        {
+          "accessibilityLabel": "Design",
+          "accessibilityOrder": 8,
+          "bounds": {
+            "height": 45.000,
+            "width": 86.400,
+            "x": 64.000,
+            "y": 478.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 86.400,
+              "x": 64.000,
+              "y": 478.000
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Design",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 142,
+            "endColumn": 13,
+            "endLine": 10,
+            "start": 136,
+            "startColumn": 7,
+            "startLine": 10
+          }
+        },
+        {
+          "accessibilityLabel": "Engineering",
+          "accessibilityOrder": 9,
+          "bounds": {
+            "height": 45.000,
+            "width": 128.400,
+            "x": 64.000,
+            "y": 533.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 128.400,
+              "x": 64.000,
+              "y": 533.000
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Engineering",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 160,
+            "endColumn": 18,
+            "endLine": 11,
+            "start": 149,
+            "startColumn": 7,
+            "startLine": 11
+          }
+        },
+        {
+          "accessibilityLabel": "Mobile",
+          "accessibilityOrder": 10,
+          "bounds": {
+            "height": 45.000,
+            "width": 86.400,
+            "x": 92.000,
+            "y": 588.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 86.400,
+              "x": 92.000,
+              "y": 588.000
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Mobile",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 175,
+            "endColumn": 15,
+            "endLine": 12,
+            "start": 169,
+            "startColumn": 9,
+            "startLine": 12
+          }
+        },
+        {
+          "accessibilityLabel": "Backend",
+          "accessibilityOrder": 11,
+          "bounds": {
+            "height": 45.000,
+            "width": 94.800,
+            "x": 92.000,
+            "y": 643.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 94.800,
+              "x": 92.000,
+              "y": 643.000
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Backend",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 191,
+            "endColumn": 16,
+            "endLine": 13,
+            "start": 184,
+            "startColumn": 9,
+            "startLine": 13
+          }
+        },
+        {
+          "accessibilityLabel": "Project to Goals",
+          "accessibilityOrder": 12,
+          "bounds": {
+            "height": 50.500,
+            "width": 16.000,
+            "x": 24.000,
+            "y": 49.000
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 28.000,
+                "y": 53.000
+              },
+              {
+                "x": 28.000,
+                "y": 87.500
+              },
+              {
+                "x": 28.125,
+                "y": 89.375
+              },
+              {
+                "x": 28.500,
+                "y": 91.000
+              },
+              {
+                "x": 29.125,
+                "y": 92.375
+              },
+              {
+                "x": 30.000,
+                "y": 93.500
+              },
+              {
+                "x": 31.125,
+                "y": 94.375
+              },
+              {
+                "x": 32.500,
+                "y": 95.000
+              },
+              {
+                "x": 34.125,
+                "y": 95.375
+              },
+              {
+                "x": 36.000,
+                "y": 95.500
+              },
+              {
+                "x": 36.000,
+                "y": 95.500
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Goals",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 35,
+            "endColumn": 10,
+            "endLine": 3,
+            "start": 30,
+            "startColumn": 5,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "Goals to Ship the app",
+          "accessibilityOrder": 13,
+          "bounds": {
+            "height": 36.500,
+            "width": 20.000,
+            "x": 46.000,
+            "y": 116.000
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 48.000,
+                "y": 118.000
+              },
+              {
+                "x": 48.000,
+                "y": 142.500
+              },
+              {
+                "x": 48.125,
+                "y": 144.375
+              },
+              {
+                "x": 48.500,
+                "y": 146.000
+              },
+              {
+                "x": 49.125,
+                "y": 147.375
+              },
+              {
+                "x": 50.000,
+                "y": 148.500
+              },
+              {
+                "x": 51.125,
+                "y": 149.375
+              },
+              {
+                "x": 52.500,
+                "y": 150.000
+              },
+              {
+                "x": 54.125,
+                "y": 150.375
+              },
+              {
+                "x": 56.000,
+                "y": 150.500
+              },
+              {
+                "x": 64.000,
+                "y": 150.500
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Ship the app",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 54,
+            "endColumn": 19,
+            "endLine": 4,
+            "start": 42,
+            "startColumn": 7,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "Goals to Grow the team",
+          "accessibilityOrder": 14,
+          "bounds": {
+            "height": 67.000,
+            "width": 20.000,
+            "x": 46.000,
+            "y": 140.500
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 48.000,
+                "y": 142.500
+              },
+              {
+                "x": 48.000,
+                "y": 197.500
+              },
+              {
+                "x": 48.125,
+                "y": 199.375
+              },
+              {
+                "x": 48.500,
+                "y": 201.000
+              },
+              {
+                "x": 49.125,
+                "y": 202.375
+              },
+              {
+                "x": 50.000,
+                "y": 203.500
+              },
+              {
+                "x": 51.125,
+                "y": 204.375
+              },
+              {
+                "x": 52.500,
+                "y": 205.000
+              },
+              {
+                "x": 54.125,
+                "y": 205.375
+              },
+              {
+                "x": 56.000,
+                "y": 205.500
+              },
+              {
+                "x": 64.000,
+                "y": 205.500
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Grow the team",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 74,
+            "endColumn": 20,
+            "endLine": 5,
+            "start": 61,
+            "startColumn": 7,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "Project to Risks",
+          "accessibilityOrder": 15,
+          "bounds": {
+            "height": 191.000,
+            "width": 16.000,
+            "x": 24.000,
+            "y": 83.500
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 28.000,
+                "y": 87.500
+              },
+              {
+                "x": 28.000,
+                "y": 262.500
+              },
+              {
+                "x": 28.125,
+                "y": 264.375
+              },
+              {
+                "x": 28.500,
+                "y": 266.000
+              },
+              {
+                "x": 29.125,
+                "y": 267.375
+              },
+              {
+                "x": 30.000,
+                "y": 268.500
+              },
+              {
+                "x": 31.125,
+                "y": 269.375
+              },
+              {
+                "x": 32.500,
+                "y": 270.000
+              },
+              {
+                "x": 34.125,
+                "y": 270.375
+              },
+              {
+                "x": 36.000,
+                "y": 270.500
+              },
+              {
+                "x": 36.000,
+                "y": 270.500
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Risks",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 84,
+            "endColumn": 10,
+            "endLine": 6,
+            "start": 79,
+            "startColumn": 5,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "Risks to Budget",
+          "accessibilityOrder": 16,
+          "bounds": {
+            "height": 36.500,
+            "width": 20.000,
+            "x": 46.000,
+            "y": 291.000
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 48.000,
+                "y": 293.000
+              },
+              {
+                "x": 48.000,
+                "y": 317.500
+              },
+              {
+                "x": 48.125,
+                "y": 319.375
+              },
+              {
+                "x": 48.500,
+                "y": 321.000
+              },
+              {
+                "x": 49.125,
+                "y": 322.375
+              },
+              {
+                "x": 50.000,
+                "y": 323.500
+              },
+              {
+                "x": 51.125,
+                "y": 324.375
+              },
+              {
+                "x": 52.500,
+                "y": 325.000
+              },
+              {
+                "x": 54.125,
+                "y": 325.375
+              },
+              {
+                "x": 56.000,
+                "y": 325.500
+              },
+              {
+                "x": 64.000,
+                "y": 325.500
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Budget",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 97,
+            "endColumn": 13,
+            "endLine": 7,
+            "start": 91,
+            "startColumn": 7,
+            "startLine": 7
+          }
+        },
+        {
+          "accessibilityLabel": "Risks to Timeline slips",
+          "accessibilityOrder": 17,
+          "bounds": {
+            "height": 67.000,
+            "width": 20.000,
+            "x": 46.000,
+            "y": 315.500
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 48.000,
+                "y": 317.500
+              },
+              {
+                "x": 48.000,
+                "y": 372.500
+              },
+              {
+                "x": 48.125,
+                "y": 374.375
+              },
+              {
+                "x": 48.500,
+                "y": 376.000
+              },
+              {
+                "x": 49.125,
+                "y": 377.375
+              },
+              {
+                "x": 50.000,
+                "y": 378.500
+              },
+              {
+                "x": 51.125,
+                "y": 379.375
+              },
+              {
+                "x": 52.500,
+                "y": 380.000
+              },
+              {
+                "x": 54.125,
+                "y": 380.375
+              },
+              {
+                "x": 56.000,
+                "y": 380.500
+              },
+              {
+                "x": 64.000,
+                "y": 380.500
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Timeline slips",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 118,
+            "endColumn": 21,
+            "endLine": 8,
+            "start": 104,
+            "startColumn": 7,
+            "startLine": 8
+          }
+        },
+        {
+          "accessibilityLabel": "Project to People",
+          "accessibilityOrder": 18,
+          "bounds": {
+            "height": 191.000,
+            "width": 16.000,
+            "x": 24.000,
+            "y": 258.500
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 28.000,
+                "y": 262.500
+              },
+              {
+                "x": 28.000,
+                "y": 437.500
+              },
+              {
+                "x": 28.125,
+                "y": 439.375
+              },
+              {
+                "x": 28.500,
+                "y": 441.000
+              },
+              {
+                "x": 29.125,
+                "y": 442.375
+              },
+              {
+                "x": 30.000,
+                "y": 443.500
+              },
+              {
+                "x": 31.125,
+                "y": 444.375
+              },
+              {
+                "x": 32.500,
+                "y": 445.000
+              },
+              {
+                "x": 34.125,
+                "y": 445.375
+              },
+              {
+                "x": 36.000,
+                "y": 445.500
+              },
+              {
+                "x": 36.000,
+                "y": 445.500
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:People",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 129,
+            "endColumn": 11,
+            "endLine": 9,
+            "start": 123,
+            "startColumn": 5,
+            "startLine": 9
+          }
+        },
+        {
+          "accessibilityLabel": "People to Design",
+          "accessibilityOrder": 19,
+          "bounds": {
+            "height": 36.500,
+            "width": 20.000,
+            "x": 46.000,
+            "y": 466.000
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 48.000,
+                "y": 468.000
+              },
+              {
+                "x": 48.000,
+                "y": 492.500
+              },
+              {
+                "x": 48.125,
+                "y": 494.375
+              },
+              {
+                "x": 48.500,
+                "y": 496.000
+              },
+              {
+                "x": 49.125,
+                "y": 497.375
+              },
+              {
+                "x": 50.000,
+                "y": 498.500
+              },
+              {
+                "x": 51.125,
+                "y": 499.375
+              },
+              {
+                "x": 52.500,
+                "y": 500.000
+              },
+              {
+                "x": 54.125,
+                "y": 500.375
+              },
+              {
+                "x": 56.000,
+                "y": 500.500
+              },
+              {
+                "x": 64.000,
+                "y": 500.500
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Design",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 142,
+            "endColumn": 13,
+            "endLine": 10,
+            "start": 136,
+            "startColumn": 7,
+            "startLine": 10
+          }
+        },
+        {
+          "accessibilityLabel": "People to Engineering",
+          "accessibilityOrder": 20,
+          "bounds": {
+            "height": 67.000,
+            "width": 20.000,
+            "x": 46.000,
+            "y": 490.500
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 48.000,
+                "y": 492.500
+              },
+              {
+                "x": 48.000,
+                "y": 547.500
+              },
+              {
+                "x": 48.125,
+                "y": 549.375
+              },
+              {
+                "x": 48.500,
+                "y": 551.000
+              },
+              {
+                "x": 49.125,
+                "y": 552.375
+              },
+              {
+                "x": 50.000,
+                "y": 553.500
+              },
+              {
+                "x": 51.125,
+                "y": 554.375
+              },
+              {
+                "x": 52.500,
+                "y": 555.000
+              },
+              {
+                "x": 54.125,
+                "y": 555.375
+              },
+              {
+                "x": 56.000,
+                "y": 555.500
+              },
+              {
+                "x": 64.000,
+                "y": 555.500
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Engineering",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 160,
+            "endColumn": 18,
+            "endLine": 11,
+            "start": 149,
+            "startColumn": 7,
+            "startLine": 11
+          }
+        },
+        {
+          "accessibilityLabel": "Engineering to Mobile",
+          "accessibilityOrder": 21,
+          "bounds": {
+            "height": 34.500,
+            "width": 18.000,
+            "x": 75.000,
+            "y": 577.000
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 76.000,
+                "y": 578.000
+              },
+              {
+                "x": 76.000,
+                "y": 602.500
+              },
+              {
+                "x": 76.125,
+                "y": 604.375
+              },
+              {
+                "x": 76.500,
+                "y": 606.000
+              },
+              {
+                "x": 77.125,
+                "y": 607.375
+              },
+              {
+                "x": 78.000,
+                "y": 608.500
+              },
+              {
+                "x": 79.125,
+                "y": 609.375
+              },
+              {
+                "x": 80.500,
+                "y": 610.000
+              },
+              {
+                "x": 82.125,
+                "y": 610.375
+              },
+              {
+                "x": 84.000,
+                "y": 610.500
+              },
+              {
+                "x": 92.000,
+                "y": 610.500
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Mobile",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 175,
+            "endColumn": 15,
+            "endLine": 12,
+            "start": 169,
+            "startColumn": 9,
+            "startLine": 12
+          }
+        },
+        {
+          "accessibilityLabel": "Engineering to Backend",
+          "accessibilityOrder": 22,
+          "bounds": {
+            "height": 65.000,
+            "width": 18.000,
+            "x": 75.000,
+            "y": 601.500
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 76.000,
+                "y": 602.500
+              },
+              {
+                "x": 76.000,
+                "y": 657.500
+              },
+              {
+                "x": 76.125,
+                "y": 659.375
+              },
+              {
+                "x": 76.500,
+                "y": 661.000
+              },
+              {
+                "x": 77.125,
+                "y": 662.375
+              },
+              {
+                "x": 78.000,
+                "y": 663.500
+              },
+              {
+                "x": 79.125,
+                "y": 664.375
+              },
+              {
+                "x": 80.500,
+                "y": 665.000
+              },
+              {
+                "x": 82.125,
+                "y": 665.375
+              },
+              {
+                "x": 84.000,
+                "y": 665.500
+              },
+              {
+                "x": 92.000,
+                "y": 665.500
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Backend",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 191,
+            "endColumn": 16,
+            "endLine": 13,
+            "start": 184,
+            "startColumn": 9,
+            "startLine": 13
+          }
+        }
+      ],
+      "height": 696.000,
+      "ops": [
+        {
+          "element": "edge:Goals",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 28.000,
+                  "y": 53.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 28.000,
+                  "y": 87.500
+                },
+                {
+                  "cmd": "C",
+                  "x": 36.000,
+                  "x1": 28.000,
+                  "x2": 30.667,
+                  "y": 95.500,
+                  "y1": 92.833,
+                  "y2": 95.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 36.000,
+                  "y": 95.500
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 8.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Ship the app",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 48.000,
+                  "y": 118.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 48.000,
+                  "y": 142.500
+                },
+                {
+                  "cmd": "C",
+                  "x": 56.000,
+                  "x1": 48.000,
+                  "x2": 50.667,
+                  "y": 150.500,
+                  "y1": 147.833,
+                  "y2": 150.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 64.000,
+                  "y": 150.500
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 4.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Grow the team",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 48.000,
+                  "y": 142.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 48.000,
+                  "y": 197.500
+                },
+                {
+                  "cmd": "C",
+                  "x": 56.000,
+                  "x1": 48.000,
+                  "x2": 50.667,
+                  "y": 205.500,
+                  "y1": 202.833,
+                  "y2": 205.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 64.000,
+                  "y": 205.500
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 4.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Risks",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 28.000,
+                  "y": 87.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 28.000,
+                  "y": 262.500
+                },
+                {
+                  "cmd": "C",
+                  "x": 36.000,
+                  "x1": 28.000,
+                  "x2": 30.667,
+                  "y": 270.500,
+                  "y1": 267.833,
+                  "y2": 270.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 36.000,
+                  "y": 270.500
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 8.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Budget",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 48.000,
+                  "y": 293.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 48.000,
+                  "y": 317.500
+                },
+                {
+                  "cmd": "C",
+                  "x": 56.000,
+                  "x1": 48.000,
+                  "x2": 50.667,
+                  "y": 325.500,
+                  "y1": 322.833,
+                  "y2": 325.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 64.000,
+                  "y": 325.500
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 4.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Timeline slips",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 48.000,
+                  "y": 317.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 48.000,
+                  "y": 372.500
+                },
+                {
+                  "cmd": "C",
+                  "x": 56.000,
+                  "x1": 48.000,
+                  "x2": 50.667,
+                  "y": 380.500,
+                  "y1": 377.833,
+                  "y2": 380.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 64.000,
+                  "y": 380.500
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 4.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:People",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 28.000,
+                  "y": 262.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 28.000,
+                  "y": 437.500
+                },
+                {
+                  "cmd": "C",
+                  "x": 36.000,
+                  "x1": 28.000,
+                  "x2": 30.667,
+                  "y": 445.500,
+                  "y1": 442.833,
+                  "y2": 445.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 36.000,
+                  "y": 445.500
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 8.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Design",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 48.000,
+                  "y": 468.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 48.000,
+                  "y": 492.500
+                },
+                {
+                  "cmd": "C",
+                  "x": 56.000,
+                  "x1": 48.000,
+                  "x2": 50.667,
+                  "y": 500.500,
+                  "y1": 497.833,
+                  "y2": 500.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 64.000,
+                  "y": 500.500
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 4.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Engineering",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 48.000,
+                  "y": 492.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 48.000,
+                  "y": 547.500
+                },
+                {
+                  "cmd": "C",
+                  "x": 56.000,
+                  "x1": 48.000,
+                  "x2": 50.667,
+                  "y": 555.500,
+                  "y1": 552.833,
+                  "y2": 555.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 64.000,
+                  "y": 555.500
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 4.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Mobile",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 76.000,
+                  "y": 578.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 76.000,
+                  "y": 602.500
+                },
+                {
+                  "cmd": "C",
+                  "x": 84.000,
+                  "x1": 76.000,
+                  "x2": 78.667,
+                  "y": 610.500,
+                  "y1": 607.833,
+                  "y2": 610.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 92.000,
+                  "y": 610.500
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Backend",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 76.000,
+                  "y": 602.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 76.000,
+                  "y": 657.500
+                },
+                {
+                  "cmd": "C",
+                  "x": 84.000,
+                  "x1": 76.000,
+                  "x2": 78.667,
+                  "y": 665.500,
+                  "y1": 662.833,
+                  "y2": 665.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 92.000,
+                  "y": 665.500
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "node:Goals",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 78.000,
+              "x": 40.000,
+              "y": 77.000
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale1"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale1"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 78.000,
+              "x": 36.000,
+              "y": 73.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 42.000,
+                "x": 54.000,
+                "y": 86.750
+              },
+              "color": {
+                "token": "cScaleLabel1"
+              },
+              "lines": [
+                {
+                  "baseline": 97.950,
+                  "end": 5,
+                  "start": 0,
+                  "width": 42.000,
+                  "x": 54.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Goals",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Ship the app",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 128.400,
+              "x": 68.000,
+              "y": 132.000
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale1"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale1"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 128.400,
+              "x": 64.000,
+              "y": 128.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 92.400,
+                "x": 82.000,
+                "y": 141.750
+              },
+              "color": {
+                "token": "cScaleLabel1"
+              },
+              "lines": [
+                {
+                  "baseline": 152.950,
+                  "end": 12,
+                  "start": 0,
+                  "width": 92.400,
+                  "x": 82.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Ship the app",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Grow the team",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 136.800,
+              "x": 68.000,
+              "y": 187.000
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale1"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale1"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 136.800,
+              "x": 64.000,
+              "y": 183.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 100.800,
+                "x": 82.000,
+                "y": 196.750
+              },
+              "color": {
+                "token": "cScaleLabel1"
+              },
+              "lines": [
+                {
+                  "baseline": 207.950,
+                  "end": 13,
+                  "start": 0,
+                  "width": 100.800,
+                  "x": 82.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Grow the team",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Risks",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 78.000,
+              "x": 40.000,
+              "y": 252.000
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale2"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale2"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 78.000,
+              "x": 36.000,
+              "y": 248.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 42.000,
+                "x": 54.000,
+                "y": 261.750
+              },
+              "color": {
+                "token": "cScaleLabel2"
+              },
+              "lines": [
+                {
+                  "baseline": 272.950,
+                  "end": 5,
+                  "start": 0,
+                  "width": 42.000,
+                  "x": 54.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Risks",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Budget",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 86.400,
+              "x": 68.000,
+              "y": 307.000
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale2"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale2"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 86.400,
+              "x": 64.000,
+              "y": 303.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 50.400,
+                "x": 82.000,
+                "y": 316.750
+              },
+              "color": {
+                "token": "cScaleLabel2"
+              },
+              "lines": [
+                {
+                  "baseline": 327.950,
+                  "end": 6,
+                  "start": 0,
+                  "width": 50.400,
+                  "x": 82.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Budget",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Timeline slips",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 149.400,
+              "x": 68.000,
+              "y": 362.000
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale2"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale2"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 149.400,
+              "x": 64.000,
+              "y": 358.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 113.400,
+                "x": 82.000,
+                "y": 371.750
+              },
+              "color": {
+                "token": "cScaleLabel2"
+              },
+              "lines": [
+                {
+                  "baseline": 382.950,
+                  "end": 14,
+                  "start": 0,
+                  "width": 113.400,
+                  "x": 82.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Timeline slips",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:People",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 86.400,
+              "x": 40.000,
+              "y": 427.000
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale3"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale3"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 86.400,
+              "x": 36.000,
+              "y": 423.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 50.400,
+                "x": 54.000,
+                "y": 436.750
+              },
+              "color": {
+                "token": "cScaleLabel3"
+              },
+              "lines": [
+                {
+                  "baseline": 447.950,
+                  "end": 6,
+                  "start": 0,
+                  "width": 50.400,
+                  "x": 54.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "People",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Design",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 86.400,
+              "x": 68.000,
+              "y": 482.000
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale3"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale3"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 86.400,
+              "x": 64.000,
+              "y": 478.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 50.400,
+                "x": 82.000,
+                "y": 491.750
+              },
+              "color": {
+                "token": "cScaleLabel3"
+              },
+              "lines": [
+                {
+                  "baseline": 502.950,
+                  "end": 6,
+                  "start": 0,
+                  "width": 50.400,
+                  "x": 82.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Design",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Engineering",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 128.400,
+              "x": 68.000,
+              "y": 537.000
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale3"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale3"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 128.400,
+              "x": 64.000,
+              "y": 533.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 92.400,
+                "x": 82.000,
+                "y": 546.750
+              },
+              "color": {
+                "token": "cScaleLabel3"
+              },
+              "lines": [
+                {
+                  "baseline": 557.950,
+                  "end": 11,
+                  "start": 0,
+                  "width": 92.400,
+                  "x": 82.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Engineering",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Mobile",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 86.400,
+              "x": 96.000,
+              "y": 592.000
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale3"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale3"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 86.400,
+              "x": 92.000,
+              "y": 588.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 50.400,
+                "x": 110.000,
+                "y": 601.750
+              },
+              "color": {
+                "token": "cScaleLabel3"
+              },
+              "lines": [
+                {
+                  "baseline": 612.950,
+                  "end": 6,
+                  "start": 0,
+                  "width": 50.400,
+                  "x": 110.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Mobile",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Backend",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 94.800,
+              "x": 96.000,
+              "y": 647.000
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale3"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale3"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 94.800,
+              "x": 92.000,
+              "y": 643.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 58.800,
+                "x": 110.000,
+                "y": 656.750
+              },
+              "color": {
+                "token": "cScaleLabel3"
+              },
+              "lines": [
+                {
+                  "baseline": 667.950,
+                  "end": 7,
+                  "start": 0,
+                  "width": 58.800,
+                  "x": 110.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Backend",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:root",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 22.500,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 109.300,
+              "x": 12.000,
+              "y": 12.000
+            },
+            {
+              "cornerRadius": 22.500,
+              "fill": {
+                "token": "mainBkg"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale0"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 109.300,
+              "x": 8.000,
+              "y": 8.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 58.800,
+                "x": 33.250,
+                "y": 21.750
+              },
+              "color": {
+                "token": "nodeBorder"
+              },
+              "lines": [
+                {
+                  "baseline": 32.950,
+                  "end": 7,
+                  "start": 0,
+                  "width": 58.800,
+                  "x": 33.250
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Project",
+              "weight": 400
+            }
+          ]
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "cScale0": "#f4a8ffff",
+          "cScale1": "#46ecd5ff",
+          "cScale10": "#74d4ffff",
+          "cScale11": "#ffa1adff",
+          "cScale2": "#ffb86aff",
+          "cScale3": "#dab2ffff",
+          "cScale4": "#7bf1a8ff",
+          "cScale5": "#c4b4ffff",
+          "cScale6": "#ffa2a2ff",
+          "cScale7": "#ffdf20ff",
+          "cScale8": "#a3b3ffff",
+          "cScale9": "#bbf451ff",
+          "cScaleLabel1": "#000000ff",
+          "cScaleLabel10": "#000000ff",
+          "cScaleLabel11": "#220004ff",
+          "cScaleLabel2": "#000000ff",
+          "cScaleLabel3": "#1a0032ff",
+          "cScaleLabel4": "#000000ff",
+          "cScaleLabel5": "#0b0035ff",
+          "cScaleLabel6": "#230000ff",
+          "cScaleLabel7": "#000000ff",
+          "cScaleLabel8": "#000623ff",
+          "cScaleLabel9": "#000000ff",
+          "clusterBkg": "#1e1a2eff",
+          "edgeLabelBackground": "#474949ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "cScale0": "#f4a8ffff",
+          "cScale1": "#46ecd5ff",
+          "cScale10": "#74d4ffff",
+          "cScale11": "#ffa1adff",
+          "cScale2": "#ffb86aff",
+          "cScale3": "#dab2ffff",
+          "cScale4": "#7bf1a8ff",
+          "cScale5": "#c4b4ffff",
+          "cScale6": "#ffa2a2ff",
+          "cScale7": "#ffdf20ff",
+          "cScale8": "#a3b3ffff",
+          "cScale9": "#bbf451ff",
+          "cScaleLabel1": "#28253dff",
+          "cScaleLabel10": "#28253dff",
+          "cScaleLabel11": "#28253dff",
+          "cScaleLabel2": "#28253dff",
+          "cScaleLabel3": "#28253dff",
+          "cScaleLabel4": "#28253dff",
+          "cScaleLabel5": "#28253dff",
+          "cScaleLabel6": "#28253dff",
+          "cScaleLabel7": "#28253dff",
+          "cScaleLabel8": "#28253dff",
+          "cScaleLabel9": "#28253dff",
+          "clusterBkg": "#f9f9fbff",
+          "edgeLabelBackground": "#ccccccff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [
+          "flipDirection"
+        ],
+        "measurerFallback": false
+      },
+      "width": 222.000
+    },
+    "streaming": false,
+    "widthClass": "w360"
+  },
+  {
+    "minTextSize": 11.000,
+    "policy": "asAuthored",
+    "prior": null,
+    "reading": [
+      "node:root",
+      "node:Goals",
+      "node:Ship the app",
+      "node:Grow the team",
+      "node:Risks",
+      "node:Budget",
+      "node:Timeline slips",
+      "node:People",
+      "node:Design",
+      "node:Engineering",
+      "node:Mobile",
+      "node:Backend",
+      "edge:Goals",
+      "edge:Ship the app",
+      "edge:Grow the team",
+      "edge:Risks",
+      "edge:Budget",
+      "edge:Timeline slips",
+      "edge:People",
+      "edge:Design",
+      "edge:Engineering",
+      "edge:Mobile",
+      "edge:Backend"
+    ],
+    "report": {
+      "adaptations": [],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 5.972,
+      "fits": false,
+      "layouts": 1,
+      "measureRounds": 1,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "elements": [
+        {
+          "accessibilityLabel": "Project",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 78.437,
+            "width": 78.437,
+            "x": 441.600,
+            "y": 80.781
+          },
+          "hitShape": {
+            "centerX": 480.819,
+            "centerY": 120.000,
+            "radiusX": 39.219,
+            "radiusY": 39.219,
+            "type": "ellipse"
+          },
+          "id": "node:root",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 25,
+            "endColumn": 18,
+            "endLine": 2,
+            "start": 10,
+            "startColumn": 3,
+            "startLine": 2
+          }
+        },
+        {
+          "accessibilityLabel": "Goals",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 45.000,
+            "width": 78.000,
+            "x": 572.037,
+            "y": 34.500
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 78.000,
+              "x": 572.037,
+              "y": 34.500
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Goals",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 35,
+            "endColumn": 10,
+            "endLine": 3,
+            "start": 30,
+            "startColumn": 5,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "Ship the app",
+          "accessibilityOrder": 2,
+          "bounds": {
+            "height": 45.000,
+            "width": 128.400,
+            "x": 686.037,
+            "y": 8.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 128.400,
+              "x": 686.037,
+              "y": 8.000
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Ship the app",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 54,
+            "endColumn": 19,
+            "endLine": 4,
+            "start": 42,
+            "startColumn": 7,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "Grow the team",
+          "accessibilityOrder": 3,
+          "bounds": {
+            "height": 45.000,
+            "width": 136.800,
+            "x": 686.037,
+            "y": 61.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 136.800,
+              "x": 686.037,
+              "y": 61.000
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Grow the team",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 74,
+            "endColumn": 20,
+            "endLine": 5,
+            "start": 61,
+            "startColumn": 7,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "Risks",
+          "accessibilityOrder": 4,
+          "bounds": {
+            "height": 45.000,
+            "width": 78.000,
+            "x": 572.037,
+            "y": 160.500
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 78.000,
+              "x": 572.037,
+              "y": 160.500
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Risks",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 84,
+            "endColumn": 10,
+            "endLine": 6,
+            "start": 79,
+            "startColumn": 5,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "Budget",
+          "accessibilityOrder": 5,
+          "bounds": {
+            "height": 45.000,
+            "width": 86.400,
+            "x": 686.037,
+            "y": 134.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 86.400,
+              "x": 686.037,
+              "y": 134.000
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Budget",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 97,
+            "endColumn": 13,
+            "endLine": 7,
+            "start": 91,
+            "startColumn": 7,
+            "startLine": 7
+          }
+        },
+        {
+          "accessibilityLabel": "Timeline slips",
+          "accessibilityOrder": 6,
+          "bounds": {
+            "height": 45.000,
+            "width": 149.400,
+            "x": 686.037,
+            "y": 187.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 149.400,
+              "x": 686.037,
+              "y": 187.000
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Timeline slips",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 118,
+            "endColumn": 21,
+            "endLine": 8,
+            "start": 104,
+            "startColumn": 7,
+            "startLine": 8
+          }
+        },
+        {
+          "accessibilityLabel": "People",
+          "accessibilityOrder": 7,
+          "bounds": {
+            "height": 45.000,
+            "width": 86.400,
+            "x": 303.200,
+            "y": 97.500
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 86.400,
+              "x": 303.200,
+              "y": 97.500
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:People",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 129,
+            "endColumn": 11,
+            "endLine": 9,
+            "start": 123,
+            "startColumn": 5,
+            "startLine": 9
+          }
+        },
+        {
+          "accessibilityLabel": "Design",
+          "accessibilityOrder": 8,
+          "bounds": {
+            "height": 45.000,
+            "width": 86.400,
+            "x": 180.800,
+            "y": 52.750
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 86.400,
+              "x": 180.800,
+              "y": 52.750
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Design",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 142,
+            "endColumn": 13,
+            "endLine": 10,
+            "start": 136,
+            "startColumn": 7,
+            "startLine": 10
+          }
+        },
+        {
+          "accessibilityLabel": "Engineering",
+          "accessibilityOrder": 9,
+          "bounds": {
+            "height": 45.000,
+            "width": 128.400,
+            "x": 138.800,
+            "y": 142.250
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 128.400,
+              "x": 138.800,
+              "y": 142.250
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Engineering",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 160,
+            "endColumn": 18,
+            "endLine": 11,
+            "start": 149,
+            "startColumn": 7,
+            "startLine": 11
+          }
+        },
+        {
+          "accessibilityLabel": "Mobile",
+          "accessibilityOrder": 10,
+          "bounds": {
+            "height": 45.000,
+            "width": 86.400,
+            "x": 16.400,
+            "y": 115.750
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 86.400,
+              "x": 16.400,
+              "y": 115.750
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Mobile",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 175,
+            "endColumn": 15,
+            "endLine": 12,
+            "start": 169,
+            "startColumn": 9,
+            "startLine": 12
+          }
+        },
+        {
+          "accessibilityLabel": "Backend",
+          "accessibilityOrder": 11,
+          "bounds": {
+            "height": 45.000,
+            "width": 94.800,
+            "x": 8.000,
+            "y": 168.750
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 94.800,
+              "x": 8.000,
+              "y": 168.750
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Backend",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 191,
+            "endColumn": 16,
+            "endLine": 13,
+            "start": 184,
+            "startColumn": 9,
+            "startLine": 13
+          }
+        },
+        {
+          "accessibilityLabel": "Project to Goals",
+          "accessibilityOrder": 12,
+          "bounds": {
+            "height": 71.000,
+            "width": 60.000,
+            "x": 516.037,
+            "y": 53.000
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 520.037,
+                "y": 120.000
+              },
+              {
+                "x": 528.670,
+                "y": 117.293
+              },
+              {
+                "x": 535.475,
+                "y": 110.156
+              },
+              {
+                "x": 541.061,
+                "y": 100.066
+              },
+              {
+                "x": 546.037,
+                "y": 88.500
+              },
+              {
+                "x": 551.014,
+                "y": 76.934
+              },
+              {
+                "x": 556.600,
+                "y": 66.844
+              },
+              {
+                "x": 563.405,
+                "y": 59.707
+              },
+              {
+                "x": 572.037,
+                "y": 57.000
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Goals",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 35,
+            "endColumn": 10,
+            "endLine": 3,
+            "start": 30,
+            "startColumn": 5,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "Goals to Ship the app",
+          "accessibilityOrder": 13,
+          "bounds": {
+            "height": 30.500,
+            "width": 40.000,
+            "x": 648.037,
+            "y": 28.500
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 650.037,
+                "y": 57.000
+              },
+              {
+                "x": 656.014,
+                "y": 55.861
+              },
+              {
+                "x": 660.725,
+                "y": 52.859
+              },
+              {
+                "x": 664.592,
+                "y": 48.615
+              },
+              {
+                "x": 668.037,
+                "y": 43.750
+              },
+              {
+                "x": 671.483,
+                "y": 38.885
+              },
+              {
+                "x": 675.350,
+                "y": 34.641
+              },
+              {
+                "x": 680.061,
+                "y": 31.639
+              },
+              {
+                "x": 686.037,
+                "y": 30.500
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Ship the app",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 54,
+            "endColumn": 19,
+            "endLine": 4,
+            "start": 42,
+            "startColumn": 7,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "Goals to Grow the team",
+          "accessibilityOrder": 14,
+          "bounds": {
+            "height": 30.500,
+            "width": 40.000,
+            "x": 648.037,
+            "y": 55.000
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 650.037,
+                "y": 57.000
+              },
+              {
+                "x": 656.014,
+                "y": 58.139
+              },
+              {
+                "x": 660.725,
+                "y": 61.141
+              },
+              {
+                "x": 664.592,
+                "y": 65.385
+              },
+              {
+                "x": 668.037,
+                "y": 70.250
+              },
+              {
+                "x": 671.483,
+                "y": 75.115
+              },
+              {
+                "x": 675.350,
+                "y": 79.359
+              },
+              {
+                "x": 680.061,
+                "y": 82.361
+              },
+              {
+                "x": 686.037,
+                "y": 83.500
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Grow the team",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 74,
+            "endColumn": 20,
+            "endLine": 5,
+            "start": 61,
+            "startColumn": 7,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "Project to Risks",
+          "accessibilityOrder": 15,
+          "bounds": {
+            "height": 71.000,
+            "width": 60.000,
+            "x": 516.037,
+            "y": 116.000
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 520.037,
+                "y": 120.000
+              },
+              {
+                "x": 528.670,
+                "y": 122.707
+              },
+              {
+                "x": 535.475,
+                "y": 129.844
+              },
+              {
+                "x": 541.061,
+                "y": 139.934
+              },
+              {
+                "x": 546.037,
+                "y": 151.500
+              },
+              {
+                "x": 551.014,
+                "y": 163.066
+              },
+              {
+                "x": 556.600,
+                "y": 173.156
+              },
+              {
+                "x": 563.405,
+                "y": 180.293
+              },
+              {
+                "x": 572.037,
+                "y": 183.000
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Risks",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 84,
+            "endColumn": 10,
+            "endLine": 6,
+            "start": 79,
+            "startColumn": 5,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "Risks to Budget",
+          "accessibilityOrder": 16,
+          "bounds": {
+            "height": 30.500,
+            "width": 40.000,
+            "x": 648.037,
+            "y": 154.500
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 650.037,
+                "y": 183.000
+              },
+              {
+                "x": 656.014,
+                "y": 181.861
+              },
+              {
+                "x": 660.725,
+                "y": 178.859
+              },
+              {
+                "x": 664.592,
+                "y": 174.615
+              },
+              {
+                "x": 668.037,
+                "y": 169.750
+              },
+              {
+                "x": 671.483,
+                "y": 164.885
+              },
+              {
+                "x": 675.350,
+                "y": 160.641
+              },
+              {
+                "x": 680.061,
+                "y": 157.639
+              },
+              {
+                "x": 686.037,
+                "y": 156.500
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Budget",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 97,
+            "endColumn": 13,
+            "endLine": 7,
+            "start": 91,
+            "startColumn": 7,
+            "startLine": 7
+          }
+        },
+        {
+          "accessibilityLabel": "Risks to Timeline slips",
+          "accessibilityOrder": 17,
+          "bounds": {
+            "height": 30.500,
+            "width": 40.000,
+            "x": 648.037,
+            "y": 181.000
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 650.037,
+                "y": 183.000
+              },
+              {
+                "x": 656.014,
+                "y": 184.139
+              },
+              {
+                "x": 660.725,
+                "y": 187.141
+              },
+              {
+                "x": 664.592,
+                "y": 191.385
+              },
+              {
+                "x": 668.037,
+                "y": 196.250
+              },
+              {
+                "x": 671.483,
+                "y": 201.115
+              },
+              {
+                "x": 675.350,
+                "y": 205.359
+              },
+              {
+                "x": 680.061,
+                "y": 208.361
+              },
+              {
+                "x": 686.037,
+                "y": 209.500
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Timeline slips",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 118,
+            "endColumn": 21,
+            "endLine": 8,
+            "start": 104,
+            "startColumn": 7,
+            "startLine": 8
+          }
+        },
+        {
+          "accessibilityLabel": "Project to People",
+          "accessibilityOrder": 18,
+          "bounds": {
+            "height": 8.000,
+            "width": 60.000,
+            "x": 385.600,
+            "y": 116.000
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 441.600,
+                "y": 120.000
+              },
+              {
+                "x": 432.967,
+                "y": 120.000
+              },
+              {
+                "x": 426.163,
+                "y": 120.000
+              },
+              {
+                "x": 420.577,
+                "y": 120.000
+              },
+              {
+                "x": 415.600,
+                "y": 120.000
+              },
+              {
+                "x": 410.623,
+                "y": 120.000
+              },
+              {
+                "x": 405.038,
+                "y": 120.000
+              },
+              {
+                "x": 398.233,
+                "y": 120.000
+              },
+              {
+                "x": 389.600,
+                "y": 120.000
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:People",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 129,
+            "endColumn": 11,
+            "endLine": 9,
+            "start": 123,
+            "startColumn": 5,
+            "startLine": 9
+          }
+        },
+        {
+          "accessibilityLabel": "People to Design",
+          "accessibilityOrder": 19,
+          "bounds": {
+            "height": 48.750,
+            "width": 40.000,
+            "x": 265.200,
+            "y": 73.250
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 303.200,
+                "y": 120.000
+              },
+              {
+                "x": 297.223,
+                "y": 118.077
+              },
+              {
+                "x": 292.513,
+                "y": 113.008
+              },
+              {
+                "x": 288.645,
+                "y": 105.841
+              },
+              {
+                "x": 285.200,
+                "y": 97.625
+              },
+              {
+                "x": 281.755,
+                "y": 89.409
+              },
+              {
+                "x": 277.888,
+                "y": 82.242
+              },
+              {
+                "x": 273.177,
+                "y": 77.173
+              },
+              {
+                "x": 267.200,
+                "y": 75.250
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Design",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 142,
+            "endColumn": 13,
+            "endLine": 10,
+            "start": 136,
+            "startColumn": 7,
+            "startLine": 10
+          }
+        },
+        {
+          "accessibilityLabel": "People to Engineering",
+          "accessibilityOrder": 20,
+          "bounds": {
+            "height": 48.750,
+            "width": 40.000,
+            "x": 265.200,
+            "y": 118.000
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 303.200,
+                "y": 120.000
+              },
+              {
+                "x": 297.223,
+                "y": 121.923
+              },
+              {
+                "x": 292.513,
+                "y": 126.992
+              },
+              {
+                "x": 288.645,
+                "y": 134.159
+              },
+              {
+                "x": 285.200,
+                "y": 142.375
+              },
+              {
+                "x": 281.755,
+                "y": 150.591
+              },
+              {
+                "x": 277.888,
+                "y": 157.758
+              },
+              {
+                "x": 273.177,
+                "y": 162.827
+              },
+              {
+                "x": 267.200,
+                "y": 164.750
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Engineering",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 160,
+            "endColumn": 18,
+            "endLine": 11,
+            "start": 149,
+            "startColumn": 7,
+            "startLine": 11
+          }
+        },
+        {
+          "accessibilityLabel": "Engineering to Mobile",
+          "accessibilityOrder": 21,
+          "bounds": {
+            "height": 28.500,
+            "width": 38.000,
+            "x": 101.800,
+            "y": 137.250
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 138.800,
+                "y": 164.750
+              },
+              {
+                "x": 132.823,
+                "y": 163.611
+              },
+              {
+                "x": 128.113,
+                "y": 160.609
+              },
+              {
+                "x": 124.245,
+                "y": 156.365
+              },
+              {
+                "x": 120.800,
+                "y": 151.500
+              },
+              {
+                "x": 117.355,
+                "y": 146.635
+              },
+              {
+                "x": 113.488,
+                "y": 142.391
+              },
+              {
+                "x": 108.777,
+                "y": 139.389
+              },
+              {
+                "x": 102.800,
+                "y": 138.250
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Mobile",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 175,
+            "endColumn": 15,
+            "endLine": 12,
+            "start": 169,
+            "startColumn": 9,
+            "startLine": 12
+          }
+        },
+        {
+          "accessibilityLabel": "Engineering to Backend",
+          "accessibilityOrder": 22,
+          "bounds": {
+            "height": 28.500,
+            "width": 38.000,
+            "x": 101.800,
+            "y": 163.750
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 138.800,
+                "y": 164.750
+              },
+              {
+                "x": 132.823,
+                "y": 165.889
+              },
+              {
+                "x": 128.113,
+                "y": 168.891
+              },
+              {
+                "x": 124.245,
+                "y": 173.135
+              },
+              {
+                "x": 120.800,
+                "y": 178.000
+              },
+              {
+                "x": 117.355,
+                "y": 182.865
+              },
+              {
+                "x": 113.487,
+                "y": 187.109
+              },
+              {
+                "x": 108.777,
+                "y": 190.111
+              },
+              {
+                "x": 102.800,
+                "y": 191.250
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Backend",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 191,
+            "endColumn": 16,
+            "endLine": 13,
+            "start": 184,
+            "startColumn": 9,
+            "startLine": 13
+          }
+        }
+      ],
+      "height": 240.000,
+      "ops": [
+        {
+          "element": "edge:Goals",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 520.037,
+                  "y": 120.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 572.037,
+                  "x1": 546.037,
+                  "x2": 546.037,
+                  "y": 57.000,
+                  "y1": 120.000,
+                  "y2": 57.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 8.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Ship the app",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 650.037,
+                  "y": 57.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 686.037,
+                  "x1": 668.037,
+                  "x2": 668.037,
+                  "y": 30.500,
+                  "y1": 57.000,
+                  "y2": 30.500
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 4.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Grow the team",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 650.037,
+                  "y": 57.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 686.037,
+                  "x1": 668.037,
+                  "x2": 668.037,
+                  "y": 83.500,
+                  "y1": 57.000,
+                  "y2": 83.500
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 4.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Risks",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 520.037,
+                  "y": 120.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 572.037,
+                  "x1": 546.037,
+                  "x2": 546.037,
+                  "y": 183.000,
+                  "y1": 120.000,
+                  "y2": 183.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 8.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Budget",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 650.037,
+                  "y": 183.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 686.037,
+                  "x1": 668.037,
+                  "x2": 668.037,
+                  "y": 156.500,
+                  "y1": 183.000,
+                  "y2": 156.500
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 4.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Timeline slips",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 650.037,
+                  "y": 183.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 686.037,
+                  "x1": 668.037,
+                  "x2": 668.037,
+                  "y": 209.500,
+                  "y1": 183.000,
+                  "y2": 209.500
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 4.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:People",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 441.600,
+                  "y": 120.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 389.600,
+                  "x1": 415.600,
+                  "x2": 415.600,
+                  "y": 120.000,
+                  "y1": 120.000,
+                  "y2": 120.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 8.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Design",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 303.200,
+                  "y": 120.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 267.200,
+                  "x1": 285.200,
+                  "x2": 285.200,
+                  "y": 75.250,
+                  "y1": 120.000,
+                  "y2": 75.250
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 4.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Engineering",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 303.200,
+                  "y": 120.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 267.200,
+                  "x1": 285.200,
+                  "x2": 285.200,
+                  "y": 164.750,
+                  "y1": 120.000,
+                  "y2": 164.750
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 4.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Mobile",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 138.800,
+                  "y": 164.750
+                },
+                {
+                  "cmd": "C",
+                  "x": 102.800,
+                  "x1": 120.800,
+                  "x2": 120.800,
+                  "y": 138.250,
+                  "y1": 164.750,
+                  "y2": 138.250
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Backend",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 138.800,
+                  "y": 164.750
+                },
+                {
+                  "cmd": "C",
+                  "x": 102.800,
+                  "x1": 120.800,
+                  "x2": 120.800,
+                  "y": 191.250,
+                  "y1": 164.750,
+                  "y2": 191.250
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "node:Goals",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 78.000,
+              "x": 576.037,
+              "y": 38.500
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale1"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale1"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 78.000,
+              "x": 572.037,
+              "y": 34.500
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 42.000,
+                "x": 590.037,
+                "y": 48.250
+              },
+              "color": {
+                "token": "cScaleLabel1"
+              },
+              "lines": [
+                {
+                  "baseline": 59.450,
+                  "end": 5,
+                  "start": 0,
+                  "width": 42.000,
+                  "x": 590.037
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Goals",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Ship the app",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 128.400,
+              "x": 690.037,
+              "y": 12.000
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale1"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale1"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 128.400,
+              "x": 686.037,
+              "y": 8.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 92.400,
+                "x": 704.037,
+                "y": 21.750
+              },
+              "color": {
+                "token": "cScaleLabel1"
+              },
+              "lines": [
+                {
+                  "baseline": 32.950,
+                  "end": 12,
+                  "start": 0,
+                  "width": 92.400,
+                  "x": 704.037
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Ship the app",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Grow the team",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 136.800,
+              "x": 690.037,
+              "y": 65.000
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale1"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale1"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 136.800,
+              "x": 686.037,
+              "y": 61.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 100.800,
+                "x": 704.037,
+                "y": 74.750
+              },
+              "color": {
+                "token": "cScaleLabel1"
+              },
+              "lines": [
+                {
+                  "baseline": 85.950,
+                  "end": 13,
+                  "start": 0,
+                  "width": 100.800,
+                  "x": 704.037
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Grow the team",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Risks",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 78.000,
+              "x": 576.037,
+              "y": 164.500
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale2"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale2"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 78.000,
+              "x": 572.037,
+              "y": 160.500
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 42.000,
+                "x": 590.037,
+                "y": 174.250
+              },
+              "color": {
+                "token": "cScaleLabel2"
+              },
+              "lines": [
+                {
+                  "baseline": 185.450,
+                  "end": 5,
+                  "start": 0,
+                  "width": 42.000,
+                  "x": 590.037
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Risks",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Budget",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 86.400,
+              "x": 690.037,
+              "y": 138.000
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale2"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale2"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 86.400,
+              "x": 686.037,
+              "y": 134.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 50.400,
+                "x": 704.037,
+                "y": 147.750
+              },
+              "color": {
+                "token": "cScaleLabel2"
+              },
+              "lines": [
+                {
+                  "baseline": 158.950,
+                  "end": 6,
+                  "start": 0,
+                  "width": 50.400,
+                  "x": 704.037
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Budget",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Timeline slips",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 149.400,
+              "x": 690.037,
+              "y": 191.000
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale2"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale2"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 149.400,
+              "x": 686.037,
+              "y": 187.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 113.400,
+                "x": 704.037,
+                "y": 200.750
+              },
+              "color": {
+                "token": "cScaleLabel2"
+              },
+              "lines": [
+                {
+                  "baseline": 211.950,
+                  "end": 14,
+                  "start": 0,
+                  "width": 113.400,
+                  "x": 704.037
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Timeline slips",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:People",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 86.400,
+              "x": 307.200,
+              "y": 101.500
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale3"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale3"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 86.400,
+              "x": 303.200,
+              "y": 97.500
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 50.400,
+                "x": 321.200,
+                "y": 111.250
+              },
+              "color": {
+                "token": "cScaleLabel3"
+              },
+              "lines": [
+                {
+                  "baseline": 122.450,
+                  "end": 6,
+                  "start": 0,
+                  "width": 50.400,
+                  "x": 321.200
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "People",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Design",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 86.400,
+              "x": 184.800,
+              "y": 56.750
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale3"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale3"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 86.400,
+              "x": 180.800,
+              "y": 52.750
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 50.400,
+                "x": 198.800,
+                "y": 66.500
+              },
+              "color": {
+                "token": "cScaleLabel3"
+              },
+              "lines": [
+                {
+                  "baseline": 77.700,
+                  "end": 6,
+                  "start": 0,
+                  "width": 50.400,
+                  "x": 198.800
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Design",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Engineering",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 128.400,
+              "x": 142.800,
+              "y": 146.250
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale3"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale3"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 128.400,
+              "x": 138.800,
+              "y": 142.250
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 92.400,
+                "x": 156.800,
+                "y": 156.000
+              },
+              "color": {
+                "token": "cScaleLabel3"
+              },
+              "lines": [
+                {
+                  "baseline": 167.200,
+                  "end": 11,
+                  "start": 0,
+                  "width": 92.400,
+                  "x": 156.800
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Engineering",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Mobile",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 86.400,
+              "x": 20.400,
+              "y": 119.750
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale3"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale3"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 86.400,
+              "x": 16.400,
+              "y": 115.750
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 50.400,
+                "x": 34.400,
+                "y": 129.500
+              },
+              "color": {
+                "token": "cScaleLabel3"
+              },
+              "lines": [
+                {
+                  "baseline": 140.700,
+                  "end": 6,
+                  "start": 0,
+                  "width": 50.400,
+                  "x": 34.400
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Mobile",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Backend",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 94.800,
+              "x": 12.000,
+              "y": 172.750
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale3"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale3"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 94.800,
+              "x": 8.000,
+              "y": 168.750
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 58.800,
+                "x": 26.000,
+                "y": 182.500
+              },
+              "color": {
+                "token": "cScaleLabel3"
+              },
+              "lines": [
+                {
+                  "baseline": 193.700,
+                  "end": 7,
+                  "start": 0,
+                  "width": 58.800,
+                  "x": 26.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Backend",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:root",
+          "op": "group",
+          "ops": [
+            {
+              "centerX": 484.819,
+              "centerY": 124.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "op": "ellipse",
+              "radiusX": 39.219,
+              "radiusY": 39.219,
+              "stroke": null
+            },
+            {
+              "centerX": 480.819,
+              "centerY": 120.000,
+              "fill": {
+                "token": "mainBkg"
+              },
+              "op": "ellipse",
+              "radiusX": 39.219,
+              "radiusY": 39.219,
+              "stroke": {
+                "color": {
+                  "token": "cScale0"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 58.800,
+                "x": 451.419,
+                "y": 111.250
+              },
+              "color": {
+                "token": "nodeBorder"
+              },
+              "lines": [
+                {
+                  "baseline": 122.450,
+                  "end": 7,
+                  "start": 0,
+                  "width": 58.800,
+                  "x": 451.419
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Project",
+              "weight": 400
+            }
+          ]
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "cScale0": "#f4a8ffff",
+          "cScale1": "#46ecd5ff",
+          "cScale10": "#74d4ffff",
+          "cScale11": "#ffa1adff",
+          "cScale2": "#ffb86aff",
+          "cScale3": "#dab2ffff",
+          "cScale4": "#7bf1a8ff",
+          "cScale5": "#c4b4ffff",
+          "cScale6": "#ffa2a2ff",
+          "cScale7": "#ffdf20ff",
+          "cScale8": "#a3b3ffff",
+          "cScale9": "#bbf451ff",
+          "cScaleLabel1": "#000000ff",
+          "cScaleLabel10": "#000000ff",
+          "cScaleLabel11": "#220004ff",
+          "cScaleLabel2": "#000000ff",
+          "cScaleLabel3": "#1a0032ff",
+          "cScaleLabel4": "#000000ff",
+          "cScaleLabel5": "#0b0035ff",
+          "cScaleLabel6": "#230000ff",
+          "cScaleLabel7": "#000000ff",
+          "cScaleLabel8": "#000623ff",
+          "cScaleLabel9": "#000000ff",
+          "clusterBkg": "#1e1a2eff",
+          "edgeLabelBackground": "#474949ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "cScale0": "#f4a8ffff",
+          "cScale1": "#46ecd5ff",
+          "cScale10": "#74d4ffff",
+          "cScale11": "#ffa1adff",
+          "cScale2": "#ffb86aff",
+          "cScale3": "#dab2ffff",
+          "cScale4": "#7bf1a8ff",
+          "cScale5": "#c4b4ffff",
+          "cScale6": "#ffa2a2ff",
+          "cScale7": "#ffdf20ff",
+          "cScale8": "#a3b3ffff",
+          "cScale9": "#bbf451ff",
+          "cScaleLabel1": "#28253dff",
+          "cScaleLabel10": "#28253dff",
+          "cScaleLabel11": "#28253dff",
+          "cScaleLabel2": "#28253dff",
+          "cScaleLabel3": "#28253dff",
+          "cScaleLabel4": "#28253dff",
+          "cScaleLabel5": "#28253dff",
+          "cScaleLabel6": "#28253dff",
+          "cScaleLabel7": "#28253dff",
+          "cScaleLabel8": "#28253dff",
+          "cScaleLabel9": "#28253dff",
+          "clusterBkg": "#f9f9fbff",
+          "edgeLabelBackground": "#ccccccff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [],
+        "measurerFallback": false
+      },
+      "width": 844.000
+    },
+    "streaming": false,
+    "widthClass": "w360"
+  },
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "node:root",
+      "node:Goals",
+      "node:Ship the app",
+      "node:Grow the team",
+      "node:Risks",
+      "node:Budget",
+      "node:Timeline slips",
+      "node:People",
+      "node:Design",
+      "node:Engineering",
+      "node:Mobile",
+      "node:Backend",
+      "edge:Goals",
+      "edge:Ship the app",
+      "edge:Grow the team",
+      "edge:Risks",
+      "edge:Budget",
+      "edge:Timeline slips",
+      "edge:People",
+      "edge:Design",
+      "edge:Engineering",
+      "edge:Mobile",
+      "edge:Backend"
+    ],
+    "report": {
+      "adaptations": [],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 14.000,
+      "fits": true,
+      "layouts": 1,
+      "measureRounds": 1,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "elements": [
+        {
+          "accessibilityLabel": "Project",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 78.437,
+            "width": 78.437,
+            "x": 441.600,
+            "y": 80.781
+          },
+          "hitShape": {
+            "centerX": 480.819,
+            "centerY": 120.000,
+            "radiusX": 39.219,
+            "radiusY": 39.219,
+            "type": "ellipse"
+          },
+          "id": "node:root",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 25,
+            "endColumn": 18,
+            "endLine": 2,
+            "start": 10,
+            "startColumn": 3,
+            "startLine": 2
+          }
+        },
+        {
+          "accessibilityLabel": "Goals",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 45.000,
+            "width": 78.000,
+            "x": 572.037,
+            "y": 34.500
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 78.000,
+              "x": 572.037,
+              "y": 34.500
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Goals",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 35,
+            "endColumn": 10,
+            "endLine": 3,
+            "start": 30,
+            "startColumn": 5,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "Ship the app",
+          "accessibilityOrder": 2,
+          "bounds": {
+            "height": 45.000,
+            "width": 128.400,
+            "x": 686.037,
+            "y": 8.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 128.400,
+              "x": 686.037,
+              "y": 8.000
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Ship the app",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 54,
+            "endColumn": 19,
+            "endLine": 4,
+            "start": 42,
+            "startColumn": 7,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "Grow the team",
+          "accessibilityOrder": 3,
+          "bounds": {
+            "height": 45.000,
+            "width": 136.800,
+            "x": 686.037,
+            "y": 61.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 136.800,
+              "x": 686.037,
+              "y": 61.000
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Grow the team",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 74,
+            "endColumn": 20,
+            "endLine": 5,
+            "start": 61,
+            "startColumn": 7,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "Risks",
+          "accessibilityOrder": 4,
+          "bounds": {
+            "height": 45.000,
+            "width": 78.000,
+            "x": 572.037,
+            "y": 160.500
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 78.000,
+              "x": 572.037,
+              "y": 160.500
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Risks",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 84,
+            "endColumn": 10,
+            "endLine": 6,
+            "start": 79,
+            "startColumn": 5,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "Budget",
+          "accessibilityOrder": 5,
+          "bounds": {
+            "height": 45.000,
+            "width": 86.400,
+            "x": 686.037,
+            "y": 134.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 86.400,
+              "x": 686.037,
+              "y": 134.000
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Budget",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 97,
+            "endColumn": 13,
+            "endLine": 7,
+            "start": 91,
+            "startColumn": 7,
+            "startLine": 7
+          }
+        },
+        {
+          "accessibilityLabel": "Timeline slips",
+          "accessibilityOrder": 6,
+          "bounds": {
+            "height": 45.000,
+            "width": 149.400,
+            "x": 686.037,
+            "y": 187.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 149.400,
+              "x": 686.037,
+              "y": 187.000
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Timeline slips",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 118,
+            "endColumn": 21,
+            "endLine": 8,
+            "start": 104,
+            "startColumn": 7,
+            "startLine": 8
+          }
+        },
+        {
+          "accessibilityLabel": "People",
+          "accessibilityOrder": 7,
+          "bounds": {
+            "height": 45.000,
+            "width": 86.400,
+            "x": 303.200,
+            "y": 97.500
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 86.400,
+              "x": 303.200,
+              "y": 97.500
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:People",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 129,
+            "endColumn": 11,
+            "endLine": 9,
+            "start": 123,
+            "startColumn": 5,
+            "startLine": 9
+          }
+        },
+        {
+          "accessibilityLabel": "Design",
+          "accessibilityOrder": 8,
+          "bounds": {
+            "height": 45.000,
+            "width": 86.400,
+            "x": 180.800,
+            "y": 52.750
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 86.400,
+              "x": 180.800,
+              "y": 52.750
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Design",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 142,
+            "endColumn": 13,
+            "endLine": 10,
+            "start": 136,
+            "startColumn": 7,
+            "startLine": 10
+          }
+        },
+        {
+          "accessibilityLabel": "Engineering",
+          "accessibilityOrder": 9,
+          "bounds": {
+            "height": 45.000,
+            "width": 128.400,
+            "x": 138.800,
+            "y": 142.250
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 128.400,
+              "x": 138.800,
+              "y": 142.250
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Engineering",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 160,
+            "endColumn": 18,
+            "endLine": 11,
+            "start": 149,
+            "startColumn": 7,
+            "startLine": 11
+          }
+        },
+        {
+          "accessibilityLabel": "Mobile",
+          "accessibilityOrder": 10,
+          "bounds": {
+            "height": 45.000,
+            "width": 86.400,
+            "x": 16.400,
+            "y": 115.750
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 86.400,
+              "x": 16.400,
+              "y": 115.750
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Mobile",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 175,
+            "endColumn": 15,
+            "endLine": 12,
+            "start": 169,
+            "startColumn": 9,
+            "startLine": 12
+          }
+        },
+        {
+          "accessibilityLabel": "Backend",
+          "accessibilityOrder": 11,
+          "bounds": {
+            "height": 45.000,
+            "width": 94.800,
+            "x": 8.000,
+            "y": 168.750
+          },
+          "hitShape": {
+            "box": {
+              "height": 45.000,
+              "width": 94.800,
+              "x": 8.000,
+              "y": 168.750
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "node:Backend",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 191,
+            "endColumn": 16,
+            "endLine": 13,
+            "start": 184,
+            "startColumn": 9,
+            "startLine": 13
+          }
+        },
+        {
+          "accessibilityLabel": "Project to Goals",
+          "accessibilityOrder": 12,
+          "bounds": {
+            "height": 71.000,
+            "width": 60.000,
+            "x": 516.037,
+            "y": 53.000
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 520.037,
+                "y": 120.000
+              },
+              {
+                "x": 528.670,
+                "y": 117.293
+              },
+              {
+                "x": 535.475,
+                "y": 110.156
+              },
+              {
+                "x": 541.061,
+                "y": 100.066
+              },
+              {
+                "x": 546.037,
+                "y": 88.500
+              },
+              {
+                "x": 551.014,
+                "y": 76.934
+              },
+              {
+                "x": 556.600,
+                "y": 66.844
+              },
+              {
+                "x": 563.405,
+                "y": 59.707
+              },
+              {
+                "x": 572.037,
+                "y": 57.000
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Goals",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 35,
+            "endColumn": 10,
+            "endLine": 3,
+            "start": 30,
+            "startColumn": 5,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "Goals to Ship the app",
+          "accessibilityOrder": 13,
+          "bounds": {
+            "height": 30.500,
+            "width": 40.000,
+            "x": 648.037,
+            "y": 28.500
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 650.037,
+                "y": 57.000
+              },
+              {
+                "x": 656.014,
+                "y": 55.861
+              },
+              {
+                "x": 660.725,
+                "y": 52.859
+              },
+              {
+                "x": 664.592,
+                "y": 48.615
+              },
+              {
+                "x": 668.037,
+                "y": 43.750
+              },
+              {
+                "x": 671.483,
+                "y": 38.885
+              },
+              {
+                "x": 675.350,
+                "y": 34.641
+              },
+              {
+                "x": 680.061,
+                "y": 31.639
+              },
+              {
+                "x": 686.037,
+                "y": 30.500
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Ship the app",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 54,
+            "endColumn": 19,
+            "endLine": 4,
+            "start": 42,
+            "startColumn": 7,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "Goals to Grow the team",
+          "accessibilityOrder": 14,
+          "bounds": {
+            "height": 30.500,
+            "width": 40.000,
+            "x": 648.037,
+            "y": 55.000
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 650.037,
+                "y": 57.000
+              },
+              {
+                "x": 656.014,
+                "y": 58.139
+              },
+              {
+                "x": 660.725,
+                "y": 61.141
+              },
+              {
+                "x": 664.592,
+                "y": 65.385
+              },
+              {
+                "x": 668.037,
+                "y": 70.250
+              },
+              {
+                "x": 671.483,
+                "y": 75.115
+              },
+              {
+                "x": 675.350,
+                "y": 79.359
+              },
+              {
+                "x": 680.061,
+                "y": 82.361
+              },
+              {
+                "x": 686.037,
+                "y": 83.500
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Grow the team",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 74,
+            "endColumn": 20,
+            "endLine": 5,
+            "start": 61,
+            "startColumn": 7,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "Project to Risks",
+          "accessibilityOrder": 15,
+          "bounds": {
+            "height": 71.000,
+            "width": 60.000,
+            "x": 516.037,
+            "y": 116.000
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 520.037,
+                "y": 120.000
+              },
+              {
+                "x": 528.670,
+                "y": 122.707
+              },
+              {
+                "x": 535.475,
+                "y": 129.844
+              },
+              {
+                "x": 541.061,
+                "y": 139.934
+              },
+              {
+                "x": 546.037,
+                "y": 151.500
+              },
+              {
+                "x": 551.014,
+                "y": 163.066
+              },
+              {
+                "x": 556.600,
+                "y": 173.156
+              },
+              {
+                "x": 563.405,
+                "y": 180.293
+              },
+              {
+                "x": 572.037,
+                "y": 183.000
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Risks",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 84,
+            "endColumn": 10,
+            "endLine": 6,
+            "start": 79,
+            "startColumn": 5,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "Risks to Budget",
+          "accessibilityOrder": 16,
+          "bounds": {
+            "height": 30.500,
+            "width": 40.000,
+            "x": 648.037,
+            "y": 154.500
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 650.037,
+                "y": 183.000
+              },
+              {
+                "x": 656.014,
+                "y": 181.861
+              },
+              {
+                "x": 660.725,
+                "y": 178.859
+              },
+              {
+                "x": 664.592,
+                "y": 174.615
+              },
+              {
+                "x": 668.037,
+                "y": 169.750
+              },
+              {
+                "x": 671.483,
+                "y": 164.885
+              },
+              {
+                "x": 675.350,
+                "y": 160.641
+              },
+              {
+                "x": 680.061,
+                "y": 157.639
+              },
+              {
+                "x": 686.037,
+                "y": 156.500
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Budget",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 97,
+            "endColumn": 13,
+            "endLine": 7,
+            "start": 91,
+            "startColumn": 7,
+            "startLine": 7
+          }
+        },
+        {
+          "accessibilityLabel": "Risks to Timeline slips",
+          "accessibilityOrder": 17,
+          "bounds": {
+            "height": 30.500,
+            "width": 40.000,
+            "x": 648.037,
+            "y": 181.000
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 650.037,
+                "y": 183.000
+              },
+              {
+                "x": 656.014,
+                "y": 184.139
+              },
+              {
+                "x": 660.725,
+                "y": 187.141
+              },
+              {
+                "x": 664.592,
+                "y": 191.385
+              },
+              {
+                "x": 668.037,
+                "y": 196.250
+              },
+              {
+                "x": 671.483,
+                "y": 201.115
+              },
+              {
+                "x": 675.350,
+                "y": 205.359
+              },
+              {
+                "x": 680.061,
+                "y": 208.361
+              },
+              {
+                "x": 686.037,
+                "y": 209.500
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Timeline slips",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 118,
+            "endColumn": 21,
+            "endLine": 8,
+            "start": 104,
+            "startColumn": 7,
+            "startLine": 8
+          }
+        },
+        {
+          "accessibilityLabel": "Project to People",
+          "accessibilityOrder": 18,
+          "bounds": {
+            "height": 8.000,
+            "width": 60.000,
+            "x": 385.600,
+            "y": 116.000
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 441.600,
+                "y": 120.000
+              },
+              {
+                "x": 432.967,
+                "y": 120.000
+              },
+              {
+                "x": 426.163,
+                "y": 120.000
+              },
+              {
+                "x": 420.577,
+                "y": 120.000
+              },
+              {
+                "x": 415.600,
+                "y": 120.000
+              },
+              {
+                "x": 410.623,
+                "y": 120.000
+              },
+              {
+                "x": 405.038,
+                "y": 120.000
+              },
+              {
+                "x": 398.233,
+                "y": 120.000
+              },
+              {
+                "x": 389.600,
+                "y": 120.000
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:People",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 129,
+            "endColumn": 11,
+            "endLine": 9,
+            "start": 123,
+            "startColumn": 5,
+            "startLine": 9
+          }
+        },
+        {
+          "accessibilityLabel": "People to Design",
+          "accessibilityOrder": 19,
+          "bounds": {
+            "height": 48.750,
+            "width": 40.000,
+            "x": 265.200,
+            "y": 73.250
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 303.200,
+                "y": 120.000
+              },
+              {
+                "x": 297.223,
+                "y": 118.077
+              },
+              {
+                "x": 292.513,
+                "y": 113.008
+              },
+              {
+                "x": 288.645,
+                "y": 105.841
+              },
+              {
+                "x": 285.200,
+                "y": 97.625
+              },
+              {
+                "x": 281.755,
+                "y": 89.409
+              },
+              {
+                "x": 277.888,
+                "y": 82.242
+              },
+              {
+                "x": 273.177,
+                "y": 77.173
+              },
+              {
+                "x": 267.200,
+                "y": 75.250
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Design",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 142,
+            "endColumn": 13,
+            "endLine": 10,
+            "start": 136,
+            "startColumn": 7,
+            "startLine": 10
+          }
+        },
+        {
+          "accessibilityLabel": "People to Engineering",
+          "accessibilityOrder": 20,
+          "bounds": {
+            "height": 48.750,
+            "width": 40.000,
+            "x": 265.200,
+            "y": 118.000
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 303.200,
+                "y": 120.000
+              },
+              {
+                "x": 297.223,
+                "y": 121.923
+              },
+              {
+                "x": 292.513,
+                "y": 126.992
+              },
+              {
+                "x": 288.645,
+                "y": 134.159
+              },
+              {
+                "x": 285.200,
+                "y": 142.375
+              },
+              {
+                "x": 281.755,
+                "y": 150.591
+              },
+              {
+                "x": 277.888,
+                "y": 157.758
+              },
+              {
+                "x": 273.177,
+                "y": 162.827
+              },
+              {
+                "x": 267.200,
+                "y": 164.750
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Engineering",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 160,
+            "endColumn": 18,
+            "endLine": 11,
+            "start": 149,
+            "startColumn": 7,
+            "startLine": 11
+          }
+        },
+        {
+          "accessibilityLabel": "Engineering to Mobile",
+          "accessibilityOrder": 21,
+          "bounds": {
+            "height": 28.500,
+            "width": 38.000,
+            "x": 101.800,
+            "y": 137.250
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 138.800,
+                "y": 164.750
+              },
+              {
+                "x": 132.823,
+                "y": 163.611
+              },
+              {
+                "x": 128.113,
+                "y": 160.609
+              },
+              {
+                "x": 124.245,
+                "y": 156.365
+              },
+              {
+                "x": 120.800,
+                "y": 151.500
+              },
+              {
+                "x": 117.355,
+                "y": 146.635
+              },
+              {
+                "x": 113.488,
+                "y": 142.391
+              },
+              {
+                "x": 108.777,
+                "y": 139.389
+              },
+              {
+                "x": 102.800,
+                "y": 138.250
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Mobile",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 175,
+            "endColumn": 15,
+            "endLine": 12,
+            "start": 169,
+            "startColumn": 9,
+            "startLine": 12
+          }
+        },
+        {
+          "accessibilityLabel": "Engineering to Backend",
+          "accessibilityOrder": 22,
+          "bounds": {
+            "height": 28.500,
+            "width": 38.000,
+            "x": 101.800,
+            "y": 163.750
+          },
+          "hitShape": {
+            "halfWidth": 4.000,
+            "points": [
+              {
+                "x": 138.800,
+                "y": 164.750
+              },
+              {
+                "x": 132.823,
+                "y": 165.889
+              },
+              {
+                "x": 128.113,
+                "y": 168.891
+              },
+              {
+                "x": 124.245,
+                "y": 173.135
+              },
+              {
+                "x": 120.800,
+                "y": 178.000
+              },
+              {
+                "x": 117.355,
+                "y": 182.865
+              },
+              {
+                "x": 113.487,
+                "y": 187.109
+              },
+              {
+                "x": 108.777,
+                "y": 190.111
+              },
+              {
+                "x": 102.800,
+                "y": 191.250
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Backend",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 191,
+            "endColumn": 16,
+            "endLine": 13,
+            "start": 184,
+            "startColumn": 9,
+            "startLine": 13
+          }
+        }
+      ],
+      "height": 240.000,
+      "ops": [
+        {
+          "element": "edge:Goals",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 520.037,
+                  "y": 120.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 572.037,
+                  "x1": 546.037,
+                  "x2": 546.037,
+                  "y": 57.000,
+                  "y1": 120.000,
+                  "y2": 57.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 8.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Ship the app",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 650.037,
+                  "y": 57.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 686.037,
+                  "x1": 668.037,
+                  "x2": 668.037,
+                  "y": 30.500,
+                  "y1": 57.000,
+                  "y2": 30.500
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 4.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Grow the team",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 650.037,
+                  "y": 57.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 686.037,
+                  "x1": 668.037,
+                  "x2": 668.037,
+                  "y": 83.500,
+                  "y1": 57.000,
+                  "y2": 83.500
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 4.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Risks",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 520.037,
+                  "y": 120.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 572.037,
+                  "x1": 546.037,
+                  "x2": 546.037,
+                  "y": 183.000,
+                  "y1": 120.000,
+                  "y2": 183.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 8.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Budget",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 650.037,
+                  "y": 183.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 686.037,
+                  "x1": 668.037,
+                  "x2": 668.037,
+                  "y": 156.500,
+                  "y1": 183.000,
+                  "y2": 156.500
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 4.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Timeline slips",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 650.037,
+                  "y": 183.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 686.037,
+                  "x1": 668.037,
+                  "x2": 668.037,
+                  "y": 209.500,
+                  "y1": 183.000,
+                  "y2": 209.500
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 4.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:People",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 441.600,
+                  "y": 120.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 389.600,
+                  "x1": 415.600,
+                  "x2": 415.600,
+                  "y": 120.000,
+                  "y1": 120.000,
+                  "y2": 120.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 8.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Design",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 303.200,
+                  "y": 120.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 267.200,
+                  "x1": 285.200,
+                  "x2": 285.200,
+                  "y": 75.250,
+                  "y1": 120.000,
+                  "y2": 75.250
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 4.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Engineering",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 303.200,
+                  "y": 120.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 267.200,
+                  "x1": 285.200,
+                  "x2": 285.200,
+                  "y": 164.750,
+                  "y1": 120.000,
+                  "y2": 164.750
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 4.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Mobile",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 138.800,
+                  "y": 164.750
+                },
+                {
+                  "cmd": "C",
+                  "x": 102.800,
+                  "x1": 120.800,
+                  "x2": 120.800,
+                  "y": 138.250,
+                  "y1": 164.750,
+                  "y2": 138.250
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Backend",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 138.800,
+                  "y": 164.750
+                },
+                {
+                  "cmd": "C",
+                  "x": 102.800,
+                  "x1": 120.800,
+                  "x2": 120.800,
+                  "y": 191.250,
+                  "y1": 164.750,
+                  "y2": 191.250
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "nodeBorder"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "node:Goals",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 78.000,
+              "x": 576.037,
+              "y": 38.500
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale1"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale1"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 78.000,
+              "x": 572.037,
+              "y": 34.500
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 42.000,
+                "x": 590.037,
+                "y": 48.250
+              },
+              "color": {
+                "token": "cScaleLabel1"
+              },
+              "lines": [
+                {
+                  "baseline": 59.450,
+                  "end": 5,
+                  "start": 0,
+                  "width": 42.000,
+                  "x": 590.037
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Goals",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Ship the app",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 128.400,
+              "x": 690.037,
+              "y": 12.000
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale1"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale1"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 128.400,
+              "x": 686.037,
+              "y": 8.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 92.400,
+                "x": 704.037,
+                "y": 21.750
+              },
+              "color": {
+                "token": "cScaleLabel1"
+              },
+              "lines": [
+                {
+                  "baseline": 32.950,
+                  "end": 12,
+                  "start": 0,
+                  "width": 92.400,
+                  "x": 704.037
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Ship the app",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Grow the team",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 136.800,
+              "x": 690.037,
+              "y": 65.000
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale1"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale1"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 136.800,
+              "x": 686.037,
+              "y": 61.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 100.800,
+                "x": 704.037,
+                "y": 74.750
+              },
+              "color": {
+                "token": "cScaleLabel1"
+              },
+              "lines": [
+                {
+                  "baseline": 85.950,
+                  "end": 13,
+                  "start": 0,
+                  "width": 100.800,
+                  "x": 704.037
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Grow the team",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Risks",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 78.000,
+              "x": 576.037,
+              "y": 164.500
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale2"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale2"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 78.000,
+              "x": 572.037,
+              "y": 160.500
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 42.000,
+                "x": 590.037,
+                "y": 174.250
+              },
+              "color": {
+                "token": "cScaleLabel2"
+              },
+              "lines": [
+                {
+                  "baseline": 185.450,
+                  "end": 5,
+                  "start": 0,
+                  "width": 42.000,
+                  "x": 590.037
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Risks",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Budget",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 86.400,
+              "x": 690.037,
+              "y": 138.000
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale2"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale2"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 86.400,
+              "x": 686.037,
+              "y": 134.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 50.400,
+                "x": 704.037,
+                "y": 147.750
+              },
+              "color": {
+                "token": "cScaleLabel2"
+              },
+              "lines": [
+                {
+                  "baseline": 158.950,
+                  "end": 6,
+                  "start": 0,
+                  "width": 50.400,
+                  "x": 704.037
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Budget",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Timeline slips",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 149.400,
+              "x": 690.037,
+              "y": 191.000
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale2"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale2"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 149.400,
+              "x": 686.037,
+              "y": 187.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 113.400,
+                "x": 704.037,
+                "y": 200.750
+              },
+              "color": {
+                "token": "cScaleLabel2"
+              },
+              "lines": [
+                {
+                  "baseline": 211.950,
+                  "end": 14,
+                  "start": 0,
+                  "width": 113.400,
+                  "x": 704.037
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Timeline slips",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:People",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 86.400,
+              "x": 307.200,
+              "y": 101.500
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale3"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale3"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 86.400,
+              "x": 303.200,
+              "y": 97.500
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 50.400,
+                "x": 321.200,
+                "y": 111.250
+              },
+              "color": {
+                "token": "cScaleLabel3"
+              },
+              "lines": [
+                {
+                  "baseline": 122.450,
+                  "end": 6,
+                  "start": 0,
+                  "width": 50.400,
+                  "x": 321.200
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "People",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Design",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 86.400,
+              "x": 184.800,
+              "y": 56.750
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale3"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale3"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 86.400,
+              "x": 180.800,
+              "y": 52.750
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 50.400,
+                "x": 198.800,
+                "y": 66.500
+              },
+              "color": {
+                "token": "cScaleLabel3"
+              },
+              "lines": [
+                {
+                  "baseline": 77.700,
+                  "end": 6,
+                  "start": 0,
+                  "width": 50.400,
+                  "x": 198.800
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Design",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Engineering",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 128.400,
+              "x": 142.800,
+              "y": 146.250
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale3"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale3"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 128.400,
+              "x": 138.800,
+              "y": 142.250
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 92.400,
+                "x": 156.800,
+                "y": 156.000
+              },
+              "color": {
+                "token": "cScaleLabel3"
+              },
+              "lines": [
+                {
+                  "baseline": 167.200,
+                  "end": 11,
+                  "start": 0,
+                  "width": 92.400,
+                  "x": 156.800
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Engineering",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Mobile",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 86.400,
+              "x": 20.400,
+              "y": 119.750
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale3"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale3"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 86.400,
+              "x": 16.400,
+              "y": 115.750
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 50.400,
+                "x": 34.400,
+                "y": 129.500
+              },
+              "color": {
+                "token": "cScaleLabel3"
+              },
+              "lines": [
+                {
+                  "baseline": 140.700,
+                  "end": 6,
+                  "start": 0,
+                  "width": 50.400,
+                  "x": 34.400
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Mobile",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Backend",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 94.800,
+              "x": 12.000,
+              "y": 172.750
+            },
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "token": "cScale3"
+              },
+              "height": 45.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "cScale3"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 94.800,
+              "x": 8.000,
+              "y": 168.750
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 58.800,
+                "x": 26.000,
+                "y": 182.500
+              },
+              "color": {
+                "token": "cScaleLabel3"
+              },
+              "lines": [
+                {
+                  "baseline": 193.700,
+                  "end": 7,
+                  "start": 0,
+                  "width": 58.800,
+                  "x": 26.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Backend",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:root",
+          "op": "group",
+          "ops": [
+            {
+              "centerX": 484.819,
+              "centerY": 124.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "op": "ellipse",
+              "radiusX": 39.219,
+              "radiusY": 39.219,
+              "stroke": null
+            },
+            {
+              "centerX": 480.819,
+              "centerY": 120.000,
+              "fill": {
+                "token": "mainBkg"
+              },
+              "op": "ellipse",
+              "radiusX": 39.219,
+              "radiusY": 39.219,
+              "stroke": {
+                "color": {
+                  "token": "cScale0"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 58.800,
+                "x": 451.419,
+                "y": 111.250
+              },
+              "color": {
+                "token": "nodeBorder"
+              },
+              "lines": [
+                {
+                  "baseline": 122.450,
+                  "end": 7,
+                  "start": 0,
+                  "width": 58.800,
+                  "x": 451.419
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Project",
+              "weight": 400
+            }
+          ]
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "cScale0": "#f4a8ffff",
+          "cScale1": "#46ecd5ff",
+          "cScale10": "#74d4ffff",
+          "cScale11": "#ffa1adff",
+          "cScale2": "#ffb86aff",
+          "cScale3": "#dab2ffff",
+          "cScale4": "#7bf1a8ff",
+          "cScale5": "#c4b4ffff",
+          "cScale6": "#ffa2a2ff",
+          "cScale7": "#ffdf20ff",
+          "cScale8": "#a3b3ffff",
+          "cScale9": "#bbf451ff",
+          "cScaleLabel1": "#000000ff",
+          "cScaleLabel10": "#000000ff",
+          "cScaleLabel11": "#220004ff",
+          "cScaleLabel2": "#000000ff",
+          "cScaleLabel3": "#1a0032ff",
+          "cScaleLabel4": "#000000ff",
+          "cScaleLabel5": "#0b0035ff",
+          "cScaleLabel6": "#230000ff",
+          "cScaleLabel7": "#000000ff",
+          "cScaleLabel8": "#000623ff",
+          "cScaleLabel9": "#000000ff",
+          "clusterBkg": "#1e1a2eff",
+          "edgeLabelBackground": "#474949ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "cScale0": "#f4a8ffff",
+          "cScale1": "#46ecd5ff",
+          "cScale10": "#74d4ffff",
+          "cScale11": "#ffa1adff",
+          "cScale2": "#ffb86aff",
+          "cScale3": "#dab2ffff",
+          "cScale4": "#7bf1a8ff",
+          "cScale5": "#c4b4ffff",
+          "cScale6": "#ffa2a2ff",
+          "cScale7": "#ffdf20ff",
+          "cScale8": "#a3b3ffff",
+          "cScale9": "#bbf451ff",
+          "cScaleLabel1": "#28253dff",
+          "cScaleLabel10": "#28253dff",
+          "cScaleLabel11": "#28253dff",
+          "cScaleLabel2": "#28253dff",
+          "cScaleLabel3": "#28253dff",
+          "cScaleLabel4": "#28253dff",
+          "cScaleLabel5": "#28253dff",
+          "cScaleLabel6": "#28253dff",
+          "cScaleLabel7": "#28253dff",
+          "cScaleLabel8": "#28253dff",
+          "cScaleLabel9": "#28253dff",
+          "clusterBkg": "#f9f9fbff",
+          "edgeLabelBackground": "#ccccccff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [],
+        "measurerFallback": false
+      },
+      "width": 844.000
+    },
+    "streaming": false,
+    "widthClass": "w1120"
+  }
+]

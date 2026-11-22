@@ -99,6 +99,40 @@ class LayoutTargetTest {
         assertNotEquals(c.stream, d.stream)
     }
 
+    private val gantt = "gantt\n  dateFormat YYYY-MM-DD\n  todayMarker on\n  section Build\n  Parser :a1, 2024-05-01, 10d\n" +
+        "  Renderer :after a1, 20d\n  section Ship\n  Release :milestone, 2024-06-10, 0d\n"
+
+    @Test
+    fun aGanttChartOnAPhoneKeepsItsTaskNamesInAPinnedColumn() {
+        val d = ready(RenderPipeline.renderComplete(gantt, measurer, style, target = phone))
+        assertEquals(listOf(MermaidAdaptationKind.PinnedColumn), d.adaptations)
+        assertTrue(d.hasStickyColumn)
+        assertTrue(d.hasStickyHeader)
+        val authored = ready(RenderPipeline.renderComplete(gantt, measurer, style))
+        assertTrue(authored.adaptations.isEmpty())
+        assertFalse(authored.hasStickyColumn)
+    }
+
+    @Test
+    fun theClockIsPartOfTheKeyForAGanttChartOnly() {
+        val utc = java.util.TimeZone.getTimeZone("UTC")
+        val now = 1715862896789L
+        val clocked = phone.withClock(now, utc)
+        assertNotEquals(phone, clocked)
+        assertEquals(clocked, phone.withClock(now, utc))
+        assertEquals(phone, phone.withClock(null))
+        // Read in the zone: UTC+2 is two hours later on the wall clock.
+        assertEquals(now + 7_200_000L, phone.withClock(now, java.util.TimeZone.getTimeZone("GMT+02:00")).now!!.toLong())
+        val chart = need(MermaidStream().update(gantt, true)).core
+        assertNotEquals(MermaidRendering.key(chart, measurer, style, phone), MermaidRendering.key(chart, measurer, style, clocked))
+        val flowchart = need(MermaidStream().update(wide, true)).core
+        assertEquals(MermaidRendering.key(flowchart, measurer, style, phone), MermaidRendering.key(flowchart, measurer, style, clocked))
+        // The today line is drawn only with a clock.
+        val withLine = ready(RenderPipeline.renderComplete(gantt, measurer, style, target = clocked))
+        val without = ready(RenderPipeline.renderComplete(gantt, measurer, style, target = phone))
+        assertTrue(withLine.scene.ops.size > without.scene.ops.size)
+    }
+
     @Test
     fun aFlipHoldsWhileStreamingWithThePrior() {
         val stream = MermaidStream()

@@ -1,0 +1,93 @@
+{
+  "model": {
+    "points": [
+      {
+        "elementId": "point:0",
+        "label": "C",
+        "range": {
+          "end": 108,
+          "endColumn": 16,
+          "endLine": 5,
+          "start": 95,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "x": "0.3",
+        "y": "0.3"
+      }
+    ],
+    "quadrants": [
+      "",
+      "",
+      "",
+      ""
+    ],
+    "type": "quadrant",
+    "xAxisLeft": "",
+    "xAxisRight": "",
+    "yAxisBottom": "",
+    "yAxisTop": ""
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 14,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 42,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 16,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 69,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 44,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 93,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 71,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 109,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 95,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    }
+  ]
+}

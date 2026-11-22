@@ -1,0 +1,9 @@
+{
+  "description": "Default-orientation gitgraph with rotateCommitLabel: false, rendering four sequential commit labels horizontally rather than rotated.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/nightly-check/10-should-render-a-simple-gitgraph-with-horizontal-labels.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

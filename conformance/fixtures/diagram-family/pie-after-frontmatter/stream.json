@@ -320,10 +320,21 @@
     "step": "unchanged"
   },
   {
-    "step": "unchanged"
-  },
-  {
-    "step": "unchanged"
+    "cut": 104,
+    "diagnostics": [],
+    "direction": null,
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF2008",
+        "end": 74,
+        "start": 67
+      }
+    ],
+    "ids": [],
+    "isFinal": false,
+    "statements": 1,
+    "step": "render"
   },
   {
     "step": "unchanged"
@@ -369,29 +380,40 @@
   },
   {
     "cut": 119,
-    "diagnostics": [
-      {
-        "code": "MF2008",
-        "end": 47,
-        "start": 35
-      },
+    "diagnostics": [],
+    "direction": null,
+    "directionHeld": false,
+    "heldBack": [
       {
         "code": "MF2008",
         "end": 74,
         "start": 67
-      },
+      }
+    ],
+    "ids": [
+      "node:Dogs"
+    ],
+    "isFinal": false,
+    "statements": 2,
+    "step": "render"
+  },
+  {
+    "cut": 119,
+    "diagnostics": [
       {
-        "code": "MF1001",
-        "end": 103,
-        "start": 100
+        "code": "MF2008",
+        "end": 74,
+        "start": 67
       }
     ],
     "direction": null,
     "directionHeld": false,
     "heldBack": [],
-    "ids": [],
+    "ids": [
+      "node:Dogs"
+    ],
     "isFinal": true,
-    "statements": 0,
+    "statements": 2,
     "step": "render"
   }
 ]

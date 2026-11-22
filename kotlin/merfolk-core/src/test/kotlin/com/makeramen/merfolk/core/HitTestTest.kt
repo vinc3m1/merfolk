@@ -162,6 +162,38 @@ class HitTestTest {
         assertNull(s.hitTest(outer.x - 6.0, outer.y - 6.0, 2.0))
     }
 
+    @Test
+    fun aPieLegendRowOverTheSlicesHitsItsSection() {
+        // The legend in the middle of a pie with no hole: every row lies over a slice, mostly Big's.
+        val s = scene("%%{init: {\"pie\": {\"legendPosition\": \"center\"}}}%%\npie\n  \"Big\" : 9\n  \"Small\" : 1")
+        val big = element(s, "node:Big")
+        val small = element(s, "node:Small")
+        val row = small.labelBounds ?: fail("no legend row")
+        val cx = row.x + row.width / 2.0
+        val cy = row.y + row.height / 2.0
+        assertTrue(HitTest.distance(big.hitShape, cx, cy) < 0.0, "the row is over Big's slice")
+        assertEquals("node:Small", s.hitTest(cx, cy, 0.0))
+        assertEquals("node:Small", s.hitTest(cx, cy, 12.0))
+        // Inside Big's slice, just below the last row: the slice it is inside beats the row it is near.
+        assertEquals("node:Big", s.hitTest(cx, row.y + row.height + 2.0, 4.0))
+        // Big's own row.
+        val bigRow = big.labelBounds ?: fail("no legend row")
+        assertEquals("node:Big", s.hitTest(bigRow.x + 1.0, bigRow.y + bigRow.height / 2.0, 0.0))
+    }
+
+    @Test
+    fun theNearestOfASliceAndALegendRowWins() {
+        // The legend at the right: a point outside both, nearer the row than the pie.
+        val s = scene("pie\n  \"A\" : 1\n  \"B\" : 1")
+        val b = element(s, "node:B")
+        val row = b.labelBounds ?: fail("no legend row")
+        val y = row.y + row.height / 2.0
+        val x = row.x - 3.0
+        val toSlice = HitTest.distance(element(s, "node:A").hitShape, x, y)
+        assertTrue(toSlice > 3.0, "outside A's slice by more than 3: $toSlice")
+        assertEquals("node:B", s.hitTest(x, y, toSlice + 1.0))
+    }
+
     private companion object {
         /** One shape data name per shape (the ellipse has none: it is written `(- -)`). */
         val SHAPE_NAMES = listOf(

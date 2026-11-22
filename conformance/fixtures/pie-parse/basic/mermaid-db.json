@@ -1,0 +1,18 @@
+{
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "Dogs",
+      "value": "386"
+    },
+    {
+      "label": "Cats",
+      "value": "85"
+    },
+    {
+      "label": "Rats",
+      "value": "15"
+    }
+  ],
+  "title": "Pets adopted by volunteers"
+}

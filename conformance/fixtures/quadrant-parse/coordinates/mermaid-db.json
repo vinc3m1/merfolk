@@ -1,0 +1,39 @@
+{
+  "diagramType": "quadrantChart",
+  "points": [
+    {
+      "className": "",
+      "text": "Hex",
+      "x": 5,
+      "y": 0.5
+    },
+    {
+      "className": "",
+      "text": "Comma",
+      "x": "NaN",
+      "y": 0.5
+    },
+    {
+      "className": "",
+      "text": "Zero",
+      "x": 0,
+      "y": 1
+    },
+    {
+      "className": "",
+      "text": "Multi line",
+      "x": 0.25,
+      "y": 0.75
+    }
+  ],
+  "quadrants": [
+    "",
+    "",
+    "",
+    ""
+  ],
+  "xAxisLeft": "",
+  "xAxisRight": "",
+  "yAxisBottom": "",
+  "yAxisTop": ""
+}

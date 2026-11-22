@@ -1,0 +1,55 @@
+{
+  "branches": [
+    {
+      "head": "generated-1",
+      "name": "feature"
+    },
+    {
+      "head": "generated-2",
+      "name": "trunk"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "trunk",
+      "id": "generated-0",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "feature",
+      "id": "generated-1",
+      "message": "",
+      "parents": [
+        "generated-0"
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "trunk",
+      "id": "generated-2",
+      "message": "merged branch feature into trunk",
+      "parents": [
+        "generated-0",
+        "generated-1"
+      ],
+      "seq": 2,
+      "type": "MERGE"
+    }
+  ],
+  "config": {
+    "mainBranchName": "trunk",
+    "mainBranchOrder": 2,
+    "parallelCommits": true,
+    "rotateCommitLabel": false,
+    "showBranches": false,
+    "showCommitLabel": false
+  },
+  "currentBranch": "trunk",
+  "diagramType": "gitGraph",
+  "direction": "LR",
+  "head": "generated-2"
+}

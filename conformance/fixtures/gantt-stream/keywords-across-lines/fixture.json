@@ -1,0 +1,9 @@
+{
+  "description": "Every prefix of lines that end in `dateFormat`, `click a` and `accTitle:`: Mermaid's rules for them take the line break and the next line, so such a line is held (its problem held back) until the next text shows what it is.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

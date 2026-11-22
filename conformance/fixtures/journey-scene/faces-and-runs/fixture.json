@@ -1,0 +1,12 @@
+{
+  "description": "Faces for every mood, scores outside 1 to 5 kept to the line, no face for NaN; a task before any section has no section box; a section named again later starts a new run with the next fill; seven actors cycle the six colours.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

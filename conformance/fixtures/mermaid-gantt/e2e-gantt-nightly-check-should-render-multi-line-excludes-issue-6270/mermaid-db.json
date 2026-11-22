@@ -1,0 +1,29 @@
+{
+  "axisFormat": "",
+  "dateFormat": " YYYY-MM-DD",
+  "diagramType": "gantt",
+  "excludes": [
+    "weekends",
+    "2014-01-15",
+    "2014-01-16",
+    "2014-01-20"
+  ],
+  "sections": [
+    "A section"
+  ],
+  "tasks": [
+    {
+      "endTime": 1391558400000,
+      "id": "a1",
+      "order": 0,
+      "processed": true,
+      "renderEndTime": 1391558400000,
+      "section": "A section",
+      "startTime": 1389571200000,
+      "task": "Task across closures "
+    }
+  ],
+  "title": "Multi-line excludes",
+  "todayMarker": "",
+  "weekday": "sunday"
+}

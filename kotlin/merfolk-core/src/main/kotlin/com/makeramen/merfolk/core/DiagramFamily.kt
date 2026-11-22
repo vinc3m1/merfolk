@@ -18,6 +18,13 @@ internal enum class DiagramFamily(val modelType: String, val mermaidIds: List<St
     STATE("state", listOf("stateDiagram")),
     CLASS("class", listOf("classDiagram")),
     ER("er", listOf("er")),
+    PIE("pie", listOf("pie")),
+    GANTT("gantt", listOf("gantt")),
+    MINDMAP("mindmap", listOf("mindmap")),
+    TIMELINE("timeline", listOf("timeline")),
+    GIT_GRAPH("gitGraph", listOf("gitGraph")),
+    JOURNEY("journey", listOf("journey")),
+    QUADRANT("quadrant", listOf("quadrantChart")),
     ;
 
     companion object {

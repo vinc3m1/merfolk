@@ -55,6 +55,7 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
     @Environment(\.mermaidTapTolerance) private var tapTolerance
     @Environment(\.mermaidZoomOptions) private var zoomOptions
     @Environment(\.mermaidAdaptation) private var adaptation
+    @Environment(\.mermaidNow) private var now
     @Environment(\.mermaidViewportAction) private var viewportAction
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -94,6 +95,7 @@ public struct MermaidView<Placeholder: View, ErrorContent: View>: View {
             tapTolerance: tapTolerance,
             zoom: zoomOptions,
             adaptation: adaptation,
+            now: now,
             viewportState: viewportState,
             onViewportChange: viewportAction,
             showsErrorMessage: error == nil,
@@ -203,6 +205,13 @@ extension View {
         environment(\.mermaidAdaptation, adaptation)
     }
 
+    /// The time a Gantt chart's today line marks in Mermaid views inside this view, read in the
+    /// device's time zone (``MermaidUIView/now``); nil, the default, for none. merfolk never reads the
+    /// clock: pass a new time (from a `TimelineView`, say) to move the line.
+    public func mermaidNow(_ now: Date?) -> some View {
+        environment(\.mermaidNow, now)
+    }
+
     /// Called on the main thread when a Mermaid view inside this view settles at a new zoom scale or
     /// scroll position. Delivered on the next turn of the run loop, after the view update and layout
     /// that caused it, so the action may change `@State` or published properties.
@@ -232,6 +241,10 @@ private struct MermaidZoomOptionsKey: EnvironmentKey {
 
 private struct MermaidAdaptationKey: EnvironmentKey {
     static let defaultValue: MermaidAdaptation = .adaptive
+}
+
+private struct MermaidNowKey: EnvironmentKey {
+    static let defaultValue: Date? = nil
 }
 
 private struct MermaidViewportActionKey: EnvironmentKey {
@@ -304,6 +317,11 @@ extension EnvironmentValues {
         set { self[MermaidAdaptationKey.self] = newValue }
     }
 
+    var mermaidNow: Date? {
+        get { self[MermaidNowKey.self] }
+        set { self[MermaidNowKey.self] = newValue }
+    }
+
     var mermaidViewportAction: MermaidViewportAction? {
         get { self[MermaidViewportActionKey.self] }
         set { self[MermaidViewportActionKey.self] = newValue }
@@ -320,6 +338,7 @@ private struct MermaidRepresentable: UIViewRepresentable {
     let tapTolerance: CGFloat
     let zoom: MermaidZoomOptions
     let adaptation: MermaidAdaptation
+    let now: Date?
     let viewportState: MermaidViewportState?
     let onViewportChange: MermaidViewportAction?
     let showsErrorMessage: Bool
@@ -355,6 +374,7 @@ private struct MermaidRepresentable: UIViewRepresentable {
         view.isZoomEnabled = zoom.isEnabled
         view.maximumZoom = zoom.maximumScale
         view.adaptation = adaptation
+        view.now = now
         if let onViewportChange {
             // MermaidUIView reports on the next turn of the run loop, never inside this update.
             let action = onViewportChange.action

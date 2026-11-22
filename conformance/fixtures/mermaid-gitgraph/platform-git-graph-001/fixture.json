@@ -1,0 +1,10 @@
+{
+  "description": "Git graph end-to-end test, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "reject",
+  "mermaidError": "Parsing failed: Lexer error on line 2, column 19: unexpected character: ->{<- at offset: 27, skipped 1 characters.",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/platform/git-graph.html block 1",
+  "stages": [
+    "mermaidDb"
+  ]
+}

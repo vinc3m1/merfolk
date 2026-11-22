@@ -1,0 +1,135 @@
+{
+  "model": {
+    "sections": [
+      {
+        "elementId": "node:Calcium",
+        "label": "Calcium",
+        "range": {
+          "end": 70,
+          "endColumn": 22,
+          "endLine": 3,
+          "start": 53,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "value": "42.96"
+      },
+      {
+        "elementId": "node:Potassium",
+        "label": "Potassium",
+        "range": {
+          "end": 94,
+          "endColumn": 24,
+          "endLine": 4,
+          "start": 75,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "value": "50.05"
+      },
+      {
+        "elementId": "node:Magnesium",
+        "label": "Magnesium",
+        "range": {
+          "end": 118,
+          "endColumn": 24,
+          "endLine": 5,
+          "start": 99,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "value": "10.01"
+      },
+      {
+        "elementId": "node:Iron",
+        "label": "Iron",
+        "range": {
+          "end": 134,
+          "endColumn": 16,
+          "endLine": 6,
+          "start": 123,
+          "startColumn": 5,
+          "startLine": 6
+        },
+        "value": "5"
+      }
+    ],
+    "showData": true,
+    "title": "Key elements in Product X",
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 49,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 17,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 71,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 53,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 95,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 75,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 119,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 99,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 135,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 123,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    }
+  ]
+}

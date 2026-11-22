@@ -1,0 +1,14 @@
+{
+  "description": "`todayMarker off`: no today line, though the clock is in range.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "now": 1715862896789,
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "scene"
+  ]
+}

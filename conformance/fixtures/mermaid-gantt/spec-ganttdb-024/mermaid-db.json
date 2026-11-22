@@ -1,0 +1,30 @@
+{
+  "axisFormat": "",
+  "dateFormat": "YYYY-MM-DD",
+  "diagramType": "gantt",
+  "sections": [
+    "Task endTime is on the 31st day of the month"
+  ],
+  "tasks": [
+    {
+      "endTime": 1570752000000,
+      "id": "id1",
+      "order": 0,
+      "processed": true,
+      "section": "Task endTime is on the 31st day of the month",
+      "startTime": 1569801600000,
+      "task": "test1 "
+    },
+    {
+      "endTime": 1572480000000,
+      "id": "id2",
+      "order": 1,
+      "processed": true,
+      "section": "Task endTime is on the 31st day of the month",
+      "startTime": 1570752000000,
+      "task": "test2 "
+    }
+  ],
+  "todayMarker": "",
+  "weekday": "sunday"
+}

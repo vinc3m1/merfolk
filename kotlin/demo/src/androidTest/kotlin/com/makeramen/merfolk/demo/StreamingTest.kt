@@ -163,7 +163,7 @@ class StreamingTest {
     @Test
     fun anotherDiagramTypeFailsOnlyOnceComplete() {
         val s = launch(Variant.View)
-        val states = typeInto(s, "pie title Pets\n  \"Dogs\" : 386\n  \"Cats\" : 85\n")
+        val states = typeInto(s, "requirementDiagram\n  requirement test_req {\n    id: 1\n    text: the test text.\n    risk: high\n    verifymethod: test\n  }\n")
         for ((state, complete) in states) {
             if (state is MermaidState.Failed) assertTrue("failed while streaming: ${state.message}", complete)
         }

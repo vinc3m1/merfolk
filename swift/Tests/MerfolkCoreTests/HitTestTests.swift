@@ -177,4 +177,34 @@ struct HitTestTests {
         #expect(s.hitTest(mid.x, mid.y, 1.0) == "edge:a->b#0")
         #expect(s.hitTest(outer.x - 6.0, outer.y - 6.0, 2.0) == nil)
     }
+
+    @Test func aPieLegendRowOverTheSlicesHitsItsSection() throws {
+        // The legend in the middle of a pie with no hole: every row lies over a slice, mostly Big's.
+        let s = try scene("%%{init: {\"pie\": {\"legendPosition\": \"center\"}}}%%\npie\n  \"Big\" : 9\n  \"Small\" : 1")
+        let big = try element(s, "node:Big")
+        let small = try element(s, "node:Small")
+        let row = try #require(small.labelBounds, "no legend row")
+        let cx = row.x + row.width / 2.0
+        let cy = row.y + row.height / 2.0
+        #expect(HitTest.distance(big.hitShape, cx, cy) < 0.0, "the row is over Big's slice")
+        #expect(s.hitTest(cx, cy, 0.0) == "node:Small")
+        #expect(s.hitTest(cx, cy, 12.0) == "node:Small")
+        // Inside Big's slice, just below the last row: the slice it is inside beats the row it is near.
+        #expect(s.hitTest(cx, row.y + row.height + 2.0, 4.0) == "node:Big")
+        // Big's own row.
+        let bigRow = try #require(big.labelBounds, "no legend row")
+        #expect(s.hitTest(bigRow.x + 1.0, bigRow.y + bigRow.height / 2.0, 0.0) == "node:Big")
+    }
+
+    @Test func theNearestOfASliceAndALegendRowWins() throws {
+        // The legend at the right: a point outside both, nearer the row than the pie.
+        let s = try scene("pie\n  \"A\" : 1\n  \"B\" : 1")
+        let b = try element(s, "node:B")
+        let row = try #require(b.labelBounds, "no legend row")
+        let y = row.y + row.height / 2.0
+        let x = row.x - 3.0
+        let toSlice = HitTest.distance(try element(s, "node:A").hitShape, x, y)
+        #expect(toSlice > 3.0, "outside A's slice by more than 3: \(toSlice)")
+        #expect(s.hitTest(x, y, toSlice + 1.0) == "node:B")
+    }
 }

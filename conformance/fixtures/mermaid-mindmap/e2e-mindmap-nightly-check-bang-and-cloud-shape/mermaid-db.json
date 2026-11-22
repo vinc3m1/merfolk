@@ -1,0 +1,34 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "bang",
+      "icon": "mdi mdi-fire",
+      "id": 0,
+      "level": 0,
+      "nodeId": "root",
+      "parent": null,
+      "type": "BANG"
+    },
+    {
+      "descr": "Another bang",
+      "icon": "mdi mdi-fire",
+      "id": 1,
+      "level": 2,
+      "nodeId": "a",
+      "parent": 0,
+      "section": 0,
+      "type": "BANG"
+    },
+    {
+      "descr": "A cloud",
+      "icon": "mdi mdi-fire",
+      "id": 2,
+      "level": 2,
+      "nodeId": "a",
+      "parent": 0,
+      "section": 1,
+      "type": "CLOUD"
+    }
+  ]
+}

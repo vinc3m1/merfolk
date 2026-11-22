@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text 'pieX'",
+      "range": {
+        "end": 4,
+        "endColumn": 5,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text 'pieX'",
+      "range": {
+        "end": 4,
+        "endColumn": 5,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "severity": "error"
+    }
+  ]
+}

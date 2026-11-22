@@ -1,0 +1,73 @@
+{
+  "accTitle": "Complex Example",
+  "branches": [
+    {
+      "head": "generated-3",
+      "name": "main"
+    },
+    {
+      "head": "feat1",
+      "name": "feature"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "init",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "feature",
+      "id": "feat1",
+      "message": "Add feature",
+      "parents": [
+        "init"
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "generated-2",
+      "message": "merged branch feature into main",
+      "parents": [
+        "init",
+        "feat1"
+      ],
+      "seq": 2,
+      "tags": [
+        "v1.0"
+      ],
+      "type": "MERGE"
+    },
+    {
+      "branch": "main",
+      "id": "generated-3",
+      "message": "cherry-picked Add feature into main",
+      "parents": [
+        "generated-2",
+        "feat1"
+      ],
+      "seq": 3,
+      "tags": [
+        "critical fix"
+      ],
+      "type": "CHERRY_PICK"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "main",
+  "diagramType": "gitGraph",
+  "direction": "TB",
+  "head": "generated-3"
+}

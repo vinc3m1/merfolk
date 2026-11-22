@@ -1,0 +1,13 @@
+{
+  "description": "A link with no closing quote runs to the end of the input: Mermaid's grammar never sees its EOF (MF1005).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "mermaidError": "Parse error on line 5:",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

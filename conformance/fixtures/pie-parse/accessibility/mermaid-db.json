@@ -1,0 +1,15 @@
+{
+  "accDescr": "first line\nsecond line",
+  "accTitle": "My Pie",
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "a",
+      "value": "1"
+    },
+    {
+      "label": "b",
+      "value": "2"
+    }
+  ]
+}

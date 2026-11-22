@@ -1,0 +1,14 @@
+{
+  "description": "Every shape drawn, the cloud and the bang as Mermaid's outlines, links meeting each outline.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "scene",
+    "estimate"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "description": "Coordinates and a radius as JavaScript writes them, kept exactly (model.json writes them as strings): 0.30000000000000004, 0 for 0e5, 0.1234567, 1 for 0b1 and 0o1, and a radius of 1e+23.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

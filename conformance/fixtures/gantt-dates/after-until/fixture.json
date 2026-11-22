@@ -1,0 +1,12 @@
+{
+  "description": "after and until with several ids (the latest end, the earliest start), ids defined later, an unknown id (the clock's day), and chains that take more than one pass.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

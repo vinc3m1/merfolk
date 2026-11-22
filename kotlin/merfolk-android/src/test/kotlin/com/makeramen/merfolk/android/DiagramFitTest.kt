@@ -48,6 +48,16 @@ class DiagramFitTest {
     }
 
     @Test
+    fun aStickyBandPinsOnceItsPlaceScrollsOutOfSight() {
+        // In sight: no shift. Scrolled 30 px past at scale 2: 15 points. Never past the scene's end.
+        assertEquals(0f, StickyPin.shift(0.0, 100.0, 1000.0, 0f, 2f, 0f))
+        assertEquals(15f, StickyPin.shift(0.0, 100.0, 1000.0, -30f, 2f, 0f))
+        assertEquals(15f, StickyPin.shift(0.0, 100.0, 1000.0, 0f, 2f, 30f))
+        assertEquals(900f, StickyPin.shift(0.0, 100.0, 1000.0, -5000f, 2f, 0f))
+        assertEquals(0f, StickyPin.shift(0.0, 100.0, 1000.0, -30f, 0f, 0f))
+    }
+
+    @Test
     fun pointConversionsRoundTrip() {
         val fit = DiagramFit.of(400.0, 200.0, 2f, 400, 300)
         val x = fit.toViewX(123.0)

@@ -1,0 +1,9 @@
+{
+  "description": "Quadrant chart data points combining named classDef styling (class1, class2 applied via `:::`) with additional inline per-point style overrides (radius, color, stroke-color, stroke-width) on some points, verifying inline styles can be layered on top of class-based styling.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/quadrant-chart/pr-check/it-should-render-data-points-with-styles-classes.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

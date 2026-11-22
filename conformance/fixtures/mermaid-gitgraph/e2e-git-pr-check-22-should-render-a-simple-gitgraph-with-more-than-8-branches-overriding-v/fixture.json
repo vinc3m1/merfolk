@@ -1,0 +1,9 @@
+{
+  "description": "Vertical gitgraph creating nine branches - one more than mermaid's default eight-color branch palette - combined with an init block overriding all eight gitBranchLabel0-gitBranchLabel7 theme variables to white, checking that branch-label color overrides still apply once the branch count exceeds the palette.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/pr-check/22-should-render-a-simple-gitgraph-with-more-than-8-branches-overriding-variables-vertical-branch.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

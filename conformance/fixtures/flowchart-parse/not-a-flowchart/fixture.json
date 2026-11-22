@@ -1,8 +1,8 @@
 {
-  "description": "Another diagram type (a pie chart) is not a flowchart: an error in both modes, naming the type, and no model.",
+  "description": "Another diagram type (a requirement diagram) is not a flowchart: an error in both modes, naming the type, and no model.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "mermaidException": "a valid pie chart; merfolk does not parse pie charts",
+  "mermaidException": "a valid requirement diagram; merfolk does not parse requirement diagrams",
   "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [

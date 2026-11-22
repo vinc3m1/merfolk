@@ -1,0 +1,13 @@
+{
+  "description": "Long title, axis and quadrant labels on a phone: the y-axis labels wrap first and set their band, the others wrap again at the plot that band leaves, and the plot grows down to hold the y-axis and quadrant labels, so no label crosses another, its quadrant or the canvas (fitChart).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

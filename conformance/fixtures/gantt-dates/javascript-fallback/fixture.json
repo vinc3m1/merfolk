@@ -1,0 +1,12 @@
+{
+  "description": "Starts that only JavaScript's date parser reads: ISO with a time, a month name, slashes, a two-digit year.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

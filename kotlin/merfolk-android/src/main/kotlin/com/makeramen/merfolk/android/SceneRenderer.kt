@@ -6,6 +6,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PathEffect
 import android.graphics.RectF
+import android.text.SpannableStringBuilder
 import android.text.StaticLayout
 import android.text.TextPaint
 import androidx.core.graphics.withScale
@@ -95,7 +96,7 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
      */
     public fun drawStickyHeader(canvas: Canvas, diagram: MermaidDiagram, style: MermaidStyle, dark: Boolean, fit: DiagramFit, visibleTop: Float, width: Float) {
         val sticky = diagram.scene.stickyHeader ?: return
-        val dy = StickyHeaderPin.shift(sticky.top, sticky.bottom, diagram.scene.height, fit.offsetY, fit.scale, visibleTop)
+        val dy = StickyPin.shift(sticky.top, sticky.bottom, diagram.scene.height, fit.offsetY, fit.scale, visibleTop)
         if (dy <= 0f) return
         val left = -fit.offsetX / fit.scale
         val right = (width - fit.offsetX) / fit.scale
@@ -119,6 +120,58 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
             canvas.drawRect(left, sticky.top.toFloat(), right, sticky.bottom.toFloat(), fill)
         }
         drawPrepared(canvas, ops, palette)
+    }
+
+    /**
+     * Draws [diagram]'s pinned column (a Gantt chart's task names on a phone) when [fit] has moved it
+     * left of [visibleLeft]: drawn again at [visibleLeft] over a band of the background colour as tall
+     * as the content box ([height]), moving up and down with the diagram, until the diagram's right
+     * edge comes up to it; then the corner where it meets the pinned header, so call it after
+     * [drawStickyHeader] with the same [visibleTop]. The canvas is at the content box's top-left
+     * corner; [visibleLeft], [visibleTop] and [height] are content-box pixels ([visibleLeft] is 0, or
+     * more once a scrolling parent has moved part of the view out of sight). Nothing for a diagram
+     * without one ([MermaidDiagram.hasStickyColumn]).
+     */
+    public fun drawStickyColumn(
+        canvas: Canvas,
+        diagram: MermaidDiagram,
+        style: MermaidStyle,
+        dark: Boolean,
+        fit: DiagramFit,
+        visibleLeft: Float,
+        visibleTop: Float,
+        height: Float,
+    ) {
+        val scene = diagram.scene
+        val column = scene.stickyColumn ?: return
+        val dx = StickyPin.shift(column.left, column.right, scene.width, fit.offsetX, fit.scale, visibleLeft)
+        if (dx <= 0f) return
+        val header = scene.stickyHeader
+        val dy = if (header == null) 0f else StickyPin.shift(header.top, header.bottom, scene.height, fit.offsetY, fit.scale, visibleTop)
+        val top = -fit.offsetY / fit.scale
+        val bottom = (height - fit.offsetY) / fit.scale
+        val palette = style.palette(dark, diagram)
+        val p = prepare(scene)
+        val ops = p.column ?: ArrayList<Prepared>().also {
+            flatten(column.ops, it)
+            p.column = it
+        }
+        val corner = p.corner ?: ArrayList<Prepared>().also {
+            flatten(column.corner, it)
+            p.corner = it
+        }
+        canvas.withTranslation(fit.offsetX, fit.offsetY) {
+            scale(fit.scale, fit.scale)
+            withTranslation(dx, 0f) {
+                val c = backgroundColor(palette)
+                if (alpha(c) != 0) {
+                    fill.color = c
+                    drawRect(column.left.toFloat(), top, column.right.toFloat(), bottom, fill)
+                }
+                drawPrepared(this, ops, palette)
+            }
+            withTranslation(dx, dy) { drawPrepared(this, corner, palette) }
+        }
     }
 
     private fun drawPrepared(canvas: Canvas, ops: List<Prepared>, palette: Palette) {
@@ -149,6 +202,10 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
                     if (alpha(c) == 0) continue
                     val paint = textPaint(op.text.size, op.text.weight)
                     paint.color = c
+                    // A turned label (a git graph's commit ids): turn the canvas about its pivot first.
+                    val turn = op.text.rotation
+                    val saved = if (turn != null) canvas.save() else -1
+                    if (turn != null) canvas.rotate(turn.degrees.toFloat(), turn.pivotX.toFloat(), turn.pivotY.toFloat())
                     // Draw at the pixel size the measurer used, so advances match the measured widths.
                     canvas.withScale(1f / density, 1f / density) {
                         if (!op.styled) {
@@ -158,6 +215,7 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
                             for (i in op.text.lines.indices) drawLayout(this, layouts[i], op.text.lines[i], density)
                         }
                     }
+                    if (saved >= 0) canvas.restoreToCount(saved)
                 }
             }
         }
@@ -205,7 +263,11 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
         // Trailing spaces draw nothing and are not in the measured width; draw the same visible run.
         val end = StaticLayoutTextMeasurer.visibleEnd(text, line.start, line.end)
         if (end <= line.start) return
-        canvas.drawText(text, line.start, end, (line.x * density).toFloat(), (line.baseline * density).toFloat(), paint)
+        val x = (line.x * density).toFloat()
+        val y = (line.baseline * density).toFloat()
+        canvas.drawText(text, line.start, end, x, y, paint)
+        // A word broken across lines (TextRequest.breakWords): the hyphen after its piece.
+        if (line.hyphen) canvas.drawText("-", x + paint.measureText(text, line.start, end), y, paint)
     }
 
     /** A label's lines as one-line layouts of its styled text, built on first draw (null for an empty line). */
@@ -214,7 +276,12 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
         return text.lines.map { line ->
             val start = line.start.coerceIn(0, styled.length)
             val end = StaticLayoutTextMeasurer.visibleEnd(styled, start, line.end.coerceIn(start, styled.length))
-            if (end <= start) null else measurer.lineLayout(styled, start, end, paint, line.rtl)
+            when {
+                end <= start -> null
+                // A word broken across lines: its piece with the hyphen after it, in the base style.
+                line.hyphen -> measurer.lineLayout(SpannableStringBuilder(styled, start, end).append("-"), 0, end - start + 1, paint, line.rtl)
+                else -> measurer.lineLayout(styled, start, end, paint, line.rtl)
+            }
         }
     }
 
@@ -318,6 +385,10 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
     private class PreparedScene(val scene: Scene, val ops: List<Prepared>) {
         /** The sticky header's ops, prepared on first use. */
         var sticky: List<Prepared>? = null
+
+        /** The sticky column's ops and its corner's, prepared on first use. */
+        var column: List<Prepared>? = null
+        var corner: List<Prepared>? = null
     }
 
     internal companion object {

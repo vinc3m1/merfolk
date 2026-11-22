@@ -1,0 +1,22 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "root",
+      "id": 0,
+      "level": 0,
+      "nodeId": "root",
+      "parent": null,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "child1",
+      "id": 1,
+      "level": 2,
+      "nodeId": "theId",
+      "parent": 0,
+      "section": 0,
+      "type": "ROUNDED_RECT"
+    }
+  ]
+}

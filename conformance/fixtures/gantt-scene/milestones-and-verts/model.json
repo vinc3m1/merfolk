@@ -1,0 +1,213 @@
+{
+  "model": {
+    "axisFormat": "%d %b",
+    "dateFormat": "YYYY-MM-DD",
+    "sections": [
+      "Plan"
+    ],
+    "tasks": [
+      {
+        "elementId": "task:m1",
+        "end": "0d",
+        "endTime": 1704153600000,
+        "id": "m1",
+        "label": "Start ",
+        "order": 0,
+        "range": {
+          "end": 110,
+          "endColumn": 41,
+          "endLine": 5,
+          "start": 74,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "section": "Plan",
+        "start": "2024-01-02",
+        "startTime": 1704153600000,
+        "tags": [
+          "milestone"
+        ]
+      },
+      {
+        "classes": [
+          "clickable"
+        ],
+        "click": {
+          "link": "https://example.com/"
+        },
+        "elementId": "task:b",
+        "end": "6d",
+        "endTime": 1704672000000,
+        "id": "b",
+        "label": "Build ",
+        "order": 1,
+        "range": {
+          "end": 139,
+          "endColumn": 29,
+          "endLine": 6,
+          "start": 115,
+          "startColumn": 5,
+          "startLine": 6
+        },
+        "section": "Plan",
+        "start": "2024-01-02",
+        "startTime": 1704153600000
+      },
+      {
+        "elementId": "task:m2",
+        "end": "0d",
+        "endTime": 1704672000000,
+        "id": "m2",
+        "label": "Ship ",
+        "order": 2,
+        "range": {
+          "end": 176,
+          "endColumn": 37,
+          "endLine": 7,
+          "start": 144,
+          "startColumn": 5,
+          "startLine": 7
+        },
+        "section": "Plan",
+        "start": "after b",
+        "startTime": 1704672000000,
+        "tags": [
+          "milestone"
+        ]
+      },
+      {
+        "elementId": "task:v1",
+        "end": "0d",
+        "endTime": 1704412800000,
+        "id": "v1",
+        "label": "Freeze ",
+        "order": -1,
+        "range": {
+          "end": 213,
+          "endColumn": 37,
+          "endLine": 8,
+          "start": 181,
+          "startColumn": 5,
+          "startLine": 8
+        },
+        "section": "Plan",
+        "start": "2024-01-05",
+        "startTime": 1704412800000,
+        "tags": [
+          "vert"
+        ]
+      }
+    ],
+    "type": "gantt"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 6,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 32,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 53,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 36,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 70,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 57,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 111,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 74,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 140,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 115,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 177,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 144,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 214,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 181,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 253,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 218,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    }
+  ]
+}

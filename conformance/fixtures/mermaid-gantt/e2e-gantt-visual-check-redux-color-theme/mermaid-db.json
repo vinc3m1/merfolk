@@ -1,0 +1,82 @@
+{
+  "axisFormat": "",
+  "dateFormat": "YYYY-MM-DD",
+  "diagramType": "gantt",
+  "sections": [
+    "Discovery",
+    "Design",
+    "Build",
+    "Launch"
+  ],
+  "tasks": [
+    {
+      "done": true,
+      "endTime": 1705104000000,
+      "id": "a1",
+      "order": 0,
+      "processed": true,
+      "section": "Discovery",
+      "startTime": 1704067200000,
+      "task": "Interviews      "
+    },
+    {
+      "active": true,
+      "endTime": 1705795200000,
+      "id": "a2",
+      "order": 1,
+      "processed": true,
+      "section": "Discovery",
+      "startTime": 1705104000000,
+      "task": "Synthesis       "
+    },
+    {
+      "endTime": 1705708800000,
+      "id": "b1",
+      "order": 2,
+      "processed": true,
+      "section": "Design",
+      "startTime": 1704844800000,
+      "task": "Wireframes      "
+    },
+    {
+      "crit": true,
+      "endTime": 1706227200000,
+      "id": "b2",
+      "order": 3,
+      "processed": true,
+      "section": "Design",
+      "startTime": 1705708800000,
+      "task": "Review          "
+    },
+    {
+      "endTime": 1706918400000,
+      "id": "c1",
+      "order": 4,
+      "processed": true,
+      "section": "Build",
+      "startTime": 1705708800000,
+      "task": "Backend         "
+    },
+    {
+      "endTime": 1707955200000,
+      "id": "c2",
+      "order": 5,
+      "processed": true,
+      "section": "Build",
+      "startTime": 1706918400000,
+      "task": "Frontend        "
+    },
+    {
+      "endTime": 1708214400000,
+      "id": "d1",
+      "order": 6,
+      "processed": true,
+      "section": "Launch",
+      "startTime": 1707523200000,
+      "task": "Beta            "
+    }
+  ],
+  "title": "Section banding",
+  "todayMarker": "",
+  "weekday": "sunday"
+}

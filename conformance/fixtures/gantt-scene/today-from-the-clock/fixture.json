@@ -1,0 +1,14 @@
+{
+  "description": "What Mermaid takes from today, with the host's clock: a task after an id that does not exist starts at today's midnight, a dateFormat without the year reads it from the clock; and the today line.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "now": 1715862896789,
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "scene"
+  ]
+}

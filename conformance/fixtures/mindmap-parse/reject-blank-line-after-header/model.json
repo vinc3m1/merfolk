@@ -1,0 +1,81 @@
+{
+  "model": {
+    "nodes": [
+      {
+        "elementId": "node:root",
+        "id": "root",
+        "index": 0,
+        "label": "root",
+        "level": 0,
+        "parent": null,
+        "range": {
+          "end": 13,
+          "endColumn": 5,
+          "endLine": 3,
+          "start": 9,
+          "startColumn": 1,
+          "startLine": 3
+        },
+        "section": null,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:a",
+        "id": "a",
+        "index": 1,
+        "label": "a",
+        "level": 2,
+        "parent": 0,
+        "range": {
+          "end": 17,
+          "endColumn": 4,
+          "endLine": 4,
+          "start": 16,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "section": 0,
+        "shape": "default"
+      }
+    ],
+    "type": "mindmap"
+  },
+  "statements": [
+    {
+      "complete": false,
+      "kind": "header",
+      "range": {
+        "end": 7,
+        "endColumn": 8,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 14,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 9,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 18,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 14,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    }
+  ]
+}

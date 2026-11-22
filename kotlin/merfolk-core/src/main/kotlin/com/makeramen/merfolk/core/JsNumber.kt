@@ -24,6 +24,119 @@ internal object JsNumber {
     }
 
     /**
+     * JavaScript's `Number(s)` of a string (ECMAScript's StringToNumber): white space around it is
+     * dropped, empty is 0, `Infinity` with an optional sign, a decimal with an optional sign, point and
+     * exponent (`5`, `-2.5`, `.5`, `5.`, `1e3`), or `0x`, `0o`, `0b` digits without a sign; anything
+     * else is NaN. A decimal is handed to the platform's correctly rounded reader in one fixed form
+     * (`digits.digitsEexponent`), so both cores read the same double.
+     */
+    fun parse(s: String): Double {
+        var a = 0
+        var b = s.length
+        while (a < b && CharClasses.isJsSpace(s[a])) a++
+        while (b > a && CharClasses.isJsSpace(s[b - 1])) b--
+        if (a == b) return 0.0
+        if (b - a > 2 && s[a] == '0') {
+            val radix = when (s[a + 1]) {
+                'x', 'X' -> 16
+                'o', 'O' -> 8
+                'b', 'B' -> 2
+                else -> 0
+            }
+            if (radix != 0) return radixInteger(s, a + 2, b, radix)
+        }
+        var i = a
+        var negative = false
+        if (s[i] == '+' || s[i] == '-') {
+            negative = s[i] == '-'
+            i++
+        }
+        if (b - i == 8 && s.regionMatches(i, "Infinity", 0, 8)) return if (negative) Double.NEGATIVE_INFINITY else Double.POSITIVE_INFINITY
+        val intStart = i
+        while (i < b && CharClasses.isDigit(s[i])) i++
+        val intEnd = i
+        var fracStart = i
+        var fracEnd = i
+        if (i < b && s[i] == '.') {
+            i++
+            fracStart = i
+            while (i < b && CharClasses.isDigit(s[i])) i++
+            fracEnd = i
+        }
+        if (intEnd == intStart && fracEnd == fracStart) return Double.NaN
+        var exponent = 0
+        if (i < b && (s[i] == 'e' || s[i] == 'E')) {
+            i++
+            var expNegative = false
+            if (i < b && (s[i] == '+' || s[i] == '-')) {
+                expNegative = s[i] == '-'
+                i++
+            }
+            val d = i
+            while (i < b && CharClasses.isDigit(s[i])) {
+                // Past 99,999 the value is 0 or infinite whatever the digits; stop counting there.
+                if (exponent < 99999) exponent = exponent * 10 + (s[i] - '0')
+                if (exponent > 99999) exponent = 99999
+                i++
+            }
+            if (i == d) return Double.NaN
+            if (expNegative) exponent = -exponent
+        }
+        if (i != b) return Double.NaN
+        val fixed = StringBuilder(b - a + 12)
+        if (intEnd > intStart) fixed.append(s, intStart, intEnd) else fixed.append('0')
+        fixed.append('.')
+        if (fracEnd > fracStart) fixed.append(s, fracStart, fracEnd) else fixed.append('0')
+        fixed.append('e').append(exponent)
+        val v = fixed.toString().toDouble()
+        return if (negative) -v else v
+    }
+
+    /**
+     * The digits of [s] from [start] to [end] in [radix] (2, 8 or 16) as a double, rounded once to
+     * the nearest (ties to even), as JavaScript reads `0x…`; NaN when one is not a digit.
+     */
+    private fun radixInteger(s: String, start: Int, end: Int, radix: Int): Double {
+        val bitsPerDigit = when (radix) {
+            16 -> 4
+            8 -> 3
+            else -> 1
+        }
+        // The significant bits, most significant first: the first 54 kept, then whether any later one is set.
+        var top = 0L
+        var bits = 0
+        var sticky = false
+        for (k in start until end) {
+            val c = s[k]
+            val d = when (c) {
+                in '0'..'9' -> c - '0'
+                in 'a'..'f' -> c - 'a' + 10
+                in 'A'..'F' -> c - 'A' + 10
+                else -> 99
+            }
+            if (d >= radix) return Double.NaN
+            for (bit in bitsPerDigit - 1 downTo 0) {
+                val one = (d shr bit) and 1
+                if (bits == 0 && one == 0) continue
+                if (bits < 54) top = top * 2 + one else if (one == 1) sticky = true
+                bits++
+            }
+        }
+        if (bits <= 53) return top.toDouble()
+        // 54 bits kept: the last is the rounding bit.
+        var mantissa = top shr 1
+        val round = (top and 1L) == 1L
+        if (round && (sticky || (mantissa and 1L) == 1L)) mantissa++
+        var v = mantissa.toDouble()
+        var shift = bits - 53
+        while (shift > 0 && v != Double.POSITIVE_INFINITY) {
+            v *= 2.0
+            shift--
+        }
+        return v
+    }
+
+    /**
      * JavaScript's writing of the positive number 0.[digits] × 10^[n] ([digits] with no leading or
      * trailing zero), negated when [negative].
      */

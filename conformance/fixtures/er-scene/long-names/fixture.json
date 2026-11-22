@@ -1,0 +1,12 @@
+{
+  "description": "Names wider than 120: an entity without attributes wraps its name at 120 (Mermaid's drawRect label, flowchart.wrappingWidth) without splitting a word, a one-word name stays on one line, and a name over attributes never wraps.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

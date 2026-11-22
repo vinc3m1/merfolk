@@ -1,0 +1,57 @@
+{
+  "branches": [
+    {
+      "name": "main"
+    },
+    {
+      "head": "1",
+      "name": "branch1"
+    },
+    {
+      "name": "branch2"
+    },
+    {
+      "name": "branch3"
+    },
+    {
+      "name": "branch4"
+    },
+    {
+      "name": "branch5"
+    },
+    {
+      "name": "branch6"
+    },
+    {
+      "name": "branch7"
+    },
+    {
+      "name": "branch8"
+    },
+    {
+      "name": "branch9"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "branch1",
+      "id": "1",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "branch1",
+  "diagramType": "gitGraph",
+  "direction": "TB",
+  "head": "1"
+}

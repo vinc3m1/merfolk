@@ -1,0 +1,15 @@
+{
+  "description": "maxNodes counts time periods and events; the parse stops at the one past it.",
+  "licence": "MIT OR Apache-2.0",
+  "limits": {
+    "maxNodes": 3
+  },
+  "mermaid": "accept",
+  "mermaidException": "Mermaid has no limit on time periods and events",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

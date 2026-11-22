@@ -1,0 +1,96 @@
+{
+  "model": {
+    "dateFormat": "MMMM Do YYYY",
+    "tasks": [
+      {
+        "elementId": "task:a",
+        "end": "2d",
+        "endTime": 1709769600000,
+        "id": "a",
+        "label": "A ",
+        "order": 0,
+        "range": {
+          "end": 62,
+          "endColumn": 29,
+          "endLine": 3,
+          "start": 38,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "section": "",
+        "start": "March 5th 2024",
+        "startTime": 1709596800000
+      },
+      {
+        "elementId": "task:b",
+        "end": "1d",
+        "endTime": 1709856000000,
+        "id": "b",
+        "label": "B ",
+        "order": 1,
+        "range": {
+          "end": 84,
+          "endColumn": 22,
+          "endLine": 4,
+          "start": 67,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "section": "",
+        "start": "after a",
+        "startTime": 1709769600000
+      }
+    ],
+    "type": "gantt"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 6,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 34,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 63,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 38,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 85,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 67,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    }
+  ]
+}

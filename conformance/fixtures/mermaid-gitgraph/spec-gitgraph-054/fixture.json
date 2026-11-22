@@ -1,0 +1,10 @@
+{
+  "description": "Git graph example, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "reject",
+  "mermaidError": "Incorrect usage of cherry-pick: If the source commit is a merge commit, an immediate parent commit must be specified.",
+  "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/diagrams/git/gitGraph.spec.ts parse call 54",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,1668 @@
+[
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "node:Goalkeeper",
+      "node:Back"
+    ],
+    "report": {
+      "adaptations": [],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 11.102,
+      "fits": true,
+      "layouts": 1,
+      "measureRounds": 1,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "elements": [
+        {
+          "accessibilityLabel": "Goalkeeper, 20% (2)",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 185.000,
+            "width": 175.945,
+            "x": 225.000,
+            "y": 106.000
+          },
+          "hitShape": {
+            "points": [
+              {
+                "x": 225.000,
+                "y": 106.000
+              },
+              {
+                "x": 242.855,
+                "y": 106.864
+              },
+              {
+                "x": 260.543,
+                "y": 109.447
+              },
+              {
+                "x": 277.900,
+                "y": 113.725
+              },
+              {
+                "x": 294.763,
+                "y": 119.658
+              },
+              {
+                "x": 310.974,
+                "y": 127.191
+              },
+              {
+                "x": 326.382,
+                "y": 136.253
+              },
+              {
+                "x": 340.844,
+                "y": 146.760
+              },
+              {
+                "x": 354.225,
+                "y": 158.614
+              },
+              {
+                "x": 366.398,
+                "y": 171.704
+              },
+              {
+                "x": 377.252,
+                "y": 185.908
+              },
+              {
+                "x": 386.684,
+                "y": 201.093
+              },
+              {
+                "x": 394.607,
+                "y": 217.118
+              },
+              {
+                "x": 400.945,
+                "y": 233.832
+              },
+              {
+                "x": 225.000,
+                "y": 291.000
+              }
+            ],
+            "type": "polygon"
+          },
+          "id": "node:Goalkeeper",
+          "kind": "node",
+          "labelBounds": {
+            "height": 22.150,
+            "width": 124.500,
+            "x": 151.500,
+            "y": 39.500
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 68,
+            "endColumn": 18,
+            "endLine": 7,
+            "start": 53,
+            "startColumn": 3,
+            "startLine": 7
+          }
+        },
+        {
+          "accessibilityLabel": "Back, 80% (8)",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 369.784,
+            "width": 369.892,
+            "x": 40.054,
+            "y": 106.000
+          },
+          "hitShape": {
+            "points": [
+              {
+                "x": 400.945,
+                "y": 233.832
+              },
+              {
+                "x": 405.642,
+                "y": 251.080
+              },
+              {
+                "x": 408.651,
+                "y": 268.701
+              },
+              {
+                "x": 409.946,
+                "y": 286.530
+              },
+              {
+                "x": 409.514,
+                "y": 304.400
+              },
+              {
+                "x": 407.359,
+                "y": 322.146
+              },
+              {
+                "x": 403.502,
+                "y": 339.601
+              },
+              {
+                "x": 397.978,
+                "y": 356.602
+              },
+              {
+                "x": 390.839,
+                "y": 372.990
+              },
+              {
+                "x": 382.152,
+                "y": 388.613
+              },
+              {
+                "x": 371.997,
+                "y": 403.325
+              },
+              {
+                "x": 360.470,
+                "y": 416.988
+              },
+              {
+                "x": 347.678,
+                "y": 429.474
+              },
+              {
+                "x": 333.740,
+                "y": 440.668
+              },
+              {
+                "x": 318.788,
+                "y": 450.464
+              },
+              {
+                "x": 302.959,
+                "y": 458.772
+              },
+              {
+                "x": 286.403,
+                "y": 465.513
+              },
+              {
+                "x": 269.273,
+                "y": 470.624
+              },
+              {
+                "x": 251.730,
+                "y": 474.059
+              },
+              {
+                "x": 233.938,
+                "y": 475.784
+              },
+              {
+                "x": 216.062,
+                "y": 475.784
+              },
+              {
+                "x": 198.270,
+                "y": 474.059
+              },
+              {
+                "x": 180.727,
+                "y": 470.624
+              },
+              {
+                "x": 163.597,
+                "y": 465.513
+              },
+              {
+                "x": 147.041,
+                "y": 458.772
+              },
+              {
+                "x": 131.212,
+                "y": 450.464
+              },
+              {
+                "x": 116.260,
+                "y": 440.668
+              },
+              {
+                "x": 102.322,
+                "y": 429.474
+              },
+              {
+                "x": 89.530,
+                "y": 416.988
+              },
+              {
+                "x": 78.003,
+                "y": 403.325
+              },
+              {
+                "x": 67.848,
+                "y": 388.613
+              },
+              {
+                "x": 59.161,
+                "y": 372.990
+              },
+              {
+                "x": 52.022,
+                "y": 356.602
+              },
+              {
+                "x": 46.498,
+                "y": 339.601
+              },
+              {
+                "x": 42.641,
+                "y": 322.146
+              },
+              {
+                "x": 40.486,
+                "y": 304.400
+              },
+              {
+                "x": 40.054,
+                "y": 286.530
+              },
+              {
+                "x": 41.349,
+                "y": 268.701
+              },
+              {
+                "x": 44.358,
+                "y": 251.080
+              },
+              {
+                "x": 49.055,
+                "y": 233.832
+              },
+              {
+                "x": 55.393,
+                "y": 217.118
+              },
+              {
+                "x": 63.316,
+                "y": 201.093
+              },
+              {
+                "x": 72.748,
+                "y": 185.908
+              },
+              {
+                "x": 83.602,
+                "y": 171.704
+              },
+              {
+                "x": 95.775,
+                "y": 158.614
+              },
+              {
+                "x": 109.156,
+                "y": 146.760
+              },
+              {
+                "x": 123.618,
+                "y": 136.253
+              },
+              {
+                "x": 139.026,
+                "y": 127.191
+              },
+              {
+                "x": 155.237,
+                "y": 119.658
+              },
+              {
+                "x": 172.100,
+                "y": 113.725
+              },
+              {
+                "x": 189.457,
+                "y": 109.447
+              },
+              {
+                "x": 207.145,
+                "y": 106.864
+              },
+              {
+                "x": 225.000,
+                "y": 106.000
+              },
+              {
+                "x": 225.000,
+                "y": 291.000
+              }
+            ],
+            "type": "polygon"
+          },
+          "id": "node:Back",
+          "kind": "node",
+          "labelBounds": {
+            "height": 22.150,
+            "width": 63.300,
+            "x": 151.500,
+            "y": 61.500
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 80,
+            "endColumn": 12,
+            "endLine": 8,
+            "start": 71,
+            "startColumn": 3,
+            "startLine": 8
+          }
+        }
+      ],
+      "height": 494.000,
+      "ops": [
+        {
+          "centerX": 225.000,
+          "centerY": 291.000,
+          "fill": null,
+          "op": "ellipse",
+          "radiusX": 186.000,
+          "radiusY": 186.000,
+          "stroke": {
+            "color": {
+              "token": "pieOuterStrokeColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "element": "node:Goalkeeper",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 225.000,
+                  "y": 106.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 333.740,
+                  "x1": 264.068,
+                  "x2": 302.133,
+                  "y": 141.332,
+                  "y1": 106.000,
+                  "y2": 118.368
+                },
+                {
+                  "cmd": "C",
+                  "x": 400.945,
+                  "x1": 365.347,
+                  "x2": 388.873,
+                  "y": 233.832,
+                  "y1": 164.296,
+                  "y2": 196.676
+                },
+                {
+                  "cmd": "L",
+                  "x": 225.000,
+                  "y": 291.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "pieSliceFill[0]"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "pieSliceStroke"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "node:Back",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 400.945,
+                  "y": 233.832
+                },
+                {
+                  "cmd": "C",
+                  "x": 395.113,
+                  "x1": 414.778,
+                  "x2": 412.706,
+                  "y": 363.710,
+                  "y1": 276.404,
+                  "y2": 322.548
+                },
+                {
+                  "cmd": "C",
+                  "x": 305.268,
+                  "x1": 377.520,
+                  "x2": 345.599,
+                  "y": 457.679,
+                  "y1": 404.871,
+                  "y2": 438.257
+                },
+                {
+                  "cmd": "C",
+                  "x": 175.783,
+                  "x1": 264.938,
+                  "x2": 218.933,
+                  "y": 469.333,
+                  "y1": 477.101,
+                  "y2": 481.242
+                },
+                {
+                  "cmd": "C",
+                  "x": 70.604,
+                  "x1": 132.633,
+                  "x2": 95.264,
+                  "y": 392.916,
+                  "y1": 457.424,
+                  "y2": 430.274
+                },
+                {
+                  "cmd": "C",
+                  "x": 41.674,
+                  "x1": 45.944,
+                  "x2": 35.666,
+                  "y": 266.167,
+                  "y1": 355.558,
+                  "y2": 310.525
+                },
+                {
+                  "cmd": "C",
+                  "x": 103.281,
+                  "x1": 47.683,
+                  "x2": 69.571,
+                  "y": 151.682,
+                  "y1": 221.809,
+                  "y2": 181.133
+                },
+                {
+                  "cmd": "C",
+                  "x": 225.000,
+                  "x1": 136.991,
+                  "x2": 180.237,
+                  "y": 106.000,
+                  "y1": 122.230,
+                  "y2": 106.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 225.000,
+                  "y": 291.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "pieSliceFill[1]"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "pieSliceStroke"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "node:Goalkeeper",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 21.250,
+                "width": 30.600,
+                "x": 291.255,
+                "y": 165.149
+              },
+              "color": {
+                "token": "pieSectionTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 178.749,
+                  "end": 3,
+                  "start": 0,
+                  "width": 30.600,
+                  "x": 291.255
+                }
+              ],
+              "op": "text",
+              "size": 17.000,
+              "text": "20%",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Back",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 21.250,
+                "width": 30.600,
+                "x": 128.145,
+                "y": 389.651
+              },
+              "color": {
+                "token": "pieSectionTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 403.251,
+                  "end": 3,
+                  "start": 0,
+                  "width": 30.600,
+                  "x": 128.145
+                }
+              ],
+              "op": "text",
+              "size": 17.000,
+              "text": "80%",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Goalkeeper",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "pie1"
+              },
+              "height": 18.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "pie1"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 18.000,
+              "x": 152.000,
+              "y": 40.000
+            },
+            {
+              "box": {
+                "height": 21.250,
+                "width": 102.000,
+                "x": 174.000,
+                "y": 40.400
+              },
+              "color": {
+                "token": "pieLegendTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 54.000,
+                  "end": 10,
+                  "start": 0,
+                  "width": 102.000,
+                  "x": 174.000
+                }
+              ],
+              "op": "text",
+              "size": 17.000,
+              "text": "Goalkeeper",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Back",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "pie2"
+              },
+              "height": 18.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "pie2"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 18.000,
+              "x": 152.000,
+              "y": 62.000
+            },
+            {
+              "box": {
+                "height": 21.250,
+                "width": 40.800,
+                "x": 174.000,
+                "y": 62.400
+              },
+              "color": {
+                "token": "pieLegendTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 76.000,
+                  "end": 4,
+                  "start": 0,
+                  "width": 40.800,
+                  "x": 174.000
+                }
+              ],
+              "op": "text",
+              "size": 17.000,
+              "text": "Back",
+              "weight": 400
+            }
+          ]
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#1e1a2eff",
+          "edgeLabelBackground": "#474949ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "pie1": "#f4a8ffff",
+          "pie10": "#bbf451ff",
+          "pie11": "#74d4ffff",
+          "pie12": "#ffa1adff",
+          "pie2": "#46ecd5ff",
+          "pie3": "#ffb86aff",
+          "pie4": "#dab2ffff",
+          "pie5": "#7bf1a8ff",
+          "pie6": "#c4b4ffff",
+          "pie7": "#ffa2a2ff",
+          "pie8": "#ffdf20ff",
+          "pie9": "#a3b3ffff",
+          "pieLegendTextColor": "#ccccccff",
+          "pieOpacity": "#000000b3",
+          "pieOuterStrokeColor": "#000000ff",
+          "pieSectionTextColor": "#28253dff",
+          "pieSliceFill[0]": "#f4a8ffb3",
+          "pieSliceFill[10]": "#74d4ffb3",
+          "pieSliceFill[11]": "#ffa1adb3",
+          "pieSliceFill[1]": "#46ecd5b3",
+          "pieSliceFill[2]": "#ffb86ab3",
+          "pieSliceFill[3]": "#dab2ffb3",
+          "pieSliceFill[4]": "#7bf1a8b3",
+          "pieSliceFill[5]": "#c4b4ffb3",
+          "pieSliceFill[6]": "#ffa2a2b3",
+          "pieSliceFill[7]": "#ffdf20b3",
+          "pieSliceFill[8]": "#a3b3ffb3",
+          "pieSliceFill[9]": "#bbf451b3",
+          "pieSliceStroke": "#000000b3",
+          "pieStrokeColor": "#000000ff",
+          "pieTitleTextColor": "#ccccccff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#f9f9fbff",
+          "edgeLabelBackground": "#ccccccff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "pie1": "#f4a8ffff",
+          "pie10": "#bbf451ff",
+          "pie11": "#74d4ffff",
+          "pie12": "#ffa1adff",
+          "pie2": "#46ecd5ff",
+          "pie3": "#ffb86aff",
+          "pie4": "#dab2ffff",
+          "pie5": "#7bf1a8ff",
+          "pie6": "#c4b4ffff",
+          "pie7": "#ffa2a2ff",
+          "pie8": "#ffdf20ff",
+          "pie9": "#a3b3ffff",
+          "pieLegendTextColor": "#28253dff",
+          "pieOpacity": "#000000b3",
+          "pieOuterStrokeColor": "#000000ff",
+          "pieSectionTextColor": "#28253dff",
+          "pieSliceFill[0]": "#f4a8ffb3",
+          "pieSliceFill[10]": "#74d4ffb3",
+          "pieSliceFill[11]": "#ffa1adb3",
+          "pieSliceFill[1]": "#46ecd5b3",
+          "pieSliceFill[2]": "#ffb86ab3",
+          "pieSliceFill[3]": "#dab2ffb3",
+          "pieSliceFill[4]": "#7bf1a8b3",
+          "pieSliceFill[5]": "#c4b4ffb3",
+          "pieSliceFill[6]": "#ffa2a2b3",
+          "pieSliceFill[7]": "#ffdf20b3",
+          "pieSliceFill[8]": "#a3b3ffb3",
+          "pieSliceFill[9]": "#bbf451b3",
+          "pieSliceStroke": "#000000b3",
+          "pieStrokeColor": "#000000ff",
+          "pieTitleTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [],
+        "measurerFallback": false
+      },
+      "width": 490.000
+    },
+    "streaming": false,
+    "widthClass": "w320"
+  },
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "node:Goalkeeper",
+      "node:Back"
+    ],
+    "report": {
+      "adaptations": [],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 17.000,
+      "fits": true,
+      "layouts": 1,
+      "measureRounds": 1,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "elements": [
+        {
+          "accessibilityLabel": "Goalkeeper, 20% (2)",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 185.000,
+            "width": 175.945,
+            "x": 225.000,
+            "y": 106.000
+          },
+          "hitShape": {
+            "points": [
+              {
+                "x": 225.000,
+                "y": 106.000
+              },
+              {
+                "x": 242.855,
+                "y": 106.864
+              },
+              {
+                "x": 260.543,
+                "y": 109.447
+              },
+              {
+                "x": 277.900,
+                "y": 113.725
+              },
+              {
+                "x": 294.763,
+                "y": 119.658
+              },
+              {
+                "x": 310.974,
+                "y": 127.191
+              },
+              {
+                "x": 326.382,
+                "y": 136.253
+              },
+              {
+                "x": 340.844,
+                "y": 146.760
+              },
+              {
+                "x": 354.225,
+                "y": 158.614
+              },
+              {
+                "x": 366.398,
+                "y": 171.704
+              },
+              {
+                "x": 377.252,
+                "y": 185.908
+              },
+              {
+                "x": 386.684,
+                "y": 201.093
+              },
+              {
+                "x": 394.607,
+                "y": 217.118
+              },
+              {
+                "x": 400.945,
+                "y": 233.832
+              },
+              {
+                "x": 225.000,
+                "y": 291.000
+              }
+            ],
+            "type": "polygon"
+          },
+          "id": "node:Goalkeeper",
+          "kind": "node",
+          "labelBounds": {
+            "height": 22.150,
+            "width": 124.500,
+            "x": 151.500,
+            "y": 39.500
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 68,
+            "endColumn": 18,
+            "endLine": 7,
+            "start": 53,
+            "startColumn": 3,
+            "startLine": 7
+          }
+        },
+        {
+          "accessibilityLabel": "Back, 80% (8)",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 369.784,
+            "width": 369.892,
+            "x": 40.054,
+            "y": 106.000
+          },
+          "hitShape": {
+            "points": [
+              {
+                "x": 400.945,
+                "y": 233.832
+              },
+              {
+                "x": 405.642,
+                "y": 251.080
+              },
+              {
+                "x": 408.651,
+                "y": 268.701
+              },
+              {
+                "x": 409.946,
+                "y": 286.530
+              },
+              {
+                "x": 409.514,
+                "y": 304.400
+              },
+              {
+                "x": 407.359,
+                "y": 322.146
+              },
+              {
+                "x": 403.502,
+                "y": 339.601
+              },
+              {
+                "x": 397.978,
+                "y": 356.602
+              },
+              {
+                "x": 390.839,
+                "y": 372.990
+              },
+              {
+                "x": 382.152,
+                "y": 388.613
+              },
+              {
+                "x": 371.997,
+                "y": 403.325
+              },
+              {
+                "x": 360.470,
+                "y": 416.988
+              },
+              {
+                "x": 347.678,
+                "y": 429.474
+              },
+              {
+                "x": 333.740,
+                "y": 440.668
+              },
+              {
+                "x": 318.788,
+                "y": 450.464
+              },
+              {
+                "x": 302.959,
+                "y": 458.772
+              },
+              {
+                "x": 286.403,
+                "y": 465.513
+              },
+              {
+                "x": 269.273,
+                "y": 470.624
+              },
+              {
+                "x": 251.730,
+                "y": 474.059
+              },
+              {
+                "x": 233.938,
+                "y": 475.784
+              },
+              {
+                "x": 216.062,
+                "y": 475.784
+              },
+              {
+                "x": 198.270,
+                "y": 474.059
+              },
+              {
+                "x": 180.727,
+                "y": 470.624
+              },
+              {
+                "x": 163.597,
+                "y": 465.513
+              },
+              {
+                "x": 147.041,
+                "y": 458.772
+              },
+              {
+                "x": 131.212,
+                "y": 450.464
+              },
+              {
+                "x": 116.260,
+                "y": 440.668
+              },
+              {
+                "x": 102.322,
+                "y": 429.474
+              },
+              {
+                "x": 89.530,
+                "y": 416.988
+              },
+              {
+                "x": 78.003,
+                "y": 403.325
+              },
+              {
+                "x": 67.848,
+                "y": 388.613
+              },
+              {
+                "x": 59.161,
+                "y": 372.990
+              },
+              {
+                "x": 52.022,
+                "y": 356.602
+              },
+              {
+                "x": 46.498,
+                "y": 339.601
+              },
+              {
+                "x": 42.641,
+                "y": 322.146
+              },
+              {
+                "x": 40.486,
+                "y": 304.400
+              },
+              {
+                "x": 40.054,
+                "y": 286.530
+              },
+              {
+                "x": 41.349,
+                "y": 268.701
+              },
+              {
+                "x": 44.358,
+                "y": 251.080
+              },
+              {
+                "x": 49.055,
+                "y": 233.832
+              },
+              {
+                "x": 55.393,
+                "y": 217.118
+              },
+              {
+                "x": 63.316,
+                "y": 201.093
+              },
+              {
+                "x": 72.748,
+                "y": 185.908
+              },
+              {
+                "x": 83.602,
+                "y": 171.704
+              },
+              {
+                "x": 95.775,
+                "y": 158.614
+              },
+              {
+                "x": 109.156,
+                "y": 146.760
+              },
+              {
+                "x": 123.618,
+                "y": 136.253
+              },
+              {
+                "x": 139.026,
+                "y": 127.191
+              },
+              {
+                "x": 155.237,
+                "y": 119.658
+              },
+              {
+                "x": 172.100,
+                "y": 113.725
+              },
+              {
+                "x": 189.457,
+                "y": 109.447
+              },
+              {
+                "x": 207.145,
+                "y": 106.864
+              },
+              {
+                "x": 225.000,
+                "y": 106.000
+              },
+              {
+                "x": 225.000,
+                "y": 291.000
+              }
+            ],
+            "type": "polygon"
+          },
+          "id": "node:Back",
+          "kind": "node",
+          "labelBounds": {
+            "height": 22.150,
+            "width": 63.300,
+            "x": 151.500,
+            "y": 61.500
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 80,
+            "endColumn": 12,
+            "endLine": 8,
+            "start": 71,
+            "startColumn": 3,
+            "startLine": 8
+          }
+        }
+      ],
+      "height": 494.000,
+      "ops": [
+        {
+          "centerX": 225.000,
+          "centerY": 291.000,
+          "fill": null,
+          "op": "ellipse",
+          "radiusX": 186.000,
+          "radiusY": 186.000,
+          "stroke": {
+            "color": {
+              "token": "pieOuterStrokeColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "element": "node:Goalkeeper",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 225.000,
+                  "y": 106.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 333.740,
+                  "x1": 264.068,
+                  "x2": 302.133,
+                  "y": 141.332,
+                  "y1": 106.000,
+                  "y2": 118.368
+                },
+                {
+                  "cmd": "C",
+                  "x": 400.945,
+                  "x1": 365.347,
+                  "x2": 388.873,
+                  "y": 233.832,
+                  "y1": 164.296,
+                  "y2": 196.676
+                },
+                {
+                  "cmd": "L",
+                  "x": 225.000,
+                  "y": 291.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "pieSliceFill[0]"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "pieSliceStroke"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "node:Back",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 400.945,
+                  "y": 233.832
+                },
+                {
+                  "cmd": "C",
+                  "x": 395.113,
+                  "x1": 414.778,
+                  "x2": 412.706,
+                  "y": 363.710,
+                  "y1": 276.404,
+                  "y2": 322.548
+                },
+                {
+                  "cmd": "C",
+                  "x": 305.268,
+                  "x1": 377.520,
+                  "x2": 345.599,
+                  "y": 457.679,
+                  "y1": 404.871,
+                  "y2": 438.257
+                },
+                {
+                  "cmd": "C",
+                  "x": 175.783,
+                  "x1": 264.938,
+                  "x2": 218.933,
+                  "y": 469.333,
+                  "y1": 477.101,
+                  "y2": 481.242
+                },
+                {
+                  "cmd": "C",
+                  "x": 70.604,
+                  "x1": 132.633,
+                  "x2": 95.264,
+                  "y": 392.916,
+                  "y1": 457.424,
+                  "y2": 430.274
+                },
+                {
+                  "cmd": "C",
+                  "x": 41.674,
+                  "x1": 45.944,
+                  "x2": 35.666,
+                  "y": 266.167,
+                  "y1": 355.558,
+                  "y2": 310.525
+                },
+                {
+                  "cmd": "C",
+                  "x": 103.281,
+                  "x1": 47.683,
+                  "x2": 69.571,
+                  "y": 151.682,
+                  "y1": 221.809,
+                  "y2": 181.133
+                },
+                {
+                  "cmd": "C",
+                  "x": 225.000,
+                  "x1": 136.991,
+                  "x2": 180.237,
+                  "y": 106.000,
+                  "y1": 122.230,
+                  "y2": 106.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 225.000,
+                  "y": 291.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "pieSliceFill[1]"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "pieSliceStroke"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "node:Goalkeeper",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 21.250,
+                "width": 30.600,
+                "x": 291.255,
+                "y": 165.149
+              },
+              "color": {
+                "token": "pieSectionTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 178.749,
+                  "end": 3,
+                  "start": 0,
+                  "width": 30.600,
+                  "x": 291.255
+                }
+              ],
+              "op": "text",
+              "size": 17.000,
+              "text": "20%",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Back",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 21.250,
+                "width": 30.600,
+                "x": 128.145,
+                "y": 389.651
+              },
+              "color": {
+                "token": "pieSectionTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 403.251,
+                  "end": 3,
+                  "start": 0,
+                  "width": 30.600,
+                  "x": 128.145
+                }
+              ],
+              "op": "text",
+              "size": 17.000,
+              "text": "80%",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Goalkeeper",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "pie1"
+              },
+              "height": 18.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "pie1"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 18.000,
+              "x": 152.000,
+              "y": 40.000
+            },
+            {
+              "box": {
+                "height": 21.250,
+                "width": 102.000,
+                "x": 174.000,
+                "y": 40.400
+              },
+              "color": {
+                "token": "pieLegendTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 54.000,
+                  "end": 10,
+                  "start": 0,
+                  "width": 102.000,
+                  "x": 174.000
+                }
+              ],
+              "op": "text",
+              "size": 17.000,
+              "text": "Goalkeeper",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "node:Back",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "pie2"
+              },
+              "height": 18.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "pie2"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 18.000,
+              "x": 152.000,
+              "y": 62.000
+            },
+            {
+              "box": {
+                "height": 21.250,
+                "width": 40.800,
+                "x": 174.000,
+                "y": 62.400
+              },
+              "color": {
+                "token": "pieLegendTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 76.000,
+                  "end": 4,
+                  "start": 0,
+                  "width": 40.800,
+                  "x": 174.000
+                }
+              ],
+              "op": "text",
+              "size": 17.000,
+              "text": "Back",
+              "weight": 400
+            }
+          ]
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#1e1a2eff",
+          "edgeLabelBackground": "#474949ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "pie1": "#f4a8ffff",
+          "pie10": "#bbf451ff",
+          "pie11": "#74d4ffff",
+          "pie12": "#ffa1adff",
+          "pie2": "#46ecd5ff",
+          "pie3": "#ffb86aff",
+          "pie4": "#dab2ffff",
+          "pie5": "#7bf1a8ff",
+          "pie6": "#c4b4ffff",
+          "pie7": "#ffa2a2ff",
+          "pie8": "#ffdf20ff",
+          "pie9": "#a3b3ffff",
+          "pieLegendTextColor": "#ccccccff",
+          "pieOpacity": "#000000b3",
+          "pieOuterStrokeColor": "#000000ff",
+          "pieSectionTextColor": "#28253dff",
+          "pieSliceFill[0]": "#f4a8ffb3",
+          "pieSliceFill[10]": "#74d4ffb3",
+          "pieSliceFill[11]": "#ffa1adb3",
+          "pieSliceFill[1]": "#46ecd5b3",
+          "pieSliceFill[2]": "#ffb86ab3",
+          "pieSliceFill[3]": "#dab2ffb3",
+          "pieSliceFill[4]": "#7bf1a8b3",
+          "pieSliceFill[5]": "#c4b4ffb3",
+          "pieSliceFill[6]": "#ffa2a2b3",
+          "pieSliceFill[7]": "#ffdf20b3",
+          "pieSliceFill[8]": "#a3b3ffb3",
+          "pieSliceFill[9]": "#bbf451b3",
+          "pieSliceStroke": "#000000b3",
+          "pieStrokeColor": "#000000ff",
+          "pieTitleTextColor": "#ccccccff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#f9f9fbff",
+          "edgeLabelBackground": "#ccccccff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "pie1": "#f4a8ffff",
+          "pie10": "#bbf451ff",
+          "pie11": "#74d4ffff",
+          "pie12": "#ffa1adff",
+          "pie2": "#46ecd5ff",
+          "pie3": "#ffb86aff",
+          "pie4": "#dab2ffff",
+          "pie5": "#7bf1a8ff",
+          "pie6": "#c4b4ffff",
+          "pie7": "#ffa2a2ff",
+          "pie8": "#ffdf20ff",
+          "pie9": "#a3b3ffff",
+          "pieLegendTextColor": "#28253dff",
+          "pieOpacity": "#000000b3",
+          "pieOuterStrokeColor": "#000000ff",
+          "pieSectionTextColor": "#28253dff",
+          "pieSliceFill[0]": "#f4a8ffb3",
+          "pieSliceFill[10]": "#74d4ffb3",
+          "pieSliceFill[11]": "#ffa1adb3",
+          "pieSliceFill[1]": "#46ecd5b3",
+          "pieSliceFill[2]": "#ffb86ab3",
+          "pieSliceFill[3]": "#dab2ffb3",
+          "pieSliceFill[4]": "#7bf1a8b3",
+          "pieSliceFill[5]": "#c4b4ffb3",
+          "pieSliceFill[6]": "#ffa2a2b3",
+          "pieSliceFill[7]": "#ffdf20b3",
+          "pieSliceFill[8]": "#a3b3ffb3",
+          "pieSliceFill[9]": "#bbf451b3",
+          "pieSliceStroke": "#000000b3",
+          "pieStrokeColor": "#000000ff",
+          "pieTitleTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [],
+        "measurerFallback": false
+      },
+      "width": 490.000
+    },
+    "streaming": false,
+    "widthClass": "w1120"
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "description": "BT gitGraph creating nine branches (exceeding the 8-color default palette) while overriding the gitBranchLabel0-7 theme variables via an init directive, checking custom branch-label coloring beyond the default palette size.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/nightly-check/57-should-render-a-simple-gitgraph-with-more-than-8-branches-overriding-variables-vertical-branch-bottom-to-top.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

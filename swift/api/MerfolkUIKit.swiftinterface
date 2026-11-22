@@ -175,6 +175,9 @@ public struct MermaidTapEvent : Swift::Hashable, Swift::Sendable, Swift::CustomS
   final public var hasStickyHeader: Swift::Bool {
     get
   }
+  final public var hasStickyColumn: Swift::Bool {
+    get
+  }
   final public var width: Swift::Double {
     get
   }
@@ -271,6 +274,10 @@ public enum MermaidAdaptationKind : Swift::String, Swift::Hashable, Swift::Senda
   case narrowNodes
   case flipDirection
   case hideFooter
+  case legendBelow
+  case pinnedColumn
+  case stackTasks
+  case fitChart
   public init?(rawValue: Swift::String)
   public typealias AllCases = [MerfolkUIKit::MermaidAdaptationKind]
   public typealias RawValue = Swift::String
@@ -282,6 +289,7 @@ public enum MermaidAdaptationKind : Swift::String, Swift::Hashable, Swift::Senda
   }
 }
 public struct MermaidLayoutTarget : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  public func withClock(_ date: Foundation::Date?, timeZone: Foundation::TimeZone = .current) -> MerfolkUIKit::MermaidLayoutTarget
   public var widthClassName: Swift::String {
     get
   }
@@ -428,6 +436,10 @@ public struct MermaidStyle : Swift::Hashable, Swift::Sendable {
     get
     set
   }
+  @_Concurrency::MainActor final public var now: Foundation::Date? {
+    get
+    set
+  }
   @_Concurrency::MainActor final public var isZoomEnabled: Swift::Bool {
     get
     set
@@ -509,6 +521,8 @@ final public class SceneRenderer {
   final public func draw(_ diagram: MerfolkUIKit::MermaidDiagram, in context: CoreGraphics::CGContext, dark: Swift::Bool)
   final public func draw(_ diagram: MerfolkUIKit::MermaidDiagram, in context: CoreGraphics::CGContext, style: MerfolkUIKit::MermaidStyle, dark: Swift::Bool)
   final public func stickyShift(_ diagram: MerfolkUIKit::MermaidDiagram, fit: MerfolkUIKit::DiagramFit, visibleTop: CoreFoundation::CGFloat) -> CoreFoundation::CGFloat
+  final public func stickyColumnShift(_ diagram: MerfolkUIKit::MermaidDiagram, fit: MerfolkUIKit::DiagramFit, visibleLeft: CoreFoundation::CGFloat) -> CoreFoundation::CGFloat
+  final public func drawStickyColumn(_ diagram: MerfolkUIKit::MermaidDiagram, in context: CoreGraphics::CGContext, style: MerfolkUIKit::MermaidStyle, dark: Swift::Bool, fit: MerfolkUIKit::DiagramFit, shift: CoreFoundation::CGFloat, headerShift: CoreFoundation::CGFloat, height: CoreFoundation::CGFloat)
   final public func drawStickyHeader(_ diagram: MerfolkUIKit::MermaidDiagram, in context: CoreGraphics::CGContext, style: MerfolkUIKit::MermaidStyle, dark: Swift::Bool, fit: MerfolkUIKit::DiagramFit, shift: CoreFoundation::CGFloat, width: CoreFoundation::CGFloat)
   final public func backgroundColor(for diagram: MerfolkUIKit::MermaidDiagram, dark: Swift::Bool) -> CoreGraphics::CGColor?
   final public func backgroundColor(_ style: MerfolkUIKit::MermaidStyle, dark: Swift::Bool) -> CoreGraphics::CGColor?

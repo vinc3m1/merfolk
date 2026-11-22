@@ -1,0 +1,41 @@
+[
+  {
+    "cut": 9,
+    "diagnostics": [],
+    "direction": "LR",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [],
+    "isFinal": false,
+    "statements": 1,
+    "step": "render"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "cut": 25,
+    "diagnostics": [],
+    "direction": "LR",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [],
+    "isFinal": false,
+    "statements": 2,
+    "step": "render"
+  },
+  {
+    "cut": 33,
+    "diagnostics": [],
+    "direction": "LR",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "period:0",
+      "event:0.0"
+    ],
+    "isFinal": true,
+    "statements": 4,
+    "step": "render"
+  }
+]

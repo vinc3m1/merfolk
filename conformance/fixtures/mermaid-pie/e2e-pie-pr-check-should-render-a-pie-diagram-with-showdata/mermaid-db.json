@@ -1,0 +1,14 @@
+{
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "Dogs",
+      "value": "50"
+    },
+    {
+      "label": "Cats",
+      "value": "25"
+    }
+  ],
+  "showData": true
+}

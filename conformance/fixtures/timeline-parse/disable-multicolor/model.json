@@ -1,0 +1,127 @@
+{
+  "model": {
+    "direction": "LR",
+    "disableMulticolor": true,
+    "frontmatterTitle": "Front",
+    "periods": [
+      {
+        "elementId": "period:0",
+        "events": [
+          {
+            "elementId": "event:0.0",
+            "range": {
+              "end": 104,
+              "endColumn": 11,
+              "endLine": 9,
+              "start": 101,
+              "startColumn": 8,
+              "startLine": 9
+            },
+            "text": "a"
+          }
+        ],
+        "range": {
+          "end": 101,
+          "endColumn": 8,
+          "endLine": 9,
+          "start": 96,
+          "startColumn": 3,
+          "startLine": 9
+        },
+        "section": null,
+        "text": "2020 "
+      },
+      {
+        "elementId": "period:1",
+        "events": [
+          {
+            "elementId": "event:1.0",
+            "range": {
+              "end": 115,
+              "endColumn": 11,
+              "endLine": 10,
+              "start": 112,
+              "startColumn": 8,
+              "startLine": 10
+            },
+            "text": "b"
+          }
+        ],
+        "range": {
+          "end": 112,
+          "endColumn": 8,
+          "endLine": 10,
+          "start": 107,
+          "startColumn": 3,
+          "startLine": 10
+        },
+        "section": null,
+        "text": "2021 "
+      }
+    ],
+    "sections": [],
+    "type": "timeline"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 94,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 85,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 101,
+        "endColumn": 8,
+        "endLine": 9,
+        "start": 96,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 105,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 101,
+        "startColumn": 8,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 112,
+        "endColumn": 8,
+        "endLine": 10,
+        "start": 107,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 116,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 112,
+        "startColumn": 8,
+        "startLine": 10
+      }
+    }
+  ]
+}

@@ -1,0 +1,201 @@
+{
+  "model": {
+    "nodes": [
+      {
+        "elementId": "node:root",
+        "id": "root",
+        "index": 0,
+        "label": "root",
+        "level": 0,
+        "parent": null,
+        "range": {
+          "end": 14,
+          "endColumn": 7,
+          "endLine": 2,
+          "start": 10,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "section": null,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:A",
+        "id": "A",
+        "index": 1,
+        "label": "A",
+        "level": 2,
+        "parent": 0,
+        "range": {
+          "end": 20,
+          "endColumn": 6,
+          "endLine": 3,
+          "start": 19,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "section": 0,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "index": 2,
+        "label": "B",
+        "level": 4,
+        "parent": 1,
+        "range": {
+          "end": 28,
+          "endColumn": 8,
+          "endLine": 4,
+          "start": 27,
+          "startColumn": 7,
+          "startLine": 4
+        },
+        "section": 0,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:C",
+        "id": "C",
+        "index": 3,
+        "label": "C",
+        "level": 2,
+        "parent": 0,
+        "range": {
+          "end": 34,
+          "endColumn": 6,
+          "endLine": 5,
+          "start": 33,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "section": 1,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:D",
+        "id": "D",
+        "index": 4,
+        "label": "D",
+        "level": 4,
+        "parent": 3,
+        "range": {
+          "end": 45,
+          "endColumn": 8,
+          "endLine": 7,
+          "start": 44,
+          "startColumn": 7,
+          "startLine": 7
+        },
+        "section": 1,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:E",
+        "id": "E",
+        "index": 5,
+        "label": "E",
+        "level": 2,
+        "parent": 0,
+        "range": {
+          "end": 51,
+          "endColumn": 6,
+          "endLine": 8,
+          "start": 50,
+          "startColumn": 5,
+          "startLine": 8
+        },
+        "section": 2,
+        "shape": "default"
+      }
+    ],
+    "type": "mindmap"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 8,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 15,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 8,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 21,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 15,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 29,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 21,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 35,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 29,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 46,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 38,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 52,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 46,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    }
+  ]
+}

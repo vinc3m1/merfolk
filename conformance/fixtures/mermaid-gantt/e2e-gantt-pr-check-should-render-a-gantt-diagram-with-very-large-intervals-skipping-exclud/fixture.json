@@ -1,0 +1,9 @@
+{
+  "description": "Performance/edge-case test with an enormous date range — one task starts in the year 9999 while others sit in 2022 — combined with a small tickInterval of 1day and excludes weekends, exercising the code path that skips per-tick exclude-date checks when the total tick count would otherwise be excessive.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/pr-check/should-render-a-gantt-diagram-with-very-large-intervals-skipping-excludes-if-interval-5-years.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

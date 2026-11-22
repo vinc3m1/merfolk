@@ -1,0 +1,12 @@
+{
+  "description": "A tree by indentation: each node hangs from the last node before it with a smaller indentation.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/visual-check/multiple-branches-cycling-theme-color-limit-and-cherry-pick-merge-commit-with-parent-neo-look-neo-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/visual-check/multiple-branches-cycling-theme-color-limit-and-cherry-pick-merge-commit-with-parent-neo-look-redux-color-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/visual-check/multiple-branches-cycling-theme-color-limit-and-cherry-pick-merge-commit-with-parent-neo-look-redux-dark-color-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/visual-check/multiple-branches-cycling-theme-color-limit-and-cherry-pick-merge-commit-with-parent-neo-look-redux-dark-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/visual-check/multiple-branches-cycling-theme-color-limit-and-cherry-pick-merge-commit-with-parent-neo-look-redux-theme.mmd (frontmatter removed)"
+  ],
+  "description": "Gitgraph covering 5+ branches (b1-b5 plus a b2-sub nested branch, 6 total) cycling past THEME_COLOR_LIMIT, and a cherry-pick of a merge commit using the mandatory `parent:` attribute, rendered under the \"neo\" look with the \"neo-dark\" theme.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/visual-check/multiple-branches-cycling-theme-color-limit-and-cherry-pick-merge-commit-with-parent-neo-look-neo-dark-theme.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

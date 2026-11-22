@@ -1,0 +1,31 @@
+{
+  "axisFormat": "%d",
+  "dateFormat": "YYYY-MM-DD",
+  "diagramType": "gantt",
+  "sections": [
+    "Section1"
+  ],
+  "tasks": [
+    {
+      "endTime": -30270326400000,
+      "id": "task1",
+      "order": 0,
+      "processed": true,
+      "section": "Section1",
+      "startTime": -30270412800000,
+      "task": "Yesterday"
+    },
+    {
+      "endTime": -30270240000000,
+      "id": "task2",
+      "order": 1,
+      "processed": true,
+      "section": "Section1",
+      "startTime": -30270326400000,
+      "task": "Today"
+    }
+  ],
+  "title": "Show today marker (vertical line should be visible)",
+  "todayMarker": "",
+  "weekday": "sunday"
+}

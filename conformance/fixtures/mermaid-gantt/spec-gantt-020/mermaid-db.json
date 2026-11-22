@@ -1,0 +1,23 @@
+{
+  "accDescr": "Tasks for Q4",
+  "accTitle": "Gantt Diagram",
+  "axisFormat": "",
+  "dateFormat": " YYYY-MM-DD",
+  "diagramType": "gantt",
+  "sections": [
+    "Section"
+  ],
+  "tasks": [
+    {
+      "endTime": 1391126400000,
+      "id": "a1",
+      "order": 0,
+      "processed": true,
+      "section": "Section",
+      "startTime": 1388534400000,
+      "task": "A task "
+    }
+  ],
+  "todayMarker": "",
+  "weekday": "sunday"
+}

@@ -1,0 +1,76 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "mindmap",
+      "id": 0,
+      "level": 0,
+      "nodeId": "root",
+      "parent": null,
+      "type": "CIRCLE"
+    },
+    {
+      "descr": "Origins",
+      "id": 1,
+      "level": 2,
+      "nodeId": "origins",
+      "parent": 0,
+      "section": 0,
+      "type": "HEXAGON"
+    },
+    {
+      "descr": "Long history",
+      "id": 2,
+      "level": 4,
+      "nodeId": "history",
+      "parent": 1,
+      "section": 1,
+      "type": "RECT"
+    },
+    {
+      "descr": "Popularisation",
+      "id": 3,
+      "level": 6,
+      "nodeId": "Popularisation",
+      "parent": 2,
+      "section": 2,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "British popular psychology author Tony Buzan",
+      "id": 4,
+      "level": 6,
+      "nodeId": "British popular psychology author Tony Buzan",
+      "parent": 2,
+      "section": 2,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Research",
+      "id": 5,
+      "level": 2,
+      "nodeId": "research",
+      "parent": 0,
+      "section": 0,
+      "type": "HEXAGON"
+    },
+    {
+      "descr": "Uses",
+      "id": 6,
+      "level": 4,
+      "nodeId": "uses",
+      "parent": 5,
+      "section": 1,
+      "type": "RECT"
+    },
+    {
+      "descr": "Creative techniques",
+      "id": 7,
+      "level": 6,
+      "nodeId": "Creative techniques",
+      "parent": 6,
+      "section": 2,
+      "type": "DEFAULT"
+    }
+  ]
+}

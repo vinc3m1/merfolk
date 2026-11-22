@@ -218,10 +218,10 @@ class StreamingSessionTest {
     @Test
     fun anotherDiagramTypeFailsOnlyWhenFinal() {
         val session = StreamingSession()
-        val r = render(session.update("pie\n  \"a\": 1\n", false))
+        val r = render(session.update("requirementDiagram\n", false))
         assertNull(r.model)
         assertTrue(r.diagnostics.isEmpty() && r.heldBack.isEmpty())
-        val final = render(session.update("pie\n  \"a\": 1\n", true))
+        val final = render(session.update("requirementDiagram\n", true))
         assertNull(final.model)
         assertEquals(listOf(DiagnosticCode.NOT_A_FLOWCHART), final.diagnostics.map { it.code })
     }

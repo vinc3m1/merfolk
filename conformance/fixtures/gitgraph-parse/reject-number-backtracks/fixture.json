@@ -1,0 +1,12 @@
+{
+  "description": "INT is 0|[1-9][0-9]*(?!\\.): before a dot it gives up its last digit, so 12.0 is INT 1 then REFERENCE 2.0, which the grammar rejects (MF1003); 1.0 alone is a REFERENCE.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

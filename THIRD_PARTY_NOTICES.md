@@ -5,7 +5,7 @@ merfolk contains code derived from the software below. Each derived file names i
 ## Pele
 
 - Source: https://github.com/obsidianmd/pele, commit `3a2f075` (release 1.13.0)
-- Used for: the layout engine. `src/layout/layered.ts`, `src/layout/compound.ts` and the route geometry of `src/svg/edges.ts` are ported to Kotlin (`kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/layout/pele/`) and Swift (`swift/Sources/MerfolkCore/Layout/Pele/`); `src/layout/components.ts` (`wrapComponents`) the same way (`PeleComponents.kt`, `PeleComponents.swift`). The layout half of the state diagram renderer, `src/diagrams/state/render.ts` (sizes, the groups for notes and self-transitions, the anchors for transitions into a composite state, the layout order, the route ends and loops), is ported to `StateLayout.kt` and `StateLayout.swift`, and its drawing choices (title bar, region lines, the note's folded corner) are followed in `StateScene.kt` and `StateScene.swift`. The class diagram renderer's layout half (`src/diagrams/class/render.ts` and `graph.ts`: the drawn graph, class box sizes, edge-end spreading and cardinality placement) and its one-pass member parser (`src/diagrams/class/members.ts`) are followed in `ClassScene.kt` and `ClassText.kt` and their Swift twins. The entity relationship diagram lexer and parser (`src/diagrams/er/lexer.ts`, `tokens.ts`, `parser.ts`, `db.ts`) are ported to `ErLexer.kt` and `ErParser.kt` and the Swift files of the same names, and the generic type text of `src/diagrams/common/generics.ts` to `SceneEr.kt` and `SceneEr.swift`.
+- Used for: the layout engine. `src/layout/layered.ts`, `src/layout/compound.ts` and the route geometry of `src/svg/edges.ts` are ported to Kotlin (`kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/layout/pele/`) and Swift (`swift/Sources/MerfolkCore/Layout/Pele/`); `src/layout/components.ts` (`wrapComponents`) the same way (`PeleComponents.kt`, `PeleComponents.swift`). The layout half of the state diagram renderer, `src/diagrams/state/render.ts` (sizes, the groups for notes and self-transitions, the anchors for transitions into a composite state, the layout order, the route ends and loops), is ported to `StateLayout.kt` and `StateLayout.swift`, and its drawing choices (title bar, region lines, the note's folded corner) are followed in `StateScene.kt` and `StateScene.swift`. The class diagram renderer's layout half (`src/diagrams/class/render.ts` and `graph.ts`: the drawn graph, class box sizes, edge-end spreading and cardinality placement) and its one-pass member parser (`src/diagrams/class/members.ts`) are followed in `ClassScene.kt` and `ClassText.kt` and their Swift twins. The entity relationship diagram lexer and parser (`src/diagrams/er/lexer.ts`, `tokens.ts`, `parser.ts`, `db.ts`) are ported to `ErLexer.kt` and `ErParser.kt` and the Swift files of the same names, and the generic type text of `src/diagrams/common/generics.ts` to `SceneEr.kt` and `SceneEr.swift`. The quadrant chart lexer and parser (`src/diagrams/quadrant/lexer.ts`, `tokens.ts`, `parser.ts`, `db.ts`) are ported to `QuadrantLexer.kt` and `QuadrantParser.kt` and the Swift files of the same names; the journey lexer (`src/diagrams/journey/lexer.ts`, with `src/diagrams/common/scan.ts`) is the model for the hand-written lexer in `JourneyParser.kt` and `JourneyParser.swift`, and the vertical journey of `src/diagrams/journey/render.ts` (`verticalJourney`) for the stacked cards of `JourneyScene.kt` and `JourneyScene.swift`. The git graph renderer (`src/diagrams/git/render.ts`: commit spacing, lanes, branch labels, the curves between lanes, turned commit ids, tag flags) is ported to `GitGraphScene.kt` and `GitGraphScene.swift`, and the made-up commit ids of `src/diagrams/git/db.ts` to `GitGraphParser.kt` and `GitGraphParser.swift`. The mindmap and timeline renderers (`src/diagrams/mindmap/render.ts`, `src/diagrams/timeline/render.ts`: the tree layout with its outline form, the timeline across and down) are ported to `MindmapScene.kt` and `TimelineScene.kt` and the Swift files of the same names, and the outline and timeline lexers and parsers (`src/diagrams/common/outline.ts`, `src/diagrams/timeline/lexer.ts`, `parser.ts`) are followed in `MindmapParser` and `TimelineParser` in each language. The pie chart lexer follows Pele's token table and number scanner (`src/diagrams/pie/parser.ts`, `src/diagrams/common/tokens.ts`) in `PieParser.kt` and `PieParser.swift`; Pele's own pie layout is not used (merfolk draws Mermaid's). The Gantt chart code (`src/diagrams/gantt/dates.ts`, `axis.ts`, `lexer.ts`, `parser.ts` and `db.ts`: its ports of dayjs, d3's time scale and V8's date parser, below, and of Mermaid's gantt grammar and database) is followed in `GanttDates`, `GanttAxis`, `GanttLexer`, `GanttParser` and `GanttSchedule` in each language.
 - License: MIT
 
 ```
@@ -43,10 +43,16 @@ SOFTWARE.
   - the sequence diagram parser: the lexer rules and grammar of `diagrams/sequence/parser/sequenceDiagram.jison` (as jison compiles them) and the rules of `sequenceDb.ts` (actors, boxes, messages, `create` and `destroy`, links and properties), ported to Kotlin (`SequenceLexer.kt`, `SequenceParser.kt`, `SequenceJson.kt`, `SequenceColors.kt`, `SequenceConfig.kt`) and Swift (the files of the same names);
   - the sequence diagram layout and drawing: the arithmetic of `diagrams/sequence/sequenceRenderer.ts` (the bounds model, actor margins, loops, messages, notes, activations, created and destroyed actors, boxes, the view box), the neo look's participant bands (`actorBands.ts`), the shapes `svgDraw.js` draws for each participant type, message, note and block, and the colours of `styles.js`, ported to Kotlin (`SequenceLayout.kt`, `SequenceScene.kt`) and Swift (the files of the same names); the transcript (`SequenceTranscript`) is merfolk's own;
   - edge markers: the marker shapes, reference points and line offsets of `rendering-util/rendering-elements/markers.js`, `diagrams/sequence/svgDraw.js` and `utils/lineWithOffset.ts`, and the state start and end shapes (`shapes/stateStart.ts`, `shapes/stateEnd.ts`), ported to `SceneMarkers.kt` and `SceneMarkers.swift`;
+  - mindmaps and timelines: the lexer rules and grammars of `diagrams/mindmap/parser/mindmap.jison` and `diagrams/timeline/parser/timeline.jison` (as compiled in the `mermaid@12.2.0` package) and the rules of `mindmapDb.ts` and `timelineDb.js`, in `MindmapParser` and `TimelineParser`; the redux-color colour rules of `diagrams/mindmap/styles.ts` and `diagrams/timeline/styles.js` and the cloud and bang outlines through `NodeShapes`, in `MindmapScene` and `TimelineScene`, in each language;
+  - git graphs: the Langium grammar `packages/parser/src/language/gitGraph/gitGraph.langium` with `reference.langium` and `common/common.langium` (with Langium's and Chevrotain's token order and longer-alternative rule, and Mermaid's value converter), the rules of `diagrams/git/gitGraphAst.ts` and `gitGraphParser.ts`, and the colours and commit symbols of `diagrams/git/styles.js` and `gitGraphRenderer.ts` for the redux themes, in `GitGraphLexer`, `GitGraphParser` and `GitGraphScene` in each language;
   - entity relationship diagrams: the grammar of `diagrams/er/parser/erDiagram.jison` and the rules of `erDb.ts` (through Pele's port, above), and the entity box measures of `rendering-util/rendering-elements/shapes/erBox.ts`, in `ErLexer`, `ErParser` and `SceneEr` in each language;
+  - pie charts: the Langium grammar of `packages/parser/src/language/pie/pie.langium` and `common/common.langium` with its value converters and token builder, and the rules of `diagrams/pie/pieDb.ts` and `pieParser.ts`, ported to `PieParser` in each language; the layout arithmetic of `diagrams/pie/pieRenderer.ts` (with d3's pie and arc maths as it calls them) and the styles of `pieStyles.ts`, ported to `PieScene` in each language;
+  - Gantt charts: the lexer and grammar of `diagrams/gantt/parser/gantt.jison` (as jison compiles them) and the rules of `ganttDb.js` (settings, sections, tasks, `after` and `until`, `click`, `getTasks`' scheduling), ported to Kotlin (`GanttLexer.kt`, `GanttParser.kt`, `GanttModel.kt`, `GanttConfig.kt`, `GanttSchedule.kt`) and Swift (the files of the same names); the arithmetic of `ganttRenderer.js` (`draw`, `makeGantt`, `drawRects`, `drawExcludeDays`, `makeGrid`, `vertLabels`, `drawToday`, `getMaxIntersections`) and the colours of `styles.js`, ported to `GanttLayout` and `GanttScene` in each language; the pinned task-name column for phones is merfolk's own;
+  - user journeys: the lexer rules and grammar of `diagrams/user-journey/parser/journey.jison` (as jison compiles them) and the rules of `journeyDb.js`, in `JourneyParser`; the layout arithmetic of `journeyRenderer.ts` (the actor legend and its wrapping, the left margin, task and section positions, the timeline and its arrowhead marker) and the shapes and colours of `svgDraw.js` and `styles.js` (faces, task lines, dots), in `JourneyScene`, in each language;
+  - quadrant charts: the grammar of `diagrams/quadrant-chart/parser/quadrant.jison` and the rules of `quadrantDb.ts` and `utils.ts` (through Pele's port, above), in `QuadrantLexer` and `QuadrantParser`; the geometry of `quadrantBuilder.ts` and the drawing of `quadrantRenderer.ts`, in `QuadrantScene`, in each language;
   - the theme derivation: `theme-redux-color.js` and `theme-redux-dark-color.js`, ported to `ThemeDerivation.kt` and `ThemeDerivation.swift`, and the neo look's colours and sizes (`Theme.kt`, `Theme.swift`);
   - the source configuration: `preprocess.ts`, `detectInit`, `removeDirectives`, `sanitizeDirective` and `markdownToHTML`'s token mapping, ported to `MermaidSource`, `FlowConfig` and `MarkdownLabel` in each language, and the names of Mermaid's config keys (`configKeys`), in `conformance/tables/mermaid-config-keys.txt` and `MermaidTables.kt` / `MermaidTables.swift`;
-  - conformance sources: `conformance/fixtures/mermaid-flowchart/`, `mermaid-sequence/`, `mermaid-state/`, `mermaid-class/` and `mermaid-er/`, and the fixtures whose `provenance` names a Mermaid test, taken from Mermaid's tests, docs and demo pages, with Mermaid's recorded output (`mermaid-db.json`, `theme.json`).
+  - conformance sources: `conformance/fixtures/mermaid-flowchart/`, `mermaid-sequence/`, `mermaid-state/`, `mermaid-class/`, `mermaid-er/`, `mermaid-pie/`, `mermaid-gantt/`, `mermaid-mindmap/`, `mermaid-timeline/`, `mermaid-gitgraph/`, `mermaid-journey/` and `mermaid-quadrant/`, and the fixtures whose `provenance` names a Mermaid test, taken from Mermaid's tests, docs and demo pages, with Mermaid's recorded output (`mermaid-db.json`, `theme.json`).
 - License: MIT
 
 ```
@@ -191,4 +197,91 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+```
+
+## dayjs
+
+- Source: https://github.com/iamkun/dayjs, version 1.11.23 (the date library Mermaid 12.2.0 uses for Gantt charts), through Pele's port (above); the license text below is the `LICENSE` file of the `dayjs@1.11.23` npm package
+- Used for: strict parsing against a format (the `customParseFormat` plugin), formatting (with the `advancedFormat` and `isoWeek` plugins and the English locale) and `add`, ported to `GanttDates.kt` and `GanttDates.swift`.
+- License: MIT
+
+```
+MIT License
+
+Copyright (c) 2018-present, iamkun
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## d3
+
+- Source: https://github.com/d3/d3-time (3.1.1), https://github.com/d3/d3-time-format (4.1.1), https://github.com/d3/d3-scale (4.0.3) and https://github.com/d3/d3-array (3.2.5), the versions Mermaid 12.2.0 uses, through Pele's port (above); the license text below is the `LICENSE` file of each of those npm packages (they are the same)
+- Used for: the time intervals and their `every`, the time scale's ticks and `tickStep`, and the English time format, ported to `GanttAxis.kt` and `GanttAxis.swift`.
+- License: ISC
+
+```
+Copyright 2010-2026 Mike Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+```
+
+## V8
+
+- Source: https://github.com/v8/v8, `src/date/dateparser.h`, `dateparser-inl.h` and `dateparser.cc` (JavaScript's `Date.parse`, which Mermaid uses for a Gantt start date that does not fit the date format), through Pele's port (above); the license text below is V8's, as Node.js 24.21.0's `LICENSE` file carries it
+- Used for: the date string parser (ES5 ISO strings and the legacy forms), ported to `GanttDates.kt` and `GanttDates.swift`.
+- License: BSD-3-Clause
+
+```
+Copyright 2014, the V8 project authors. All rights reserved.
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the following
+      disclaimer in the documentation and/or other materials provided
+      with the distribution.
+    * Neither the name of Google Inc. nor the names of its
+      contributors may be used to endorse or promote products derived
+      from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```

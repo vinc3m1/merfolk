@@ -1,0 +1,9 @@
+{
+  "description": "Same nested-branch, tagged-merge-commit scenario as the checkout-based version, but using the `switch` keyword in place of `checkout` throughout, verifying `switch` is a functional alias.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/nightly-check/73-should-render-a-simple-gitgraph-with-three-branches-and-tagged-merge-commit-using-switch-instead-of-checkout.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

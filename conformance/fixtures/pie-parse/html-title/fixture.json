@@ -1,0 +1,10 @@
+{
+  "description": "HTML in the title and accessibility texts is kept as written (pie choice 9). Mermaid passes them through DOMPurify, which merfolk does not port, so its database reads title \"a\", accTitle \"Pets\" and accDescr \"Pets by kind\"; the section label \"x<y\" is not sanitised in Mermaid either. Mermaid's verdict is checked; its database is not, since every difference is in a string with `<`, which the oracle corpora count as `html-label`.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

@@ -77,7 +77,6 @@ enum SequenceScene {
         let oy = g.originY
         func sx(_ x: Double) -> Double { x - ox }
         func sy(_ y: Double) -> Double { y - oy }
-        let geo = theme.geometry
         let shadow = tok(Tokens.shadowColor)
         var back: [DrawOp] = []
         var middle: [DrawOp] = []
@@ -134,7 +133,7 @@ enum SequenceScene {
             let lifeTop = sy(a.starty + a.height)
             let lifeBottom = sy(a.lifelineEnd)
             if lifeBottom > lifeTop {
-                ops.append(.path(DrawOp.Path([.moveTo(x: center, y: lifeTop), .lineTo(x: center, y: lifeBottom)], nil, Stroke(tok(actorLine), 1.0, []))))
+                ops.append(.path(DrawOp.Path([.moveTo(x: center, y: lifeTop), .lineTo(x: center, y: lifeBottom)], nil, Stroke(tok(actorLine), 2.0, []))))
             }
             let top = participant(p, a, g, sx(a.x), sy(a.starty), false, k, shadow)
             ops.append(contentsOf: top)
@@ -153,7 +152,8 @@ enum SequenceScene {
             let e = model.events[n.event]
             var ops: [DrawOp] = []
             let r = Box(sx(n.startx), sy(n.starty), n.width, n.stopy - n.starty)
-            ops.append(.rect(DrawOp.Rect(r.x + geo.shadowOffsetX, r.y + geo.shadowOffsetY, r.width, r.height, 0.0, shadow, nil)))
+            // No offset shadow: Mermaid's `rect.note[data-look="neo"]` filter is the theme's unscoped
+            // `url(#drop-shadow)`, which names no filter in the diagram's SVG, so no shadow is drawn.
             ops.append(.rect(DrawOp.Rect(r.x, r.y, r.width, r.height, 0.0, tok(noteBkg), Stroke(tok(noteBorder), 1.0, []))))
             if let req = n.textRequest, let m = n.text {
                 let align = alignOf(conf.noteAlign)
@@ -338,6 +338,10 @@ enum SequenceScene {
     private static let glyphBand = 44.0
     private static let gap = 6.0
 
+    /// cos 172.5 degrees and sin 172.5 degrees (the control marker's orient), as -cos 7.5 and sin 7.5.
+    private static let controlCos = -0.9914448613738104
+    private static let controlSin = 0.13052619222005157
+
     /// One participant's header or footer (svgDraw.js drawActorType…), at (`x`, `y`) in scene points.
     private static func participant(
         _ p: SequenceParticipant, _ a: SeqActorGeo, _ g: SequenceGeometry, _ x: Double, _ y: Double, _ footer: Bool, _ k: Int, _ shadow: ColorRef
@@ -346,7 +350,10 @@ enum SequenceScene {
         let w = a.width
         let h = a.height
         let fill = tok(actorFill(k))
-        let stroke = Stroke(tok(Tokens.clusterBorder(k)), 1.0, [])
+        // Mermaid's `.actor` outline is the theme's strokeWidth (2 in redux-color).
+        let stroke = Stroke(tok(Tokens.clusterBorder(k)), 2.0, [])
+        // The `.actor-man circle, line` rule fills the actor, boundary and control circles with actorBkg.
+        let manFill = tok(Tokens.mainBkg)
         let center = x + w / 2.0
         let textH = a.label?.height ?? 0.0
         // The band model (actorBands.ts): header bands from the row's datum, footer bands down from its top.
@@ -374,7 +381,7 @@ enum SequenceScene {
             ops.append(line(gx(-18.0), gy(60.0), center, gy(45.0), s))
             ops.append(line(center, gy(45.0), gx(16.0), gy(60.0), s))
             let r = 15.0 * scale
-            ops.append(.ellipse(DrawOp.Ellipse(center, gy(10.0), r, r, fill, s)))
+            ops.append(.ellipse(DrawOp.Ellipse(center, gy(10.0), r, r, manFill, s)))
         case "boundary":
             boxLabel = false
             let r = 22.0
@@ -382,20 +389,27 @@ enum SequenceScene {
             ops.append(.ellipse(DrawOp.Ellipse(center + sx, cy + sx, r, r, shadow, nil)))
             ops.append(line(center - r * 2.5, cy, center - 15.0, cy, stroke))
             ops.append(line(center - r * 2.5, cy - 10.0, center - r * 2.5, cy + 10.0, stroke))
-            ops.append(.ellipse(DrawOp.Ellipse(center, cy, r, r, fill, stroke)))
+            ops.append(.ellipse(DrawOp.Ellipse(center, cy, r, r, manFill, stroke)))
         case "control":
             boxLabel = false
             let r = 22.0
             let cy = glyphBottom - r
             ops.append(.ellipse(DrawOp.Ellipse(center + sx, cy + sx, r, r, shadow, nil)))
-            ops.append(.ellipse(DrawOp.Ellipse(center, cy, r, r, fill, stroke)))
-            // The arrowhead on the circle's top, pointing left.
+            ops.append(.ellipse(DrawOp.Ellipse(center, cy, r, r, manFill, stroke)))
+            // The arrowhead on the circle's top: Mermaid's `filled-head-control` marker on a zero-length
+            // line at (center, cy - r). The line's stroke-width is 2 (the unscoped `line` rule), so the
+            // marker (markerUnits strokeWidth) is scaled by 2, outline 1.2 -> 2.4, turned 172.5 degrees.
+            let hx = center
+            let hy = cy - r
             ops.append(.path(DrawOp.Path(
                 [
-                    .moveTo(x: center - 4.0, y: cy - r), .lineTo(x: center + 3.0, y: cy - r - 5.0), .lineTo(x: center + 1.5, y: cy - r),
-                    .lineTo(x: center + 3.0, y: cy - r + 5.0), .close,
+                    .moveTo(x: hx + controlHeadX(14.4, 5.6), y: hy + controlHeadY(14.4, 5.6)),
+                    .lineTo(x: hx + controlHeadX(7.2, 10.4), y: hy + controlHeadY(7.2, 10.4)),
+                    .lineTo(x: hx + controlHeadX(8.8, 5.6), y: hy + controlHeadY(8.8, 5.6)),
+                    .lineTo(x: hx + controlHeadX(7.2, 0.8), y: hy + controlHeadY(7.2, 0.8)),
+                    .close,
                 ],
-                tok(Tokens.clusterBorder(k)), stroke
+                fill, Stroke(tok(Tokens.clusterBorder(k)), 2.4, [])
             )))
         case "entity":
             boxLabel = false
@@ -442,6 +456,17 @@ enum SequenceScene {
     private static func label(_ a: SeqActorGeo, _ x: Double, _ y: Double, _ w: Double, _ h: Double, _ ops: inout [DrawOp]) {
         guard let req = a.labelRequest, let m = a.label else { return }
         ops.append(.text(SceneText.centered(req, m, centerX: x + w / 2.0, centerY: y + h / 2.0, color: tok(actorText))))
+    }
+
+    /// A point of Mermaid's control marker path (marker coordinates) as an offset from the marker's anchor:
+    /// minus the reference point (11, 5.8), scaled by the line's stroke-width 2, rotated by orient 172.5 degrees.
+    /// The rotation uses precomputed constants (cos 172.5 = -cos 7.5, sin 172.5 = sin 7.5), no trigonometry.
+    private static func controlHeadX(_ px: Double, _ py: Double) -> Double {
+        controlCos * (2.0 * (px - 11.0)) - controlSin * (2.0 * (py - 5.8))
+    }
+
+    private static func controlHeadY(_ px: Double, _ py: Double) -> Double {
+        controlSin * (2.0 * (px - 11.0)) + controlCos * (2.0 * (py - 5.8))
     }
 
     private static func line(_ x1: Double, _ y1: Double, _ x2: Double, _ y2: Double, _ s: Stroke) -> DrawOp {
@@ -587,7 +612,8 @@ enum SequenceScene {
             }
             let label = JsNumber.string(m.sequenceIndex)
             let size = numberSize(label)
-            ops.append(.ellipse(DrawOp.Ellipse(sx(ax), y, 6.0, 6.0, signalColor, nil)))
+            // The marker's circle (radius 6) scales with the line's stroke, 2 by the `.actor-man circle, line` rule.
+            ops.append(.ellipse(DrawOp.Ellipse(sx(ax), y, 12.0, 12.0, signalColor, nil)))
             if let nm = g.numbers[label] {
                 ops.append(.text(SceneText.centered(TextRequest(label, size: size), nm, centerX: sx(ax), centerY: y, color: tok(sequenceNumber))))
             }

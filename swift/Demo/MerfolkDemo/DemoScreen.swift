@@ -133,6 +133,7 @@ struct SwiftUISamples: View {
             .padding(.bottom, 16)
         }
         .mermaidAdaptation(model.adaptation)
+        .mermaidNow(Samples.ganttNow)
     }
 }
 

@@ -1,0 +1,96 @@
+{
+  "model": {
+    "dateFormat": "L",
+    "tasks": [
+      {
+        "elementId": "task:a",
+        "end": "2d",
+        "endTime": 1705449600000,
+        "id": "a",
+        "label": "A ",
+        "order": 0,
+        "range": {
+          "end": 47,
+          "endColumn": 25,
+          "endLine": 3,
+          "start": 27,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "section": "",
+        "start": "01/15/2024",
+        "startTime": 1705276800000
+      },
+      {
+        "elementId": "task:b",
+        "end": "2d",
+        "endTime": 1705881600000,
+        "id": "b",
+        "label": "B ",
+        "order": 1,
+        "range": {
+          "end": 73,
+          "endColumn": 26,
+          "endLine": 4,
+          "start": 52,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "section": "",
+        "start": "Jan 20 2024",
+        "startTime": 1705708800000
+      }
+    ],
+    "type": "gantt"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 6,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 23,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 48,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 27,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 74,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 52,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    }
+  ]
+}

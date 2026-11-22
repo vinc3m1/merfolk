@@ -1,0 +1,22 @@
+{
+  "branches": [
+    {
+      "name": "main"
+    },
+    {
+      "name": "feature"
+    }
+  ],
+  "commits": [],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "feature",
+  "diagramType": "gitGraph",
+  "direction": "LR"
+}

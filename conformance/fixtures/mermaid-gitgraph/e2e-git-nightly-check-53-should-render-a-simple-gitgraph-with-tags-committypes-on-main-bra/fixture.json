@@ -1,0 +1,9 @@
+{
+  "description": "BT-oriented gitGraph exercising commit tags together with the REVERSE and HIGHLIGHT commit types across three commits on the main branch.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/nightly-check/53-should-render-a-simple-gitgraph-with-tags-committypes-on-main-branch-vertical-branch-bottom-to-top.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

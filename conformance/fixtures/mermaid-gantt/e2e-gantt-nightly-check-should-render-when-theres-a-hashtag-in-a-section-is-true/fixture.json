@@ -1,0 +1,9 @@
+{
+  "description": "Section title begins with a literal \"#\" character (\"#Section With a Hashtag\"), verifying the hashtag isn't misinterpreted as a comment or markdown heading marker.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/nightly-check/should-render-when-theres-a-hashtag-in-a-section-is-true.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

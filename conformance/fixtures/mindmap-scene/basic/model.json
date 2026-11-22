@@ -1,0 +1,485 @@
+{
+  "model": {
+    "nodes": [
+      {
+        "elementId": "node:root",
+        "id": "root",
+        "index": 0,
+        "label": "mindmap",
+        "level": 0,
+        "parent": null,
+        "range": {
+          "end": 25,
+          "endColumn": 18,
+          "endLine": 2,
+          "start": 10,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "section": null,
+        "shape": "circle"
+      },
+      {
+        "elementId": "node:Origins",
+        "id": "Origins",
+        "index": 1,
+        "label": "Origins",
+        "level": 2,
+        "parent": 0,
+        "range": {
+          "end": 37,
+          "endColumn": 12,
+          "endLine": 3,
+          "start": 30,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "section": 0,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:Long history",
+        "icon": "fa fa-book",
+        "id": "Long history",
+        "index": 2,
+        "label": "Long history",
+        "level": 4,
+        "parent": 1,
+        "range": {
+          "end": 56,
+          "endColumn": 19,
+          "endLine": 4,
+          "start": 44,
+          "startColumn": 7,
+          "startLine": 4
+        },
+        "section": 0,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:Popularisation",
+        "id": "Popularisation",
+        "index": 3,
+        "label": "Popularisation",
+        "level": 4,
+        "parent": 1,
+        "range": {
+          "end": 102,
+          "endColumn": 21,
+          "endLine": 6,
+          "start": 88,
+          "startColumn": 7,
+          "startLine": 6
+        },
+        "section": 0,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:British popular psychology author Tony Buzan",
+        "id": "British popular psychology author Tony Buzan",
+        "index": 4,
+        "label": "British popular psychology author Tony Buzan",
+        "level": 6,
+        "parent": 3,
+        "range": {
+          "end": 155,
+          "endColumn": 53,
+          "endLine": 7,
+          "start": 111,
+          "startColumn": 9,
+          "startLine": 7
+        },
+        "section": 0,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:Research",
+        "id": "Research",
+        "index": 5,
+        "label": "Research",
+        "level": 2,
+        "parent": 0,
+        "range": {
+          "end": 168,
+          "endColumn": 13,
+          "endLine": 8,
+          "start": 160,
+          "startColumn": 5,
+          "startLine": 8
+        },
+        "section": 1,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:On effectiveness<br>and features",
+        "id": "On effectiveness<br>and features",
+        "index": 6,
+        "label": "On effectiveness<br>and features",
+        "level": 4,
+        "parent": 5,
+        "range": {
+          "end": 207,
+          "endColumn": 39,
+          "endLine": 9,
+          "start": 175,
+          "startColumn": 7,
+          "startLine": 9
+        },
+        "section": 1,
+        "shape": "default",
+        "text": "On effectiveness\nand features"
+      },
+      {
+        "elementId": "node:On Automatic creation",
+        "id": "On Automatic creation",
+        "index": 7,
+        "label": "On Automatic creation",
+        "level": 4,
+        "parent": 5,
+        "range": {
+          "end": 235,
+          "endColumn": 28,
+          "endLine": 10,
+          "start": 214,
+          "startColumn": 7,
+          "startLine": 10
+        },
+        "section": 1,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:Uses",
+        "id": "Uses",
+        "index": 8,
+        "label": "Uses",
+        "level": 6,
+        "parent": 7,
+        "range": {
+          "end": 248,
+          "endColumn": 13,
+          "endLine": 11,
+          "start": 244,
+          "startColumn": 9,
+          "startLine": 11
+        },
+        "section": 1,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:Creative techniques",
+        "id": "Creative techniques",
+        "index": 9,
+        "label": "Creative techniques",
+        "level": 10,
+        "parent": 8,
+        "range": {
+          "end": 280,
+          "endColumn": 32,
+          "endLine": 12,
+          "start": 261,
+          "startColumn": 13,
+          "startLine": 12
+        },
+        "section": 1,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:Strategic planning",
+        "id": "Strategic planning",
+        "index": 10,
+        "label": "Strategic planning",
+        "level": 10,
+        "parent": 8,
+        "range": {
+          "end": 311,
+          "endColumn": 31,
+          "endLine": 13,
+          "start": 293,
+          "startColumn": 13,
+          "startLine": 13
+        },
+        "section": 1,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:Argument mapping",
+        "id": "Argument mapping",
+        "index": 11,
+        "label": "Argument mapping",
+        "level": 10,
+        "parent": 8,
+        "range": {
+          "end": 340,
+          "endColumn": 29,
+          "endLine": 14,
+          "start": 324,
+          "startColumn": 13,
+          "startLine": 14
+        },
+        "section": 1,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:Tools",
+        "id": "Tools",
+        "index": 12,
+        "label": "Tools",
+        "level": 2,
+        "parent": 0,
+        "range": {
+          "end": 350,
+          "endColumn": 10,
+          "endLine": 15,
+          "start": 345,
+          "startColumn": 5,
+          "startLine": 15
+        },
+        "section": 2,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:Pen and paper",
+        "id": "Pen and paper",
+        "index": 13,
+        "label": "Pen and paper",
+        "level": 4,
+        "parent": 12,
+        "range": {
+          "end": 370,
+          "endColumn": 20,
+          "endLine": 16,
+          "start": 357,
+          "startColumn": 7,
+          "startLine": 16
+        },
+        "section": 2,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:Mermaid",
+        "id": "Mermaid",
+        "index": 14,
+        "label": "Mermaid",
+        "level": 4,
+        "parent": 12,
+        "range": {
+          "end": 384,
+          "endColumn": 14,
+          "endLine": 17,
+          "start": 377,
+          "startColumn": 7,
+          "startLine": 17
+        },
+        "section": 2,
+        "shape": "default"
+      }
+    ],
+    "type": "mindmap"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 8,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 26,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 8,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 38,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 26,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 57,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 38,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 82,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 57,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 103,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 82,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 156,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 103,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 169,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 156,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 208,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 169,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 236,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 208,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 249,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 236,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 281,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 249,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 312,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 281,
+        "startColumn": 1,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 341,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 312,
+        "startColumn": 1,
+        "startLine": 14
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 351,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 341,
+        "startColumn": 1,
+        "startLine": 15
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 371,
+        "endColumn": 1,
+        "endLine": 17,
+        "start": 351,
+        "startColumn": 1,
+        "startLine": 16
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 385,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 371,
+        "startColumn": 1,
+        "startLine": 17
+      }
+    }
+  ]
+}

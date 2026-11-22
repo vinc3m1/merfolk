@@ -1,0 +1,115 @@
+{
+  "branches": [
+    {
+      "head": "6-666",
+      "name": "main"
+    },
+    {
+      "head": "generated-1",
+      "name": "testBranch"
+    },
+    {
+      "head": "generated-3",
+      "name": "testBranch2"
+    },
+    {
+      "head": "generated-5",
+      "name": "testBranch3"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "generated-0",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "testBranch",
+      "id": "generated-1",
+      "message": "",
+      "parents": [
+        "generated-0"
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "customId": true,
+      "id": "2-222",
+      "message": "merged branch testBranch into main",
+      "parents": [
+        "generated-0",
+        "generated-1"
+      ],
+      "seq": 2,
+      "tags": [
+        "merge-tag"
+      ],
+      "type": "MERGE"
+    },
+    {
+      "branch": "testBranch2",
+      "id": "generated-3",
+      "message": "",
+      "parents": [
+        "2-222"
+      ],
+      "seq": 3,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "customId": true,
+      "customType": "HIGHLIGHT",
+      "id": "4-444",
+      "message": "merged branch testBranch2 into main",
+      "parents": [
+        "2-222",
+        "generated-3"
+      ],
+      "seq": 4,
+      "tags": [
+        "merge-tag2"
+      ],
+      "type": "MERGE"
+    },
+    {
+      "branch": "testBranch3",
+      "id": "generated-5",
+      "message": "",
+      "parents": [
+        "4-444"
+      ],
+      "seq": 5,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "customId": true,
+      "id": "6-666",
+      "message": "merged branch testBranch3 into main",
+      "parents": [
+        "4-444",
+        "generated-5"
+      ],
+      "seq": 6,
+      "type": "MERGE"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "main",
+  "diagramType": "gitGraph",
+  "direction": "LR",
+  "head": "6-666"
+}

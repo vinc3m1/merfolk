@@ -1,0 +1,29 @@
+{
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "a \"quoted\" word",
+      "value": "1"
+    },
+    {
+      "label": "it's",
+      "value": "2"
+    },
+    {
+      "label": "two\nlines",
+      "value": "3"
+    },
+    {
+      "label": "",
+      "value": "4"
+    },
+    {
+      "label": "Dogs",
+      "value": "5"
+    },
+    {
+      "label": "tab\there",
+      "value": "7"
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "Root",
+      "id": 0,
+      "level": 0,
+      "nodeId": "root",
+      "parent": null,
+      "type": "CIRCLE"
+    },
+    {
+      "descr": "Added",
+      "id": 1,
+      "level": 6,
+      "nodeId": "added",
+      "parent": 0,
+      "section": 0,
+      "type": "RECT"
+    },
+    {
+      "descr": "Owner A",
+      "id": 2,
+      "level": 6,
+      "nodeId": "ownerA",
+      "parent": 0,
+      "section": 1,
+      "type": "HEXAGON"
+    },
+    {
+      "descr": "Repo A",
+      "id": 3,
+      "level": 8,
+      "nodeId": "repoA",
+      "parent": 2,
+      "section": 1,
+      "type": "RECT"
+    },
+    {
+      "descr": "Leaf A",
+      "id": 4,
+      "level": 12,
+      "nodeId": "leafA",
+      "parent": 3,
+      "section": 1,
+      "type": "RECT"
+    },
+    {
+      "descr": "Leaf B",
+      "id": 5,
+      "level": 10,
+      "nodeId": "leafB",
+      "parent": 3,
+      "section": 1,
+      "type": "RECT"
+    },
+    {
+      "descr": "Owner B",
+      "id": 6,
+      "level": 6,
+      "nodeId": "ownerB",
+      "parent": 0,
+      "section": 2,
+      "type": "HEXAGON"
+    },
+    {
+      "descr": "Repo B",
+      "id": 7,
+      "level": 10,
+      "nodeId": "repoB",
+      "parent": 6,
+      "section": 2,
+      "type": "RECT"
+    },
+    {
+      "descr": "Leaf C",
+      "id": 8,
+      "level": 12,
+      "nodeId": "leafC",
+      "parent": 7,
+      "section": 2,
+      "type": "RECT"
+    }
+  ]
+}

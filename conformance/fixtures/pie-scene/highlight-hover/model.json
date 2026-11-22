@@ -1,0 +1,73 @@
+{
+  "model": {
+    "highlightSlice": "hover",
+    "sections": [
+      {
+        "elementId": "node:hover",
+        "label": "hover",
+        "range": {
+          "end": 65,
+          "endColumn": 13,
+          "endLine": 7,
+          "start": 55,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "value": "2"
+      },
+      {
+        "elementId": "node:other",
+        "label": "other",
+        "range": {
+          "end": 78,
+          "endColumn": 13,
+          "endLine": 8,
+          "start": 68,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "value": "3"
+      }
+    ],
+    "showData": false,
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 53,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 49,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 66,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 55,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 79,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 68,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    }
+  ]
+}

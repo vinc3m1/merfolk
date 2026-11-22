@@ -1,0 +1,10 @@
+{
+  "description": "Every commit symbol on the main branch and on another: dots, crossed dots, squares, merge rings (one drawn as its type: says) and a cherry-pick.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "scene",
+    "estimate"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1005",
+      "message": "The accessibility text is missing at the end of the input",
+      "range": {
+        "end": 31,
+        "endColumn": 12,
+        "endLine": 3,
+        "start": 22,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1005",
+      "message": "The accessibility text is missing at the end of the input",
+      "range": {
+        "end": 31,
+        "endColumn": 12,
+        "endLine": 3,
+        "start": 22,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "description": "Quadrant chart data points using inline style attributes only (radius, color, stroke-color, stroke-width, individually and combined) with irregular extra whitespace around colons and commas, exercising the parser's tolerance for whitespace in point style syntax.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/quadrant-chart/pr-check/it-should-render-data-points-with-styles.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

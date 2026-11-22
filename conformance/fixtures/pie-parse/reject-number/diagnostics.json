@@ -1,0 +1,58 @@
+{
+  "lenient": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text '1.'",
+      "range": {
+        "end": 14,
+        "endColumn": 11,
+        "endLine": 2,
+        "start": 12,
+        "startColumn": 9,
+        "startLine": 2
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text '.'",
+      "range": {
+        "end": 24,
+        "endColumn": 10,
+        "endLine": 3,
+        "start": 23,
+        "startColumn": 9,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text 'e'",
+      "range": {
+        "end": 36,
+        "endColumn": 11,
+        "endLine": 4,
+        "start": 35,
+        "startColumn": 10,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text '1.'",
+      "range": {
+        "end": 14,
+        "endColumn": 11,
+        "endLine": 2,
+        "start": 12,
+        "startColumn": 9,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

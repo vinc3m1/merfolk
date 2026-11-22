@@ -1,0 +1,45 @@
+{
+  "lenient": [
+    {
+      "code": "MF1005",
+      "message": "A node's text is not closed with a bracket",
+      "range": {
+        "end": 30,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 16,
+        "startColumn": 4,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1005",
+      "message": "A node's text is not closed with a bracket",
+      "range": {
+        "end": 30,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 16,
+        "startColumn": 4,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1005",
+      "message": "A node's text is not closed with a bracket",
+      "range": {
+        "end": 30,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 16,
+        "startColumn": 4,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

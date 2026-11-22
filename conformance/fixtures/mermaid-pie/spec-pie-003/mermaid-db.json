@@ -1,0 +1,14 @@
+{
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "ash",
+      "value": "60"
+    },
+    {
+      "label": "bat",
+      "value": "40"
+    }
+  ],
+  "showData": true
+}

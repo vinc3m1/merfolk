@@ -155,12 +155,20 @@ public class TextSpan(
  * One piece of text to measure.
  *
  * @property size font size in design points, before any font scaling.
- * @property maxWidth wrap width; [Double.POSITIVE_INFINITY] means no wrapping.
+ * @property maxWidth wrap width; [Double.POSITIVE_INFINITY] means no wrapping. Lines break only
+ *   where a line may break (after spaces, and where the platform's line-break rules allow), never
+ *   inside a word, except as [breakWords] says.
  * @property weight the weight of text outside [spans], clamped as [TextStyle.weight] is.
  * @property spans styled ranges of [text]; see [TextSpan].
  * @property direction the base direction of each paragraph (text between `\n`s).
  * @property reportBreaks asks for [TextMeasurement.breaks]. Off by default: platform measurers pay
  *   for them with one extra width measurement per break opportunity.
+ * @property breakWords what happens to a word (the text between two break opportunities, without
+ *   its trailing spaces) wider than [maxWidth]. False: the text wraps at the widest such word
+ *   instead, so no word is split, as a Mermaid HTML label's box (a CSS table) grows to its widest
+ *   word. True: the word is broken as Mermaid's `wrapLabel` breaks it (`breakString`): characters
+ *   are taken one at a time, a piece ends after the one that brings it to at least [maxWidth], and
+ *   every piece but the last ends with a hyphen ([Line.hyphen]). Sequence diagrams use this.
  */
 @MerfolkPreview
 public class TextRequest(
@@ -171,6 +179,7 @@ public class TextRequest(
     public val spans: List<TextSpan> = emptyList(),
     public val direction: TextDirection = TextDirection.AUTO,
     public val reportBreaks: Boolean = false,
+    public val breakWords: Boolean = false,
 ) {
     public val weight: Int = clampWeight(weight)
 
@@ -180,7 +189,7 @@ public class TextRequest(
     override fun equals(other: Any?): Boolean =
         other is TextRequest && text == other.text && size.equals(other.size) && maxWidth.equals(other.maxWidth) &&
             weight == other.weight && spans == other.spans && direction == other.direction &&
-            reportBreaks == other.reportBreaks
+            reportBreaks == other.reportBreaks && breakWords == other.breakWords
 
     override fun hashCode(): Int {
         var result = text.hashCode()
@@ -190,12 +199,13 @@ public class TextRequest(
         result = 31 * result + spans.hashCode()
         result = 31 * result + direction.hashCode()
         result = 31 * result + reportBreaks.hashCode()
+        result = 31 * result + breakWords.hashCode()
         return result
     }
 
     override fun toString(): String =
         "TextRequest(text=$text, size=$size, maxWidth=$maxWidth, weight=$weight, spans=$spans, " +
-            "direction=$direction, reportBreaks=$reportBreaks)"
+            "direction=$direction, reportBreaks=$reportBreaks, breakWords=$breakWords)"
 }
 
 /**
@@ -239,6 +249,9 @@ public class TextMeasurement(
  * @property baseline distance from the top of the text box to this line's baseline.
  * @property rtl true when the line's paragraph runs right to left. Renderers draw the line in that
  *   direction; its box is the same either way.
+ * @property hyphen true when the line ends inside a word broken by [TextRequest.breakWords]:
+ *   renderers draw a hyphen (U+002D) after the line's text, in the request's base weight, and
+ *   [width] includes the hyphen.
  */
 @MerfolkPreview
 public class Line(
@@ -249,11 +262,12 @@ public class Line(
     public val descent: Double,
     public val baseline: Double,
     public val rtl: Boolean = false,
+    public val hyphen: Boolean = false,
 ) {
     override fun equals(other: Any?): Boolean =
         other is Line && start == other.start && end == other.end && width.equals(other.width) &&
             ascent.equals(other.ascent) && descent.equals(other.descent) && baseline.equals(other.baseline) &&
-            rtl == other.rtl
+            rtl == other.rtl && hyphen == other.hyphen
 
     override fun hashCode(): Int {
         var result = start
@@ -263,11 +277,12 @@ public class Line(
         result = 31 * result + descent.hashCode()
         result = 31 * result + baseline.hashCode()
         result = 31 * result + rtl.hashCode()
+        result = 31 * result + hyphen.hashCode()
         return result
     }
 
     override fun toString(): String =
-        "Line(start=$start, end=$end, width=$width, ascent=$ascent, descent=$descent, baseline=$baseline, rtl=$rtl)"
+        "Line(start=$start, end=$end, width=$width, ascent=$ascent, descent=$descent, baseline=$baseline, rtl=$rtl, hyphen=$hyphen)"
 }
 
 /**

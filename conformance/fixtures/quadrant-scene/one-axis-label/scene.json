@@ -1,0 +1,658 @@
+{
+  "elements": [
+    {
+      "accessibilityLabel": "A, x 0.25, y 0.75",
+      "accessibilityOrder": 4,
+      "bounds": {
+        "height": 25.000,
+        "width": 10.000,
+        "x": 142.000,
+        "y": 116.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 25.000,
+          "width": 10.000,
+          "x": 142.000,
+          "y": 116.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "point:0",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 71,
+        "endColumn": 18,
+        "endLine": 4,
+        "start": 56,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "accessibilityLabel": "x-axis: Only left",
+      "accessibilityOrder": 0,
+      "bounds": {
+        "height": 20.000,
+        "width": 81.600,
+        "x": 31.000,
+        "y": 479.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 20.000,
+          "width": 81.600,
+          "x": 31.000,
+          "y": 479.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "axis:x",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 0,
+        "endColumn": 1,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "accessibilityLabel": "y-axis: Only bottom",
+      "accessibilityOrder": 1,
+      "bounds": {
+        "height": 100.800,
+        "width": 20.000,
+        "x": 5.000,
+        "y": 368.200
+      },
+      "hitShape": {
+        "box": {
+          "height": 100.800,
+          "width": 20.000,
+          "x": 5.000,
+          "y": 368.200
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "axis:y",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 0,
+        "endColumn": 1,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "accessibilityLabel": "Quadrant 1",
+      "accessibilityOrder": 2,
+      "bounds": {
+        "height": 232.000,
+        "width": 232.000,
+        "x": 263.000,
+        "y": 5.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 232.000,
+          "width": 232.000,
+          "x": 263.000,
+          "y": 5.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "quadrant:1",
+      "kind": "cluster",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 0,
+        "endColumn": 1,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "accessibilityLabel": "Quadrant 2",
+      "accessibilityOrder": 3,
+      "bounds": {
+        "height": 232.000,
+        "width": 232.000,
+        "x": 31.000,
+        "y": 5.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 232.000,
+          "width": 232.000,
+          "x": 31.000,
+          "y": 5.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "quadrant:2",
+      "kind": "cluster",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 0,
+        "endColumn": 1,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "accessibilityLabel": "Quadrant 3",
+      "accessibilityOrder": 5,
+      "bounds": {
+        "height": 232.000,
+        "width": 232.000,
+        "x": 31.000,
+        "y": 237.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 232.000,
+          "width": 232.000,
+          "x": 31.000,
+          "y": 237.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "quadrant:3",
+      "kind": "cluster",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 0,
+        "endColumn": 1,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "accessibilityLabel": "Quadrant 4",
+      "accessibilityOrder": 6,
+      "bounds": {
+        "height": 232.000,
+        "width": 232.000,
+        "x": 263.000,
+        "y": 237.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 232.000,
+          "width": 232.000,
+          "x": 263.000,
+          "y": 237.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "quadrant:4",
+      "kind": "cluster",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 0,
+        "endColumn": 1,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    }
+  ],
+  "height": 500.000,
+  "ops": [
+    {
+      "element": "quadrant:1",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "quadrant1Fill"
+          },
+          "height": 232.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 232.000,
+          "x": 263.000,
+          "y": 5.000
+        }
+      ]
+    },
+    {
+      "element": "quadrant:2",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "quadrant2Fill"
+          },
+          "height": 232.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 232.000,
+          "x": 31.000,
+          "y": 5.000
+        }
+      ]
+    },
+    {
+      "element": "quadrant:3",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "quadrant3Fill"
+          },
+          "height": 232.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 232.000,
+          "x": 31.000,
+          "y": 237.000
+        }
+      ]
+    },
+    {
+      "element": "quadrant:4",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "quadrant4Fill"
+          },
+          "height": 232.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 232.000,
+          "x": 263.000,
+          "y": 237.000
+        }
+      ]
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 30.000,
+          "y": 5.000
+        },
+        {
+          "cmd": "L",
+          "x": 496.000,
+          "y": 5.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "quadrantExternalBorderStrokeFill"
+        },
+        "dash": [],
+        "width": 2.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 495.000,
+          "y": 6.000
+        },
+        {
+          "cmd": "L",
+          "x": 495.000,
+          "y": 468.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "quadrantExternalBorderStrokeFill"
+        },
+        "dash": [],
+        "width": 2.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 30.000,
+          "y": 469.000
+        },
+        {
+          "cmd": "L",
+          "x": 496.000,
+          "y": 469.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "quadrantExternalBorderStrokeFill"
+        },
+        "dash": [],
+        "width": 2.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 31.000,
+          "y": 6.000
+        },
+        {
+          "cmd": "L",
+          "x": 31.000,
+          "y": 468.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "quadrantExternalBorderStrokeFill"
+        },
+        "dash": [],
+        "width": 2.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 263.000,
+          "y": 6.000
+        },
+        {
+          "cmd": "L",
+          "x": 263.000,
+          "y": 468.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "quadrantInternalBorderStrokeFill"
+        },
+        "dash": [],
+        "width": 1.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 32.000,
+          "y": 237.000
+        },
+        {
+          "cmd": "L",
+          "x": 494.000,
+          "y": 237.000
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "quadrantInternalBorderStrokeFill"
+        },
+        "dash": [],
+        "width": 1.000
+      }
+    },
+    {
+      "element": "point:0",
+      "op": "group",
+      "ops": [
+        {
+          "centerX": 147.000,
+          "centerY": 121.000,
+          "fill": {
+            "token": "quadrantPointFill"
+          },
+          "op": "ellipse",
+          "radiusX": 5.000,
+          "radiusY": 5.000,
+          "stroke": null
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 7.200,
+            "x": 143.400,
+            "y": 126.000
+          },
+          "color": {
+            "token": "quadrantPointTextFill"
+          },
+          "lines": [
+            {
+              "baseline": 135.600,
+              "end": 1,
+              "start": 0,
+              "width": 7.200,
+              "x": 143.400
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "A",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "axis:x",
+      "op": "group",
+      "ops": [
+        {
+          "box": {
+            "height": 20.000,
+            "width": 81.600,
+            "x": 31.000,
+            "y": 479.000
+          },
+          "color": {
+            "token": "quadrantXAxisTextFill"
+          },
+          "lines": [
+            {
+              "baseline": 491.800,
+              "end": 9,
+              "start": 0,
+              "width": 81.600,
+              "x": 31.000
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "Only left",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "axis:y",
+      "op": "group",
+      "ops": [
+        {
+          "box": {
+            "height": 20.000,
+            "width": 100.800,
+            "x": -35.400,
+            "y": 408.600
+          },
+          "color": {
+            "token": "quadrantYAxisTextFill"
+          },
+          "lines": [
+            {
+              "baseline": 421.400,
+              "end": 11,
+              "start": 0,
+              "width": 100.800,
+              "x": -35.400
+            }
+          ],
+          "op": "text",
+          "rotation": {
+            "degrees": -90.000,
+            "x": 15.000,
+            "y": 418.600
+          },
+          "size": 16.000,
+          "text": "Only bottom",
+          "weight": 400
+        }
+      ]
+    }
+  ],
+  "palettes": {
+    "dark": {
+      "background": "#333333ff",
+      "bkgColorArray[0]": "#1e1a2eff",
+      "bkgColorArray[10]": "#1e1a2eff",
+      "bkgColorArray[11]": "#1e1a2eff",
+      "bkgColorArray[1]": "#1e1a2eff",
+      "bkgColorArray[2]": "#1e1a2eff",
+      "bkgColorArray[3]": "#1e1a2eff",
+      "bkgColorArray[4]": "#1e1a2eff",
+      "bkgColorArray[5]": "#1e1a2eff",
+      "bkgColorArray[6]": "#1e1a2eff",
+      "bkgColorArray[7]": "#1e1a2eff",
+      "bkgColorArray[8]": "#1e1a2eff",
+      "bkgColorArray[9]": "#1e1a2eff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#1e1a2eff",
+      "edgeLabelBackground": "#474949ff",
+      "erEdgeLabelBackground": "#16141fff",
+      "lineColor": "#ccccccff",
+      "mainBkg": "#111113ff",
+      "nodeBorder": "#ffffffff",
+      "nodeTextColor": "#e0dfdfff",
+      "quadrant1Fill": "#1f2020ff",
+      "quadrant1TextFill": "#e0dfdfff",
+      "quadrant2Fill": "#242525ff",
+      "quadrant2TextFill": "#dbdadaff",
+      "quadrant3Fill": "#292a2aff",
+      "quadrant3TextFill": "#d6d5d5ff",
+      "quadrant4Fill": "#2e2f2fff",
+      "quadrant4TextFill": "#d1d0d0ff",
+      "quadrantExternalBorderStrokeFill": "#ccccccff",
+      "quadrantInternalBorderStrokeFill": "#ccccccff",
+      "quadrantPointFill": "#ccccccff",
+      "quadrantPointStroke": "#00000000",
+      "quadrantPointTextFill": "#e0dfdfff",
+      "quadrantTitleFill": "#e0dfdfff",
+      "quadrantXAxisTextFill": "#e0dfdfff",
+      "quadrantYAxisTextFill": "#e0dfdfff",
+      "shadowColor": "#0000003d",
+      "titleColor": "#dfe0e0ff"
+    },
+    "light": {
+      "background": "#ffffffff",
+      "bkgColorArray[0]": "#fdf4ffff",
+      "bkgColorArray[10]": "#f0f9ffff",
+      "bkgColorArray[11]": "#fff1f2ff",
+      "bkgColorArray[1]": "#f0fdfaff",
+      "bkgColorArray[2]": "#fff7edff",
+      "bkgColorArray[3]": "#ecfeffff",
+      "bkgColorArray[4]": "#f0fdf4ff",
+      "bkgColorArray[5]": "#f5f3ffff",
+      "bkgColorArray[6]": "#fef2f2ff",
+      "bkgColorArray[7]": "#fefce8ff",
+      "bkgColorArray[8]": "#eef2ffff",
+      "bkgColorArray[9]": "#f7fee7ff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#f9f9fbff",
+      "edgeLabelBackground": "#ccccccff",
+      "erEdgeLabelBackground": "#ffffffff",
+      "lineColor": "#000000ff",
+      "mainBkg": "#ffffffff",
+      "nodeBorder": "#28253dff",
+      "nodeTextColor": "#28253dff",
+      "quadrant1Fill": "#ececfeff",
+      "quadrant1TextFill": "#28253dff",
+      "quadrant2Fill": "#f1f1ffff",
+      "quadrant2TextFill": "#232038ff",
+      "quadrant3Fill": "#f6f6ffff",
+      "quadrant3TextFill": "#1e1b33ff",
+      "quadrant4Fill": "#fbfbffff",
+      "quadrant4TextFill": "#19162eff",
+      "quadrantExternalBorderStrokeFill": "#171717ff",
+      "quadrantInternalBorderStrokeFill": "#171717ff",
+      "quadrantPointFill": "#28253dff",
+      "quadrantPointStroke": "#00000000",
+      "quadrantPointTextFill": "#28253dff",
+      "quadrantTitleFill": "#28253dff",
+      "quadrantXAxisTextFill": "#28253dff",
+      "quadrantYAxisTextFill": "#28253dff",
+      "shadowColor": "#0000000f",
+      "titleColor": "#000000ff"
+    }
+  },
+  "report": {
+    "adaptations": [],
+    "measurerFallback": false
+  },
+  "width": 500.000
+}

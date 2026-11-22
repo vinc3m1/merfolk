@@ -70,6 +70,8 @@ internal object Fixtures {
      * [mermaid] is Mermaid 12.2.0's verdict on `source.mmd` ("accept" or "reject"); [mermaidException]
      * explains why strict mode disagrees with it on purpose. [pendingReason] is, per language in
      * [pendingIn], why a pending `mermaidDb` fixture fails there (one of [MermaidOracle.CATEGORIES]).
+     * [now] is the host's clock (milliseconds of local wall-clock time) given to every scene, or null
+     * for none.
      */
     class Fixture(
         val name: String,
@@ -80,6 +82,7 @@ internal object Fixtures {
         val mermaidException: String?,
         val limits: Limits,
         val pendingReason: Map<String, String>,
+        val now: Double? = null,
     )
 
     enum class Outcome { PASSED, FAILED, PENDING, PENDING_BUT_PASSED }
@@ -124,7 +127,14 @@ internal object Fixtures {
                 if (language !in pendingReason) throw JsonException("pendingIn $language without pendingReason.$language")
             }
         }
-        return Fixture(name, dir, stages, pendingIn, mermaid, mermaidException, readLimits(meta.members["limits"]), pendingReason)
+        return Fixture(name, dir, stages, pendingIn, mermaid, mermaidException, readLimits(meta.members["limits"]), pendingReason, readNow(meta.members["now"]))
+    }
+
+    /** `"now": 1715862896789`: the clock for the scenes, an integer number of milliseconds. */
+    private fun readNow(value: JsonValue?): Double? {
+        if (value == null) return null
+        val ms = (value as? JsonNumber)?.token?.toLongOrNull() ?: throw JsonException("now must be an integer number of milliseconds")
+        return ms.toDouble()
     }
 
     private fun optionalString(meta: JsonObject, key: String): String? {
@@ -269,7 +279,7 @@ internal object Fixtures {
     private fun sceneJson(fixture: Fixture): JsonValue {
         val model = parseSource(fixture).lenient.model ?: throw IllegalStateException("source.mmd has no model")
         if (model is FlowchartModel) return SceneJson.scene(uniqueIds(SceneBuilder.build(plan(fixture), Theme.NEO_LITE)))
-        val result = Merfolk(fixture.limits).scene(model, TestTextMeasurer())
+        val result = Merfolk(fixture.limits).scene(model, TestTextMeasurer(), now = fixture.now)
         val scene = result.scene ?: throw IllegalStateException("no scene: ${result.diagnostics}")
         return SceneJson.scene(uniqueIds(scene))
     }
@@ -289,7 +299,7 @@ internal object Fixtures {
      */
     private fun sceneDiagnosticsJson(fixture: Fixture): JsonValue {
         val model = parseSource(fixture).lenient.model ?: throw IllegalStateException("source.mmd has no model")
-        val result = Merfolk(fixture.limits).scene(model, TestTextMeasurer())
+        val result = Merfolk(fixture.limits).scene(model, TestTextMeasurer(), now = fixture.now)
         return JsonObject(mapOf("scene" to JsonBool(result.scene != null), "diagnostics" to diagnosticsJson(result.diagnostics)))
     }
 
@@ -593,7 +603,7 @@ internal object Fixtures {
      */
     private fun familyAdaptJson(fixture: Fixture, model: DiagramModel): JsonValue = JsonArray(
         readViewports(fixture).map { case ->
-            val result = Merfolk(fixture.limits).scene(model, TestTextMeasurer(), viewport = case.viewport, policy = case.policy, prior = case.prior)
+            val result = Merfolk(fixture.limits).scene(model, TestTextMeasurer(), viewport = case.viewport, policy = case.policy, prior = case.prior, now = fixture.now)
             val scene = result.scene ?: throw IllegalStateException("no scene: ${result.diagnostics}")
             JsonObject(
                 mapOf(
@@ -900,10 +910,15 @@ internal object Fixtures {
             is JsonBool -> value.value
             else -> throw JsonException("request.json: breaks must be a boolean")
         }
-        return TextRequest(text, size, maxWidth, weight, spans, direction, breaks)
+        val breakWords = when (val value = json.members["breakWords"]) {
+            null -> false
+            is JsonBool -> value.value
+            else -> throw JsonException("request.json: breakWords must be a boolean")
+        }
+        return TextRequest(text, size, maxWidth, weight, spans, direction, breaks, breakWords)
     }
 
-    private val REQUEST_KEYS = setOf("text", "size", "maxWidth", "weight", "spans", "direction", "breaks")
+    private val REQUEST_KEYS = setOf("text", "size", "maxWidth", "weight", "spans", "direction", "breaks", "breakWords")
     private val SPAN_KEYS = setOf("start", "end", "weight", "italic", "role")
 
     /** A list of spans, each `{"start", "end", "weight", "italic", "role"}`; the last three default to 400, false and "body". */
@@ -956,6 +971,7 @@ internal object Fixtures {
                 l["descent"] = Json.decimal(line.descent)
                 l["baseline"] = Json.decimal(line.baseline)
                 if (line.rtl) l["rtl"] = JsonBool(true)
+                if (line.hyphen) l["hyphen"] = JsonBool(true)
                 JsonObject(l)
             },
         )

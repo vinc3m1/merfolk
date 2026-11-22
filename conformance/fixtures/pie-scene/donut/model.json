@@ -1,0 +1,111 @@
+{
+  "model": {
+    "donutHole": "0.4",
+    "sections": [
+      {
+        "elementId": "node:Sleep",
+        "label": "Sleep",
+        "range": {
+          "end": 89,
+          "endColumn": 14,
+          "endLine": 7,
+          "start": 78,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "value": "20"
+      },
+      {
+        "elementId": "node:Eat",
+        "label": "Eat",
+        "range": {
+          "end": 100,
+          "endColumn": 11,
+          "endLine": 8,
+          "start": 92,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "value": "3"
+      },
+      {
+        "elementId": "node:Roam",
+        "label": "Roam",
+        "range": {
+          "end": 112,
+          "endColumn": 12,
+          "endLine": 9,
+          "start": 103,
+          "startColumn": 3,
+          "startLine": 9
+        },
+        "value": "1"
+      }
+    ],
+    "showData": false,
+    "title": "What Koalas Do In A Day",
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 45,
+        "endColumn": 4,
+        "endLine": 6,
+        "start": 42,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 76,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 46,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 90,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 78,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 101,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 92,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 113,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 103,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    }
+  ]
+}

@@ -95,6 +95,14 @@ public final class MermaidUIView: UIView {
         didSet { if adaptation != oldValue { restartRender() } }
     }
 
+    /// The time a Gantt chart's today line marks, read in the device's time zone; nil, the default,
+    /// for no today line (``MermaidLayoutTarget/withClock(_:timeZone:)``). merfolk never reads the
+    /// clock: set a new time to move the line. Changing it renders a Gantt chart again; other diagrams
+    /// ignore it.
+    public var now: Date? {
+        didSet { if now != oldValue { submit() } }
+    }
+
     /// Pinch and double-tap zoom, and the VoiceOver zoom actions. Panning a diagram wider than the
     /// view works either way. Turning it off returns to the initial fit. Default true.
     public var isZoomEnabled = true {
@@ -183,8 +191,9 @@ public final class MermaidUIView: UIView {
     /// The scrolling parent whose scrolling moves the pinned header, and its observation.
     private weak var observedScroll: UIScrollView?
     private var scrollObservation: NSKeyValueObservation?
-    /// Where the pinned header was last drawn: its shift in diagram points, and the top of what shows.
+    /// Where the pinned header and column were last drawn: their shifts in diagram points.
     private var stickyShift: CGFloat = 0
+    private var stickyColumnShift: CGFloat = 0
 
     /// The one render in flight, if any.
     private var task: Task<Void, Never>?
@@ -295,9 +304,9 @@ public final class MermaidUIView: UIView {
 
     /// What the view's width asks of the layout, or nil while an adaptive layout waits for a width.
     private var target: MermaidLayoutTarget? {
-        if adaptation == .asAuthored { return .asAuthored }
+        if adaptation == .asAuthored { return MermaidLayoutTarget.asAuthored.withClock(now) }
         guard let availableWidth else { return nil }
-        return .of(width: availableWidth, adaptation: adaptation, minimumTextSize: Double(minimumTextSize))
+        return MermaidLayoutTarget.of(width: availableWidth, adaptation: adaptation, minimumTextSize: Double(minimumTextSize)).withClock(now)
     }
 
     /// The width the layout is planned for is now `width`: a new width class re-plans at once, so a
@@ -446,7 +455,7 @@ public final class MermaidUIView: UIView {
         }
     }
 
-    // MARK: The pinned participant row
+    // MARK: The pinned participant row, axis and task names
 
     /// Watches the nearest scrolling parent, so the pinned header follows its scrolling.
     private func observeScrollingParent() {
@@ -475,29 +484,54 @@ public final class MermaidUIView: UIView {
         return top
     }
 
-    /// Shows the pinned header where it belongs now: hidden while the diagram's own participant row is
-    /// in sight, else drawn at the top of what shows (``StickyHeaderView``).
+    /// The left of what shows of the view, in its own points: above 0 once a scrolling parent (or the
+    /// window) has moved part of it out of sight sideways.
+    private func visibleLeft() -> CGFloat {
+        var left: CGFloat = 0
+        var v = superview
+        while let s = v {
+            if s is UIScrollView || s === window {
+                let r = s.convert(s.bounds, to: self)
+                if r.minX > left { left = r.minX }
+            }
+            v = s.superview
+        }
+        return left
+    }
+
+    /// Shows the pinned header and column where they belong now: hidden while the diagram's own
+    /// participant row (or axis) and task names are in sight, else drawn at the top and the left of what
+    /// shows (``StickyHeaderView``).
     func updateStickyHeader() {
         stickyView.frame = bounds
-        guard let d = diagram, d.hasStickyHeader, let fit = diagramFit() else {
+        guard let d = diagram, d.hasStickyHeader || d.hasStickyColumn, let fit = diagramFit() else {
             if !stickyView.isHidden { stickyView.isHidden = true }
             return
         }
         let shift = renderer.stickyShift(d, fit: fit, visibleTop: visibleTop())
-        if shift <= 0 {
+        let columnShift = d.hasStickyColumn ? renderer.stickyColumnShift(d, fit: fit, visibleLeft: visibleLeft()) : 0
+        stickyShift = shift
+        stickyColumnShift = columnShift
+        if shift <= 0 && columnShift <= 0 {
             if !stickyView.isHidden { stickyView.isHidden = true }
-            stickyShift = 0
             return
         }
         stickyView.isHidden = false
-        stickyShift = shift
         stickyView.setNeedsDisplay()
     }
 
-    /// Draws the pinned header into the overlay's `context` (the view's own points).
+    /// Draws the pinned header, then the pinned column and its corner, into the overlay's `context`
+    /// (the view's own points).
     fileprivate func drawStickyHeader(in context: CGContext) {
-        guard let d = diagram, let fit = diagramFit(), stickyShift > 0 else { return }
-        renderer.drawStickyHeader(d, in: context, style: style, dark: isDark, fit: fit, shift: stickyShift, width: bounds.width)
+        guard let d = diagram, let fit = diagramFit() else { return }
+        if stickyShift > 0 {
+            renderer.drawStickyHeader(d, in: context, style: style, dark: isDark, fit: fit, shift: stickyShift, width: bounds.width)
+        }
+        if stickyColumnShift > 0 {
+            renderer.drawStickyColumn(
+                d, in: context, style: style, dark: isDark, fit: fit, shift: stickyColumnShift, headerShift: stickyShift, height: bounds.height
+            )
+        }
     }
 
     /// The zoom options changed: a new rest scale and intrinsic size; no layout of the diagram.
@@ -808,8 +842,9 @@ final class MermaidAccessibilityElement: UIAccessibilityElement {
     }
 }
 
-/// The overlay that draws a sequence diagram's pinned participant row over the scrolling diagram. It
-/// takes no touches and is not an accessibility element: the row it repeats is in the diagram.
+/// The overlay that draws a sequence diagram's pinned participant row (a Gantt chart's pinned axis and
+/// task names) over the scrolling diagram. It takes no touches and is not an accessibility element:
+/// what it repeats is in the diagram.
 final class StickyHeaderView: UIView {
     weak var owner: MermaidUIView?
 

@@ -1,0 +1,13 @@
+{
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "ash",
+      "value": "60.67"
+    },
+    {
+      "label": "bat",
+      "value": "40"
+    }
+  ]
+}

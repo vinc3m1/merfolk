@@ -1,0 +1,82 @@
+{
+  "branches": [
+    {
+      "head": "generated-4",
+      "name": "main"
+    },
+    {
+      "head": "D",
+      "name": "release/1.0.0"
+    },
+    {
+      "head": "B",
+      "name": "develop"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "A",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "B",
+      "message": "",
+      "parents": [
+        "A"
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "release/1.0.0",
+      "id": "C",
+      "message": "",
+      "parents": [
+        "B"
+      ],
+      "seq": 2,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "release/1.0.0",
+      "id": "D",
+      "message": "",
+      "parents": [
+        "C"
+      ],
+      "seq": 3,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "generated-4",
+      "message": "merged branch release/1.0.0 into main",
+      "parents": [
+        "A",
+        "D"
+      ],
+      "seq": 4,
+      "tags": [
+        "v1.0.0"
+      ],
+      "type": "MERGE"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "develop",
+  "diagramType": "gitGraph",
+  "direction": "BT",
+  "head": "B"
+}

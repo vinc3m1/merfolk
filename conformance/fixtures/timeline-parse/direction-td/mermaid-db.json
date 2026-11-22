@@ -1,0 +1,21 @@
+{
+  "diagramType": "timeline",
+  "direction": "TD",
+  "sections": [],
+  "tasks": [
+    {
+      "events": [
+        "a"
+      ],
+      "section": "",
+      "task": "2020 "
+    },
+    {
+      "events": [
+        "b"
+      ],
+      "section": "",
+      "task": "2021 "
+    }
+  ]
+}

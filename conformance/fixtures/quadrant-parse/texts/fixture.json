@@ -1,0 +1,12 @@
+{
+  "description": "Quoted and Markdown strings, punctuation, entities and non-ASCII text; an arrow with nothing after it leaves ' ⟶' on the left label.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

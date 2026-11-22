@@ -1,0 +1,973 @@
+{
+  "elements": [
+    {
+      "accessibilityLabel": "Goalkeeper, 13% (2)",
+      "accessibilityOrder": 0,
+      "bounds": {
+        "height": 185.000,
+        "width": 137.482,
+        "x": 349.000,
+        "y": 40.000
+      },
+      "hitShape": {
+        "points": [
+          {
+            "x": 349.000,
+            "y": 40.000
+          },
+          {
+            "x": 366.196,
+            "y": 40.801
+          },
+          {
+            "x": 383.243,
+            "y": 43.197
+          },
+          {
+            "x": 399.993,
+            "y": 47.167
+          },
+          {
+            "x": 416.302,
+            "y": 52.676
+          },
+          {
+            "x": 432.028,
+            "y": 59.678
+          },
+          {
+            "x": 447.035,
+            "y": 68.111
+          },
+          {
+            "x": 461.193,
+            "y": 77.903
+          },
+          {
+            "x": 474.380,
+            "y": 88.968
+          },
+          {
+            "x": 486.482,
+            "y": 101.211
+          },
+          {
+            "x": 349.000,
+            "y": 225.000
+          }
+        ],
+        "type": "polygon"
+      },
+      "id": "node:Goalkeeper",
+      "kind": "node",
+      "labelBounds": {
+        "height": 22.150,
+        "width": 124.500,
+        "x": 17.500,
+        "y": 191.500
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 69,
+        "endColumn": 18,
+        "endLine": 7,
+        "start": 54,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "accessibilityLabel": "Back, 53% (8)",
+      "accessibilityOrder": 1,
+      "bounds": {
+        "height": 308.786,
+        "width": 345.115,
+        "x": 188.785,
+        "y": 101.211
+      },
+      "hitShape": {
+        "points": [
+          {
+            "x": 486.482,
+            "y": 101.211
+          },
+          {
+            "x": 497.686,
+            "y": 114.921
+          },
+          {
+            "x": 507.528,
+            "y": 129.639
+          },
+          {
+            "x": 515.919,
+            "y": 145.231
+          },
+          {
+            "x": 522.780,
+            "y": 161.553
+          },
+          {
+            "x": 528.049,
+            "y": 178.456
+          },
+          {
+            "x": 531.679,
+            "y": 195.786
+          },
+          {
+            "x": 533.635,
+            "y": 213.384
+          },
+          {
+            "x": 533.900,
+            "y": 231.088
+          },
+          {
+            "x": 532.471,
+            "y": 248.736
+          },
+          {
+            "x": 529.362,
+            "y": 266.166
+          },
+          {
+            "x": 524.600,
+            "y": 283.220
+          },
+          {
+            "x": 518.230,
+            "y": 299.740
+          },
+          {
+            "x": 510.310,
+            "y": 315.576
+          },
+          {
+            "x": 500.913,
+            "y": 330.582
+          },
+          {
+            "x": 490.123,
+            "y": 344.621
+          },
+          {
+            "x": 478.042,
+            "y": 357.564
+          },
+          {
+            "x": 464.778,
+            "y": 369.293
+          },
+          {
+            "x": 450.454,
+            "y": 379.700
+          },
+          {
+            "x": 435.200,
+            "y": 388.690
+          },
+          {
+            "x": 419.157,
+            "y": 396.181
+          },
+          {
+            "x": 402.471,
+            "y": 402.104
+          },
+          {
+            "x": 385.295,
+            "y": 406.405
+          },
+          {
+            "x": 367.787,
+            "y": 409.044
+          },
+          {
+            "x": 350.107,
+            "y": 409.997
+          },
+          {
+            "x": 332.417,
+            "y": 409.255
+          },
+          {
+            "x": 314.878,
+            "y": 406.826
+          },
+          {
+            "x": 297.652,
+            "y": 402.731
+          },
+          {
+            "x": 280.897,
+            "y": 397.009
+          },
+          {
+            "x": 264.765,
+            "y": 389.710
+          },
+          {
+            "x": 249.405,
+            "y": 380.903
+          },
+          {
+            "x": 234.957,
+            "y": 370.668
+          },
+          {
+            "x": 221.554,
+            "y": 359.099
+          },
+          {
+            "x": 209.318,
+            "y": 346.301
+          },
+          {
+            "x": 198.362,
+            "y": 332.392
+          },
+          {
+            "x": 188.785,
+            "y": 317.500
+          },
+          {
+            "x": 349.000,
+            "y": 225.000
+          }
+        ],
+        "type": "polygon"
+      },
+      "id": "node:Back",
+      "kind": "node",
+      "labelBounds": {
+        "height": 22.150,
+        "width": 63.300,
+        "x": 17.500,
+        "y": 213.500
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 81,
+        "endColumn": 12,
+        "endLine": 8,
+        "start": 72,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "accessibilityLabel": "Midfielder, 33% (5)",
+      "accessibilityOrder": 2,
+      "bounds": {
+        "height": 277.500,
+        "width": 184.790,
+        "x": 164.210,
+        "y": 40.000
+      },
+      "hitShape": {
+        "points": [
+          {
+            "x": 188.785,
+            "y": 317.500
+          },
+          {
+            "x": 180.718,
+            "y": 301.852
+          },
+          {
+            "x": 174.175,
+            "y": 285.508
+          },
+          {
+            "x": 169.215,
+            "y": 268.615
+          },
+          {
+            "x": 165.883,
+            "y": 251.328
+          },
+          {
+            "x": 164.210,
+            "y": 233.803
+          },
+          {
+            "x": 164.210,
+            "y": 216.197
+          },
+          {
+            "x": 165.883,
+            "y": 198.672
+          },
+          {
+            "x": 169.215,
+            "y": 181.385
+          },
+          {
+            "x": 174.175,
+            "y": 164.492
+          },
+          {
+            "x": 180.718,
+            "y": 148.148
+          },
+          {
+            "x": 188.785,
+            "y": 132.500
+          },
+          {
+            "x": 198.303,
+            "y": 117.689
+          },
+          {
+            "x": 209.186,
+            "y": 103.851
+          },
+          {
+            "x": 221.335,
+            "y": 91.109
+          },
+          {
+            "x": 234.641,
+            "y": 79.580
+          },
+          {
+            "x": 248.981,
+            "y": 69.368
+          },
+          {
+            "x": 264.228,
+            "y": 60.565
+          },
+          {
+            "x": 280.242,
+            "y": 53.252
+          },
+          {
+            "x": 296.879,
+            "y": 47.494
+          },
+          {
+            "x": 313.989,
+            "y": 43.343
+          },
+          {
+            "x": 331.415,
+            "y": 40.838
+          },
+          {
+            "x": 349.000,
+            "y": 40.000
+          },
+          {
+            "x": 349.000,
+            "y": 225.000
+          }
+        ],
+        "type": "polygon"
+      },
+      "id": "node:Midfielder",
+      "kind": "node",
+      "labelBounds": {
+        "height": 22.150,
+        "width": 124.500,
+        "x": 17.500,
+        "y": 235.500
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 99,
+        "endColumn": 18,
+        "endLine": 9,
+        "start": 84,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    }
+  ],
+  "height": 450.000,
+  "ops": [
+    {
+      "centerX": 349.000,
+      "centerY": 225.000,
+      "fill": null,
+      "op": "ellipse",
+      "radiusX": 186.000,
+      "radiusY": 186.000,
+      "stroke": {
+        "color": {
+          "token": "pieOuterStrokeColor"
+        },
+        "dash": [],
+        "width": 2.000
+      }
+    },
+    {
+      "element": "node:Goalkeeper",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 349.000,
+              "y": 40.000
+            },
+            {
+              "cmd": "C",
+              "x": 424.246,
+              "x1": 374.926,
+              "x2": 400.562,
+              "y": 55.994,
+              "y1": 40.000,
+              "y2": 45.449
+            },
+            {
+              "cmd": "C",
+              "x": 486.482,
+              "x1": 447.931,
+              "x2": 469.134,
+              "y": 101.211,
+              "y1": 66.539,
+              "y2": 81.944
+            },
+            {
+              "cmd": "L",
+              "x": 349.000,
+              "y": 225.000
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "pieSliceFill[0]"
+          },
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "pieSliceStroke"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        }
+      ]
+    },
+    {
+      "element": "node:Back",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 486.482,
+              "y": 101.211
+            },
+            {
+              "cmd": "C",
+              "x": 533.635,
+              "x1": 514.398,
+              "x2": 531.015,
+              "y": 213.384,
+              "y1": 132.215,
+              "y2": 171.746
+            },
+            {
+              "cmd": "C",
+              "x": 500.913,
+              "x1": 536.255,
+              "x2": 524.723,
+              "y": 330.582,
+              "y1": 255.022,
+              "y2": 296.323
+            },
+            {
+              "cmd": "C",
+              "x": 402.471,
+              "x1": 477.102,
+              "x2": 442.411,
+              "y": 402.104,
+              "y1": 364.841,
+              "y2": 390.046
+            },
+            {
+              "cmd": "C",
+              "x": 280.897,
+              "x1": 362.531,
+              "x2": 319.688,
+              "y": 397.009,
+              "y1": 414.163,
+              "y2": 412.367
+            },
+            {
+              "cmd": "C",
+              "x": 188.785,
+              "x1": 242.106,
+              "x2": 209.646,
+              "y": 317.500,
+              "y1": 381.650,
+              "y2": 353.631
+            },
+            {
+              "cmd": "L",
+              "x": 349.000,
+              "y": 225.000
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "pieSliceFill[1]"
+          },
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "pieSliceStroke"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        }
+      ]
+    },
+    {
+      "element": "node:Midfielder",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 188.785,
+              "y": 317.500
+            },
+            {
+              "cmd": "C",
+              "x": 166.811,
+              "x1": 167.038,
+              "x2": 159.258,
+              "y": 192.875,
+              "y1": 279.833,
+              "y2": 235.708
+            },
+            {
+              "cmd": "C",
+              "x": 230.084,
+              "x1": 174.363,
+              "x2": 196.766,
+              "y": 83.282,
+              "y1": 150.042,
+              "y2": 111.239
+            },
+            {
+              "cmd": "C",
+              "x": 349.000,
+              "x1": 263.403,
+              "x2": 305.506,
+              "y": 40.000,
+              "y1": 55.324,
+              "y2": 40.000
+            },
+            {
+              "cmd": "L",
+              "x": 349.000,
+              "y": 225.000
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "pieSliceFill[2]"
+          },
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "pieSliceStroke"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        }
+      ]
+    },
+    {
+      "element": "node:Goalkeeper",
+      "op": "group",
+      "ops": [
+        {
+          "box": {
+            "height": 21.250,
+            "width": 30.600,
+            "x": 390.135,
+            "y": 84.646
+          },
+          "color": {
+            "token": "pieSectionTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 98.246,
+              "end": 3,
+              "start": 0,
+              "width": 30.600,
+              "x": 390.135
+            }
+          ],
+          "op": "text",
+          "size": 17.000,
+          "text": "13%",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "node:Back",
+      "op": "group",
+      "ops": [
+        {
+          "box": {
+            "height": 21.250,
+            "width": 30.600,
+            "x": 415.255,
+            "y": 323.651
+          },
+          "color": {
+            "token": "pieSectionTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 337.251,
+              "end": 3,
+              "start": 0,
+              "width": 30.600,
+              "x": 415.255
+            }
+          ],
+          "op": "text",
+          "size": 17.000,
+          "text": "53%",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "node:Midfielder",
+      "op": "group",
+      "ops": [
+        {
+          "box": {
+            "height": 21.250,
+            "width": 30.600,
+            "x": 213.539,
+            "y": 142.025
+          },
+          "color": {
+            "token": "pieSectionTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 155.625,
+              "end": 3,
+              "start": 0,
+              "width": 30.600,
+              "x": 213.539
+            }
+          ],
+          "op": "text",
+          "size": 17.000,
+          "text": "33%",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "node:Goalkeeper",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "pie1"
+          },
+          "height": 18.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "pie1"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 18.000,
+          "x": 18.000,
+          "y": 192.000
+        },
+        {
+          "box": {
+            "height": 21.250,
+            "width": 102.000,
+            "x": 40.000,
+            "y": 192.400
+          },
+          "color": {
+            "token": "pieLegendTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 206.000,
+              "end": 10,
+              "start": 0,
+              "width": 102.000,
+              "x": 40.000
+            }
+          ],
+          "op": "text",
+          "size": 17.000,
+          "text": "Goalkeeper",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "node:Back",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "pie2"
+          },
+          "height": 18.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "pie2"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 18.000,
+          "x": 18.000,
+          "y": 214.000
+        },
+        {
+          "box": {
+            "height": 21.250,
+            "width": 40.800,
+            "x": 40.000,
+            "y": 214.400
+          },
+          "color": {
+            "token": "pieLegendTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 228.000,
+              "end": 4,
+              "start": 0,
+              "width": 40.800,
+              "x": 40.000
+            }
+          ],
+          "op": "text",
+          "size": 17.000,
+          "text": "Back",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "node:Midfielder",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "pie3"
+          },
+          "height": 18.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "pie3"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 18.000,
+          "x": 18.000,
+          "y": 236.000
+        },
+        {
+          "box": {
+            "height": 21.250,
+            "width": 102.000,
+            "x": 40.000,
+            "y": 236.400
+          },
+          "color": {
+            "token": "pieLegendTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 250.000,
+              "end": 10,
+              "start": 0,
+              "width": 102.000,
+              "x": 40.000
+            }
+          ],
+          "op": "text",
+          "size": 17.000,
+          "text": "Midfielder",
+          "weight": 400
+        }
+      ]
+    }
+  ],
+  "palettes": {
+    "dark": {
+      "background": "#333333ff",
+      "bkgColorArray[0]": "#1e1a2eff",
+      "bkgColorArray[10]": "#1e1a2eff",
+      "bkgColorArray[11]": "#1e1a2eff",
+      "bkgColorArray[1]": "#1e1a2eff",
+      "bkgColorArray[2]": "#1e1a2eff",
+      "bkgColorArray[3]": "#1e1a2eff",
+      "bkgColorArray[4]": "#1e1a2eff",
+      "bkgColorArray[5]": "#1e1a2eff",
+      "bkgColorArray[6]": "#1e1a2eff",
+      "bkgColorArray[7]": "#1e1a2eff",
+      "bkgColorArray[8]": "#1e1a2eff",
+      "bkgColorArray[9]": "#1e1a2eff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#1e1a2eff",
+      "edgeLabelBackground": "#474949ff",
+      "erEdgeLabelBackground": "#16141fff",
+      "lineColor": "#ccccccff",
+      "mainBkg": "#111113ff",
+      "nodeBorder": "#ffffffff",
+      "nodeTextColor": "#e0dfdfff",
+      "pie1": "#f4a8ffff",
+      "pie10": "#bbf451ff",
+      "pie11": "#74d4ffff",
+      "pie12": "#ffa1adff",
+      "pie2": "#46ecd5ff",
+      "pie3": "#ffb86aff",
+      "pie4": "#dab2ffff",
+      "pie5": "#7bf1a8ff",
+      "pie6": "#c4b4ffff",
+      "pie7": "#ffa2a2ff",
+      "pie8": "#ffdf20ff",
+      "pie9": "#a3b3ffff",
+      "pieLegendTextColor": "#ccccccff",
+      "pieOpacity": "#000000b3",
+      "pieOuterStrokeColor": "#000000ff",
+      "pieSectionTextColor": "#28253dff",
+      "pieSliceFill[0]": "#f4a8ffb3",
+      "pieSliceFill[10]": "#74d4ffb3",
+      "pieSliceFill[11]": "#ffa1adb3",
+      "pieSliceFill[1]": "#46ecd5b3",
+      "pieSliceFill[2]": "#ffb86ab3",
+      "pieSliceFill[3]": "#dab2ffb3",
+      "pieSliceFill[4]": "#7bf1a8b3",
+      "pieSliceFill[5]": "#c4b4ffb3",
+      "pieSliceFill[6]": "#ffa2a2b3",
+      "pieSliceFill[7]": "#ffdf20b3",
+      "pieSliceFill[8]": "#a3b3ffb3",
+      "pieSliceFill[9]": "#bbf451b3",
+      "pieSliceStroke": "#000000b3",
+      "pieStrokeColor": "#000000ff",
+      "pieTitleTextColor": "#ccccccff",
+      "shadowColor": "#0000003d",
+      "titleColor": "#dfe0e0ff"
+    },
+    "light": {
+      "background": "#ffffffff",
+      "bkgColorArray[0]": "#fdf4ffff",
+      "bkgColorArray[10]": "#f0f9ffff",
+      "bkgColorArray[11]": "#fff1f2ff",
+      "bkgColorArray[1]": "#f0fdfaff",
+      "bkgColorArray[2]": "#fff7edff",
+      "bkgColorArray[3]": "#ecfeffff",
+      "bkgColorArray[4]": "#f0fdf4ff",
+      "bkgColorArray[5]": "#f5f3ffff",
+      "bkgColorArray[6]": "#fef2f2ff",
+      "bkgColorArray[7]": "#fefce8ff",
+      "bkgColorArray[8]": "#eef2ffff",
+      "bkgColorArray[9]": "#f7fee7ff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#f9f9fbff",
+      "edgeLabelBackground": "#ccccccff",
+      "erEdgeLabelBackground": "#ffffffff",
+      "lineColor": "#000000ff",
+      "mainBkg": "#ffffffff",
+      "nodeBorder": "#28253dff",
+      "nodeTextColor": "#28253dff",
+      "pie1": "#f4a8ffff",
+      "pie10": "#bbf451ff",
+      "pie11": "#74d4ffff",
+      "pie12": "#ffa1adff",
+      "pie2": "#46ecd5ff",
+      "pie3": "#ffb86aff",
+      "pie4": "#dab2ffff",
+      "pie5": "#7bf1a8ff",
+      "pie6": "#c4b4ffff",
+      "pie7": "#ffa2a2ff",
+      "pie8": "#ffdf20ff",
+      "pie9": "#a3b3ffff",
+      "pieLegendTextColor": "#28253dff",
+      "pieOpacity": "#000000b3",
+      "pieOuterStrokeColor": "#000000ff",
+      "pieSectionTextColor": "#28253dff",
+      "pieSliceFill[0]": "#f4a8ffb3",
+      "pieSliceFill[10]": "#74d4ffb3",
+      "pieSliceFill[11]": "#ffa1adb3",
+      "pieSliceFill[1]": "#46ecd5b3",
+      "pieSliceFill[2]": "#ffb86ab3",
+      "pieSliceFill[3]": "#dab2ffb3",
+      "pieSliceFill[4]": "#7bf1a8b3",
+      "pieSliceFill[5]": "#c4b4ffb3",
+      "pieSliceFill[6]": "#ffa2a2b3",
+      "pieSliceFill[7]": "#ffdf20b3",
+      "pieSliceFill[8]": "#a3b3ffb3",
+      "pieSliceFill[9]": "#bbf451b3",
+      "pieSliceStroke": "#000000b3",
+      "pieStrokeColor": "#000000ff",
+      "pieTitleTextColor": "#28253dff",
+      "shadowColor": "#0000000f",
+      "titleColor": "#000000ff"
+    }
+  },
+  "report": {
+    "adaptations": [],
+    "measurerFallback": false
+  },
+  "width": 614.000
+}

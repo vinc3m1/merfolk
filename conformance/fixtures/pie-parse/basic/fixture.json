@@ -1,0 +1,11 @@
+{
+  "description": "A title on the header line and three sections, as the docs write them.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

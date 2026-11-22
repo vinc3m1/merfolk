@@ -1,0 +1,116 @@
+{
+  "model": {
+    "points": [],
+    "quadrants": [
+      "Plan",
+      "Do",
+      "Delegate",
+      "Delete"
+    ],
+    "themeVariables": [
+      {
+        "name": "quadrant1TextFill",
+        "range": {
+          "end": 119,
+          "endColumn": 32,
+          "endLine": 7,
+          "start": 111,
+          "startColumn": 24,
+          "startLine": 7
+        },
+        "value": "ff0000"
+      }
+    ],
+    "type": "quadrant",
+    "xAxisLeft": "Urgent",
+    "xAxisRight": "Not Urgent",
+    "yAxisBottom": "Not Important",
+    "yAxisTop": "Important ❤"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 137,
+        "endColumn": 14,
+        "endLine": 9,
+        "start": 124,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 169,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 138,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 210,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 169,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 228,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 210,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 244,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 228,
+        "startColumn": 1,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 266,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 244,
+        "startColumn": 1,
+        "startLine": 14
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 286,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 266,
+        "startColumn": 1,
+        "startLine": 15
+      }
+    }
+  ]
+}

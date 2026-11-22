@@ -1,0 +1,12 @@
+{
+  "description": "Source themeVariables reach the quadrant tokens; a set quadrantPointFill fills points and outlines them when they have a stroke width.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

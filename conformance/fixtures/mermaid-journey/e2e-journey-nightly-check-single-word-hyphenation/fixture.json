@@ -1,0 +1,9 @@
+{
+  "description": "A single task with one very long unbroken word (\"Supercalifragilisticexpialidocious\") as its actor label, rendered with journey.maxLabelWidth set to 100 — checks that a word with no whitespace to wrap on gets hyphenated instead.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/journey/nightly-check/single-word-hyphenation.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

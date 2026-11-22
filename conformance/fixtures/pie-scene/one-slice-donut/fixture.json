@@ -1,0 +1,11 @@
+{
+  "description": "One section with a hole: a ring, the inner circle drawn the other way.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

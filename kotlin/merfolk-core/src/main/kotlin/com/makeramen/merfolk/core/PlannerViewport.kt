@@ -183,4 +183,23 @@ public object Adaptations {
      * view keeps the top row in sight instead ([Scene.stickyHeader]).
      */
     public const val HIDE_FOOTER: String = "hideFooter"
+
+    /**
+     * A pie chart's legend drawn below the pie (Mermaid's `legendPosition: bottom`) where it was
+     * authored beside it, so the chart is about as wide as the pie alone.
+     */
+    public const val LEGEND_BELOW: String = "legendBelow"
+
+    /**
+     * A Gantt chart drawn for a phone: the task names in a column at the left that the view keeps in
+     * sight while the timeline scrolls sideways ([Scene.stickyColumn]), the time axis at the top
+     * ([Scene.stickyHeader]) and a section's name on a row of its own.
+     */
+    public const val PINNED_COLUMN: String = "pinnedColumn"
+
+    /** A user journey's tasks stacked as cards down the width, each with its face and people, instead of Mermaid's row. */
+    public const val STACK_TASKS: String = "stackTasks"
+
+    /** A quadrant chart drawn as wide as the width class instead of Mermaid's 500 points, its text sizes kept. */
+    public const val FIT_CHART: String = "fitChart"
 }

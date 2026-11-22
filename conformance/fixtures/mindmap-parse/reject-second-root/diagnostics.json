@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1541",
+      "message": "A mindmap has one root: 'other' is not indented more than the root",
+      "range": {
+        "end": 28,
+        "endColumn": 8,
+        "endLine": 4,
+        "start": 23,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1541",
+      "message": "A mindmap has one root: 'other' is not indented more than the root",
+      "range": {
+        "end": 28,
+        "endColumn": 8,
+        "endLine": 4,
+        "start": 23,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ]
+}

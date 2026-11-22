@@ -1,0 +1,104 @@
+{
+  "model": {
+    "axisFormat": "%a %d",
+    "dateFormat": "YYYY-MM-DD",
+    "tasks": [
+      {
+        "elementId": "task:a",
+        "end": "20d",
+        "endTime": 1705968000000,
+        "id": "a",
+        "label": "A ",
+        "order": 0,
+        "range": {
+          "end": 163,
+          "endColumn": 26,
+          "endLine": 11,
+          "start": 142,
+          "startColumn": 5,
+          "startLine": 11
+        },
+        "section": "",
+        "start": "2024-01-03",
+        "startTime": 1704240000000
+      }
+    ],
+    "tickInterval": "1week",
+    "type": "gantt",
+    "weekday": "monday"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 49,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 43,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 75,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 53,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 98,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 79,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 117,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 102,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 138,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 121,
+        "startColumn": 5,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 164,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 142,
+        "startColumn": 5,
+        "startLine": 11
+      }
+    }
+  ]
+}

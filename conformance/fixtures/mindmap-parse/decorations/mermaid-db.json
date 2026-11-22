@@ -1,0 +1,43 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "root",
+      "id": 0,
+      "level": 0,
+      "nodeId": "root",
+      "parent": null,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "A",
+      "id": 1,
+      "level": 2,
+      "nodeId": "A",
+      "parent": 0,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "class": "urgent large",
+      "descr": "A1",
+      "icon": "fa fa-book",
+      "id": 2,
+      "level": 4,
+      "nodeId": "A1",
+      "parent": 1,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "class": "second",
+      "descr": "B",
+      "id": 3,
+      "level": 2,
+      "nodeId": "B",
+      "parent": 0,
+      "section": 1,
+      "type": "DEFAULT"
+    }
+  ]
+}

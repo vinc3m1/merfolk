@@ -1,0 +1,80 @@
+{
+  "diagramType": "quadrantChart",
+  "points": [
+    {
+      "className": "",
+      "radius": 20,
+      "text": "Campaign A",
+      "x": 0.3,
+      "y": 0.6
+    },
+    {
+      "className": "",
+      "color": "#ff0000",
+      "text": "Campaign B",
+      "x": 0.45,
+      "y": 0.23
+    },
+    {
+      "className": "",
+      "strokeColor": "#ff00ff",
+      "text": "Campaign C",
+      "x": 0.57,
+      "y": 0.69
+    },
+    {
+      "className": "",
+      "strokeWidth": "3px",
+      "text": "Campaign D",
+      "x": 0.78,
+      "y": 0.34
+    },
+    {
+      "className": "",
+      "color": "#ff0000",
+      "radius": 20,
+      "strokeColor": "#ff00ff",
+      "strokeWidth": "3px",
+      "text": "Campaign E",
+      "x": 0.4,
+      "y": 0.34
+    },
+    {
+      "className": "",
+      "color": "#ff0000",
+      "radius": 20,
+      "strokeColor": "#ff00ff",
+      "strokeWidth": "3px",
+      "text": "Campaign F",
+      "x": 0.35,
+      "y": 0.78
+    },
+    {
+      "className": "",
+      "color": "#309708",
+      "radius": 20,
+      "strokeColor": "#5060ff",
+      "strokeWidth": "3px",
+      "text": "Campaign G",
+      "x": 0.22,
+      "y": 0.22
+    },
+    {
+      "className": "",
+      "text": "Campaign H",
+      "x": 0.22,
+      "y": 0.44
+    }
+  ],
+  "quadrants": [
+    "We should expand",
+    "Need to promote",
+    "Re-evaluate",
+    "May be improved"
+  ],
+  "title": "Reach and engagement of campaigns",
+  "xAxisLeft": "Reach ⟶",
+  "xAxisRight": "",
+  "yAxisBottom": "Engagement ⟶",
+  "yAxisTop": ""
+}

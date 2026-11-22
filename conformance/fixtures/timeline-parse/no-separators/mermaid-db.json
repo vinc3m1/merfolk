@@ -1,0 +1,17 @@
+{
+  "diagramType": "timeline",
+  "direction": "LR",
+  "sections": [
+    "  named on the next line"
+  ],
+  "tasks": [
+    {
+      "events": [
+        "  next line"
+      ],
+      "section": "",
+      "task": "2020 "
+    }
+  ],
+  "title": "a section b"
+}

@@ -43,7 +43,7 @@ public object SceneText {
                 TextAlign.CENTER -> left + (w - line.width) / 2.0
                 TextAlign.RIGHT -> left + w - line.width
             }
-            lines.add(TextLine(line.start, line.end, x, top + line.baseline, line.width, line.rtl))
+            lines.add(TextLine(line.start, line.end, x, top + line.baseline, line.width, line.rtl, line.hyphen))
         }
         return DrawOp.Text(request.text, request.size, request.weight, color, box, lines, request.spans, request.direction)
     }

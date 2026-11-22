@@ -1,0 +1,9 @@
+{
+  "description": "Vertical gitgraph with rotateCommitLabel: true set via an init block, using long hash-like commit ids to verify commit labels render rotated rather than horizontal.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/pr-check/23-should-render-a-simple-gitgraph-with-rotated-labels-vertical-branch.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

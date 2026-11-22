@@ -21,6 +21,123 @@ enum JsNumber {
         return format(negative, out, n)
     }
 
+    /// JavaScript's `Number(s)` of a string (ECMAScript's StringToNumber): white space around it is
+    /// dropped, empty is 0, `Infinity` with an optional sign, a decimal with an optional sign, point and
+    /// exponent (`5`, `-2.5`, `.5`, `5.`, `1e3`), or `0x`, `0o`, `0b` digits without a sign; anything
+    /// else is NaN. A decimal is handed to the platform's correctly rounded reader in one fixed form
+    /// (`digits.digitsEexponent`), so both cores read the same double.
+    static func parse(_ string: String) -> Double {
+        let s = Array(string.utf16)
+        var a = 0
+        var b = s.count
+        while a < b && CharClasses.isJsSpace(s[a]) { a += 1 }
+        while b > a && CharClasses.isJsSpace(s[b - 1]) { b -= 1 }
+        if a == b { return 0.0 }
+        if b - a > 2 && s[a] == ch("0") {
+            var radix = 0
+            switch s[a + 1] {
+            case ch("x"), ch("X"): radix = 16
+            case ch("o"), ch("O"): radix = 8
+            case ch("b"), ch("B"): radix = 2
+            default: radix = 0
+            }
+            if radix != 0 { return radixInteger(s, a + 2, b, radix) }
+        }
+        var i = a
+        var negative = false
+        if s[i] == ch("+") || s[i] == ch("-") {
+            negative = s[i] == ch("-")
+            i += 1
+        }
+        if b - i == 8 && Array(s[i..<b]) == Array("Infinity".utf16) { return negative ? -Double.infinity : Double.infinity }
+        let intStart = i
+        while i < b && CharClasses.isDigit(s[i]) { i += 1 }
+        let intEnd = i
+        var fracStart = i
+        var fracEnd = i
+        if i < b && s[i] == ch(".") {
+            i += 1
+            fracStart = i
+            while i < b && CharClasses.isDigit(s[i]) { i += 1 }
+            fracEnd = i
+        }
+        if intEnd == intStart && fracEnd == fracStart { return Double.nan }
+        var exponent = 0
+        if i < b && (s[i] == ch("e") || s[i] == ch("E")) {
+            i += 1
+            var expNegative = false
+            if i < b && (s[i] == ch("+") || s[i] == ch("-")) {
+                expNegative = s[i] == ch("-")
+                i += 1
+            }
+            let d = i
+            while i < b && CharClasses.isDigit(s[i]) {
+                // Past 99,999 the value is 0 or infinite whatever the digits; stop counting there.
+                if exponent < 99999 { exponent = exponent * 10 + Int(s[i] - ch("0")) }
+                if exponent > 99999 { exponent = 99999 }
+                i += 1
+            }
+            if i == d { return Double.nan }
+            if expNegative { exponent = -exponent }
+        }
+        if i != b { return Double.nan }
+        var fixed: [UInt16] = []
+        fixed.reserveCapacity(b - a + 12)
+        if intEnd > intStart { fixed.append(contentsOf: s[intStart..<intEnd]) } else { fixed.append(ch("0")) }
+        fixed.append(ch("."))
+        if fracEnd > fracStart { fixed.append(contentsOf: s[fracStart..<fracEnd]) } else { fixed.append(ch("0")) }
+        fixed.append(ch("e"))
+        fixed.append(contentsOf: String(exponent).utf16)
+        let v = Double(utf16String(fixed)) ?? Double.nan
+        return negative ? -v : v
+    }
+
+    /// The digits of `s` from `start` to `end` in `radix` (2, 8 or 16) as a double, rounded once to
+    /// the nearest (ties to even), as JavaScript reads `0x…`; NaN when one is not a digit.
+    private static func radixInteger(_ s: [UInt16], _ start: Int, _ end: Int, _ radix: Int) -> Double {
+        let bitsPerDigit = radix == 16 ? 4 : radix == 8 ? 3 : 1
+        // The significant bits, most significant first: the first 54 kept, then whether any later one is set.
+        var top: Int64 = 0
+        var bits = 0
+        var sticky = false
+        for k in start..<end {
+            let c = s[k]
+            var d = 99
+            if c >= ch("0") && c <= ch("9") {
+                d = Int(c - ch("0"))
+            } else if c >= ch("a") && c <= ch("f") {
+                d = Int(c - ch("a")) + 10
+            } else if c >= ch("A") && c <= ch("F") {
+                d = Int(c - ch("A")) + 10
+            }
+            if d >= radix { return Double.nan }
+            var bit = bitsPerDigit - 1
+            while bit >= 0 {
+                let one = (d >> bit) & 1
+                bit -= 1
+                if bits == 0 && one == 0 { continue }
+                if bits < 54 {
+                    top = top * 2 + Int64(one)
+                } else if one == 1 {
+                    sticky = true
+                }
+                bits += 1
+            }
+        }
+        if bits <= 53 { return Double(top) }
+        // 54 bits kept: the last is the rounding bit.
+        var mantissa = top >> 1
+        let round = (top & 1) == 1
+        if round && (sticky || (mantissa & 1) == 1) { mantissa += 1 }
+        var v = Double(mantissa)
+        var shift = bits - 53
+        while shift > 0 && v != Double.infinity {
+            v *= 2.0
+            shift -= 1
+        }
+        return v
+    }
+
     /// JavaScript's writing of the positive number 0.`digits` × 10^`n` (`digits` with no leading or
     /// trailing zero), negated when `negative`.
     static func format(_ negative: Bool, _ digits: [UInt16], _ n: Int) -> String {

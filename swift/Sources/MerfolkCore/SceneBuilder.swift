@@ -793,7 +793,7 @@ package enum SceneBuilder {
         var lines: [TextLine] = []
         lines.reserveCapacity(measured.lines.count)
         for line in measured.lines {
-            lines.append(TextLine(line.start, line.end, box.x + (box.width - line.width) / 2.0, box.y + line.baseline, line.width, line.rtl))
+            lines.append(TextLine(line.start, line.end, box.x + (box.width - line.width) / 2.0, box.y + line.baseline, line.width, line.rtl, line.hyphen))
         }
         let spans = request?.spans ?? []
         let direction = request?.direction ?? .auto

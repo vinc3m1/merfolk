@@ -14,6 +14,7 @@ import com.makeramen.merfolk.core.FlowCluster
 import com.makeramen.merfolk.core.FlowDirection
 import com.makeramen.merfolk.core.FlowNode
 import com.makeramen.merfolk.core.FlowchartModel
+import com.makeramen.merfolk.core.GanttModel
 import com.makeramen.merfolk.core.HitShape
 import com.makeramen.merfolk.core.LayoutPolicy
 import com.makeramen.merfolk.core.Limits
@@ -24,6 +25,7 @@ import com.makeramen.merfolk.core.PathCommand
 import com.makeramen.merfolk.core.Planner
 import com.makeramen.merfolk.core.Point
 import com.makeramen.merfolk.core.Scene
+import com.makeramen.merfolk.core.Severity
 import com.makeramen.merfolk.core.SourceRange
 import com.makeramen.merfolk.core.Stroke
 import com.makeramen.merfolk.core.TestTextMeasurer
@@ -77,7 +79,7 @@ internal object PipelineCheck {
         if (strictModel != null && strictModel != lenient.model) fail("strict model differs from the lenient model without errors", source)
         lenient.model?.let { model ->
             val authored = scene(source, defaultMerfolk, model, out)
-            val adapted = scene(source, defaultMerfolk, model, out, PHONE, LayoutPolicy.ADAPTIVE, null)
+            val adapted = scene(source, defaultMerfolk, model, out, PHONE, LayoutPolicy.ADAPTIVE, null, FUZZ_NOW)
             if (authored != null && adapted != null && model is FlowchartModel) checkAdapted(source, model, authored, adapted)
             scene(source, defaultMerfolk, model, out, NARROW_STREAMING, LayoutPolicy.ADAPTIVE, AdaptationDecision.FLIPPED)
         }
@@ -173,6 +175,9 @@ internal object PipelineCheck {
     private val PHONE = Viewport(WidthClass.of(358.0))
     private val NARROW_STREAMING = Viewport(WidthClass.of(200.0), streaming = true)
 
+    /** The host clock for the phone scene: 2024-05-16T12:34:56.789, as the Gantt fixtures record. */
+    private const val FUZZ_NOW = 1715862896789.0
+
     /** What the adaptive plan for [PHONE] must keep, against the authored one. */
     private fun checkAdapted(source: String, model: FlowchartModel, authored: Scene, adapted: Scene) {
         val r = adapted.report
@@ -212,14 +217,18 @@ internal object PipelineCheck {
         viewport: Viewport = Viewport.UNBOUNDED,
         policy: LayoutPolicy = LayoutPolicy.AS_AUTHORED,
         prior: AdaptationDecision? = null,
+        now: Double? = null,
     ): Scene? {
-        val result = merfolk.scene(model, TestTextMeasurer(), viewport = viewport, policy = policy, prior = prior)
+        val result = merfolk.scene(model, TestTextMeasurer(), viewport = viewport, policy = policy, prior = prior, now = now)
         for (d in result.diagnostics) {
             if (d.code == DiagnosticCode.INTERNAL_ERROR) fail("scene: internal error: ${d.message}", source)
         }
         val scene = result.scene
-        // A scene comes with no diagnostics.
-        if (scene != null && result.diagnostics.isNotEmpty()) fail("scene: diagnostics ${result.diagnostics} with a scene", source)
+        // A scene comes with no diagnostics, but a Gantt chart Mermaid cannot schedule (MF2521, a warning).
+        if (scene != null && result.diagnostics.any { it.code.code != "MF2521" || it.severity != Severity.WARNING }) {
+            fail("scene: diagnostics ${result.diagnostics} with a scene", source)
+        }
+        if (scene != null) for (d in result.diagnostics) checkRange(source, d.range, "scene: diagnostic ${d.code}")
         if (scene == null) {
             // A diagram too large to lay out is an MF3006 error, not a finding.
             val d = result.diagnostics.singleOrNull()
@@ -261,10 +270,14 @@ internal object PipelineCheck {
                 fail("scene: ${el.id} is outside its cluster $parent", source)
             }
         }
-        // Every top-level op is an element's group; outside flowcharts a text may stand alone (a sequence
-        // diagram's title, which is decoration with no element).
+        // Every top-level op is an element's group; outside flowcharts a text, an ellipse or a path may
+        // stand alone (decoration with no element: a sequence diagram's, pie chart's title, a pie chart's
+        // outer circle, a journey's timeline arrow, a quadrant chart's borders), and a Gantt chart's grid,
+        // axis, excluded days, today line, title and the bands of Mermaid's section '' are decoration too.
+        val gantt = model is GanttModel
         for (op in scene.ops) {
-            if (flow == null && op is DrawOp.Text) continue
+            if (flow == null && (op is DrawOp.Text || op is DrawOp.Ellipse || op is DrawOp.Path)) continue
+            if (gantt && op !is DrawOp.Group) continue
             val group = op as? DrawOp.Group ?: fail("scene: top-level op is not a group", source)
             if (group.elementId !in ids) fail("scene: group for unknown element ${group.elementId}", source)
         }

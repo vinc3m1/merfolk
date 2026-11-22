@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1581",
+      "message": "Trying to create an existing branch. (Help: Either use a new name if you want create a new branch or try using \"checkout develop\")",
+      "range": {
+        "end": 51,
+        "endColumn": 17,
+        "endLine": 4,
+        "start": 37,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1581",
+      "message": "Trying to create an existing branch. (Help: Either use a new name if you want create a new branch or try using \"checkout develop\")",
+      "range": {
+        "end": 51,
+        "endColumn": 17,
+        "endLine": 4,
+        "start": 37,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ]
+}

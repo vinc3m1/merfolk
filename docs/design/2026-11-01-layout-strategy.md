@@ -183,7 +183,7 @@ Later tiers: width-bounded layering, orthogonal routing; collapsible subgraphs, 
 Both are arithmetic layouts, ported from Mermaid. The planner adapts them through view-level answers, driven by scene metadata (sticky regions, per-element minimum scale, outline) [MTL §7.1].
 
 - **Sequence:** measured actor widths and wrapped messages fit about 3 participants at scale 1 [MTL §3.5]. A **sticky participant header** while lifelines scroll vertically. Beyond ~4 participants, horizontal pan with the header in sync, or **transcript mode** [MTL §3.4–3.5].
-- **Gantt:** a **pinned task-name column** (~120 pt) with a **horizontally scrolling timeline** at a readable 12 pt per day, and a sticky time axis [MTL §3.5].
+- **Gantt:** a **pinned task-name column** (~120 pt) with a **horizontally scrolling timeline** at a readable 12 pt per day, and a sticky time axis [MTL §3.5]. Built 2026-11-22T09:50-08:00 ([Gantt charts](2026-11-22-gantt-charts.md)): below a 600-point width class, the column is as wide as the names, at most 40% of the class's floor and at least 96 points; the timeline is at most 3,000 points; the scene names the column and the axis (`stickyColumn`, `stickyHeader`) and the views keep both in sight.
 
 ### 4.5 Streaming stability
 
@@ -268,7 +268,7 @@ All figures are engineer-week estimates (est.). The Kotlin figures reuse [PELE �
 | **2. Pele layout port**, **3. Full flowchart and phone fit** | Both ports finished and integrated (2); planner with tier 1 (3). **Exit:** the §8 invariants and quality metrics replace the dagre structure check of the old architecture milestone table. |
 | **4. Sequence**, **5. State, class, ER** | Sequence sticky header and transcript (4). Class, state and ER (compound-heavy); internal phases; width-bounded layering (5). |
 | **After milestone 5** | Orthogonal routing; collapsible subgraphs; streaming pins; animated transitions. The c500b fix. |
-| **Later still** | Gantt pinned column and timeline; chain folding; minimap. |
+| **Later still** | Gantt pinned column and timeline (built 2026-11-22); chain folding; minimap. |
 
 ## 8. Conformance
 
@@ -332,5 +332,6 @@ The writing subagent's flags from 2026-11-01, with their status.
   - The conformance contract is stated in §8. The Rust API sketch is replaced by Kotlin and Swift signatures. The effort estimate covers two languages.
   - "Keep the last good render until the fence closes" is replaced by progressive drawing [ADR 0008].
   - Removed: the size rows and the `lite` budget (Rust-specific), the dugong section, the reviewer notes on dugong size, bake-off approval, elkjs approval and crate naming.
+- 2026-11-22T09:50-08:00 — §4.4: the Gantt pinned column and timeline are built ([Gantt charts](2026-11-22-gantt-charts.md)).
 - 2026-11-01T19:25-08:00 — Coordinator review. Accepted reviewer note 1: "no upstream tracking" becomes a read-only upstream watch with manual cherry-picks. Note 10 (a `THIRD_PARTY_NOTICES` entry for Pele) will be done when the port lands. The other notes are left for the owner.
 - 2026-11-01T19:20-08:00 — Proposed.

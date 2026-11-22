@@ -188,7 +188,8 @@ internal object StateScene {
             val bounds = ArrayList<Point>(hitPoints)
             val ops = ArrayList<DrawOp>(3)
             if (edge.isNote) {
-                ops.add(DrawOp.Path(commands, null, Stroke(nodeBorder, g.clusterStrokeWidth, listOf(3.0, 4.0))))
+                // Mermaid draws a note's line as a dashed edge: the neo look's 2 on, 2 off, edge colour and width.
+                ops.add(DrawOp.Path(commands, null, Stroke(lineColor, g.strokeWidth, listOf(2.0, 2.0))))
             } else {
                 ops.add(DrawOp.Path(commands, null, Stroke(lineColor, g.strokeWidth, emptyList())))
                 val p = route.path

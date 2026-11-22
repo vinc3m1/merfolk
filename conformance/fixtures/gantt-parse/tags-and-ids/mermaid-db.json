@@ -1,0 +1,69 @@
+{
+  "axisFormat": "",
+  "dateFormat": "YYYY-MM-DD",
+  "diagramType": "gantt",
+  "sections": [],
+  "tasks": [
+    {
+      "endTime": 1704240000000,
+      "id": "task1",
+      "order": 0,
+      "processed": true,
+      "section": "",
+      "startTime": 1704067200000,
+      "task": "Plain "
+    },
+    {
+      "done": true,
+      "endTime": 1704240000000,
+      "id": "d1",
+      "order": 1,
+      "processed": true,
+      "section": "",
+      "startTime": 1704067200000,
+      "task": "Done "
+    },
+    {
+      "active": true,
+      "crit": true,
+      "endTime": 1704326400000,
+      "id": "c1",
+      "order": 2,
+      "processed": true,
+      "section": "",
+      "startTime": 1704240000000,
+      "task": "Both "
+    },
+    {
+      "endTime": 1704326400000,
+      "id": "m1",
+      "milestone": true,
+      "order": 3,
+      "processed": true,
+      "section": "",
+      "startTime": 1704326400000,
+      "task": "Mile "
+    },
+    {
+      "endTime": 1704153600000,
+      "id": "v1",
+      "order": -1,
+      "processed": true,
+      "section": "",
+      "startTime": 1704153600000,
+      "task": "Marker ",
+      "vert": true
+    },
+    {
+      "endTime": 1704240000000,
+      "id": "task2",
+      "order": 4,
+      "processed": true,
+      "section": "",
+      "startTime": 1704153600000,
+      "task": "Last "
+    }
+  ],
+  "todayMarker": "",
+  "weekday": "sunday"
+}

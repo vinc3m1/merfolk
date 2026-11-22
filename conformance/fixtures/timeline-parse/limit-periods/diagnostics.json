@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF3002",
+      "message": "More than 3 time periods and events",
+      "range": {
+        "end": 31,
+        "endColumn": 8,
+        "endLine": 3,
+        "start": 26,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF3002",
+      "message": "More than 3 time periods and events",
+      "range": {
+        "end": 31,
+        "endColumn": 8,
+        "endLine": 3,
+        "start": 26,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

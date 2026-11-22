@@ -2,10 +2,10 @@
   "lenient": [
     {
       "code": "MF1001",
-      "message": "Pie charts are not supported yet (Mermaid diagram type 'pie')",
+      "message": "Requirement diagrams are not supported yet (Mermaid diagram type 'requirement')",
       "range": {
-        "end": 3,
-        "endColumn": 4,
+        "end": 18,
+        "endColumn": 19,
         "endLine": 1,
         "start": 0,
         "startColumn": 1,
@@ -17,10 +17,10 @@
   "strict": [
     {
       "code": "MF1001",
-      "message": "Pie charts are not supported yet (Mermaid diagram type 'pie')",
+      "message": "Requirement diagrams are not supported yet (Mermaid diagram type 'requirement')",
       "range": {
-        "end": 3,
-        "endColumn": 4,
+        "end": 18,
+        "endColumn": 19,
         "endLine": 1,
         "start": 0,
         "startColumn": 1,

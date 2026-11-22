@@ -1,0 +1,114 @@
+{
+  "actors": [
+    "Child 1",
+    "Child 2",
+    "Dad",
+    "Mum"
+  ],
+  "diagramType": "journey",
+  "sections": [
+    "Get to the shops",
+    "Do shopping",
+    "Go home"
+  ],
+  "tasks": [
+    {
+      "people": [
+        "Dad"
+      ],
+      "score": 5,
+      "section": "Get to the shops",
+      "task": "Get car keys"
+    },
+    {
+      "people": [
+        "Dad",
+        "Mum",
+        "Child 1",
+        "Child 2"
+      ],
+      "score": 5,
+      "section": "Get to the shops",
+      "task": "Get into car"
+    },
+    {
+      "people": [
+        "Dad"
+      ],
+      "score": 3,
+      "section": "Get to the shops",
+      "task": "Really drive to supermarket"
+    },
+    {
+      "people": [
+        "Mum"
+      ],
+      "score": 3,
+      "section": "Do shopping",
+      "task": "Do actual shop"
+    },
+    {
+      "people": [
+        "Dad",
+        "Child 1",
+        "Child 2"
+      ],
+      "score": 2,
+      "section": "Do shopping",
+      "task": "Get in the way"
+    },
+    {
+      "people": [
+        "Dad"
+      ],
+      "score": 2,
+      "section": "Do shopping",
+      "task": "Pay"
+    },
+    {
+      "people": [
+        "Dad"
+      ],
+      "score": 3,
+      "section": "Go home",
+      "task": "Lose keys"
+    },
+    {
+      "people": [
+        "Dad",
+        "Child 1"
+      ],
+      "score": 1,
+      "section": "Go home",
+      "task": "Get cross"
+    },
+    {
+      "people": [
+        "Mum"
+      ],
+      "score": 4,
+      "section": "Go home",
+      "task": "Find keys"
+    },
+    {
+      "people": [
+        "Dad",
+        "Mum",
+        "Child 1",
+        "Child 2"
+      ],
+      "score": 4,
+      "section": "Go home",
+      "task": "Get into car"
+    },
+    {
+      "people": [
+        "Dad"
+      ],
+      "score": 3,
+      "section": "Go home",
+      "task": "Drive home"
+    }
+  ],
+  "title": "Go shopping"
+}

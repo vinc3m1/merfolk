@@ -1,0 +1,10 @@
+{
+  "description": "No commits: the main branch's lane and label alone.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "scene",
+    "estimate"
+  ]
+}

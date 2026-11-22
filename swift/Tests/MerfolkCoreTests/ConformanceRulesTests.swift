@@ -95,7 +95,10 @@ struct ConformanceRulesTests {
     }
 
     /// Every code is in conformance/diagnostics.md's table, once, and each family's own codes are in its
-    /// range there (sequence `MFx1xx`, state `MFx2xx`, class `MFx3xx`, ER `MFx4xx`).
+    /// range there (sequence `MFx1xx`, state `MFx2xx`, class `MFx3xx`, ER `MFx4xx`, then blocks of 20:
+    /// pie `MFx500` to `MFx519`, Gantt `MFx520` to `MFx539`, mindmap `MFx540` to `MFx559`, timeline
+    /// `MFx560` to `MFx579`, git graph `MFx580` to `MFx599`, quadrant chart `MFx600` to `MFx619`, user
+    /// journey `MFx620` to `MFx639`).
     @Test func everyCodeIsRegistered() throws {
         let doc = try String(contentsOf: ConformanceTests.conformanceDir().appendingPathComponent("diagnostics.md"), encoding: .utf8)
         var seen = Set<String>()
@@ -103,11 +106,24 @@ struct ConformanceRulesTests {
             #expect(seen.insert(code.code).inserted, "\(code.code) is in DiagnosticCode.all twice")
             #expect(doc.contains("| `\(code.code)` |"), "\(code.code) is not in conformance/diagnostics.md")
         }
-        let families: [([DiagnosticCode], Int)] = [(SequenceFamily.codes, 1), (StateFamily.codes, 2), (ClassFamily.codes, 3), (ErFamily.codes, 4)]
-        for (codes, hundred) in families {
+        // Each family's block within every thousand: its first code and its size.
+        let families: [([DiagnosticCode], Int, Int)] = [
+            (SequenceFamily.codes, 100, 100),
+            (StateFamily.codes, 200, 100),
+            (ClassFamily.codes, 300, 100),
+            (ErFamily.codes, 400, 100),
+            (PieFamily.codes, 500, 20),
+            (GanttFamily.codes, 520, 20),
+            (MindmapFamily.codes, 540, 20),
+            (TimelineFamily.codes, 560, 20),
+            (GitGraphFamily.codes, 580, 20),
+            (QuadrantFamily.codes, 600, 20),
+            (JourneyFamily.codes, 620, 20),
+        ]
+        for (codes, first, size) in families {
             for code in codes {
-                let n = Int(code.code.dropFirst(2)) ?? -1
-                #expect(n % 1000 / 100 == hundred, "\(code.code) is outside its family's range")
+                let n = (Int(code.code.dropFirst(2)) ?? -1) % 1000
+                #expect(n >= first && n < first + size, "\(code.code) is outside its family's range")
             }
         }
     }

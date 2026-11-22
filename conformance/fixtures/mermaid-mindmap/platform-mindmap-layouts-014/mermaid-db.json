@@ -1,0 +1,121 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "mindmap",
+      "id": 0,
+      "level": 0,
+      "nodeId": "root",
+      "parent": null,
+      "type": "CIRCLE"
+    },
+    {
+      "descr": "A",
+      "id": 1,
+      "level": 2,
+      "nodeId": "A",
+      "parent": 0,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "a",
+      "id": 2,
+      "level": 4,
+      "nodeId": "a",
+      "parent": 1,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "I am a long long multline string passing several levels of text. Lorum ipsum and so on. I am a long long multline string passing several levels of text. Lorum ipsum and so on. I am a long long multline string passing several levels of text. Lorum ipsum and so on. I am a long long multline string passing several levels of text. Lorum ipsum and so on",
+      "id": 3,
+      "level": 6,
+      "nodeId": "apa",
+      "parent": 2,
+      "section": 0,
+      "type": "RECT"
+    },
+    {
+      "descr": "I am a long long multline string passing several levels of text. Lorum ipsum and so on. I am a long long multline string passing several levels of text. Lorum ipsum and so on. I am a long long multline string passing several levels of text. Lorum ipsum and so on. I am a long long multline string passing several levels of text. Lorum ipsum and so on",
+      "id": 4,
+      "level": 6,
+      "nodeId": "apa2",
+      "parent": 2,
+      "section": 0,
+      "type": "RECT"
+    },
+    {
+      "descr": "b",
+      "id": 5,
+      "level": 4,
+      "nodeId": "b",
+      "parent": 1,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "c",
+      "id": 6,
+      "level": 4,
+      "nodeId": "c",
+      "parent": 1,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "d",
+      "id": 7,
+      "level": 4,
+      "nodeId": "d",
+      "parent": 1,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "B",
+      "id": 8,
+      "level": 2,
+      "nodeId": "B",
+      "parent": 0,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "I am a long long multline string passing several levels of text. Lorum ipsum and so on. I am a long long multline string passing several levels of text. Lorum ipsum and so on. I am a long long multline string passing several levels of text. Lorum ipsum and so on. I am a long long multline string passing several levels of text. Lorum ipsum and so on",
+      "id": 9,
+      "level": 6,
+      "nodeId": "apa3",
+      "parent": 8,
+      "section": 1,
+      "type": "RECT"
+    },
+    {
+      "descr": "D",
+      "id": 10,
+      "level": 2,
+      "nodeId": "D",
+      "parent": 0,
+      "section": 2,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "I am a long long multline string passing several levels of text. Lorum ipsum and so on. I am a long long multline string passing several levels of text. Lorum ipsum and so on. I am a long long multline string passing several levels of text. Lorum ipsum and so on. I am a long long multline string passing several levels of text. Lorum ipsum and so on",
+      "id": 11,
+      "level": 4,
+      "nodeId": "apa5",
+      "parent": 10,
+      "section": 2,
+      "type": "RECT"
+    },
+    {
+      "descr": "I am a long long multline string passing several levels of text. Lorum ipsum and so on. I am a long long multline string passing several levels of text. Lorum ipsum and so on. I am a long long multline string passing several levels of text. Lorum ipsum and so on. I am a long long multline string passing several levels of text. Lorum ipsum and so on",
+      "id": 12,
+      "level": 4,
+      "nodeId": "apa4",
+      "parent": 10,
+      "section": 2,
+      "type": "RECT"
+    }
+  ]
+}

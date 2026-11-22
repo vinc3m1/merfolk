@@ -1,0 +1,51 @@
+{
+  "actors": [
+    "This is a long label that will be split into multiple lines to test the wrapping functionality",
+    "This is another long label that will be split into multiple lines to test the wrapping functionality",
+    "This is yet another long label that will be split into multiple lines to test the wrapping functionality"
+  ],
+  "diagramType": "journey",
+  "sections": [
+    "Onboarding",
+    "Engagement"
+  ],
+  "tasks": [
+    {
+      "people": [
+        "This is a long label that will be split into multiple lines to test the wrapping functionality"
+      ],
+      "score": 5,
+      "section": "Onboarding",
+      "task": "Sign Up"
+    },
+    {
+      "people": [
+        "This is another long label that will be split into multiple lines to test the wrapping functionality"
+      ],
+      "score": 3,
+      "section": "Onboarding",
+      "task": "Browse Features"
+    },
+    {
+      "people": [
+        "This is yet another long label that will be split into multiple lines to test the wrapping functionality"
+      ],
+      "score": 4,
+      "section": "Onboarding",
+      "task": "Use Core Functionality"
+    },
+    {
+      "people": [],
+      "score": 3,
+      "section": "Engagement",
+      "task": "Browse Features"
+    },
+    {
+      "people": [],
+      "score": 4,
+      "section": "Engagement",
+      "task": "Use Core Functionality"
+    }
+  ],
+  "title": "User Journey Example"
+}

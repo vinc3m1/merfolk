@@ -1,0 +1,86 @@
+{
+  "model": {
+    "accDescr": "<style>p</style>Pets by kind",
+    "accTitle": "<script>x</script>Pets",
+    "sections": [
+      {
+        "elementId": "node:x<y",
+        "label": "x<y",
+        "range": {
+          "end": 101,
+          "endColumn": 12,
+          "endLine": 4,
+          "start": 92,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "value": "1"
+      }
+    ],
+    "showData": false,
+    "title": "a<b",
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 3,
+        "endColumn": 4,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 14,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 4,
+        "startColumn": 5,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 49,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 16,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 90,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 51,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 102,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 92,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    }
+  ]
+}

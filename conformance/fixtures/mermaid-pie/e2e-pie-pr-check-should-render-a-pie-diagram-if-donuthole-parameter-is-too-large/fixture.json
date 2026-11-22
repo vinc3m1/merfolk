@@ -1,0 +1,9 @@
+{
+  "description": "Pie diagram with an out-of-range `pie.donutHole: 1.2` config value (greater than 1), verifying the renderer handles an oversized donut hole gracefully instead of a normal donut render.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/pie/pr-check/should-render-a-pie-diagram-if-donuthole-parameter-is-too-large.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "model": {
+    "colorByDepth": true,
+    "maxNodeWidth": 120.000,
+    "nodes": [
+      {
+        "elementId": "node:root",
+        "id": "root",
+        "index": 0,
+        "label": "root",
+        "level": 0,
+        "parent": null,
+        "range": {
+          "end": 97,
+          "endColumn": 7,
+          "endLine": 9,
+          "start": 93,
+          "startColumn": 3,
+          "startLine": 9
+        },
+        "section": null,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:a",
+        "id": "a",
+        "index": 1,
+        "label": "a",
+        "level": 2,
+        "parent": 0,
+        "range": {
+          "end": 103,
+          "endColumn": 6,
+          "endLine": 10,
+          "start": 102,
+          "startColumn": 5,
+          "startLine": 10
+        },
+        "section": 0,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:a1",
+        "id": "a1",
+        "index": 2,
+        "label": "a1",
+        "level": 4,
+        "parent": 1,
+        "range": {
+          "end": 112,
+          "endColumn": 9,
+          "endLine": 11,
+          "start": 110,
+          "startColumn": 7,
+          "startLine": 11
+        },
+        "section": 1,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:b",
+        "id": "b",
+        "index": 3,
+        "label": "b",
+        "level": 2,
+        "parent": 0,
+        "range": {
+          "end": 118,
+          "endColumn": 6,
+          "endLine": 12,
+          "start": 117,
+          "startColumn": 5,
+          "startLine": 12
+        },
+        "section": 0,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:b1",
+        "id": "b1",
+        "index": 4,
+        "label": "b1",
+        "level": 4,
+        "parent": 3,
+        "range": {
+          "end": 127,
+          "endColumn": 9,
+          "endLine": 13,
+          "start": 125,
+          "startColumn": 7,
+          "startLine": 13
+        },
+        "section": 1,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:b2",
+        "id": "b2",
+        "index": 5,
+        "label": "b2",
+        "level": 6,
+        "parent": 4,
+        "range": {
+          "end": 138,
+          "endColumn": 11,
+          "endLine": 14,
+          "start": 136,
+          "startColumn": 9,
+          "startLine": 14
+        },
+        "section": 2,
+        "shape": "default"
+      }
+    ],
+    "type": "mindmap"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 91,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 83,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 98,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 91,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 104,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 98,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 113,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 104,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 119,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 113,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 128,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 119,
+        "startColumn": 1,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 139,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 128,
+        "startColumn": 1,
+        "startLine": 14
+      }
+    }
+  ]
+}

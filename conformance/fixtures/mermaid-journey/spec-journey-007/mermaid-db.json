@@ -1,0 +1,82 @@
+{
+  "actors": [
+    "",
+    "Alice",
+    "Bob",
+    "Charlie"
+  ],
+  "diagramType": "journey",
+  "sections": [
+    "Documentation",
+    "Another section"
+  ],
+  "tasks": [
+    {
+      "people": [
+        "Alice",
+        "Bob",
+        "Charlie"
+      ],
+      "score": 5,
+      "section": "Documentation",
+      "task": "A task"
+    },
+    {
+      "people": [
+        "Bob",
+        "Charlie"
+      ],
+      "score": 3,
+      "section": "Documentation",
+      "task": "B task"
+    },
+    {
+      "people": [],
+      "score": 5,
+      "section": "Documentation",
+      "task": "C task"
+    },
+    {
+      "people": [
+        "Charlie",
+        "Alice"
+      ],
+      "score": 5,
+      "section": "Documentation",
+      "task": "D task"
+    },
+    {
+      "people": [
+        ""
+      ],
+      "score": 5,
+      "section": "Documentation",
+      "task": "E task"
+    },
+    {
+      "people": [
+        ""
+      ],
+      "score": 5,
+      "section": "Another section",
+      "task": "P task"
+    },
+    {
+      "people": [
+        ""
+      ],
+      "score": 5,
+      "section": "Another section",
+      "task": "Q task"
+    },
+    {
+      "people": [
+        ""
+      ],
+      "score": 5,
+      "section": "Another section",
+      "task": "R task"
+    }
+  ],
+  "title": "Adding journey diagram functionality to mermaid"
+}

@@ -1,0 +1,21 @@
+{
+  "diagramType": "quadrantChart",
+  "points": [
+    {
+      "className": "",
+      "text": "point1",
+      "x": 0.1,
+      "y": 0.4
+    }
+  ],
+  "quadrants": [
+    "",
+    "",
+    "",
+    ""
+  ],
+  "xAxisLeft": "",
+  "xAxisRight": "",
+  "yAxisBottom": "",
+  "yAxisTop": ""
+}

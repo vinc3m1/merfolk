@@ -1,0 +1,30 @@
+{
+  "axisFormat": "",
+  "dateFormat": "YYYY-MM-DD",
+  "diagramType": "gantt",
+  "sections": [
+    "Build"
+  ],
+  "tasks": [
+    {
+      "endTime": 1715644800000,
+      "id": "a1",
+      "order": 0,
+      "processed": true,
+      "section": "Build",
+      "startTime": 1714953600000,
+      "task": "Parser "
+    },
+    {
+      "endTime": 1716508800000,
+      "id": "task1",
+      "order": 1,
+      "processed": true,
+      "section": "Build",
+      "startTime": 1715644800000,
+      "task": "Renderer "
+    }
+  ],
+  "todayMarker": "off",
+  "weekday": "sunday"
+}

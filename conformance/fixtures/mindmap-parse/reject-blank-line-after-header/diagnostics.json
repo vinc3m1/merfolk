@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Mermaid does not allow a blank line right after 'mindmap'",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 7,
+        "startColumn": 8,
+        "startLine": 1
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Mermaid does not allow a blank line right after 'mindmap'",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 7,
+        "startColumn": 8,
+        "startLine": 1
+      },
+      "severity": "error"
+    }
+  ]
+}

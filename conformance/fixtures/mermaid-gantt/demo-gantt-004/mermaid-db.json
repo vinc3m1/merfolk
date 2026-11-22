@@ -1,0 +1,32 @@
+{
+  "axisFormat": "%d",
+  "dateFormat": "YYYY-MM-DD",
+  "diagramType": "gantt",
+  "sections": [
+    "Section1"
+  ],
+  "tasks": [
+    {
+      "endTime": 1546473600000,
+      "id": "1",
+      "order": 0,
+      "processed": true,
+      "section": "Section1",
+      "startTime": 1546300800000,
+      "task": "2 Days"
+    },
+    {
+      "endTime": 1546473600000,
+      "id": "2",
+      "manualEndTime": true,
+      "order": 1,
+      "processed": true,
+      "section": "Section1",
+      "startTime": 1546300800000,
+      "task": "Manual Date"
+    }
+  ],
+  "title": "Exclusive end dates (Manual date should end on 3d)",
+  "todayMarker": "",
+  "weekday": "sunday"
+}

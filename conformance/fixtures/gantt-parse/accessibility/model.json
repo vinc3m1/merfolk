@@ -1,0 +1,104 @@
+{
+  "model": {
+    "accDescr": "Two\nlines",
+    "accTitle": "Plan for 2024",
+    "dateFormat": "",
+    "diagramTitle": "The   plan",
+    "tasks": [
+      {
+        "elementId": "task:a",
+        "end": "1d",
+        "endTime": 1704153600000,
+        "id": "a",
+        "label": "A ",
+        "order": 0,
+        "range": {
+          "end": 147,
+          "endColumn": 25,
+          "endLine": 9,
+          "start": 127,
+          "startColumn": 5,
+          "startLine": 9
+        },
+        "section": "",
+        "start": "2024-01-01",
+        "startTime": 1704067200000
+      }
+    ],
+    "type": "gantt"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 6,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 27,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 55,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 31,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 78,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 59,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 123,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 82,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 148,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 127,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    }
+  ]
+}

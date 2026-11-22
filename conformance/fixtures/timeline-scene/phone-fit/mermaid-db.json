@@ -1,0 +1,40 @@
+{
+  "diagramType": "timeline",
+  "direction": "LR",
+  "sections": [
+    "2024",
+    "2025"
+  ],
+  "tasks": [
+    {
+      "events": [
+        "Research"
+      ],
+      "section": "2024",
+      "task": "Q1 "
+    },
+    {
+      "events": [
+        "Prototype ",
+        "Usability study"
+      ],
+      "section": "2024",
+      "task": "Q2 "
+    },
+    {
+      "events": [
+        "Launch"
+      ],
+      "section": "2025",
+      "task": "Q1 "
+    },
+    {
+      "events": [
+        "Growth"
+      ],
+      "section": "2025",
+      "task": "Q3 "
+    }
+  ],
+  "title": "Product"
+}

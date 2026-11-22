@@ -1,0 +1,65 @@
+{
+  "branches": [
+    {
+      "head": "generated-3",
+      "name": "main"
+    },
+    {
+      "head": "generated-2",
+      "name": "newbranch"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "generated-0",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "newbranch",
+      "id": "generated-1",
+      "message": "",
+      "parents": [
+        "generated-0"
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "newbranch",
+      "id": "generated-2",
+      "message": "",
+      "parents": [
+        "generated-1"
+      ],
+      "seq": 2,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "generated-3",
+      "message": "merged branch newbranch into main",
+      "parents": [
+        "generated-0",
+        "generated-2"
+      ],
+      "seq": 3,
+      "type": "MERGE"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "main",
+  "diagramType": "gitGraph",
+  "direction": "LR",
+  "head": "generated-3"
+}

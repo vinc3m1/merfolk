@@ -1,0 +1,113 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "mindmap",
+      "id": 0,
+      "level": 0,
+      "nodeId": "root",
+      "parent": null,
+      "type": "CIRCLE"
+    },
+    {
+      "descr": "Origins",
+      "id": 1,
+      "level": 4,
+      "nodeId": "Origins",
+      "parent": 0,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Long history",
+      "icon": "fa fa-book",
+      "id": 2,
+      "level": 6,
+      "nodeId": "Long history",
+      "parent": 1,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Popularisation",
+      "id": 3,
+      "level": 6,
+      "nodeId": "Popularisation",
+      "parent": 1,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "British popular psychology author Tony Buzan",
+      "id": 4,
+      "level": 8,
+      "nodeId": "British popular psychology author Tony Buzan",
+      "parent": 3,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Research",
+      "id": 5,
+      "level": 4,
+      "nodeId": "Research",
+      "parent": 0,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "On effectiveness<br>and features",
+      "id": 6,
+      "level": 6,
+      "nodeId": "On effectiveness<br>and features",
+      "parent": 5,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "On Automatic creation",
+      "id": 7,
+      "level": 6,
+      "nodeId": "On Automatic creation",
+      "parent": 5,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Uses",
+      "id": 8,
+      "level": 8,
+      "nodeId": "Uses",
+      "parent": 7,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Creative techniques",
+      "id": 9,
+      "level": 12,
+      "nodeId": "Creative techniques",
+      "parent": 8,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Strategic planning",
+      "id": 10,
+      "level": 12,
+      "nodeId": "Strategic planning",
+      "parent": 8,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Argument mapping",
+      "id": 11,
+      "level": 12,
+      "nodeId": "Argument mapping",
+      "parent": 8,
+      "section": 1,
+      "type": "DEFAULT"
+    }
+  ]
+}

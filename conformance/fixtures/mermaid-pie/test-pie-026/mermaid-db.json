@@ -1,0 +1,14 @@
+{
+  "accTitle": "sample wow",
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "GitHub",
+      "value": "100"
+    },
+    {
+      "label": "GitLab",
+      "value": "50"
+    }
+  ]
+}

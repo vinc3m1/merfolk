@@ -1,0 +1,179 @@
+{
+  "model": {
+    "branches": [
+      {
+        "elementId": "cluster:main",
+        "name": "main",
+        "order": 0.000
+      },
+      {
+        "elementId": "cluster:1.0.1",
+        "name": "1.0.1",
+        "order": 0.000,
+        "range": {
+          "end": 23,
+          "endColumn": 15,
+          "endLine": 2,
+          "start": 11,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "cluster:a.b-c/d",
+        "name": "a.b-c/d",
+        "order": 0.000,
+        "range": {
+          "end": 40,
+          "endColumn": 17,
+          "endLine": 3,
+          "start": 26,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "cluster:_x",
+        "name": "_x",
+        "order": 0.000,
+        "range": {
+          "end": 52,
+          "endColumn": 12,
+          "endLine": 4,
+          "start": 43,
+          "startColumn": 3,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "cluster:y-",
+        "name": "y-",
+        "order": 0.000,
+        "range": {
+          "end": 64,
+          "endColumn": 12,
+          "endLine": 5,
+          "start": 55,
+          "startColumn": 3,
+          "startLine": 5
+        }
+      },
+      {
+        "elementId": "cluster:commits",
+        "name": "commits",
+        "order": 0.000,
+        "range": {
+          "end": 81,
+          "endColumn": 17,
+          "endLine": 6,
+          "start": 67,
+          "startColumn": 3,
+          "startLine": 6
+        }
+      },
+      {
+        "elementId": "cluster:LRx",
+        "name": "LRx",
+        "order": 0.000,
+        "range": {
+          "end": 94,
+          "endColumn": 13,
+          "endLine": 7,
+          "start": 84,
+          "startColumn": 3,
+          "startLine": 7
+        }
+      }
+    ],
+    "commits": [],
+    "currentBranch": "LRx",
+    "direction": "LR",
+    "type": "gitGraph"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 24,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 11,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 41,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 26,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 53,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 43,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 65,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 55,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 82,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 67,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 95,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 84,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    }
+  ]
+}

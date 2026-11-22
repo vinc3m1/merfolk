@@ -1,0 +1,11 @@
+{
+  "description": "A node no more indented than the root has no parent (Mermaid: There can be only one root); lenient mode leaves it out.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "description": "A mainBranchOrder that JavaScript reads as NaN: merfolk ignores the value (MF2008) and keeps order 0. Mermaid keeps the text, and its sort, comparing NaN as equal, happens to put main first here as well; no mermaidDb stage, since the settings differ (design doc, choice 4).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

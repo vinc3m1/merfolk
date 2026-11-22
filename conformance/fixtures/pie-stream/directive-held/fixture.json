@@ -1,0 +1,9 @@
+{
+  "description": "A `%%{` that is not a directive yet: a `}%%` written later would hide what comes after it, so no statement after it is complete until one comes.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream",
+    "estimate"
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "branches": [
+    {
+      "head": "THREE",
+      "name": "main"
+    },
+    {
+      "head": "C",
+      "name": "develop"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "ZERO",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "A",
+      "message": "",
+      "parents": [
+        "ZERO"
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "ONE",
+      "message": "",
+      "parents": [
+        "ZERO"
+      ],
+      "seq": 2,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "B",
+      "message": "",
+      "parents": [
+        "A"
+      ],
+      "seq": 3,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "TWO",
+      "message": "",
+      "parents": [
+        "ONE"
+      ],
+      "seq": 4,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "generated-5",
+      "message": "cherry-picked  into main",
+      "parents": [
+        "TWO",
+        "A"
+      ],
+      "seq": 5,
+      "tags": [
+        "cherry-pick:A"
+      ],
+      "type": "CHERRY_PICK"
+    },
+    {
+      "branch": "main",
+      "id": "THREE",
+      "message": "",
+      "parents": [
+        "generated-5"
+      ],
+      "seq": 6,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "C",
+      "message": "",
+      "parents": [
+        "B"
+      ],
+      "seq": 7,
+      "type": "NORMAL"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "develop",
+  "diagramType": "gitGraph",
+  "direction": "LR",
+  "head": "C"
+}

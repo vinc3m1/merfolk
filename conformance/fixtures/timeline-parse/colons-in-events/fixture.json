@@ -1,0 +1,12 @@
+{
+  "description": "An event runs to a ':' followed by white space; a ':' followed by text is part of it.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

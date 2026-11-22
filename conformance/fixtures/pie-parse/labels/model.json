@@ -1,0 +1,184 @@
+{
+  "model": {
+    "sections": [
+      {
+        "elementId": "node:a \"quoted\" word",
+        "label": "a \"quoted\" word",
+        "range": {
+          "end": 29,
+          "endColumn": 26,
+          "endLine": 2,
+          "start": 6,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "value": "1"
+      },
+      {
+        "elementId": "node:it's",
+        "label": "it's",
+        "range": {
+          "end": 43,
+          "endColumn": 14,
+          "endLine": 3,
+          "start": 32,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "value": "2"
+      },
+      {
+        "elementId": "node:two\nlines",
+        "label": "two\nlines",
+        "range": {
+          "end": 61,
+          "endColumn": 11,
+          "endLine": 5,
+          "start": 46,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "value": "3"
+      },
+      {
+        "elementId": "node:",
+        "label": "",
+        "range": {
+          "end": 70,
+          "endColumn": 9,
+          "endLine": 6,
+          "start": 64,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "value": "4"
+      },
+      {
+        "elementId": "node:Dogs",
+        "label": "Dogs",
+        "range": {
+          "end": 83,
+          "endColumn": 13,
+          "endLine": 7,
+          "start": 73,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "value": "5"
+      },
+      {
+        "elementId": "node:tab\there",
+        "label": "tab\there",
+        "range": {
+          "end": 114,
+          "endColumn": 18,
+          "endLine": 9,
+          "start": 99,
+          "startColumn": 3,
+          "startLine": 9
+        },
+        "value": "7"
+      }
+    ],
+    "showData": false,
+    "type": "pie"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 4,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 30,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 6,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 44,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 32,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 62,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 46,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 71,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 64,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 84,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 73,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 97,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 86,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 115,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 99,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    }
+  ]
+}

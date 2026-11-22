@@ -1,0 +1,9 @@
+{
+  "description": "Vertical (TB) counterpart of release/48: same parallelCommits: true, branch-B (order: 2) and branch-A structure with a merge performed on a freshly created branch, but rendered top-to-bottom instead of left-to-right.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/nightly-check/49-should-render-gitgraph-with-merge-on-a-new-branch-vertical-branch.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

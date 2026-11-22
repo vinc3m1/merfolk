@@ -1,0 +1,29 @@
+{
+  "actors": [
+    "Me"
+  ],
+  "diagramType": "journey",
+  "sections": [
+    "Order from website",
+    "Checkout from website"
+  ],
+  "tasks": [
+    {
+      "people": [
+        "Me"
+      ],
+      "score": 5,
+      "section": "Order from website",
+      "task": "Add to cart"
+    },
+    {
+      "people": [
+        "Me"
+      ],
+      "score": 5,
+      "section": "Checkout from website",
+      "task": "Add payment details"
+    }
+  ],
+  "title": "E-Commerce"
+}

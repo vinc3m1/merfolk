@@ -1,0 +1,112 @@
+{
+  "branches": [
+    {
+      "head": "generated-6",
+      "name": "main"
+    },
+    {
+      "head": "generated-2",
+      "name": "develop"
+    },
+    {
+      "head": "generated-7",
+      "name": "featureA"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "generated-0",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "generated-1",
+      "message": "",
+      "parents": [
+        "generated-0"
+      ],
+      "seq": 1,
+      "tags": [
+        "v1.0.0"
+      ],
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "generated-2",
+      "message": "",
+      "parents": [
+        "generated-1"
+      ],
+      "seq": 2,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "generated-3",
+      "message": "",
+      "parents": [
+        "generated-0"
+      ],
+      "seq": 3,
+      "type": "HIGHLIGHT"
+    },
+    {
+      "branch": "main",
+      "id": "generated-4",
+      "message": "",
+      "parents": [
+        "generated-3"
+      ],
+      "seq": 4,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "generated-5",
+      "message": "merged branch develop into main",
+      "parents": [
+        "generated-4",
+        "generated-2"
+      ],
+      "seq": 5,
+      "type": "MERGE"
+    },
+    {
+      "branch": "main",
+      "id": "generated-6",
+      "message": "",
+      "parents": [
+        "generated-5"
+      ],
+      "seq": 6,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "featureA",
+      "id": "generated-7",
+      "message": "",
+      "parents": [
+        "generated-6"
+      ],
+      "seq": 7,
+      "type": "NORMAL"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "featureA",
+  "diagramType": "gitGraph",
+  "direction": "LR",
+  "head": "generated-7"
+}

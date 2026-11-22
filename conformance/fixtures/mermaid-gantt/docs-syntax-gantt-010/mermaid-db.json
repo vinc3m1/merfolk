@@ -1,0 +1,62 @@
+{
+  "axisFormat": "%s",
+  "dateFormat": "X",
+  "diagramType": "gantt",
+  "sections": [
+    "Issue19062",
+    "Issue19401",
+    "Issue193",
+    "Issue7441",
+    "Issue1300"
+  ],
+  "tasks": [
+    {
+      "endTime": 71000,
+      "id": "task1",
+      "order": 0,
+      "processed": true,
+      "section": "Issue19062",
+      "startTime": 0,
+      "task": "71   "
+    },
+    {
+      "endTime": 36000,
+      "id": "task2",
+      "order": 1,
+      "processed": true,
+      "section": "Issue19401",
+      "startTime": 0,
+      "task": "36   "
+    },
+    {
+      "endTime": 34000,
+      "id": "task3",
+      "order": 2,
+      "processed": true,
+      "section": "Issue193",
+      "startTime": 0,
+      "task": "34   "
+    },
+    {
+      "endTime": 9000,
+      "id": "task4",
+      "order": 3,
+      "processed": true,
+      "section": "Issue7441",
+      "startTime": 0,
+      "task": "9    "
+    },
+    {
+      "endTime": 5000,
+      "id": "task5",
+      "order": 4,
+      "processed": true,
+      "section": "Issue1300",
+      "startTime": 0,
+      "task": "5    "
+    }
+  ],
+  "title": "Git Issues - days since last update",
+  "todayMarker": "",
+  "weekday": "sunday"
+}

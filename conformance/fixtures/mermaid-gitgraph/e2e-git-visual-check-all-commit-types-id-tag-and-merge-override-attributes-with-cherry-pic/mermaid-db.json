@@ -1,0 +1,113 @@
+{
+  "branches": [
+    {
+      "head": "generated-6",
+      "name": "main"
+    },
+    {
+      "head": "fix",
+      "name": "develop"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "init",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "tags": [
+        "v0.1"
+      ],
+      "type": "NORMAL"
+    },
+    {
+      "branch": "develop",
+      "id": "feat",
+      "message": "",
+      "parents": [
+        "init"
+      ],
+      "seq": 1,
+      "tags": [
+        "feature-done"
+      ],
+      "type": "HIGHLIGHT"
+    },
+    {
+      "branch": "develop",
+      "id": "fix",
+      "message": "",
+      "parents": [
+        "feat"
+      ],
+      "seq": 2,
+      "type": "REVERSE"
+    },
+    {
+      "branch": "main",
+      "id": "hotfix",
+      "message": "",
+      "parents": [
+        "init"
+      ],
+      "seq": 3,
+      "tags": [
+        "patch"
+      ],
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "customId": true,
+      "customType": "REVERSE",
+      "id": "merge-dev",
+      "message": "merged branch develop into main",
+      "parents": [
+        "hotfix",
+        "fix"
+      ],
+      "seq": 4,
+      "tags": [
+        "v1.0"
+      ],
+      "type": "MERGE"
+    },
+    {
+      "branch": "main",
+      "id": "post-merge",
+      "message": "",
+      "parents": [
+        "merge-dev"
+      ],
+      "seq": 5,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "generated-6",
+      "message": "cherry-picked  into main",
+      "parents": [
+        "post-merge",
+        "feat"
+      ],
+      "seq": 6,
+      "tags": [
+        "cherry"
+      ],
+      "type": "CHERRY_PICK"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "main",
+  "diagramType": "gitGraph",
+  "direction": "LR",
+  "head": "generated-6"
+}

@@ -1,0 +1,13 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "I am the default shape",
+      "id": 0,
+      "level": 0,
+      "nodeId": "I am the default shape",
+      "parent": null,
+      "type": "DEFAULT"
+    }
+  ]
+}

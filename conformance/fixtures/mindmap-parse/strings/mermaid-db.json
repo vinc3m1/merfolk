@@ -1,0 +1,40 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "**Bold** and _italic_",
+      "id": 0,
+      "level": 0,
+      "nodeId": "root",
+      "parent": null,
+      "type": "RECT"
+    },
+    {
+      "descr": "a quoted (text)",
+      "id": 1,
+      "level": 2,
+      "nodeId": "q",
+      "parent": 0,
+      "section": 0,
+      "type": "ROUNDED_RECT"
+    },
+    {
+      "descr": "two\nlines",
+      "id": 2,
+      "level": 2,
+      "nodeId": "m",
+      "parent": 0,
+      "section": 1,
+      "type": "RECT"
+    },
+    {
+      "descr": "one<br>two",
+      "id": 3,
+      "level": 2,
+      "nodeId": "b",
+      "parent": 0,
+      "section": 2,
+      "type": "RECT"
+    }
+  ]
+}

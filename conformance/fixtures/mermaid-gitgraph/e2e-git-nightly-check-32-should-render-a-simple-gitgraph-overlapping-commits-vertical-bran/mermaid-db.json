@@ -1,0 +1,105 @@
+{
+  "branches": [
+    {
+      "head": "s5",
+      "name": "main"
+    },
+    {
+      "head": "generated-7",
+      "name": "branch1"
+    }
+  ],
+  "commits": [
+    {
+      "branch": "main",
+      "id": "s1",
+      "message": "",
+      "parents": [],
+      "seq": 0,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "s2",
+      "message": "",
+      "parents": [
+        "s1"
+      ],
+      "seq": 1,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "branch1",
+      "id": "s3",
+      "message": "",
+      "parents": [
+        "s2"
+      ],
+      "seq": 2,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "branch1",
+      "id": "s4",
+      "message": "",
+      "parents": [
+        "s3"
+      ],
+      "seq": 3,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "main",
+      "id": "s5",
+      "message": "",
+      "parents": [
+        "s2"
+      ],
+      "seq": 4,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "branch1",
+      "id": "s6",
+      "message": "",
+      "parents": [
+        "s4"
+      ],
+      "seq": 5,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "branch1",
+      "id": "s7",
+      "message": "",
+      "parents": [
+        "s6"
+      ],
+      "seq": 6,
+      "type": "NORMAL"
+    },
+    {
+      "branch": "branch1",
+      "id": "generated-7",
+      "message": "merged branch main into branch1",
+      "parents": [
+        "s7",
+        "s5"
+      ],
+      "seq": 7,
+      "type": "MERGE"
+    }
+  ],
+  "config": {
+    "mainBranchName": "main",
+    "mainBranchOrder": 0,
+    "parallelCommits": false,
+    "rotateCommitLabel": true,
+    "showBranches": true,
+    "showCommitLabel": true
+  },
+  "currentBranch": "branch1",
+  "diagramType": "gitGraph",
+  "direction": "TB",
+  "head": "generated-7"
+}

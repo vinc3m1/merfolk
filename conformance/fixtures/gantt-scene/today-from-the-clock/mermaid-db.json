@@ -1,0 +1,39 @@
+{
+  "axisFormat": "",
+  "dateFormat": "MM-DD",
+  "diagramType": "gantt",
+  "sections": [
+    "Plan"
+  ],
+  "tasks": [
+    {
+      "endTime": 1715558400000,
+      "id": "k1",
+      "order": 0,
+      "processed": true,
+      "section": "Plan",
+      "startTime": 1715299200000,
+      "task": "Kickoff "
+    },
+    {
+      "endTime": 1715990400000,
+      "id": "task1",
+      "order": 1,
+      "processed": true,
+      "section": "Plan",
+      "startTime": 1715817600000,
+      "task": "Loose "
+    },
+    {
+      "endTime": 1715904000000,
+      "id": "task2",
+      "order": 2,
+      "processed": true,
+      "section": "Plan",
+      "startTime": 1715558400000,
+      "task": "Follow "
+    }
+  ],
+  "todayMarker": "",
+  "weekday": "sunday"
+}

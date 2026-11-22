@@ -294,6 +294,307 @@ function projectEr(db, diagramType) {
   return { ...common(db), classDefs, diagramType, direction: str(db.getDirection()), entities, relationships, subgraphs };
 }
 
+// ---- Pie ----
+
+/**
+ * PieDB: the sections in insertion order (a label given twice keeps its first value, as addSection
+ * does), each `label` and `value`, the value as JavaScript's String() writes it (what `showData`
+ * prints: `-0` is `0`, a value past the largest double `Infinity`), and `showData`. The renderer's
+ * settings (`pie:` config) are not in the database.
+ */
+function projectPie(db, diagramType) {
+  const sections = [];
+  for (const [label, value] of db.getSections()) sections.push({ label: unencodeEntities(String(label)), value: String(value) });
+  return { ...common(db), diagramType, sections, showData: bool(db.getShowData()) };
+}
+
+// ---- Gantt ----
+
+/**
+ * The clock a gantt projection runs under: 2024-05-16T12:34:56.789 in UTC, a Thursday. Mermaid's gantt
+ * code reads the current time (`new Date()`) for `after` and `until` ids it cannot find, for date
+ * fields a `dateFormat` leaves out, and for its today line; record.mjs runs gantt sources in a child
+ * process with `TZ=UTC` and `Date` fixed at this time (oracle.mjs, `isolated`). The conformance runners
+ * pass merfolk the same time.
+ */
+export const GANTT_NOW = Date.UTC(2024, 4, 16, 12, 34, 56, 789);
+
+/** A gantt time as the projection writes it: milliseconds since 1970 (UTC), `"Invalid Date"`, or null. */
+const ganttTime = (v) => {
+  if (v === undefined || v === null) return null;
+  if (v instanceof Date || (typeof v === 'object' && typeof v.getTime === 'function')) {
+    const t = v.getTime();
+    return Number.isFinite(t) ? t : 'Invalid Date';
+  }
+  return plain(v);
+};
+
+/**
+ * The gantt database: the settings (`dateFormat`, `axisFormat`, `tickInterval`, `todayMarker`,
+ * `includes`, `excludes`, `inclusiveEndDates`, `weekday`), the sections, the links (`setLink`, after
+ * Mermaid's `sanitizeUrl`), and the tasks as `getTasks()` schedules them for the renderer: `id`, `task`
+ * (the label), `section`, `startTime`, `endTime`, `renderEndTime` (milliseconds), `manualEndTime`,
+ * `processed`, the tags (`active`, `done`, `crit`, `milestone`, `vert`), `order` and `classes`. When
+ * `getTasks()` throws (an invalid date, the first task with no start, excluded days without end), its
+ * message is `tasksError` and there are no tasks.
+ */
+function projectGantt(db, diagramType) {
+  let tasks = [];
+  let tasksError = null;
+  try {
+    tasks = db.getTasks().map((t) => ({
+      active: bool(t.active),
+      classes: strList(t.classes),
+      crit: bool(t.crit),
+      done: bool(t.done),
+      endTime: ganttTime(t.endTime),
+      id: str(t.id),
+      manualEndTime: bool(t.manualEndTime),
+      milestone: bool(t.milestone),
+      order: num(t.order),
+      processed: bool(t.processed),
+      renderEndTime: ganttTime(t.renderEndTime),
+      section: str(t.section),
+      startTime: ganttTime(t.startTime),
+      task: str(t.task),
+      vert: bool(t.vert),
+    }));
+  } catch (e) {
+    tasksError = String(e?.message ?? e).split('\n')[0];
+  }
+  const links = [];
+  for (const [id, url] of db.getLinks?.() ?? new Map()) links.push({ id: str(id), url: str(url) });
+  return {
+    ...common(db),
+    axisFormat: str(db.getAxisFormat()),
+    dateFormat: str(db.getDateFormat()),
+    diagramType,
+    excludes: strList(db.getExcludes()),
+    inclusiveEndDates: bool(db.endDatesAreInclusive()),
+    includes: strList(db.getIncludes()),
+    links,
+    sections: strList(db.getSections()),
+    tasks,
+    tasksError,
+    tickInterval: str(db.getTickInterval() ?? null),
+    todayMarker: str(db.getTodayMarker()),
+    weekday: str(db.getWeekday()),
+  };
+}
+
+// ---- Mindmap ----
+
+/** MindmapDB's node types by name (its `nodeType` table has DEFAULT and NO_BORDER both 0). */
+const MINDMAP_TYPES = ['DEFAULT', 'ROUNDED_RECT', 'RECT', 'CIRCLE', 'CLOUD', 'BANG', 'HEXAGON'];
+
+/**
+ * MindmapDB: the tree from getMindmap(), node by node in source order (which is the tree's preorder),
+ * each with Mermaid's counter id, the id and description as written (after sanitizeText), the node
+ * type by name, the level (indentation less the root's), its parent's id, the icon and class
+ * decorations, and the colour section getData() assigns (the root's first-level branch, by index mod
+ * 11, or the depth with `mindmap.colorBy: depth`).
+ */
+function projectMindmap(db, diagramType) {
+  const root = db.getMindmap();
+  // getData() assigns the sections, as the renderer has them (it reads `mindmap.colorBy`).
+  if (root) db.getData();
+  const nodes = [];
+  const stack = root ? [[root, null]] : [];
+  while (stack.length) {
+    const [n, parent] = stack.pop();
+    nodes.push({
+      class: str(n.class),
+      descr: str(n.descr),
+      icon: str(n.icon),
+      id: n.id,
+      level: n.level,
+      nodeId: str(n.nodeId),
+      parent,
+      section: num(n.section),
+      type: MINDMAP_TYPES[n.type] ?? plain(n.type),
+    });
+    for (let i = n.children.length - 1; i >= 0; i--) stack.push([n.children[i], n.id]);
+  }
+  return { diagramType, nodes };
+}
+
+// ---- Timeline ----
+
+/**
+ * The timeline DB: the direction (`LR`, or `TD` from `timeline TD`), the sections in order, and the
+ * tasks (time periods) from getTasks(), each with the section it was declared in (`""` before the
+ * first), its text and its events, as written (Mermaid keeps the white space before a `:`). Task ids
+ * are a counter Mermaid never resets, so they are left out. The title and accessibility fields are
+ * the common DB's, which the timeline DB reaches through getCommonDb().
+ */
+function projectTimeline(db, diagramType) {
+  const c = db.getCommonDb();
+  const tasks = db.getTasks().map((t) => ({ events: strList(t.events), section: str(t.section), task: str(t.task) }));
+  return {
+    accDescr: str(c.getAccDescription() || null),
+    accTitle: str(c.getAccTitle() || null),
+    diagramType,
+    direction: str(db.getDirection()),
+    sections: strList(db.getSections()),
+    tasks,
+    title: str(c.getDiagramTitle() || null),
+  };
+}
+
+// ---- Git graphs ----
+
+/**
+ * GitGraph's database (gitGraphAst.ts): the commits in `seq` order (id, message, type and the
+ * `merge`'s own type by commitType name: NORMAL, REVERSE, HIGHLIGHT, MERGE, CHERRY_PICK; tags,
+ * parents, branch, and a merge's `customId`), the branches in drawing order
+ * (getBranchesAsObjArray) with each one's head, the current branch and head, the direction, and the
+ * gitGraph settings the renderer reads (getConfig: mainBranchName, mainBranchOrder, showBranches,
+ * showCommitLabel, rotateCommitLabel, parallelCommits). Mermaid names a commit without an id
+ * `<seq>-<seven random hex digits>`; such an id (the pattern with the commit's own seq, on a commit
+ * that is not a merge with a custom id) becomes `generated-<seq>`, wherever it appears (ids, parents,
+ * heads, inside a cherry-pick's tags), so the file is stable and a deterministic id compares with it.
+ */
+function projectGit(db, diagramType) {
+  const commitList = [...db.getCommits().values()].sort((a, b) => a.seq - b.seq);
+  const renamed = new Map();
+  for (const c of commitList) {
+    const m = /^(\d+)-[0-9a-f]{7}$/.exec(String(c.id));
+    if (m && Number(m[1]) === c.seq && !(c.type === db.commitType.MERGE && c.customId)) renamed.set(c.id, `generated-${c.seq}`);
+  }
+  const rename = (id) => {
+    if (id === undefined || id === null) return null;
+    const s = String(id);
+    if (renamed.has(s)) return renamed.get(s);
+    return unencodeEntities(s.replace(/\d+-[0-9a-f]{7}/g, (t) => renamed.get(t) ?? t));
+  };
+  const typeName = (t) => (t === undefined || t === null ? null : nameOf(db.commitType, t));
+  const commits = commitList.map((c) => ({
+    branch: str(c.branch),
+    customId: bool(c.customId),
+    customType: typeName(c.customType),
+    id: rename(c.id),
+    message: str(c.message),
+    parents: (c.parents ?? []).map(rename),
+    seq: num(c.seq),
+    tags: (c.tags ?? []).map(rename),
+    type: typeName(c.type),
+  }));
+  const heads = db.getBranches();
+  const branches = db.getBranchesAsObjArray().map((b) => ({ head: rename(heads.get(b.name)), name: str(b.name) }));
+  const cfg = db.getConfig?.() ?? {};
+  const config = {
+    mainBranchName: plain(cfg.mainBranchName),
+    mainBranchOrder: plain(cfg.mainBranchOrder),
+    parallelCommits: plain(cfg.parallelCommits),
+    rotateCommitLabel: plain(cfg.rotateCommitLabel),
+    showBranches: plain(cfg.showBranches),
+    showCommitLabel: plain(cfg.showCommitLabel),
+  };
+  return {
+    ...common(db),
+    branches,
+    commits,
+    config,
+    currentBranch: str(db.getCurrentBranch()),
+    diagramType,
+    direction: str(db.getDirection()),
+    head: rename(db.getHead()?.id),
+  };
+}
+
+// ---- User journey ----
+
+/**
+ * The journey DB: sections in order, tasks as getTasks() hands them to the renderer (each with its
+ * section, name, score and people; the score is `Number()` of what was written, so it can be any
+ * number, or NaN, recorded as the string "NaN"), and the actors (getActors(): everyone named on a
+ * task, once each, sorted). getTasks() appends the tasks again on every call, so it is called once.
+ */
+function projectJourney(db, diagramType) {
+  const tasks = db.getTasks().map((t) => ({
+    people: strList(t.people),
+    score: plain(t.score),
+    section: str(t.section),
+    task: str(t.task),
+  }));
+  return { ...common(db), actors: strList(db.getActors()), diagramType, sections: strList(db.getSections()), tasks };
+}
+
+// ---- Quadrant chart ----
+
+/**
+ * Records the quadrant DB's calls: its QuadrantBuilder keeps what was parsed where no getter reaches,
+ * so `addPoint` and `addClass` are logged as the parser makes them (record() instruments the DB
+ * once, before the parse it projects).
+ */
+function instrumentQuadrant(db) {
+  const log = { points: [], classes: [] };
+  db.merfolkLog = log;
+  const clear = db.clear;
+  db.clear = function (...a) {
+    log.points.length = 0;
+    log.classes.length = 0;
+    return clear.apply(this, a);
+  };
+  const addPoint = db.addPoint;
+  db.addPoint = function (textObj, className, x, y, styles) {
+    const r = addPoint.call(this, textObj, className, x, y, styles);
+    log.points.push({ className, x, y, styles: [...styles] });
+    return r;
+  };
+  const addClass = db.addClass;
+  db.addClass = function (name, styles) {
+    const r = addClass.call(this, name, styles);
+    log.classes.push({ name, styles: [...styles] });
+    return r;
+  };
+}
+
+/**
+ * The quadrant DB: the title, the four quadrant labels, the axis labels (`xAxisLeft`, `xAxisRight`,
+ * `yAxisBottom`, `yAxisTop`, "" for none; an arrow with nothing after it leaves ` ⟶ ` on the first),
+ * the points in source order (Mermaid's builder holds them newest first): label, `:::` class, x and y
+ * as `Number()` of the coordinate written (NaN as "NaN"), and their own styles (`radius`, `color`,
+ * `strokeColor`, `strokeWidth`, as parseStyles reads them), and the classDefs (each name once, in
+ * first-definition order, with the styles of its last definition). Labels are the built chart's,
+ * after Mermaid's sanitizeText.
+ */
+function projectQuadrant(db, diagramType) {
+  const log = db.merfolkLog ?? { points: [], classes: [] };
+  const data = db.getQuadrantData();
+  const axes = { xAxisLeft: '', xAxisRight: '', yAxisBottom: '', yAxisTop: '' };
+  const xs = data.axisLabels.filter((l) => l.rotation === 0);
+  const ys = data.axisLabels.filter((l) => l.rotation !== 0);
+  if (xs.length === 2) [axes.xAxisLeft, axes.xAxisRight] = [xs[0].text, xs[1].text];
+  else if (xs.length === 1) axes[xs[0].verticalPos === 'center' ? 'xAxisRight' : 'xAxisLeft'] = xs[0].text;
+  if (ys.length === 2) [axes.yAxisBottom, axes.yAxisTop] = [ys[0].text, ys[1].text];
+  else if (ys.length === 1) axes[ys[0].verticalPos === 'center' ? 'yAxisTop' : 'yAxisBottom'] = ys[0].text;
+  const n = data.points.length;
+  const style = (styles) => {
+    const s = db.parseStyles(styles);
+    return { color: str(s.color), radius: plain(s.radius), strokeColor: str(s.strokeColor), strokeWidth: str(s.strokeWidth) };
+  };
+  const points = log.points.map((p, i) => ({
+    className: str(p.className),
+    text: str(data.points[n - 1 - i]?.text?.text),
+    x: plain(Number(p.x)),
+    y: plain(Number(p.y)),
+    ...style(p.styles),
+  }));
+  const classes = new Map();
+  for (const c of log.classes) classes.set(c.name, c.styles);
+  const classDefs = [...classes.entries()].map(([name, styles]) => ({ name: str(name), ...style(styles) }));
+  for (const k of Object.keys(axes)) axes[k] = str(axes[k]);
+  return {
+    ...common(db),
+    ...axes,
+    classDefs,
+    diagramType,
+    points,
+    quadrants: data.quadrants.map((q) => str(q.text.text)),
+  };
+}
+
 const keep = (extra) => ['diagramType', ...extra];
 
 export const FAMILIES = {
@@ -332,6 +633,69 @@ export const FAMILIES = {
     project: projectEr,
     compact: (p) => strip(p, keep(['entities', 'relationships', 'direction', 'name', 'label', 'entityA', 'entityB', 'cardA', 'cardB', 'relType', 'roleA'])),
     specs: ['packages/mermaid/src/diagrams/er'],
+  },
+  pie: {
+    diagramTypes: ['pie'],
+    detectorIds: ['pie'],
+    project: projectPie,
+    compact: (p) => strip(p, keep(['sections', 'label', 'value'])),
+    specs: ['packages/mermaid/src/diagrams/pie'],
+    // The Langium grammar's own tests, which call the parser package's `pieParse` helper.
+    tests: ['packages/parser/tests/pie.test.ts'],
+    recordCalls: ['pieParse'],
+  },
+  gantt: {
+    diagramTypes: ['gantt'],
+    detectorIds: ['gantt'],
+    project: projectGantt,
+    // Every task keeps its id, label, section and times; the settings stay even when empty.
+    compact: (p) =>
+      strip(p, keep(['tasks', 'sections', 'dateFormat', 'axisFormat', 'todayMarker', 'weekday', 'id', 'task', 'section', 'startTime', 'endTime', 'order'])),
+    specs: ['packages/mermaid/src/diagrams/gantt'],
+    // Mermaid's ganttDb keeps its task index (`taskDb`) across diagrams and reads the clock, so each
+    // source is recorded in a fresh process with TZ=UTC and the clock fixed at GANTT_NOW (oracle.mjs).
+    isolated: true,
+  },
+  mindmap: {
+    diagramTypes: ['mindmap'],
+    detectorIds: ['mindmap'],
+    project: projectMindmap,
+    // Every node keeps its id, nodeId, descr, type, level and parent (null for the root).
+    compact: (p) => strip(p, keep(['nodes', 'id', 'nodeId', 'descr', 'type', 'level', 'parent'])),
+    specs: ['packages/mermaid/src/diagrams/mindmap'],
+  },
+  timeline: {
+    diagramTypes: ['timeline'],
+    detectorIds: ['timeline'],
+    project: projectTimeline,
+    // Every task keeps its section, text and events.
+    compact: (p) => strip(p, keep(['direction', 'sections', 'tasks', 'section', 'task', 'events'])),
+    specs: ['packages/mermaid/src/diagrams/timeline'],
+  },
+  gitgraph: {
+    diagramTypes: ['gitGraph'],
+    detectorIds: ['gitGraph'],
+    project: projectGit,
+    // Every commit keeps its id, type, parents and branch; a branch its name; the settings all of theirs.
+    compact: (p) =>
+      strip(p, keep(['commits', 'branches', 'config', 'direction', 'currentBranch', 'id', 'type', 'parents', 'branch', 'seq', 'name', 'mainBranchName', 'showBranches', 'showCommitLabel', 'rotateCommitLabel', 'parallelCommits', 'mainBranchOrder', 'message'])),
+    specs: ['packages/mermaid/src/diagrams/git', 'packages/parser/tests/gitGraph.test.ts'],
+  },
+  journey: {
+    diagramTypes: ['journey'],
+    detectorIds: ['journey'],
+    project: projectJourney,
+    compact: (p) => strip(p, keep(['sections', 'tasks', 'actors', 'task', 'section', 'score', 'people'])),
+    specs: ['packages/mermaid/src/diagrams/user-journey'],
+  },
+  quadrant: {
+    diagramTypes: ['quadrantChart'],
+    detectorIds: ['quadrantChart'],
+    instrument: instrumentQuadrant,
+    project: projectQuadrant,
+    compact: (p) =>
+      strip(p, keep(['points', 'quadrants', 'xAxisLeft', 'xAxisRight', 'yAxisBottom', 'yAxisTop', 'text', 'x', 'y', 'name'])),
+    specs: ['packages/mermaid/src/diagrams/quadrant-chart'],
   },
 };
 

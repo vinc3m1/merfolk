@@ -4,14 +4,14 @@
       "accessibilityLabel": "A",
       "accessibilityOrder": 0,
       "bounds": {
-        "height": 73.500,
+        "height": 76.000,
         "width": 150.000,
         "x": 50.000,
         "y": 10.000
       },
       "hitShape": {
         "box": {
-          "height": 73.500,
+          "height": 76.000,
           "width": 150.000,
           "x": 50.000,
           "y": 10.000
@@ -36,14 +36,14 @@
       "accessibilityLabel": "B",
       "accessibilityOrder": 1,
       "bounds": {
-        "height": 73.500,
+        "height": 76.000,
         "width": 150.000,
         "x": 250.000,
         "y": 10.000
       },
       "hitShape": {
         "box": {
-          "height": 73.500,
+          "height": 76.000,
           "width": 150.000,
           "x": 250.000,
           "y": 10.000
@@ -71,18 +71,18 @@
         "height": 29.000,
         "width": 186.000,
         "x": 132.000,
-        "y": 104.500
+        "y": 107.000
       },
       "hitShape": {
         "halfWidth": 6.000,
         "points": [
           {
             "x": 132.000,
-            "y": 133.500
+            "y": 136.000
           },
           {
             "x": 318.000,
-            "y": 133.500
+            "y": 136.000
           }
         ],
         "type": "polyline"
@@ -93,7 +93,7 @@
         "height": 20.000,
         "width": 28.800,
         "x": 207.600,
-        "y": 104.500
+        "y": 107.000
       },
       "parent": null,
       "sourceRange": {
@@ -112,18 +112,18 @@
         "height": 29.000,
         "width": 186.000,
         "x": 132.000,
-        "y": 154.500
+        "y": 157.000
       },
       "hitShape": {
         "halfWidth": 6.000,
         "points": [
           {
             "x": 132.000,
-            "y": 183.500
+            "y": 186.000
           },
           {
             "x": 318.000,
-            "y": 183.500
+            "y": 186.000
           }
         ],
         "type": "polyline"
@@ -134,7 +134,7 @@
         "height": 20.000,
         "width": 38.400,
         "x": 202.800,
-        "y": 154.500
+        "y": 157.000
       },
       "parent": null,
       "sourceRange": {
@@ -153,18 +153,18 @@
         "height": 29.000,
         "width": 192.000,
         "x": 132.000,
-        "y": 204.500
+        "y": 207.000
       },
       "hitShape": {
         "halfWidth": 6.000,
         "points": [
           {
             "x": 132.000,
-            "y": 233.500
+            "y": 236.000
           },
           {
             "x": 324.000,
-            "y": 233.500
+            "y": 236.000
           }
         ],
         "type": "polyline"
@@ -175,7 +175,7 @@
         "height": 20.000,
         "width": 19.200,
         "x": 215.400,
-        "y": 204.500
+        "y": 207.000
       },
       "parent": null,
       "sourceRange": {
@@ -194,18 +194,18 @@
         "height": 29.000,
         "width": 189.000,
         "x": 132.000,
-        "y": 254.500
+        "y": 257.000
       },
       "hitShape": {
         "halfWidth": 6.000,
         "points": [
           {
             "x": 132.000,
-            "y": 283.500
+            "y": 286.000
           },
           {
             "x": 321.000,
-            "y": 283.500
+            "y": 286.000
           }
         ],
         "type": "polyline"
@@ -216,7 +216,7 @@
         "height": 20.000,
         "width": 28.800,
         "x": 209.100,
-        "y": 254.500
+        "y": 257.000
       },
       "parent": null,
       "sourceRange": {
@@ -235,18 +235,18 @@
         "height": 29.000,
         "width": 186.000,
         "x": 132.000,
-        "y": 304.500
+        "y": 307.000
       },
       "hitShape": {
         "halfWidth": 6.000,
         "points": [
           {
             "x": 132.000,
-            "y": 333.500
+            "y": 336.000
           },
           {
             "x": 318.000,
-            "y": 333.500
+            "y": 336.000
           }
         ],
         "type": "polyline"
@@ -257,7 +257,7 @@
         "height": 20.000,
         "width": 19.200,
         "x": 212.400,
-        "y": 304.500
+        "y": 307.000
       },
       "parent": null,
       "sourceRange": {
@@ -276,18 +276,18 @@
         "height": 29.000,
         "width": 186.000,
         "x": 132.000,
-        "y": 354.500
+        "y": 357.000
       },
       "hitShape": {
         "halfWidth": 6.000,
         "points": [
           {
             "x": 132.000,
-            "y": 383.500
+            "y": 386.000
           },
           {
             "x": 318.000,
-            "y": 383.500
+            "y": 386.000
           }
         ],
         "type": "polyline"
@@ -298,7 +298,7 @@
         "height": 20.000,
         "width": 28.800,
         "x": 207.600,
-        "y": 354.500
+        "y": 357.000
       },
       "parent": null,
       "sourceRange": {
@@ -317,18 +317,18 @@
         "height": 29.000,
         "width": 186.000,
         "x": 132.000,
-        "y": 404.500
+        "y": 407.000
       },
       "hitShape": {
         "halfWidth": 6.000,
         "points": [
           {
             "x": 132.000,
-            "y": 433.500
+            "y": 436.000
           },
           {
             "x": 318.000,
-            "y": 433.500
+            "y": 436.000
           }
         ],
         "type": "polyline"
@@ -339,7 +339,7 @@
         "height": 20.000,
         "width": 19.200,
         "x": 212.400,
-        "y": 404.500
+        "y": 407.000
       },
       "parent": null,
       "sourceRange": {
@@ -358,18 +358,18 @@
         "height": 29.000,
         "width": 186.000,
         "x": 132.000,
-        "y": 454.500
+        "y": 457.000
       },
       "hitShape": {
         "halfWidth": 6.000,
         "points": [
           {
             "x": 132.000,
-            "y": 483.500
+            "y": 486.000
           },
           {
             "x": 318.000,
-            "y": 483.500
+            "y": 486.000
           }
         ],
         "type": "polyline"
@@ -380,7 +380,7 @@
         "height": 20.000,
         "width": 28.800,
         "x": 207.600,
-        "y": 454.500
+        "y": 457.000
       },
       "parent": null,
       "sourceRange": {
@@ -399,18 +399,18 @@
         "height": 29.000,
         "width": 174.000,
         "x": 144.000,
-        "y": 504.500
+        "y": 507.000
       },
       "hitShape": {
         "halfWidth": 6.000,
         "points": [
           {
             "x": 144.000,
-            "y": 533.500
+            "y": 536.000
           },
           {
             "x": 318.000,
-            "y": 533.500
+            "y": 536.000
           }
         ],
         "type": "polyline"
@@ -421,7 +421,7 @@
         "height": 20.000,
         "width": 48.000,
         "x": 201.000,
-        "y": 504.500
+        "y": 507.000
       },
       "parent": null,
       "sourceRange": {
@@ -440,18 +440,18 @@
         "height": 29.000,
         "width": 174.000,
         "x": 144.000,
-        "y": 554.500
+        "y": 557.000
       },
       "hitShape": {
         "halfWidth": 6.000,
         "points": [
           {
             "x": 144.000,
-            "y": 583.500
+            "y": 586.000
           },
           {
             "x": 318.000,
-            "y": 583.500
+            "y": 586.000
           }
         ],
         "type": "polyline"
@@ -462,7 +462,7 @@
         "height": 20.000,
         "width": 57.600,
         "x": 196.200,
-        "y": 554.500
+        "y": 557.000
       },
       "parent": null,
       "sourceRange": {
@@ -481,18 +481,18 @@
         "height": 29.000,
         "width": 186.000,
         "x": 132.000,
-        "y": 604.500
+        "y": 607.000
       },
       "hitShape": {
         "halfWidth": 6.000,
         "points": [
           {
             "x": 132.000,
-            "y": 633.500
+            "y": 636.000
           },
           {
             "x": 318.000,
-            "y": 633.500
+            "y": 636.000
           }
         ],
         "type": "polyline"
@@ -503,7 +503,7 @@
         "height": 20.000,
         "width": 28.800,
         "x": 207.600,
-        "y": 604.500
+        "y": 607.000
       },
       "parent": null,
       "sourceRange": {
@@ -522,18 +522,18 @@
         "height": 29.000,
         "width": 186.000,
         "x": 132.000,
-        "y": 654.500
+        "y": 657.000
       },
       "hitShape": {
         "halfWidth": 6.000,
         "points": [
           {
             "x": 132.000,
-            "y": 683.500
+            "y": 686.000
           },
           {
             "x": 318.000,
-            "y": 683.500
+            "y": 686.000
           }
         ],
         "type": "polyline"
@@ -544,7 +544,7 @@
         "height": 20.000,
         "width": 28.800,
         "x": 207.600,
-        "y": 654.500
+        "y": 657.000
       },
       "parent": null,
       "sourceRange": {
@@ -563,18 +563,18 @@
         "height": 29.000,
         "width": 189.000,
         "x": 132.000,
-        "y": 704.500
+        "y": 707.000
       },
       "hitShape": {
         "halfWidth": 6.000,
         "points": [
           {
             "x": 132.000,
-            "y": 733.500
+            "y": 736.000
           },
           {
             "x": 321.000,
-            "y": 733.500
+            "y": 736.000
           }
         ],
         "type": "polyline"
@@ -585,7 +585,7 @@
         "height": 20.000,
         "width": 28.800,
         "x": 209.100,
-        "y": 704.500
+        "y": 707.000
       },
       "parent": null,
       "sourceRange": {
@@ -604,18 +604,18 @@
         "height": 29.000,
         "width": 189.000,
         "x": 132.000,
-        "y": 754.500
+        "y": 757.000
       },
       "hitShape": {
         "halfWidth": 6.000,
         "points": [
           {
             "x": 132.000,
-            "y": 783.500
+            "y": 786.000
           },
           {
             "x": 321.000,
-            "y": 783.500
+            "y": 786.000
           }
         ],
         "type": "polyline"
@@ -626,7 +626,7 @@
         "height": 20.000,
         "width": 28.800,
         "x": 209.100,
-        "y": 754.500
+        "y": 757.000
       },
       "parent": null,
       "sourceRange": {
@@ -645,18 +645,18 @@
         "height": 29.000,
         "width": 180.000,
         "x": 129.000,
-        "y": 804.500
+        "y": 807.000
       },
       "hitShape": {
         "halfWidth": 6.000,
         "points": [
           {
             "x": 129.000,
-            "y": 833.500
+            "y": 836.000
           },
           {
             "x": 309.000,
-            "y": 833.500
+            "y": 836.000
           }
         ],
         "type": "polyline"
@@ -667,7 +667,7 @@
         "height": 20.000,
         "width": 28.800,
         "x": 210.600,
-        "y": 804.500
+        "y": 807.000
       },
       "parent": null,
       "sourceRange": {
@@ -686,18 +686,18 @@
         "height": 29.000,
         "width": 180.000,
         "x": 129.000,
-        "y": 854.500
+        "y": 857.000
       },
       "hitShape": {
         "halfWidth": 6.000,
         "points": [
           {
             "x": 129.000,
-            "y": 883.500
+            "y": 886.000
           },
           {
             "x": 309.000,
-            "y": 883.500
+            "y": 886.000
           }
         ],
         "type": "polyline"
@@ -708,7 +708,7 @@
         "height": 20.000,
         "width": 28.800,
         "x": 210.600,
-        "y": 854.500
+        "y": 857.000
       },
       "parent": null,
       "sourceRange": {
@@ -727,18 +727,18 @@
         "height": 29.000,
         "width": 183.000,
         "x": 126.000,
-        "y": 904.500
+        "y": 907.000
       },
       "hitShape": {
         "halfWidth": 6.000,
         "points": [
           {
             "x": 126.000,
-            "y": 933.500
+            "y": 936.000
           },
           {
             "x": 309.000,
-            "y": 933.500
+            "y": 936.000
           }
         ],
         "type": "polyline"
@@ -749,7 +749,7 @@
         "height": 20.000,
         "width": 28.800,
         "x": 209.100,
-        "y": 904.500
+        "y": 907.000
       },
       "parent": null,
       "sourceRange": {
@@ -768,18 +768,18 @@
         "height": 29.000,
         "width": 183.000,
         "x": 126.000,
-        "y": 954.500
+        "y": 957.000
       },
       "hitShape": {
         "halfWidth": 6.000,
         "points": [
           {
             "x": 126.000,
-            "y": 983.500
+            "y": 986.000
           },
           {
             "x": 309.000,
-            "y": 983.500
+            "y": 986.000
           }
         ],
         "type": "polyline"
@@ -790,7 +790,7 @@
         "height": 20.000,
         "width": 28.800,
         "x": 209.100,
-        "y": 954.500
+        "y": 957.000
       },
       "parent": null,
       "sourceRange": {
@@ -803,7 +803,7 @@
       }
     }
   ],
-  "height": 1118.000,
+  "height": 1123.000,
   "ops": [
     {
       "element": "participant:A",
@@ -814,12 +814,12 @@
             {
               "cmd": "M",
               "x": 125.000,
-              "y": 83.500
+              "y": 86.000
             },
             {
               "cmd": "L",
               "x": 125.000,
-              "y": 1003.500
+              "y": 1006.000
             }
           ],
           "fill": null,
@@ -829,7 +829,7 @@
               "token": "actorLineColor"
             },
             "dash": [],
-            "width": 1.000
+            "width": 2.000
           }
         },
         {
@@ -837,7 +837,7 @@
           "fill": {
             "token": "shadowColor"
           },
-          "height": 73.500,
+          "height": 76.000,
           "op": "rect",
           "stroke": null,
           "width": 150.000,
@@ -849,14 +849,14 @@
           "fill": {
             "token": "actorFill[0]"
           },
-          "height": 73.500,
+          "height": 76.000,
           "op": "rect",
           "stroke": {
             "color": {
               "token": "borderColorArray[0]"
             },
             "dash": [],
-            "width": 1.000
+            "width": 2.000
           },
           "width": 150.000,
           "x": 50.000,
@@ -864,9 +864,9 @@
         },
         {
           "box": {
-            "height": 17.500,
-            "width": 8.400,
-            "x": 120.800,
+            "height": 20.000,
+            "width": 9.600,
+            "x": 120.200,
             "y": 38.000
           },
           "color": {
@@ -874,15 +874,15 @@
           },
           "lines": [
             {
-              "baseline": 49.200,
+              "baseline": 50.800,
               "end": 1,
               "start": 0,
-              "width": 8.400,
-              "x": 120.800
+              "width": 9.600,
+              "x": 120.200
             }
           ],
           "op": "text",
-          "size": 14.000,
+          "size": 16.000,
           "text": "A",
           "weight": 400
         },
@@ -891,52 +891,52 @@
           "fill": {
             "token": "shadowColor"
           },
-          "height": 73.500,
+          "height": 76.000,
           "op": "rect",
           "stroke": null,
           "width": 150.000,
           "x": 54.000,
-          "y": 1007.500
+          "y": 1010.000
         },
         {
           "cornerRadius": 6.000,
           "fill": {
             "token": "actorFill[0]"
           },
-          "height": 73.500,
+          "height": 76.000,
           "op": "rect",
           "stroke": {
             "color": {
               "token": "borderColorArray[0]"
             },
             "dash": [],
-            "width": 1.000
+            "width": 2.000
           },
           "width": 150.000,
           "x": 50.000,
-          "y": 1003.500
+          "y": 1006.000
         },
         {
           "box": {
-            "height": 17.500,
-            "width": 8.400,
-            "x": 120.800,
-            "y": 1031.500
+            "height": 20.000,
+            "width": 9.600,
+            "x": 120.200,
+            "y": 1034.000
           },
           "color": {
             "token": "actorTextColor"
           },
           "lines": [
             {
-              "baseline": 1042.700,
+              "baseline": 1046.800,
               "end": 1,
               "start": 0,
-              "width": 8.400,
-              "x": 120.800
+              "width": 9.600,
+              "x": 120.200
             }
           ],
           "op": "text",
-          "size": 14.000,
+          "size": 16.000,
           "text": "A",
           "weight": 400
         }
@@ -951,12 +951,12 @@
             {
               "cmd": "M",
               "x": 325.000,
-              "y": 83.500
+              "y": 86.000
             },
             {
               "cmd": "L",
               "x": 325.000,
-              "y": 1003.500
+              "y": 1006.000
             }
           ],
           "fill": null,
@@ -966,7 +966,7 @@
               "token": "actorLineColor"
             },
             "dash": [],
-            "width": 1.000
+            "width": 2.000
           }
         },
         {
@@ -974,7 +974,7 @@
           "fill": {
             "token": "shadowColor"
           },
-          "height": 73.500,
+          "height": 76.000,
           "op": "rect",
           "stroke": null,
           "width": 150.000,
@@ -986,14 +986,14 @@
           "fill": {
             "token": "actorFill[1]"
           },
-          "height": 73.500,
+          "height": 76.000,
           "op": "rect",
           "stroke": {
             "color": {
               "token": "borderColorArray[1]"
             },
             "dash": [],
-            "width": 1.000
+            "width": 2.000
           },
           "width": 150.000,
           "x": 250.000,
@@ -1001,9 +1001,9 @@
         },
         {
           "box": {
-            "height": 17.500,
-            "width": 8.400,
-            "x": 320.800,
+            "height": 20.000,
+            "width": 9.600,
+            "x": 320.200,
             "y": 38.000
           },
           "color": {
@@ -1011,15 +1011,15 @@
           },
           "lines": [
             {
-              "baseline": 49.200,
+              "baseline": 50.800,
               "end": 1,
               "start": 0,
-              "width": 8.400,
-              "x": 320.800
+              "width": 9.600,
+              "x": 320.200
             }
           ],
           "op": "text",
-          "size": 14.000,
+          "size": 16.000,
           "text": "B",
           "weight": 400
         },
@@ -1028,52 +1028,52 @@
           "fill": {
             "token": "shadowColor"
           },
-          "height": 73.500,
+          "height": 76.000,
           "op": "rect",
           "stroke": null,
           "width": 150.000,
           "x": 254.000,
-          "y": 1007.500
+          "y": 1010.000
         },
         {
           "cornerRadius": 6.000,
           "fill": {
             "token": "actorFill[1]"
           },
-          "height": 73.500,
+          "height": 76.000,
           "op": "rect",
           "stroke": {
             "color": {
               "token": "borderColorArray[1]"
             },
             "dash": [],
-            "width": 1.000
+            "width": 2.000
           },
           "width": 150.000,
           "x": 250.000,
-          "y": 1003.500
+          "y": 1006.000
         },
         {
           "box": {
-            "height": 17.500,
-            "width": 8.400,
-            "x": 320.800,
-            "y": 1031.500
+            "height": 20.000,
+            "width": 9.600,
+            "x": 320.200,
+            "y": 1034.000
           },
           "color": {
             "token": "actorTextColor"
           },
           "lines": [
             {
-              "baseline": 1042.700,
+              "baseline": 1046.800,
               "end": 1,
               "start": 0,
-              "width": 8.400,
-              "x": 320.800
+              "width": 9.600,
+              "x": 320.200
             }
           ],
           "op": "text",
-          "size": 14.000,
+          "size": 16.000,
           "text": "B",
           "weight": 400
         }
@@ -1088,12 +1088,12 @@
             {
               "cmd": "M",
               "x": 132.000,
-              "y": 133.500
+              "y": 136.000
             },
             {
               "cmd": "L",
               "x": 318.000,
-              "y": 133.500
+              "y": 136.000
             }
           ],
           "fill": null,
@@ -1111,17 +1111,17 @@
             {
               "cmd": "M",
               "x": 309.100,
-              "y": 128.500
+              "y": 131.000
             },
             {
               "cmd": "L",
               "x": 320.100,
-              "y": 133.500
+              "y": 136.000
             },
             {
               "cmd": "L",
               "x": 310.100,
-              "y": 138.500
+              "y": 141.000
             },
             {
               "cmd": "Z"
@@ -1141,13 +1141,13 @@
         },
         {
           "centerX": 125.000,
-          "centerY": 133.500,
+          "centerY": 136.000,
           "fill": {
             "token": "signalColor"
           },
           "op": "ellipse",
-          "radiusX": 6.000,
-          "radiusY": 6.000,
+          "radiusX": 12.000,
+          "radiusY": 12.000,
           "stroke": null
         },
         {
@@ -1155,14 +1155,14 @@
             "height": 15.000,
             "width": 7.200,
             "x": 121.400,
-            "y": 126.000
+            "y": 128.500
           },
           "color": {
             "token": "sequenceNumberColor"
           },
           "lines": [
             {
-              "baseline": 135.600,
+              "baseline": 138.100,
               "end": 1,
               "start": 0,
               "width": 7.200,
@@ -1179,14 +1179,14 @@
             "height": 20.000,
             "width": 28.800,
             "x": 207.600,
-            "y": 104.500
+            "y": 107.000
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 117.300,
+              "baseline": 119.800,
               "end": 3,
               "start": 0,
               "width": 28.800,
@@ -1209,12 +1209,12 @@
             {
               "cmd": "M",
               "x": 132.000,
-              "y": 183.500
+              "y": 186.000
             },
             {
               "cmd": "L",
               "x": 318.000,
-              "y": 183.500
+              "y": 186.000
             }
           ],
           "fill": null,
@@ -1235,17 +1235,17 @@
             {
               "cmd": "M",
               "x": 309.100,
-              "y": 178.500
+              "y": 181.000
             },
             {
               "cmd": "L",
               "x": 320.100,
-              "y": 183.500
+              "y": 186.000
             },
             {
               "cmd": "L",
               "x": 310.100,
-              "y": 188.500
+              "y": 191.000
             },
             {
               "cmd": "Z"
@@ -1265,13 +1265,13 @@
         },
         {
           "centerX": 125.000,
-          "centerY": 183.500,
+          "centerY": 186.000,
           "fill": {
             "token": "signalColor"
           },
           "op": "ellipse",
-          "radiusX": 6.000,
-          "radiusY": 6.000,
+          "radiusX": 12.000,
+          "radiusY": 12.000,
           "stroke": null
         },
         {
@@ -1279,14 +1279,14 @@
             "height": 15.000,
             "width": 7.200,
             "x": 121.400,
-            "y": 176.000
+            "y": 178.500
           },
           "color": {
             "token": "sequenceNumberColor"
           },
           "lines": [
             {
-              "baseline": 185.600,
+              "baseline": 188.100,
               "end": 1,
               "start": 0,
               "width": 7.200,
@@ -1303,14 +1303,14 @@
             "height": 20.000,
             "width": 38.400,
             "x": 202.800,
-            "y": 154.500
+            "y": 157.000
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 167.300,
+              "baseline": 169.800,
               "end": 4,
               "start": 0,
               "width": 38.400,
@@ -1333,12 +1333,12 @@
             {
               "cmd": "M",
               "x": 132.000,
-              "y": 233.500
+              "y": 236.000
             },
             {
               "cmd": "L",
               "x": 324.000,
-              "y": 233.500
+              "y": 236.000
             }
           ],
           "fill": null,
@@ -1353,13 +1353,13 @@
         },
         {
           "centerX": 125.000,
-          "centerY": 233.500,
+          "centerY": 236.000,
           "fill": {
             "token": "signalColor"
           },
           "op": "ellipse",
-          "radiusX": 6.000,
-          "radiusY": 6.000,
+          "radiusX": 12.000,
+          "radiusY": 12.000,
           "stroke": null
         },
         {
@@ -1367,14 +1367,14 @@
             "height": 15.000,
             "width": 7.200,
             "x": 121.400,
-            "y": 226.000
+            "y": 228.500
           },
           "color": {
             "token": "sequenceNumberColor"
           },
           "lines": [
             {
-              "baseline": 235.600,
+              "baseline": 238.100,
               "end": 1,
               "start": 0,
               "width": 7.200,
@@ -1391,14 +1391,14 @@
             "height": 20.000,
             "width": 19.200,
             "x": 215.400,
-            "y": 204.500
+            "y": 207.000
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 217.300,
+              "baseline": 219.800,
               "end": 2,
               "start": 0,
               "width": 19.200,
@@ -1421,12 +1421,12 @@
             {
               "cmd": "M",
               "x": 132.000,
-              "y": 283.500
+              "y": 286.000
             },
             {
               "cmd": "L",
               "x": 321.000,
-              "y": 283.500
+              "y": 286.000
             }
           ],
           "fill": null,
@@ -1444,13 +1444,13 @@
         },
         {
           "centerX": 125.000,
-          "centerY": 283.500,
+          "centerY": 286.000,
           "fill": {
             "token": "signalColor"
           },
           "op": "ellipse",
-          "radiusX": 6.000,
-          "radiusY": 6.000,
+          "radiusX": 12.000,
+          "radiusY": 12.000,
           "stroke": null
         },
         {
@@ -1458,14 +1458,14 @@
             "height": 15.000,
             "width": 7.200,
             "x": 121.400,
-            "y": 276.000
+            "y": 278.500
           },
           "color": {
             "token": "sequenceNumberColor"
           },
           "lines": [
             {
-              "baseline": 285.600,
+              "baseline": 288.100,
               "end": 1,
               "start": 0,
               "width": 7.200,
@@ -1482,14 +1482,14 @@
             "height": 20.000,
             "width": 28.800,
             "x": 209.100,
-            "y": 254.500
+            "y": 257.000
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 267.300,
+              "baseline": 269.800,
               "end": 3,
               "start": 0,
               "width": 28.800,
@@ -1512,12 +1512,12 @@
             {
               "cmd": "M",
               "x": 132.000,
-              "y": 333.500
+              "y": 336.000
             },
             {
               "cmd": "L",
               "x": 318.000,
-              "y": 333.500
+              "y": 336.000
             }
           ],
           "fill": null,
@@ -1535,22 +1535,22 @@
             {
               "cmd": "M",
               "x": 313.500,
-              "y": 329.750
+              "y": 332.250
             },
             {
               "cmd": "L",
               "x": 321.000,
-              "y": 337.250
+              "y": 339.750
             },
             {
               "cmd": "M",
               "x": 321.000,
-              "y": 329.750
+              "y": 332.250
             },
             {
               "cmd": "L",
               "x": 313.500,
-              "y": 337.250
+              "y": 339.750
             }
           ],
           "fill": null,
@@ -1565,13 +1565,13 @@
         },
         {
           "centerX": 125.000,
-          "centerY": 333.500,
+          "centerY": 336.000,
           "fill": {
             "token": "signalColor"
           },
           "op": "ellipse",
-          "radiusX": 6.000,
-          "radiusY": 6.000,
+          "radiusX": 12.000,
+          "radiusY": 12.000,
           "stroke": null
         },
         {
@@ -1579,14 +1579,14 @@
             "height": 15.000,
             "width": 7.200,
             "x": 121.400,
-            "y": 326.000
+            "y": 328.500
           },
           "color": {
             "token": "sequenceNumberColor"
           },
           "lines": [
             {
-              "baseline": 335.600,
+              "baseline": 338.100,
               "end": 1,
               "start": 0,
               "width": 7.200,
@@ -1603,14 +1603,14 @@
             "height": 20.000,
             "width": 19.200,
             "x": 212.400,
-            "y": 304.500
+            "y": 307.000
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 317.300,
+              "baseline": 319.800,
               "end": 2,
               "start": 0,
               "width": 19.200,
@@ -1633,12 +1633,12 @@
             {
               "cmd": "M",
               "x": 132.000,
-              "y": 383.500
+              "y": 386.000
             },
             {
               "cmd": "L",
               "x": 318.000,
-              "y": 383.500
+              "y": 386.000
             }
           ],
           "fill": null,
@@ -1659,22 +1659,22 @@
             {
               "cmd": "M",
               "x": 313.500,
-              "y": 379.750
+              "y": 382.250
             },
             {
               "cmd": "L",
               "x": 321.000,
-              "y": 387.250
+              "y": 389.750
             },
             {
               "cmd": "M",
               "x": 321.000,
-              "y": 379.750
+              "y": 382.250
             },
             {
               "cmd": "L",
               "x": 313.500,
-              "y": 387.250
+              "y": 389.750
             }
           ],
           "fill": null,
@@ -1689,13 +1689,13 @@
         },
         {
           "centerX": 125.000,
-          "centerY": 383.500,
+          "centerY": 386.000,
           "fill": {
             "token": "signalColor"
           },
           "op": "ellipse",
-          "radiusX": 6.000,
-          "radiusY": 6.000,
+          "radiusX": 12.000,
+          "radiusY": 12.000,
           "stroke": null
         },
         {
@@ -1703,14 +1703,14 @@
             "height": 15.000,
             "width": 7.200,
             "x": 121.400,
-            "y": 376.000
+            "y": 378.500
           },
           "color": {
             "token": "sequenceNumberColor"
           },
           "lines": [
             {
-              "baseline": 385.600,
+              "baseline": 388.100,
               "end": 1,
               "start": 0,
               "width": 7.200,
@@ -1727,14 +1727,14 @@
             "height": 20.000,
             "width": 28.800,
             "x": 207.600,
-            "y": 354.500
+            "y": 357.000
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 367.300,
+              "baseline": 369.800,
               "end": 3,
               "start": 0,
               "width": 28.800,
@@ -1757,12 +1757,12 @@
             {
               "cmd": "M",
               "x": 132.000,
-              "y": 433.500
+              "y": 436.000
             },
             {
               "cmd": "L",
               "x": 318.000,
-              "y": 433.500
+              "y": 436.000
             }
           ],
           "fill": null,
@@ -1780,22 +1780,22 @@
             {
               "cmd": "M",
               "x": 321.750,
-              "y": 433.500
+              "y": 436.000
             },
             {
               "cmd": "L",
               "x": 308.250,
-              "y": 442.500
+              "y": 445.000
             },
             {
               "cmd": "L",
               "x": 315.750,
-              "y": 433.500
+              "y": 436.000
             },
             {
               "cmd": "L",
               "x": 308.250,
-              "y": 424.500
+              "y": 427.000
             },
             {
               "cmd": "Z"
@@ -1815,13 +1815,13 @@
         },
         {
           "centerX": 125.000,
-          "centerY": 433.500,
+          "centerY": 436.000,
           "fill": {
             "token": "signalColor"
           },
           "op": "ellipse",
-          "radiusX": 6.000,
-          "radiusY": 6.000,
+          "radiusX": 12.000,
+          "radiusY": 12.000,
           "stroke": null
         },
         {
@@ -1829,14 +1829,14 @@
             "height": 15.000,
             "width": 7.200,
             "x": 121.400,
-            "y": 426.000
+            "y": 428.500
           },
           "color": {
             "token": "sequenceNumberColor"
           },
           "lines": [
             {
-              "baseline": 435.600,
+              "baseline": 438.100,
               "end": 1,
               "start": 0,
               "width": 7.200,
@@ -1853,14 +1853,14 @@
             "height": 20.000,
             "width": 19.200,
             "x": 212.400,
-            "y": 404.500
+            "y": 407.000
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 417.300,
+              "baseline": 419.800,
               "end": 2,
               "start": 0,
               "width": 19.200,
@@ -1883,12 +1883,12 @@
             {
               "cmd": "M",
               "x": 132.000,
-              "y": 483.500
+              "y": 486.000
             },
             {
               "cmd": "L",
               "x": 318.000,
-              "y": 483.500
+              "y": 486.000
             }
           ],
           "fill": null,
@@ -1909,22 +1909,22 @@
             {
               "cmd": "M",
               "x": 321.750,
-              "y": 483.500
+              "y": 486.000
             },
             {
               "cmd": "L",
               "x": 308.250,
-              "y": 492.500
+              "y": 495.000
             },
             {
               "cmd": "L",
               "x": 315.750,
-              "y": 483.500
+              "y": 486.000
             },
             {
               "cmd": "L",
               "x": 308.250,
-              "y": 474.500
+              "y": 477.000
             },
             {
               "cmd": "Z"
@@ -1944,13 +1944,13 @@
         },
         {
           "centerX": 125.000,
-          "centerY": 483.500,
+          "centerY": 486.000,
           "fill": {
             "token": "signalColor"
           },
           "op": "ellipse",
-          "radiusX": 6.000,
-          "radiusY": 6.000,
+          "radiusX": 12.000,
+          "radiusY": 12.000,
           "stroke": null
         },
         {
@@ -1958,14 +1958,14 @@
             "height": 15.000,
             "width": 7.200,
             "x": 121.400,
-            "y": 476.000
+            "y": 478.500
           },
           "color": {
             "token": "sequenceNumberColor"
           },
           "lines": [
             {
-              "baseline": 485.600,
+              "baseline": 488.100,
               "end": 1,
               "start": 0,
               "width": 7.200,
@@ -1982,14 +1982,14 @@
             "height": 20.000,
             "width": 28.800,
             "x": 207.600,
-            "y": 454.500
+            "y": 457.000
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 467.300,
+              "baseline": 469.800,
               "end": 3,
               "start": 0,
               "width": 28.800,
@@ -2012,12 +2012,12 @@
             {
               "cmd": "M",
               "x": 144.000,
-              "y": 533.500
+              "y": 536.000
             },
             {
               "cmd": "L",
               "x": 318.000,
-              "y": 533.500
+              "y": 536.000
             }
           ],
           "fill": null,
@@ -2035,17 +2035,17 @@
             {
               "cmd": "M",
               "x": 309.100,
-              "y": 528.500
+              "y": 531.000
             },
             {
               "cmd": "L",
               "x": 320.100,
-              "y": 533.500
+              "y": 536.000
             },
             {
               "cmd": "L",
               "x": 310.100,
-              "y": 538.500
+              "y": 541.000
             },
             {
               "cmd": "Z"
@@ -2068,17 +2068,17 @@
             {
               "cmd": "M",
               "x": 152.900,
-              "y": 538.500
+              "y": 541.000
             },
             {
               "cmd": "L",
               "x": 141.900,
-              "y": 533.500
+              "y": 536.000
             },
             {
               "cmd": "L",
               "x": 151.900,
-              "y": 528.500
+              "y": 531.000
             },
             {
               "cmd": "Z"
@@ -2098,13 +2098,13 @@
         },
         {
           "centerX": 125.000,
-          "centerY": 533.500,
+          "centerY": 536.000,
           "fill": {
             "token": "signalColor"
           },
           "op": "ellipse",
-          "radiusX": 6.000,
-          "radiusY": 6.000,
+          "radiusX": 12.000,
+          "radiusY": 12.000,
           "stroke": null
         },
         {
@@ -2112,14 +2112,14 @@
             "height": 15.000,
             "width": 7.200,
             "x": 121.400,
-            "y": 526.000
+            "y": 528.500
           },
           "color": {
             "token": "sequenceNumberColor"
           },
           "lines": [
             {
-              "baseline": 535.600,
+              "baseline": 538.100,
               "end": 1,
               "start": 0,
               "width": 7.200,
@@ -2136,14 +2136,14 @@
             "height": 20.000,
             "width": 48.000,
             "x": 201.000,
-            "y": 504.500
+            "y": 507.000
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 517.300,
+              "baseline": 519.800,
               "end": 5,
               "start": 0,
               "width": 48.000,
@@ -2166,12 +2166,12 @@
             {
               "cmd": "M",
               "x": 144.000,
-              "y": 583.500
+              "y": 586.000
             },
             {
               "cmd": "L",
               "x": 318.000,
-              "y": 583.500
+              "y": 586.000
             }
           ],
           "fill": null,
@@ -2192,17 +2192,17 @@
             {
               "cmd": "M",
               "x": 309.100,
-              "y": 578.500
+              "y": 581.000
             },
             {
               "cmd": "L",
               "x": 320.100,
-              "y": 583.500
+              "y": 586.000
             },
             {
               "cmd": "L",
               "x": 310.100,
-              "y": 588.500
+              "y": 591.000
             },
             {
               "cmd": "Z"
@@ -2225,17 +2225,17 @@
             {
               "cmd": "M",
               "x": 152.900,
-              "y": 588.500
+              "y": 591.000
             },
             {
               "cmd": "L",
               "x": 141.900,
-              "y": 583.500
+              "y": 586.000
             },
             {
               "cmd": "L",
               "x": 151.900,
-              "y": 578.500
+              "y": 581.000
             },
             {
               "cmd": "Z"
@@ -2255,13 +2255,13 @@
         },
         {
           "centerX": 125.000,
-          "centerY": 583.500,
+          "centerY": 586.000,
           "fill": {
             "token": "signalColor"
           },
           "op": "ellipse",
-          "radiusX": 6.000,
-          "radiusY": 6.000,
+          "radiusX": 12.000,
+          "radiusY": 12.000,
           "stroke": null
         },
         {
@@ -2269,14 +2269,14 @@
             "height": 15.000,
             "width": 14.400,
             "x": 117.800,
-            "y": 576.000
+            "y": 578.500
           },
           "color": {
             "token": "sequenceNumberColor"
           },
           "lines": [
             {
-              "baseline": 585.600,
+              "baseline": 588.100,
               "end": 2,
               "start": 0,
               "width": 14.400,
@@ -2293,14 +2293,14 @@
             "height": 20.000,
             "width": 57.600,
             "x": 196.200,
-            "y": 554.500
+            "y": 557.000
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 567.300,
+              "baseline": 569.800,
               "end": 6,
               "start": 0,
               "width": 57.600,
@@ -2323,12 +2323,12 @@
             {
               "cmd": "M",
               "x": 132.000,
-              "y": 633.500
+              "y": 636.000
             },
             {
               "cmd": "L",
               "x": 318.000,
-              "y": 633.500
+              "y": 636.000
             }
           ],
           "fill": null,
@@ -2346,17 +2346,17 @@
             {
               "cmd": "M",
               "x": 310.100,
-              "y": 626.250
+              "y": 628.750
             },
             {
               "cmd": "L",
               "x": 320.100,
-              "y": 634.250
+              "y": 636.750
             },
             {
               "cmd": "L",
               "x": 310.100,
-              "y": 634.250
+              "y": 636.750
             },
             {
               "cmd": "Z"
@@ -2376,13 +2376,13 @@
         },
         {
           "centerX": 125.000,
-          "centerY": 633.500,
+          "centerY": 636.000,
           "fill": {
             "token": "signalColor"
           },
           "op": "ellipse",
-          "radiusX": 6.000,
-          "radiusY": 6.000,
+          "radiusX": 12.000,
+          "radiusY": 12.000,
           "stroke": null
         },
         {
@@ -2390,14 +2390,14 @@
             "height": 15.000,
             "width": 14.400,
             "x": 117.800,
-            "y": 626.000
+            "y": 628.500
           },
           "color": {
             "token": "sequenceNumberColor"
           },
           "lines": [
             {
-              "baseline": 635.600,
+              "baseline": 638.100,
               "end": 2,
               "start": 0,
               "width": 14.400,
@@ -2414,14 +2414,14 @@
             "height": 20.000,
             "width": 28.800,
             "x": 207.600,
-            "y": 604.500
+            "y": 607.000
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 617.300,
+              "baseline": 619.800,
               "end": 3,
               "start": 0,
               "width": 28.800,
@@ -2444,12 +2444,12 @@
             {
               "cmd": "M",
               "x": 132.000,
-              "y": 683.500
+              "y": 686.000
             },
             {
               "cmd": "L",
               "x": 318.000,
-              "y": 683.500
+              "y": 686.000
             }
           ],
           "fill": null,
@@ -2467,17 +2467,17 @@
             {
               "cmd": "M",
               "x": 310.100,
-              "y": 682.750
+              "y": 685.250
             },
             {
               "cmd": "L",
               "x": 320.100,
-              "y": 682.750
+              "y": 685.250
             },
             {
               "cmd": "L",
               "x": 310.100,
-              "y": 690.750
+              "y": 693.250
             },
             {
               "cmd": "Z"
@@ -2497,13 +2497,13 @@
         },
         {
           "centerX": 125.000,
-          "centerY": 683.500,
+          "centerY": 686.000,
           "fill": {
             "token": "signalColor"
           },
           "op": "ellipse",
-          "radiusX": 6.000,
-          "radiusY": 6.000,
+          "radiusX": 12.000,
+          "radiusY": 12.000,
           "stroke": null
         },
         {
@@ -2511,14 +2511,14 @@
             "height": 15.000,
             "width": 14.400,
             "x": 117.800,
-            "y": 676.000
+            "y": 678.500
           },
           "color": {
             "token": "sequenceNumberColor"
           },
           "lines": [
             {
-              "baseline": 685.600,
+              "baseline": 688.100,
               "end": 2,
               "start": 0,
               "width": 14.400,
@@ -2535,14 +2535,14 @@
             "height": 20.000,
             "width": 28.800,
             "x": 207.600,
-            "y": 654.500
+            "y": 657.000
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 667.300,
+              "baseline": 669.800,
               "end": 3,
               "start": 0,
               "width": 28.800,
@@ -2565,12 +2565,12 @@
             {
               "cmd": "M",
               "x": 132.000,
-              "y": 733.500
+              "y": 736.000
             },
             {
               "cmd": "L",
               "x": 321.000,
-              "y": 733.500
+              "y": 736.000
             }
           ],
           "fill": null,
@@ -2588,12 +2588,12 @@
             {
               "cmd": "M",
               "x": 313.500,
-              "y": 726.500
+              "y": 729.000
             },
             {
               "cmd": "L",
               "x": 320.500,
-              "y": 733.500
+              "y": 736.000
             }
           ],
           "fill": null,
@@ -2608,13 +2608,13 @@
         },
         {
           "centerX": 125.000,
-          "centerY": 733.500,
+          "centerY": 736.000,
           "fill": {
             "token": "signalColor"
           },
           "op": "ellipse",
-          "radiusX": 6.000,
-          "radiusY": 6.000,
+          "radiusX": 12.000,
+          "radiusY": 12.000,
           "stroke": null
         },
         {
@@ -2622,14 +2622,14 @@
             "height": 15.000,
             "width": 14.400,
             "x": 117.800,
-            "y": 726.000
+            "y": 728.500
           },
           "color": {
             "token": "sequenceNumberColor"
           },
           "lines": [
             {
-              "baseline": 735.600,
+              "baseline": 738.100,
               "end": 2,
               "start": 0,
               "width": 14.400,
@@ -2646,14 +2646,14 @@
             "height": 20.000,
             "width": 28.800,
             "x": 209.100,
-            "y": 704.500
+            "y": 707.000
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 717.300,
+              "baseline": 719.800,
               "end": 3,
               "start": 0,
               "width": 28.800,
@@ -2676,12 +2676,12 @@
             {
               "cmd": "M",
               "x": 132.000,
-              "y": 783.500
+              "y": 786.000
             },
             {
               "cmd": "L",
               "x": 321.000,
-              "y": 783.500
+              "y": 786.000
             }
           ],
           "fill": null,
@@ -2699,12 +2699,12 @@
             {
               "cmd": "M",
               "x": 313.500,
-              "y": 790.500
+              "y": 793.000
             },
             {
               "cmd": "L",
               "x": 320.500,
-              "y": 783.500
+              "y": 786.000
             }
           ],
           "fill": null,
@@ -2719,13 +2719,13 @@
         },
         {
           "centerX": 125.000,
-          "centerY": 783.500,
+          "centerY": 786.000,
           "fill": {
             "token": "signalColor"
           },
           "op": "ellipse",
-          "radiusX": 6.000,
-          "radiusY": 6.000,
+          "radiusX": 12.000,
+          "radiusY": 12.000,
           "stroke": null
         },
         {
@@ -2733,14 +2733,14 @@
             "height": 15.000,
             "width": 14.400,
             "x": 117.800,
-            "y": 776.000
+            "y": 778.500
           },
           "color": {
             "token": "sequenceNumberColor"
           },
           "lines": [
             {
-              "baseline": 785.600,
+              "baseline": 788.100,
               "end": 2,
               "start": 0,
               "width": 14.400,
@@ -2757,14 +2757,14 @@
             "height": 20.000,
             "width": 28.800,
             "x": 209.100,
-            "y": 754.500
+            "y": 757.000
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 767.300,
+              "baseline": 769.800,
               "end": 3,
               "start": 0,
               "width": 28.800,
@@ -2787,12 +2787,12 @@
             {
               "cmd": "M",
               "x": 129.000,
-              "y": 833.500
+              "y": 836.000
             },
             {
               "cmd": "L",
               "x": 309.000,
-              "y": 833.500
+              "y": 836.000
             }
           ],
           "fill": null,
@@ -2810,17 +2810,17 @@
             {
               "cmd": "M",
               "x": 136.900,
-              "y": 834.250
+              "y": 836.750
             },
             {
               "cmd": "L",
               "x": 126.900,
-              "y": 834.250
+              "y": 836.750
             },
             {
               "cmd": "L",
               "x": 136.900,
-              "y": 826.250
+              "y": 828.750
             },
             {
               "cmd": "Z"
@@ -2840,13 +2840,13 @@
         },
         {
           "centerX": 325.000,
-          "centerY": 833.500,
+          "centerY": 836.000,
           "fill": {
             "token": "signalColor"
           },
           "op": "ellipse",
-          "radiusX": 6.000,
-          "radiusY": 6.000,
+          "radiusX": 12.000,
+          "radiusY": 12.000,
           "stroke": null
         },
         {
@@ -2854,14 +2854,14 @@
             "height": 15.000,
             "width": 14.400,
             "x": 317.800,
-            "y": 826.000
+            "y": 828.500
           },
           "color": {
             "token": "sequenceNumberColor"
           },
           "lines": [
             {
-              "baseline": 835.600,
+              "baseline": 838.100,
               "end": 2,
               "start": 0,
               "width": 14.400,
@@ -2878,14 +2878,14 @@
             "height": 20.000,
             "width": 28.800,
             "x": 210.600,
-            "y": 804.500
+            "y": 807.000
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 817.300,
+              "baseline": 819.800,
               "end": 3,
               "start": 0,
               "width": 28.800,
@@ -2908,12 +2908,12 @@
             {
               "cmd": "M",
               "x": 129.000,
-              "y": 883.500
+              "y": 886.000
             },
             {
               "cmd": "L",
               "x": 309.000,
-              "y": 883.500
+              "y": 886.000
             }
           ],
           "fill": null,
@@ -2931,17 +2931,17 @@
             {
               "cmd": "M",
               "x": 136.900,
-              "y": 890.750
+              "y": 893.250
             },
             {
               "cmd": "L",
               "x": 126.900,
-              "y": 882.750
+              "y": 885.250
             },
             {
               "cmd": "L",
               "x": 136.900,
-              "y": 882.750
+              "y": 885.250
             },
             {
               "cmd": "Z"
@@ -2961,13 +2961,13 @@
         },
         {
           "centerX": 325.000,
-          "centerY": 883.500,
+          "centerY": 886.000,
           "fill": {
             "token": "signalColor"
           },
           "op": "ellipse",
-          "radiusX": 6.000,
-          "radiusY": 6.000,
+          "radiusX": 12.000,
+          "radiusY": 12.000,
           "stroke": null
         },
         {
@@ -2975,14 +2975,14 @@
             "height": 15.000,
             "width": 14.400,
             "x": 317.800,
-            "y": 876.000
+            "y": 878.500
           },
           "color": {
             "token": "sequenceNumberColor"
           },
           "lines": [
             {
-              "baseline": 885.600,
+              "baseline": 888.100,
               "end": 2,
               "start": 0,
               "width": 14.400,
@@ -2999,14 +2999,14 @@
             "height": 20.000,
             "width": 28.800,
             "x": 210.600,
-            "y": 854.500
+            "y": 857.000
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 867.300,
+              "baseline": 869.800,
               "end": 3,
               "start": 0,
               "width": 28.800,
@@ -3029,12 +3029,12 @@
             {
               "cmd": "M",
               "x": 126.000,
-              "y": 933.500
+              "y": 936.000
             },
             {
               "cmd": "L",
               "x": 309.000,
-              "y": 933.500
+              "y": 936.000
             }
           ],
           "fill": null,
@@ -3052,12 +3052,12 @@
             {
               "cmd": "M",
               "x": 133.500,
-              "y": 926.500
+              "y": 929.000
             },
             {
               "cmd": "L",
               "x": 126.500,
-              "y": 933.500
+              "y": 936.000
             }
           ],
           "fill": null,
@@ -3072,13 +3072,13 @@
         },
         {
           "centerX": 325.000,
-          "centerY": 933.500,
+          "centerY": 936.000,
           "fill": {
             "token": "signalColor"
           },
           "op": "ellipse",
-          "radiusX": 6.000,
-          "radiusY": 6.000,
+          "radiusX": 12.000,
+          "radiusY": 12.000,
           "stroke": null
         },
         {
@@ -3086,14 +3086,14 @@
             "height": 15.000,
             "width": 14.400,
             "x": 317.800,
-            "y": 926.000
+            "y": 928.500
           },
           "color": {
             "token": "sequenceNumberColor"
           },
           "lines": [
             {
-              "baseline": 935.600,
+              "baseline": 938.100,
               "end": 2,
               "start": 0,
               "width": 14.400,
@@ -3110,14 +3110,14 @@
             "height": 20.000,
             "width": 28.800,
             "x": 209.100,
-            "y": 904.500
+            "y": 907.000
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 917.300,
+              "baseline": 919.800,
               "end": 3,
               "start": 0,
               "width": 28.800,
@@ -3140,12 +3140,12 @@
             {
               "cmd": "M",
               "x": 126.000,
-              "y": 983.500
+              "y": 986.000
             },
             {
               "cmd": "L",
               "x": 309.000,
-              "y": 983.500
+              "y": 986.000
             }
           ],
           "fill": null,
@@ -3163,12 +3163,12 @@
             {
               "cmd": "M",
               "x": 133.500,
-              "y": 990.500
+              "y": 993.000
             },
             {
               "cmd": "L",
               "x": 126.500,
-              "y": 983.500
+              "y": 986.000
             }
           ],
           "fill": null,
@@ -3183,13 +3183,13 @@
         },
         {
           "centerX": 325.000,
-          "centerY": 983.500,
+          "centerY": 986.000,
           "fill": {
             "token": "signalColor"
           },
           "op": "ellipse",
-          "radiusX": 6.000,
-          "radiusY": 6.000,
+          "radiusX": 12.000,
+          "radiusY": 12.000,
           "stroke": null
         },
         {
@@ -3197,14 +3197,14 @@
             "height": 15.000,
             "width": 14.400,
             "x": 317.800,
-            "y": 976.000
+            "y": 978.500
           },
           "color": {
             "token": "sequenceNumberColor"
           },
           "lines": [
             {
-              "baseline": 985.600,
+              "baseline": 988.100,
               "end": 2,
               "start": 0,
               "width": 14.400,
@@ -3221,14 +3221,14 @@
             "height": 20.000,
             "width": 28.800,
             "x": 209.100,
-            "y": 954.500
+            "y": 957.000
           },
           "color": {
             "token": "signalTextColor"
           },
           "lines": [
             {
-              "baseline": 967.300,
+              "baseline": 969.800,
               "end": 3,
               "start": 0,
               "width": 28.800,
@@ -3398,14 +3398,14 @@
     "measurerFallback": false
   },
   "stickyHeader": {
-    "bottom": 93.500,
+    "bottom": 96.000,
     "ops": [
       {
         "cornerRadius": 6.000,
         "fill": {
           "token": "shadowColor"
         },
-        "height": 73.500,
+        "height": 76.000,
         "op": "rect",
         "stroke": null,
         "width": 150.000,
@@ -3417,14 +3417,14 @@
         "fill": {
           "token": "actorFill[0]"
         },
-        "height": 73.500,
+        "height": 76.000,
         "op": "rect",
         "stroke": {
           "color": {
             "token": "borderColorArray[0]"
           },
           "dash": [],
-          "width": 1.000
+          "width": 2.000
         },
         "width": 150.000,
         "x": 50.000,
@@ -3432,9 +3432,9 @@
       },
       {
         "box": {
-          "height": 17.500,
-          "width": 8.400,
-          "x": 120.800,
+          "height": 20.000,
+          "width": 9.600,
+          "x": 120.200,
           "y": 38.000
         },
         "color": {
@@ -3442,15 +3442,15 @@
         },
         "lines": [
           {
-            "baseline": 49.200,
+            "baseline": 50.800,
             "end": 1,
             "start": 0,
-            "width": 8.400,
-            "x": 120.800
+            "width": 9.600,
+            "x": 120.200
           }
         ],
         "op": "text",
-        "size": 14.000,
+        "size": 16.000,
         "text": "A",
         "weight": 400
       },
@@ -3459,7 +3459,7 @@
         "fill": {
           "token": "shadowColor"
         },
-        "height": 73.500,
+        "height": 76.000,
         "op": "rect",
         "stroke": null,
         "width": 150.000,
@@ -3471,14 +3471,14 @@
         "fill": {
           "token": "actorFill[1]"
         },
-        "height": 73.500,
+        "height": 76.000,
         "op": "rect",
         "stroke": {
           "color": {
             "token": "borderColorArray[1]"
           },
           "dash": [],
-          "width": 1.000
+          "width": 2.000
         },
         "width": 150.000,
         "x": 250.000,
@@ -3486,9 +3486,9 @@
       },
       {
         "box": {
-          "height": 17.500,
-          "width": 8.400,
-          "x": 320.800,
+          "height": 20.000,
+          "width": 9.600,
+          "x": 320.200,
           "y": 38.000
         },
         "color": {
@@ -3496,15 +3496,15 @@
         },
         "lines": [
           {
-            "baseline": 49.200,
+            "baseline": 50.800,
             "end": 1,
             "start": 0,
-            "width": 8.400,
-            "x": 320.800
+            "width": 9.600,
+            "x": 320.200
           }
         ],
         "op": "text",
-        "size": 14.000,
+        "size": 16.000,
         "text": "B",
         "weight": 400
       }

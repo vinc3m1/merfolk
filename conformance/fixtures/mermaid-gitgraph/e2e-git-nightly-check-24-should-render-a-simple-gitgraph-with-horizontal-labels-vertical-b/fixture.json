@@ -1,0 +1,9 @@
+{
+  "description": "Vertical gitgraph with rotateCommitLabel: false, rendering four sequential commit labels horizontally - the vertical-orientation counterpart of the horizontal-labels test.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/git/nightly-check/24-should-render-a-simple-gitgraph-with-horizontal-labels-vertical-branch.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

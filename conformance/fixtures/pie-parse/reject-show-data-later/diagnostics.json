@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "'showData' only belongs right after 'pie'",
+      "range": {
+        "end": 12,
+        "endColumn": 9,
+        "endLine": 2,
+        "start": 4,
+        "startColumn": 1,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "'showData' only belongs right after 'pie'",
+      "range": {
+        "end": 12,
+        "endColumn": 9,
+        "endLine": 2,
+        "start": 4,
+        "startColumn": 1,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

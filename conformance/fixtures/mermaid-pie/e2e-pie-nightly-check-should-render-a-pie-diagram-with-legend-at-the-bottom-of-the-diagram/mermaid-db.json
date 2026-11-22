@@ -1,0 +1,22 @@
+{
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "Goalkeeper",
+      "value": "2"
+    },
+    {
+      "label": "Back",
+      "value": "8"
+    },
+    {
+      "label": "Midfielder",
+      "value": "5"
+    },
+    {
+      "label": "Striker",
+      "value": "3"
+    }
+  ],
+  "title": "Football Team Member Position"
+}

@@ -1,0 +1,9 @@
+{
+  "description": "Timeline documentation example, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/docs/syntax/timeline.md block 1",
+  "stages": [
+    "mermaidDb"
+  ]
+}

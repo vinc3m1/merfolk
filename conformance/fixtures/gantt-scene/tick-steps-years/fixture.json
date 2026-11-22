@@ -1,0 +1,11 @@
+{
+  "description": "A chart 65 years long: d3 ticks every 5 years (Mermaid: 1995, 2000, … 2055).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk, from a Kotlin fuzzer finding",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

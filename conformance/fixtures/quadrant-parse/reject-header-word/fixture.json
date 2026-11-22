@@ -1,0 +1,11 @@
+{
+  "description": "Mermaid's detector takes quadrantChartX; its lexer reads quadrantChart and then the word X.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

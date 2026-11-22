@@ -1,0 +1,33 @@
+{
+  "classDefs": [
+    {
+      "id": "pink",
+      "styles": [
+        "fill:#f9f"
+      ]
+    },
+    {
+      "id": "bold",
+      "styles": [
+        "stroke:#333,stroke-width:6px,color:#fff"
+      ],
+      "textStyles": [
+        "stroke:#333,stroke-width:6px,color:#fff"
+      ]
+    }
+  ],
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class10",
+      "label": "Class10",
+      "text": "Class10",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

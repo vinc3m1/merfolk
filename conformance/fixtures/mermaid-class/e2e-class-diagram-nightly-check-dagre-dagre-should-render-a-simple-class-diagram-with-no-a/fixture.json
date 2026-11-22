@@ -1,0 +1,21 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/handdrawn/hd-should-render-a-simple-class-diagram-with-no-attributes-only-methods.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/should-render-a-simple-class-diagram-with-no-attributes-only-methods.mmd (frontmatter removed)"
+  ],
+  "description": "A class (Duck) with only methods and no attributes, under the dagre layout, verifying the members box renders correctly when one section is empty.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/dagre/dagre-should-render-a-simple-class-diagram-with-no-attributes-only-methods.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

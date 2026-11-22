@@ -1,0 +1,28 @@
+{
+  "classes": [
+    {
+      "annotations": [
+        "interface"
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "id": "C1",
+      "label": "Class 1 with text label",
+      "members": [
+        {
+          "classifier": "",
+          "id": "int member1",
+          "memberType": "attribute",
+          "text": "int member1",
+          "visibility": ""
+        }
+      ],
+      "text": "Class 1 with text label",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

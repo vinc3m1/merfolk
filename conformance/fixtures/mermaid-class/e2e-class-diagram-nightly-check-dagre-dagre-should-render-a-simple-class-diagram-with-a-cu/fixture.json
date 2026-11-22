@@ -1,0 +1,17 @@
+{
+  "description": "The full kitchen-sink relationship/visibility/annotation class diagram (same content as 'dagre-should-render-a-full-class-diagram-using-dagre', minus the notes) combined with a `%%{init: ...}%%` directive overriding theme variables (base theme with custom primary/line/secondary colors), under the dagre layout.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/dagre/dagre-should-render-a-simple-class-diagram-with-a-custom-theme.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

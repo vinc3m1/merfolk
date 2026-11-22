@@ -1,0 +1,68 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "This\n  Title\n  Has\n  Many\n  Newlines",
+      "label": "This\n  Title\n  Has\n  Many\n  Newlines",
+      "members": [
+        {
+          "classifier": "",
+          "id": "String Also",
+          "memberType": "attribute",
+          "text": "\\+String Also",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "String Many",
+          "memberType": "attribute",
+          "text": "\\-String Many",
+          "visibility": "-"
+        },
+        {
+          "classifier": "",
+          "id": "int Members",
+          "memberType": "attribute",
+          "text": "\\#int Members",
+          "visibility": "#"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "And",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+And()",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "Many",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\-Many()",
+          "visibility": "-"
+        },
+        {
+          "classifier": "",
+          "id": "Methods",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\#Methods()",
+          "visibility": "#"
+        }
+      ],
+      "text": "This\n  Title\n  Has\n  Many\n  Newlines",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

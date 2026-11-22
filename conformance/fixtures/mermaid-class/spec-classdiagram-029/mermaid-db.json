@@ -1,0 +1,124 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "C1",
+      "label": "OneWord",
+      "text": "OneWord",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "C2",
+      "label": "With, Comma",
+      "text": "With, Comma",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "C3",
+      "label": "With (Brackets)",
+      "text": "With (Brackets)",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "C4",
+      "label": "With [Brackets]",
+      "text": "With [Brackets]",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "C5",
+      "label": "With {Brackets}",
+      "text": "With {Brackets}",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "C6",
+      "label": " ",
+      "text": " ",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "C7",
+      "label": "With 1 number",
+      "text": "With 1 number",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "C8",
+      "label": "With . period...",
+      "text": "With . period...",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "C9",
+      "label": "With - dash",
+      "text": "With - dash",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "C10",
+      "label": "With _ underscore",
+      "text": "With _ underscore",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "C11",
+      "label": "With ' single quote",
+      "text": "With ' single quote",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "C12",
+      "label": "With ~!@#$%^&*()_+=-/?",
+      "text": "With ~!@#$%^&*()_+=-/?",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "C13",
+      "label": "With Città foreign language",
+      "text": "With Città foreign language",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

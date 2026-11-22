@@ -1,0 +1,68 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "A",
+      "label": "This has\n  a newline!",
+      "members": [
+        {
+          "classifier": "",
+          "id": "String boop",
+          "memberType": "attribute",
+          "text": "\\+String boop",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "Int beep",
+          "memberType": "attribute",
+          "text": "\\-Int beep",
+          "visibility": "-"
+        },
+        {
+          "classifier": "",
+          "id": "double bop",
+          "memberType": "attribute",
+          "text": "\\#double bop",
+          "visibility": "#"
+        }
+      ],
+      "text": "This has\n  a newline!",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "B",
+      "label": "This title also has\n  a newline",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "with",
+          "memberType": "method",
+          "parameters": "more",
+          "returnType": "",
+          "text": "\\+with(more)",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "methods",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\-methods()",
+          "visibility": "-"
+        }
+      ],
+      "text": "This title also has\n  a newline",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

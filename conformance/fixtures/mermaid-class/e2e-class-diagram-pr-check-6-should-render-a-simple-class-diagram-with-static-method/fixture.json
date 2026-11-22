@@ -1,0 +1,17 @@
+{
+  "description": "Renders a static method (`someMethod()$`, trailing dollar sign) on a class inheriting from another via `<|--`, using classDiagram-v2 syntax with `flowchart.htmlLabels: false`.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/pr-check/6-should-render-a-simple-class-diagram-with-static-method.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default",
+        "styleClass"
+      ],
+      "id": "C1",
+      "label": "Class 1 with text label",
+      "text": "Class 1 with text label",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

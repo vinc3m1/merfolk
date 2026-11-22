@@ -1,0 +1,50 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "SelfReferential",
+      "label": "SelfReferential",
+      "members": [
+        {
+          "classifier": "",
+          "id": "int id",
+          "memberType": "attribute",
+          "text": "\\+int id",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "int self_referential_id",
+          "memberType": "attribute",
+          "text": "\\+int self_referential_id",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "SelfReferential referenced",
+          "memberType": "attribute",
+          "text": "\\+SelfReferential referenced",
+          "visibility": "+"
+        }
+      ],
+      "text": "SelfReferential",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": [
+    {
+      "id1": "SelfReferential",
+      "id2": "SelfReferential",
+      "lineType": "LINE",
+      "relationTitle1": "1",
+      "relationTitle2": "0..1",
+      "title": "referenced",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    }
+  ]
+}

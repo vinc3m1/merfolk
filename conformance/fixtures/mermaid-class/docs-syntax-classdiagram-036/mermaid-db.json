@@ -1,0 +1,55 @@
+{
+  "classDefs": [
+    {
+      "id": "default",
+      "styles": [
+        "fill:#f96,color:red"
+      ],
+      "textStyles": [
+        "bgFill:#f96,color:red"
+      ]
+    },
+    {
+      "id": "pink",
+      "styles": [
+        "color:#f9f"
+      ],
+      "textStyles": [
+        "color:#f9f"
+      ]
+    }
+  ],
+  "classes": [
+    {
+      "cssClasses": [
+        "default",
+        "pink"
+      ],
+      "id": "Animal",
+      "label": "Animal",
+      "styles": [
+        "fill:#f96",
+        "color:red",
+        "color:#f9f"
+      ],
+      "text": "Animal",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Mineral",
+      "label": "Mineral",
+      "styles": [
+        "fill:#f96",
+        "color:red"
+      ],
+      "text": "Mineral",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

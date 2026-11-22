@@ -1,0 +1,20 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default",
+        "clickable"
+      ],
+      "id": "Class1",
+      "label": "Class1",
+      "link": "google.com",
+      "linkTarget": "_blank",
+      "text": "Class1",
+      "tooltip": "A Tooltip",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

@@ -1,0 +1,27 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Object",
+      "label": "Object",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "getObject",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "Object",
+          "text": "getObject() : Object",
+          "visibility": ""
+        }
+      ],
+      "text": "Object",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

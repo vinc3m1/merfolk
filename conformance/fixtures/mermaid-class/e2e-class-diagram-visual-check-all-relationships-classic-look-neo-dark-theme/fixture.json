@@ -1,0 +1,31 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/visual-check/all-relationships-classic-look-neo-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/visual-check/all-relationships-classic-look-redux-color-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/visual-check/all-relationships-classic-look-redux-dark-color-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/visual-check/all-relationships-classic-look-redux-dark-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/visual-check/all-relationships-classic-look-redux-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/visual-check/all-relationships-neo-look-neo-dark-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/visual-check/all-relationships-neo-look-neo-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/visual-check/all-relationships-neo-look-redux-color-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/visual-check/all-relationships-neo-look-redux-dark-color-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/visual-check/all-relationships-neo-look-redux-dark-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/visual-check/all-relationships-neo-look-redux-theme.mmd (frontmatter removed)"
+  ],
+  "description": "Class diagram covering every relationship type (inheritance, composition, aggregation, dependency, association, realization, link) plus an interface stereotype and visibility modifiers, rendered under the default classic look with the \"neo-dark\" theme.",
+  "licence": "MIT",
+  "mermaid": "reject",
+  "mermaidError": "Parse error on line 3:",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/visual-check/all-relationships-classic-look-neo-dark-theme.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

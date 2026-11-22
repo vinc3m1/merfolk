@@ -1,0 +1,32 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default",
+        "clickable"
+      ],
+      "id": "ShapeLink",
+      "label": "ShapeLink",
+      "link": "/empty.html",
+      "linkTarget": "_blank",
+      "text": "ShapeLink",
+      "tooltip": "This is a tooltip for a link",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default",
+        "clickable"
+      ],
+      "haveCallback": true,
+      "id": "ShapeCallback",
+      "label": "ShapeCallback",
+      "text": "ShapeCallback",
+      "tooltip": "This is a tooltip for a callback",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

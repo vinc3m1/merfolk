@@ -1,0 +1,105 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Apple",
+      "label": "Apple",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "color",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "color()",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "int leafCount",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\-int leafCount()",
+          "visibility": "-"
+        }
+      ],
+      "text": "Apple",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Pineapple",
+      "label": "Pineapple",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "color",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "color()",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "int leafCount",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\-int leafCount()",
+          "visibility": "-"
+        },
+        {
+          "classifier": "",
+          "id": "int spikeCount",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\-int spikeCount()",
+          "visibility": "-"
+        }
+      ],
+      "text": "Pineapple",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "RL",
+  "interfaces": [
+    {
+      "classId": "Apple",
+      "id": "interface0",
+      "label": "Fruit"
+    },
+    {
+      "classId": "Pineapple",
+      "id": "interface1",
+      "label": "Fruit"
+    }
+  ],
+  "relations": [
+    {
+      "id1": "interface0",
+      "id2": "Apple",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "LOLLIPOP",
+      "type2": "none"
+    },
+    {
+      "id1": "interface1",
+      "id2": "Pineapple",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "LOLLIPOP",
+      "type2": "none"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Car",
+      "label": "Car",
+      "members": [
+        {
+          "classifier": "",
+          "id": "List~Wheel~ wheels",
+          "memberType": "attribute",
+          "text": "List&lt;Wheel&gt; wheels",
+          "visibility": ""
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "setWheels",
+          "memberType": "method",
+          "parameters": "List~Wheel~ wheels",
+          "returnType": "",
+          "text": "setWheels(List&lt;Wheel&gt; wheels)",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "getWheels",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "List~Wheel~",
+          "text": "\\+getWheels() : List&lt;Wheel&gt;",
+          "visibility": "+"
+        }
+      ],
+      "text": "Car",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

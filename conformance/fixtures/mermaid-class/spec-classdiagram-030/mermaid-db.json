@@ -1,0 +1,42 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class11",
+      "label": "Class11",
+      "text": "Class11",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class12",
+      "label": "Class12",
+      "text": "Class12",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "notes": [
+    {
+      "class": "Class11",
+      "id": "note0",
+      "text": "test"
+    }
+  ],
+  "relations": [
+    {
+      "id1": "Class11",
+      "id2": "Class12",
+      "lineType": "DOTTED_LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "EXTENSION",
+      "type2": "none"
+    }
+  ]
+}

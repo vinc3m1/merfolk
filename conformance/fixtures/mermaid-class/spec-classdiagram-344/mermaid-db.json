@@ -1,0 +1,91 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class1",
+      "label": "Class1",
+      "text": "Class1",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class02",
+      "label": "Class02",
+      "text": "Class02",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class03",
+      "label": "Class03",
+      "text": "Class03",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class04",
+      "label": "Class04",
+      "text": "Class04",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class05",
+      "label": "Class05",
+      "text": "Class05",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class06",
+      "label": "Class06",
+      "text": "Class06",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": [
+    {
+      "id1": "Class1",
+      "id2": "Class02",
+      "lineType": "LINE",
+      "relationTitle1": "1",
+      "relationTitle2": "many",
+      "title": "contains",
+      "type1": "COMPOSITION",
+      "type2": "none"
+    },
+    {
+      "id1": "Class03",
+      "id2": "Class04",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "aggregation",
+      "type1": "AGGREGATION",
+      "type2": "none"
+    },
+    {
+      "id1": "Class05",
+      "id2": "Class06",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "1",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    }
+  ]
+}

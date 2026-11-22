@@ -1,0 +1,74 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Car",
+      "label": "Car",
+      "text": "Car",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Driver",
+      "label": "Driver",
+      "text": "Driver",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Wheel",
+      "label": "Wheel",
+      "text": "Wheel",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Person",
+      "label": "Person",
+      "text": "Person",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": [
+    {
+      "id1": "Driver",
+      "id2": "Car",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "drives >",
+      "type1": "none",
+      "type2": "none"
+    },
+    {
+      "id1": "Car",
+      "id2": "Wheel",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "have 4 >",
+      "type1": "COMPOSITION",
+      "type2": "none"
+    },
+    {
+      "id1": "Car",
+      "id2": "Person",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "&lt; owns",
+      "type1": "none",
+      "type2": "none"
+    }
+  ]
+}

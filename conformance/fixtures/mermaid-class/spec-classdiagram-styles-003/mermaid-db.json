@@ -1,0 +1,36 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default",
+        "exClass"
+      ],
+      "id": "Class01",
+      "label": "Class01",
+      "text": "Class01",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class02",
+      "label": "Class02",
+      "text": "Class02",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": [
+    {
+      "id1": "Class01",
+      "id2": "Class02",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "EXTENSION",
+      "type2": "none"
+    }
+  ]
+}

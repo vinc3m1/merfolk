@@ -1,0 +1,23 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/handdrawn/hd-should-render-a-simple-class-diagram-with-a-custom-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/handdrawn/should-render-a-simple-class-diagram-with-a-custom-theme-and-the-handdrawn-look.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/should-render-a-simple-class-diagram-with-a-custom-theme.mmd (frontmatter removed)"
+  ],
+  "description": "Class diagram with the hand-drawn look combined with a custom base theme applied via `%%init%%` themeVariables (primaryColor, lineColor, etc.), exercising a broad mix of relationship types and member visibility markers to confirm the custom theme doesn't break hand-drawn rendering.",
+  "licence": "MIT",
+  "mermaid": "reject",
+  "mermaidError": "Parse error on line 3:",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/handdrawn/hd-should-render-a-simple-class-diagram-with-a-custom-theme-and-the-handdrawn-look.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

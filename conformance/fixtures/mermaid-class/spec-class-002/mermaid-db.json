@@ -1,0 +1,27 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "A",
+      "label": "A",
+      "parent": "__proto__",
+      "text": "A",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "namespaces": [
+    {
+      "classes": [
+        "A"
+      ],
+      "explicit": true,
+      "id": "__proto__",
+      "label": "__proto__"
+    }
+  ],
+  "relations": []
+}

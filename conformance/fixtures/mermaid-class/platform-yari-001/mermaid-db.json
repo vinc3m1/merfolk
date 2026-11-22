@@ -1,0 +1,45 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "_Duck_",
+      "label": "_Duck_",
+      "members": [
+        {
+          "classifier": "",
+          "id": "String beakColor",
+          "memberType": "attribute",
+          "text": "\\+String beakColor",
+          "visibility": "+"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "_+_swim_",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "a_",
+          "text": "_+_swim_() : a_",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "__+quack",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "test__",
+          "text": "__+quack() : test__",
+          "visibility": ""
+        }
+      ],
+      "text": "_Duck_",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

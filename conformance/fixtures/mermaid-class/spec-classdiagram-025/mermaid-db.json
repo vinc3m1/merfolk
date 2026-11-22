@@ -1,0 +1,18 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default",
+        "clickable"
+      ],
+      "haveCallback": true,
+      "id": "C1",
+      "label": "C1",
+      "text": "C1&lt;T&gt;",
+      "type": "T"
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

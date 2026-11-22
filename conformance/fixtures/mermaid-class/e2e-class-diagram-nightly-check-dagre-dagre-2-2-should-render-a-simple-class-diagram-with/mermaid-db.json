@@ -1,0 +1,95 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class01",
+      "label": "Class01",
+      "members": [
+        {
+          "classifier": "",
+          "id": "&lt;&lt;interface&gt;&gt;",
+          "memberType": "attribute",
+          "text": "&lt;&lt;interface&gt;&gt;",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "int privateChimp",
+          "memberType": "attribute",
+          "text": "\\-int privateChimp",
+          "visibility": "-"
+        },
+        {
+          "classifier": "",
+          "id": "int publicGorilla",
+          "memberType": "attribute",
+          "text": "\\+int publicGorilla",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "int protectedMarmoset",
+          "memberType": "attribute",
+          "text": "\\#int protectedMarmoset",
+          "visibility": "#"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "privateMethod",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\-privateMethod()",
+          "visibility": "-"
+        },
+        {
+          "classifier": "",
+          "id": "publicMethod",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+publicMethod()",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "protectedMethod",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\#protectedMethod()",
+          "visibility": "#"
+        }
+      ],
+      "text": "Class01",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "AveryLongClass",
+      "label": "AveryLongClass",
+      "text": "AveryLongClass",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": [
+    {
+      "id1": "Class01",
+      "id2": "AveryLongClass",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "Cool",
+      "type1": "EXTENSION",
+      "type2": "none"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "UserService",
+      "label": "UserService",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "login",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+login()",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "logout",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+logout()",
+          "visibility": "+"
+        }
+      ],
+      "parent": "Auth",
+      "text": "UserService",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "TokenManager",
+      "label": "TokenManager",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "generate",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+generate()",
+          "visibility": "+"
+        }
+      ],
+      "parent": "Auth",
+      "text": "TokenManager",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "namespaces": [
+    {
+      "classes": [
+        "UserService",
+        "TokenManager"
+      ],
+      "explicit": true,
+      "id": "Auth",
+      "label": "Authentication Service"
+    }
+  ],
+  "relations": [
+    {
+      "id1": "UserService",
+      "id2": "TokenManager",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "uses",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    }
+  ]
+}

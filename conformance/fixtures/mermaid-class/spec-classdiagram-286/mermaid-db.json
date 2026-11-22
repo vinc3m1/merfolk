@@ -1,0 +1,27 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Car",
+      "label": "Car",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "size",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+size()",
+          "visibility": "+"
+        }
+      ],
+      "text": "Car",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

@@ -1,0 +1,36 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Dummy_Class",
+      "label": "Dummy_Class",
+      "members": [
+        {
+          "classifier": "",
+          "id": "String data",
+          "memberType": "attribute",
+          "text": "String data",
+          "visibility": ""
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "void methods",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "void methods()",
+          "visibility": ""
+        }
+      ],
+      "text": "Dummy_Class",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

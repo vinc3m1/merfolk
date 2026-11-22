@@ -1,0 +1,33 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Interface1Impl",
+      "label": "Interface1Impl",
+      "text": "Interface1Impl",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "interfaces": [
+    {
+      "classId": "Interface1Impl",
+      "id": "interface0",
+      "label": "Interface1"
+    }
+  ],
+  "relations": [
+    {
+      "id1": "interface0",
+      "id2": "Interface1Impl",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "LOLLIPOP",
+      "type2": "none"
+    }
+  ]
+}

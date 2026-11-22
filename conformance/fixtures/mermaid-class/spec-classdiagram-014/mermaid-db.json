@@ -1,0 +1,184 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Foo1",
+      "label": "Foo1",
+      "members": [
+        {
+          "classifier": "",
+          "id": "You can use",
+          "memberType": "attribute",
+          "text": "You can use",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "several lines",
+          "memberType": "attribute",
+          "text": "several lines",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "..",
+          "memberType": "attribute",
+          "text": "..",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "as you want",
+          "memberType": "attribute",
+          "text": "as you want",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "and group",
+          "memberType": "attribute",
+          "text": "and group",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "==",
+          "memberType": "attribute",
+          "text": "==",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "things together.",
+          "memberType": "attribute",
+          "text": "things together.",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "__",
+          "memberType": "attribute",
+          "text": "__",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "You can have as many groups",
+          "memberType": "attribute",
+          "text": "You can have as many groups",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "as you want",
+          "memberType": "attribute",
+          "text": "as you want",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "-",
+          "memberType": "attribute",
+          "text": "\\--",
+          "visibility": "-"
+        },
+        {
+          "classifier": "",
+          "id": "End of class",
+          "memberType": "attribute",
+          "text": "End of class",
+          "visibility": ""
+        }
+      ],
+      "text": "Foo1",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "User",
+      "label": "User",
+      "members": [
+        {
+          "classifier": "",
+          "id": ".. Simple Getter ..",
+          "memberType": "attribute",
+          "text": ".. Simple Getter ..",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": ".. Some setter ..",
+          "memberType": "attribute",
+          "text": ".. Some setter ..",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "__ private data __",
+          "memberType": "attribute",
+          "text": "__ private data __",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "int age",
+          "memberType": "attribute",
+          "text": "int age",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "- encrypted --",
+          "memberType": "attribute",
+          "text": "\\-- encrypted --",
+          "visibility": "-"
+        },
+        {
+          "classifier": "",
+          "id": "String password",
+          "memberType": "attribute",
+          "text": "String password",
+          "visibility": ""
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": " getName",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+ getName()",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": " getAddress",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+ getAddress()",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": " setName",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+ setName()",
+          "visibility": "+"
+        }
+      ],
+      "text": "User",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

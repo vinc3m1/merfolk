@@ -1,0 +1,52 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class10",
+      "label": "Class10",
+      "members": [
+        {
+          "classifier": "",
+          "id": "int[] id",
+          "memberType": "attribute",
+          "text": "int[] id",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "List~int~ ids",
+          "memberType": "attribute",
+          "text": "List&lt;int&gt; ids",
+          "visibility": ""
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "test",
+          "memberType": "method",
+          "parameters": "List~int~ ids",
+          "returnType": "List~bool~",
+          "text": "test(List&lt;int&gt; ids) : List&lt;bool&gt;",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "testArray",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "bool[]",
+          "text": "testArray() : bool[]",
+          "visibility": ""
+        }
+      ],
+      "text": "Class10&lt;T&gt;",
+      "type": "T"
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

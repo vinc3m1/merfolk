@@ -1,0 +1,88 @@
+{
+  "classes": [
+    {
+      "annotations": [
+        "interface"
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Shape",
+      "label": "Shape",
+      "members": [
+        {
+          "classifier": "",
+          "id": "noOfVertices",
+          "memberType": "attribute",
+          "text": "noOfVertices",
+          "visibility": ""
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "draw",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "draw()",
+          "visibility": ""
+        }
+      ],
+      "text": "Shape",
+      "type": ""
+    },
+    {
+      "annotations": [
+        "enumeration"
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Color",
+      "label": "Color",
+      "members": [
+        {
+          "classifier": "",
+          "id": "RED",
+          "memberType": "attribute",
+          "text": "RED",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "BLUE",
+          "memberType": "attribute",
+          "text": "BLUE",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "GREEN",
+          "memberType": "attribute",
+          "text": "GREEN",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "WHITE",
+          "memberType": "attribute",
+          "text": "WHITE",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "BLACK",
+          "memberType": "attribute",
+          "text": "BLACK",
+          "visibility": ""
+        }
+      ],
+      "text": "Color",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

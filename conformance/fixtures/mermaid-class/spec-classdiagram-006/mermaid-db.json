@@ -1,0 +1,38 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "UserService",
+      "label": "UserService",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "login",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+login()",
+          "visibility": "+"
+        }
+      ],
+      "parent": "Auth",
+      "text": "UserService",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "namespaces": [
+    {
+      "classes": [
+        "UserService"
+      ],
+      "explicit": true,
+      "id": "Auth",
+      "label": "Authentication Service"
+    }
+  ],
+  "relations": []
+}

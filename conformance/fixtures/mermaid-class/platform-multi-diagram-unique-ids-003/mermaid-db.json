@@ -1,0 +1,66 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Animal",
+      "label": "Animal",
+      "members": [
+        {
+          "classifier": "",
+          "id": "String name",
+          "memberType": "attribute",
+          "text": "\\+String name",
+          "visibility": "+"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "makeSound",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+makeSound()",
+          "visibility": "+"
+        }
+      ],
+      "text": "Animal",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Dog",
+      "label": "Dog",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "fetch",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+fetch()",
+          "visibility": "+"
+        }
+      ],
+      "text": "Dog",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": [
+    {
+      "id1": "Animal",
+      "id2": "Dog",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "EXTENSION",
+      "type2": "none"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/handdrawn/hd-16b-should-handle-the-direction-statement-with-tb.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/pr-check/16b-should-handle-the-direction-statement-with-tb-2.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/pr-check/16b-should-handle-the-direction-statement-with-tb.mmd (frontmatter removed)"
+  ],
+  "description": "Student/IdCard/Bike composition diagram (`--o`) with the explicit `direction TB` statement, under the dagre layout; one of four sibling files ('16b'/'17a'/'17b'/'18a') exercising each of the four `direction` values (TB/BT/RL/LR) on the same diagram.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/dagre/dagre-16b-should-handle-the-direction-statement-with-tb.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "description": "Exercises both note forms in classDiagram-v2: a free-standing multi-line `note \"...\"` and a `note for Class10 \"...\"` attached to a class with a method.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/18b-should-render-a-simple-class-diagram-with-notes.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

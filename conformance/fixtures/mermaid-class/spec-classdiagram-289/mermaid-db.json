@@ -1,0 +1,43 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Flight",
+      "label": "Flight",
+      "members": [
+        {
+          "classifier": "",
+          "id": "int flightNumber",
+          "memberType": "attribute",
+          "text": "int flightNumber",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "datetime departureTime",
+          "memberType": "attribute",
+          "text": "datetime departureTime",
+          "visibility": ""
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "getDepartureTime",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "datetime",
+          "text": "getDepartureTime() : datetime",
+          "visibility": ""
+        }
+      ],
+      "text": "Flight",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

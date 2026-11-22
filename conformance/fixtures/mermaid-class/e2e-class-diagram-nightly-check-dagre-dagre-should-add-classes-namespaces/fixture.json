@@ -1,0 +1,21 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/handdrawn/hd-should-add-classes-namespaces.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/should-add-classes-namespaces.mmd (frontmatter removed)"
+  ],
+  "description": "A `namespace` block grouping two classes (C1, C2) with an association between them, alongside two classes (C3, C4) declared outside any namespace, under the dagre layout.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/dagre/dagre-should-add-classes-namespaces.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

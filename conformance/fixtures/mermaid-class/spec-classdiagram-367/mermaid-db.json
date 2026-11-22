@@ -1,0 +1,44 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "C1",
+      "label": "Class 1 with text label",
+      "members": [
+        {
+          "classifier": "",
+          "id": "member1",
+          "memberType": "attribute",
+          "text": "\\+member1",
+          "visibility": "+"
+        }
+      ],
+      "text": "Class 1 with text label",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "C2",
+      "label": "C2",
+      "text": "C2",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": [
+    {
+      "id1": "C1",
+      "id2": "C2",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    }
+  ]
+}

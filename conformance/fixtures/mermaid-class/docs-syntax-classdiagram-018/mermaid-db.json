@@ -1,0 +1,54 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Triangle",
+      "label": "Triangle",
+      "parent": "BaseShapes",
+      "text": "Triangle",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Rectangle",
+      "label": "Rectangle",
+      "members": [
+        {
+          "classifier": "",
+          "id": "double width",
+          "memberType": "attribute",
+          "text": "double width",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "double height",
+          "memberType": "attribute",
+          "text": "double height",
+          "visibility": ""
+        }
+      ],
+      "parent": "BaseShapes",
+      "text": "Rectangle",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "namespaces": [
+    {
+      "classes": [
+        "Triangle",
+        "Rectangle"
+      ],
+      "explicit": true,
+      "id": "BaseShapes",
+      "label": "BaseShapes"
+    }
+  ],
+  "relations": []
+}

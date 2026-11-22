@@ -1,0 +1,31 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default",
+        "clickable"
+      ],
+      "haveCallback": true,
+      "id": "Shape",
+      "label": "Shape",
+      "text": "Shape",
+      "tooltip": "This is a tooltip for a callback",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default",
+        "clickable"
+      ],
+      "haveCallback": true,
+      "id": "Shape2",
+      "label": "Shape2",
+      "text": "Shape2",
+      "tooltip": "This is a tooltip for a callback",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

@@ -1,0 +1,17 @@
+{
+  "description": "Comprehensive kitchen-sink class diagram under the dagre layout: an interface annotation, every relationship type (inheritance, composition, aggregation, dependency, association, realization) with and without cardinality, all three visibility markers, attributes and methods, a service-annotated class, and both a standalone note and a class-attached note.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/dagre/dagre-should-render-a-full-class-diagram-using-dagre.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "classes": [
+    {
+      "annotations": [
+        "interface"
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "id": "ThisIsATestForALongClassName",
+      "label": "ThisIsATestForALongClassName",
+      "members": [
+        {
+          "classifier": "",
+          "id": "noOfLetters",
+          "memberType": "attribute",
+          "text": "noOfLetters",
+          "visibility": ""
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "delete",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "delete()",
+          "visibility": ""
+        }
+      ],
+      "text": "ThisIsATestForALongClassName",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

@@ -1,0 +1,63 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Square",
+      "label": "Square",
+      "members": [
+        {
+          "classifier": "",
+          "id": "int id",
+          "memberType": "attribute",
+          "text": "int id",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "List~int~ position",
+          "memberType": "attribute",
+          "text": "List&lt;int&gt; position",
+          "visibility": ""
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "setPoints",
+          "memberType": "method",
+          "parameters": "List~int~ points",
+          "returnType": "",
+          "text": "setPoints(List&lt;int&gt; points)",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "getPoints",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "List~int~",
+          "text": "getPoints() : List&lt;int&gt;",
+          "visibility": ""
+        }
+      ],
+      "parent": "space",
+      "text": "Square&lt;Shape&gt;",
+      "type": "Shape"
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "namespaces": [
+    {
+      "classes": [
+        "Square"
+      ],
+      "explicit": true,
+      "id": "space",
+      "label": "space"
+    }
+  ],
+  "relations": []
+}

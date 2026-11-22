@@ -1,0 +1,57 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default",
+        "clickable"
+      ],
+      "haveCallback": true,
+      "id": "Class01",
+      "label": "Class01",
+      "text": "Class01",
+      "tooltip": "Callback tooltip",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default",
+        "clickable"
+      ],
+      "id": "Class02",
+      "label": "Class02",
+      "link": "https://www.github.com/",
+      "linkTarget": "_blank",
+      "text": "Class02",
+      "tooltip": "This is a link",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default",
+        "clickable"
+      ],
+      "haveCallback": true,
+      "id": "Class03",
+      "label": "Class03",
+      "text": "Class03",
+      "tooltip": "Callback tooltip",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default",
+        "clickable"
+      ],
+      "id": "Class04",
+      "label": "Class04",
+      "link": "https://www.github.com/",
+      "linkTarget": "_blank",
+      "text": "Class04",
+      "tooltip": "This is a link",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

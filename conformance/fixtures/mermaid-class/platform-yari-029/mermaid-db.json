@@ -1,0 +1,90 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Customer",
+      "label": "Customer",
+      "text": "Customer",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Ticket",
+      "label": "Ticket",
+      "text": "Ticket",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Student",
+      "label": "Student",
+      "text": "Student",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Course",
+      "label": "Course",
+      "text": "Course",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Galaxy",
+      "label": "Galaxy",
+      "text": "Galaxy",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Star",
+      "label": "Star",
+      "text": "Star",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": [
+    {
+      "id1": "Customer",
+      "id2": "Ticket",
+      "lineType": "LINE",
+      "relationTitle1": "1",
+      "relationTitle2": "*",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    },
+    {
+      "id1": "Student",
+      "id2": "Course",
+      "lineType": "LINE",
+      "relationTitle1": "1",
+      "relationTitle2": "1..*",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    },
+    {
+      "id1": "Galaxy",
+      "id2": "Star",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "many",
+      "title": "Contains",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    }
+  ]
+}

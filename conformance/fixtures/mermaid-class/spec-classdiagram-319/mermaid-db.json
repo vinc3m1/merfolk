@@ -1,0 +1,46 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "actual",
+      "label": "actual",
+      "members": [
+        {
+          "classifier": "",
+          "id": "int privateMember",
+          "memberType": "attribute",
+          "text": "\\-int privateMember",
+          "visibility": "-"
+        },
+        {
+          "classifier": "",
+          "id": "int publicMember",
+          "memberType": "attribute",
+          "text": "\\+int publicMember",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "int protectedMember",
+          "memberType": "attribute",
+          "text": "\\#int protectedMember",
+          "visibility": "#"
+        },
+        {
+          "classifier": "",
+          "id": "int privatePackage",
+          "memberType": "attribute",
+          "text": "\\~int privatePackage",
+          "visibility": "~"
+        }
+      ],
+      "text": "actual",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

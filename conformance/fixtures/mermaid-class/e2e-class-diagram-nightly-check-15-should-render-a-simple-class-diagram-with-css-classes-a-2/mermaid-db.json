@@ -1,0 +1,26 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default",
+        "exClass2"
+      ],
+      "id": "Class10",
+      "label": "Class10",
+      "text": "Class10",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class20",
+      "label": "Class20",
+      "text": "Class20",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

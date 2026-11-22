@@ -1,0 +1,64 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class1",
+      "label": "Class1",
+      "parent": "ns",
+      "text": "Class1",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class2",
+      "label": "Class2",
+      "parent": "ns",
+      "text": "Class2",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "namespaces": [
+    {
+      "classes": [
+        "Class1",
+        "Class2"
+      ],
+      "explicit": true,
+      "id": "ns",
+      "label": "ns",
+      "notes": [
+        "note2",
+        "note3"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "id": "note0",
+      "text": "This is a outer note"
+    },
+    {
+      "class": "Class1",
+      "id": "note1",
+      "text": "This is a outer note for Class1"
+    },
+    {
+      "id": "note2",
+      "parent": "ns",
+      "text": "This is a inner note"
+    },
+    {
+      "class": "Class1",
+      "id": "note3",
+      "parent": "ns",
+      "text": "This is a inner note for Class1"
+    }
+  ],
+  "relations": []
+}

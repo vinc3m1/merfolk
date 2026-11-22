@@ -1,0 +1,33 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default",
+        "clickable"
+      ],
+      "id": "Shape",
+      "label": "Shape",
+      "link": "https://www.github.com/",
+      "linkTarget": "_blank",
+      "text": "Shape",
+      "tooltip": "This is a tooltip for a link",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default",
+        "clickable"
+      ],
+      "id": "Shape2",
+      "label": "Shape2",
+      "link": "https://www.github.com/",
+      "linkTarget": "_blank",
+      "text": "Shape2",
+      "tooltip": "This is a tooltip for a link",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

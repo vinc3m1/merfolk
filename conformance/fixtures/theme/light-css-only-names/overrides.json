@@ -1,0 +1,10 @@
+{
+  "host": {},
+  "scheme": "light",
+  "source": {
+    "clusterBkg": "SteelBlue",
+    "clusterBorder": "cyan",
+    "nodeBorder": "tomato",
+    "nodeTextColor": "tomato"
+  }
+}

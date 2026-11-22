@@ -1,0 +1,11 @@
+{
+  "description": "Upper-case hue units: khroma reads them as degrees when deriving (secondaryColor), CSS reads the unit when drawing the token.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk; theme.json tokens recorded from Mermaid 12.2.0 (redux-color / redux-dark-color), colours as CSS reads them",
+  "stages": [
+    "theme"
+  ]
+}

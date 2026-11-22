@@ -1,0 +1,11 @@
+{
+  "description": "A negative-hue mainBkg in dark: secondBkg and the surfaces derive from it with khroma; mainBkg and nodeBorder are drawn as CSS reads them.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk; theme.json tokens recorded from Mermaid 12.2.0 (redux-color / redux-dark-color), colours as CSS reads them",
+  "stages": [
+    "theme"
+  ]
+}

@@ -1,7 +1,10 @@
 {
   "description": "Names that are not colours are skipped silently; an unknown name joins the table; tagBorder seeds tagLabelBorder.",
   "licence": "MIT OR Apache-2.0",
-  "provenance": "hand-written for merfolk; theme.json tokens recorded from Mermaid 12.2.0 (redux-color / redux-dark-color)",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk; theme.json tokens recorded from Mermaid 12.2.0 (redux-color / redux-dark-color), colours as CSS reads them",
   "stages": [
     "theme"
   ]

@@ -1,7 +1,10 @@
 {
   "description": "A black background: isDark picks lighten, where darken would change nothing.",
   "licence": "MIT OR Apache-2.0",
-  "provenance": "hand-written for merfolk; theme.json tokens recorded from Mermaid 12.2.0 (redux-color / redux-dark-color)",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk; theme.json tokens recorded from Mermaid 12.2.0 (redux-color / redux-dark-color), colours as CSS reads them",
   "stages": [
     "theme"
   ]

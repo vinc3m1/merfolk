@@ -61,6 +61,54 @@ class ThemeResolverTest {
     }
 
     @Test
+    fun cssNamesKhromaLacksApplyWhereOnlyCssReadsThem() {
+        val r = ThemeResolver.resolve(true, listOf(ThemeOverride("nodeBorder", "Tomato"), ThemeOverride("clusterBkg", "steelblue")))
+        assertTrue(r.diagnostics.isEmpty())
+        assertEquals("#ff6347ff", r.color("nodeBorder")?.hex())
+        assertEquals("#ff6347ff", r.color("compositeBorder")?.hex()) // copied, as Mermaid copies the string
+        assertEquals("#4682b4ff", r.color("clusterBkg")?.hex())
+    }
+
+    @Test
+    fun cssNamesKhromaLacksAreIgnoredWhereMermaidComputesWithThem() {
+        val range = SourceRange(4, 9, 2, 1, 2, 6)
+        val r = ThemeResolver.resolve(
+            false,
+            listOf(ThemeOverride("edgeLabelBackground", "cyan"), ThemeOverride("nodeBorder", "cyan")),
+            listOf(ThemeOverride("primaryColor", "tomato", range)),
+        )
+        // The derivation reads primaryColor first; the flowchart's styles fade edgeLabelBackground.
+        assertEquals(2, r.diagnostics.size)
+        assertEquals(DiagnosticCode.INVALID_THEME_COLOR, r.diagnostics[0].code)
+        assertEquals(
+            "Mermaid computes with theme colour primaryColor, and its colour library cannot read the value; it is ignored",
+            r.diagnostics[0].message,
+        )
+        assertEquals(range, r.diagnostics[0].range)
+        assertEquals(
+            "Mermaid computes with theme colour edgeLabelBackground, and its colour library cannot read the value; it is ignored",
+            r.diagnostics[1].message,
+        )
+        assertEquals("#ccccccff", r.color("primaryColor")?.hex())
+        assertEquals("#ccccccff", r.color("edgeLabelBackground")?.hex())
+        assertEquals("#00ffffff", r.color("nodeBorder")?.hex())
+    }
+
+    @Test
+    fun tokensAreDrawnAsCssReadsThem() {
+        // khroma's hsl2rgb leaves 0–255 below −240°; CSS takes the hue into 0–360 first.
+        assertEquals("#55bf40ff", ThemeColor.parse("hsl(-250, 50%, 50%)")?.toRgba()?.hex())
+        assertEquals("#55bf40ff", ThemeColor.parse("hsl(110, 50%, 50%)")?.toRgba()?.hex())
+        // CSS reads hue units in any case, and 50% of 255 as 127.5.
+        assertEquals(ThemeColor.parse("hsl(90, 50%, 50%)")?.toRgba(), ThemeColor.parse("hsl(100GRAD, 50%, 50%)")?.toRgba())
+        assertEquals("#80ff00ff", ThemeColor.parse("rgb(50%, 100%, 0%)")?.toRgba()?.hex())
+        // khroma's own value for the same text, which the derivation uses.
+        assertEquals(100.0, ThemeColor.parse("hsl(100GRAD, 50%, 50%)")?.h)
+        val r = ThemeResolver.resolve(false, listOf(ThemeOverride("mainBkg", "hsl(-250, 50%, 50%)")))
+        assertEquals("#55bf40ff", r.color("mainBkg")?.hex())
+    }
+
+    @Test
     fun shadowColorIsMerfolksAndOverridable() {
         assertEquals("#0000000f", ThemeResolver.resolve(false, emptyList()).color(Tokens.SHADOW_COLOR)?.hex())
         assertEquals("#0000003d", ThemeResolver.resolve(true, emptyList()).color(Tokens.SHADOW_COLOR)?.hex())
@@ -95,6 +143,10 @@ class ThemeResolverTest {
             "constructor", "__proto__", "rgb(1, 2, 3)x", "#fff\u0000",
         )
         for (s in rejected) assertNull(ThemeColor.parse(s), s)
+        // An override may also be a CSS name khroma lacks, which khroma cannot read.
+        for (s in listOf("cyan", "SteelBlue", " TOMATO ")) assertEquals(ThemeColor.CSS_ONLY, ThemeColor.parseOverride(s)?.kind, s)
+        assertEquals(ThemeColor.KHROMA, ThemeColor.parseOverride("aqua")?.kind)
+        assertNull(ThemeColor.parseOverride("hwb(200 10% 10%)"))
     }
 
     @Test

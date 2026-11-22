@@ -1,7 +1,10 @@
 {
   "description": "Derived variables can be overridden: git0 is darkened for gitInv0 and then set again, and quadrantPointFill (NaN in Mermaid) gets a colour.",
   "licence": "MIT OR Apache-2.0",
-  "provenance": "hand-written for merfolk; theme.json tokens recorded from Mermaid 12.2.0 (redux-color / redux-dark-color)",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk; theme.json tokens recorded from Mermaid 12.2.0 (redux-color / redux-dark-color), colours as CSS reads them",
   "stages": [
     "theme"
   ]

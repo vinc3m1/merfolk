@@ -5,9 +5,10 @@ package com.makeramen.merfolk.core
 
 /**
  * One colour override: a Mermaid `themeVariables` name (or merfolk's `shadowColor`; arrays as
- * `borderColorArray[3]`, the `xyChart` object as `xyChart.titleColor`) and a CSS colour as khroma
- * reads it: `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `rgba()`, `hsl()`, `hsla()` or a colour name.
- * [range] is where a source override was written; host overrides have none.
+ * `borderColorArray[3]`, the `xyChart` object as `xyChart.titleColor`) and a CSS colour in the
+ * syntax khroma reads: `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `rgba()`, `hsl()`, `hsla()` or a
+ * colour name (CSS's names, `cyan`, `steelblue` and `tomato` included). [range] is where a source
+ * override was written; host overrides have none.
  */
 @MerfolkInternal
 public class ThemeOverride(
@@ -47,6 +48,11 @@ public class ResolvedColors(public val entries: List<PaletteEntry>, public val d
  * are applied again, so a derived colour can be overridden too. With no overrides the flowchart
  * tokens are exactly [Theme.NEO_LITE]'s palettes.
  *
+ * Mermaid reads colours with khroma where it derives from them, and leaves the rest to the
+ * browser's CSS. So a CSS colour khroma cannot read (`tomato`) is kept where only CSS reads it
+ * (`nodeBorder`), and ignored with a warning where Mermaid would throw: when the derivation reads it
+ * (`primaryColor`), or the flowchart's styles do ([KHROMA_READS]).
+ *
  * The source hook: when the parser reads `themeVariables`, it passes them here as [ThemeOverride]s
  * with their ranges; names in [NON_COLOR_NAMES] (sizes, fonts, `darkMode`) are its own to handle.
  */
@@ -67,13 +73,47 @@ public object ThemeResolver {
         "pieOpacity", "requirementBorderSize", "tagLabelFontSize", "commitLabelFontSize", "xyChart.plotColorPalette",
     )
 
+    /**
+     * Variables the flowchart's styles read with khroma (Mermaid's `flowchart/styles.ts` fades
+     * `edgeLabelBackground` with `khroma.channel`), so the render throws on a colour khroma cannot read.
+     */
+    private val KHROMA_READS: List<String> = listOf("edgeLabelBackground")
+
     /** Resolves every theme colour for the light (or [dark]) scheme. */
     public fun resolve(dark: Boolean, host: List<ThemeOverride>, source: List<ThemeOverride> = emptyList()): ResolvedColors {
         val diagnostics = ArrayList<Diagnostic>()
-        val overrides = ArrayList<Pair<String, ThemeColor>>()
-        read(host, overrides, diagnostics)
-        read(source, overrides, diagnostics)
-        val v = ThemeDerivation.calculate(dark, overrides)
+        val accepted = ArrayList<Pair<ThemeOverride, ThemeColor>>()
+        read(host, accepted, diagnostics)
+        read(source, accepted, diagnostics)
+        // Where Mermaid throws on a colour khroma cannot read, drop that override and derive again;
+        // each pass drops one, so this ends.
+        var v: ThemeVariables
+        while (true) {
+            val overrides = ArrayList<Pair<String, ThemeColor>>(accepted.size)
+            for (i in accepted.indices) overrides.add(Pair(accepted[i].first.name, accepted[i].second.withOrigin(i)))
+            v = ThemeDerivation.calculate(dark, overrides)
+            var failure = v.khromaFailure
+            if (failure < 0) {
+                for (name in KHROMA_READS) {
+                    val color = v[name] ?: continue
+                    if (color.kind != ThemeColor.KHROMA) {
+                        failure = color.origin
+                        break
+                    }
+                }
+            }
+            if (failure < 0 || failure >= accepted.size) break
+            val o = accepted[failure].first
+            diagnostics.add(
+                Diagnostic(
+                    DiagnosticCode.INVALID_THEME_COLOR,
+                    Severity.WARNING,
+                    "Mermaid computes with theme colour ${o.name}, and its colour library cannot read the value; it is ignored",
+                    o.range,
+                ),
+            )
+            accepted.removeAt(failure)
+        }
         val entries = ArrayList<PaletteEntry>()
         var hasShadow = false
         for (name in v.names()) {
@@ -85,10 +125,10 @@ public object ThemeResolver {
         return ResolvedColors(entries, diagnostics)
     }
 
-    private fun read(list: List<ThemeOverride>, out: MutableList<Pair<String, ThemeColor>>, diagnostics: MutableList<Diagnostic>) {
+    private fun read(list: List<ThemeOverride>, out: MutableList<Pair<ThemeOverride, ThemeColor>>, diagnostics: MutableList<Diagnostic>) {
         for (o in list) {
             if (o.name in NON_COLOR_NAMES) continue
-            val color = ThemeColor.parse(o.value)
+            val color = ThemeColor.parseOverride(o.value)
             if (color == null) {
                 diagnostics.add(
                     Diagnostic(
@@ -100,7 +140,7 @@ public object ThemeResolver {
                 )
                 continue
             }
-            out.add(Pair(o.name, color))
+            out.add(Pair(o, color))
         }
     }
 }

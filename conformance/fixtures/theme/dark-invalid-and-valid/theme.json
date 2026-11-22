@@ -12,19 +12,6 @@
         "startLine": 1
       },
       "severity": "warning"
-    },
-    {
-      "code": "MF4001",
-      "message": "The value of theme colour nodeBorder is not a colour; it is ignored",
-      "range": {
-        "end": 0,
-        "endColumn": 1,
-        "endLine": 1,
-        "start": 0,
-        "startColumn": 1,
-        "startLine": 1
-      },
-      "severity": "warning"
     }
   ],
   "tokens": {
@@ -115,7 +102,7 @@
     "commitLabelColor": "#b8b6b6ff",
     "commitLineColor": "#bdbcccff",
     "compositeBackground": "#16141fff",
-    "compositeBorder": "#ffffffff",
+    "compositeBorder": "#00ffffff",
     "compositeTitleBackground": "#16141fff",
     "critBkgColor": "#ff0000ff",
     "critBorderColor": "#ff8888ff",
@@ -165,7 +152,7 @@
     "gradientStart": "#0042ebff",
     "gradientStop": "#eb0042ff",
     "gridColor": "#d3d3d3ff",
-    "innerEndBackground": "#ffffffff",
+    "innerEndBackground": "#00ffffff",
     "labelBackground": "#111113ff",
     "labelBackgroundColor": "#111113ff",
     "labelBoxBkgColor": "#111113ff",
@@ -176,7 +163,7 @@
     "mainBkg": "#111113ff",
     "mainContrastColor": "#d3d3d3ff",
     "nodeBkg": "#1f2020ff",
-    "nodeBorder": "#ffffffff",
+    "nodeBorder": "#00ffffff",
     "nodeTextColor": "#e0dfdfff",
     "noteBkgColor": "#fef9c3ff",
     "noteBorderColor": "#facc15ff",

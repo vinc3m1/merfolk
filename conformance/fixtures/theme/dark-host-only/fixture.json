@@ -1,7 +1,7 @@
 {
   "description": "Host overrides alone, as the host style tier passes them.",
   "licence": "MIT OR Apache-2.0",
-  "provenance": "hand-written for merfolk; theme.json tokens recorded from Mermaid 12.2.0 (redux-color / redux-dark-color)",
+  "provenance": "hand-written for merfolk; theme.json tokens recorded from Mermaid 12.2.0 (redux-color / redux-dark-color), colours as CSS reads them",
   "stages": [
     "theme"
   ]

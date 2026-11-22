@@ -10,12 +10,20 @@ import kotlin.math.floor
 // Each khroma method returns a string, which the next one parses again. ThemeColor holds the parse
 // of that string instead, which is the same value: hex, rgb() and keywords give RGB channels, hsl()
 // gives HSL channels, and khroma's own rounding (10 decimals, rounded as JavaScript rounds) is applied
-// where it prints. Only + - * /, floor and comparisons are used, so Kotlin and Swift agree to the bit.
+// where it prints. Only + - * /, %, floor and comparisons are used, so Kotlin and Swift agree to the bit.
 // conformance/README.md ("Theme colours") lists where merfolk differs from khroma.
+//
+// Mermaid derives colours with khroma, but hands every value string to the browser's CSS in the end.
+// So the derivation reads colours as khroma does, and [ThemeColor.toRgba] reads them as CSS does.
 
 /**
  * A colour as khroma holds it after parsing: red, green, blue (0–255) when [isHsl] is false, else
  * hue (degrees, as written, possibly negative), saturation and lightness (0–100); and alpha (0–1).
+ *
+ * [css] is how CSS reads the text this colour was parsed from, where that can differ from khroma's
+ * reading; null for colours khroma printed. [kind] is [KHROMA], or [CSS_ONLY] for a CSS colour khroma
+ * cannot read (Mermaid throws when it derives from one), or [FAILED] for what a khroma method gave
+ * for a [CSS_ONLY] colour. [origin] is the override a [CSS_ONLY] or [FAILED] colour came from.
  */
 internal class ThemeColor private constructor(
     val isHsl: Boolean,
@@ -23,6 +31,9 @@ internal class ThemeColor private constructor(
     private val c2: Double,
     private val c3: Double,
     val a: Double,
+    private val css: Rgba?,
+    val kind: Int,
+    val origin: Int,
 ) {
     val r: Double get() = if (isHsl) hsl2rgb(0) else c1
     val g: Double get() = if (isHsl) hsl2rgb(1) else c2
@@ -31,14 +42,26 @@ internal class ThemeColor private constructor(
     val s: Double get() = if (isHsl) c2 else rgb2hsl(1)
     val l: Double get() = if (isHsl) c3 else rgb2hsl(2)
 
-    /** khroma's `toHex`: channels rounded as JavaScript rounds, clamped to 0–255 (see the README). */
+    /**
+     * The colour as a browser paints its text (CSS Color 4): a hue taken into 0–360 before HSL is
+     * converted, channels rounded as JavaScript rounds and clamped to 0–255 (see the README).
+     */
     fun toRgba(): Rgba {
-        val alpha = if (a < 1.0) channel8(a * 255.0) else 255
-        return Rgba(channel8(r), channel8(g), channel8(b), alpha)
+        if (css != null) return css
+        if (isHsl) return cssHsl(c1, c2, c3, a)
+        return Rgba(channel8(c1), channel8(c2), channel8(c3), alpha8(a))
     }
 
+    /** A copy of a [CSS_ONLY] colour that came from override [index]; any other colour as it is. */
+    fun withOrigin(index: Int): ThemeColor =
+        if (kind == CSS_ONLY) ThemeColor(isHsl, c1, c2, c3, a, css, kind, index) else this
+
+    /** What a khroma method gives for this colour when khroma cannot read it (Mermaid throws). */
+    private fun failedResult(): ThemeColor = ThemeColor(isHsl, c1, c2, c3, a, css, FAILED, origin)
+
     override fun equals(other: Any?): Boolean =
-        other is ThemeColor && isHsl == other.isHsl && c1 == other.c1 && c2 == other.c2 && c3 == other.c3 && a == other.a
+        other is ThemeColor && isHsl == other.isHsl && c1 == other.c1 && c2 == other.c2 && c3 == other.c3 &&
+            a == other.a && css == other.css && kind == other.kind && origin == other.origin
 
     override fun hashCode(): Int {
         var result = isHsl.hashCode()
@@ -46,6 +69,9 @@ internal class ThemeColor private constructor(
         result = 31 * result + c2.hashCode()
         result = 31 * result + c3.hashCode()
         result = 31 * result + a.hashCode()
+        result = 31 * result + (css?.hashCode() ?: 0)
+        result = 31 * result + kind
+        result = 31 * result + origin
         return result
     }
 
@@ -92,6 +118,15 @@ internal class ThemeColor private constructor(
     }
 
     internal companion object {
+        /** A colour khroma can read. */
+        const val KHROMA = 0
+
+        /** A CSS colour khroma cannot read. */
+        const val CSS_ONLY = 1
+
+        /** A khroma method's result for a [CSS_ONLY] colour: where Mermaid throws. */
+        const val FAILED = 2
+
         private const val ONE_THIRD = 1.0 / 3.0
         private const val ONE_SIXTH = 1.0 / 6.0
         private const val TWO_THIRDS = 2.0 / 3.0
@@ -99,11 +134,27 @@ internal class ThemeColor private constructor(
         /** The colour as khroma parses it, or null where khroma throws. */
         fun parse(text: String): ThemeColor? = ThemeColorParser.parse(text)
 
+        /**
+         * An override's colour: as khroma parses it, or a [CSS_ONLY] colour for a CSS colour name
+         * khroma lacks; null if neither.
+         */
+        fun parseOverride(text: String): ThemeColor? = ThemeColorParser.parseOverride(text)
+
         /** A colour from RGB channels, as khroma parses them (no clamping or rounding here). */
-        fun rgbChannels(r: Double, g: Double, b: Double, a: Double): ThemeColor = ThemeColor(false, r + 0.0, g + 0.0, b + 0.0, a + 0.0)
+        fun rgbChannels(r: Double, g: Double, b: Double, a: Double): ThemeColor =
+            ThemeColor(false, r + 0.0, g + 0.0, b + 0.0, a + 0.0, null, KHROMA, -1)
 
         /** A colour from HSL channels, as khroma parses them (no clamping or rounding here). */
-        fun hslChannels(h: Double, s: Double, l: Double, a: Double): ThemeColor = ThemeColor(true, h + 0.0, s + 0.0, l + 0.0, a + 0.0)
+        fun hslChannels(h: Double, s: Double, l: Double, a: Double): ThemeColor =
+            ThemeColor(true, h + 0.0, s + 0.0, l + 0.0, a + 0.0, null, KHROMA, -1)
+
+        /** A colour khroma parsed from text that CSS reads as [css]. */
+        fun withCss(color: ThemeColor, css: Rgba): ThemeColor =
+            ThemeColor(color.isHsl, color.c1, color.c2, color.c3, color.a, css, color.kind, color.origin)
+
+        /** A CSS colour khroma cannot read, from whole RGB channels. */
+        fun cssOnlyColor(r: Int, g: Int, b: Int): ThemeColor =
+            ThemeColor(false, r.toDouble(), g.toDouble(), b.toDouble(), 1.0, null, CSS_ONLY, -1)
 
         // khroma's `_.channel.clamp`.
         fun clampRgb(v: Double): Double = if (v >= 255.0) 255.0 else if (v < 0.0) 0.0 else v
@@ -129,6 +180,43 @@ internal class ThemeColor private constructor(
             val n = jsRound(v)
             return if (n >= 255.0) 255 else if (n <= 0.0) 0 else n.toInt()
         }
+
+        /** An alpha of 0–1 as 0–255. */
+        fun alpha8(a: Double): Int = if (a < 1.0) channel8(a * 255.0) else 255
+
+        // JavaScript's min and max, on these values (never NaN).
+        private fun jsMin(x: Double, y: Double): Double = if (y < x) y else x
+
+        private fun jsMax(x: Double, y: Double): Double = if (y > x) y else x
+
+        /**
+         * `hsl()` as CSS reads it: CSS Color 4's sample `hslToRgb`, which takes the hue into 0–360
+         * first (khroma's `hsl2rgb` does not, and goes wrong below −240°), then [channel8] of 255 ×
+         * each channel. [h] in degrees, [s] and [l] 0–100, as parsed (already clamped).
+         */
+        fun cssHsl(h: Double, s: Double, l: Double, a: Double): Rgba {
+            var hue = h % 360.0
+            if (hue < 0.0) hue += 360.0
+            val sat = s / 100.0
+            val light = l / 100.0
+            val chroma = sat * jsMin(light, 1.0 - light)
+            return Rgba(
+                channel8(cssHslChannel(0.0, hue, light, chroma) * 255.0),
+                channel8(cssHslChannel(8.0, hue, light, chroma) * 255.0),
+                channel8(cssHslChannel(4.0, hue, light, chroma) * 255.0),
+                alpha8(a),
+            )
+        }
+
+        /** The sample code's `f(n)`; [chroma] is its `a`. */
+        private fun cssHslChannel(n: Double, hue: Double, light: Double, chroma: Double): Double {
+            val k = (n + hue / 30.0) % 12.0
+            return light - chroma * jsMax(-1.0, jsMin(jsMin(k - 3.0, 9.0 - k), 1.0))
+        }
+
+        /** `rgb()` channels as CSS reads them: a percentage of 255 (khroma multiplies by 2.55). */
+        fun cssRgb(r: Double, g: Double, b: Double, a: Double): Rgba =
+            Rgba(channel8(r), channel8(g), channel8(b), alpha8(a))
 
         private fun hue2rgb(p: Double, q: Double, t0: Double): Double {
             var t = t0
@@ -176,6 +264,8 @@ internal class ThemeColor private constructor(
 
         /** `isDark(color)`: luminance, rounded to 10 decimals, below 0.5. */
         fun isDark(color: ThemeColor): Boolean {
+            // A colour khroma cannot read: the caller's next khroma call on it reports the failure.
+            if (color.kind != KHROMA) return false
             val luminance = 0.2126 * toLinear(color.r) + 0.7152 * toLinear(color.g) + 0.0722 * toLinear(color.b)
             return !(round10(luminance) >= 0.5)
         }
@@ -185,6 +275,7 @@ internal class ThemeColor private constructor(
          * zero), the result clamped; an HSL colour. With no amount the colour is unchanged.
          */
         fun adjustHsl(color: ThemeColor, dh: Double, ds: Double, dl: Double): ThemeColor {
+            if (color.kind != KHROMA) return color.failedResult()
             if (dh == 0.0 && ds == 0.0 && dl == 0.0) return color
             val h = if (dh != 0.0) clampHue(color.h + dh) else color.h
             val s = if (ds != 0.0) clampPercent(color.s + ds) else color.s
@@ -194,6 +285,7 @@ internal class ThemeColor private constructor(
 
         /** `adjust(color, {r, g, b})`: as [adjustHsl], on the RGB channels; an RGB colour. */
         fun adjustRgb(color: ThemeColor, dr: Double, dg: Double, db: Double): ThemeColor {
+            if (color.kind != KHROMA) return color.failedResult()
             if (dr == 0.0 && dg == 0.0 && db == 0.0) return color
             val r = if (dr != 0.0) clampRgb(color.r + dr) else color.r
             val g = if (dg != 0.0) clampRgb(color.g + dg) else color.g
@@ -203,6 +295,7 @@ internal class ThemeColor private constructor(
 
         /** `lighten(color, amount)`: lightness plus [amount], clamped; unchanged if that changes nothing. */
         fun lighten(color: ThemeColor, amount: Double): ThemeColor {
+            if (color.kind != KHROMA) return color.failedResult()
             val current = color.l
             val next = clampPercent(current + amount)
             if (current == next) return color
@@ -213,12 +306,14 @@ internal class ThemeColor private constructor(
         fun darken(color: ThemeColor, amount: Double): ThemeColor = lighten(color, -amount)
 
         /** `transparentize(color, amount)`: alpha minus [amount], clamped. */
-        fun transparentize(color: ThemeColor, amount: Double): ThemeColor = withAlpha(color, clampAlpha(color.a - amount), false)
+        fun transparentize(color: ThemeColor, amount: Double): ThemeColor =
+            if (color.kind != KHROMA) color.failedResult() else withAlpha(color, clampAlpha(color.a - amount), false)
 
         /** `rgba(color, alpha)`: khroma's `change(color, {a})`. */
         fun withAlpha(color: ThemeColor, alpha: Double): ThemeColor = withAlpha(color, clampAlpha(alpha), true)
 
         private fun withAlpha(color: ThemeColor, alpha: Double, always: Boolean): ThemeColor {
+            if (color.kind != KHROMA) return color.failedResult()
             if (!always && alpha == color.a) return color
             // Setting alpha keeps khroma's channel type: an HSL colour prints as hsla(), others as rgba() or hex.
             return if (color.isHsl) printedHsl(color.h, color.s, color.l, alpha) else printedRgb(color.r, color.g, color.b, alpha)
@@ -230,6 +325,7 @@ internal class ThemeColor private constructor(
 
         /** `mix(color1, color2, weight)` (khroma's port of Sass's `mix`), [weight] in percent. */
         fun mix(r1: Double, g1: Double, b1: Double, a1: Double, color2: ThemeColor, weight: Double): ThemeColor {
+            if (color2.kind != KHROMA) return color2.failedResult()
             val r2 = color2.r
             val g2 = color2.g
             val b2 = color2.b
@@ -253,7 +349,7 @@ internal class ThemeColor private constructor(
 
         /** `invert(color)`: 255 minus each RGB channel, mixed 100% with the colour. */
         fun invert(color: ThemeColor): ThemeColor =
-            mix(255.0 - color.r, 255.0 - color.g, 255.0 - color.b, color.a, color, 100.0)
+            if (color.kind != KHROMA) color.failedResult() else mix(255.0 - color.r, 255.0 - color.g, 255.0 - color.b, color.a, color, 100.0)
 
         /** Mermaid's `mkBorder` (theme-helpers.js), for a light theme (the redux themes never set `darkMode`). */
         fun mkBorder(color: ThemeColor, darkMode: Boolean): ThemeColor =
@@ -271,13 +367,23 @@ internal class ThemeColor private constructor(
  */
 internal object ThemeColorParser {
     fun parse(text: String): ThemeColor? {
+        val s = trimmed(text) ?: return null
+        return hex(s) ?: rgb(s) ?: hsl(s) ?: keyword(s)
+    }
+
+    /** [parse], or one of [CSS_ONLY_KEYWORDS] as a [ThemeColor.CSS_ONLY] colour. */
+    fun parseOverride(text: String): ThemeColor? {
+        val s = trimmed(text) ?: return null
+        return hex(s) ?: rgb(s) ?: hsl(s) ?: keyword(s) ?: cssOnlyKeyword(s)
+    }
+
+    private fun trimmed(text: String): String? {
         var start = 0
         var end = text.length
         while (start < end && isJsSpace(text[start])) start++
         while (end > start && isJsSpace(text[end - 1])) end--
         if (start == end) return null
-        val s = text.substring(start, end)
-        return hex(s) ?: rgb(s) ?: hsl(s) ?: keyword(s)
+        return text.substring(start, end)
     }
 
     /** `\s` in a JavaScript regular expression (and `String.prototype.trim`). */
@@ -423,11 +529,13 @@ internal object ThemeColorParser {
         if (!sc.take('(')) return null
         sc.skipSpaces()
         val values = DoubleArray(3)
+        val cssValues = DoubleArray(3)
         for (k in 0 until 3) {
             if (k > 0 && !sc.separator()) return null
             val n = sc.number(false) ?: return null
             val percent = sc.take('%')
             values[k] = ThemeColor.clampRgb(if (percent) float(n) * 2.55 else float(n))
+            cssValues[k] = ThemeColor.clampRgb(if (percent) float(n) * 255.0 / 100.0 else float(n))
         }
         val mark = sc.i
         var a = 1.0
@@ -440,7 +548,8 @@ internal object ThemeColorParser {
             sc.i = mark
         }
         if (!sc.close()) return null
-        return ThemeColor.rgbChannels(values[0], values[1], values[2], a)
+        val css = ThemeColor.cssRgb(cssValues[0], cssValues[1], cssValues[2], a)
+        return ThemeColor.withCss(ThemeColor.rgbChannels(values[0], values[1], values[2], a), css)
     }
 
     /** `HSL.parse`: `hsl(h, s%, l%)` or `hsla(h, s%, l%, a)`, the hue in deg, grad, rad or turn. */
@@ -468,6 +577,13 @@ internal object ThemeColorParser {
             unit == "turn" && written == "turn" -> ThemeColor.clampHue(float(hueText) * 360.0)
             else -> ThemeColor.clampHue(float(hueText))
         }
+        // CSS reads the unit in any case.
+        val cssHue = when (unit) {
+            "grad" -> float(hueText) * 0.9
+            "rad" -> ThemeColor.radiansToDegrees(float(hueText))
+            "turn" -> float(hueText) * 360.0
+            else -> float(hueText)
+        }
         val percents = DoubleArray(2)
         for (k in 0 until 2) {
             if (!sc.separator()) return null
@@ -488,11 +604,37 @@ internal object ThemeColorParser {
         if (!sc.close()) return null
         // A hue khroma turns into NaN (such as 1e400) is not a colour.
         if (hue != hue) return null
-        return ThemeColor.hslChannels(hue, percents[0], percents[1], a)
+        val css = ThemeColor.cssHsl(cssHue, percents[0], percents[1], a)
+        return ThemeColor.withCss(ThemeColor.hslChannels(hue, percents[0], percents[1], a), css)
     }
 
     /** `Keyword.parse`: a CSS colour name as khroma lists them, lowercased as JavaScript does. */
     private fun keyword(s: String): ThemeColor? {
+        val name = lowercase(s)
+        var i = 0
+        while (i < KEYWORDS.size) {
+            if (KEYWORDS[i] == name) return hex("#" + KEYWORDS[i + 1])
+            i += 2
+        }
+        return null
+    }
+
+    /** One of [CSS_ONLY_KEYWORDS], in any case. */
+    private fun cssOnlyKeyword(s: String): ThemeColor? {
+        val name = lowercase(s)
+        var i = 0
+        while (i < CSS_ONLY_KEYWORDS.size) {
+            if (CSS_ONLY_KEYWORDS[i] == name) {
+                val rgb = CSS_ONLY_KEYWORDS[i + 1].toInt(16)
+                return ThemeColor.cssOnlyColor((rgb shr 16) and 255, (rgb shr 8) and 255, rgb and 255)
+            }
+            i += 2
+        }
+        return null
+    }
+
+    /** JavaScript's `toLowerCase` on a colour name: ASCII, and the Kelvin sign as `k`. */
+    private fun lowercase(s: String): String {
         val lower = StringBuilder(s.length)
         for (c in s) {
             lower.append(
@@ -503,14 +645,14 @@ internal object ThemeColorParser {
                 },
             )
         }
-        val name = lower.toString()
-        var i = 0
-        while (i < KEYWORDS.size) {
-            if (KEYWORDS[i] == name) return hex("#" + KEYWORDS[i + 1])
-            i += 2
-        }
-        return null
+        return lower.toString()
     }
+
+    /**
+     * The CSS colour names khroma 2.1.0 lacks (CSS's 148 against khroma's table), name then hex.
+     * A browser paints them; khroma throws on them.
+     */
+    private val CSS_ONLY_KEYWORDS: Array<String> = arrayOf("cyan", "00ffff", "steelblue", "4682b4", "tomato", "ff6347")
 
     /** khroma 2.1.0's keyword table, name then hex, in its order (it has `cyanaqua`, not `cyan`). */
     private val KEYWORDS: Array<String> = arrayOf(

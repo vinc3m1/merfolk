@@ -22,9 +22,17 @@ internal class ThemeVariables {
     private val listed = HashSet<String>()
     private val values = HashMap<String, ThemeColor>()
 
+    /**
+     * The override khroma failed on first (the `origin` of the first [ThemeColor.FAILED] value set),
+     * or -1. Mermaid throws there.
+     */
+    var khromaFailure: Int = -1
+        private set
+
     operator fun get(name: String): ThemeColor? = values[name]
 
     operator fun set(name: String, value: ThemeColor) {
+        if (value.kind == ThemeColor.FAILED && khromaFailure < 0) khromaFailure = value.origin
         if (values.put(name, value) == null && !listed.contains(name)) {
             listed.add(name)
             order.add(name)

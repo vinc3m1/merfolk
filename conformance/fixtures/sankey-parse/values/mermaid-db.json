@@ -1,0 +1,335 @@
+{
+  "config": {
+    "height": 400,
+    "labelStyle": "legacy",
+    "linkColor": "gradient",
+    "nodeAlignment": "justify",
+    "nodePadding": 12,
+    "nodeWidth": 10,
+    "prefix": "",
+    "showValues": true,
+    "suffix": "",
+    "useMaxWidth": true,
+    "width": 600
+  },
+  "diagramType": "sankey",
+  "drawn": {
+    "labels": [
+      {
+        "anchor": "start",
+        "dy": "0em",
+        "text": "A\nNaN",
+        "x": "16",
+        "y": "NaN"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "B\n0",
+        "x": "584",
+        "y": "NaN"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "C\nInfinity",
+        "x": "584",
+        "y": "NaN"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "D\n0",
+        "x": "584",
+        "y": "NaN"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "E\n1000",
+        "x": "584",
+        "y": "NaN"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "F\n0",
+        "x": "584",
+        "y": "NaN"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "G\n1",
+        "x": "584",
+        "y": "NaN"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "H\n0.5",
+        "x": "584",
+        "y": "NaN"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "I\n5",
+        "x": "584",
+        "y": "NaN"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "J\n0",
+        "x": "584",
+        "y": "NaN"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "K\n0",
+        "x": "584",
+        "y": "NaN"
+      }
+    ],
+    "links": [
+      {
+        "d": "M10,NaNC300,NaN,300,NaN,590,NaN",
+        "stroke": "gradient:#4e79a7>#f28e2c",
+        "strokeWidth": "NaN",
+        "x1": "10",
+        "x2": "590"
+      },
+      {
+        "d": "M10,NaNC300,NaN,300,NaN,590,NaN",
+        "stroke": "gradient:#4e79a7>#e15759",
+        "strokeWidth": "NaN",
+        "x1": "10",
+        "x2": "590"
+      },
+      {
+        "d": "M10,NaNC300,NaN,300,NaN,590,NaN",
+        "stroke": "gradient:#4e79a7>#76b7b2",
+        "strokeWidth": "1",
+        "x1": "10",
+        "x2": "590"
+      },
+      {
+        "d": "M10,NaNC300,NaN,300,NaN,590,NaN",
+        "stroke": "gradient:#4e79a7>#59a14f",
+        "strokeWidth": "1",
+        "x1": "10",
+        "x2": "590"
+      },
+      {
+        "d": "M10,NaNC300,NaN,300,NaN,590,NaN",
+        "stroke": "gradient:#4e79a7>#edc949",
+        "strokeWidth": "1",
+        "x1": "10",
+        "x2": "590"
+      },
+      {
+        "d": "M10,NaNC300,NaN,300,NaN,590,NaN",
+        "stroke": "gradient:#4e79a7>#af7aa1",
+        "strokeWidth": "1",
+        "x1": "10",
+        "x2": "590"
+      },
+      {
+        "d": "M10,NaNC300,NaN,300,NaN,590,NaN",
+        "stroke": "gradient:#4e79a7>#ff9da7",
+        "strokeWidth": "1",
+        "x1": "10",
+        "x2": "590"
+      },
+      {
+        "d": "M10,NaNC300,NaN,300,NaN,590,NaN",
+        "stroke": "gradient:#4e79a7>#9c755f",
+        "strokeWidth": "1",
+        "x1": "10",
+        "x2": "590"
+      },
+      {
+        "d": "M10,NaNC300,NaN,300,NaN,590,NaN",
+        "stroke": "gradient:#4e79a7>#bab0ab",
+        "strokeWidth": "NaN",
+        "x1": "10",
+        "x2": "590"
+      },
+      {
+        "d": "M10,NaNC300,NaN,300,NaN,590,NaN",
+        "stroke": "gradient:#4e79a7>#4e79a7",
+        "strokeWidth": "NaN",
+        "x1": "10",
+        "x2": "590"
+      }
+    ],
+    "nodes": [
+      {
+        "fill": "#4e79a7",
+        "height": "NaN",
+        "width": "10",
+        "x": "0",
+        "y": "NaN"
+      },
+      {
+        "fill": "#f28e2c",
+        "height": "NaN",
+        "width": "10",
+        "x": "590",
+        "y": "NaN"
+      },
+      {
+        "fill": "#e15759",
+        "height": "NaN",
+        "width": "10",
+        "x": "590",
+        "y": "NaN"
+      },
+      {
+        "fill": "#76b7b2",
+        "height": "NaN",
+        "width": "10",
+        "x": "590",
+        "y": "NaN"
+      },
+      {
+        "fill": "#59a14f",
+        "height": "NaN",
+        "width": "10",
+        "x": "590",
+        "y": "NaN"
+      },
+      {
+        "fill": "#edc949",
+        "height": "NaN",
+        "width": "10",
+        "x": "590",
+        "y": "NaN"
+      },
+      {
+        "fill": "#af7aa1",
+        "height": "NaN",
+        "width": "10",
+        "x": "590",
+        "y": "NaN"
+      },
+      {
+        "fill": "#ff9da7",
+        "height": "NaN",
+        "width": "10",
+        "x": "590",
+        "y": "NaN"
+      },
+      {
+        "fill": "#9c755f",
+        "height": "NaN",
+        "width": "10",
+        "x": "590",
+        "y": "NaN"
+      },
+      {
+        "fill": "#bab0ab",
+        "height": "NaN",
+        "width": "10",
+        "x": "590",
+        "y": "NaN"
+      },
+      {
+        "fill": "#4e79a7",
+        "height": "NaN",
+        "width": "10",
+        "x": "590",
+        "y": "NaN"
+      }
+    ]
+  },
+  "links": [
+    {
+      "source": "A",
+      "target": "B",
+      "value": "NaN"
+    },
+    {
+      "source": "A",
+      "target": "C",
+      "value": "Infinity"
+    },
+    {
+      "source": "A",
+      "target": "D",
+      "value": "0"
+    },
+    {
+      "source": "A",
+      "target": "E",
+      "value": "1000"
+    },
+    {
+      "source": "A",
+      "target": "F",
+      "value": "0"
+    },
+    {
+      "source": "A",
+      "target": "G",
+      "value": "1"
+    },
+    {
+      "source": "A",
+      "target": "H",
+      "value": "0.5"
+    },
+    {
+      "source": "A",
+      "target": "I",
+      "value": "5"
+    },
+    {
+      "source": "A",
+      "target": "J",
+      "value": "NaN"
+    },
+    {
+      "source": "A",
+      "target": "K",
+      "value": "-Infinity"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "A"
+    },
+    {
+      "id": "B"
+    },
+    {
+      "id": "C"
+    },
+    {
+      "id": "D"
+    },
+    {
+      "id": "E"
+    },
+    {
+      "id": "F"
+    },
+    {
+      "id": "G"
+    },
+    {
+      "id": "H"
+    },
+    {
+      "id": "I"
+    },
+    {
+      "id": "J"
+    },
+    {
+      "id": "K"
+    }
+  ]
+}

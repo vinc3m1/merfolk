@@ -1,0 +1,17 @@
+{
+  "description": "The header in any case after a lower-case `sankey` (Jison's case-insensitive lexer), CRLF line endings, white space at the very end.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

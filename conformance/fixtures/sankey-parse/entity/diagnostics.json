@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text '#amp;': Mermaid encodes an entity code as characters a Sankey field cannot hold",
+      "range": {
+        "end": 14,
+        "endColumn": 8,
+        "endLine": 2,
+        "start": 9,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text '#amp;': Mermaid encodes an entity code as characters a Sankey field cannot hold",
+      "range": {
+        "end": 14,
+        "endColumn": 8,
+        "endLine": 2,
+        "start": 9,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

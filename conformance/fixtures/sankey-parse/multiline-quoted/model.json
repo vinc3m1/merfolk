@@ -1,0 +1,111 @@
+{
+  "model": {
+    "links": [
+      {
+        "elementId": "link:0",
+        "range": {
+          "end": 33,
+          "endColumn": 15,
+          "endLine": 5,
+          "start": 7,
+          "startColumn": 1,
+          "startLine": 2
+        },
+        "source": "Line one\nline two",
+        "target": "B",
+        "value": "10"
+      },
+      {
+        "elementId": "link:1",
+        "range": {
+          "end": 43,
+          "endColumn": 5,
+          "endLine": 7,
+          "start": 34,
+          "startColumn": 1,
+          "startLine": 6
+        },
+        "source": "B",
+        "target": "x\ny",
+        "value": "4"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:Line one\nline two",
+        "id": "Line one\nline two",
+        "range": {
+          "end": 28,
+          "endColumn": 10,
+          "endLine": 5,
+          "start": 7,
+          "startColumn": 1,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "range": {
+          "end": 30,
+          "endColumn": 12,
+          "endLine": 5,
+          "start": 29,
+          "startColumn": 11,
+          "startLine": 5
+        }
+      },
+      {
+        "elementId": "node:x\ny",
+        "id": "x\ny",
+        "range": {
+          "end": 41,
+          "endColumn": 3,
+          "endLine": 7,
+          "start": 36,
+          "startColumn": 3,
+          "startLine": 6
+        }
+      }
+    ],
+    "type": "sankey"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 7,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 34,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 7,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 44,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 34,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    }
+  ]
+}

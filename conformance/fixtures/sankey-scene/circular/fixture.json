@@ -1,0 +1,12 @@
+{
+  "description": "A loop and a self-link: each link that would close a loop is left out with an MF2741 warning (d3-sankey throws, Mermaid draws its error picture).",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "scene",
+    "sceneDiagnostics"
+  ]
+}

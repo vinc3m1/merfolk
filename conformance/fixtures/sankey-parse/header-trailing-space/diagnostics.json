@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected a line break after 'sankey-beta', found ' '",
+      "range": {
+        "end": 12,
+        "endColumn": 13,
+        "endLine": 1,
+        "start": 11,
+        "startColumn": 12,
+        "startLine": 1
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected a line break after 'sankey-beta', found ' '",
+      "range": {
+        "end": 12,
+        "endColumn": 13,
+        "endLine": 1,
+        "start": 11,
+        "startColumn": 12,
+        "startLine": 1
+      },
+      "severity": "error"
+    }
+  ]
+}

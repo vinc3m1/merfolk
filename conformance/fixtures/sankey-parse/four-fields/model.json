@@ -1,0 +1,97 @@
+{
+  "model": {
+    "links": [
+      {
+        "elementId": "link:0",
+        "range": {
+          "end": 24,
+          "endColumn": 6,
+          "endLine": 4,
+          "start": 19,
+          "startColumn": 1,
+          "startLine": 4
+        },
+        "source": "E",
+        "target": "F",
+        "value": "3"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:E",
+        "id": "E",
+        "range": {
+          "end": 20,
+          "endColumn": 2,
+          "endLine": 4,
+          "start": 19,
+          "startColumn": 1,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "node:F",
+        "id": "F",
+        "range": {
+          "end": 22,
+          "endColumn": 4,
+          "endLine": 4,
+          "start": 21,
+          "startColumn": 3,
+          "startLine": 4
+        }
+      }
+    ],
+    "type": "sankey"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 7,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 15,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 7,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 19,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 15,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 25,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 19,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    }
+  ]
+}

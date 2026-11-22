@@ -1,0 +1,31 @@
+{
+  "diagnostics": [
+    {
+      "code": "MF2741",
+      "message": "The link from 'C' to 'A' closes a loop, which Mermaid's layout (d3-sankey) cannot draw; merfolk leaves it out",
+      "range": {
+        "end": 25,
+        "endColumn": 6,
+        "endLine": 4,
+        "start": 20,
+        "startColumn": 1,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2741",
+      "message": "The link from 'C' to itself closes a loop, which Mermaid's layout (d3-sankey) cannot draw; merfolk leaves it out",
+      "range": {
+        "end": 31,
+        "endColumn": 6,
+        "endLine": 5,
+        "start": 26,
+        "startColumn": 1,
+        "startLine": 5
+      },
+      "severity": "warning"
+    }
+  ],
+  "scene": true
+}

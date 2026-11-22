@@ -1,0 +1,15 @@
+{
+  "description": "The energy example on a phone: five columns leave each label too little room, so it stays as authored for the view to pan.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

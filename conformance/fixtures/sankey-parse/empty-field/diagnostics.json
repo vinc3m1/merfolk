@@ -1,0 +1,45 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected a source node, found ','",
+      "range": {
+        "end": 8,
+        "endColumn": 2,
+        "endLine": 2,
+        "start": 7,
+        "startColumn": 1,
+        "startLine": 2
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "A quoted field needs text between its quotes",
+      "range": {
+        "end": 14,
+        "endColumn": 3,
+        "endLine": 3,
+        "start": 12,
+        "startColumn": 1,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected a source node, found ','",
+      "range": {
+        "end": 8,
+        "endColumn": 2,
+        "endLine": 2,
+        "start": 7,
+        "startColumn": 1,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

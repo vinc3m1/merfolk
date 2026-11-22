@@ -1,0 +1,11 @@
+{
+  "description": "nodeAlignment left.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "scene"
+  ]
+}

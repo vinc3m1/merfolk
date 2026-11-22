@@ -1,0 +1,11 @@
+{
+  "description": "nodeColors for some nodes; the others take Tableau 10's colours in order, skipping none for the coloured ones.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "scene"
+  ]
+}

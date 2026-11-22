@@ -1,0 +1,12 @@
+{
+  "description": "Every prefix of a small diagram: a render only when a record's line completes, ids only grow.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream",
+    "estimate"
+  ]
+}

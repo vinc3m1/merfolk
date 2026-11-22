@@ -1,0 +1,45 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected a line break after the value, found ','",
+      "range": {
+        "end": 13,
+        "endColumn": 7,
+        "endLine": 2,
+        "start": 12,
+        "startColumn": 6,
+        "startLine": 2
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Expected ',' and the value after the target, found a line break",
+      "range": {
+        "end": 19,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 18,
+        "startColumn": 4,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected a line break after the value, found ','",
+      "range": {
+        "end": 13,
+        "endColumn": 7,
+        "endLine": 2,
+        "start": 12,
+        "startColumn": 6,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

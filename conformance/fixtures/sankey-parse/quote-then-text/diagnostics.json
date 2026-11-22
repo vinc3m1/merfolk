@@ -1,0 +1,45 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected ',' and the target after the source, found 'x'",
+      "range": {
+        "end": 11,
+        "endColumn": 5,
+        "endLine": 2,
+        "start": 10,
+        "startColumn": 4,
+        "startLine": 2
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Expected ',' and the target after the source, found ' '",
+      "range": {
+        "end": 20,
+        "endColumn": 5,
+        "endLine": 3,
+        "start": 19,
+        "startColumn": 4,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected ',' and the target after the source, found 'x'",
+      "range": {
+        "end": 11,
+        "endColumn": 5,
+        "endLine": 2,
+        "start": 10,
+        "startColumn": 4,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

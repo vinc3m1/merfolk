@@ -137,7 +137,8 @@ package enum DrawOp: Hashable, Sendable {
         package let lines: [TextLine]
         package let spans: [TextSpan]
         package let direction: TextDirection
-        /// When set, turns the text as laid out about a point (a git graph's commit labels).
+        /// When set, turns the text as laid out about a point: a git graph's commit labels, and a quadrant
+        /// chart's y-axis labels, -90 degrees about the centre of `box`. `box` and `lines` are before the turn.
         package let rotation: TextRotation?
 
         package init(

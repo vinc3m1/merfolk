@@ -1,0 +1,13 @@
+{
+  "description": "On a phone the tasks stack as cards down the width (stackTasks); as authored and on a wide screen they keep Mermaid's row.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

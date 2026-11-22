@@ -19,6 +19,8 @@ enum DiagramFamily: String, CaseIterable {
     case mindmap = "mindmap"
     case timeline = "timeline"
     case gitGraph = "gitGraph"
+    case journey = "journey"
+    case quadrant = "quadrant"
 
     var modelType: String { rawValue }
 
@@ -34,6 +36,8 @@ enum DiagramFamily: String, CaseIterable {
         case .mindmap: ["mindmap"]
         case .timeline: ["timeline"]
         case .gitGraph: ["gitGraph"]
+        case .journey: ["journey"]
+        case .quadrant: ["quadrantChart"]
         }
     }
 

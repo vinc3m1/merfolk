@@ -64,7 +64,7 @@ package struct ResolvedColors: Hashable, Sendable {
     package func scenePalette(_ base: Palette, dark: Bool) -> Palette {
         let p = palette(base)
         let derived = SequenceScene.derived(self, dark) + PieScene.derived(self, base) + GanttScene.derived(self)
-            + TimelineScene.derived(self, dark) + GitGraphScene.derived(self, dark)
+            + TimelineScene.derived(self, dark) + GitGraphScene.derived(self, dark) + QuadrantScene.derived(self)
         var out: [PaletteEntry] = []
         out.reserveCapacity(p.entries.count)
         for entry in p.entries {

@@ -1,0 +1,15 @@
+{
+  "diagramType": "quadrantChart",
+  "points": [],
+  "quadrants": [
+    "We should expand",
+    "Need to promote",
+    "Re-evaluate",
+    "May be improved"
+  ],
+  "title": "Reach and engagement of campaigns",
+  "xAxisLeft": "Low Reach",
+  "xAxisRight": "High Reach",
+  "yAxisBottom": "Low Engagement",
+  "yAxisTop": "High Engagement"
+}

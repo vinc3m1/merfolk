@@ -1,0 +1,28 @@
+{
+  "diagramType": "quadrantChart",
+  "points": [
+    {
+      "className": "",
+      "text": "产品A",
+      "x": 0.3,
+      "y": 0.6
+    },
+    {
+      "className": "",
+      "text": "产品B",
+      "x": 0.45,
+      "y": 0.23
+    }
+  ],
+  "quadrants": [
+    "需要扩展",
+    "需要推广",
+    "重新评估",
+    "可以改进"
+  ],
+  "title": "分析象限图",
+  "xAxisLeft": "低覆盖率",
+  "xAxisRight": "高覆盖率",
+  "yAxisBottom": "低参与度",
+  "yAxisTop": "高参与度"
+}

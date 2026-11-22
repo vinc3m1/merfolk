@@ -935,7 +935,9 @@ final class GitGraphConfigSection: ConfigSection {
                 // Mermaid sorts the branches on `a.order - b.order`, so JavaScript's Number() of the value.
                 let d: Double?
                 switch v.kind {
-                case ConfigValue.number, ConfigValue.string: d = JsNumber.parse(v.text)
+                case ConfigValue.number, ConfigValue.string:
+                    let n = JsNumber.parse(utf16String(v.text))
+                    d = n.isNaN ? nil : n
                 case ConfigValue.bool: d = utf16String(v.text) == "true" ? 1.0 : 0.0
                 default: d = nil
                 }

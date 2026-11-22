@@ -1,0 +1,23 @@
+{
+  "actors": [
+    "Al",
+    "Zed",
+    "#amp;co"
+  ],
+  "diagramType": "journey",
+  "sections": [
+    "Fish #amp; chips"
+  ],
+  "tasks": [
+    {
+      "people": [
+        "Zed",
+        "#amp;co",
+        "Al"
+      ],
+      "score": 4,
+      "section": "Fish #amp; chips",
+      "task": "Cook #quot;fish#quot;"
+    }
+  ]
+}

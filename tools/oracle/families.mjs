@@ -502,6 +502,99 @@ function projectGit(db, diagramType) {
   };
 }
 
+// ---- User journey ----
+
+/**
+ * The journey DB: sections in order, tasks as getTasks() hands them to the renderer (each with its
+ * section, name, score and people; the score is `Number()` of what was written, so it can be any
+ * number, or NaN, recorded as the string "NaN"), and the actors (getActors(): everyone named on a
+ * task, once each, sorted). getTasks() appends the tasks again on every call, so it is called once.
+ */
+function projectJourney(db, diagramType) {
+  const tasks = db.getTasks().map((t) => ({
+    people: strList(t.people),
+    score: plain(t.score),
+    section: str(t.section),
+    task: str(t.task),
+  }));
+  return { ...common(db), actors: strList(db.getActors()), diagramType, sections: strList(db.getSections()), tasks };
+}
+
+// ---- Quadrant chart ----
+
+/**
+ * Records the quadrant DB's calls: its QuadrantBuilder keeps what was parsed where no getter reaches,
+ * so `addPoint` and `addClass` are logged as the parser makes them (record() instruments the DB
+ * once, before the parse it projects).
+ */
+function instrumentQuadrant(db) {
+  const log = { points: [], classes: [] };
+  db.merfolkLog = log;
+  const clear = db.clear;
+  db.clear = function (...a) {
+    log.points.length = 0;
+    log.classes.length = 0;
+    return clear.apply(this, a);
+  };
+  const addPoint = db.addPoint;
+  db.addPoint = function (textObj, className, x, y, styles) {
+    const r = addPoint.call(this, textObj, className, x, y, styles);
+    log.points.push({ className, x, y, styles: [...styles] });
+    return r;
+  };
+  const addClass = db.addClass;
+  db.addClass = function (name, styles) {
+    const r = addClass.call(this, name, styles);
+    log.classes.push({ name, styles: [...styles] });
+    return r;
+  };
+}
+
+/**
+ * The quadrant DB: the title, the four quadrant labels, the axis labels (`xAxisLeft`, `xAxisRight`,
+ * `yAxisBottom`, `yAxisTop`, "" for none; an arrow with nothing after it leaves ` ⟶ ` on the first),
+ * the points in source order (Mermaid's builder holds them newest first): label, `:::` class, x and y
+ * as `Number()` of the coordinate written (NaN as "NaN"), and their own styles (`radius`, `color`,
+ * `strokeColor`, `strokeWidth`, as parseStyles reads them), and the classDefs (each name once, in
+ * first-definition order, with the styles of its last definition). Labels are the built chart's,
+ * after Mermaid's sanitizeText.
+ */
+function projectQuadrant(db, diagramType) {
+  const log = db.merfolkLog ?? { points: [], classes: [] };
+  const data = db.getQuadrantData();
+  const axes = { xAxisLeft: '', xAxisRight: '', yAxisBottom: '', yAxisTop: '' };
+  const xs = data.axisLabels.filter((l) => l.rotation === 0);
+  const ys = data.axisLabels.filter((l) => l.rotation !== 0);
+  if (xs.length === 2) [axes.xAxisLeft, axes.xAxisRight] = [xs[0].text, xs[1].text];
+  else if (xs.length === 1) axes[xs[0].verticalPos === 'center' ? 'xAxisRight' : 'xAxisLeft'] = xs[0].text;
+  if (ys.length === 2) [axes.yAxisBottom, axes.yAxisTop] = [ys[0].text, ys[1].text];
+  else if (ys.length === 1) axes[ys[0].verticalPos === 'center' ? 'yAxisTop' : 'yAxisBottom'] = ys[0].text;
+  const n = data.points.length;
+  const style = (styles) => {
+    const s = db.parseStyles(styles);
+    return { color: str(s.color), radius: plain(s.radius), strokeColor: str(s.strokeColor), strokeWidth: str(s.strokeWidth) };
+  };
+  const points = log.points.map((p, i) => ({
+    className: str(p.className),
+    text: str(data.points[n - 1 - i]?.text?.text),
+    x: plain(Number(p.x)),
+    y: plain(Number(p.y)),
+    ...style(p.styles),
+  }));
+  const classes = new Map();
+  for (const c of log.classes) classes.set(c.name, c.styles);
+  const classDefs = [...classes.entries()].map(([name, styles]) => ({ name: str(name), ...style(styles) }));
+  for (const k of Object.keys(axes)) axes[k] = str(axes[k]);
+  return {
+    ...common(db),
+    ...axes,
+    classDefs,
+    diagramType,
+    points,
+    quadrants: data.quadrants.map((q) => str(q.text.text)),
+  };
+}
+
 const keep = (extra) => ['diagramType', ...extra];
 
 export const FAMILIES = {
@@ -587,6 +680,22 @@ export const FAMILIES = {
     compact: (p) =>
       strip(p, keep(['commits', 'branches', 'config', 'direction', 'currentBranch', 'id', 'type', 'parents', 'branch', 'seq', 'name', 'mainBranchName', 'showBranches', 'showCommitLabel', 'rotateCommitLabel', 'parallelCommits', 'mainBranchOrder', 'message'])),
     specs: ['packages/mermaid/src/diagrams/git', 'packages/parser/tests/gitGraph.test.ts'],
+  },
+  journey: {
+    diagramTypes: ['journey'],
+    detectorIds: ['journey'],
+    project: projectJourney,
+    compact: (p) => strip(p, keep(['sections', 'tasks', 'actors', 'task', 'section', 'score', 'people'])),
+    specs: ['packages/mermaid/src/diagrams/user-journey'],
+  },
+  quadrant: {
+    diagramTypes: ['quadrantChart'],
+    detectorIds: ['quadrantChart'],
+    instrument: instrumentQuadrant,
+    project: projectQuadrant,
+    compact: (p) =>
+      strip(p, keep(['points', 'quadrants', 'xAxisLeft', 'xAxisRight', 'yAxisBottom', 'yAxisTop', 'text', 'x', 'y', 'name'])),
+    specs: ['packages/mermaid/src/diagrams/quadrant-chart'],
   },
 };
 

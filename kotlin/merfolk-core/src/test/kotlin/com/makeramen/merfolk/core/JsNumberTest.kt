@@ -40,8 +40,8 @@ class JsNumberTest {
     }
 
     /**
-     * `Number(text)`: the expected values are V8's (Node 24), except `0x20000000000001`, past 2^53,
-     * which V8 rounds to 9007199254740992 and merfolk does not read.
+     * `Number(text)`: the expected values are V8's (Node 24), null for NaN; `0x20000000000001`, past
+     * 2^53, rounds to 9007199254740992 as V8 rounds it.
      */
     @Test
     fun parse() {
@@ -72,12 +72,12 @@ class JsNumberTest {
             "." to null,
             "+" to null,
             "0x20000000000000" to 9007199254740992.0,
-            "0x20000000000001" to null,
+            "0x20000000000001" to 9007199254740992.0,
             "first" to null,
             "00012" to 12.0,
             "12abc" to null,
             "1.0000000000000002220446049250313" to 1.0000000000000002,
         )
-        for ((text, expected) in cases) assertEquals(expected, JsNumber.parse(text), text)
+        for ((text, expected) in cases) assertEquals(expected, JsNumber.parse(text).let { if (it.isNaN()) null else it }, text)
     }
 }

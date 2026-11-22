@@ -1,0 +1,69 @@
+{
+  "model": {
+    "points": [
+      {
+        "elementId": "point:0",
+        "label": "A",
+        "range": {
+          "end": 29,
+          "endColumn": 16,
+          "endLine": 2,
+          "start": 16,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "x": "0.5",
+        "y": "0.5"
+      }
+    ],
+    "quadrants": [
+      "",
+      "",
+      "",
+      ""
+    ],
+    "type": "quadrant",
+    "xAxisLeft": "",
+    "xAxisRight": "",
+    "yAxisBottom": "",
+    "yAxisTop": ""
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 14,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 30,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 16,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": false,
+      "kind": "skipped",
+      "range": {
+        "end": 58,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 33,
+        "startColumn": 4,
+        "startLine": 3
+      }
+    }
+  ]
+}

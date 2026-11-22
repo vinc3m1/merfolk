@@ -1,0 +1,19 @@
+{
+  "accDescr": "Two lines\nof description",
+  "accTitle": "The journey",
+  "actors": [
+    "Me"
+  ],
+  "diagramType": "journey",
+  "sections": [],
+  "tasks": [
+    {
+      "people": [
+        "Me"
+      ],
+      "score": 3,
+      "section": "",
+      "task": "Task"
+    }
+  ]
+}

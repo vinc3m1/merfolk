@@ -1,0 +1,27 @@
+{
+  "diagramType": "quadrantChart",
+  "points": [
+    {
+      "className": "",
+      "text": "Quoted point",
+      "x": 0.1,
+      "y": 0.2
+    },
+    {
+      "className": "",
+      "text": "Ünïcödé",
+      "x": 1,
+      "y": 1
+    }
+  ],
+  "quadrants": [
+    "Text with #amp; entity",
+    "a+b=c*d.e_f!g$h'i?j/k",
+    "日本語",
+    ""
+  ],
+  "xAxisLeft": "Quoted, with commas",
+  "xAxisRight": "Markdown",
+  "yAxisBottom": "Low-ish ⟶",
+  "yAxisTop": ""
+}

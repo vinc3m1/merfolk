@@ -1,0 +1,115 @@
+{
+  "model": {
+    "points": [],
+    "quadrants": [
+      "We should expand",
+      "Need to promote",
+      "Re-evaluate",
+      "May be improved"
+    ],
+    "title": "Reach and engagement of campaigns",
+    "type": "quadrant",
+    "xAxisLeft": "Low Reach",
+    "xAxisRight": "High Reach",
+    "yAxisBottom": "Low Engagement",
+    "yAxisTop": "High Engagement"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 14,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 56,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 16,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 90,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 56,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 134,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 90,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 164,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 134,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 193,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 164,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 218,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 193,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 247,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 218,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+{
+  "model": {
+    "actors": [
+      "Me"
+    ],
+    "sections": [
+      "Numbers"
+    ],
+    "tasks": [
+      {
+        "elementId": "task:0",
+        "name": "Huge",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 45,
+          "endColumn": 20,
+          "endLine": 3,
+          "start": 30,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "score": "1e+308",
+        "section": "Numbers"
+      },
+      {
+        "elementId": "task:1",
+        "name": "Hex",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 63,
+          "endColumn": 18,
+          "endLine": 4,
+          "start": 50,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "score": "31",
+        "section": "Numbers"
+      },
+      {
+        "elementId": "task:2",
+        "name": "Negative zero",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 89,
+          "endColumn": 26,
+          "endLine": 5,
+          "start": 68,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "score": "0",
+        "section": "Numbers"
+      },
+      {
+        "elementId": "task:3",
+        "name": "Nearly three",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 130,
+          "endColumn": 41,
+          "endLine": 6,
+          "start": 94,
+          "startColumn": 5,
+          "startLine": 6
+        },
+        "score": "2.9999999999999996",
+        "section": "Numbers"
+      },
+      {
+        "elementId": "task:4",
+        "name": "Tiny",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 151,
+          "endColumn": 21,
+          "endLine": 7,
+          "start": 135,
+          "startColumn": 5,
+          "startLine": 7
+        },
+        "score": "5e-324",
+        "section": "Numbers"
+      },
+      {
+        "elementId": "task:5",
+        "name": "Too big",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 174,
+          "endColumn": 23,
+          "endLine": 8,
+          "start": 156,
+          "startColumn": 5,
+          "startLine": 8
+        },
+        "score": "Infinity",
+        "section": "Numbers"
+      }
+    ],
+    "type": "journey"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 8,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 26,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 46,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 30,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 64,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 50,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 90,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 68,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 131,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 94,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 152,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 135,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 175,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 156,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    }
+  ]
+}

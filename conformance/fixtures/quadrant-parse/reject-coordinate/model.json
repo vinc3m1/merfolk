@@ -1,0 +1,42 @@
+{
+  "model": {
+    "points": [],
+    "quadrants": [
+      "",
+      "",
+      "",
+      ""
+    ],
+    "type": "quadrant",
+    "xAxisLeft": "",
+    "xAxisRight": "",
+    "yAxisBottom": "",
+    "yAxisTop": ""
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 14,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": false,
+      "kind": "skipped",
+      "range": {
+        "end": 46,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 16,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    }
+  ]
+}

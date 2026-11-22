@@ -147,4 +147,10 @@ package enum Adaptations {
     /// sight while the timeline scrolls sideways (``Scene/stickyColumn``), the time axis at the top
     /// (``Scene/stickyHeader``) and a section's name on a row of its own.
     package static let pinnedColumn = "pinnedColumn"
+
+    /// A user journey's tasks stacked as cards down the width, each with its face and people, instead of Mermaid's row.
+    package static let stackTasks = "stackTasks"
+
+    /// A quadrant chart drawn as wide as the width class instead of Mermaid's 500 points, its text sizes kept.
+    package static let fitChart = "fitChart"
 }

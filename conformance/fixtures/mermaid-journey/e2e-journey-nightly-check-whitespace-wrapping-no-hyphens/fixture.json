@@ -1,0 +1,9 @@
+{
+  "description": "A single task with a long, multi-word actor label (\"Gustavo Fring is played by Giancarlo Esposito and is a character in Breaking Bad.\"), rendered with journey.maxLabelWidth set to 200 — checks that text with whitespace to wrap on never gets hyphenated.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/journey/nightly-check/whitespace-wrapping-no-hyphens.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

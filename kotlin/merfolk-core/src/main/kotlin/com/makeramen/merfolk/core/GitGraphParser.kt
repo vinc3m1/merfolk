@@ -803,7 +803,7 @@ internal class GitGraphConfigSection : ConfigSection() {
                 "mainBranchOrder" -> {
                     // Mermaid sorts the branches on `a.order - b.order`, so JavaScript's Number() of the value.
                     val d = when (v.kind) {
-                        ConfigValue.NUMBER, ConfigValue.STRING -> JsNumber.parse(v.text)
+                        ConfigValue.NUMBER, ConfigValue.STRING -> JsNumber.parse(v.text).let { if (it.isNaN()) null else it }
                         ConfigValue.BOOL -> if (v.text == "true") 1.0 else 0.0
                         else -> null
                     }

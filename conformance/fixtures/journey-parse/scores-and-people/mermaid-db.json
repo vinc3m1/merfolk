@@ -1,0 +1,86 @@
+{
+  "actors": [
+    "",
+    "A",
+    "Al",
+    "B",
+    "Me",
+    "Zed"
+  ],
+  "diagramType": "journey",
+  "sections": [],
+  "tasks": [
+    {
+      "people": [
+        "Me"
+      ],
+      "score": 4.5,
+      "section": "",
+      "task": "Tea"
+    },
+    {
+      "people": [
+        "A",
+        "B"
+      ],
+      "score": 31,
+      "section": "",
+      "task": "Hex"
+    },
+    {
+      "people": [
+        "Me"
+      ],
+      "score": "NaN",
+      "section": "",
+      "task": "Words"
+    },
+    {
+      "people": [
+        "Zed",
+        "Al"
+      ],
+      "score": 2,
+      "section": "",
+      "task": "Spaced"
+    },
+    {
+      "people": [
+        ""
+      ],
+      "score": 3,
+      "section": "",
+      "task": "Empty person"
+    },
+    {
+      "people": [],
+      "score": 2,
+      "section": "",
+      "task": "No people"
+    },
+    {
+      "people": [
+        "Me"
+      ],
+      "score": 1,
+      "section": "",
+      "task": "Extra"
+    },
+    {
+      "people": [
+        "Me"
+      ],
+      "score": -1,
+      "section": "",
+      "task": "Signed"
+    },
+    {
+      "people": [
+        "Me"
+      ],
+      "score": 10,
+      "section": "",
+      "task": "Exponent"
+    }
+  ]
+}

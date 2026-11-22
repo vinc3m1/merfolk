@@ -1,0 +1,12 @@
+{
+  "description": "Statements need no separator: the header line holds a title, which runs to the end of its line; a task's data runs to the end of its line.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

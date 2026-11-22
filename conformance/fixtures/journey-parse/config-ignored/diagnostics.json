@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The config key 'journey.leftMargin' is ignored: merfolk does not use it",
+      "range": {
+        "end": 62,
+        "endColumn": 15,
+        "endLine": 5,
+        "start": 52,
+        "startColumn": 5,
+        "startLine": 5
+      },
+      "severity": "info"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The config key 'journey.leftMargin' is ignored: merfolk does not use it",
+      "range": {
+        "end": 62,
+        "endColumn": 15,
+        "endLine": 5,
+        "start": 52,
+        "startColumn": 5,
+        "startLine": 5
+      },
+      "severity": "info"
+    }
+  ]
+}

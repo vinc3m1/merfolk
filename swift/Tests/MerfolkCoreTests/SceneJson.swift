@@ -188,7 +188,8 @@ enum SceneJson {
     }
 
     /// A text op. `spans` is written only when there are some, `direction` only when it is not
-    /// `auto` and a line's `rtl` only when true, so files from before these existed stay as they were.
+    /// `auto`, a line's `rtl` only when true and `rotation` only when set, so files from before
+    /// these existed stay as they were.
     private static func text(_ op: DrawOp.Text) throws -> JsonValue {
         var members: [String: JsonValue] = [:]
         members["op"] = .string("text")

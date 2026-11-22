@@ -1,0 +1,12 @@
+{
+  "description": "Point colours, radii and outlines from styles and classes; the first point is drawn on top, as Mermaid draws them newest first.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

@@ -270,13 +270,13 @@ internal object PipelineCheck {
                 fail("scene: ${el.id} is outside its cluster $parent", source)
             }
         }
-        // Every top-level op is an element's group; outside flowcharts a text or an ellipse may stand
-        // alone (a sequence diagram's or pie chart's title, a pie chart's outer circle: decoration with no element),
-        // and a Gantt chart's grid, axis, excluded days, today line, title and the bands of Mermaid's
-        // section '' are decoration too.
+        // Every top-level op is an element's group; outside flowcharts a text, an ellipse or a path may
+        // stand alone (decoration with no element: a sequence diagram's, pie chart's title, a pie chart's
+        // outer circle, a journey's timeline arrow, a quadrant chart's borders), and a Gantt chart's grid,
+        // axis, excluded days, today line, title and the bands of Mermaid's section '' are decoration too.
         val gantt = model is GanttModel
         for (op in scene.ops) {
-            if (flow == null && (op is DrawOp.Text || op is DrawOp.Ellipse)) continue
+            if (flow == null && (op is DrawOp.Text || op is DrawOp.Ellipse || op is DrawOp.Path)) continue
             if (gantt && op !is DrawOp.Group) continue
             val group = op as? DrawOp.Group ?: fail("scene: top-level op is not a group", source)
             if (group.elementId !in ids) fail("scene: group for unknown element ${group.elementId}", source)

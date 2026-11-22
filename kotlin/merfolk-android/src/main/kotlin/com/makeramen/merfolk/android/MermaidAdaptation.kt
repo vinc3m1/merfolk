@@ -58,6 +58,12 @@ public enum class MermaidAdaptationKind(public val id: String) {
     LegendBelow("legendBelow"),
     /** A Gantt chart's task names in a column that stays in sight while its timeline, wider than the view, scrolls sideways. */
     PinnedColumn("pinnedColumn"),
+
+    /** A user journey's tasks stacked as cards down the width, each with its face and people. */
+    StackTasks("stackTasks"),
+
+    /** A quadrant chart drawn as wide as the view, its plot square and its labels wrapped. */
+    FitChart("fitChart"),
     ;
 
     public companion object {

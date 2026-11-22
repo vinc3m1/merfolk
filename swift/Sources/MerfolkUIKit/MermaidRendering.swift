@@ -76,6 +76,10 @@ public enum MermaidAdaptationKind: String, Hashable, Sendable, CaseIterable {
     /// A Gantt chart's task names in a column that stays in sight while its timeline, wider than the
     /// view, scrolls sideways.
     case pinnedColumn
+    /// A user journey's tasks stacked as cards down the width, each with its face and people.
+    case stackTasks
+    /// A quadrant chart drawn as wide as the view, its plot square and its labels wrapped.
+    case fitChart
 }
 
 /// What a view's width asks of the layout: its width class, the adaptation and the readable fit's

@@ -1,0 +1,135 @@
+{
+  "model": {
+    "points": [
+      {
+        "elementId": "point:0",
+        "label": "Hex",
+        "range": {
+          "end": 31,
+          "endColumn": 18,
+          "endLine": 2,
+          "start": 16,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "x": "5",
+        "y": "0.5"
+      },
+      {
+        "elementId": "point:1",
+        "label": "Comma",
+        "range": {
+          "end": 51,
+          "endColumn": 20,
+          "endLine": 3,
+          "start": 34,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "x": "NaN",
+        "y": "0.5"
+      },
+      {
+        "elementId": "point:2",
+        "label": "Zero",
+        "range": {
+          "end": 66,
+          "endColumn": 15,
+          "endLine": 4,
+          "start": 54,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "x": "0",
+        "y": "1"
+      },
+      {
+        "elementId": "point:3",
+        "label": "Multi line",
+        "range": {
+          "end": 105,
+          "endColumn": 11,
+          "endLine": 7,
+          "start": 69,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "x": "0.25",
+        "y": "0.75"
+      }
+    ],
+    "quadrants": [
+      "",
+      "",
+      "",
+      ""
+    ],
+    "type": "quadrant",
+    "xAxisLeft": "",
+    "xAxisRight": "",
+    "yAxisBottom": "",
+    "yAxisTop": ""
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 14,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 32,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 16,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 52,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 34,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 67,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 54,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 106,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 69,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    }
+  ]
+}

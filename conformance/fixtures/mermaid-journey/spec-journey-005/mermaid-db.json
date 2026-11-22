@@ -1,0 +1,9 @@
+{
+  "actors": [],
+  "diagramType": "journey",
+  "sections": [
+    "Order from website"
+  ],
+  "tasks": [],
+  "title": "Adding journey diagram functionality to mermaid"
+}

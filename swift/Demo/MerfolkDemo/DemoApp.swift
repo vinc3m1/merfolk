@@ -179,6 +179,8 @@ final class DemoModel: ObservableObject {
         case .hideFooter: "participants pinned on top"
         case .legendBelow: "legend below"
         case .pinnedColumn: "task names pinned on the left"
+        case .stackTasks: "tasks stacked"
+        case .fitChart: "chart fitted to the width"
         }
     }
 

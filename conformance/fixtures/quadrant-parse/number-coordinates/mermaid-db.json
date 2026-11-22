@@ -1,0 +1,41 @@
+{
+  "diagramType": "quadrantChart",
+  "points": [
+    {
+      "className": "",
+      "text": "Sum",
+      "x": 0.30000000000000004,
+      "y": 0.5
+    },
+    {
+      "className": "",
+      "text": "Exponent",
+      "x": 0,
+      "y": 0.1234567
+    },
+    {
+      "className": "",
+      "text": "Binary",
+      "x": 1,
+      "y": 1
+    },
+    {
+      "className": "",
+      "radius": 1e+23,
+      "text": "Big radius",
+      "x": 0.5,
+      "y": 0.5
+    }
+  ],
+  "quadrants": [
+    "",
+    "",
+    "",
+    ""
+  ],
+  "title": "Numbers",
+  "xAxisLeft": "",
+  "xAxisRight": "",
+  "yAxisBottom": "",
+  "yAxisTop": ""
+}

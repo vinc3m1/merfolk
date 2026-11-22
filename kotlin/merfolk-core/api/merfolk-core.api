@@ -31,12 +31,14 @@ public final class com/makeramen/merfolk/core/AdaptationReport {
 
 public final class com/makeramen/merfolk/core/Adaptations {
 	public static final field COMPACT_SPACING Ljava/lang/String;
+	public static final field FIT_CHART Ljava/lang/String;
 	public static final field FLIP_DIRECTION Ljava/lang/String;
 	public static final field HIDE_FOOTER Ljava/lang/String;
 	public static final field INSTANCE Lcom/makeramen/merfolk/core/Adaptations;
 	public static final field LEGEND_BELOW Ljava/lang/String;
 	public static final field NARROW_NODES Ljava/lang/String;
 	public static final field PINNED_COLUMN Ljava/lang/String;
+	public static final field STACK_TASKS Ljava/lang/String;
 	public static final field WRAP_LABELS Ljava/lang/String;
 }
 
@@ -667,6 +669,35 @@ public final class com/makeramen/merfolk/core/HitTest {
 	public final fun hitTest (Ljava/util/List;DDD)Ljava/lang/String;
 }
 
+public final class com/makeramen/merfolk/core/JourneyModel : com/makeramen/merfolk/core/DiagramModel {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccDescr ()Ljava/lang/String;
+	public final fun getAccTitle ()Ljava/lang/String;
+	public final fun getActors ()Ljava/util/List;
+	public fun getDirection ()Lcom/makeramen/merfolk/core/FlowDirection;
+	public final fun getDrawnTitle ()Ljava/lang/String;
+	public final fun getFrontmatterTitle ()Ljava/lang/String;
+	public final fun getSections ()Ljava/util/List;
+	public final fun getTasks ()Ljava/util/List;
+	public final fun getThemeVariables ()Ljava/util/List;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun isEmpty ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/JourneyTask {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getPeople ()Ljava/util/List;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getScore ()D
+	public final fun getSection ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/makeramen/merfolk/core/LabelBatch {
 	public fun <init> (Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;)V
 	public final fun getClusterRequest ()Ljava/util/List;
@@ -1160,6 +1191,59 @@ public final class com/makeramen/merfolk/core/PositionedNode {
 	public final fun getCenterY ()D
 	public final fun getHeight ()D
 	public final fun getWidth ()D
+}
+
+public final class com/makeramen/merfolk/core/QuadrantClassDef {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getStyle ()Lcom/makeramen/merfolk/core/QuadrantStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/QuadrantModel : com/makeramen/merfolk/core/DiagramModel {
+	public final fun classDef (Ljava/lang/String;)Lcom/makeramen/merfolk/core/QuadrantClassDef;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccDescr ()Ljava/lang/String;
+	public final fun getAccTitle ()Ljava/lang/String;
+	public final fun getClassDefs ()Ljava/util/List;
+	public fun getDirection ()Lcom/makeramen/merfolk/core/FlowDirection;
+	public final fun getDrawnTitle ()Ljava/lang/String;
+	public final fun getFrontmatterTitle ()Ljava/lang/String;
+	public final fun getPoints ()Ljava/util/List;
+	public final fun getQuadrants ()Ljava/util/List;
+	public final fun getThemeVariables ()Ljava/util/List;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getXAxisLeft ()Ljava/lang/String;
+	public final fun getXAxisRight ()Ljava/lang/String;
+	public final fun getYAxisBottom ()Ljava/lang/String;
+	public final fun getYAxisTop ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun isEmpty ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/QuadrantPoint {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getClassName ()Ljava/lang/String;
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getStyle ()Lcom/makeramen/merfolk/core/QuadrantStyle;
+	public final fun getX ()D
+	public final fun getY ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/QuadrantStyle {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColor ()Ljava/lang/String;
+	public final fun getRadius ()Ljava/lang/Double;
+	public final fun getStrokeColor ()Ljava/lang/String;
+	public final fun getStrokeWidth ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/makeramen/merfolk/core/ResolvedColors {

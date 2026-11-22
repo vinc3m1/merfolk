@@ -77,7 +77,9 @@ public sealed interface DrawOp {
      * Measured text. [box] is the measured box; [lines] carry their own positions. [size] is the
      * design size the measurer was given; the measurer applied any font scaling. [weight],
      * [spans] and [direction] are the request's: renderers style runs with [TextSpan.styleRuns].
-     * [rotation], when set, turns the text as laid out about a point (a git graph's commit labels).
+     * [rotation], when set, turns the text as laid out about a point: a git graph's commit labels, and a
+     * quadrant chart's y-axis labels, -90 degrees about the centre of [box]. [box] and [lines] are before
+     * the turn.
      */
     public class Text(
         public val text: String,

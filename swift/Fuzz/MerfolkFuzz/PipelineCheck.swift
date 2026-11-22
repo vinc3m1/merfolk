@@ -326,15 +326,16 @@ enum PipelineCheck {
                 throw finding("scene: \(el.id) is outside its cluster \(parent)", source)
             }
         }
-        // Every top-level op is an element's group; outside flowcharts a text or an ellipse may stand
-        // alone (a sequence diagram's or pie chart's title, a pie chart's outer circle: decoration with no element),
-        // and a Gantt chart's grid, axis, excluded days, today line, title and the bands of Mermaid's
-        // section '' are decoration too.
+        // Every top-level op is an element's group; outside flowcharts a text, an ellipse or a path may
+        // stand alone (decoration with no element: a sequence diagram's, pie chart's title, a pie chart's
+        // outer circle, a journey's timeline arrow, a quadrant chart's borders), and a Gantt chart's grid,
+        // axis, excluded days, today line, title and the bands of Mermaid's section '' are decoration too.
         var gantt = false
         if case .gantt = model { gantt = true }
         for op in scene.ops {
             if flow == nil, case .text = op { continue }
             if flow == nil, case .ellipse = op { continue }
+            if flow == nil, case .path = op { continue }
             if gantt, !isGroup(op) { continue }
             guard case .group(let group) = op else { throw finding("scene: top-level op is not a group", source) }
             if !ids.contains(Array(group.elementId.utf16)) { throw finding("scene: group for unknown element \(group.elementId)", source) }

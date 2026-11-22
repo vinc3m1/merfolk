@@ -1,0 +1,14 @@
+{
+  "diagramType": "quadrantChart",
+  "points": [],
+  "quadrants": [
+    "",
+    "",
+    "",
+    ""
+  ],
+  "xAxisLeft": "urgent",
+  "xAxisRight": "not urgent",
+  "yAxisBottom": "",
+  "yAxisTop": ""
+}

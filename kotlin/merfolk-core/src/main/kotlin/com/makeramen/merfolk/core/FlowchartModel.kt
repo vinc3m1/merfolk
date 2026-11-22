@@ -4,13 +4,14 @@ package com.makeramen.merfolk.core
 
 /**
  * A parsed diagram of any family: [FlowchartModel], [SequenceModel], [StateModel], [ClassModel],
- * [ErModel], [PieModel], [GanttModel], [MindmapModel], [TimelineModel] or [GitGraphModel].
+ * [ErModel], [PieModel], [GanttModel], [MindmapModel], [TimelineModel], [GitGraphModel], [JourneyModel]
+ * or [QuadrantModel].
  */
 @MerfolkPreview
 public sealed interface DiagramModel {
     /**
      * The direction the diagram is drawn in (its header's or `direction` statement's), or null for a
-     * family that has none (sequence diagrams). Views key their scene cache on it, and the streaming
+     * family that has none (sequence diagrams, user journeys, quadrant charts). Views key their scene cache on it, and the streaming
      * session holds the first one until the final update.
      */
     public val direction: FlowDirection?

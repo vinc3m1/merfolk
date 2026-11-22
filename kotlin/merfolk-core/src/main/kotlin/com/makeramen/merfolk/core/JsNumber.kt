@@ -9,77 +9,6 @@ package com.makeramen.merfolk.core
 // Internal. Port changes line by line to JsNumber.swift.
 
 internal object JsNumber {
-    /**
-     * `Number(text)` in JavaScript (ECMAScript's StringToNumber), or null where that is NaN: white
-     * space trimmed as JavaScript trims it, empty is 0, `Infinity` with an optional sign, a decimal
-     * literal correctly rounded, and `0x`, `0o` and `0b` integers, except that one past 2^53 is null
-     * (merfolk does not round those).
-     */
-    fun parse(text: String): Double? {
-        var s = 0
-        var e = text.length
-        while (s < e && isSpace(text[s].code)) s++
-        while (e > s && isSpace(text[e - 1].code)) e--
-        if (s == e) return 0.0
-        if (e - s > 2 && text[s] == '0') {
-            val base = when (text[s + 1]) {
-                'x', 'X' -> 16
-                'o', 'O' -> 8
-                'b', 'B' -> 2
-                else -> 0
-            }
-            if (base != 0) {
-                var v = 0L
-                for (i in s + 2 until e) {
-                    val d = digit(text[i].code)
-                    if (d < 0 || d >= base) return null
-                    v = v * base + d
-                    if (v > 9007199254740992L) return null
-                }
-                return v.toDouble()
-            }
-        }
-        var i = s
-        if (text[i] == '+' || text[i] == '-') i++
-        if (e - i == 8 && text.regionMatches(i, "Infinity", 0, 8)) {
-            return if (text[s] == '-') Double.NEGATIVE_INFINITY else Double.POSITIVE_INFINITY
-        }
-        var digits = 0
-        while (i < e && text[i] in '0'..'9') {
-            i++
-            digits++
-        }
-        if (i < e && text[i] == '.') {
-            i++
-            while (i < e && text[i] in '0'..'9') {
-                i++
-                digits++
-            }
-        }
-        if (digits == 0) return null
-        if (i < e && (text[i] == 'e' || text[i] == 'E')) {
-            i++
-            if (i < e && (text[i] == '+' || text[i] == '-')) i++
-            val x = i
-            while (i < e && text[i] in '0'..'9') i++
-            if (i == x) return null
-        }
-        if (i != e) return null
-        return text.substring(s, e).toDouble()
-    }
-
-    /** JavaScript's StrWhiteSpaceChar: its white space and line terminators. */
-    private fun isSpace(c: Int): Boolean =
-        c in 0x09..0x0D || c == 0x20 || c == 0xA0 || c == 0x1680 || c in 0x2000..0x200A || c == 0x2028 ||
-            c == 0x2029 || c == 0x202F || c == 0x205F || c == 0x3000 || c == 0xFEFF
-
-    private fun digit(c: Int): Int = when (c) {
-        in 0x30..0x39 -> c - 0x30
-        in 0x41..0x46 -> c - 0x41 + 10
-        in 0x61..0x66 -> c - 0x61 + 10
-        else -> -1
-    }
-
     /** `String(d)` in JavaScript. */
     fun string(d: Double): String {
         if (d.isNaN()) return "NaN"
@@ -92,6 +21,119 @@ internal object JsNumber {
         val out = StringBuilder()
         val n = shortest(a, out)
         return format(negative, out.toString(), n)
+    }
+
+    /**
+     * JavaScript's `Number(s)` of a string (ECMAScript's StringToNumber): white space around it is
+     * dropped, empty is 0, `Infinity` with an optional sign, a decimal with an optional sign, point and
+     * exponent (`5`, `-2.5`, `.5`, `5.`, `1e3`), or `0x`, `0o`, `0b` digits without a sign; anything
+     * else is NaN. A decimal is handed to the platform's correctly rounded reader in one fixed form
+     * (`digits.digitsEexponent`), so both cores read the same double.
+     */
+    fun parse(s: String): Double {
+        var a = 0
+        var b = s.length
+        while (a < b && CharClasses.isJsSpace(s[a])) a++
+        while (b > a && CharClasses.isJsSpace(s[b - 1])) b--
+        if (a == b) return 0.0
+        if (b - a > 2 && s[a] == '0') {
+            val radix = when (s[a + 1]) {
+                'x', 'X' -> 16
+                'o', 'O' -> 8
+                'b', 'B' -> 2
+                else -> 0
+            }
+            if (radix != 0) return radixInteger(s, a + 2, b, radix)
+        }
+        var i = a
+        var negative = false
+        if (s[i] == '+' || s[i] == '-') {
+            negative = s[i] == '-'
+            i++
+        }
+        if (b - i == 8 && s.regionMatches(i, "Infinity", 0, 8)) return if (negative) Double.NEGATIVE_INFINITY else Double.POSITIVE_INFINITY
+        val intStart = i
+        while (i < b && CharClasses.isDigit(s[i])) i++
+        val intEnd = i
+        var fracStart = i
+        var fracEnd = i
+        if (i < b && s[i] == '.') {
+            i++
+            fracStart = i
+            while (i < b && CharClasses.isDigit(s[i])) i++
+            fracEnd = i
+        }
+        if (intEnd == intStart && fracEnd == fracStart) return Double.NaN
+        var exponent = 0
+        if (i < b && (s[i] == 'e' || s[i] == 'E')) {
+            i++
+            var expNegative = false
+            if (i < b && (s[i] == '+' || s[i] == '-')) {
+                expNegative = s[i] == '-'
+                i++
+            }
+            val d = i
+            while (i < b && CharClasses.isDigit(s[i])) {
+                // Past 99,999 the value is 0 or infinite whatever the digits; stop counting there.
+                if (exponent < 99999) exponent = exponent * 10 + (s[i] - '0')
+                if (exponent > 99999) exponent = 99999
+                i++
+            }
+            if (i == d) return Double.NaN
+            if (expNegative) exponent = -exponent
+        }
+        if (i != b) return Double.NaN
+        val fixed = StringBuilder(b - a + 12)
+        if (intEnd > intStart) fixed.append(s, intStart, intEnd) else fixed.append('0')
+        fixed.append('.')
+        if (fracEnd > fracStart) fixed.append(s, fracStart, fracEnd) else fixed.append('0')
+        fixed.append('e').append(exponent)
+        val v = fixed.toString().toDouble()
+        return if (negative) -v else v
+    }
+
+    /**
+     * The digits of [s] from [start] to [end] in [radix] (2, 8 or 16) as a double, rounded once to
+     * the nearest (ties to even), as JavaScript reads `0x…`; NaN when one is not a digit.
+     */
+    private fun radixInteger(s: String, start: Int, end: Int, radix: Int): Double {
+        val bitsPerDigit = when (radix) {
+            16 -> 4
+            8 -> 3
+            else -> 1
+        }
+        // The significant bits, most significant first: the first 54 kept, then whether any later one is set.
+        var top = 0L
+        var bits = 0
+        var sticky = false
+        for (k in start until end) {
+            val c = s[k]
+            val d = when (c) {
+                in '0'..'9' -> c - '0'
+                in 'a'..'f' -> c - 'a' + 10
+                in 'A'..'F' -> c - 'A' + 10
+                else -> 99
+            }
+            if (d >= radix) return Double.NaN
+            for (bit in bitsPerDigit - 1 downTo 0) {
+                val one = (d shr bit) and 1
+                if (bits == 0 && one == 0) continue
+                if (bits < 54) top = top * 2 + one else if (one == 1) sticky = true
+                bits++
+            }
+        }
+        if (bits <= 53) return top.toDouble()
+        // 54 bits kept: the last is the rounding bit.
+        var mantissa = top shr 1
+        val round = (top and 1L) == 1L
+        if (round && (sticky || (mantissa and 1L) == 1L)) mantissa++
+        var v = mantissa.toDouble()
+        var shift = bits - 53
+        while (shift > 0 && v != Double.POSITIVE_INFINITY) {
+            v *= 2.0
+            shift--
+        }
+        return v
     }
 
     /**

@@ -151,7 +151,7 @@ class MainActivity : ComponentActivity() {
                         Button(onClick = { startActivity(ListActivity.intent(this@MainActivity, ListActivity.Kind.LazyColumn)) }) { Text("LazyColumn") }
                     }
                     if (streamRuns > 0) StreamCard(style, zoom)
-                    for (sample in Samples.all + Samples.sequence + Samples.states + Samples.wide + Samples.classes + Samples.er + Samples.pie + Samples.gantt + Samples.mindmapsAndTimelines + Samples.git + Samples.broken) if (only == null || only == sample.id) SampleCard(sample, style, zoom)
+                    for (sample in Samples.all + Samples.sequence + Samples.states + Samples.wide + Samples.classes + Samples.er + Samples.pie + Samples.gantt + Samples.mindmapsAndTimelines + Samples.git + Samples.charts + Samples.broken) if (only == null || only == sample.id) SampleCard(sample, style, zoom)
                 }
             }
         }
@@ -301,6 +301,8 @@ class MainActivity : ComponentActivity() {
             MermaidAdaptationKind.HideFooter -> "participants pinned on top"
             MermaidAdaptationKind.LegendBelow -> "legend below"
             MermaidAdaptationKind.PinnedColumn -> "task names pinned on the left"
+            MermaidAdaptationKind.StackTasks -> "tasks stacked"
+            MermaidAdaptationKind.FitChart -> "chart fitted to the width"
         }
 
         fun viewTag(id: String): String = "view:$id"

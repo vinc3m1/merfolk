@@ -106,7 +106,8 @@ internal object GitGraphConformance : FamilyConformance {
             is JsonString -> JsNumber.parse(v.value)
             is JsonBool -> if (v.value) 1.0 else 0.0
             else -> null
-        } ?: return v
+        }
+        if (d == null || d.isNaN()) return v
         return plainNumber(d)
     }
 

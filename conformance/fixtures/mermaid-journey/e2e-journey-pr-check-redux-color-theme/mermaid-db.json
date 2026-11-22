@@ -1,0 +1,117 @@
+{
+  "actors": [
+    "Courier",
+    "Visitor",
+    "Warehouse"
+  ],
+  "diagramType": "journey",
+  "sections": [
+    "Browse",
+    "Cart",
+    "Pay",
+    "Fulfil",
+    "Deliver",
+    "Support",
+    "Return",
+    "Close"
+  ],
+  "tasks": [
+    {
+      "people": [
+        "Visitor"
+      ],
+      "score": 5,
+      "section": "Browse",
+      "task": "Land on site"
+    },
+    {
+      "people": [
+        "Visitor"
+      ],
+      "score": 3,
+      "section": "Browse",
+      "task": "Search"
+    },
+    {
+      "people": [
+        "Visitor"
+      ],
+      "score": 4,
+      "section": "Cart",
+      "task": "Add item"
+    },
+    {
+      "people": [
+        "Visitor"
+      ],
+      "score": 3,
+      "section": "Cart",
+      "task": "View cart"
+    },
+    {
+      "people": [
+        "Visitor"
+      ],
+      "score": 2,
+      "section": "Pay",
+      "task": "Enter card"
+    },
+    {
+      "people": [
+        "Visitor"
+      ],
+      "score": 5,
+      "section": "Pay",
+      "task": "Confirm"
+    },
+    {
+      "people": [
+        "Warehouse"
+      ],
+      "score": 4,
+      "section": "Fulfil",
+      "task": "Pack"
+    },
+    {
+      "people": [
+        "Warehouse"
+      ],
+      "score": 3,
+      "section": "Fulfil",
+      "task": "Ship"
+    },
+    {
+      "people": [
+        "Courier"
+      ],
+      "score": 5,
+      "section": "Deliver",
+      "task": "Handover"
+    },
+    {
+      "people": [
+        "Visitor"
+      ],
+      "score": 2,
+      "section": "Support",
+      "task": "Contact"
+    },
+    {
+      "people": [
+        "Visitor"
+      ],
+      "score": 1,
+      "section": "Return",
+      "task": "Request"
+    },
+    {
+      "people": [
+        "Visitor"
+      ],
+      "score": 4,
+      "section": "Close",
+      "task": "Archive"
+    }
+  ],
+  "title": "Task and section fills"
+}

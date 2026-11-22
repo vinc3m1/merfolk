@@ -113,12 +113,12 @@ enum GitGraphConformance {
         private func sortOrder(_ v: JsonValue) -> JsonValue {
             let d: Double?
             switch v {
-            case .number(let t): d = JsNumber.parse(Array(t.utf16))
-            case .string(let s): d = JsNumber.parse(Array(s.utf16))
+            case .number(let t): d = JsNumber.parse(t)
+            case .string(let s): d = JsNumber.parse(s)
             case .bool(let b): d = b ? 1.0 : 0.0
             default: d = nil
             }
-            guard let d else { return v }
+            guard let d, !d.isNaN else { return v }
             return Hooks.plainNumber(d)
         }
 

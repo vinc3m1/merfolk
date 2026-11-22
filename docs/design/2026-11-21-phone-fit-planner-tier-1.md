@@ -1,0 +1,73 @@
+# Phone fit: the adaptive planner's first tier
+
+- **Status**: Built (Kotlin and Swift cores, all four views). The choices below are the implementer's where the plan left them open; none needs the owner before it can ship, but the width-class table and the hysteresis margin are tunable.
+- **Date**: 2026-11-21T21:47-08:00
+- **Builds on**: the layout strategy doc, section 4.2 ([2026-11-01-layout-strategy.md](2026-11-01-layout-strategy.md), "Adaptive layout: a planner above text measurement"); decision record 0007 (default layout engine and adaptive policy); the native architecture doc, sections 5 (adaptive layout placement) and 9 (caching); the mobile-tuned layout research ([MTL], [../research/2026-11-01-mobile-tuned-layout.md](../research/2026-11-01-mobile-tuned-layout.md))
+- **Code**: `PlannerViewport.kt` / `.swift` (inputs), `PlannerAdapt.kt` / `.swift` (the ladder), `LayoutFlowchart` (spacing and direction as layout inputs); `MermaidAdaptation.kt` and `MermaidRendering.swift` (views); the conformance rules are in `conformance/README.md`, "Phone fit".
+
+## What it does
+
+A flowchart that is too wide to read on a phone is laid out again for the width, as far as needed and no further: Pele's tighter spacing, then long labels wrapped narrower, then a top-level left-to-right flowchart turned to run down. The views do this by default. `MermaidAdaptation.AsAuthored` (Android) and `.asAuthored` (iOS) turn it off.
+
+What never changes, in any rung: the node, edge and subgraph sets, labels, shapes, membership and nesting, a direction a subgraph sets itself, edge direction, element ids and the element table's order. The model is not touched; the drawn direction is `PlannedLayout.direction`, and reading order follows it.
+
+## Inputs
+
+| Input | What it is |
+|---|---|
+| Width class | A band of view widths; the planner plans for its floor. 22 bands with floors 160, 200, 240, 280, 320, 360, 400, 440, 480, 540, 600, 660, 720, 800, 900, 1000, 1120, 1280, 1440, 1600, 1800, 2048 points; infinite is `unbounded` (nothing to adapt). A phone's 358-point content width is `w320`. |
+| Minimum text size | The readable fit's floor, 11 by default (`MermaidZoom.minTextSize`, `MermaidUIView.minimumTextSize`). |
+| Budget | `floor × fontSize / minTextSize`: the widest layout that, scaled to the floor, keeps body text at the minimum. Height is free. |
+| Policy | `ADAPTIVE` or `AS_AUTHORED` (core); the views' option maps onto it. |
+| Prior decision | `AdaptationDecision(flipped)`, the last report's decision, passed back by the view. |
+| Streaming | The source is still arriving. |
+
+Why bands rather than the native architecture doc's three classes (compact, regular, wide): the planner needs a width to plan against, and planning a whole class (320 to 400 points) at its floor over-adapts most phones. Bands 10 to 25% apart keep a small resize a cache hit while planning close to the real width.
+
+## The ladder
+
+1. As authored.
+2. Pele's tight spacing (its own `tight` flowchart variant): node spacing × 0.5, rank spacing × 0.75, cluster padding 12.
+3. Tight spacing with labels wrapped narrower; a second, narrower wrap if the first does not fit.
+4. Only for a top-level `LR` (to `TB`) or `RL` (to `BT`): flipped, tight spacing, labels as measured.
+5. Flipped and wrapped.
+
+The first rung that fits is kept. If none fits, the narrowest of rungs 1 to 3 is kept: a flip happens only when it makes the diagram fit. `TB` and `BT` diagrams never flip; they scroll. A flip is a second layout, not a transposition of the first one's ranks: Pele has no phase hooks yet.
+
+**Wrap width.** From the layout that did not fit, the horizontal line through the most label width (node label boxes, at least the minimum node width, and edge labels) is the widest row. Its widest boxes are cut down to a common width until they shrink by the overflow plus 2 points (water levels); at least 5 ems (70 points at 14). Node labels and edge labels wrap at that width, and nodes may be narrower than Mermaid's 120-point minimum, down to it. Cluster titles never wrap.
+
+**No extra measure round when possible.** The first batch asks for break widths when the policy is adaptive and the width bounded. A label is re-wrapped by filling lines greedily from its breaks, as the measurers do, and balanced: the narrowest width that keeps the line count, plus 1 point of slack. Its size is estimated from the first measurement's line pitch. Only if the wrapped rung is kept are its re-wrapped labels, and only they, measured for real (the second and last round). If the measurer agrees with the arithmetic, which the test measurer always does, the layout is not run again. Spacing and flips need no second round. At most 2 measure rounds and 6 layouts plus that re-check.
+
+## Hysteresis and streaming
+
+The planner is pure; the view remembers. After a flip, an unflipped rung must fit the budget / 1.15 to turn back, and a flipped one stays while it fits the budget × 1.15. The wrap widths aim at the plain budget whatever the prior: an early version aimed them at the stricter bar, which made more aggressive wraps that then turned flipped diagrams back, the opposite of hysteresis. The report test checks every corpus diagram at `w320` and one band wider, back and forth with the prior passed, and fails if the decision still moves after one round trip.
+
+While streaming, a flip holds: once the planner has turned a diagram, it stays turned until the source is complete, then settles once (layout strategy doc, section 4.5). This adds to the streaming session's own hold on the source's direction.
+
+## Views
+
+- **Width.** `MermaidView` takes its content width in `onMeasure`; `MermaidUIView` its bounds and any finite proposed width (`sizeThatFits`, which the SwiftUI view calls with its proposal); `Mermaid()` reads it in a `BoxWithConstraints` that carries the host's modifier and passes the constraints on unchanged. A new class re-plans at once, inside that measure, so a diagram already in the cache is there for the size being asked. Until a view knows its width, an adaptive view shows its placeholder.
+- **Cache key.** `MermaidLayoutTarget` (width class, adaptation, minimum text size) is part of the scene cache key, with the prior flip and the streaming hold as the planner reads them (only for an `LR` or `RL` diagram that adapts), so renders that cannot differ share a key.
+- **Prior decision.** The diagram on screen carries its stream number; the next render of the same stream (a resize, more streaming text, the final update) passes its decision as the prior. A new source starts a new stream with no prior, so a recycled list row never inherits another diagram's flip.
+- **What changed.** `MermaidDiagram.adaptations` lists the rungs applied, for a host's "Adapted for width · Show as authored".
+- **Compose.** The host's modifier is now on the box that reads the width; the diagram's own semantics (summary, scroll ranges, zoom actions) are on its only child. Tests that read those from the tagged node use `onChild()`.
+- **SwiftUI.** A view now often changes state twice in one turn (the placeholder, then a cached diagram once the width is known); the SwiftUI view applies the hosted view's latest state, because the two queued tasks need not run in order.
+
+## Results
+
+The phone-fit report (`PhoneFitReportTest` and `PhoneFitReportTests`) runs every `mermaid-flowchart` fixture that Mermaid accepts and merfolk parses to a flowchart with nodes, at 358 points, with the test measurer. Readable means the whole diagram fits at body text of at least 11 points.
+
+| | Flowcharts | Readable as authored | Readable adapted |
+|---|---|---|---|
+| All | 776 | 565 (72.8%) | 702 (90.5%) |
+| Agreeing with Mermaid's database | 508 | 405 (79.7%) | 479 (94.3%) |
+
+Of the 776, 242 use tight spacing, 164 wrapped labels and 48 a flip. Kotlin and Swift give the same counts and the same plans (every `adapt.json` matches to 0.000). The rest are mostly too wide in `TB` (four or more nodes side by side) or have labels that cannot wrap, and pan at readable size as before.
+
+## Not in tier 1 yet
+
+From the layout strategy doc's tier-1 list: the zoom and level-of-detail policy (hiding labels below 7 points) and outline mode. From later tiers: width-bounded layering, which is what most of the remaining `TB` diagrams need; transposed flips that keep ranks and orders; edge-label chips.
+
+## History
+
+- 2026-11-21T21:47-08:00 — First version, with the planner, the views and the phone-fit fixtures.

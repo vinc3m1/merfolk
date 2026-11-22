@@ -3,7 +3,7 @@
 > **Revised 2026-11-16T01:00-08:00.** Three things changed since 2026-11-01. (1) merfolk is now two native implementations, Kotlin for Android and Swift for iOS, with no Rust ([ADR 0009](../decisions/0009-two-native-implementations.md)). So Pele's layout core is ported to Kotlin and to Swift, and dugong (a Rust port of dagre) can no longer be an opt-in "parity" engine. (2) The compound-graph bake-off has run ([BAKE]): Pele passes 4 of its 5 gating criteria. (3) Adaptive layout is no longer a wrapper around the layout engine; it is a planner above text measurement, as the [design review](2026-11-10-design-review.md) asked. History is at the end.
 
 - Date: 2026-11-01T19:20-08:00, revised 2026-11-16T01:00-08:00
-- Status: Engine choice accepted (a Pele port, with the amended bake-off criterion in §5), 2026-11-16T01:05-08:00. The adaptive planner stays Proposed.
+- Status: Engine choice accepted (a Pele port, with the amended bake-off criterion in §5), 2026-11-16T01:05-08:00. The adaptive planner stays Proposed; its tier 1 rungs 1 to 3 (spacing, label wrap, direction by fit) are built, 2026-11-21T21:47-08:00 ([phone fit, tier 1](2026-11-21-phone-fit-planner-tier-1.md)).
 - Authors: coordinator + writing subagents
 - Decision record: [0007 — Default layout engine and adaptive layout policy](../decisions/0007-default-layout-engine-and-adaptive-policy.md)
 - Supersedes: [Architecture](2026-11-01-architecture.md) §8.2 (engines and their order), and the layout-engine decision record [0005](../decisions/0005-layout-engine-strategy-and-elk-licensing.md)
@@ -169,6 +169,8 @@ This comparison was made on 2026-11-01, when the core was to be Rust. Under the 
 
 Later tiers: width-bounded layering, orthogonal routing; collapsible subgraphs, chain folding, streaming pins, animated transitions [MTL §7.2].
 
+**Built, 2026-11-21:** rungs 1 to 3 in both cores and all four views, as the [phone fit, tier 1](2026-11-21-phone-fit-planner-tier-1.md) design note describes: width classes 10 to 25% apart, planned at their floor; Pele's tight spacing; labels re-wrapped from the first measurement's break widths and measured once more only if kept; LR to TB and RL to BT only when that makes the diagram fit, never a subgraph's own direction; hysteresis of 15% from the prior decision, and a flip held while streaming. The policy names in code are `ADAPTIVE` and `AS_AUTHORED` (this doc's `unadapted`). At 358 points, 702 of the 776 accepted Mermaid corpus flowcharts are readable adapted, against 565 as authored. Rungs 4 and 5 (zoom and level of detail, outline) are not built yet.
+
 ### 4.3 No parity engine; Mermaid's graph geometry is not matched
 
 - **dugong is out.** It is Rust, and the two-native decision rules out Rust [ADR 0009]. Porting dagre and Mermaid's wrapper into Kotlin and Swift is possible later, if a host asks for dagre-like output.
@@ -318,6 +320,7 @@ The writing subagent's flags from 2026-11-01, with their status.
 
 ## 11. History
 
+- 2026-11-21T21:47-08:00 — Tier 1 rungs 1 to 3 built (§4.2, "Built"); the `unadapted` policy is `AS_AUTHORED` in code.
 - 2026-11-16T01:12-08:00 — Milestone 1 row: a simple layered layout; the Pele port starts in milestone 2, matching the native architecture doc.
 - 2026-11-16T01:05-08:00 — Owner confirmed Pele as the starting point and the amended crossing criterion (§5). The engine choice is accepted; the adaptive planner stays Proposed. Open question 1 is answered. Milestone names and numbers now follow the native architecture doc's table ([NA §12]): the old "M0" is milestone 1, the old "M1" spans milestones 2 (Pele port) and 3 (full flowchart and phone fit).
 - 2026-11-16T01:00-08:00 — Revised after the two-native decision ([ADR 0009](../decisions/0009-two-native-implementations.md)), the owner scope decisions ([ADR 0008](../decisions/0008-owner-scope-decisions-2026-11-15.md)), the bake-off ([BAKE]) and the design review ([REV] §3.1, §3.4, §3.6 e–f, §5).

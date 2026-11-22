@@ -5,6 +5,18 @@ The Android View layer: `StaticLayoutTextMeasurer`, the `android.graphics.Canvas
 renderer and follows every rule below. Plan of record: `docs/design/2026-11-16-native-architecture.md`,
 sections 8 and 9.
 
+## Laid out for the width
+
+By default both views lay the diagram out for their width (`adaptation = MermaidAdaptation.Adaptive`;
+`Mermaid(adaptation = …)`): when it would not be readable at that width, the core's planner tightens
+the spacing, wraps long labels narrower and turns a left-to-right flowchart to run down, only as far
+as needed. `MermaidView` reads its content width in `onMeasure`, `Mermaid()` the width inside its
+`modifier`; both plan per width class, so a small resize only rescales, and a diagram seen before
+draws from the cache in the same layout pass. `MermaidAdaptation.AsAuthored` lays it out as the
+source asks; `MermaidDiagram.adaptations` says what changed. The rules are in
+[docs/design/2026-11-21-phone-fit-planner-tier-1.md](../../docs/design/2026-11-21-phone-fit-planner-tier-1.md).
+Pan and zoom below apply to whatever layout results.
+
 ## Pan and zoom
 
 Decided 2026-11-21. Written for both Android views, and as the spec for the iOS views

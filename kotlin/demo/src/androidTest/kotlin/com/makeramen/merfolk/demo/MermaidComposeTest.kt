@@ -95,6 +95,8 @@ class MermaidComposeTest {
         "lr" -> "Request"
         "bt" -> "Foundation"
         "rl" -> "Start"
+        "styled" -> "Build fast"
+        "themed" -> "Warm"
         else -> "A node label that is long enough to wrap onto more lines"
     }
 

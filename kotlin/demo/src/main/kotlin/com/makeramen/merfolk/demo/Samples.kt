@@ -83,7 +83,7 @@ object Samples {
               accTitle: Deploy pipeline
               accDescr: Code goes from build to test to deploy
               subgraph ci ["`**CI**`"]
-                build["`**Build** _fast_`"]:::step --> test[Test]:::step
+                A["`**Build** _fast_`"]:::step --> test[Test]:::step
               end
               test --> deploy(Deploy)
               deploy --> done((Done))

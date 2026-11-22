@@ -1130,8 +1130,13 @@ enum C4Scene {
             guard let box = l.boxes[b] else { continue }
             let rec = model.boundaries[b]
             let moved = Box(box.x, box.y + dy, box.width, box.height)
-            let fill = color(rec.string("bgColor")).map { ColorRef.literal($0) }
+            let fillColor = color(rec.string("bgColor"))
+            let fill = fillColor.map { ColorRef.literal($0) }
             let strokeColor = color(rec.string("borderColor")).map { ColorRef.literal($0) } ?? ColorRef.token(boundaryStroke)
+            // On a fill of its own, the same in both schemes, the texts are Mermaid's #444444 or white,
+            // whichever stands out more from it; else the scheme's token.
+            let textColor: ColorRef
+            if let fillColor, fillColor.alpha > 0 { textColor = .literal(textOn(fillColor)) } else { textColor = .token(boundaryText) }
             let dash: [Double] = rec.field("nodeType") != nil ? [] : [7.0, 7.0]
             var group: [DrawOp] = []
             group.append(.rect(DrawOp.Rect(moved.x, moved.y, moved.width, moved.height, boundaryCorner, fill, Stroke(strokeColor, 1.0, dash))))
@@ -1140,7 +1145,7 @@ enum C4Scene {
             let ys = l.textY[b]
             var textBounds: Box?
             for k in 0..<3 where k < treq.count && k < tm.count && !treq[k].text.isEmpty {
-                let op = SceneText.centered(treq[k], tm[k], centerX: moved.x + moved.width / 2.0, centerY: moved.y + ys[k], color: .token(boundaryText))
+                let op = SceneText.centered(treq[k], tm[k], centerX: moved.x + moved.width / 2.0, centerY: moved.y + ys[k], color: textColor)
                 group.append(.text(op))
                 textBounds = union(textBounds, op.box)
             }
@@ -1536,6 +1541,16 @@ enum C4Scene {
         let x1 = a.x + a.width > b.x + b.width ? a.x + a.width : b.x + b.width
         let y1 = a.y + a.height > b.y + b.height ? a.y + a.height : b.y + b.height
         return Box(x0, y0, x1 - x0, y1 - y0)
+    }
+
+    private static let greyLuminance = ThemeColor.luminance(grey)
+
+    /// Mermaid's boundary text colour #444444 on `fill`, or white when that stands out more (WCAG contrast).
+    private static func textOn(_ fill: Rgba) -> Rgba {
+        let f = ThemeColor.luminance(fill)
+        let g = f > greyLuminance ? (f + 0.05) / (greyLuminance + 0.05) : (greyLuminance + 0.05) / (f + 0.05)
+        let w = 1.05 / (f + 0.05)
+        return g >= w ? grey : white
     }
 
     /// A CSS colour Mermaid's style would draw, or nil when it is none merfolk reads (the default stays).

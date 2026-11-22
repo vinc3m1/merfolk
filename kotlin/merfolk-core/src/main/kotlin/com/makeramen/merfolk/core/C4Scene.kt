@@ -1094,8 +1094,12 @@ internal object C4Scene {
             val box = l.boxes[b] ?: continue
             val rec = model.boundaries[b]
             val moved = Box(box.x, box.y + dy, box.width, box.height)
-            val fill = color(rec.string("bgColor"))?.let { ColorRef.Literal(it) }
+            val fillColor = color(rec.string("bgColor"))
+            val fill = fillColor?.let { ColorRef.Literal(it) }
             val strokeColor = color(rec.string("borderColor"))?.let { ColorRef.Literal(it) } ?: ColorRef.Token(BOUNDARY_STROKE)
+            // On a fill of its own, the same in both schemes, the texts are Mermaid's #444444 or white,
+            // whichever stands out more from it; else the scheme's token.
+            val textColor = if (fillColor != null && fillColor.alpha > 0) ColorRef.Literal(textOn(fillColor)) else ColorRef.Token(BOUNDARY_TEXT)
             val dash = if (rec.field("nodeType") != null) emptyList() else listOf(7.0, 7.0)
             val group = ArrayList<DrawOp>()
             group.add(DrawOp.Rect(moved.x, moved.y, moved.width, moved.height, BOUNDARY_CORNER, fill, Stroke(strokeColor, 1.0, dash)))
@@ -1105,7 +1109,7 @@ internal object C4Scene {
             var textBounds: Box? = null
             for (k in 0 until 3) {
                 if (k >= treq.size || k >= tm.size || treq[k].text.isEmpty()) continue
-                val op = SceneText.centered(treq[k], tm[k], moved.x + moved.width / 2.0, moved.y + ys[k], ColorRef.Token(BOUNDARY_TEXT))
+                val op = SceneText.centered(treq[k], tm[k], moved.x + moved.width / 2.0, moved.y + ys[k], textColor)
                 group.add(op)
                 textBounds = union(textBounds, op.box)
             }
@@ -1500,6 +1504,16 @@ internal object C4Scene {
         val x1 = if (a.x + a.width > b.x + b.width) a.x + a.width else b.x + b.width
         val y1 = if (a.y + a.height > b.y + b.height) a.y + a.height else b.y + b.height
         return Box(x0, y0, x1 - x0, y1 - y0)
+    }
+
+    private val GREY_LUMINANCE = ThemeColor.luminance(GREY)
+
+    /** Mermaid's boundary text colour #444444 on [fill], or white when that stands out more (WCAG contrast). */
+    private fun textOn(fill: Rgba): Rgba {
+        val f = ThemeColor.luminance(fill)
+        val grey = if (f > GREY_LUMINANCE) (f + 0.05) / (GREY_LUMINANCE + 0.05) else (GREY_LUMINANCE + 0.05) / (f + 0.05)
+        val white = 1.05 / (f + 0.05)
+        return if (grey >= white) GREY else WHITE
     }
 
     /** A CSS colour Mermaid's style would draw, or null when it is none merfolk reads (the default stays). */

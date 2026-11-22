@@ -91,7 +91,7 @@ public struct SankeySettings: Hashable, Sendable, CustomStringConvertible {
             + "nodeColors=\(nodeColors))"
     }
 
-    static let standard = SankeySettings()
+    package static let standard = SankeySettings()
 }
 
 /// A node: its `id` (the field as Mermaid keeps it: trimmed, `""` read as `"`), its `elementId`

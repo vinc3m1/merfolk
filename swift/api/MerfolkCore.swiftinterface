@@ -292,6 +292,7 @@ public struct EstimatedSize : Swift::Hashable, Swift::Sendable, Swift::CustomStr
   @_spi(Preview) case gitGraph(MerfolkCore::GitGraphModel)
   @_spi(Preview) case journey(MerfolkCore::JourneyModel)
   @_spi(Preview) case quadrant(MerfolkCore::QuadrantModel)
+  @_spi(Preview) case sankey(MerfolkCore::SankeyModel)
   @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
     @_spi(Preview) get
   }
@@ -1069,6 +1070,109 @@ public struct ParseResult : Swift::Sendable, Swift::CustomStringConvertible {
     @_spi(Preview) get
   }
 }
+@_spi(Preview) public enum SankeyAlignment : Swift::String, Swift::Hashable, Swift::Sendable {
+  @_spi(Preview) case justify
+  @_spi(Preview) case left
+  @_spi(Preview) case right
+  @_spi(Preview) case center
+  @_spi(Preview) public init?(rawValue: Swift::String)
+  @_spi(Preview) public typealias RawValue = Swift::String
+  @_spi(Preview) public var rawValue: Swift::String {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public enum SankeyLabelStyle : Swift::String, Swift::Hashable, Swift::Sendable {
+  @_spi(Preview) case legacy
+  @_spi(Preview) case outlined
+  @_spi(Preview) public init?(rawValue: Swift::String)
+  @_spi(Preview) public typealias RawValue = Swift::String
+  @_spi(Preview) public var rawValue: Swift::String {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct SankeyNodeColor : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let id: Swift::String
+  @_spi(Preview) public let color: Swift::String
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::SankeyNodeColor, b: MerfolkCore::SankeyNodeColor) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct SankeySettings : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let width: Swift::Double
+  @_spi(Preview) public let height: Swift::Double
+  @_spi(Preview) public let nodeWidth: Swift::Double
+  @_spi(Preview) public let nodePadding: Swift::Double
+  @_spi(Preview) public let alignment: MerfolkCore::SankeyAlignment
+  @_spi(Preview) public let showValues: Swift::Bool
+  @_spi(Preview) public let prefix: Swift::String
+  @_spi(Preview) public let suffix: Swift::String
+  @_spi(Preview) public let labelStyle: MerfolkCore::SankeyLabelStyle
+  @_spi(Preview) public let linkColor: Swift::String
+  @_spi(Preview) public let nodeColors: [MerfolkCore::SankeyNodeColor]
+  @_spi(Preview) public func colorOf(_ id: Swift::String) -> Swift::String?
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::SankeySettings, b: MerfolkCore::SankeySettings) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct SankeyNode : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let id: Swift::String
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::SankeyNode, b: MerfolkCore::SankeyNode) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct SankeyLink : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let source: Swift::Int
+  @_spi(Preview) public let target: Swift::Int
+  @_spi(Preview) public let value: Swift::Double
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public static func == (a: MerfolkCore::SankeyLink, b: MerfolkCore::SankeyLink) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct SankeyModel : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let nodes: [MerfolkCore::SankeyNode]
+  @_spi(Preview) public let links: [MerfolkCore::SankeyLink]
+  @_spi(Preview) public let settings: MerfolkCore::SankeySettings
+  @_spi(Preview) public let frontmatterTitle: Swift::String?
+  @_spi(Preview) public let themeVariables: [MerfolkCore::ThemeVariable]
+  @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var isEmpty: Swift::Bool {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::SankeyModel, b: MerfolkCore::SankeyModel) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
 @_spi(Preview) public enum SequenceEventKind : Swift::String, Swift::Hashable, Swift::Sendable, Swift::CaseIterable {
   @_spi(Preview) case solid, dotted, note, solidCross, dottedCross
   @_spi(Preview) case solidOpen, dottedOpen
@@ -1530,4 +1634,6 @@ public struct ParseResult : Swift::Sendable, Swift::CustomStringConvertible {
 @_spi(Preview) extension MerfolkCore::GitCommitType : Swift::RawRepresentable {}
 @_spi(Preview) extension MerfolkCore::MindmapShape : Swift::RawRepresentable {}
 @_spi(Preview) extension MerfolkCore::PieLegendPosition : Swift::RawRepresentable {}
+@_spi(Preview) extension MerfolkCore::SankeyAlignment : Swift::RawRepresentable {}
+@_spi(Preview) extension MerfolkCore::SankeyLabelStyle : Swift::RawRepresentable {}
 @_spi(Preview) extension MerfolkCore::SequenceEventKind : Swift::RawRepresentable {}

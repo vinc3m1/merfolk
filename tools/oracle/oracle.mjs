@@ -1,5 +1,5 @@
 // Records what mermaid@12.2.0 does with a source: mermaid.parse's verdict and, for a diagram type the
-// oracle knows (families.mjs: flowchart, sequence, state, class, ER), a projection of its database.
+// oracle knows (families.mjs: flowchart, sequence, state, class, ER, mindmap, timeline), a projection of its database.
 // See README.md for the JSON shapes.
 //
 // mermaid and jsdom are not installed here: pass the directory that holds their node_modules

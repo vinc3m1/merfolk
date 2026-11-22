@@ -63,6 +63,31 @@ struct HitTestTests {
         #expect(s.hitTest(c.x + c.width / 2.0, c.y + 1.0, 0.0) == "node:c")
     }
 
+    @Test func everyShapeIsHitAtItsCentre() throws {
+        // A short label and one 40 lines tall, which once pushed the odd shape's notch past its centre.
+        let tall = Array(repeating: "line", count: 40).joined(separator: "<br>")
+        let covered = Set(Self.shapeNames.map { $0 == "ellipse" ? NodeShape.ellipse : NodeShape.forName(Array($0.utf16)) })
+        #expect(Set(NodeShape.allCases.map { Optional($0) }) == covered)
+        for name in Self.shapeNames {
+            for label in ["x", tall] {
+                let node = name == "ellipse" ? "A(-\(label)-)" : "A@{ shape: \(name), label: \"\(label)\" }"
+                let s = try scene("flowchart TD\n  \(node)")
+                let a = try element(s, "node:A").bounds
+                #expect(s.hitTest(a.x + a.width / 2.0, a.y + a.height / 2.0, 0.0) == "node:A", "\(name), \(label.utf16.count) characters")
+            }
+        }
+    }
+
+    /// One shape data name per shape (the ellipse has none: it is written `(- -)`).
+    private static let shapeNames = [
+        "rect", "rounded", "stadium", "diamond", "circle", "subroutine", "cylinder", "doublecircle", "odd", "hexagon",
+        "lean-right", "lean-left", "trapezoid", "inv-trapezoid", "ellipse", "datastore", "folder", "bucket", "console",
+        "browser", "person", "bang", "cloud", "text", "card", "lin-rect", "sm-circ", "fr-circ", "fork", "hourglass",
+        "brace", "brace-r", "braces", "bolt", "doc", "delay", "h-cyl", "lin-cyl", "curv-trap", "div-rect", "tri",
+        "win-pane", "f-circ", "notch-pent", "flip-tri", "sl-rect", "docs", "st-rect", "bow-rect", "cross-circ",
+        "tag-doc", "tag-rect", "flag", "lin-doc", "state", "choice", "note", "composite", "anchor", "icon",
+    ]
+
     @Test func theNearestEdgeWins() throws {
         let s = try scene("flowchart TD\n  A --> B\n  A --> C")
         let first = try polyline(element(s, "edge:A->B#0"))

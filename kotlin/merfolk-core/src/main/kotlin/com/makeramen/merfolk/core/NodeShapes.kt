@@ -410,12 +410,15 @@ public object NodeShapes {
                 return LayoutNodeInput(r.width, r.height, Boundary.ELLIPSE, 0.0, r.geometry)
             }
             NodeShape.ODD -> {
-                // rectLeftInvArrow.ts: 21 and 12 each side, a notch h / 4 deep on the left.
+                // rectLeftInvArrow.ts: 21 and 12 each side, a notch h / 4 deep on the left. merfolk
+                // keeps the notch at most half the width, so a very tall node still holds its centre.
                 val w = bw + 42.0
                 val h = bh + 24.0
                 val x = -w / 2.0
                 val y = -h / 2.0
-                val notch = y / 2.0
+                var depth = h / 4.0
+                if (depth > w / 2.0) depth = w / 2.0
+                val notch = -depth
                 val shift = -notch / 2.0
                 val pen = Pen()
                 pen.moveTo(x + notch + shift, y)
@@ -426,7 +429,7 @@ public object NodeShapes {
                 pen.close()
                 b.path(pen, BODY)
                 b.outline(pen.points)
-                r = b.finish(shift, 0.0, true, w + h / 4.0 - 2.0 * CORNER, 0.0)
+                r = b.finish(shift, 0.0, true, w + depth - 2.0 * CORNER, 0.0)
             }
             NodeShape.HEXAGON -> {
                 // hexagon.ts under neo: 70 more height, the points h / 3.5 out, 32 more width.

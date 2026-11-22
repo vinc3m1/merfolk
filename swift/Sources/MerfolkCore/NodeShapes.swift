@@ -448,12 +448,15 @@ package enum NodeShapes {
             r = b.finish(0.0, 0.0, true, outer * 2.0 * 0.6, outer * 2.0 * 0.6)
             return LayoutNodeInput(r.width, r.height, .ellipse, 0.0, r.geometry)
         case .odd:
-            // rectLeftInvArrow.ts: 21 and 12 each side, a notch h / 4 deep on the left.
+            // rectLeftInvArrow.ts: 21 and 12 each side, a notch h / 4 deep on the left. merfolk
+            // keeps the notch at most half the width, so a very tall node still holds its centre.
             let w = bw + 42.0
             let h = bh + 24.0
             let x = -w / 2.0
             let y = -h / 2.0
-            let notch = y / 2.0
+            var depth = h / 4.0
+            if depth > w / 2.0 { depth = w / 2.0 }
+            let notch = -depth
             let shift = -notch / 2.0
             let pen = Pen()
             pen.moveTo(x + notch + shift, y)
@@ -464,7 +467,7 @@ package enum NodeShapes {
             pen.close()
             b.path(pen, bodyPaint)
             b.outline(pen.points)
-            r = b.finish(shift, 0.0, true, w + h / 4.0 - 2.0 * corner, 0.0)
+            r = b.finish(shift, 0.0, true, w + depth - 2.0 * corner, 0.0)
         case .hexagon:
             // hexagon.ts under neo: 70 more height, the points h / 3.5 out, 32 more width.
             let h = bh + 70.0

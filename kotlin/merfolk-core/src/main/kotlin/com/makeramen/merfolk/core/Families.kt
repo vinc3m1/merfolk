@@ -5,10 +5,10 @@ package com.makeramen.merfolk.core
 // Each family has its own entry points in its own file (FlowParser and the flowchart's planner and
 // scene for flowcharts; SequenceFamily.kt, StateFamily.kt, ClassFamily.kt, ErFamily.kt,
 // PieFamily.kt, GanttFamily.kt, MindmapFamily.kt, TimelineFamily.kt, GitGraphFamily.kt,
-// JourneyFamily.kt, QuadrantFamily.kt and KanbanFamily.kt for the others), and its model in its own file
+// JourneyFamily.kt, QuadrantFamily.kt, KanbanFamily.kt and RequirementFamily.kt for the others), and its model in its own file
 // (FlowchartModel.kt, SequenceModel.kt, StateModel.kt, ClassModel.kt, ErModel.kt, PieModel.kt,
 // GanttModel.kt, MindmapModel.kt, TimelineModel.kt, GitGraphModel.kt, JourneyModel.kt, QuadrantModel.kt,
-// KanbanModel.kt).
+// KanbanModel.kt, RequirementModel.kt).
 // Everything is wired here and in the sealed DiagramModel, so a family adds code to its own files and a
 // line here.
 
@@ -38,6 +38,7 @@ internal object Families {
             DiagramFamily.JOURNEY -> JourneyFamily.parse(ParseContext(source, mode, limits, control, src, detected))
             DiagramFamily.QUADRANT -> QuadrantFamily.parse(ParseContext(source, mode, limits, control, src, detected))
             DiagramFamily.KANBAN -> KanbanFamily.parse(ParseContext(source, mode, limits, control, src, detected))
+            DiagramFamily.REQUIREMENT -> RequirementFamily.parse(ParseContext(source, mode, limits, control, src, detected))
             null -> {
                 // The type's own config key, if it has one, is where its settings would be.
                 val id = detected.mermaidId
@@ -70,6 +71,7 @@ internal object Families {
         is JourneyModel -> JourneyFamily.scene(model, measurer, theme, control, viewport, noTranscript(policy), prior)
         is QuadrantModel -> QuadrantFamily.scene(model, measurer, theme, control, viewport, noTranscript(policy), prior)
         is KanbanModel -> KanbanFamily.scene(model, measurer, theme, control, viewport, noTranscript(policy), prior)
+        is RequirementModel -> RequirementFamily.scene(model, measurer, theme, control, viewport, noTranscript(policy), prior)
     }
 
     /** The size guess for [model] laid out for [viewport] under [policy], before it is fitted to a width. */
@@ -87,6 +89,7 @@ internal object Families {
         is JourneyModel -> JourneyFamily.estimate(model, viewport, noTranscript(policy))
         is QuadrantModel -> QuadrantFamily.estimate(model, viewport, noTranscript(policy))
         is KanbanModel -> KanbanFamily.estimate(model, viewport, noTranscript(policy))
+        is RequirementModel -> RequirementFamily.estimate(model, viewport, noTranscript(policy))
     }
 
     /** Only sequence diagrams have a transcript: the other families draw [LayoutPolicy.TRANSCRIPT] as [LayoutPolicy.ADAPTIVE]. */
@@ -115,6 +118,7 @@ internal object Families {
         is JourneyModel -> model
         is QuadrantModel -> model
         is KanbanModel -> model
+        is RequirementModel -> RequirementFamily.withDirection(model, direction)
     }
 
     /** Whether [family] parses its diagrams yet (each stub family's `SUPPORTED`; flowcharts always). */
@@ -132,13 +136,14 @@ internal object Families {
         DiagramFamily.JOURNEY -> JourneyFamily.SUPPORTED
         DiagramFamily.QUADRANT -> QuadrantFamily.SUPPORTED
         DiagramFamily.KANBAN -> KanbanFamily.SUPPORTED
+        DiagramFamily.REQUIREMENT -> RequirementFamily.SUPPORTED
     }
 
     /** Every family's own diagnostic codes, in registry order (the shared ones are in [DiagnosticCode.ALL] first). */
     val familyCodes: List<DiagnosticCode>
         get() = SequenceFamily.CODES + StateFamily.CODES + ClassFamily.CODES + ErFamily.CODES + PieFamily.CODES +
             GanttFamily.CODES + MindmapFamily.CODES + TimelineFamily.CODES + GitGraphFamily.CODES + JourneyFamily.CODES +
-            QuadrantFamily.CODES + KanbanFamily.CODES
+            QuadrantFamily.CODES + KanbanFamily.CODES + RequirementFamily.CODES
 
     /** The flowchart's stages 3 to 5: the planner, then the scene builder. */
     private fun flowchartScene(

@@ -10,11 +10,9 @@
   "licence": "MIT",
   "mermaid": "accept",
   "pendingIn": [
-    "kotlin",
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-family",
     "swift": "unsupported-family"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/all-requirement-types-neo-look-neo-dark-theme.mmd (frontmatter removed)",

@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1005",
+      "message": "A quoted text is not closed with '\"'",
+      "range": {
+        "end": 38,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 31,
+        "startColumn": 13,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1005",
+      "message": "A quoted text is not closed with '\"'",
+      "range": {
+        "end": 38,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 31,
+        "startColumn": 13,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

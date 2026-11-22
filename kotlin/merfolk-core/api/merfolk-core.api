@@ -834,6 +834,8 @@ public final class com/makeramen/merfolk/core/MarkerKind : java/lang/Enum {
 	public static final field EXTENSION Lcom/makeramen/merfolk/core/MarkerKind;
 	public static final field LOLLIPOP Lcom/makeramen/merfolk/core/MarkerKind;
 	public static final field POINT Lcom/makeramen/merfolk/core/MarkerKind;
+	public static final field REQUIREMENT_ARROW Lcom/makeramen/merfolk/core/MarkerKind;
+	public static final field REQUIREMENT_CONTAINS Lcom/makeramen/merfolk/core/MarkerKind;
 	public static final field SEQUENCE_ARROW Lcom/makeramen/merfolk/core/MarkerKind;
 	public static final field SEQUENCE_ASYNC Lcom/makeramen/merfolk/core/MarkerKind;
 	public static final field SEQUENCE_CROSS Lcom/makeramen/merfolk/core/MarkerKind;
@@ -1283,6 +1285,71 @@ public final class com/makeramen/merfolk/core/QuadrantStyle {
 	public final fun getRadius ()Ljava/lang/Double;
 	public final fun getStrokeColor ()Ljava/lang/String;
 	public final fun getStrokeWidth ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/Requirement {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getClasses ()Ljava/util/List;
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getRequirementId ()Ljava/lang/String;
+	public final fun getRisk ()Ljava/lang/String;
+	public final fun getStyles ()Ljava/util/List;
+	public final fun getText ()Ljava/lang/String;
+	public final fun getType ()Ljava/lang/String;
+	public final fun getVerifyMethod ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/RequirementClassDef {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getStyles ()Ljava/util/List;
+	public final fun getTextStyles ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/RequirementElement {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getClasses ()Ljava/util/List;
+	public final fun getDocRef ()Ljava/lang/String;
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getStyles ()Ljava/util/List;
+	public final fun getType ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/RequirementModel : com/makeramen/merfolk/core/DiagramModel {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccDescr ()Ljava/lang/String;
+	public final fun getAccTitle ()Ljava/lang/String;
+	public final fun getClassDefs ()Ljava/util/List;
+	public fun getDirection ()Lcom/makeramen/merfolk/core/FlowDirection;
+	public final fun getElements ()Ljava/util/List;
+	public final fun getRelationships ()Ljava/util/List;
+	public final fun getRequirements ()Ljava/util/List;
+	public final fun getThemeVariables ()Ljava/util/List;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun isEmpty ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/RequirementRelationship {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getSource ()Ljava/lang/String;
+	public final fun getTarget ()Ljava/lang/String;
+	public final fun getType ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }

@@ -1,0 +1,23 @@
+{
+  "model": {
+    "direction": "TB",
+    "elements": [],
+    "relationships": [],
+    "requirements": [],
+    "type": "requirement"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 19,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    }
+  ]
+}

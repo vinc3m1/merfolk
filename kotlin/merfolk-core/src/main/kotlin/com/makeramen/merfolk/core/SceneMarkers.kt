@@ -77,6 +77,16 @@ public enum class MarkerKind {
 
     /** svgDraw.js `stickBottomArrowHead`: one stroke below the line (`-//`). */
     SEQUENCE_STICK_BOTTOM,
+
+    /**
+     * markers.js `requirement_contains_neo`: a circle with a cross, 20 long, its reference point on the
+     * line's start. Mermaid orients it along the line, away from the node it touches: placed with the
+     * line's direction there, not pointing into the node.
+     */
+    REQUIREMENT_CONTAINS,
+
+    /** markers.js `requirement_arrow_neo`: an open arrowhead, its 25 × 20 viewBox drawn 20 wide (scale 0.8). */
+    REQUIREMENT_ARROW,
 }
 
 /**
@@ -177,6 +187,13 @@ public object SceneMarkers {
         MarkerKind.SEQUENCE_HALF_BOTTOM to MarkerSpec(listOf(shape(MarkerPaint.FILL_STROKE, M, 0.0, 0.0, L, 10.0, 0.0, L, 0.0, 8.0, Z)), 7.9, 0.75, 1.0, 0.0, 1.0),
         MarkerKind.SEQUENCE_STICK_TOP to MarkerSpec(listOf(shape(MarkerPaint.STROKE, M, 0.0, 0.0, L, 7.0, 7.0)), 7.5, 7.0, 1.0, 0.0, 1.5),
         MarkerKind.SEQUENCE_STICK_BOTTOM to MarkerSpec(listOf(shape(MarkerPaint.STROKE, M, 0.0, 7.0, L, 7.0, 0.0)), 7.5, 0.0, 1.0, 0.0, 1.5),
+        // circle (10, 10) r 9 unfilled, lines (1, 10)-(19, 10) and (10, 1)-(10, 19); refX 0 refY 10.
+        MarkerKind.REQUIREMENT_CONTAINS to MarkerSpec(
+            listOf(MarkerPart.Circle(MarkerPaint.STROKE, 10.0, 10.0, 9.0), shape(MarkerPaint.STROKE, M, 1.0, 10.0, L, 19.0, 10.0, M, 10.0, 1.0, L, 10.0, 19.0)),
+            0.0, 10.0, 1.0, 0.0, 1.0,
+        ),
+        // 'M0,0 L20,10 M20,10 L0,20', refX 20 refY 10, viewBox 0 0 25 20 in a 20 × 20 marker: scale 0.8.
+        MarkerKind.REQUIREMENT_ARROW to MarkerSpec(listOf(shape(MarkerPaint.STROKE, M, 0.0, 0.0, L, 20.0, 10.0, M, 20.0, 10.0, L, 0.0, 20.0)), 20.0, 10.0, 0.8, 0.0, 1.0),
     )
 
     /** How far back from the end point Mermaid stops the line for [kind] (its `markerOffsets`). */

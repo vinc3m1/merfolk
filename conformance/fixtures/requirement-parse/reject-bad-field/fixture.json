@@ -1,0 +1,12 @@
+{
+  "description": "A risk that is not low, medium or high: MF1003; lenient mode leaves the field out and keeps the requirement.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

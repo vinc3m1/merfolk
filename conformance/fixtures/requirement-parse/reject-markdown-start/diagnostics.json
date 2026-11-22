@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text '*'",
+      "range": {
+        "end": 42,
+        "endColumn": 8,
+        "endLine": 3,
+        "start": 41,
+        "startColumn": 7,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text '*'",
+      "range": {
+        "end": 42,
+        "endColumn": 8,
+        "endLine": 3,
+        "start": 41,
+        "startColumn": 7,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

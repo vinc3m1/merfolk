@@ -5,7 +5,7 @@ package com.makeramen.merfolk.core
 /**
  * A parsed diagram of any family: [FlowchartModel], [SequenceModel], [StateModel], [ClassModel],
  * [ErModel], [PieModel], [GanttModel], [MindmapModel], [TimelineModel], [GitGraphModel], [JourneyModel],
- * [QuadrantModel] or [KanbanModel].
+ * [QuadrantModel], [KanbanModel] or [RequirementModel].
  */
 @MerfolkPreview
 public sealed interface DiagramModel {

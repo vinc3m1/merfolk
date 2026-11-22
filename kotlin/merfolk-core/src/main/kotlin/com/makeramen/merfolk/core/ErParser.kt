@@ -778,11 +778,11 @@ internal class ErParser(private val ctx: ParseContext) {
         )
     }
 
-    private companion object {
+    companion object {
         /** `expected` for a place an entity name goes. */
-        const val NAME = -2
+        private const val NAME = -2
 
-        val DIRECTIONS = arrayOf(FlowDirection.TB, FlowDirection.BT, FlowDirection.RL, FlowDirection.LR)
+        private val DIRECTIONS = arrayOf(FlowDirection.TB, FlowDirection.BT, FlowDirection.RL, FlowDirection.LR)
 
         /**
          * Where a word ends that more text may yet join to a later line, in [text] before [end]: it

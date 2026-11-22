@@ -30,6 +30,7 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-11-22T09:34-08:00 (git graphs: an `MF2008` for a `mainBranchName` or `mainBranchOrder` value says the value is ignored, not the key; a numeric `mainBranchOrder` string, a boolean and an infinite number are now used; no new codes; both languages)
 - **Revised**: 2026-11-22T09:40-08:00 (user journeys and quadrant charts: their sections below, ranges `MFx620` to `MFx639` (journey) and `MFx600` to `MFx619` (quadrant; `MFx5xx` and `MFx6xx` on the branch); new `MF1601` for a point style Mermaid's quadrant database throws on; Kotlin first, then Swift)
 - **Revised**: 2026-11-22T12:55-08:00 (kanban boards: range `MFx640` to `MFx659`, new `MF1641` and `MF1642`; the shape data codes `MF1006`, `MF1007` and `MF2004` for a card's metadata; Kotlin first, then Swift)
+- **Revised**: 2026-11-22T13:18-08:00 (requirement diagrams: range `MFx660` to `MFx679`; the family reports shared codes only; Kotlin first, then Swift)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Diagnostics.swift`, with the same constants in lower camel case (`NOT_A_FLOWCHART` is `.notAFlowchart`).
 
 ## Severity by mode
@@ -109,6 +110,7 @@ The codes above are shared by every family: a sequence, state, class or ER parse
 | quadrant chart | `MF1600` to `MF1619` | `MF2600` to `MF2619` | `MF3600` to `MF3619` | `MF4600` to `MF4619` |
 | user journey | `MF1620` to `MF1639` | `MF2620` to `MF2639` | `MF3620` to `MF3639` | `MF4620` to `MF4639` |
 | kanban board | `MF1640` to `MF1659` | `MF2640` to `MF2659` | `MF3640` to `MF3659` | `MF4640` to `MF4659` |
+| requirement diagram | `MF1660` to `MF1679` | `MF2660` to `MF2679` | `MF3660` to `MF3679` | `MF4660` to `MF4679` |
 
 The severities by mode follow the shared rows: a family's `MF1xxx` and `MF2001`-like codes are strict-mode errors and lenient warnings, and so on; a family code with other rules says so in its row.
 
@@ -246,3 +248,17 @@ The kanban parser (`KanbanParser.kt`, `KanbanParser.swift`, on Mermaid 12.2.0's 
 |---|---|---|---|
 | `MF1641` | `KanbanFamily.CARD_WITHOUT_COLUMN` | A node after a card indented less than the first column: Mermaid's database makes such a card one of the last column's, then throws on every node after it (`Items without section detected, found section ("<text>")`). Lenient mode warns once, at the first node after it, and goes on. Message: `'<text>' is indented less than the first column, so Mermaid rejects the nodes after it`. | the node after it |
 | `MF1642` | `KanbanFamily.DECORATION_WITHOUT_NODE` | `::icon(…)` or `:::class` before any node: Mermaid's decorateNode reads the missing last node and throws a TypeError. Lenient mode leaves it out. Message: `An icon needs a node before it` (or `A class …`). | the decoration |
+
+### Requirement diagrams
+
+The requirement parser (`RequirementLexer.kt`, `RequirementParser.kt` and the Swift files of the same names, on Mermaid 12.2.0's `requirementDiagram.jison` and `RequirementDB`) has no codes of its own: every problem is a shared code, with messages of its own. Strict mode accepts and rejects what Mermaid does (all 81 `mermaid-requirement` fixtures); lenient mode skips the bad statement through its line break (a requirement or element whose header fails, through its `}`; a bad field, its line only) and goes on.
+
+| Code | When, in a requirement diagram |
+|---|---|
+| `MF1003` | A token the grammar does not allow there: `Expected 'requirementDiagram', found 'requirement'` (Mermaid's detector takes `requirement`, its grammar does not), `Expected the requirement's name, found 'test'` (a name that starts with a keyword word), `Expected a line break after '{', found 'id'`, `Expected 'low', 'medium' or 'high', found 'urgent'`, `Expected a relationship (contains, copies, …), found …`, `Mermaid's requirement diagrams have no 'title' statement` (its lexer has a title token that no rule takes), `Expected a line break, found the end of the input` (a style statement that white space carried to the end). |
+| `MF1004` | `Unrecognized text '*'`: a character no rule of the lexer's state reads (a field that starts with `*`, a `.` or a tab in a style, a lone `%`). |
+| `MF1005` | `The element 'b' is not closed with '}'`, `A quoted text is not closed with '"'`, `An accessibility description is not closed with '}'`. |
+| `MF2008` | A key under `requirement:` (Mermaid's renderer reads none of them). |
+| `MF3002` | Requirements and elements past `maxNodes` (`More than <limit> requirements and elements`). |
+| `MF3003` | Relationships past `maxEdges`. |
+| `MF3004` | Style copies past the work budget (a class on many nodes copies its styles to each). |

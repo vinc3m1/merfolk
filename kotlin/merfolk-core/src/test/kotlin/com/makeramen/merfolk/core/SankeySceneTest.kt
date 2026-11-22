@@ -150,6 +150,20 @@ class SankeySceneTest {
     }
 
     @Test
+    fun theRelaxationIsChargedAndAWorkBudgetStopsIt() {
+        // A star: d3 re-sorts the hub's 500 links after each leaf moves, work the links alone do not count.
+        val source = StringBuilder("sankey\n")
+        for (i in 0 until 500) source.append("Hub,T").append(i).append(',').append(i % 7 + 1).append('\n')
+        val model = assertNotNull(Merfolk().parse(source.toString()).model)
+        val whole = Control()
+        assertNotNull(Merfolk().scene(model, TestTextMeasurer(), control = whole).scene)
+        assertEquals(WHOLE_STAR_UNITS, whole.workUsed)
+        val cut = Control(workBudget = 100_000)
+        assertNull(Merfolk().scene(model, TestTextMeasurer(), control = cut).scene)
+        assertEquals(StopReason.WORK_BUDGET, cut.stopReason)
+    }
+
+    @Test
     fun valuesThatAreNotNumbersStillDraw() {
         // Every value 0, NaN or infinite: d3's arithmetic gives no numbers; merfolk lays them out as 0.
         for (source in listOf("sankey\nA,B,0\n", "sankey\nA,B,abc\nB,C,1e400\n")) {
@@ -157,5 +171,10 @@ class SankeySceneTest {
             assertTrue(s.width.isFinite() && s.height.isFinite() && s.width > 0.0, source)
             assertTrue(s.elements.isNotEmpty(), source)
         }
+    }
+
+    private companion object {
+        /** The star's units, the same in Swift. */
+        const val WHOLE_STAR_UNITS = 1_519_030L
     }
 }

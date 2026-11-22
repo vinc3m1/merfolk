@@ -21,6 +21,11 @@ import com.makeramen.merfolk.core.layout.pele.StableSort
 // not finite is laid out as 0; with one column the column step is 0 (d3 divides by zero); a scale
 // (`ky`) that is not finite (every value 0) is 0. Circular links (d3 throws `circular link`) never get
 // here: the scene leaves out each link that would close a loop first.
+//
+// Work: d3 sorts the link lists of a node's neighbours after every move, so the relaxation's cost
+// grows with the squares of the degrees, not with the links. Each sort charges [control] the length
+// of the list it sorts, plus one, after each node's reordering and each column's; when the charge
+// fails, the layout stops where it is and [run] says so.
 
 internal class SankeyLayout(
     /** The number of nodes. */
@@ -37,6 +42,8 @@ internal class SankeyLayout(
     private val y0: Double,
     private val x1: Double,
     private val y1: Double,
+    /** Charged as the relaxation sorts; null charges nothing. */
+    private val control: Control? = null,
 ) {
     private val m = linkSource.size
     private val value = DoubleArray(m) { k -> if (linkValue[k].isNaN() || linkValue[k].isInfinite()) 0.0 else linkValue[k] }
@@ -65,6 +72,10 @@ internal class SankeyLayout(
 
     private var py = dy
 
+    /** Units sorted since the last charge, and whether a charge has failed. */
+    private var pending = 0L
+    private var stopped = false
+
     init {
         // computeNodeLinks.
         val outCount = IntArray(n)
@@ -83,13 +94,28 @@ internal class SankeyLayout(
         }
     }
 
-    /** Runs d3's `sankey()`: values, depths, heights, columns, breadths, link breadths. */
-    fun run() {
+    /**
+     * Runs d3's `sankey()`: values, depths, heights, columns, breadths, link breadths. False when
+     * [control] said stop, leaving the layout unfinished.
+     */
+    fun run(): Boolean {
         computeNodeValues()
         computeNodeDepths()
         computeNodeHeights()
         computeNodeBreadths()
+        if (stopped) return false
         computeLinkBreadths()
+        return true
+    }
+
+    /** Charges the units sorted since the last charge; false once a charge has failed. */
+    private fun charge(): Boolean {
+        if (stopped) return false
+        val c = control ?: return true
+        val units = pending
+        pending = 0L
+        if (!c.charge(units)) stopped = true
+        return !stopped
     }
 
     private fun computeNodeValues() {
@@ -196,10 +222,13 @@ internal class SankeyLayout(
         for (c in columns) if (c.size > longest) longest = c.size
         py = jsMin(dy, (y1 - y0) / (longest - 1).toDouble())
         initializeNodeBreadths()
+        if (!charge()) return
         for (i in 0 until ITERATIONS) {
+            if (stopped) return
             val alpha = ALPHA[i]
             val beta = jsMax(1.0 - alpha, (i + 1).toDouble() / ITERATIONS.toDouble())
             relaxRightToLeft(alpha, beta)
+            if (stopped) return
             relaxLeftToRight(alpha, beta)
         }
     }
@@ -232,6 +261,7 @@ internal class SankeyLayout(
                 ny1[i] += y * (j + 1).toDouble()
             }
             reorderLinks(nodes)
+            if (!charge()) return
         }
     }
 
@@ -253,9 +283,11 @@ internal class SankeyLayout(
                 ny0[target] += d
                 ny1[target] += d
                 reorderNodeLinks(target)
+                if (!charge()) return
             }
             sortByBreadth(column)
             resolveCollisions(column, beta)
+            if (!charge()) return
         }
     }
 
@@ -277,9 +309,11 @@ internal class SankeyLayout(
                 ny0[source] += d
                 ny1[source] += d
                 reorderNodeLinks(source)
+                if (!charge()) return
             }
             sortByBreadth(column)
             resolveCollisions(column, beta)
+            if (!charge()) return
         }
     }
 
@@ -390,10 +424,12 @@ internal class SankeyLayout(
     private val byBreadth = IntCompare { a, b -> order(ny0[a] - ny0[b], 0) }
 
     private fun sortBy(list: IntArray, cmp: IntCompare) {
+        pending += list.size.toLong() + 1L
         StableSort.sort(list, 0, list.size, cmp)
     }
 
     private fun sortByBreadth(column: IntArray) {
+        pending += column.size.toLong() + 1L
         StableSort.sort(column, 0, column.size, byBreadth)
     }
 

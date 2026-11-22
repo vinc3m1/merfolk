@@ -189,8 +189,11 @@ internal object SankeyScene {
         }
     }
 
-    /** The layout of [model]'s kept links in a [width] × [height] extent with node gap [padding]. */
-    private fun layout(model: SankeyModel, kept: BooleanArray, width: Double, height: Double, padding: Double): Laid {
+    /**
+     * The layout of [model]'s kept links in a [width] × [height] extent with node gap [padding],
+     * charging [control] as it sorts; null when [control] says stop.
+     */
+    private fun layout(model: SankeyModel, kept: BooleanArray, width: Double, height: Double, padding: Double, control: Control): Laid? {
         var count = 0
         for (b in kept) if (b) count++
         val src = IntArray(count)
@@ -208,8 +211,8 @@ internal object SankeyScene {
             j++
         }
         val s = model.settings
-        val layout = SankeyLayout(model.nodes.size, src, tgt, value, s.alignment, s.nodeWidth, padding, 0.0, 0.0, width, height)
-        layout.run()
+        val layout = SankeyLayout(model.nodes.size, src, tgt, value, s.alignment, s.nodeWidth, padding, 0.0, 0.0, width, height, control)
+        if (!layout.run()) return null
         return Laid(layout, index)
     }
 
@@ -268,7 +271,7 @@ internal object SankeyScene {
         val n = model.nodes.size
         if (!control.charge(n.toLong() + model.links.size.toLong() * SankeyLayout.ITERATIONS + 8)) return null
         val padding = s.nodePadding + (if (s.showValues) VALUE_PADDING else 0.0)
-        var laid = layout(model, kept, s.width, s.height, padding)
+        var laid = layout(model, kept, s.width, s.height, padding, control) ?: return null
         var l = laid.layout
         var central = centralLayer(l, n)
         val texts = ArrayList<String>(n)
@@ -287,7 +290,8 @@ internal object SankeyScene {
         if (policy == LayoutPolicy.ADAPTIVE && budget != Double.POSITIVE_INFINITY && authoredWidth > budget && n > 0) {
             val w = viewport.widthClass.floor
             val again = BooleanArray(1)
-            val fit = fit(model, kept, measurer, texts, w, padding, again)
+            val fit = fit(model, kept, measurer, texts, w, padding, again, control)
+            if (control.stopReason != null) return null
             if (again[0]) rounds++
             if (fit != null) {
                 laid = fit.laid
@@ -553,7 +557,7 @@ internal object SankeyScene {
      * next column (the last column's before the canvas's edge, the chart's extent narrowed to leave it
      * as much), the node gap as tall as the tallest label and the chart tall enough for the gaps to take
      * at most half of its most crowded column. Null when the room is under [MIN_ROOM] or a label does
-     * not fit it.
+     * not fit it, or when [control] says stop.
      */
     private fun fit(
         model: SankeyModel,
@@ -563,11 +567,12 @@ internal object SankeyScene {
         width: Double,
         padding: Double,
         measuredAgain: BooleanArray,
+        control: Control,
     ): Fit? {
         val s = model.settings
         val n = model.nodes.size
         // The number of columns depends only on the links: a first layout gives it.
-        val first = layout(model, kept, width, s.height, padding).layout
+        val first = (layout(model, kept, width, s.height, padding, control) ?: return null).layout
         val columns = first.columns.size
         // Every label right of its column, the last column's past the chart, all rooms the same: the
         // chart's extent leaves the last column's labels as much room as a gap leaves the others.
@@ -590,7 +595,7 @@ internal object SankeyScene {
         for (c in first.columns) if (c.size > crowded) crowded = c.size
         val needed = 2.0 * (crowded - 1).toDouble() * fittedPadding
         val height = if (needed > s.height) needed else s.height
-        return Fit(layout(model, kept, extent, height, fittedPadding), requests, measured)
+        return Fit(layout(model, kept, extent, height, fittedPadding, control) ?: return null, requests, measured)
     }
 
     /**

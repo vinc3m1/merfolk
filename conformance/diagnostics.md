@@ -19,6 +19,7 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-11-22T02:11-08:00 (edge data is read with the shape data reader, so `MF2004` for edge data covers what that reader does not read, and numbers merfolk cannot write back as JavaScript does)
 - **Revised**: 2026-11-22T02:15-08:00 (edge data on a vertex that is not its statement's first is applied; `MF2003` only for a link to or from the id)
 - **Revised**: 2026-11-22T03:20-08:00 (diagram families: `MF1001` names a diagram type merfolk does not parse yet; new `MF3009` and `MF3010` for the sequence, class and ER limits; ranges reserved for each family's own codes; `MF2008` for a directive's `config` that Mermaid moves to a key that is not a config key)
+- **Revised**: 2026-11-22T04:45-08:00 (entity relationship diagrams: the ER section below; the family reports shared codes only, `MF1400` to `MF4499` stay free)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Diagnostics.swift`, with the same constants in lower camel case (`NOT_A_FLOWCHART` is `.notAFlowchart`).
 
 ## Severity by mode
@@ -92,3 +93,17 @@ The codes above are shared by every family: a sequence, state, class or ER parse
 | ER | `MF1400` to `MF1499` | `MF2400` to `MF2499` | `MF3400` to `MF3499` | `MF4400` to `MF4499` |
 
 The severities by mode follow the shared rows: a family's `MF1xxx` and `MF2001`-like codes are strict-mode errors and lenient warnings, and so on; a family code with other rules says so in its row.
+
+### Entity relationship diagrams
+
+The ER parser (`ErParser.kt`, `ErParser.swift`, on Mermaid 12.2.0's `erDiagram.jison` and `ErDB`) has no codes of its own: every problem is one of the shared codes, with messages of its own. Strict mode accepts and rejects what Mermaid does (agreement on all 671 `mermaid-er` fixtures and on 13,000 generated sources, with no exception); lenient mode skips the bad statement (to the end of its attribute block, else through its line break) and goes on.
+
+| Code | When, in an ER diagram |
+|---|---|
+| `MF1003` | A token the grammar does not allow there. Messages name what was expected: `Expected ':' and a label after the relationship, found a line break`, `Expected '--' or '..' after the cardinality, …`, `Expected a cardinality such as '\|{' or 'o{', …`, `Expected an attribute name after the type, …`, `Expected a key (PK, FK or UK) after ',', …`, `Expected ']' after the alias, …`, `Expected a line break or ';' after the styles, …`, `Expected 'erDiagram', found 'erDiagramX'` (Mermaid's detector takes a longer word, its lexer does not); a cardinality word, `to`, `end`, `class`, `style` or `subgraph` where a name goes: `'one' is a keyword and cannot be an entity name`; `'end' closes no subgraph`. With white space at the end of a `classDef` or `style` line, which takes the line break with it in Mermaid's style lexer: `White space at the end of a 'classDef' line joins the next line to it, which Mermaid then rejects; remove it`, over that white space (`MF1004` when the next line has a character the style lexer has no rule for). |
+| `MF1004` | `Unrecognized text 'x'`: a character Mermaid's lexer gives no rule of its own (`;` outside a style statement, `(`, `@`, a lone `}`), or one its style lexer has no rule for (`(` in `fill:rgb(1,2,3)`, which Mermaid rejects with a lexical error). |
+| `MF1005` | `An attribute block is not closed with '}'`, `A subgraph is not closed with 'end'`, `An accessibility description is not closed with '}'`, `A quoted text is not closed with '"'`. Lenient mode keeps a subgraph's statements without the subgraph. |
+| `MF2008` | A key under `er:` in the frontmatter `config:` or a directive (merfolk draws with none of them yet). |
+| `MF3002`, `MF3003`, `MF3010` | Entities past `maxNodes` (`More than <limit> entities`), relationships past `maxEdges` (`… relationships`), attributes past `maxMembers` in all (`… attributes`). The statement that would go over is not applied. |
+| `MF3007`, `MF3008` | A `subgraph` nested past `maxSubgraphDepth`; an `end` past `maxSubgraphs` subgraphs (each `end` counts, as Mermaid adds a subgraph for each, even with an id it has). |
+| `MF4002` | A `classDef` or `style` declaration of a property merfolk draws with a value it cannot use, as for flowcharts. |

@@ -34,6 +34,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-22T02:11-08:00 (edge data read with the shape data reader, numbers written back as JavaScript's `String()`: parser choice 18, the `edge-data-yaml` fixture; both languages)
 - **Revised**: 2026-11-22T02:15-08:00 (edge data on any vertex of a statement, as Mermaid's grammar allows: parser choices 18 and 20, three `flowchart-parse` fixtures; both languages)
 - **Revised**: 2026-11-22T03:50-08:00 (diagram families: Mermaid's detectType picks the family; the `diagram-family` fixtures; per-family `model.json`, `stream.json` ids and `mermaidDb` hooks; the `mermaid-sequence`, `mermaid-state`, `mermaid-class` and `mermaid-er` corpora, pending with the category `unsupported-family`; the `maxMessages` and `maxMembers` limits; new statement kinds; both languages. See [the families design](../docs/design/2026-11-22-diagram-families.md))
+- **Revised**: 2026-11-22T04:55-08:00 (entity relationship diagrams: the ER family parses, lays out and draws in both languages; `mermaid-er` agrees on all 671 fixtures; new fixture folders `er-parse`, `er-scene` and `er-stream`; the ER `model.json` and `mermaidDb` comparison. See [the ER design](../docs/design/2026-11-22-er-diagrams.md))
 
 ## Running
 
@@ -311,6 +312,22 @@ The accepted fixtures of `flowchart-shapes`, some of `flowchart-parse` and of `f
 
 There is no CI job for the oracle: the recorded verdicts and databases are in the corpus, so CI checks merfolk against them on every run, and re-recording needs Node and Mermaid (`tools/oracle/README.md`; `verify.mjs` re-records and fails on any change).
 
+### The ER corpus
+
+`mermaid-er` holds 671 sources (Mermaid accepts 634 and rejects 37). Since 2026-11-22 every one agrees in both languages (`agree` 671), with no marker and no `mermaidException`. `ErConformance.compareDb` (Kotlin and Swift) compares the strict `ErModel` with `mermaid-db.json`, after turning Mermaid's entity placeholders back into `#name;` in every string:
+
+| merfolk | Mermaid | Rule |
+|---|---|---|
+| `direction` | `direction` | equal |
+| entities, in order | `entities`, in order | same count; `name` equal (UTF-16), `label` equal to the name, `labelType` `markdown`; `alias` (`""` for none); `cssClasses` is `default` and then `classes`; `cssStyles` is `styles`; attributes in order, each `type`, `name`, `keys` and `comment` equal |
+| relationships, in order | `relationships`, in order | `entityA`, `entityB` (names, or a subgraph's id), `roleA` is `role`, `cardA`, `cardB`, `relType` `IDENTIFYING` exactly when `identifying` |
+| subgraphs, in order | `subgraphs`, in order | `id`, `title`, `labelType` `markdown`, `dir` is `direction`, `nodes` is `members` (in order), `classes`, `cssStyles` |
+| `classDefs` | `classDefs` | same count, in order; `id`, `styles`, `textStyles` equal |
+| `accTitle`, `accDescr` | `accTitle`, `accDescr` | equal; Mermaid's `title` must be absent (the ER grammar has none) |
+| nothing | any other key | must be absent |
+
+A difference in a string with `<`, `>` or `&` on either side is `html-label`, as for flowcharts.
+
 ### Attribution
 
 The sources in `fixtures/mermaid-flowchart/` are taken from [mermaid-js/mermaid](https://github.com/mermaid-js/mermaid) at tag `mermaid@12.2.0` (commit `1fb7869`), MIT licence, Copyright (c) 2014 - 2022 Knut Sveidqvist. Pele's docs corpus ([obsidianmd/pele](https://github.com/obsidianmd/pele) at `3a2f075`, MIT licence, Copyright (c) 2026 kepano) was also harvested, but every entry is a copy of a Mermaid docs example, so none appears under its own name. `mermaid-db.json` files are Mermaid's output on those sources.
@@ -544,6 +561,17 @@ The session is `StreamingSession.kt` / `StreamingSession.swift` (preview tier); 
 8. **Estimate.** Counts and direction only, with neo-lite's metrics: one-line rectangles at the minimum width (152 × 41.5), `1 + (nodes − 1) / 6` nodes side by side, ranks 48 apart plus 17.5 (TB, BT) or 60 (LR, RL) times the share of labelled edges, nodes 40 apart, padding 8 (the spacings are the layout's, so they followed it to Pele's values); fitted to a width by scaling down, never up. Zero when there is nothing to draw. For a bounded width (and in the views, for their width class when they adapt) the guess climbs the planner's ladder (phone fit, choice 3) with nothing measured, each rung only when the one before is wider than the class's budget at 11 points: tight spacing (nodes 20 apart, ranks 36); node labels narrower than 120, as wrapping makes them, just enough to come 2 points under the budget but not below 70 (5 ems); for an `LR` or `RL` top level the planner may turn (`LayoutFlowchart.ownDirectionFollowsTop`), running down (`TB`, `BT`) with tight spacing, then narrower. If nothing fits, the narrowest guess across. So a placeholder is about the shape the view will draw, and a list row jumps less when the diagram arrives (revised 2026-11-22).
 9. **Subgraphs.** A `subgraph` line and the complete statements inside it are drawn as they arrive; the cluster is drawn once its `end` is complete (subgraph choice 1). Until then the cut text has an unclosed subgraph, so the cut parse keeps its contents without a cluster (subgraph choice 8) and its `MF1005` is held back. Showing the cluster open instead was rejected: Mermaid numbers made-up ids in closing order, so an open outer block drawn as closed would take `subGraph0` and lose it to an inner block that closes first. Closing order never changes as a stream grows, so no id is renumbered and ids only grow, with one exception from subgraph choice 5: a node whose id a later subgraph takes is drawn as that node until the subgraph's `end`, and then as the cluster (`node:S` goes, `cluster:S` comes). The no-parse answer of choice 2 also parses when the new text has a character that is not a word character right after `end`, since that can complete an `end` without a separator.
 10. **Swift specifics.** The session compares, measures and cuts text by UTF-16 code units, on `[UInt16]` copies, never by Swift's `String ==` or `count`. `StreamStep` is an enum (`.unchanged`, `.render(request)`) and `StreamRequest` a value type. `Control(isCancelled:)` takes a `@Sendable` closure, so a view passes `{ Task.isCancelled }`; `cancel()` and the counters sit behind a lock, so any thread may call or read them. Work units are `Int` (Kotlin's `Long`) and match Kotlin's on every corpus source.
+
+## Entity relationship diagrams
+
+The ER family (`ErLexer`, `ErParser`, `ErModel`, `SceneEr` and `ErFamily` in each language, the same line by line) is described in [the ER design](../docs/design/2026-11-22-er-diagrams.md), which records the choices made where Mermaid and Pele were open. Its fixtures:
+
+- `mermaid-er/` (671, harvested; see [the ER corpus](#the-er-corpus));
+- `er-parse/` (28): every cardinality symbol and word, identifying and non-identifying forms, attributes, aliases, classes and styles, direction, subgraphs and their member lists, accessibility, statements without separators, names (quoted, numbers, entity codes), each kind of rejection with its lenient recovery, and the limits. Each has Mermaid's verdict, and the accepted ones its database (`mermaidDb`); the limit fixtures have a `mermaidException`, as Mermaid has none of these limits;
+- `er-scene/` (8): the scene under the test measurer (attribute tables, every marker, self-relationships, subgraphs, styles, aliases and generics, accessibility, an empty diagram);
+- `er-stream/` (3): streaming every prefix (an attribute block draws once its line ends), a direction that arrives later, and a subgraph.
+
+`model.json` for an ER model is `{"type": "er", "direction", "entities", "relationships"}`, plus `subgraphs`, `classDefs`, `accTitle`, `accDescr`, `title` and `themeVariables` when set. Each entity: `name`, `elementId` (`node:` + name), `alias` when set, `attributes` (each `type`, `name`, and `keys` and `comment` when set), `classes` and `styles` when set, `range`. Each relationship: `elementId` (`edge:A--B#n`), `entityA`, `entityB`, `role`, `cardA`, `cardB` (Mermaid's names), `identifying`, `range`. Each subgraph: `id`, `elementId` (`cluster:` + id), `title`, `members`, `direction` (or `null`), `classes` and `styles` when set, `range`. The `stream.json` ids are the scene's elements: the entities drawn (not one whose name a subgraph took), the relationships, then each subgraph id once.
 
 ## Not here yet
 

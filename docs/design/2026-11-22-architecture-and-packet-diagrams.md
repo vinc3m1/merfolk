@@ -4,6 +4,7 @@ How merfolk parses, lays out and draws Mermaid's architecture diagrams (`archite
 
 - **Date**: 2026-11-22T13:45-08:00
 - **Status**: built in both cores; strict mode agrees with Mermaid 12.2.0 on all 78 harvested architecture and 29 harvested packet sources, and on 13,000 generated ones.
+- **Revised**: 2026-11-22T14:25-08:00 (review fixes: an open `accDescr {` block holds back what follows while streaming, choice 7; the narrower packet rows keep every field past Mermaid's row cap, choice 6; which `themeVariables.packet` keys a source can set, choice 5)
 
 ## What is read
 

@@ -1,0 +1,12 @@
+{
+  "description": "A `%%` comment right after U+2028 is a comment: JavaScript's multiline `^` starts a line there, and the comment runs on over U+2028 to the next newline (the class differential found merfolk lexing it).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk, minimised from a class differential finding",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

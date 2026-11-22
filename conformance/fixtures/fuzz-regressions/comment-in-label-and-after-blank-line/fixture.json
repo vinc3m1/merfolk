@@ -1,0 +1,12 @@
+{
+  "description": "A comment after U+2028 ends a relation label there, and the blank line before an indented comment is removed with it, as Mermaid's cleanupComments matches white space across lines (the class differential found both).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk, minimised from a class differential finding",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

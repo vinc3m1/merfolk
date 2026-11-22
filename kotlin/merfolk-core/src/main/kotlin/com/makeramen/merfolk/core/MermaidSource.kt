@@ -8,7 +8,7 @@ package com.makeramen.merfolk.core
  * Steps, as `mermaid.parse` does them: line endings become `\n`; frontmatter at the start and
  * every `%%{ … }%%` directive, wherever it starts, are cut out ([matchDirective]; the parser reads
  * them with [ConfigReader]); then lines that start with `%%` plus at least one more character, not
- * `{`, are comments and are removed with their newline; leading white space is trimmed; the last `;` of a `style` or `classDef` line with a `#`
+ * `{`, are comments and are removed with their newline (and any blank lines before them); leading white space is trimmed; the last `;` of a `style` or `classDef` line with a `#`
  * colour is dropped (Mermaid's encodeEntities, [styleSemicolons]); and one `\n` is appended, as
  * Mermaid does before lexing.
  *
@@ -95,8 +95,11 @@ internal class MermaidSource(private val original: String) {
             pos = match[0]
         }
 
-        // 3. What is left, then Mermaid's cleanupComments on it: a line that starts with `%%` and at
-        // least one more character, not `{`, is removed with its newline.
+        // 3. What is left, then Mermaid's cleanupComments on it, `/^\s*%%(?!{)[^\n]+\n?/gm`: from a line
+        // start (the start, or after `\n`, `\r`, U+2028 or U+2029, as JavaScript's multiline `^` takes
+        // them), white space (newlines too), `%%`, at least one more character, not `{`, to the next
+        // `\n` (U+2028 and U+2029 do not end it), and that `\n`, are removed. A blank line before a
+        // comment goes with it, as the white space matches across it.
         val kept = StringBuilder(n)
         val keptNorm = IntArray(n + 1)
         var c0 = 0
@@ -117,17 +120,20 @@ internal class MermaidSource(private val original: String) {
         while (pos < m) {
             val lineStart = pos
             var q = pos
-            while (q < m && kept[q] != '\n' && CharClasses.isJsSpace(kept[q])) q++
-            var lineEnd = q
-            while (lineEnd < m && kept[lineEnd] != '\n') lineEnd++
+            while (q < m && CharClasses.isJsSpace(kept[q])) q++
             if (startsWith(kept, "%%", q) && q + 2 < m && kept[q + 2] != '\n' && kept[q + 2] != '{') {
+                var lineEnd = q + 2
+                while (lineEnd < m && kept[lineEnd] != '\n') lineEnd++
                 val end = if (lineEnd < m) lineEnd + 1 else m
                 removed.add(lineStart)
                 removed.add(end)
                 pos = end
                 continue
             }
-            pos = if (lineEnd < m) lineEnd + 1 else m
+            // Every line start up to q reaches the same q and fails too: the next try is a line start after it.
+            var next = if (q > pos) q + 1 else pos + 1
+            while (next < m && !CharClasses.isDotLineEnd(kept[next - 1])) next++
+            pos = next
         }
 
         // 4. Copy the rest, trimming leading white space, then append "\n".

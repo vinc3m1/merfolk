@@ -1,0 +1,48 @@
+{
+  "model": {
+    "classes": [
+      {
+        "elementId": "class:Cls",
+        "id": "Cls",
+        "label": "Cls",
+        "range": {
+          "end": 31,
+          "endColumn": 10,
+          "endLine": 3,
+          "start": 28,
+          "startColumn": 7,
+          "startLine": 3
+        }
+      }
+    ],
+    "direction": "TB",
+    "relations": [],
+    "type": "class"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 22,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 33,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 22,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    }
+  ]
+}

@@ -181,6 +181,7 @@ final class DemoModel: ObservableObject {
         case .pinnedColumn: "task names pinned on the left"
         case .stackTasks: "tasks stacked"
         case .fitChart: "chart fitted to the width"
+        case .stackColumns: "columns stacked"
         }
     }
 

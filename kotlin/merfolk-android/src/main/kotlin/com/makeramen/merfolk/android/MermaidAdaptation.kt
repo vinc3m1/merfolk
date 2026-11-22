@@ -64,6 +64,9 @@ public enum class MermaidAdaptationKind(public val id: String) {
 
     /** A quadrant chart drawn as wide as the view, its plot square and its labels wrapped. */
     FitChart("fitChart"),
+
+    /** A kanban board's columns folded into rows as wide as the view: on a phone, one column after another. */
+    StackColumns("stackColumns"),
     ;
 
     public companion object {

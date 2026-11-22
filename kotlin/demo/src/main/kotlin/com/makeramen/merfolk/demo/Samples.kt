@@ -472,6 +472,64 @@ object Samples {
         ),
     )
 
+    /**
+     * A kanban board (Mermaid's row of columns; one column after another on a phone) and a requirement
+     * diagram (Pele's layout of Mermaid's requirement boxes). Shown after [charts]; not in [all], which
+     * the list screen's rows and the tests index.
+     */
+    val boards: List<Sample> = listOf(
+        Sample(
+            "kanban", "Kanban board: columns, tickets, assignees and priorities",
+            """
+            kanban
+              todo[Todo]
+                docs[Create documentation]
+                blog[Write the blog post about the new diagram]@{ assigned: 'knsv' }
+              doing[In progress]
+                renderer[Draw the board on phones]@{ ticket: MC-2038, assigned: 'K.Sveidqvist', priority: 'High' }
+              review[Ready for review]
+                grammar[Design grammar]@{ priority: 'Very Low', assigned: 'knsv' }
+              done[Done]
+                db[Update DB function]@{ ticket: MC-2037, assigned: knsv, priority: 'Very High' }
+                tests[Create parsing tests]
+            """.trimIndent(),
+        ),
+        Sample(
+            "requirement", "Requirement diagram: requirements, elements and relationships",
+            """
+            requirementDiagram
+
+              requirement test_req {
+              id: 1
+              text: the test text.
+              risk: high
+              verifymethod: test
+              }
+
+              functionalRequirement test_req2 {
+              id: 1.1
+              text: the second test text.
+              risk: low
+              verifymethod: inspection
+              }
+
+              element test_entity {
+              type: simulation
+              }
+
+              element test_entity2 {
+              type: word doc
+              docRef: reqs/test_entity
+              }
+
+              test_entity - satisfies -> test_req2
+              test_req - traces -> test_req2
+              test_req - contains -> test_entity2
+              test_req <- copies - test_entity2
+            """.trimIndent(),
+        ),
+    )
+
     /** Typed out character by character by the demo's Stream button. */
     val streaming: Sample = Sample(
         "stream", "Streaming: typed out as a chat reply would arrive",

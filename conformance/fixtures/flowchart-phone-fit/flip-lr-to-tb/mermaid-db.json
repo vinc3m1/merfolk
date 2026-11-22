@@ -1,0 +1,138 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_B_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "L_C_D_0",
+      "label": "yes",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "E",
+      "id": "L_D_E_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "D",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "F",
+      "id": "L_E_F_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "E",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "G",
+      "id": "L_C_G_0",
+      "label": "no",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "B",
+      "id": "L_G_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "G",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "H",
+      "id": "L_F_H_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "F",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "Write the code",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "B",
+      "label": "Open a pull request",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "C",
+      "label": "Review passes?",
+      "labelType": "text",
+      "shape": "diamond"
+    },
+    {
+      "id": "D",
+      "label": "Merge to main",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "E",
+      "label": "Build the release",
+      "labelType": "text",
+      "shape": "stadium"
+    },
+    {
+      "id": "F",
+      "label": "Ship to the store",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "G",
+      "label": "Fix the comments",
+      "labelType": "text",
+      "shape": "round"
+    },
+    {
+      "id": "H",
+      "label": "Done",
+      "labelType": "text",
+      "shape": "circle"
+    }
+  ]
+}

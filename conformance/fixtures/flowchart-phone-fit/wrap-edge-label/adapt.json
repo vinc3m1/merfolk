@@ -1,0 +1,184 @@
+[
+  {
+    "layout": {
+      "clusters": [],
+      "edges": [
+        {
+          "axes": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "id": "edge:A->B#0",
+          "label": {
+            "height": 87.500,
+            "width": 87.800,
+            "x": 147.108,
+            "y": 10.000
+          },
+          "loop": null,
+          "loopSideways": false,
+          "points": [
+            {
+              "x": 132.358,
+              "y": 53.750
+            },
+            {
+              "x": 145.108,
+              "y": 53.750
+            },
+            {
+              "x": 236.908,
+              "y": 53.750
+            },
+            {
+              "x": 260.158,
+              "y": 53.750
+            }
+          ],
+          "sides": [
+            1,
+            3
+          ]
+        }
+      ],
+      "height": 108.000,
+      "nodes": [
+        {
+          "centerX": 70.179,
+          "centerY": 53.750,
+          "height": 41.500,
+          "id": "node:A",
+          "width": 124.358
+        },
+        {
+          "centerX": 322.336,
+          "centerY": 53.750,
+          "height": 41.500,
+          "id": "node:B",
+          "width": 124.358
+        }
+      ],
+      "width": 393.000
+    },
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "node:A",
+      "node:B",
+      "edge:A->B#0"
+    ],
+    "report": {
+      "adaptations": [
+        "compactSpacing",
+        "wrapLabels"
+      ],
+      "decision": {
+        "flipped": false
+      },
+      "direction": "LR",
+      "fitTextSize": 11.399,
+      "fits": true,
+      "layouts": 4,
+      "measureRounds": 2,
+      "measurerFallback": false,
+      "wrapWidth": 92.358,
+      "wrappedLabels": 1
+    },
+    "streaming": false,
+    "widthClass": "w320"
+  },
+  {
+    "layout": {
+      "clusters": [],
+      "edges": [
+        {
+          "axes": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "id": "edge:A->B#0",
+          "label": {
+            "height": 52.500,
+            "width": 134.000,
+            "x": 174.750,
+            "y": 10.000
+          },
+          "loop": null,
+          "loopSideways": false,
+          "points": [
+            {
+              "x": 160.000,
+              "y": 36.250
+            },
+            {
+              "x": 172.750,
+              "y": 36.250
+            },
+            {
+              "x": 310.750,
+              "y": 36.250
+            },
+            {
+              "x": 334.000,
+              "y": 36.250
+            }
+          ],
+          "sides": [
+            1,
+            3
+          ]
+        }
+      ],
+      "height": 73.000,
+      "nodes": [
+        {
+          "centerX": 84.000,
+          "centerY": 36.250,
+          "height": 41.500,
+          "id": "node:A",
+          "width": 152.000
+        },
+        {
+          "centerX": 410.000,
+          "centerY": 36.250,
+          "height": 41.500,
+          "id": "node:B",
+          "width": 152.000
+        }
+      ],
+      "width": 494.000
+    },
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "node:A",
+      "node:B",
+      "edge:A->B#0"
+    ],
+    "report": {
+      "adaptations": [
+        "compactSpacing",
+        "wrapLabels"
+      ],
+      "decision": {
+        "flipped": false
+      },
+      "direction": "LR",
+      "fitTextSize": 11.336,
+      "fits": true,
+      "layouts": 4,
+      "measureRounds": 2,
+      "measurerFallback": false,
+      "wrapWidth": 138.891,
+      "wrappedLabels": 1
+    },
+    "streaming": false,
+    "widthClass": "w400"
+  }
+]

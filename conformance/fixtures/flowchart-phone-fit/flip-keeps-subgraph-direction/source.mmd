@@ -1,0 +1,11 @@
+flowchart LR
+  start([Start]) --> plain
+  subgraph plain [Plain group]
+    a[First step] --> b[Second step]
+  end
+  subgraph own [Own direction]
+    direction LR
+    c[Third step] --> d[Fourth step]
+  end
+  plain --> own
+  own --> done((Done))

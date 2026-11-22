@@ -40,6 +40,9 @@ enum FlowchartGenerator {
         "%%{init: {'themeVariables': {'lineColor': 'tomato'}, 'markdownAutoWrap': false}}%%\n", "%%{init: {bad json}}%%\n",
         "%%{init: {\"flowchart\": {\"wrappingWidth\": 40, \"rankSpacing\": 200}}}%%\n",
         "---\nconfig:\n  pie:\n    donutHole: 0.4\n    legendPosition: left\n    highlightSlice: Dogs\n  themeVariables:\n    pieOpacity: \"0.5\"\n---\n",
+        // XY charts millions of millions wide or tall with their bar values: no endless size search.
+        "---\nconfig:\n  xyChart:\n    width: 100000000000000000000\n    showDataLabel: true\n---\n",
+        "%%{init: {\"xyChart\": {\"height\": 1e300, \"showDataLabel\": true, \"showDataLabelOutsideBar\": true}}}%%\n",
     ]
     private static let headers = ["flowchart", "graph", "flowchart", "graph", "flowchart", "Flowchart", "GRAPH", "flowchart-elk", "sequenceDiagram", ""]
     private static let directions = ["TD", "TB", "BT", "LR", "RL", "TD", "LR", "", "XY", "td", "\tLR", " TB", "TD;"]

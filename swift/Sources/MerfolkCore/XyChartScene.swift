@@ -982,9 +982,12 @@ enum XyChartScene {
 
     /// Mermaid's `while (!fits(f) && f > 0) f -= 1`. The steps that keep f at 1 or more are exact (a
     /// double from 1 to 2^53 less a whole number is exact), so they are found by halving rather than
-    /// one at a time; the last ones are taken one at a time, as Mermaid takes them.
+    /// one at a time; the last ones are taken one at a time, as Mermaid takes them. From 9e15 up
+    /// (a chart millions of millions wide, or an infinite size) Mermaid's loop never ends, since
+    /// f - 1 is f or nearly so; merfolk draws no values there (NaN, which `drawDataLabels` skips).
     private static func stepDown(_ start: Double, _ fits: (Double) -> Bool) -> Double {
         if !(start > 0.0) || fits(start) { return start }
+        if !(start < 9.0e15) { return Double.nan }
         var f = start
         if start >= 2.0 && start < 9.0e15 {
             // start - i for i in 1...k is at least 1; find the first that fits, if any does.

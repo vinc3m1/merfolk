@@ -1,0 +1,17 @@
+{
+  "description": "Sankey diagram of an Apple-style financial flow (product lines into Revenue, through Cost of Revenue, Gross Profit, Op Expenses/Profit, Tax, Net Profit) exercising the full set of sankey config options: explicit width/height, outlined label style, showValues, a $/B prefix/suffix, and per-node custom colors.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sankey/pr-check/should-render-complete-financial-flow-with-custom-colors.mmd (frontmatter's config kept, its test metadata removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

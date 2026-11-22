@@ -1,0 +1,31 @@
+{
+  "config": {
+    "height": 400,
+    "labelStyle": "legacy",
+    "linkColor": "gradient",
+    "nodeAlignment": "justify",
+    "nodePadding": 12,
+    "nodeWidth": 10,
+    "prefix": "",
+    "showValues": true,
+    "suffix": "",
+    "useMaxWidth": true,
+    "width": 600
+  },
+  "diagramType": "sankey",
+  "links": [
+    {
+      "source": "sourceNode",
+      "target": "targetNode",
+      "value": "10"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "sourceNode"
+    },
+    {
+      "id": "targetNode"
+    }
+  ]
+}

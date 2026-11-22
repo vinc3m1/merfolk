@@ -1,0 +1,134 @@
+{
+  "config": {
+    "height": 500,
+    "labelStyle": "default",
+    "linkColor": "gradient",
+    "nodeAlignment": "left",
+    "nodeColors": {
+      "Cost of Revenue": "#ff3b30",
+      "Gross Profit": "#34c759",
+      "Mac": "#6e6e73",
+      "Net Profit": "#34c759",
+      "Op Expenses": "#ff3b30",
+      "Op Profit": "#34c759",
+      "Products": "#6e6e73",
+      "Revenue": "#424245",
+      "Services": "#6e6e73",
+      "Tax": "#ff3b30",
+      "Wearables": "#6e6e73",
+      "iPad": "#6e6e73",
+      "iPhone": "#6e6e73"
+    },
+    "nodePadding": 12,
+    "nodeWidth": 10,
+    "prefix": "$",
+    "showValues": true,
+    "suffix": "B",
+    "useMaxWidth": true,
+    "width": 800
+  },
+  "diagramType": "sankey",
+  "links": [
+    {
+      "source": "iPhone",
+      "target": "Products",
+      "value": "205"
+    },
+    {
+      "source": "Mac",
+      "target": "Products",
+      "value": "40"
+    },
+    {
+      "source": "iPad",
+      "target": "Products",
+      "value": "29"
+    },
+    {
+      "source": "Wearables",
+      "target": "Products",
+      "value": "41"
+    },
+    {
+      "source": "Products",
+      "target": "Revenue",
+      "value": "315"
+    },
+    {
+      "source": "Services",
+      "target": "Revenue",
+      "value": "78"
+    },
+    {
+      "source": "Revenue",
+      "target": "Cost of Revenue",
+      "value": "223"
+    },
+    {
+      "source": "Revenue",
+      "target": "Gross Profit",
+      "value": "170"
+    },
+    {
+      "source": "Gross Profit",
+      "target": "Op Expenses",
+      "value": "51"
+    },
+    {
+      "source": "Gross Profit",
+      "target": "Op Profit",
+      "value": "119"
+    },
+    {
+      "source": "Op Profit",
+      "target": "Tax",
+      "value": "19"
+    },
+    {
+      "source": "Op Profit",
+      "target": "Net Profit",
+      "value": "100"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "iPhone"
+    },
+    {
+      "id": "Products"
+    },
+    {
+      "id": "Mac"
+    },
+    {
+      "id": "iPad"
+    },
+    {
+      "id": "Wearables"
+    },
+    {
+      "id": "Revenue"
+    },
+    {
+      "id": "Services"
+    },
+    {
+      "id": "Cost of Revenue"
+    },
+    {
+      "id": "Gross Profit"
+    },
+    {
+      "id": "Op Expenses"
+    },
+    {
+      "id": "Op Profit"
+    },
+    {
+      "id": "Tax"
+    },
+    {
+      "id": "Net Profit"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "config": {
+    "height": 400,
+    "labelStyle": "legacy",
+    "linkColor": "gradient",
+    "nodeAlignment": "justify",
+    "nodePadding": 12,
+    "nodeWidth": 10,
+    "prefix": "",
+    "showValues": true,
+    "suffix": "",
+    "useMaxWidth": true,
+    "width": 600
+  },
+  "diagramType": "sankey",
+  "links": [
+    {
+      "source": "Bio-conversion",
+      "target": "Losses",
+      "value": "26.862"
+    },
+    {
+      "source": "Bio-conversion",
+      "target": "Solid",
+      "value": "280.322"
+    },
+    {
+      "source": "Bio-conversion",
+      "target": "Gas",
+      "value": "81.144"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "Bio-conversion"
+    },
+    {
+      "id": "Losses"
+    },
+    {
+      "id": "Solid"
+    },
+    {
+      "id": "Gas"
+    }
+  ]
+}

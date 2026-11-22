@@ -1,0 +1,17 @@
+{
+  "description": "Minimal sankey-beta diagram with a single CSV link between two nodes, no config overrides.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sankey/pr-check/should-render-a-simple-example.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

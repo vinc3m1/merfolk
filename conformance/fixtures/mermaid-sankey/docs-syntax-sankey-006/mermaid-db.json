@@ -1,0 +1,47 @@
+{
+  "config": {
+    "height": 400,
+    "labelStyle": "outlined",
+    "linkColor": "gradient",
+    "nodeAlignment": "justify",
+    "nodePadding": 12,
+    "nodeWidth": 10,
+    "prefix": "",
+    "showValues": false,
+    "suffix": "",
+    "useMaxWidth": true,
+    "width": 600
+  },
+  "diagramType": "sankey",
+  "links": [
+    {
+      "source": "Electricity grid",
+      "target": "Heating and cooling - homes",
+      "value": "113.726"
+    },
+    {
+      "source": "Electricity grid",
+      "target": "Industry",
+      "value": "342.165"
+    },
+    {
+      "source": "Electricity grid",
+      "target": "Losses",
+      "value": "56.691"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "Electricity grid"
+    },
+    {
+      "id": "Heating and cooling - homes"
+    },
+    {
+      "id": "Industry"
+    },
+    {
+      "id": "Losses"
+    }
+  ]
+}

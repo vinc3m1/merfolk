@@ -1,0 +1,17 @@
+{
+  "description": "A two-link sankey chain (a->b->c) with an empty sankey config object — verifies the legacy (plain) label style is the default when labelStyle is not set.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sankey/nightly-check/legacy-label-style-by-default.mmd (frontmatter's config kept, its test metadata removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

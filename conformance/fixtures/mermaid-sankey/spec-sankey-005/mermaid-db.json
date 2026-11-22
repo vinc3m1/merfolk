@@ -1,0 +1,157 @@
+{
+  "config": {
+    "height": 400,
+    "labelStyle": "legacy",
+    "linkColor": "gradient",
+    "nodeAlignment": "justify",
+    "nodePadding": 12,
+    "nodeWidth": 10,
+    "prefix": "",
+    "showValues": true,
+    "suffix": "",
+    "useMaxWidth": true,
+    "width": 600
+  },
+  "diagramType": "sankey",
+  "links": [
+    {
+      "source": "Agricultural 'waste'",
+      "target": "Bio-conversion",
+      "value": "124.729"
+    },
+    {
+      "source": "Bio-conversion",
+      "target": "Liquid",
+      "value": "0.597"
+    },
+    {
+      "source": "Bio-conversion",
+      "target": "Losses",
+      "value": "26.862"
+    },
+    {
+      "source": "Bio-conversion",
+      "target": "Solid",
+      "value": "280.322"
+    },
+    {
+      "source": "Bio-conversion",
+      "target": "Gas",
+      "value": "81.144"
+    },
+    {
+      "source": "Biofuel imports",
+      "target": "Liquid",
+      "value": "35"
+    },
+    {
+      "source": "Biomass imports",
+      "target": "Solid",
+      "value": "35"
+    },
+    {
+      "source": "Coal imports",
+      "target": "Coal",
+      "value": "11.606"
+    },
+    {
+      "source": "Coal reserves",
+      "target": "Coal",
+      "value": "63.965"
+    },
+    {
+      "source": "Coal",
+      "target": "Solid",
+      "value": "75.571"
+    },
+    {
+      "source": "District heating",
+      "target": "Industry",
+      "value": "10.639"
+    },
+    {
+      "source": "District heating",
+      "target": "Heating and cooling - homes",
+      "value": "22.505"
+    },
+    {
+      "source": "District heating",
+      "target": "Heating and cooling - commercial",
+      "value": "46.184"
+    },
+    {
+      "source": "Electricity grid",
+      "target": "Over generation / exports",
+      "value": "104.453"
+    },
+    {
+      "source": "Electricity grid",
+      "target": "Lighting & appliances - commercial",
+      "value": "113.726"
+    },
+    {
+      "source": "Electricity grid",
+      "target": "Lighting & appliances - homes",
+      "value": "27.14"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "Agricultural 'waste'"
+    },
+    {
+      "id": "Bio-conversion"
+    },
+    {
+      "id": "Liquid"
+    },
+    {
+      "id": "Losses"
+    },
+    {
+      "id": "Solid"
+    },
+    {
+      "id": "Gas"
+    },
+    {
+      "id": "Biofuel imports"
+    },
+    {
+      "id": "Biomass imports"
+    },
+    {
+      "id": "Coal imports"
+    },
+    {
+      "id": "Coal"
+    },
+    {
+      "id": "Coal reserves"
+    },
+    {
+      "id": "District heating"
+    },
+    {
+      "id": "Industry"
+    },
+    {
+      "id": "Heating and cooling - homes"
+    },
+    {
+      "id": "Heating and cooling - commercial"
+    },
+    {
+      "id": "Electricity grid"
+    },
+    {
+      "id": "Over generation / exports"
+    },
+    {
+      "id": "Lighting & appliances - commercial"
+    },
+    {
+      "id": "Lighting & appliances - homes"
+    }
+  ]
+}

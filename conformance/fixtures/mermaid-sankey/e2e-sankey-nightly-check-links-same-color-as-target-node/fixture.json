@@ -1,0 +1,17 @@
+{
+  "description": "A single a->b sankey link, with sankey.linkColor set to \"target\" — the link is expected to take its target node's fill colour.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sankey/nightly-check/links-same-color-as-target-node.mmd (frontmatter's config kept, its test metadata removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

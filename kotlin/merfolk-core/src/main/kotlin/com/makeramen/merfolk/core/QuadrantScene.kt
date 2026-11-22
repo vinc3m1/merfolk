@@ -104,7 +104,10 @@ internal object QuadrantScene {
         return CHART
     }
 
-    /** Whether [p] lands on the chart: Mermaid draws a point outside 0 to 1 (`0x5`) or at NaN off its canvas. */
+    /**
+     * Whether [p] lands on the chart. Mermaid draws a point outside 0 to 1 (`0x5`, `015`) past the plot,
+     * and one at NaN at its canvas's edge with the label at the top-left corner: merfolk leaves both out.
+     */
     fun drawn(p: QuadrantPoint): Boolean = p.x >= 0.0 && p.x <= 1.0 && p.y >= 0.0 && p.y <= 1.0
 
     private fun build(

@@ -3,7 +3,7 @@
 How merfolk parses, lays out and draws Mermaid's user journeys (`journey`) and quadrant charts (`quadrantChart`), in both cores and all four views. They plug into the shared plumbing of the [diagram families design](2026-11-22-diagram-families.md).
 
 - **Date**: 2026-11-22T09:40-08:00
-- **Revised**: 2026-11-22T09:42-08:00 (review fixes: the fitted quadrant chart measures its labels again at the plot the y-axis band leaves; the journey legend in Mermaid's order; the journey title's white space and size guess; model numbers as strings)
+- **Revised**: 2026-11-22T09:42-08:00 (review fixes: the fitted quadrant chart measures its labels again at the plot the y-axis band leaves; the journey legend in Mermaid's order; the journey title's white space and size guess; model numbers as strings; NaN and out-of-range quadrant points described as Mermaid draws them)
 - **Status**: built in both cores; strict mode agrees with Mermaid 12.2.0 on all 28 harvested journey and 50 harvested quadrant sources, and on 16,000 generated ones.
 
 ## What is read
@@ -30,7 +30,7 @@ The models (`JourneyModel`, `QuadrantModel`, preview tier) hold what Mermaid's d
 
 - A journey score outside 0 to 5 is drawn at 0 or 5 (Mermaid draws it where the formula puts it, off the line or off the canvas); a NaN score has no face (Mermaid's lands at the canvas's top edge). The mood still follows the score.
 - The journey canvas ends 10 points past the lowest and rightmost drawn things. Mermaid's viewBox runs on by the left margin again on the right, is 70 taller with a title, and cuts the task lines' ends without one.
-- A quadrant point whose coordinate is not 0 to 1 (only `0x…`, `0b…`, `0o…` and NaN give one) is not drawn: Mermaid draws it off its canvas. Point radii and outlines are capped at 1,000.
+- A quadrant point with a coordinate outside 0 to 1, or NaN, is not drawn. The point lexer takes `1`, `0`, or `0`, any character and digits, so any `0<character><digits>` can be out of range (`0x5`, `0b11`, `0o7`, `015` are 5, 3, 7 and 15): Mermaid draws such a point where its scale puts it, past the plot and off its canvas (2 or more, as the lexer can give no value between 1 and 2). A NaN coordinate (`0,5`) gets no `cx` or `cy` from d3, so Mermaid draws the dot at 0 on that axis of its canvas, the canvas's edge, half cut off, and its label (`translate(undefined, y)`) at the canvas's top-left corner. merfolk leaves both out rather than draw a point where its data does not put it (the reading order and hit testing skip it too). Point radii and outlines are capped at 1,000.
 - Entity codes are drawn as written (`#amp;`), as in merfolk's other families; Mermaid's SVG shows the character.
 - Text is merfolk's: no DOMPurify, the host's fonts, the journey title at 28 points.
 

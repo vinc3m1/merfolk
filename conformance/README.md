@@ -34,6 +34,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-22T02:11-08:00 (edge data read with the shape data reader, numbers written back as JavaScript's `String()`: parser choice 18, the `edge-data-yaml` fixture; both languages)
 - **Revised**: 2026-11-22T02:15-08:00 (edge data on any vertex of a statement, as Mermaid's grammar allows: parser choices 18 and 20, three `flowchart-parse` fixtures; both languages)
 - **Revised**: 2026-11-22T03:50-08:00 (diagram families: Mermaid's detectType picks the family; the `diagram-family` fixtures; per-family `model.json`, `stream.json` ids and `mermaidDb` hooks; the `mermaid-sequence`, `mermaid-state`, `mermaid-class` and `mermaid-er` corpora, pending with the category `unsupported-family`; the `maxMessages` and `maxMembers` limits; new statement kinds; both languages. See [the families design](../docs/design/2026-11-22-diagram-families.md))
+- **Revised**: 2026-11-22T05:15-08:00 (sequence diagrams: the `sequence-parse`, `sequence-scene`, `sequence-stream` and `sequence-phone-fit` families, the `transcript` policy in `viewports.json`, `stickyHeader` in `scene.json`, `SequenceConformance.compareDb`; all 400 `mermaid-sequence` fixtures agree in both languages and their markers are gone; the sequence choices below. See [the sequence design](../docs/design/2026-11-22-sequence-diagrams.md))
 
 ## Running
 
@@ -263,7 +264,7 @@ Every `mermaidDb` fixture gets one category per language. While the two parsers 
 | `bug-model-differs` | both accept but the models differ beyond labels with HTML |
 | `bug-internal-error` | `MF9001`, or the stage could not run |
 
-Each runner prints a table after its summary line, for example `mermaid oracle (kotlin): 1500 fixtures, 692 agree` and one line per category, and one table per other corpus (`mermaid oracle, sequence (kotlin): 400 fixtures, 0 agree`). With `MERFOLK_ORACLE_REPORT=<file>` in the environment it also writes one line per fixture: `name`, category and a detail (strict mode's first error, or the first model difference), separated by tabs. For Kotlin run `MERFOLK_ORACLE_REPORT=/tmp/r.tsv ./gradlew :merfolk-core:test --tests '*ConformanceTest' --rerun`.
+Each runner prints a table after its summary line, for example `mermaid oracle (kotlin): 1500 fixtures, 692 agree` and one line per category, and one table per other corpus (`mermaid oracle, sequence (kotlin): 400 fixtures, 400 agree`). With `MERFOLK_ORACLE_REPORT=<file>` in the environment it also writes one line per fixture: `name`, category and a detail (strict mode's first error, or the first model difference), separated by tabs. For Kotlin run `MERFOLK_ORACLE_REPORT=/tmp/r.tsv ./gradlew :merfolk-core:test --tests '*ConformanceTest' --rerun`.
 
 ### Pending markers in this family
 
@@ -544,6 +545,31 @@ The session is `StreamingSession.kt` / `StreamingSession.swift` (preview tier); 
 8. **Estimate.** Counts and direction only, with neo-lite's metrics: one-line rectangles at the minimum width (152 × 41.5), `1 + (nodes − 1) / 6` nodes side by side, ranks 48 apart plus 17.5 (TB, BT) or 60 (LR, RL) times the share of labelled edges, nodes 40 apart, padding 8 (the spacings are the layout's, so they followed it to Pele's values); fitted to a width by scaling down, never up. Zero when there is nothing to draw. For a bounded width (and in the views, for their width class when they adapt) the guess climbs the planner's ladder (phone fit, choice 3) with nothing measured, each rung only when the one before is wider than the class's budget at 11 points: tight spacing (nodes 20 apart, ranks 36); node labels narrower than 120, as wrapping makes them, just enough to come 2 points under the budget but not below 70 (5 ems); for an `LR` or `RL` top level the planner may turn (`LayoutFlowchart.ownDirectionFollowsTop`), running down (`TB`, `BT`) with tight spacing, then narrower. If nothing fits, the narrowest guess across. So a placeholder is about the shape the view will draw, and a list row jumps less when the diagram arrives (revised 2026-11-22).
 9. **Subgraphs.** A `subgraph` line and the complete statements inside it are drawn as they arrive; the cluster is drawn once its `end` is complete (subgraph choice 1). Until then the cut text has an unclosed subgraph, so the cut parse keeps its contents without a cluster (subgraph choice 8) and its `MF1005` is held back. Showing the cluster open instead was rejected: Mermaid numbers made-up ids in closing order, so an open outer block drawn as closed would take `subGraph0` and lose it to an inner block that closes first. Closing order never changes as a stream grows, so no id is renumbered and ids only grow, with one exception from subgraph choice 5: a node whose id a later subgraph takes is drawn as that node until the subgraph's `end`, and then as the cluster (`node:S` goes, `cluster:S` comes). The no-parse answer of choice 2 also parses when the new text has a character that is not a word character right after `end`, since that can complete an `end` without a separator.
 10. **Swift specifics.** The session compares, measures and cuts text by UTF-16 code units, on `[UInt16]` copies, never by Swift's `String ==` or `count`. `StreamStep` is an enum (`.unchanged`, `.render(request)`) and `StreamRequest` a value type. `Control(isCancelled:)` takes a `@Sendable` closure, so a view passes `{ Task.isCancelled }`; `cancel()` and the counters sit behind a lock, so any thread may call or read them. Work units are `Int` (Kotlin's `Long`) and match Kotlin's on every corpus source.
+
+## Sequence diagrams
+
+The parser, layout, scene and transcript are described in [the sequence design](../docs/design/2026-11-22-sequence-diagrams.md). Its codes are in [diagnostics.md](diagnostics.md), "Sequence diagrams".
+
+### Agreement on 2026-11-22
+
+| Corpus | Fixtures | Mermaid accepts | Mermaid rejects | Kotlin `agree` | Swift `agree` |
+|---|---|---|---|---|---|
+| `mermaid-sequence` | 400 | 391 | 9 | 400 | 400 |
+
+`SequenceConformance.compareDb` projects the strict model as Mermaid's database would hold it and compares that with `mermaid-db.json` as JSON (the projection is in tools/oracle/README.md): `title`, `accTitle`, `accDescr`; actors in order (`id`, `name`, `description`, `type`, `box`, `created`, `destroyed`, `links` and `properties` as JSON values in JavaScript's key order, `wrap`); boxes (`actorKeys`, `fill`, `name`, `wrap`); and every message line in order (`id`, `from`, `to`, `message`, or for `autonumber` its `start`, `step` and `visible`, `type`, `placement`, `activate`, `centralConnection`, `wrap`). The `sequence-parse` fixtures that Mermaid accepts have a `mermaidDb` stage too.
+
+### Choices made where the docs were open
+
+1. **Ids** are kept as Mermaid keeps them, `#name;` entity codes and all; the scene draws them as written (Mermaid's browser decodes them when it sets the text).
+2. **An empty block** (`loop` then `end` with nothing between) has no bounds in Mermaid's maths, which gives NaN; merfolk moves nothing for it.
+3. **A lifeline with no stop position**, which Mermaid leaves at y 2000 and the view box cuts, ends at the bottom of the diagram.
+4. **A participant type merfolk does not know** (a `type` outside the eight Mermaid documents) is drawn as a box.
+5. **The title** is centred over the diagram's width, in the 40 units Mermaid's view box adds above it.
+6. **Link menus** (`link`, `links`) are kept as data in the model, `&amp;` turned back into `&` as Mermaid's menu does; no popup is drawn. `details` is `MF2102`.
+7. **Phone fit**: the adaptive policy leaves out the footer row (`hideFooter`), then wraps labels (`wrapLabels`), then packs participants closer (`compactSpacing`), each rung only while the diagram is still wider than the width allows at 11 points (the first one always on a bounded width). The report lists them in the order `compactSpacing`, `wrapLabels`, `hideFooter`.
+8. **`stickyHeader`** in `scene.json`: the top and bottom of the participant row and the ops that draw it, which views draw again at the visible top when the row scrolls out of sight. Only sequence scenes have one.
+9. **`transcript`** in `viewports.json` asks for `LayoutPolicy.TRANSCRIPT`: the list scene. Flowcharts treat it as `adaptive`.
+10. **Streaming**: a block is drawn from its opening line on (the cut text's open blocks are closed at its end, as lenient mode closes them), and its `MF1005` is held back until the source is complete.
 
 ## Not here yet
 

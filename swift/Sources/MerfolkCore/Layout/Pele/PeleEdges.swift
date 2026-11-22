@@ -5,6 +5,9 @@
 // Internal. Upstream builds an SVG path string; this port returns the same path as commands and
 // full-precision numbers ([EdgePath]), and the scene decides how to round them. [written] gives
 // the value upstream's SVG would hold. Markers, casings and labels stay in the scene builder.
+// One difference with effect, merfolk's own: in `routePath`, a `stepBefore` step out of the first
+// point and a `stepAfter` step into the last turn short of the node (see there). Other curves
+// are upstream's.
 // Port changes line by line to PeleEdges.kt.
 //
 // Swift notes: the lists upstream grows in place (`xs`, `ys`, `axes`) are local `var` arrays, and
@@ -120,8 +123,19 @@ package func routePath(
         if stepped && last >= 0 && abs(x - xs[last]) >= 0.01 && abs(y - ys[last]) >= 0.01 {
             let px = xs[last]
             let py = ys[last]
-            let my = curve == "stepBefore" ? py : curve == "stepAfter" ? y : (py + y) / 2
-            let mx = curve == "stepBefore" ? px : curve == "stepAfter" ? x : (px + x) / 2
+            var my = curve == "stepBefore" ? py : curve == "stepAfter" ? y : (py + y) / 2
+            var mx = curve == "stepBefore" ? px : curve == "stepAfter" ? x : (px + x) / 2
+            // merfolk's: upstream turns right at the node, which lays the first or last leg (and its
+            // marker) along the node's side. A step out of the first point or into the last turns
+            // as far from the node as its marker needs, plus a corner, so the edge leaves and meets
+            // its nodes along the flow.
+            if curve == "stepBefore" && last == 0 {
+                my = py + Js.sign(y - py) * Js.min(abs(y - py) / 2, startReach + CORNER)
+                mx = px + Js.sign(x - px) * Js.min(abs(x - px) / 2, startReach + CORNER)
+            } else if curve == "stepAfter" && r == route.count - 3 {
+                my = y - Js.sign(y - py) * Js.min(abs(y - py) / 2, endReach + CORNER)
+                mx = x - Js.sign(x - px) * Js.min(abs(x - px) / 2, endReach + CORNER)
+            }
             let turns = axis == 0.0 ? [px, my, x, my] : [mx, py, mx, y]
             var k = 0
             while k < 4 {

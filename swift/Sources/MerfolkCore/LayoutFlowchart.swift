@@ -151,13 +151,14 @@ package enum LayoutFlowchart {
                     cnodes[src].w += 2 * (m.selfLoopSize + (lw > 0.0 ? lw + loopLabelAcross : 0.0))
                 }
             }
-            cedges.append(
-                CEdge(
-                    src, dst, edge.length,
-                    lw > 0.0 ? lw + labelRoomX : 0.0,
-                    lh > 0.0 ? lh + labelRoomY : 0.0
-                )
+            let ce = CEdge(
+                src, dst, edge.length,
+                lw > 0.0 ? lw + labelRoomX : 0.0,
+                lh > 0.0 ? lh + labelRoomY : 0.0
             )
+            // A mark at the start gets a place of its own on its node's side (PeleLayered.swift).
+            ce.startMark = edge.startHead != .none && edge.stroke != .invisible
+            cedges.append(ce)
         }
 
         let options = LayeredOptions(

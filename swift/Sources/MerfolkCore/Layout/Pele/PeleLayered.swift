@@ -10,6 +10,12 @@
 //  - functions that return two numbers return them one at a time, or in a small array;
 //  - `Work` is charged at loop level (PeleLayout.swift) and throws `Stopped` to end the layout;
 //  - JavaScript's min, max and hypot on doubles are Js.min, Js.max and Js.hypotOf, which match V8 to the bit.
+// One difference with effect, merfolk's own: an edge can have a mark at its start (`<-->`, `x--x`,
+// `o--o`), which upstream draws but does not lay out for. Such an end (`LEdge.startMark`) is
+// End.MARKED rather than End.LEAVES, and gets a place of its own on its side (`sideEnds`), as the
+// end of an edge into a node does at first; ends that leave side by side otherwise share one place
+// when the side is short, and their marks would be drawn on top of each other. Without start
+// marks the result is upstream's.
 //
 // Swift notes: Swift arrays are values, so the arrays upstream changes in place through `g` (the
 // order, positions, end offsets and sorted adjacency) are `var`s of the `Graph` class and are only
@@ -87,6 +93,9 @@ package final class LEdge {
     package var tailFixed = false
     package var headFixed = false
     package var reversed = false
+
+    // merfolk's: the edge has a mark at its tail, so that end never shares a place (see the top).
+    package var startMark = false
     package var points: [Double] = []
     package var labelX: Double = 0.0
     package var labelY: Double = 0.0
@@ -253,7 +262,13 @@ private enum End {
     static let HELD = 0
     static let LEAVES = 1
     static let ARRIVES = 2
+
+    // merfolk's: the end of an edge with a mark at its start, where it leaves its node.
+    static let MARKED = 3
 }
+
+// merfolk's: what the tail of `e` is to its node, where it leaves it.
+private func leavingKind(_ e: LEdge) -> Int { e.startMark ? End.MARKED : End.LEAVES }
 
 private func isDummy(_ kind: Int) -> Bool { kind == Kind.DUMMY || kind == Kind.LABEL }
 
@@ -457,7 +472,7 @@ package func layered(_ nodes: [LNode], _ edges: [LEdge], _ opt: LayeredOptions, 
             var prev = a
             if rb - ra > 1 { firstDummy[ei] = next }
             firstSeg[ei] = ce
-            if EFK != nil && !(e.reversed ? e.headFixed : e.tailFixed) { EFK?[ce] = e.reversed ? End.ARRIVES : End.LEAVES }
+            if EFK != nil && !(e.reversed ? e.headFixed : e.tailFixed) { EFK?[ce] = e.reversed ? End.ARRIVES : leavingKind(e) }
             // Swift: stride, since `ra + 1 ..< rb` traps where Kotlin's `until` is just empty.
             for r in stride(from: ra + 1, to: rb, by: 1) {
                 let d = next
@@ -483,7 +498,7 @@ package func layered(_ nodes: [LNode], _ edges: [LEdge], _ opt: LayeredOptions, 
             ET[ce] = b
             EFD[ce] = prev == a ? aDx : 0.0
             ETD[ce] = bDx
-            if ETK != nil && !(e.reversed ? e.tailFixed : e.headFixed) { ETK?[ce] = e.reversed ? End.LEAVES : End.ARRIVES }
+            if ETK != nil && !(e.reversed ? e.tailFixed : e.headFixed) { ETK?[ce] = e.reversed ? leavingKind(e) : End.ARRIVES }
             lastSeg[ei] = ce
             ce += 1
         }
@@ -1208,7 +1223,8 @@ package func rank(_ nodes: [LNode], _ edges: [LEdge], _ step: Int) {
 // When there is too little room for a full pitch between each pair, the edges that leave side by
 // side move closer together, since they have no arrowheads to keep apart. With less room still,
 // neighbours that run the same way share a place, which keeps an arrowhead apart from an edge
-// that leaves beside it.
+// that leaves beside it. An end with a mark at the start of its edge (merfolk's End.MARKED)
+// always has a full place: its mark is not drawn on another's.
 // Swift: `ids` and `room` are `inout`, since the caller reads back what this fills in.
 private func sideEnds(_ g: Graph, _ v: Int, _ side: Int, _ span: Double, _ kinds: [Int], _ ids: inout [Int], _ room: inout [Double]) -> Double {
     let start = side == 0 ? g.predStart : g.succStart
@@ -1227,7 +1243,8 @@ private func sideEnds(_ g: Graph, _ v: Int, _ side: Int, _ span: Double, _ kinds
         for k in stride(from: 1, to: ids.count, by: 1) {
             let same = kinds[ids[k]] == kinds[ids[k - 1]]
             let leaves = same && kinds[ids[k]] == End.LEAVES
-            let gap = share == 0 ? 1.0 : share == 1 ? (leaves ? 0.5 : 1.0) : (same ? 0.0 : 1.0)
+            let marked = kinds[ids[k]] == End.MARKED || kinds[ids[k - 1]] == End.MARKED
+            let gap = share == 0 || marked ? 1.0 : share == 1 ? (leaves ? 0.5 : 1.0) : (same ? 0.0 : 1.0)
             if k == room.count { room.append(gap) } else { room[k] = gap }
             total += room[k]
         }

@@ -7,6 +7,7 @@
 //    as upstream keeps the JavaScript array (the Kotlin twin keeps the array itself, which is the
 //    same thing for a value that is never changed);
 //  - a level's items are the same IntBox as its group's children, as upstream shares one array.
+// And merfolk's `CEdge.startMark`, which PeleLayered.swift lays out for (see there).
 // Port changes line by line to the Kotlin twin, PeleCompound.kt.
 
 package enum Dir { case TB, BT, LR, RL }
@@ -58,6 +59,9 @@ package final class CEdge {
     package var route: [Double] = []
     package var labelX: Double = 0.0
     package var labelY: Double = 0.0
+
+    // merfolk's: the edge has a mark at its start, so its end there takes a place of its own.
+    package var startMark = false
 
     package init(_ src: Int, _ dst: Int, _ minlen: Int = 1, _ labelW: Double = 0.0, _ labelH: Double = 0.0) {
         self.src = src
@@ -789,6 +793,7 @@ package func compoundLayout(_ nodes: [CNode], _ edges: [CEdge], _ rootDir: Dir, 
         for le in level.edges {
             let e = edges[le.e]
             let edge = ledge(local[le.a], local[le.b], e.minlen)
+            edge.startMark = e.startMark && le.a == e.src
             if sized {
                 edge.labelW = vertical ? e.labelW : e.labelH
                 edge.labelH = vertical ? e.labelH : e.labelW
@@ -812,6 +817,7 @@ package func compoundLayout(_ nodes: [CNode], _ edges: [CEdge], _ rootDir: Dir, 
                 dummies[i] = d
                 let edge = port.out ? ledge(local[port.inner], d) : ledge(d, local[port.inner])
                 if port.out {
+                    edge.startMark = edges[port.e].startMark && port.inner == edges[port.e].src
                     edge.tailDx = offset(port.inner, port.e, true)
                     edge.tailFixed = held(port.inner, port.e, true)
                 } else {
@@ -922,6 +928,7 @@ package func compoundLayout(_ nodes: [CNode], _ edges: [CEdge], _ rootDir: Dir, 
             given.append(le.headDx)
             given.append(le.tailFixed ? 1.0 : 0.0)
             given.append(le.headFixed ? 1.0 : 0.0)
+            given.append(le.startMark ? 1.0 : 0.0)
         }
         // Swift: upstream makes the list on first use; a missing list is an empty one here.
         var past = laid[level.id] ?? []

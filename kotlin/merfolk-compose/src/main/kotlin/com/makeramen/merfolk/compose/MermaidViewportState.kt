@@ -79,9 +79,10 @@ public class MermaidViewportState private constructor(restored: Pending?) {
     /**
      * Zooms to [scale] (clamped to [minScale]..[maxScale]) about the centre of the view, at once.
      * Before the diagram is laid out, it is applied when it is. Does nothing with gestures off
-     * (`MermaidZoom.gestures` false), where the initial fit is fixed.
+     * (`MermaidZoom.gestures` false), where the initial fit is fixed, or for NaN.
      */
     public fun zoomTo(scale: Float) {
+        if (scale.isNaN()) return
         stopZoomAnimation()
         if (!laidOut) {
             pending = Pending.Zoom(scale)
@@ -96,6 +97,7 @@ public class MermaidViewportState private constructor(restored: Pending?) {
      * caller stops it where it is. Before the diagram is laid out, the same as [zoomTo].
      */
     public suspend fun animateZoomTo(scale: Float) {
+        if (scale.isNaN()) return
         val scope = animationScope
         if (scope == null || !laidOut) {
             zoomTo(scale)
@@ -183,6 +185,7 @@ public class MermaidViewportState private constructor(restored: Pending?) {
 
     /** Animates the zoom to [target] (clamped) about ([focusX], [focusY]) in [scope]; null when it is there already. */
     internal fun launchZoomAnimation(scope: CoroutineScope, target: Double, focusX: Float, focusY: Float): Job? {
+        if (target.isNaN()) return null
         stopZoomAnimation()
         val start = viewport.zoom
         val end = target.coerceIn(viewport.minZoom, viewport.maxZoom)
@@ -241,7 +244,7 @@ public class MermaidViewportState private constructor(restored: Pending?) {
             null -> {}
         }
         val v = viewport
-        if (!laidOut || !v.isUserTransformed || v.scale <= 0.0) return emptyList()
+        if (!laidOut || !v.isUserTransformed || !(v.scale > 0.0) || !v.zoom.isFinite()) return emptyList()
         val s = v.scale
         return listOf(v.zoom.toFloat(), ((width / 2.0 - v.panX) / s).toFloat(), ((height / 2.0 - v.panY) / s).toFloat())
     }
@@ -250,7 +253,10 @@ public class MermaidViewportState private constructor(restored: Pending?) {
         class Zoom(val scale: Float) : Pending
 
         /** [scale], with diagram point ([centreX], [centreY]) at the centre of the view. */
-        class Restore(val scale: Float, val centreX: Float, val centreY: Float) : Pending
+        class Restore(val scale: Float, val centreX: Float, val centreY: Float) : Pending {
+            /** A scale above 0 and a finite centre: anything else (a corrupt Bundle) is dropped. */
+            val isValid: Boolean get() = scale > 0f && !scale.isNaN() && centreX.isFinite() && centreY.isFinite()
+        }
     }
 
     public companion object {
@@ -259,8 +265,8 @@ public class MermaidViewportState private constructor(restored: Pending?) {
             save = { it.saved() },
             restore = {
                 when (it.size) {
-                    1 -> MermaidViewportState(Pending.Zoom(it[0]))
-                    3 -> MermaidViewportState(Pending.Restore(it[0], it[1], it[2]))
+                    1 -> MermaidViewportState(Pending.Zoom(it[0]).takeIf { z -> !z.scale.isNaN() })
+                    3 -> MermaidViewportState(Pending.Restore(it[0], it[1], it[2]).takeIf { r -> r.isValid })
                     else -> MermaidViewportState()
                 }
             },

@@ -7,6 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.SaverScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -262,5 +264,48 @@ class MermaidViewportStateTest {
         assertEquals(scale, v().scale, 0.0001f)
         assertFalse(v().isTransformed)
         assertEquals(v().minScale, v().maxScale, 0.0001f)
+    }
+    @Test
+    fun aNaNZoomIsIgnored() {
+        setUp()
+        val scale = v().scale
+        val offset = v().offset
+        rule.runOnIdle {
+            v().zoomTo(Float.NaN)
+            scope!!.launch { v().animateZoomTo(Float.NaN) }
+        }
+        rule.waitForIdle()
+        assertEquals(scale, v().scale, 0.0f)
+        assertEquals(offset, v().offset)
+        assertFalse(v().isTransformed)
+        // Still zoomable, and an infinite zoom clamps to the largest.
+        rule.runOnIdle { v().zoomTo(Float.POSITIVE_INFINITY) }
+        rule.waitForIdle()
+        assertEquals(4f, v().scale, 0.0001f)
+        // Before the first layout too: a NaN does not replace a waiting zoom.
+        val early = MermaidViewportState()
+        early.zoomTo(2f)
+        early.zoomTo(Float.NaN)
+        assertFalse(early.isTransformed)
+    }
+
+    @Test
+    fun aCorruptSavedStateIsDropped() {
+        @Suppress("UNCHECKED_CAST")
+        val saver = MermaidViewportState.Saver as Saver<MermaidViewportState, Any>
+        for (corrupt in listOf(listOf(Float.NaN, 10f, 10f), listOf(2f, Float.POSITIVE_INFINITY, 0f), listOf(-1f, 0f, 0f))) {
+            val restored = checkNotNull(saver.restore(corrupt))
+            val scope = SaverScope { true }
+            val saved = with(saver) { scope.save(restored) } as List<*>?
+            assertTrue("nothing to save from $corrupt: $saved", saved.isNullOrEmpty())
+        }
+        val restored = checkNotNull(saver.restore(listOf(Float.NaN, 10f, 10f)))
+        rule.setContent {
+            viewport = restored
+            Mermaid(source = source, viewportState = restored, onStateChange = { state = it }, modifier = Modifier.fillMaxWidth().testTag("diagram"))
+        }
+        awaitReady()
+        assertFalse(restored.isTransformed)
+        assertEquals(11f / 14f, restored.scale, 0.001f)
     }
 }

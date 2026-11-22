@@ -1,0 +1,94 @@
+{
+  "model": {
+    "accDescr": "Monthly revenue\nfor the year",
+    "accTitle": "Revenue chart",
+    "plots": [
+      {
+        "data": [
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "2"
+          ]
+        ],
+        "elementId": "plot:0",
+        "kind": "bar",
+        "range": {
+          "end": 107,
+          "endColumn": 13,
+          "endLine": 7,
+          "start": 97,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "title": ""
+      }
+    ],
+    "type": "xychart",
+    "xAxis": {
+      "kind": "linear",
+      "max": "2",
+      "min": "1",
+      "title": ""
+    },
+    "yAxis": {
+      "kind": "linear",
+      "max": "2",
+      "min": "1",
+      "title": ""
+    }
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 39,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 95,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 56,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 108,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 97,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    }
+  ]
+}

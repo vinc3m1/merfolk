@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1661",
+      "message": "Missing entry for axis b",
+      "range": {
+        "end": 38,
+        "endColumn": 16,
+        "endLine": 3,
+        "start": 31,
+        "startColumn": 9,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1661",
+      "message": "Missing entry for axis b",
+      "range": {
+        "end": 38,
+        "endColumn": 16,
+        "endLine": 3,
+        "start": 31,
+        "startColumn": 9,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

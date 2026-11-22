@@ -1,0 +1,161 @@
+{
+  "model": {
+    "orientation": "horizontal",
+    "plots": [
+      {
+        "data": [
+          [
+            "Jan",
+            "20"
+          ],
+          [
+            "Feb",
+            "45"
+          ],
+          [
+            "Mar",
+            "70"
+          ],
+          [
+            "Apr",
+            "95"
+          ]
+        ],
+        "elementId": "plot:0",
+        "kind": "bar",
+        "range": {
+          "end": 142,
+          "endColumn": 30,
+          "endLine": 5,
+          "start": 115,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "title": "2024"
+      },
+      {
+        "data": [
+          [
+            "Jan",
+            "10"
+          ],
+          [
+            "Feb",
+            "30"
+          ],
+          [
+            "Mar",
+            "50"
+          ],
+          [
+            "Apr",
+            "60"
+          ]
+        ],
+        "elementId": "plot:1",
+        "kind": "line",
+        "range": {
+          "end": 173,
+          "endColumn": 31,
+          "endLine": 6,
+          "start": 145,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "title": "2023"
+      }
+    ],
+    "title": "Downloads",
+    "type": "xychart",
+    "xAxis": {
+      "categories": [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr"
+      ],
+      "kind": "band",
+      "title": "Month"
+    },
+    "yAxis": {
+      "kind": "linear",
+      "max": "100",
+      "min": "0",
+      "title": "Thousands"
+    }
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 24,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 44,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 26,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 82,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 46,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 113,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 84,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 143,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 115,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 174,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 145,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    }
+  ]
+}

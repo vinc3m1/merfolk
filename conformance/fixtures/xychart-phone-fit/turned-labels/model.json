@@ -1,0 +1,232 @@
+{
+  "model": {
+    "plots": [
+      {
+        "data": [
+          [
+            "January",
+            "12"
+          ],
+          [
+            "February",
+            "30"
+          ],
+          [
+            "March",
+            "45"
+          ],
+          [
+            "April",
+            "60"
+          ],
+          [
+            "May",
+            "72"
+          ],
+          [
+            "June",
+            "88"
+          ],
+          [
+            "July",
+            "95"
+          ],
+          [
+            "August",
+            "110"
+          ],
+          [
+            "September",
+            "100"
+          ],
+          [
+            "October",
+            "90"
+          ],
+          [
+            "November",
+            "70"
+          ],
+          [
+            "December",
+            "40"
+          ]
+        ],
+        "elementId": "plot:0",
+        "kind": "bar",
+        "range": {
+          "end": 248,
+          "endColumn": 57,
+          "endLine": 5,
+          "start": 194,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "title": ""
+      },
+      {
+        "data": [
+          [
+            "January",
+            "10"
+          ],
+          [
+            "February",
+            "22"
+          ],
+          [
+            "March",
+            "38"
+          ],
+          [
+            "April",
+            "50"
+          ],
+          [
+            "May",
+            "61"
+          ],
+          [
+            "June",
+            "70"
+          ],
+          [
+            "July",
+            "85"
+          ],
+          [
+            "August",
+            "90"
+          ],
+          [
+            "September",
+            "80"
+          ],
+          [
+            "October",
+            "75"
+          ],
+          [
+            "November",
+            "60"
+          ],
+          [
+            "December",
+            "30"
+          ]
+        ],
+        "elementId": "plot:1",
+        "kind": "line",
+        "range": {
+          "end": 304,
+          "endColumn": 56,
+          "endLine": 6,
+          "start": 251,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "title": ""
+      }
+    ],
+    "title": "Monthly downloads",
+    "type": "xychart",
+    "xAxis": {
+      "categories": [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December"
+      ],
+      "kind": "band",
+      "title": "Month"
+    },
+    "yAxis": {
+      "kind": "linear",
+      "max": "120",
+      "min": "0",
+      "title": "Downloads (k)"
+    }
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 41,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 157,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 43,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 192,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 159,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 249,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 194,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 305,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 251,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    }
+  ]
+}

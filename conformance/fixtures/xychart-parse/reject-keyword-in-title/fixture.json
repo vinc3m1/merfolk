@@ -1,0 +1,11 @@
+{
+  "description": "'bar' inside a title is the bar keyword, so the title is cut short and the bar has no values: Mermaid rejects; lenient mode skips the line.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

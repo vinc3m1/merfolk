@@ -1,0 +1,147 @@
+{
+  "model": {
+    "axes": [
+      {
+        "elementId": "axis:0",
+        "label": "a",
+        "name": "a",
+        "range": {
+          "end": 19,
+          "endColumn": 9,
+          "endLine": 2,
+          "start": 18,
+          "startColumn": 8,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "axis:1",
+        "label": "b",
+        "name": "b",
+        "range": {
+          "end": 22,
+          "endColumn": 12,
+          "endLine": 2,
+          "start": 21,
+          "startColumn": 11,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "axis:2",
+        "label": "c",
+        "name": "c",
+        "range": {
+          "end": 25,
+          "endColumn": 15,
+          "endLine": 2,
+          "start": 24,
+          "startColumn": 14,
+          "startLine": 2
+        }
+      }
+    ],
+    "curves": [
+      {
+        "elementId": "curve:0",
+        "entries": [
+          "1",
+          "2",
+          "3"
+        ],
+        "label": "x",
+        "name": "x",
+        "range": {
+          "end": 44,
+          "endColumn": 19,
+          "endLine": 3,
+          "start": 34,
+          "startColumn": 9,
+          "startLine": 3
+        }
+      }
+    ],
+    "options": {
+      "graticule": "polygon",
+      "max": "10",
+      "min": "1.5",
+      "showLegend": false,
+      "ticks": "3.5"
+    },
+    "type": "radar"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 11,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 26,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 13,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 45,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 28,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 93,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 47,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 111,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 95,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 123,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 113,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    }
+  ]
+}

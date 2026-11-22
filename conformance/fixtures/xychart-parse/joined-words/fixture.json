@@ -1,0 +1,12 @@
+{
+  "description": "A text of words is the words joined without the white space between them (SalesRevenue2024), as Mermaid's grammar joins its tokens.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

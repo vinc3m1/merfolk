@@ -1,0 +1,12 @@
+{
+  "description": "White space before a line break swallows it, so the axis goes on to the next line, where its categories are.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

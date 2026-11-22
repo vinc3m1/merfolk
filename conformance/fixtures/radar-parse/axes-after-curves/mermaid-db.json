@@ -1,0 +1,29 @@
+{
+  "axes": [
+    {
+      "label": "a",
+      "name": "a"
+    },
+    {
+      "label": "b",
+      "name": "b"
+    }
+  ],
+  "curves": [
+    {
+      "entries": [
+        1,
+        2
+      ],
+      "label": "x",
+      "name": "x"
+    }
+  ],
+  "diagramType": "radar",
+  "options": {
+    "graticule": "circle",
+    "min": 0,
+    "showLegend": true,
+    "ticks": 5
+  }
+}

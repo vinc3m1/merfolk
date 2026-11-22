@@ -1,0 +1,78 @@
+{
+  "model": {
+    "axes": [
+      {
+        "elementId": "axis:0",
+        "label": "a",
+        "name": "a",
+        "range": {
+          "end": 19,
+          "endColumn": 9,
+          "endLine": 2,
+          "start": 18,
+          "startColumn": 8,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "axis:1",
+        "label": "b",
+        "name": "b",
+        "range": {
+          "end": 22,
+          "endColumn": 12,
+          "endLine": 2,
+          "start": 21,
+          "startColumn": 11,
+          "startLine": 2
+        }
+      }
+    ],
+    "curves": [],
+    "options": {
+      "graticule": "circle",
+      "min": "0",
+      "showLegend": true,
+      "ticks": "5"
+    },
+    "type": "radar"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 11,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 23,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 13,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 39,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 25,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    }
+  ]
+}

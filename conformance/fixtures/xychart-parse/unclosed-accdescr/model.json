@@ -1,0 +1,93 @@
+{
+  "model": {
+    "accDescr": "",
+    "plots": [
+      {
+        "data": [
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "2"
+          ]
+        ],
+        "elementId": "plot:0",
+        "kind": "bar",
+        "range": {
+          "end": 25,
+          "endColumn": 13,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "title": ""
+      }
+    ],
+    "type": "xychart",
+    "xAxis": {
+      "kind": "linear",
+      "max": "2",
+      "min": "1",
+      "title": ""
+    },
+    "yAxis": {
+      "kind": "linear",
+      "max": "2",
+      "min": "1",
+      "title": ""
+    }
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 26,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": false,
+      "kind": "accessibility",
+      "range": {
+        "end": 52,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 39,
+        "startColumn": 14,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": false,
+      "kind": "accessibility",
+      "range": {
+        "end": 52,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 52,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    }
+  ]
+}

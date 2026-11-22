@@ -1,0 +1,15 @@
+[
+  {
+    "width": 320
+  },
+  {
+    "width": 360
+  },
+  {
+    "width": 360,
+    "policy": "asAuthored"
+  },
+  {
+    "width": 800
+  }
+]

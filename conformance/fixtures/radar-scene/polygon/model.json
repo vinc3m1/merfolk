@@ -1,0 +1,192 @@
+{
+  "model": {
+    "axes": [
+      {
+        "elementId": "axis:0",
+        "label": "Quality",
+        "name": "q",
+        "range": {
+          "end": 30,
+          "endColumn": 20,
+          "endLine": 2,
+          "start": 18,
+          "startColumn": 8,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "axis:1",
+        "label": "Cost",
+        "name": "c",
+        "range": {
+          "end": 41,
+          "endColumn": 31,
+          "endLine": 2,
+          "start": 32,
+          "startColumn": 22,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "axis:2",
+        "label": "Speed",
+        "name": "s",
+        "range": {
+          "end": 53,
+          "endColumn": 43,
+          "endLine": 2,
+          "start": 43,
+          "startColumn": 33,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "axis:3",
+        "label": "Features",
+        "name": "f",
+        "range": {
+          "end": 68,
+          "endColumn": 58,
+          "endLine": 2,
+          "start": 55,
+          "startColumn": 45,
+          "startLine": 2
+        }
+      }
+    ],
+    "curves": [
+      {
+        "elementId": "curve:0",
+        "entries": [
+          "4",
+          "3",
+          "5",
+          "2"
+        ],
+        "label": "Team A",
+        "name": "a",
+        "range": {
+          "end": 100,
+          "endColumn": 32,
+          "endLine": 3,
+          "start": 77,
+          "startColumn": 9,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "curve:1",
+        "entries": [
+          "2",
+          "5",
+          "3",
+          "4"
+        ],
+        "label": "Team B",
+        "name": "b",
+        "range": {
+          "end": 132,
+          "endColumn": 32,
+          "endLine": 4,
+          "start": 109,
+          "startColumn": 9,
+          "startLine": 4
+        }
+      }
+    ],
+    "options": {
+      "graticule": "polygon",
+      "max": "5",
+      "min": "0",
+      "showLegend": true,
+      "ticks": "4"
+    },
+    "type": "radar"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 11,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 69,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 13,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 101,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 71,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 133,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 103,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 153,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 135,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 161,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 155,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 171,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 163,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    }
+  ]
+}

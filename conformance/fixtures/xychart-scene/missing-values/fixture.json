@@ -1,0 +1,13 @@
+{
+  "description": "A bar below the axis minimum or with no value is not drawn (its element stays, read as its value); a line stops at its first missing value.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

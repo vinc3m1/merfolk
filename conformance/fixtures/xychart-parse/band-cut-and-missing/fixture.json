@@ -1,0 +1,12 @@
+{
+  "description": "A series longer than the band axis's categories is cut to them, a shorter one has no value for the rest; a later x-axis replaces the axis but not the series already made.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1662",
+      "message": "Axes must be populated before curves for reference entries",
+      "range": {
+        "end": 26,
+        "endColumn": 16,
+        "endLine": 2,
+        "start": 19,
+        "startColumn": 9,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1662",
+      "message": "Axes must be populated before curves for reference entries",
+      "range": {
+        "end": 26,
+        "endColumn": 16,
+        "endLine": 2,
+        "start": 19,
+        "startColumn": 9,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

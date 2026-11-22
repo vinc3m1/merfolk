@@ -1,0 +1,35 @@
+{
+  "diagramType": "xychart",
+  "orientation": "horizontal",
+  "plots": [
+    {
+      "data": [
+        [
+          "1",
+          1
+        ],
+        [
+          "2",
+          2
+        ]
+      ],
+      "title": "",
+      "type": "bar"
+    }
+  ],
+  "title": null,
+  "xAxis": {
+    "categories": [],
+    "max": 2,
+    "min": 1,
+    "title": "",
+    "type": "linear"
+  },
+  "yAxis": {
+    "categories": [],
+    "max": 2,
+    "min": 1,
+    "title": "",
+    "type": "linear"
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "model": {
+    "axes": [
+      {
+        "elementId": "axis:0",
+        "label": "Quote \" and tab \t end",
+        "name": "a",
+        "range": {
+          "end": 46,
+          "endColumn": 36,
+          "endLine": 2,
+          "start": 18,
+          "startColumn": 8,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "axis:1",
+        "label": "single",
+        "name": "b",
+        "range": {
+          "end": 59,
+          "endColumn": 49,
+          "endLine": 2,
+          "start": 48,
+          "startColumn": 38,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "axis:2",
+        "label": "",
+        "name": "c",
+        "range": {
+          "end": 66,
+          "endColumn": 56,
+          "endLine": 2,
+          "start": 61,
+          "startColumn": 51,
+          "startLine": 2
+        }
+      }
+    ],
+    "curves": [
+      {
+        "elementId": "curve:0",
+        "entries": [
+          "1",
+          "2",
+          "3"
+        ],
+        "label": "#amp; entity",
+        "name": "maxi",
+        "range": {
+          "end": 104,
+          "endColumn": 38,
+          "endLine": 3,
+          "start": 75,
+          "startColumn": 9,
+          "startLine": 3
+        }
+      }
+    ],
+    "options": {
+      "graticule": "circle",
+      "min": "0",
+      "showLegend": true,
+      "ticks": "5"
+    },
+    "type": "radar"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 11,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 67,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 13,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 105,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 69,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    }
+  ]
+}

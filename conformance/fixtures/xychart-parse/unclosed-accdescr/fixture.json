@@ -1,0 +1,12 @@
+{
+  "description": "An accDescr block that is never closed takes the rest of the input, and Jison's last try gives an empty description after it: accepted, with no description.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "model": {
+    "plots": [
+      {
+        "data": [
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "2"
+          ]
+        ],
+        "elementId": "plot:0",
+        "kind": "bar",
+        "range": {
+          "end": 406,
+          "endColumn": 13,
+          "endLine": 22,
+          "start": 396,
+          "startColumn": 3,
+          "startLine": 22
+        },
+        "title": ""
+      }
+    ],
+    "settings": {
+      "chartOrientation": "horizontal",
+      "height": "600",
+      "plotReservedSpacePercent": "60",
+      "showLegend": false,
+      "width": "900",
+      "xAxis.labelRotation": "-45",
+      "xAxis.showTick": false,
+      "yAxis.titleFontSize": "20"
+    },
+    "themeVariables": [
+      {
+        "name": "xyChart.plotColorPalette",
+        "range": {
+          "end": 348,
+          "endColumn": 43,
+          "endLine": 18,
+          "start": 330,
+          "startColumn": 25,
+          "startLine": 18
+        },
+        "value": "#ff0000, #00ff00"
+      },
+      {
+        "name": "xyChart.titleColor",
+        "range": {
+          "end": 376,
+          "endColumn": 28,
+          "endLine": 19,
+          "start": 367,
+          "startColumn": 19,
+          "startLine": 19
+        },
+        "value": "#123456"
+      }
+    ],
+    "type": "xychart",
+    "xAxis": {
+      "kind": "linear",
+      "max": "2",
+      "min": "1",
+      "title": ""
+    },
+    "yAxis": {
+      "kind": "linear",
+      "max": "2",
+      "min": "1",
+      "title": ""
+    }
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 394,
+        "endColumn": 1,
+        "endLine": 22,
+        "start": 381,
+        "startColumn": 1,
+        "startLine": 21
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 407,
+        "endColumn": 1,
+        "endLine": 23,
+        "start": 396,
+        "startColumn": 3,
+        "startLine": 22
+      }
+    }
+  ]
+}

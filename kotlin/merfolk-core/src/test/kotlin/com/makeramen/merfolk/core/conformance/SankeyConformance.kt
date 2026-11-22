@@ -141,6 +141,10 @@ internal object SankeyConformance : FamilyConformance {
         val l = SankeyLayout(n, src, tgt, value, s.alignment, s.nodeWidth, padding, 0.0, 0.0, s.width, s.height)
         l.run()
         val fills = nodeFills(m)
+        // Mermaid looks a node's colour up in a plain object, so a node named after one of
+        // Object.prototype's properties (`constructor`, `__proto__`, …) gets that property as its fill
+        // and takes no palette slot; merfolk gives it the next slot (a documented difference).
+        val colours = m.nodes.none { it.id in PROTOTYPE_NAMES }
         val nodes = x.array(d, "nodes")
         if (nodes.size != n) c.bug("drawn nodes: Mermaid ${nodes.size}, merfolk $n")
         for (i in 0 until minOf(n, nodes.size)) {
@@ -150,7 +154,7 @@ internal object SankeyConformance : FamilyConformance {
             x.compare("$at y", x.text(o, "y"), JsNumber.string(l.ny0[i]), c)
             x.compare("$at width", x.text(o, "width"), JsNumber.string(l.nx1[i] - l.nx0[i]), c)
             x.compare("$at height", x.text(o, "height"), JsNumber.string(l.ny1[i] - l.ny0[i]), c)
-            x.compare("$at fill", x.text(o, "fill"), fills[i], c)
+            if (colours) x.compare("$at fill", x.text(o, "fill"), fills[i], c)
         }
         val links = x.array(d, "links")
         if (links.size != m.links.size) c.bug("drawn links: Mermaid ${links.size}, merfolk ${m.links.size}")
@@ -171,7 +175,7 @@ internal object SankeyConformance : FamilyConformance {
                 "target" -> fills[tgt[k]]
                 else -> s.linkColor
             }
-            x.compare("$at stroke", x.text(o, "stroke"), stroke, c)
+            if (colours) x.compare("$at stroke", x.text(o, "stroke"), stroke, c)
             if (s.linkColor == "gradient") {
                 x.compare("$at x1", x.text(o, "x1"), js(sx), c)
                 x.compare("$at x2", x.text(o, "x2"), js(tx), c)
@@ -212,6 +216,11 @@ internal object SankeyConformance : FamilyConformance {
     }
 
     private val TABLEAU10 = listOf("#4e79a7", "#f28e2c", "#e15759", "#76b7b2", "#59a14f", "#edc949", "#af7aa1", "#ff9da7", "#9c755f", "#bab0ab")
+
+    private val PROTOTYPE_NAMES = setOf(
+        "__proto__", "constructor", "hasOwnProperty", "isPrototypeOf", "propertyIsEnumerable", "toLocaleString", "toString", "valueOf",
+        "__defineGetter__", "__defineSetter__", "__lookupGetter__", "__lookupSetter__",
+    )
 
     private val TOP_KEYS = setOf("accDescr", "accTitle", "config", "diagramType", "drawn", "links", "nodes")
 }

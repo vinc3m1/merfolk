@@ -1,0 +1,14 @@
+{
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "Time spent looking for movie",
+      "value": "90"
+    },
+    {
+      "label": "Time spent watching it",
+      "value": "10"
+    }
+  ],
+  "title": "NETFLIX"
+}

@@ -1,0 +1,22 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/pie/pr-check/should-render-a-pie-diagram-with-readable-title-and-legend-in-dark-mode.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/pie/pr-check/should-render-a-simple-pie-diagram.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/pie/pr-check/simple-sports.mmd (frontmatter removed)"
+  ],
+  "description": "The same baseline pie diagram as should-render-a-simple-pie-diagram.mmd (Sports in Sweden: Bandy/Ice-Hockey/Football), rendered with pie.useMaxWidth explicitly set to false — renders at its natural fixed pixel width instead of scaling responsively to 100%.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/pie/nightly-check/should-render-usemaxwidth-false.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "Speaker",
+      "value": "30"
+    },
+    {
+      "label": "Monitor",
+      "value": "8"
+    },
+    {
+      "label": "Keyboard",
+      "value": "5"
+    },
+    {
+      "label": "Mouse",
+      "value": "12"
+    }
+  ],
+  "title": "Items Sold"
+}

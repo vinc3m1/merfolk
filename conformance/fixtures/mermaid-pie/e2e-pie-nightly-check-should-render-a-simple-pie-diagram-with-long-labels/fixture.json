@@ -1,0 +1,17 @@
+{
+  "description": "Pie diagram with unusually long slice-label text (\"Time spent looking for movie\", \"Time spent watching it\") to verify long labels don't overflow or clip in the legend/chart.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/pie/nightly-check/should-render-a-simple-pie-diagram-with-long-labels.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

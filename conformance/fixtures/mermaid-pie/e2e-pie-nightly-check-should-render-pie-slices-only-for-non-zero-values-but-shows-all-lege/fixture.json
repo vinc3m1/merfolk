@@ -1,0 +1,17 @@
+{
+  "description": "Pie diagram verifying that all slices, including one with a very small value (Rats: 1) relative to the others (Dogs: 386, Cats: 85), still render a visible arc and appear in the legend, confirming small non-zero values aren't dropped from either the chart or its legend.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/pie/nightly-check/should-render-pie-slices-only-for-non-zero-values-but-shows-all-legends.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

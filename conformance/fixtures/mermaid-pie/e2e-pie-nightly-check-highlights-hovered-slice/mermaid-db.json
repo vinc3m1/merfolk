@@ -1,0 +1,18 @@
+{
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "Stock",
+      "value": "60"
+    },
+    {
+      "label": "Bond",
+      "value": "30"
+    },
+    {
+      "label": "Cash",
+      "value": "10"
+    }
+  ],
+  "title": "Portfolio Holdings"
+}

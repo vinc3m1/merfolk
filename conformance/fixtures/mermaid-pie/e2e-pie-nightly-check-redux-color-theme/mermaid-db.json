@@ -1,0 +1,54 @@
+{
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "Alpha",
+      "value": "20"
+    },
+    {
+      "label": "Bravo",
+      "value": "16"
+    },
+    {
+      "label": "Charlie",
+      "value": "14"
+    },
+    {
+      "label": "Delta",
+      "value": "12"
+    },
+    {
+      "label": "Echo",
+      "value": "10"
+    },
+    {
+      "label": "Foxtrot",
+      "value": "8"
+    },
+    {
+      "label": "Golf",
+      "value": "7"
+    },
+    {
+      "label": "Hotel",
+      "value": "6"
+    },
+    {
+      "label": "India",
+      "value": "3"
+    },
+    {
+      "label": "Juliett",
+      "value": "2"
+    },
+    {
+      "label": "Kilo",
+      "value": "1"
+    },
+    {
+      "label": "Lima",
+      "value": "1"
+    }
+  ],
+  "title": "Slice palette"
+}

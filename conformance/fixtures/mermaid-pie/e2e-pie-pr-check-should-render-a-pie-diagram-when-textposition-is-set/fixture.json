@@ -1,0 +1,17 @@
+{
+  "description": "Pie diagram (no title) with `pie.textPosition: 0.9` configured to push slice labels near the outer edge, plus `logLevel: 1` set in the config; exercises the textPosition option rather than the default label placement.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/pie/pr-check/should-render-a-pie-diagram-when-textposition-is-set.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

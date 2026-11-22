@@ -1,0 +1,28 @@
+{
+  "accDescr": "This is a pie chart showing the key elements in Product X.",
+  "accTitle": "Key elements in Product X",
+  "diagramType": "pie",
+  "sections": [
+    {
+      "label": "JavaScript",
+      "value": "30"
+    },
+    {
+      "label": "Python",
+      "value": "25"
+    },
+    {
+      "label": "Java",
+      "value": "20"
+    },
+    {
+      "label": "C#",
+      "value": "15"
+    },
+    {
+      "label": "Others",
+      "value": "10"
+    }
+  ],
+  "title": "Centralized labels: Languages"
+}

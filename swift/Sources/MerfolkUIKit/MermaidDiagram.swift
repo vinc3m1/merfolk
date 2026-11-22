@@ -114,6 +114,11 @@ public final class MermaidDiagram: Hashable, Sendable {
     /// participants); a custom view draws it with ``SceneRenderer/drawStickyHeader(_:in:style:dark:fit:shift:width:)``.
     public var hasStickyHeader: Bool { scene.stickyHeader != nil }
 
+    /// True for a diagram with a column the views keep in sight while it scrolls sideways (a Gantt
+    /// chart's task names on a phone); a custom view draws it with
+    /// ``SceneRenderer/drawStickyColumn(_:in:style:dark:fit:shift:headerShift:height:)``, after the header.
+    public var hasStickyColumn: Bool { scene.stickyColumn != nil }
+
     /// The planner's choice, passed back as the prior decision when the same stream renders again.
     var decision: AdaptationDecision { scene.report.decision }
 

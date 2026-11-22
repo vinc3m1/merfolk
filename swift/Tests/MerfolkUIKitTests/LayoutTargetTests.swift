@@ -53,6 +53,52 @@ struct LayoutTargetTests {
         #expect(MermaidRendering.key(request, measurer, style, phone) == MermaidRendering.key(request, measurer, style, .of(width: 330.0, adaptation: .adaptive)))
     }
 
+    let gantt = "gantt\n  dateFormat YYYY-MM-DD\n  todayMarker on\n  section Build\n  Parser :a1, 2024-05-01, 10d\n"
+        + "  Renderer :after a1, 20d\n  section Ship\n  Release :milestone, 2024-06-10, 0d\n"
+
+    @Test func aGanttChartOnAPhoneKeepsItsTaskNamesInAPinnedColumn() throws {
+        let cache = SceneCache(capacity: 4)
+        let d = try ready(RenderPipeline.renderComplete(gantt, measurer, style, cache: cache, target: phone))
+        #expect(d.adaptations == [.pinnedColumn])
+        #expect(d.hasStickyColumn)
+        #expect(d.hasStickyHeader)
+        let authored = try ready(RenderPipeline.renderComplete(gantt, measurer, style, cache: cache))
+        #expect(authored.adaptations.isEmpty)
+        #expect(!authored.hasStickyColumn)
+    }
+
+    @Test func theClockIsPartOfTheKeyForAGanttChartOnly() throws {
+        let utc = try #require(TimeZone(identifier: "UTC"))
+        let date = Date(timeIntervalSince1970: 1_715_862_896.789)
+        let clocked = phone.withClock(date, timeZone: utc)
+        #expect(phone != clocked)
+        #expect(clocked == phone.withClock(date, timeZone: utc))
+        #expect(phone == phone.withClock(nil))
+        #expect(clocked.now == 1_715_862_896_789)
+        // Read in the zone: UTC+2 is two hours later on the wall clock.
+        let plusTwo = try #require(TimeZone(secondsFromGMT: 7200))
+        let later: Double = 1_715_862_896_789 + 7_200_000
+        #expect(phone.withClock(date, timeZone: plusTwo).now == later)
+        let chart = try #require(MermaidStream().update(gantt, isComplete: true)).core
+        #expect(MermaidRendering.key(chart, measurer, style, phone) != MermaidRendering.key(chart, measurer, style, clocked))
+        let flowchart = try #require(MermaidStream().update(wide, isComplete: true)).core
+        #expect(MermaidRendering.key(flowchart, measurer, style, phone) == MermaidRendering.key(flowchart, measurer, style, clocked))
+        // The today line is drawn only with a clock.
+        let cache = SceneCache(capacity: 4)
+        let withLine = try ready(RenderPipeline.renderComplete(gantt, measurer, style, cache: cache, target: clocked))
+        let without = try ready(RenderPipeline.renderComplete(gantt, measurer, style, cache: cache, target: phone))
+        #expect(withLine.scene.ops.count > without.scene.ops.count)
+    }
+
+    @Test func aStickyBandPinsOnceItsPlaceScrollsOutOfSight() {
+        // In sight: no shift. Scrolled 30 points past at scale 2: 15 points. Never past the scene's end.
+        #expect(SceneRenderer.pin(0, 100, 1000, origin: 0, scale: 2, visible: 0) == 0)
+        #expect(SceneRenderer.pin(0, 100, 1000, origin: -30, scale: 2, visible: 0) == 15)
+        #expect(SceneRenderer.pin(0, 100, 1000, origin: 0, scale: 2, visible: 30) == 15)
+        #expect(SceneRenderer.pin(0, 100, 1000, origin: -5000, scale: 2, visible: 0) == 900)
+        #expect(SceneRenderer.pin(0, 100, 1000, origin: -30, scale: 0, visible: 0) == 0)
+    }
+
     @Test func thePriorComesOnlyFromTheSameStream() throws {
         let cache = SceneCache(capacity: 4)
         let stream = MermaidStream()

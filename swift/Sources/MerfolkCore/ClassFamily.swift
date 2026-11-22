@@ -1,14 +1,14 @@
-// The class diagram family's entry points: internal. A stub until the family lands
-// (milestone 5). Port changes line by line to ClassFamily.kt.
+// The class diagram family's entry points: internal. Port changes line by line to ClassFamily.kt.
 //
-// Extension point: the class family's code goes here and in new files of its own (Class*.swift):
-// its parser (on `ParseContext` and `MermaidLexing`), its model (ClassModel.swift), its scene (with
-// `SceneMarkers` and `SceneText`), its size guess, its config section and its diagnostic codes.
-// `Families` and `DiagramModel` call only what is below; keep the signatures.
+// `Families` and `DiagramModel` call only what is below; keep the signatures. The family itself is
+// in Class*.swift: the lexer and parser (ClassLexer.swift, ClassParser.swift, on `ParseContext` and
+// `MermaidLexing`), the model (ClassModel.swift), member and entity text (ClassText.swift,
+// ClassEntityText.swift), and the layout, scene and size guess (ClassScene.swift, with `SceneMarkers`
+// and `SceneText`). Its config section is in ClassParser.swift, and its diagnostic codes are listed here.
 
 enum ClassFamily {
-    /// True once the family parses its diagrams. Until then its parser is the stub below, and the
-    /// conformance runners count its oracle fixtures as `unsupported-family`. Set it when the family lands.
+    /// The family parses its diagrams: the conformance runners compare its oracle fixtures with
+    /// Mermaid's database instead of counting them as `unsupported-family`.
     static let supported = true
 
     /// The family's own diagnostic codes, in registry order: they join `DiagnosticCode.all`. Its range

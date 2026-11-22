@@ -1,17 +1,17 @@
 package com.makeramen.merfolk.core
 
-// The class diagram family's entry points: internal. A stub until the family lands
-// (milestone 5). Port changes line by line to ClassFamily.swift.
+// The class diagram family's entry points: internal. Port changes line by line to ClassFamily.swift.
 //
-// Extension point: the class family's code goes here and in new files of its own (Class*.kt):
-// its parser (on [ParseContext] and [MermaidLexing]), its model (ClassModel.kt), its scene (with
-// [SceneMarkers] and [SceneText]), its size guess, its config section and its diagnostic codes.
-// [Families] and [DiagramModel] call only what is below; keep the signatures.
+// [Families] and [DiagramModel] call only what is below; keep the signatures. The family itself is
+// in Class*.kt: the lexer and parser (ClassLexer.kt, ClassParser.kt, on [ParseContext] and
+// [MermaidLexing]), the model (ClassModel.kt), member and entity text (ClassText.kt,
+// ClassEntityText.kt), and the layout, scene and size guess (ClassScene.kt, with [SceneMarkers] and
+// [SceneText]). Its config section is in ClassParser.kt, and its diagnostic codes are listed here.
 
 internal object ClassFamily {
     /**
-     * True once the family parses its diagrams. Until then its parser is the stub below, and the
-     * conformance runners count its oracle fixtures as `unsupported-family`. Set it when the family lands.
+     * The family parses its diagrams: the conformance runners compare its oracle fixtures with
+     * Mermaid's database instead of counting them as `unsupported-family`.
      */
     const val SUPPORTED: Boolean = true
 

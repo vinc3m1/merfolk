@@ -196,12 +196,15 @@ struct ZoomViewTests {
         let s = try scroll(view)
         #expect(!s.canScrollHorizontally && !s.canScrollVertically)
         // Switching the fit is a new transform and height, not a re-layout.
-        let builds = MermaidDebug.sceneBuilds
+        // MermaidDebug counts the whole process and other tests run in parallel: count this view's renders.
+        let renders = view.renderCount
+        let diagram = view.diagram
         view.fit = .readable
         window.layoutIfNeeded()
         #expect(abs(view.zoomScale - 11.0 / 14.0) < 0.001)
         #expect(abs(view.bounds.height - d.height * 11.0 / 14.0) < 0.5)
-        #expect(MermaidDebug.sceneBuilds == builds)
+        #expect(view.renderCount == renders, "no re-layout")
+        #expect(view.diagram === diagram, "the same scene")
         window.isHidden = true
     }
 
@@ -234,7 +237,7 @@ struct ZoomViewTests {
         let (view, window) = try await ready(TestSupport.samples[0].source + "\n%% zoom")
         var viewports: [MermaidViewport] = []
         view.onViewportChange = { viewports.append($0) }
-        let builds = MermaidDebug.sceneBuilds
+        // Per view: MermaidDebug counts the whole process and other tests run in parallel.
         let renders = view.renderCount
         let height = view.bounds.height
         let d = try #require(view.diagram)
@@ -262,8 +265,8 @@ struct ZoomViewTests {
         view.resetZoom(animated: false)
         window.layoutIfNeeded()
         #expect(view.viewport?.isAtRest == true)
-        #expect(MermaidDebug.sceneBuilds == builds, "no re-layout")
-        #expect(view.renderCount == renders, "no new render")
+        #expect(view.renderCount == renders, "no re-layout")
+        #expect(view.diagram === d, "the same scene")
         window.isHidden = true
     }
 

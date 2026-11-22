@@ -134,8 +134,16 @@ final class DemoModel: ObservableObject {
         }
     }
 
+    /// What the demo shows for a tap: the element, and a `click` link or callback as data (merfolk never
+    /// opens or calls it; a host would decide here).
     func tapped(_ variant: Variant, _ event: MermaidTapEvent) {
-        lastTap = "\(variant.title): \(event.id) (\(event.label))"
+        var text = "\(variant.title): \(event.id) (\(event.label))"
+        if let link = event.link {
+            text += " links to \(link)" + (event.tooltip.map { ": \($0)" } ?? "")
+        } else if let callback = event.callback {
+            text += " calls \(callback)(\(event.callbackArguments.joined(separator: ", ")))"
+        }
+        lastTap = text
     }
 
     func viewportChanged(_ key: String, _ viewport: MermaidViewport) {

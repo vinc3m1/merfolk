@@ -1,0 +1,112 @@
+{
+  "actors": [
+    {
+      "description": "User",
+      "id": "User",
+      "name": "User",
+      "type": "actor"
+    },
+    {
+      "description": "Participant",
+      "id": "Plain",
+      "name": "Plain",
+      "type": "participant"
+    },
+    {
+      "description": "Boundary",
+      "id": "Bound",
+      "name": "Bound",
+      "type": "boundary"
+    },
+    {
+      "description": "Control",
+      "id": "Ctrl",
+      "name": "Ctrl",
+      "type": "control"
+    },
+    {
+      "description": "Entity",
+      "id": "Ent",
+      "name": "Ent",
+      "type": "entity"
+    },
+    {
+      "description": "Database",
+      "id": "DB",
+      "name": "DB",
+      "type": "database"
+    },
+    {
+      "description": "Queue",
+      "id": "Q",
+      "name": "Q",
+      "type": "queue"
+    },
+    {
+      "description": "Collections",
+      "id": "Coll",
+      "name": "Coll",
+      "type": "collections"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "User",
+      "id": "0",
+      "message": "start",
+      "to": "Plain",
+      "type": "SOLID"
+    },
+    {
+      "from": "Plain",
+      "id": "1",
+      "message": "in",
+      "to": "Bound",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bound",
+      "id": "2",
+      "message": "handle",
+      "to": "Ctrl",
+      "type": "SOLID"
+    },
+    {
+      "from": "Ctrl",
+      "id": "3",
+      "message": "load",
+      "to": "Ent",
+      "type": "SOLID"
+    },
+    {
+      "from": "Ent",
+      "id": "4",
+      "message": "read",
+      "to": "DB",
+      "type": "SOLID"
+    },
+    {
+      "from": "DB",
+      "id": "5",
+      "message": "enqueue",
+      "to": "Q",
+      "type": "SOLID"
+    },
+    {
+      "from": "Q",
+      "id": "6",
+      "message": "fan out",
+      "to": "Coll",
+      "type": "SOLID"
+    },
+    {
+      "from": "Coll",
+      "id": "7",
+      "message": "done",
+      "to": "User",
+      "type": "DOTTED"
+    }
+  ]
+}

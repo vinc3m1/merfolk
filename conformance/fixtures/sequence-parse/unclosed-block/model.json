@@ -1,0 +1,147 @@
+{
+  "model": {
+    "events": [
+      {
+        "elementId": "block:0",
+        "index": 0,
+        "kind": "LOOP_START",
+        "range": {
+          "end": 30,
+          "endColumn": 15,
+          "endLine": 2,
+          "start": 18,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "text": "forever"
+      },
+      {
+        "elementId": "message:1",
+        "from": "A",
+        "index": 1,
+        "kind": "SOLID",
+        "range": {
+          "end": 47,
+          "endColumn": 1,
+          "endLine": 4,
+          "start": 35,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "text": "ping",
+        "to": "B"
+      },
+      {
+        "elementId": "message:2",
+        "from": "B",
+        "index": 2,
+        "kind": "SOLID",
+        "range": {
+          "end": 63,
+          "endColumn": 1,
+          "endLine": 5,
+          "start": 51,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "text": "pong",
+        "to": "A"
+      },
+      {
+        "implicit": true,
+        "index": 3,
+        "kind": "LOOP_END",
+        "range": {
+          "end": 63,
+          "endColumn": 1,
+          "endLine": 5,
+          "start": 63,
+          "startColumn": 1,
+          "startLine": 5
+        },
+        "text": ""
+      }
+    ],
+    "participants": [
+      {
+        "elementId": "participant:A",
+        "id": "A",
+        "label": "A",
+        "range": {
+          "end": 47,
+          "endColumn": 1,
+          "endLine": 4,
+          "start": 35,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "type": "participant"
+      },
+      {
+        "elementId": "participant:B",
+        "id": "B",
+        "label": "B",
+        "range": {
+          "end": 47,
+          "endColumn": 1,
+          "endLine": 4,
+          "start": 35,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "type": "participant"
+      }
+    ],
+    "type": "sequence"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 31,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 18,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 47,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 35,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 63,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 51,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    }
+  ]
+}

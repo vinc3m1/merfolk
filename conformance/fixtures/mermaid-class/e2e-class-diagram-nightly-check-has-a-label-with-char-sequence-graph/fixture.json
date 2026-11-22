@@ -1,0 +1,9 @@
+{
+  "description": "Simple classDiagram with a single class (Person) whose attribute list exercises all four visibility modifiers (public, private, protected, package/default) across different attribute types.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/has-a-label-with-char-sequence-graph.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "actors": [
+    {
+      "description": "A",
+      "id": "A",
+      "name": "A",
+      "type": "participant"
+    },
+    {
+      "description": "B",
+      "id": "B",
+      "name": "B",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "A",
+      "id": "0",
+      "message": "0",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "from": "A",
+      "id": "1",
+      "message": "1",
+      "to": "B",
+      "type": "DOTTED"
+    },
+    {
+      "from": "A",
+      "id": "2",
+      "message": "2",
+      "to": "B",
+      "type": "SOLID_OPEN"
+    },
+    {
+      "from": "A",
+      "id": "3",
+      "message": "3",
+      "to": "B",
+      "type": "DOTTED_OPEN"
+    },
+    {
+      "from": "A",
+      "id": "4",
+      "message": "4",
+      "to": "B",
+      "type": "SOLID_CROSS"
+    },
+    {
+      "from": "A",
+      "id": "5",
+      "message": "5",
+      "to": "B",
+      "type": "DOTTED_CROSS"
+    },
+    {
+      "from": "A",
+      "id": "6",
+      "message": "6",
+      "to": "B",
+      "type": "SOLID_POINT"
+    },
+    {
+      "from": "A",
+      "id": "7",
+      "message": "7",
+      "to": "B",
+      "type": "DOTTED_POINT"
+    },
+    {
+      "from": "A",
+      "id": "8",
+      "message": "8",
+      "to": "B",
+      "type": "BIDIRECTIONAL_SOLID"
+    },
+    {
+      "from": "A",
+      "id": "9",
+      "message": "9",
+      "to": "B",
+      "type": "BIDIRECTIONAL_DOTTED"
+    },
+    {
+      "from": "A",
+      "id": "10",
+      "message": "10",
+      "to": "B",
+      "type": "SOLID_TOP"
+    },
+    {
+      "from": "A",
+      "id": "11",
+      "message": "11",
+      "to": "B",
+      "type": "SOLID_BOTTOM"
+    },
+    {
+      "from": "A",
+      "id": "12",
+      "message": "12",
+      "to": "B",
+      "type": "STICK_TOP"
+    },
+    {
+      "from": "A",
+      "id": "13",
+      "message": "13",
+      "to": "B",
+      "type": "STICK_BOTTOM"
+    },
+    {
+      "from": "A",
+      "id": "14",
+      "message": "14",
+      "to": "B",
+      "type": "SOLID_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "A",
+      "id": "15",
+      "message": "15",
+      "to": "B",
+      "type": "SOLID_ARROW_BOTTOM_REVERSE"
+    },
+    {
+      "from": "A",
+      "id": "16",
+      "message": "16",
+      "to": "B",
+      "type": "STICK_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "A",
+      "id": "17",
+      "message": "17",
+      "to": "B",
+      "type": "STICK_ARROW_BOTTOM_REVERSE"
+    },
+    {
+      "from": "A",
+      "id": "18",
+      "message": "18",
+      "to": "B",
+      "type": "SOLID_TOP_DOTTED"
+    },
+    {
+      "from": "A",
+      "id": "19",
+      "message": "19",
+      "to": "B",
+      "type": "SOLID_BOTTOM_DOTTED"
+    },
+    {
+      "from": "A",
+      "id": "20",
+      "message": "20",
+      "to": "B",
+      "type": "STICK_TOP_DOTTED"
+    },
+    {
+      "from": "A",
+      "id": "21",
+      "message": "21",
+      "to": "B",
+      "type": "STICK_BOTTOM_DOTTED"
+    },
+    {
+      "from": "A",
+      "id": "22",
+      "message": "22",
+      "to": "B",
+      "type": "SOLID_ARROW_TOP_REVERSE_DOTTED"
+    },
+    {
+      "from": "A",
+      "id": "23",
+      "message": "23",
+      "to": "B",
+      "type": "SOLID_ARROW_BOTTOM_REVERSE_DOTTED"
+    },
+    {
+      "from": "A",
+      "id": "24",
+      "message": "24",
+      "to": "B",
+      "type": "STICK_ARROW_TOP_REVERSE_DOTTED"
+    },
+    {
+      "from": "A",
+      "id": "25",
+      "message": "25",
+      "to": "B",
+      "type": "STICK_ARROW_BOTTOM_REVERSE_DOTTED"
+    },
+    {
+      "from": "A",
+      "id": "26",
+      "message": "26",
+      "to": "B",
+      "type": "SOLID_CROSS"
+    }
+  ]
+}

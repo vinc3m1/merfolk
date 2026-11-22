@@ -63,8 +63,8 @@ public class StreamRequest internal constructor(
  *   before the first incomplete one is drawn (`StatementSpan.complete`). The incomplete tail is dropped,
  *   not guessed at, and so are its diagnostics.
  * - **Nothing changed.** If the cut text equals the last request's, the step is [StreamStep.Unchanged].
- *   Text appended with no `\n`, `\r` or `;`, and no character that could end an `end`, cannot complete
- *   a statement, so it is answered without parsing.
+ *   Text appended with no `\n`, `\r`, `;` or `}`, and no character that could end an `end`, cannot
+ *   complete a statement in any family, so it is answered without parsing.
  * - **Subgraphs.** A `subgraph` line and the statements inside are drawn as they complete; the cluster
  *   is drawn once its `end` is complete (until then the cut text has an unclosed subgraph, whose
  *   warning is held back). Made-up `subGraph<n>` ids are numbered in closing order, which a stream
@@ -153,12 +153,13 @@ public class StreamingSession(public val merfolk: Merfolk = Merfolk()) {
         val model = parsed.model ?: return StreamStep.Unchanged
         var shown: DiagramModel = model
         var held = false
-        if (model is FlowchartModel) {
+        val direction = model.direction
+        if (direction != null) {
             val d = heldDirection
             if (d == null) {
-                heldDirection = model.direction
-            } else if (d != model.direction) {
-                shown = FlowchartModel(d, model.nodes, model.edges, model.clusters)
+                heldDirection = direction
+            } else if (d != direction) {
+                shown = Families.withDirection(model, d)
                 held = true
             }
         }
@@ -187,14 +188,16 @@ public class StreamingSession(public val merfolk: Merfolk = Merfolk()) {
         }
 
         /**
-         * True if a statement may have completed at or after [from]: [source] has a `\n`, `\r` or `;`
-         * there, or a character that is not a word character right after `end` (an `end` statement needs
-         * no separator: it is complete once the character after it is in the source).
+         * True if a statement may have completed at or after [from]: [source] has a `\n`, `\r`, `;` or
+         * `}` there (a `}` closes a class body, a composite state or an entity's attributes), or a
+         * character that is not a word character right after `end` (an `end` statement, in flowcharts
+         * and sequence diagrams, needs no separator: it is complete once the character after it is in
+         * the source).
          */
         fun mayComplete(source: String, from: Int): Boolean {
             for (i in from until source.length) {
                 val c = source[i]
-                if (c == '\n' || c == '\r' || c == ';') return true
+                if (c == '\n' || c == '\r' || c == ';' || c == '}') return true
                 if (i >= 3 && !CharClasses.isWord(c) && source[i - 3] == 'e' && source[i - 2] == 'n' && source[i - 1] == 'd') return true
             }
             return false

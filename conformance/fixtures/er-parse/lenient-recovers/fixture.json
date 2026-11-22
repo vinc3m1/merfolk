@@ -1,0 +1,12 @@
+{
+  "description": "Lenient mode skips each bad statement with a warning and keeps the others, attribute blocks included.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

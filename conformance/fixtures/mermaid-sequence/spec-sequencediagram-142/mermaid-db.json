@@ -1,0 +1,21 @@
+{
+  "actors": [
+    {
+      "description": "External Name",
+      "id": "API",
+      "name": "API",
+      "type": "boundary"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "API",
+      "id": "0",
+      "message": "test",
+      "to": "API",
+      "type": "SOLID"
+    }
+  ]
+}

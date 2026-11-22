@@ -1,0 +1,9 @@
+{
+  "description": "Legacy v1 state diagram with two separate labeled transitions (Start, Stop) between the same pair of states a and b, exercising rendering of multiple parallel edges between one node pair.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram/nightly-check/should-handle-multiple-arrows-from-one-node-to-another.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

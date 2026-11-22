@@ -1,0 +1,84 @@
+{
+  "actors": [
+    {
+      "description": "A",
+      "id": "A",
+      "name": "A",
+      "type": "participant"
+    },
+    {
+      "description": "B",
+      "id": "B",
+      "name": "B",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "A",
+      "id": "0",
+      "message": "to the centre",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "from": "B",
+      "id": "1",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "centralConnection": 60,
+      "from": "A",
+      "id": "2",
+      "message": "from the centre",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "from": "A",
+      "id": "3",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "A",
+      "id": "4",
+      "message": "both",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "from": "B",
+      "id": "5",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "A",
+      "id": "6",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "centralConnection": 60,
+      "from": "B",
+      "id": "7",
+      "message": "back",
+      "to": "A",
+      "type": "DOTTED"
+    },
+    {
+      "from": "B",
+      "id": "8",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    }
+  ]
+}

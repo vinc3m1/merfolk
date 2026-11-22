@@ -1,0 +1,9 @@
+{
+  "description": "State S1 declared with both a quoted alias (`state \"Some long name\" as S1`) and an additional inline description text (\"The description\") on the same line - tests combining an alias display name with a further description string.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/v2-should-render-a-long-descriptions-with-additional-descriptions.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

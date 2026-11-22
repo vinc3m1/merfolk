@@ -1,0 +1,14 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/regions-inside-nesting-composite-containers-redux-dark-color-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/regions-inside-nesting-composite-containers-redux-dark-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/regions-inside-nesting-composite-containers-redux-theme.mmd (frontmatter removed)"
+  ],
+  "description": "State diagram composite-container colouring: a concurrency region (Concurrent) nested inside a composite (Machine), alongside a separately-nested composite (Finish > Deep) — verifies concurrent regions get matching colours while unrelated composites stay distinct.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/regions-inside-nesting-composite-containers-redux-color-theme.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

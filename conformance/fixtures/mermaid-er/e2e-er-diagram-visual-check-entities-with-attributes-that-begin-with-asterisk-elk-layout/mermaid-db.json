@@ -1,0 +1,68 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "*id",
+          "type": "int"
+        },
+        {
+          "comment": "",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "summary",
+          "type": "varchar(99)"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "BOOK",
+      "labelType": "markdown",
+      "name": "BOOK"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "*id",
+          "type": "int"
+        },
+        {
+          "comment": "",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "address",
+          "type": "varchar(50)"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "STORE",
+      "labelType": "markdown",
+      "name": "STORE"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ZERO_OR_MORE",
+      "cardB": "ZERO_OR_MORE",
+      "entityA": "BOOK",
+      "entityB": "STORE",
+      "relType": "NON_IDENTIFYING",
+      "roleA": "soldBy"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "Blorfµ",
+      "labelType": "markdown",
+      "name": "Blorfµ"
+    }
+  ],
+  "relationships": []
+}

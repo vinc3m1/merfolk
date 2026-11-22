@@ -1,0 +1,9 @@
+{
+  "description": "Stick half-arrowhead pointing into the top half only (`-\\\\`), solid line, from Alice to John.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-stick-half-arrow-top.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

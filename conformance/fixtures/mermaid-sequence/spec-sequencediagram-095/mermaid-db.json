@@ -1,0 +1,22 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Alice",
+      "id": "0",
+      "message": "Alice thinks",
+      "placement": "LEFTOF",
+      "to": "Alice",
+      "type": "NOTE"
+    }
+  ]
+}

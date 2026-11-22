@@ -1,0 +1,49 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "b",
+      "id": "edge0",
+      "label": "",
+      "start": "a"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "NotShooting",
+      "isGroup": true,
+      "label": "Long state name 2",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "a",
+      "label": "a",
+      "parentId": "NotShooting",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "b",
+      "label": "b",
+      "parentId": "NotShooting",
+      "shape": "rect"
+    }
+  ]
+}

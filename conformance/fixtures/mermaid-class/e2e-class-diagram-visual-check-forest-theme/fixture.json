@@ -1,0 +1,9 @@
+{
+  "description": "Class diagram covering inheritance/composition/aggregation/association/link/dependency/realization relationship types plus member annotations, with an accTitle/accDescr pair, rendered under the \"forest\" theme via an in-body %%{init}%% directive.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/visual-check/forest-theme.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

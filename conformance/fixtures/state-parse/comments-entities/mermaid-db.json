@@ -1,0 +1,95 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "B;",
+      "id": "edge0",
+      "label": "",
+      "start": "A"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "C",
+      "id": "edge1",
+      "label": "x#59;y",
+      "start": "B"
+    },
+    {
+      "arrowTypeEnd": "",
+      "classes": [
+        "transition",
+        "note-edge"
+      ],
+      "end": "C----note-2",
+      "id": "C-C----note-2",
+      "label": null,
+      "pattern": "dashed",
+      "start": "C"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "A",
+      "label": "A",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "B;",
+      "label": "B;",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "B",
+      "label": "say #quot;hi#quot; # not a comment inside",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "C",
+      "label": "C",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "C----parent",
+      "isGroup": true,
+      "label": "°quot¶ßquoted#quot;",
+      "position": "right of",
+      "shape": "noteGroup",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-note"
+      ],
+      "id": "C----note-2",
+      "label": "°quot¶ßquoted#quot;",
+      "parentId": "C----parent",
+      "position": "right of",
+      "shape": "note",
+      "type": "node"
+    }
+  ]
+}

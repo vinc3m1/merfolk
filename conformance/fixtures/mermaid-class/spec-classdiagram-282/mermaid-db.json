@@ -1,0 +1,96 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Student",
+      "label": "Student",
+      "members": [
+        {
+          "classifier": "",
+          "id": "idCard : IdCard",
+          "memberType": "attribute",
+          "text": "\\-idCard : IdCard",
+          "visibility": "-"
+        }
+      ],
+      "text": "Student",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "IdCard",
+      "label": "IdCard",
+      "members": [
+        {
+          "classifier": "",
+          "id": "id : int",
+          "memberType": "attribute",
+          "text": "\\-id : int",
+          "visibility": "-"
+        },
+        {
+          "classifier": "",
+          "id": "name : string",
+          "memberType": "attribute",
+          "text": "\\-name : string",
+          "visibility": "-"
+        }
+      ],
+      "text": "IdCard",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Bike",
+      "label": "Bike",
+      "members": [
+        {
+          "classifier": "",
+          "id": "id : int",
+          "memberType": "attribute",
+          "text": "\\-id : int",
+          "visibility": "-"
+        },
+        {
+          "classifier": "",
+          "id": "name : string",
+          "memberType": "attribute",
+          "text": "\\-name : string",
+          "visibility": "-"
+        }
+      ],
+      "text": "Bike",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": [
+    {
+      "id1": "Student",
+      "id2": "IdCard",
+      "lineType": "LINE",
+      "relationTitle1": "1",
+      "relationTitle2": "1",
+      "title": "carries",
+      "type1": "none",
+      "type2": "AGGREGATION"
+    },
+    {
+      "id1": "Student",
+      "id2": "Bike",
+      "lineType": "LINE",
+      "relationTitle1": "1",
+      "relationTitle2": "1",
+      "title": "rides",
+      "type1": "none",
+      "type2": "AGGREGATION"
+    }
+  ]
+}

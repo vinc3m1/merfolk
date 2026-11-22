@@ -1,0 +1,49 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "fast",
+      "id": "edge0",
+      "label": "",
+      "start": "slow"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "Moving",
+      "isGroup": true,
+      "label": "Moving",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "slow",
+      "label": "slow",
+      "parentId": "Moving",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "fast",
+      "label": "fast",
+      "parentId": "Moving",
+      "shape": "rect"
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "model": {
+    "direction": "TB",
+    "edges": [
+      {
+        "elementId": "edge:root_start->a#0",
+        "from": "root_start",
+        "id": "edge0",
+        "label": "",
+        "range": {
+          "end": 45,
+          "endColumn": 10,
+          "endLine": 3,
+          "start": 36,
+          "startColumn": 1,
+          "startLine": 3
+        },
+        "to": "a"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:root_start",
+        "id": "root_start",
+        "label": "w",
+        "parent": null,
+        "range": {
+          "end": 35,
+          "endColumn": 20,
+          "endLine": 2,
+          "start": 16,
+          "startColumn": 1,
+          "startLine": 2
+        },
+        "shape": "rect"
+      },
+      {
+        "elementId": "node:a",
+        "id": "a",
+        "label": "a",
+        "parent": null,
+        "range": {
+          "end": 45,
+          "endColumn": 10,
+          "endLine": 3,
+          "start": 44,
+          "startColumn": 9,
+          "startLine": 3
+        },
+        "shape": "rect"
+      }
+    ],
+    "type": "state"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 36,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 16,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 46,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 36,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Node",
+      "label": "Node",
+      "members": [
+        {
+          "classifier": "",
+          "id": "Node next",
+          "memberType": "attribute",
+          "text": "\\+Node next",
+          "visibility": "+"
+        }
+      ],
+      "text": "Node",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": [
+    {
+      "id1": "Node",
+      "id2": "Node",
+      "lineType": "LINE",
+      "relationTitle1": "1",
+      "relationTitle2": "0..1",
+      "title": "next",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    },
+    {
+      "id1": "Node",
+      "id2": "Node",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "AGGREGATION",
+      "type2": "none"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "description": "Composite states as clusters in palette colours, regions side by side with a dashed line between, a note beside a composite.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "scene"
+  ]
+}

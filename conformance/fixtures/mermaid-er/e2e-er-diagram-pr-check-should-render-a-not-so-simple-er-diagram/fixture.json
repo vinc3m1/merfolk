@@ -1,0 +1,17 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/platform/showcase_base.html block 8",
+    "mermaid-js/mermaid@12.2.0 e2e/platform/showcase_base_dark.html block 8",
+    "mermaid-js/mermaid@12.2.0 e2e/platform/showcase_dark.html block 8",
+    "mermaid-js/mermaid@12.2.0 e2e/platform/showcase_default.html block 8",
+    "mermaid-js/mermaid@12.2.0 e2e/platform/showcase_forest.html block 8",
+    "mermaid-js/mermaid@12.2.0 e2e/platform/showcase_neutral.html block 8"
+  ],
+  "description": "A larger, more realistic schema (CUSTOMER, DELIVERY-ADDRESS, ORDER, INVOICE, ORDER-ITEM, PRODUCT-CATEGORY, PRODUCT) mixing several cardinality and identification styles - many-to-many, one-to-many, and identifying relationships - to exercise layout of a moderately complex, non-trivial ER diagram.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/pr-check/should-render-a-not-so-simple-er-diagram.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

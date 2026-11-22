@@ -1,0 +1,9 @@
+{
+  "description": "Three entities (A, B, C) linked in a cycle via identical identifying one-to-many \"likes\" relationships (A to B, B to C, C to A), verifying the renderer handles a cyclical relationship graph without layout errors.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/pr-check/should-render-a-cyclical-er-diagram.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

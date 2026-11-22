@@ -1,0 +1,70 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class10",
+      "label": "Class10",
+      "members": [
+        {
+          "classifier": "*",
+          "id": "attribute *italic*",
+          "memberType": "attribute",
+          "text": "\\+attribute *italic*",
+          "visibility": "+"
+        },
+        {
+          "classifier": "*",
+          "id": "attribute **bold**",
+          "memberType": "attribute",
+          "text": "\\~attribute **bold**",
+          "visibility": "~"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "_italicmethod_",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "_italicmethod_()",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "__boldmethod__",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "__boldmethod__()",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "_+_swim_",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "a_",
+          "text": "_+_swim_() : a_",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "__+quack",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "test__",
+          "text": "__+quack() : test__",
+          "visibility": ""
+        }
+      ],
+      "text": "Class10",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

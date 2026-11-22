@@ -1,0 +1,9 @@
+{
+  "description": "Classic-look sequence diagram where participants use the inline `@{ \"alias\": \"...\" }` metadata object with only the `alias` field set and no `type` field, verifying that display-name aliasing works independently of the participant-type metadata.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-inline-alias-with-only-alias-field-no-type.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

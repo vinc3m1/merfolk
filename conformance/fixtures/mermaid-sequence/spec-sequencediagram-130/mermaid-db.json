@@ -1,0 +1,21 @@
+{
+  "actors": [
+    {
+      "description": "Q",
+      "id": "Q",
+      "name": "Q",
+      "type": "queue"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Q",
+      "id": "0",
+      "message": "test",
+      "to": "Q",
+      "type": "SOLID_OPEN"
+    }
+  ]
+}

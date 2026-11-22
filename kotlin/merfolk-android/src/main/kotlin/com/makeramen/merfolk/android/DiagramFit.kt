@@ -105,3 +105,27 @@ public class DiagramFit(public val scale: Float, public val zoom: Float, public 
         }
     }
 }
+
+/**
+ * Where a scene's sticky header ([com.makeramen.merfolk.core.Scene.stickyHeader], a sequence diagram's
+ * participant row) is drawn once the diagram has scrolled up past it, inside the view (zoomed and
+ * panned) or with a scrolling parent: pinned to the top of what shows, until the diagram's bottom
+ * comes up to it. Shared by MermaidView and the Compose `Mermaid`.
+ */
+internal object StickyHeaderPin {
+    /**
+     * How far down, in diagram points, to draw the header so it shows at [visibleTop], or 0 when
+     * its own place is in sight. [originY] is where the diagram's top is drawn and [visibleTop] the
+     * top of what shows, both in the same pixels, and [scale] pixels per diagram point.
+     */
+    @JvmStatic
+    fun shift(top: Double, bottom: Double, sceneHeight: Double, originY: Float, scale: Float, visibleTop: Float): Float {
+        if (!(scale > 0f)) return 0f
+        val natural = originY + (top * scale).toFloat()
+        if (natural >= visibleTop) return 0f
+        var dy = (visibleTop - natural) / scale
+        val most = (sceneHeight - bottom).toFloat()
+        if (dy > most) dy = most
+        return if (dy > 0f) dy else 0f
+    }
+}

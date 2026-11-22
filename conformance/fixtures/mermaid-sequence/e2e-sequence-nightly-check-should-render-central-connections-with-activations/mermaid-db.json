@@ -1,0 +1,94 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    },
+    {
+      "description": "Charlie",
+      "id": "Charlie",
+      "name": "Charlie",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Alice",
+      "id": "0",
+      "message": "Activate Bob",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "1",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Alice",
+      "id": "2",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "from": "Bob",
+      "id": "3",
+      "message": "",
+      "type": "ACTIVE_START"
+    },
+    {
+      "centralConnection": 60,
+      "from": "Bob",
+      "id": "4",
+      "message": "Message to Charlie",
+      "to": "Charlie",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Bob",
+      "id": "5",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Bob",
+      "id": "6",
+      "message": "Response to Alice",
+      "to": "Alice",
+      "type": "SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "7",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Bob",
+      "id": "8",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "from": "Bob",
+      "id": "9",
+      "message": "",
+      "type": "ACTIVE_END"
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "actors": [
+    {
+      "box": 0,
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "box": 0,
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    },
+    {
+      "description": "John<br/>Second Line",
+      "id": "John",
+      "name": "John",
+      "type": "participant"
+    }
+  ],
+  "boxes": [
+    {
+      "actorKeys": [
+        "Alice",
+        "Bob"
+      ],
+      "fill": "LightGrey",
+      "name": "Alice and Bob"
+    }
+  ],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Alice",
+      "id": "0",
+      "message": "Hello Bob, how are you?",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "1",
+      "message": "How about you John?",
+      "to": "John",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Bob",
+      "id": "2",
+      "message": "I am good thanks!",
+      "to": "Alice",
+      "type": "DOTTED_CROSS"
+    },
+    {
+      "from": "Bob",
+      "id": "3",
+      "message": "I am good thanks!",
+      "to": "John",
+      "type": "SOLID_CROSS"
+    },
+    {
+      "from": "John",
+      "id": "4",
+      "message": "Bob thinks a long<br/>long time, so long<br/>that the text does<br/>not fit on a row.",
+      "placement": "RIGHTOF",
+      "to": "John",
+      "type": "NOTE"
+    },
+    {
+      "from": "Bob",
+      "id": "5",
+      "message": "Checking with John...",
+      "to": "Alice",
+      "type": "DOTTED_OPEN"
+    },
+    {
+      "id": "6",
+      "message": "either this",
+      "type": "ALT_START"
+    },
+    {
+      "from": "Alice",
+      "id": "7",
+      "message": "Yes",
+      "to": "John",
+      "type": "SOLID"
+    },
+    {
+      "id": "8",
+      "message": "or this",
+      "type": "ALT_ELSE"
+    },
+    {
+      "from": "Alice",
+      "id": "9",
+      "message": "No",
+      "to": "John",
+      "type": "SOLID"
+    },
+    {
+      "id": "10",
+      "message": "or this will happen",
+      "type": "ALT_ELSE"
+    },
+    {
+      "from": "Alice",
+      "id": "11",
+      "message": "Maybe",
+      "to": "John",
+      "type": "SOLID_OPEN"
+    },
+    {
+      "id": "12",
+      "message": "",
+      "type": "ALT_END"
+    },
+    {
+      "id": "13",
+      "message": "this happens in parallel",
+      "type": "PAR_START"
+    },
+    {
+      "from": "Alice",
+      "id": "14",
+      "message": "Parallel message 1",
+      "to": "Bob",
+      "type": "DOTTED"
+    },
+    {
+      "id": "15",
+      "message": "",
+      "type": "PAR_AND"
+    },
+    {
+      "from": "Alice",
+      "id": "16",
+      "message": "Parallel message 2",
+      "to": "John",
+      "type": "DOTTED"
+    },
+    {
+      "id": "17",
+      "message": "",
+      "type": "PAR_END"
+    }
+  ]
+}

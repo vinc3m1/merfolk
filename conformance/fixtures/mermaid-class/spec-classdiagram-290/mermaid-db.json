@@ -1,0 +1,52 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class1",
+      "label": "Class1",
+      "members": [
+        {
+          "classifier": "",
+          "id": "int testMember",
+          "memberType": "attribute",
+          "text": "int testMember",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "string fooMember",
+          "memberType": "attribute",
+          "text": "string fooMember",
+          "visibility": ""
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "test",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "test()",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "foo",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "foo()",
+          "visibility": ""
+        }
+      ],
+      "text": "Class1",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

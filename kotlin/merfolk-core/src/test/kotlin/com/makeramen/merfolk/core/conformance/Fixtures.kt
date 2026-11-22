@@ -3,6 +3,7 @@ package com.makeramen.merfolk.core.conformance
 import com.makeramen.merfolk.core.AdaptationDecision
 import com.makeramen.merfolk.core.AdaptationReport
 import com.makeramen.merfolk.core.Diagnostic
+import com.makeramen.merfolk.core.DiagramModel
 import com.makeramen.merfolk.core.EdgeHead
 import com.makeramen.merfolk.core.LayoutPolicy
 import com.makeramen.merfolk.core.Viewport
@@ -20,6 +21,7 @@ import com.makeramen.merfolk.core.ParseMode
 import com.makeramen.merfolk.core.ParseResult
 import com.makeramen.merfolk.core.PlannedLayout
 import com.makeramen.merfolk.core.Planner
+import com.makeramen.merfolk.core.Scene
 import com.makeramen.merfolk.core.SceneBuilder
 import com.makeramen.merfolk.core.Severity
 import com.makeramen.merfolk.core.SourceRange
@@ -148,9 +150,12 @@ internal object Fixtures {
         return reasons
     }
 
-    private val LIMIT_KEYS = listOf("maxSourceLength", "maxNodes", "maxEdges", "maxSubgraphDepth", "maxSubgraphs")
+    private val LIMIT_KEYS = listOf("maxSourceLength", "maxNodes", "maxEdges", "maxSubgraphDepth", "maxSubgraphs", "maxMessages", "maxMembers")
 
-    /** `"limits": {"maxSourceLength": 20, "maxNodes": 3, "maxEdges": 3, "maxSubgraphDepth": 2, "maxSubgraphs": 2}`, each optional. */
+    /**
+     * `"limits": {"maxSourceLength": 20, "maxNodes": 3, "maxEdges": 3, "maxSubgraphDepth": 2, "maxSubgraphs": 2,
+     * "maxMessages": 4, "maxMembers": 5}`, each optional.
+     */
     private fun readLimits(value: JsonValue?): Limits {
         val defaults = Limits()
         if (value == null) return defaults
@@ -165,6 +170,7 @@ internal object Fixtures {
         return Limits(
             int("maxSourceLength", defaults.maxSourceLength), int("maxNodes", defaults.maxNodes), int("maxEdges", defaults.maxEdges),
             int("maxSubgraphDepth", defaults.maxSubgraphDepth), int("maxSubgraphs", defaults.maxSubgraphs),
+            int("maxMessages", defaults.maxMessages), int("maxMembers", defaults.maxMembers),
         )
     }
 
@@ -247,13 +253,34 @@ internal object Fixtures {
             parseJson(parsed.lenient)
         }
         "layout" -> SceneJson.layout(plan(fixture))
-        "scene" -> SceneJson.scene(SceneBuilder.build(plan(fixture), Theme.NEO_LITE))
+        "scene" -> sceneJson(fixture)
         "sceneDiagnostics" -> sceneDiagnosticsJson(fixture)
         "stream" -> streamJson(fixture)
         "estimate" -> estimateJson(fixture)
         "theme" -> themeJson(fixture)
         "adapt" -> adaptJson(fixture)
         else -> throw IllegalStateException("unsupported stage $stage")
+    }
+
+    /**
+     * `scene.json`: a flowchart planned with `styles.json` and built with [SceneBuilder] (as before
+     * families); any other family's lenient model through `Merfolk(limits).scene` with the test measurer.
+     */
+    private fun sceneJson(fixture: Fixture): JsonValue {
+        val model = parseSource(fixture).lenient.model ?: throw IllegalStateException("source.mmd has no model")
+        if (model is FlowchartModel) return SceneJson.scene(uniqueIds(SceneBuilder.build(plan(fixture), Theme.NEO_LITE)))
+        val result = Merfolk(fixture.limits).scene(model, TestTextMeasurer())
+        val scene = result.scene ?: throw IllegalStateException("no scene: ${result.diagnostics}")
+        return SceneJson.scene(uniqueIds(scene))
+    }
+
+    /** [scene], after checking that no two of its elements share an id (taps, accessibility and streaming key on it). */
+    private fun uniqueIds(scene: Scene): Scene {
+        val seen = HashSet<String>()
+        for (e in scene.elements) {
+            if (!seen.add(e.id)) throw IllegalStateException("two scene elements have the id ${e.id}")
+        }
+        return scene
     }
 
     /**
@@ -377,31 +404,43 @@ internal object Fixtures {
     /** `stream.json`: one entry per step of `steps.json`, from one `StreamingSession(Merfolk(limits))`. */
     private fun streamJson(fixture: Fixture): JsonValue {
         val session = StreamingSession(Merfolk(fixture.limits))
+        // Ids only grow: each render keeps every id the one before it had (a node may become the
+        // cluster of a subgraph with its id, `flowchart-subgraph/stream-node-becomes-a-cluster`).
+        var before = emptyList<String>()
         return JsonArray(
             readSteps(fixture).map { input ->
                 when (val step = session.update(input.source, input.isFinal)) {
                     StreamStep.Unchanged -> JsonObject(mapOf("step" to JsonString("unchanged")))
-                    is StreamStep.Render -> streamRequestJson(step.request)
+                    is StreamStep.Render -> {
+                        val model = step.request.model
+                        val ids = if (model == null) emptyList() else FamilyConformance.of(model).elementIds(model)
+                        val now = HashSet(ids)
+                        for (id in before) {
+                            val cluster = if (id.startsWith("node:")) "cluster:" + id.substring(5) else null
+                            if (!now.contains(id) && (cluster == null || !now.contains(cluster))) throw IllegalStateException("the render of cut ${step.request.source.length} drops the id $id")
+                        }
+                        before = ids
+                        streamRequestJson(step.request)
+                    }
                 }
             },
         )
     }
 
     private fun streamRequestJson(r: StreamRequest): JsonValue {
-        val model = r.model as? FlowchartModel
+        val model = r.model
         val ids = ArrayList<JsonValue>()
         if (model != null) {
-            for (node in model.nodes) ids.add(JsonString(node.elementId))
-            for (edge in model.edges) ids.add(JsonString(edge.elementId))
-            for (cluster in model.clusters) ids.add(JsonString(cluster.elementId))
+            for (id in FamilyConformance.of(model).elementIds(model)) ids.add(JsonString(id))
         }
+        val direction = model?.direction
         return JsonObject(
             mapOf(
                 "step" to JsonString("render"),
                 "isFinal" to JsonBool(r.isFinal),
                 "cut" to Json.integer(r.source.length),
                 "statements" to Json.integer(r.parse.statements.size),
-                "direction" to (if (model == null) JsonNull else JsonString(model.direction.name)),
+                "direction" to (if (direction == null) JsonNull else JsonString(direction.name)),
                 "directionHeld" to JsonBool(r.directionHeld),
                 "ids" to JsonArray(ids),
                 "diagnostics" to shortDiagnosticsJson(r.diagnostics),
@@ -497,6 +536,7 @@ internal object Fixtures {
             val policy = when (obj.members["policy"]) {
                 null, JsonString("adaptive") -> LayoutPolicy.ADAPTIVE
                 JsonString("asAuthored") -> LayoutPolicy.AS_AUTHORED
+                JsonString("transcript") -> LayoutPolicy.TRANSCRIPT
                 else -> throw JsonException("viewports.json: policy must be \"adaptive\" or \"asAuthored\"")
             }
             val prior = when (val p = obj.members["prior"]) {
@@ -517,12 +557,14 @@ internal object Fixtures {
     /**
      * `adapt.json`: for each case of `viewports.json`, in order, the planner's run on the lenient
      * model with the test measurer: the case as planned (its width class first), the adaptation
-     * report, the layout (as in `layout.json`) and the scene's reading order.
+     * report, the layout (as in `layout.json`) and the scene's reading order. Another family's
+     * model goes through `Merfolk(limits).scene` with the case, and its whole scene (as in
+     * `scene.json`) stands in for the layout.
      */
     private fun adaptJson(fixture: Fixture): JsonValue {
-        val parsed = parseSource(fixture).lenient.model as? FlowchartModel
-            ?: throw IllegalStateException("source.mmd has no flowchart model")
-        val model = withStyles(parsed, fixture)
+        val lenient = parseSource(fixture).lenient.model ?: throw IllegalStateException("source.mmd has no model")
+        if (lenient !is FlowchartModel) return familyAdaptJson(fixture, lenient)
+        val model = withStyles(lenient, fixture)
         return JsonArray(
             readViewports(fixture).map { case ->
                 val outcome = Planner(Theme.NEO_LITE).run(model, TestTextMeasurer(), viewport = case.viewport, policy = case.policy, prior = case.prior)
@@ -544,9 +586,34 @@ internal object Fixtures {
         )
     }
 
+    /**
+     * [adaptJson] for a model of another family: for each case, `Merfolk(limits).scene` with the
+     * case's viewport, policy and prior and the test measurer: the case, the report, the whole scene
+     * (as in `scene.json`, its sticky header too) and the reading order.
+     */
+    private fun familyAdaptJson(fixture: Fixture, model: DiagramModel): JsonValue = JsonArray(
+        readViewports(fixture).map { case ->
+            val result = Merfolk(fixture.limits).scene(model, TestTextMeasurer(), viewport = case.viewport, policy = case.policy, prior = case.prior)
+            val scene = result.scene ?: throw IllegalStateException("no scene: ${result.diagnostics}")
+            JsonObject(
+                mapOf(
+                    "widthClass" to JsonString(case.viewport.widthClass.name),
+                    "minTextSize" to Json.decimal(case.viewport.minTextSize),
+                    "streaming" to JsonBool(case.viewport.streaming),
+                    "policy" to JsonString(policyName(case.policy)),
+                    "prior" to decisionJson(case.prior),
+                    "report" to reportJson(scene.report),
+                    "scene" to SceneJson.scene(scene),
+                    "reading" to JsonArray(scene.accessibilityOrder().map { JsonString(it.id) }),
+                ),
+            )
+        },
+    )
+
     private fun policyName(policy: LayoutPolicy): String = when (policy) {
         LayoutPolicy.ADAPTIVE -> "adaptive"
         LayoutPolicy.AS_AUTHORED -> "asAuthored"
+        LayoutPolicy.TRANSCRIPT -> "transcript"
     }
 
     private fun decisionJson(d: AdaptationDecision?): JsonValue =
@@ -643,106 +710,7 @@ internal object Fixtures {
      */
     fun parseJson(result: ParseResult): JsonValue {
         val model = result.model
-        val modelJson: JsonValue = if (model is FlowchartModel) {
-            val hasClusters = model.clusters.isNotEmpty()
-            val members = LinkedHashMap<String, JsonValue>()
-            members["type"] = JsonString("flowchart")
-            members["direction"] = JsonString(model.direction.name)
-            members["nodes"] = JsonArray(
-                model.nodes.map { node ->
-                    val n = LinkedHashMap<String, JsonValue>()
-                    n["id"] = JsonString(node.id)
-                    n["elementId"] = JsonString(node.elementId)
-                    n["label"] = JsonString(node.label)
-                    n["shape"] = JsonString(node.shape.modelName)
-                    n["range"] = rangeJson(node.range)
-                    if (hasClusters) n["parent"] = node.parent?.let { JsonString(it) } ?: JsonNull
-                    styleJson(n, node.classes, node.styles, node.labelMarkdown, node.labelSpans, "label")
-                    val click = node.click
-                    if (click != null) {
-                        val m = LinkedHashMap<String, JsonValue>()
-                        click.link?.let { m["link"] = JsonString(it) }
-                        click.target?.let { m["target"] = JsonString(it) }
-                        click.callback?.let {
-                            m["callback"] = JsonString(it)
-                            m["callbackArgs"] = JsonArray(click.callbackArgs.map { a -> JsonString(a) })
-                        }
-                        n["click"] = JsonObject(m)
-                    }
-                    node.tooltip?.let { n["tooltip"] = JsonString(it) }
-                    val asset = node.asset
-                    if (asset != null) n["asset"] = assetJson(asset)
-                    JsonObject(n)
-                },
-            )
-            members["edges"] = JsonArray(
-                model.edges.map { edge ->
-                    val stroke = when (edge.stroke) {
-                        EdgeStroke.SOLID -> "solid"
-                        EdgeStroke.DOTTED -> "dotted"
-                        EdgeStroke.THICK -> "thick"
-                        EdgeStroke.INVISIBLE -> "invisible"
-                    }
-                    val label = edge.label
-                    val e = LinkedHashMap<String, JsonValue>()
-                    e["elementId"] = JsonString(edge.elementId)
-                    e["from"] = JsonString(edge.from)
-                    e["to"] = JsonString(edge.to)
-                    e["stroke"] = JsonString(stroke)
-                    e["head"] = JsonString(headName(edge.head))
-                    e["length"] = Json.integer(edge.length)
-                    e["label"] = if (label == null) JsonNull else JsonString(label)
-                    e["range"] = rangeJson(edge.range)
-                    e["mermaidId"] = JsonString(edge.mermaidId)
-                    // Written only when set, so edges without them read as before they existed.
-                    if (edge.startHead != EdgeHead.NONE) e["startHead"] = JsonString(headName(edge.startHead))
-                    edge.userId?.let { e["userId"] = JsonString(it) }
-                    if (edge.animate) e["animate"] = JsonBool(true)
-                    edge.animation?.let { e["animation"] = JsonString(it) }
-                    styleJson(e, edge.classes, edge.styles, edge.labelMarkdown, edge.labelSpans, "label")
-                    edge.interpolate?.let { e["interpolate"] = JsonString(it) }
-                    JsonObject(e)
-                },
-            )
-            if (hasClusters) {
-                members["clusters"] = JsonArray(
-                    model.clusters.map { c ->
-                        val m = LinkedHashMap<String, JsonValue>()
-                        m["id"] = JsonString(c.id)
-                        m["elementId"] = JsonString(c.elementId)
-                        m["title"] = JsonString(c.title)
-                        m["parent"] = c.parent?.let { JsonString(it) } ?: JsonNull
-                        m["direction"] = c.direction?.let { JsonString(it.name) } ?: JsonNull
-                        m["children"] = JsonArray(c.children.map { JsonString(it) })
-                        m["range"] = rangeJson(c.range)
-                        styleJson(m, c.classes, c.styles, c.titleMarkdown, c.titleSpans, "title")
-                        JsonObject(m)
-                    },
-                )
-            }
-            if (model.classDefs.isNotEmpty()) {
-                members["classDefs"] = JsonArray(
-                    model.classDefs.map { d ->
-                        JsonObject(
-                            mapOf(
-                                "id" to JsonString(d.id),
-                                "styles" to JsonArray(d.styles.map { JsonString(it) }),
-                                "textStyles" to JsonArray(d.textStyles.map { JsonString(it) }),
-                            ),
-                        )
-                    },
-                )
-            }
-            if (model.defaultEdgeStyles.isNotEmpty()) members["defaultEdgeStyles"] = JsonArray(model.defaultEdgeStyles.map { JsonString(it) })
-            model.defaultInterpolate?.let { members["defaultInterpolate"] = JsonString(it) }
-            model.accTitle?.let { members["accTitle"] = JsonString(it) }
-            model.accDescr?.let { members["accDescr"] = JsonString(it) }
-            model.title?.let { members["title"] = JsonString(it) }
-            if (model.config != FlowConfig.DEFAULT) members["config"] = configJson(model.config)
-            JsonObject(members)
-        } else {
-            JsonNull
-        }
+        val modelJson: JsonValue = if (model == null) JsonNull else FamilyConformance.of(model).modelJson(model)
         val statements = JsonArray(
             result.statements.map { s ->
                 val kind = when (s.kind) {
@@ -755,11 +723,118 @@ internal object Fixtures {
                     StatementKind.CLICK -> "click"
                     StatementKind.ACCESSIBILITY -> "accessibility"
                     StatementKind.SKIPPED -> "skipped"
+                    StatementKind.DECLARATION -> "declaration"
+                    StatementKind.MESSAGE -> "message"
+                    StatementKind.NOTE -> "note"
+                    StatementKind.DIVIDER -> "divider"
+                    StatementKind.ACTIVATION -> "activation"
+                    StatementKind.TITLE -> "title"
+                    StatementKind.SETTING -> "setting"
                 }
                 JsonObject(mapOf("kind" to JsonString(kind), "complete" to JsonBool(s.complete), "range" to rangeJson(s.range)))
             },
         )
         return JsonObject(mapOf("model" to modelJson, "statements" to statements))
+    }
+
+    /** The flowchart's `model` object in `model.json` (see conformance/README.md). */
+    fun flowchartModelJson(model: FlowchartModel): JsonValue {
+        val hasClusters = model.clusters.isNotEmpty()
+        val members = LinkedHashMap<String, JsonValue>()
+        members["type"] = JsonString("flowchart")
+        members["direction"] = JsonString(model.direction.name)
+        members["nodes"] = JsonArray(
+            model.nodes.map { node ->
+                val n = LinkedHashMap<String, JsonValue>()
+                n["id"] = JsonString(node.id)
+                n["elementId"] = JsonString(node.elementId)
+                n["label"] = JsonString(node.label)
+                n["shape"] = JsonString(node.shape.modelName)
+                n["range"] = rangeJson(node.range)
+                if (hasClusters) n["parent"] = node.parent?.let { JsonString(it) } ?: JsonNull
+                styleJson(n, node.classes, node.styles, node.labelMarkdown, node.labelSpans, "label")
+                val click = node.click
+                if (click != null) {
+                    val m = LinkedHashMap<String, JsonValue>()
+                    click.link?.let { m["link"] = JsonString(it) }
+                    click.target?.let { m["target"] = JsonString(it) }
+                    click.callback?.let {
+                        m["callback"] = JsonString(it)
+                        m["callbackArgs"] = JsonArray(click.callbackArgs.map { a -> JsonString(a) })
+                    }
+                    n["click"] = JsonObject(m)
+                }
+                node.tooltip?.let { n["tooltip"] = JsonString(it) }
+                val asset = node.asset
+                if (asset != null) n["asset"] = assetJson(asset)
+                JsonObject(n)
+            },
+        )
+        members["edges"] = JsonArray(
+            model.edges.map { edge ->
+                val stroke = when (edge.stroke) {
+                    EdgeStroke.SOLID -> "solid"
+                    EdgeStroke.DOTTED -> "dotted"
+                    EdgeStroke.THICK -> "thick"
+                    EdgeStroke.INVISIBLE -> "invisible"
+                }
+                val label = edge.label
+                val e = LinkedHashMap<String, JsonValue>()
+                e["elementId"] = JsonString(edge.elementId)
+                e["from"] = JsonString(edge.from)
+                e["to"] = JsonString(edge.to)
+                e["stroke"] = JsonString(stroke)
+                e["head"] = JsonString(headName(edge.head))
+                e["length"] = Json.integer(edge.length)
+                e["label"] = if (label == null) JsonNull else JsonString(label)
+                e["range"] = rangeJson(edge.range)
+                e["mermaidId"] = JsonString(edge.mermaidId)
+                // Written only when set, so edges without them read as before they existed.
+                if (edge.startHead != EdgeHead.NONE) e["startHead"] = JsonString(headName(edge.startHead))
+                edge.userId?.let { e["userId"] = JsonString(it) }
+                if (edge.animate) e["animate"] = JsonBool(true)
+                edge.animation?.let { e["animation"] = JsonString(it) }
+                styleJson(e, edge.classes, edge.styles, edge.labelMarkdown, edge.labelSpans, "label")
+                edge.interpolate?.let { e["interpolate"] = JsonString(it) }
+                JsonObject(e)
+            },
+        )
+        if (hasClusters) {
+            members["clusters"] = JsonArray(
+                model.clusters.map { c ->
+                    val m = LinkedHashMap<String, JsonValue>()
+                    m["id"] = JsonString(c.id)
+                    m["elementId"] = JsonString(c.elementId)
+                    m["title"] = JsonString(c.title)
+                    m["parent"] = c.parent?.let { JsonString(it) } ?: JsonNull
+                    m["direction"] = c.direction?.let { JsonString(it.name) } ?: JsonNull
+                    m["children"] = JsonArray(c.children.map { JsonString(it) })
+                    m["range"] = rangeJson(c.range)
+                    styleJson(m, c.classes, c.styles, c.titleMarkdown, c.titleSpans, "title")
+                    JsonObject(m)
+                },
+            )
+        }
+        if (model.classDefs.isNotEmpty()) {
+            members["classDefs"] = JsonArray(
+                model.classDefs.map { d ->
+                    JsonObject(
+                        mapOf(
+                            "id" to JsonString(d.id),
+                            "styles" to JsonArray(d.styles.map { JsonString(it) }),
+                            "textStyles" to JsonArray(d.textStyles.map { JsonString(it) }),
+                        ),
+                    )
+                },
+            )
+        }
+        if (model.defaultEdgeStyles.isNotEmpty()) members["defaultEdgeStyles"] = JsonArray(model.defaultEdgeStyles.map { JsonString(it) })
+        model.defaultInterpolate?.let { members["defaultInterpolate"] = JsonString(it) }
+        model.accTitle?.let { members["accTitle"] = JsonString(it) }
+        model.accDescr?.let { members["accDescr"] = JsonString(it) }
+        model.title?.let { members["title"] = JsonString(it) }
+        if (model.config != FlowConfig.DEFAULT) members["config"] = configJson(model.config)
+        return JsonObject(members)
     }
 
     /**

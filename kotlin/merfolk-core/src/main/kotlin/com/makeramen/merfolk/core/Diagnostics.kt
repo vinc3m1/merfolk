@@ -20,6 +20,8 @@ public enum class Severity {
  * `MF1xxx` are syntax errors, `MF2xxx` where merfolk and Mermaid differ (syntax merfolk does not
  * support yet, and syntax lenient mode keeps that Mermaid rejects), `MF3xxx` limits and
  * host stops (work budget, cancellation), `MF4xxx` theme and style values, and `MF9xxx` internal errors.
+ * The codes below are shared by every diagram family; each family's own codes are in a range of its
+ * own (`MF11xx`, `MF21xx`, … for sequence diagrams; conformance/diagnostics.md) and in [ALL] too.
  */
 public class DiagnosticCode private constructor(
     /** The code as written in docs and fixtures, for example `MF1003`. */
@@ -32,7 +34,12 @@ public class DiagnosticCode private constructor(
     override fun toString(): String = code
 
     public companion object {
-        /** The source does not start with a `flowchart` or `graph` header. */
+        /**
+         * The source is not a diagram merfolk draws: no Mermaid diagram header at all (`Expected a
+         * 'flowchart' or 'graph' header`), or the header of a diagram type merfolk does not support
+         * yet, which the message names (`Pie charts are not supported yet (Mermaid diagram type
+         * 'pie')`). The name is from when flowcharts were the only family.
+         */
         public val NOT_A_FLOWCHART: DiagnosticCode = DiagnosticCode("MF1001")
 
         /** The header's direction is not one Mermaid knows. */
@@ -117,6 +124,12 @@ public class DiagnosticCode private constructor(
         /** The diagram has more clusters than [Limits.maxSubgraphs]. */
         public val TOO_MANY_SUBGRAPHS: DiagnosticCode = DiagnosticCode("MF3008")
 
+        /** A sequence diagram has more messages and notes than [Limits.maxMessages]. */
+        public val TOO_MANY_MESSAGES: DiagnosticCode = DiagnosticCode("MF3009")
+
+        /** A class or entity relationship diagram has more attributes and methods than [Limits.maxMembers]. */
+        public val TOO_MANY_MEMBERS: DiagnosticCode = DiagnosticCode("MF3010")
+
         /** A theme colour override (host or source `themeVariables`) that is not a colour. It is ignored. */
         public val INVALID_THEME_COLOR: DiagnosticCode = DiagnosticCode("MF4001")
 
@@ -126,15 +139,27 @@ public class DiagnosticCode private constructor(
         /** A bug in merfolk. The source may be fine. */
         public val INTERNAL_ERROR: DiagnosticCode = DiagnosticCode("MF9001")
 
-        /** Every code, in registry order. */
-        public val ALL: List<DiagnosticCode> = listOf(
-            NOT_A_FLOWCHART, INVALID_DIRECTION, UNEXPECTED_TOKEN, UNRECOGNIZED_TEXT, UNTERMINATED,
-            UNKNOWN_SHAPE, INVALID_SHAPE_DATA, INVALID_FRONTMATTER, LINK_STYLE_OUT_OF_RANGE,
-            UNSUPPORTED_STATEMENT, UNSUPPORTED_SHAPE, UNSUPPORTED_EDGE, UNSUPPORTED_SYNTAX, REJECTED_BY_MERMAID,
-            SUBGRAPH_CYCLE, IGNORED_CONFIG, SOURCE_TOO_LONG, TOO_MANY_NODES, TOO_MANY_EDGES, WORK_BUDGET_EXCEEDED,
-            CANCELLED, TOO_LARGE_TO_LAY_OUT, SUBGRAPHS_TOO_DEEP, TOO_MANY_SUBGRAPHS, INVALID_THEME_COLOR,
-            INVALID_STYLE_VALUE, INTERNAL_ERROR,
-        )
+        /**
+         * Every code: the shared ones in registry order, then each family's own. Built on first use, so
+         * a family's codes (made with [family] while its own object initialises) are in it.
+         */
+        public val ALL: List<DiagnosticCode> by lazy {
+            listOf(
+                NOT_A_FLOWCHART, INVALID_DIRECTION, UNEXPECTED_TOKEN, UNRECOGNIZED_TEXT, UNTERMINATED,
+                UNKNOWN_SHAPE, INVALID_SHAPE_DATA, INVALID_FRONTMATTER, LINK_STYLE_OUT_OF_RANGE,
+                UNSUPPORTED_STATEMENT, UNSUPPORTED_SHAPE, UNSUPPORTED_EDGE, UNSUPPORTED_SYNTAX, REJECTED_BY_MERMAID,
+                SUBGRAPH_CYCLE, IGNORED_CONFIG, SOURCE_TOO_LONG, TOO_MANY_NODES, TOO_MANY_EDGES, WORK_BUDGET_EXCEEDED,
+                CANCELLED, TOO_LARGE_TO_LAY_OUT, SUBGRAPHS_TOO_DEEP, TOO_MANY_SUBGRAPHS, TOO_MANY_MESSAGES, TOO_MANY_MEMBERS,
+                INVALID_THEME_COLOR, INVALID_STYLE_VALUE, INTERNAL_ERROR,
+            ) + Families.familyCodes
+        }
+
+        /**
+         * A family's own code, such as `MF1101`, for the `CODES` list in its `<Family>Family.kt` (and a
+         * public constant, as an extension property on [DiagnosticCode.Companion] in the family's
+         * file, when hosts may test for it). It must be in the family's range in conformance/diagnostics.md.
+         */
+        internal fun family(code: String): DiagnosticCode = DiagnosticCode(code)
     }
 }
 

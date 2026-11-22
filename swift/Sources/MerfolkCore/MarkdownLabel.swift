@@ -24,7 +24,7 @@ enum MarkdownLabel {
         var lines: [[UInt16]] = []
         var start = 0
         while true {
-            let nl = FlowSource.indexOf(units, ch("\n"), start)
+            let nl = MermaidSource.indexOf(units, ch("\n"), start)
             if nl < 0 {
                 lines.append(Array(units[min(start, units.count)...]))
                 break

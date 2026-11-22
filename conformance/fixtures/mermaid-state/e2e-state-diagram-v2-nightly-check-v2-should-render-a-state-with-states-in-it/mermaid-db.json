@@ -1,0 +1,43 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "PilotCockpit",
+      "isGroup": true,
+      "label": "PilotCockpit",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster",
+        "statediagram-cluster-alt"
+      ],
+      "dir": "TB",
+      "id": "Parent",
+      "isGroup": true,
+      "label": "Parent",
+      "parentId": "PilotCockpit",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "C",
+      "label": "C",
+      "parentId": "Parent",
+      "shape": "rect"
+    }
+  ]
+}

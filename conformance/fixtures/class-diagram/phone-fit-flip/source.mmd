@@ -1,0 +1,13 @@
+classDiagram
+  direction LR
+  Customer "1" --> "*" Order : places
+  Order *-- "1..*" LineItem
+  LineItem --> Product
+  Order --> Payment
+  class Payment {
+    <<abstract>>
+    +amount Money
+    +pay()*
+  }
+  CardPayment --|> Payment
+  Invoice ..> Order : bills

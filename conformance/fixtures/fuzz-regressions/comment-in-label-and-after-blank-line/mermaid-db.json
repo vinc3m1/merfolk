@@ -1,0 +1,45 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "a-b",
+      "label": "a-b",
+      "text": "a-b",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "-A",
+      "label": "-A",
+      "text": "-A",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Q\nstyle A stroke-width:2px\n\n",
+      "label": "Q\nstyle A stroke-width:2px\n\n",
+      "text": "Q\nstyle A stroke-width:2px\n\n",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": [
+    {
+      "id1": "a-b",
+      "id2": "-A",
+      "lineType": "DOTTED_LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "#amp;",
+      "type1": "AGGREGATION",
+      "type2": "COMPOSITION"
+    }
+  ]
+}

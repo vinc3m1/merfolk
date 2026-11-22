@@ -1,0 +1,71 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": "Outer",
+      "type": "OPT_START"
+    },
+    {
+      "id": "1",
+      "message": "Command A",
+      "type": "ALT_START"
+    },
+    {
+      "from": "Alice",
+      "id": "2",
+      "message": "Request A",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "id": "3",
+      "message": "Command B",
+      "type": "ALT_ELSE"
+    },
+    {
+      "from": "Alice",
+      "id": "4",
+      "message": "Request B",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "id": "5",
+      "message": "Command C",
+      "type": "ALT_ELSE"
+    },
+    {
+      "from": "Alice",
+      "id": "6",
+      "message": "Request C",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "id": "7",
+      "message": "",
+      "type": "ALT_END"
+    },
+    {
+      "id": "8",
+      "message": "",
+      "type": "OPT_END"
+    }
+  ]
+}

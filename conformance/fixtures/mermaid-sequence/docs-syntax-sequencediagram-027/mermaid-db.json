@@ -1,0 +1,73 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Alice",
+      "id": "0",
+      "message": "Hello Bob, how are you?",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "id": "1",
+      "message": "is sick",
+      "type": "ALT_START"
+    },
+    {
+      "from": "Bob",
+      "id": "2",
+      "message": "Not so good :(",
+      "to": "Alice",
+      "type": "SOLID"
+    },
+    {
+      "id": "3",
+      "message": "is well",
+      "type": "ALT_ELSE"
+    },
+    {
+      "from": "Bob",
+      "id": "4",
+      "message": "Feeling fresh like a daisy",
+      "to": "Alice",
+      "type": "SOLID"
+    },
+    {
+      "id": "5",
+      "message": "",
+      "type": "ALT_END"
+    },
+    {
+      "id": "6",
+      "message": "Extra response",
+      "type": "OPT_START"
+    },
+    {
+      "from": "Bob",
+      "id": "7",
+      "message": "Thanks for asking",
+      "to": "Alice",
+      "type": "SOLID"
+    },
+    {
+      "id": "8",
+      "message": "",
+      "type": "OPT_END"
+    }
+  ]
+}

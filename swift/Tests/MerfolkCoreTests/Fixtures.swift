@@ -119,9 +119,10 @@ enum Fixtures {
         return reasons
     }
 
-    private static let limitKeys = ["maxSourceLength", "maxNodes", "maxEdges", "maxSubgraphDepth", "maxSubgraphs"]
+    private static let limitKeys = ["maxSourceLength", "maxNodes", "maxEdges", "maxSubgraphDepth", "maxSubgraphs", "maxMessages", "maxMembers"]
 
-    /// `"limits": {"maxSourceLength": 20, "maxNodes": 3, "maxEdges": 3, "maxSubgraphDepth": 2, "maxSubgraphs": 2}`, each optional.
+    /// `"limits": {"maxSourceLength": 20, "maxNodes": 3, "maxEdges": 3, "maxSubgraphDepth": 2, "maxSubgraphs": 2,
+    /// "maxMessages": 4, "maxMembers": 5}`, each optional.
     private static func readLimits(_ value: JsonValue?) throws -> Limits {
         let defaults = Limits()
         guard let value else { return defaults }
@@ -140,7 +141,9 @@ enum Fixtures {
             maxNodes: try int("maxNodes", defaults.maxNodes),
             maxEdges: try int("maxEdges", defaults.maxEdges),
             maxSubgraphDepth: try int("maxSubgraphDepth", defaults.maxSubgraphDepth),
-            maxSubgraphs: try int("maxSubgraphs", defaults.maxSubgraphs)
+            maxSubgraphs: try int("maxSubgraphs", defaults.maxSubgraphs),
+            maxMessages: try int("maxMessages", defaults.maxMessages),
+            maxMembers: try int("maxMembers", defaults.maxMembers)
         )
     }
 
@@ -244,7 +247,7 @@ enum Fixtures {
         case "layout":
             return try SceneJson.layout(plan(fixture))
         case "scene":
-            return try SceneJson.scene(SceneBuilder.build(plan(fixture), Theme.neoLite))
+            return try sceneJson(fixture)
         case "sceneDiagnostics":
             return try sceneDiagnosticsJson(fixture)
         case "stream":
@@ -258,6 +261,25 @@ enum Fixtures {
         default:
             throw JsonError("unsupported stage \(stage)")
         }
+    }
+
+    /// `scene.json`: a flowchart planned with `styles.json` and built with `SceneBuilder` (as before
+    /// families); any other family's lenient model through `Merfolk(limits).scene` with the test measurer.
+    private static func sceneJson(_ fixture: Fixture) throws -> JsonValue {
+        guard let model = try parseSource(fixture).lenient.model else { throw JsonError("source.mmd has no model") }
+        if case .flowchart = model { return try SceneJson.scene(uniqueIds(SceneBuilder.build(plan(fixture), Theme.neoLite))) }
+        let result = Merfolk(limits: fixture.limits).scene(model, TestTextMeasurer())
+        guard let scene = result.scene else { throw JsonError("no scene: \(result.diagnostics)") }
+        return try SceneJson.scene(uniqueIds(scene))
+    }
+
+    /// `scene`, after checking that no two of its elements share an id (taps, accessibility and streaming key on it).
+    private static func uniqueIds(_ scene: Scene) throws -> Scene {
+        var seen = Set<[UInt16]>()
+        for e in scene.elements where !seen.insert(Array(e.id.utf16)).inserted {
+            throw JsonError("two scene elements have the id \(e.id)")
+        }
+        return scene
     }
 
     /// `sceneDiagnostics.json`: `Merfolk(limits).scene` of the lenient model with the test measurer, for
@@ -384,10 +406,22 @@ enum Fixtures {
     /// `stream.json`: one entry per step of `steps.json`, from one `StreamingSession(Merfolk(limits))`.
     private static func streamJson(_ fixture: Fixture) throws -> JsonValue {
         let session = StreamingSession(merfolk: Merfolk(limits: fixture.limits))
+        // Ids only grow: each render keeps every id the one before it had (a node may become the
+        // cluster of a subgraph with its id, `flowchart-subgraph/stream-node-becomes-a-cluster`).
+        var before: [String] = []
         return .array(try readSteps(fixture).map { input in
             switch session.update(input.source, isFinal: input.isFinal) {
             case .unchanged: return .object(["step": .string("unchanged")])
-            case .render(let request): return streamRequestJson(request)
+            case .render(let request):
+                var ids: [String] = []
+                if let model = request.model { ids = FamilyConformanceHooks.of(model).elementIds(model) }
+                let now = Set(ids.map { Array($0.utf16) })
+                for id in before where !now.contains(Array(id.utf16)) {
+                    if id.hasPrefix("node:") && now.contains(Array(("cluster:" + id.dropFirst(5)).utf16)) { continue }
+                    throw JsonError("the render of cut \(request.source.utf16.count) drops the id \(id)")
+                }
+                before = ids
+                return streamRequestJson(request)
             }
         })
     }
@@ -395,11 +429,9 @@ enum Fixtures {
     private static func streamRequestJson(_ r: StreamRequest) -> JsonValue {
         var direction: JsonValue = .null
         var ids: [JsonValue] = []
-        if case .flowchart(let model) = r.model {
-            direction = .string(model.direction.rawValue)
-            for node in model.nodes { ids.append(.string(node.elementId)) }
-            for edge in model.edges { ids.append(.string(edge.elementId)) }
-            for cluster in model.clusters { ids.append(.string(cluster.elementId)) }
+        if let model = r.model {
+            if let d = model.direction { direction = .string(d.rawValue) }
+            for id in FamilyConformanceHooks.of(model).elementIds(model) { ids.append(.string(id)) }
         }
         return .object([
             "step": .string("render"),
@@ -507,6 +539,7 @@ enum Fixtures {
             switch obj["policy"] {
             case nil, .string("adaptive"): policy = .adaptive
             case .string("asAuthored"): policy = .asAuthored
+            case .string("transcript"): policy = .transcript
             default: throw JsonError("viewports.json: policy must be \"adaptive\" or \"asAuthored\"")
             }
             let prior: AdaptationDecision?
@@ -526,11 +559,12 @@ enum Fixtures {
 
     /// `adapt.json`: for each case of `viewports.json`, in order, the planner's run on the lenient
     /// model with the test measurer: the case as planned (its width class first), the adaptation
-    /// report, the layout (as in `layout.json`) and the scene's reading order.
+    /// report, the layout (as in `layout.json`) and the scene's reading order. Another family's
+    /// model goes through `Merfolk(limits).scene` with the case, and its whole scene (as in
+    /// `scene.json`) stands in for the layout.
     private static func adaptJson(_ fixture: Fixture) throws -> JsonValue {
-        guard case .flowchart(let parsed) = try parseSource(fixture).lenient.model else {
-            throw JsonError("source.mmd has no flowchart model")
-        }
+        guard let lenient = try parseSource(fixture).lenient.model else { throw JsonError("source.mmd has no model") }
+        guard case .flowchart(let parsed) = lenient else { return try familyAdaptJson(fixture, lenient) }
         let model = try withStyles(parsed, fixture)
         return .array(try readViewports(fixture).map { c in
             let outcome = Planner(Theme.neoLite).run(model, TestTextMeasurer(), viewport: c.viewport, policy: c.policy, prior: c.prior)
@@ -549,10 +583,31 @@ enum Fixtures {
         })
     }
 
+    /// `adaptJson` for a model of another family: for each case, `Merfolk(limits).scene` with the
+    /// case's viewport, policy and prior and the test measurer: the case, the report, the whole scene
+    /// (as in `scene.json`, its sticky header too) and the reading order.
+    private static func familyAdaptJson(_ fixture: Fixture, _ model: DiagramModel) throws -> JsonValue {
+        .array(try readViewports(fixture).map { c in
+            let result = Merfolk(limits: fixture.limits).scene(model, TestTextMeasurer(), viewport: c.viewport, policy: c.policy, prior: c.prior)
+            guard let scene = result.scene else { throw JsonError("no scene: \(result.diagnostics)") }
+            return .object([
+                "widthClass": .string(c.viewport.widthClass.name),
+                "minTextSize": try Json.decimal(c.viewport.minTextSize),
+                "streaming": .bool(c.viewport.streaming),
+                "policy": .string(policyName(c.policy)),
+                "prior": decisionJson(c.prior),
+                "report": try reportJson(scene.report),
+                "scene": try SceneJson.scene(scene),
+                "reading": .array(scene.accessibilityOrder().map { .string($0.id) }),
+            ])
+        })
+    }
+
     private static func policyName(_ policy: LayoutPolicy) -> String {
         switch policy {
         case .adaptive: return "adaptive"
         case .asAuthored: return "asAuthored"
+        case .transcript: return "transcript"
         }
     }
 
@@ -644,99 +699,7 @@ enum Fixtures {
     /// `model.json`: the lenient model (or null) and the statements. A model with clusters also has
     /// `clusters`, and a `parent` on every node; one without is written as before clusters existed.
     static func parseJson(_ result: ParseResult) -> JsonValue {
-        let modelJson: JsonValue
-        if case .flowchart(let model) = result.model {
-            let hasClusters = !model.clusters.isEmpty
-            var members: [String: JsonValue] = [
-                "type": .string("flowchart"),
-                "direction": .string(model.direction.rawValue),
-                "nodes": .array(model.nodes.map { node in
-                    var n: [String: JsonValue] = [
-                        "id": .string(node.id),
-                        "elementId": .string(node.elementId),
-                        "label": .string(node.label),
-                        "shape": .string(node.shape.modelName),
-                        "range": rangeJson(node.range),
-                    ]
-                    if hasClusters { n["parent"] = node.parent.map { .string($0) } ?? .null }
-                    styleJson(&n, node.classes, node.styles, node.labelMarkdown, node.labelSpans, "label")
-                    if let click = node.click {
-                        var m: [String: JsonValue] = [:]
-                        if let link = click.link { m["link"] = .string(link) }
-                        if let target = click.target { m["target"] = .string(target) }
-                        if let callback = click.callback {
-                            m["callback"] = .string(callback)
-                            m["callbackArgs"] = .array(click.callbackArgs.map { .string($0) })
-                        }
-                        n["click"] = .object(m)
-                    }
-                    if let tooltip = node.tooltip { n["tooltip"] = .string(tooltip) }
-                    if let asset = node.asset { n["asset"] = assetJson(asset) }
-                    return .object(n)
-                }),
-                "edges": .array(model.edges.map { edge in
-                    let stroke: String
-                    switch edge.stroke {
-                    case .solid: stroke = "solid"
-                    case .dotted: stroke = "dotted"
-                    case .thick: stroke = "thick"
-                    case .invisible: stroke = "invisible"
-                    }
-                    var e: [String: JsonValue] = [
-                        "elementId": .string(edge.elementId),
-                        "from": .string(edge.from),
-                        "to": .string(edge.to),
-                        "stroke": .string(stroke),
-                        "head": .string(headName(edge.head)),
-                        "length": Json.integer(edge.length),
-                        "label": edge.label.map { .string($0) } ?? .null,
-                        "range": rangeJson(edge.range),
-                        "mermaidId": .string(edge.mermaidId),
-                    ]
-                    // Written only when set, so edges without them read as before they existed.
-                    if edge.startHead != .none { e["startHead"] = .string(headName(edge.startHead)) }
-                    if let userId = edge.userId { e["userId"] = .string(userId) }
-                    if edge.animate { e["animate"] = .bool(true) }
-                    if let animation = edge.animation { e["animation"] = .string(animation) }
-                    styleJson(&e, edge.classes, edge.styles, edge.labelMarkdown, edge.labelSpans, "label")
-                    if let interpolate = edge.interpolate { e["interpolate"] = .string(interpolate) }
-                    return .object(e)
-                }),
-            ]
-            if hasClusters {
-                members["clusters"] = .array(model.clusters.map { c in
-                    var m: [String: JsonValue] = [
-                        "id": .string(c.id),
-                        "elementId": .string(c.elementId),
-                        "title": .string(c.title),
-                        "parent": c.parent.map { .string($0) } ?? .null,
-                        "direction": c.direction.map { .string($0.rawValue) } ?? .null,
-                        "children": .array(c.children.map { .string($0) }),
-                        "range": rangeJson(c.range),
-                    ]
-                    styleJson(&m, c.classes, c.styles, c.titleMarkdown, c.titleSpans, "title")
-                    return .object(m)
-                })
-            }
-            if !model.classDefs.isEmpty {
-                members["classDefs"] = .array(model.classDefs.map { d in
-                    .object([
-                        "id": .string(d.id),
-                        "styles": .array(d.styles.map { .string($0) }),
-                        "textStyles": .array(d.textStyles.map { .string($0) }),
-                    ])
-                })
-            }
-            if !model.defaultEdgeStyles.isEmpty { members["defaultEdgeStyles"] = .array(model.defaultEdgeStyles.map { .string($0) }) }
-            if let v = model.defaultInterpolate { members["defaultInterpolate"] = .string(v) }
-            if let v = model.accTitle { members["accTitle"] = .string(v) }
-            if let v = model.accDescr { members["accDescr"] = .string(v) }
-            if let v = model.title { members["title"] = .string(v) }
-            if model.config != .default { members["config"] = configJson(model.config) }
-            modelJson = .object(members)
-        } else {
-            modelJson = .null
-        }
+        let modelJson: JsonValue = result.model.map { FamilyConformanceHooks.of($0).modelJson($0) } ?? .null
         let statements: JsonValue = .array(result.statements.map { s in
             let kind: String
             switch s.kind {
@@ -749,10 +712,109 @@ enum Fixtures {
             case .click: kind = "click"
             case .accessibility: kind = "accessibility"
             case .skipped: kind = "skipped"
+            case .declaration: kind = "declaration"
+            case .message: kind = "message"
+            case .note: kind = "note"
+            case .divider: kind = "divider"
+            case .activation: kind = "activation"
+            case .title: kind = "title"
+            case .setting: kind = "setting"
             }
             return .object(["kind": .string(kind), "complete": .bool(s.complete), "range": rangeJson(s.range)])
         })
         return .object(["model": modelJson, "statements": statements])
+    }
+
+    /// The flowchart's `model` object in `model.json` (see conformance/README.md).
+    static func flowchartModelJson(_ model: FlowchartModel) -> JsonValue {
+        let hasClusters = !model.clusters.isEmpty
+        var members: [String: JsonValue] = [
+            "type": .string("flowchart"),
+            "direction": .string(model.direction.rawValue),
+            "nodes": .array(model.nodes.map { node in
+                var n: [String: JsonValue] = [
+                    "id": .string(node.id),
+                    "elementId": .string(node.elementId),
+                    "label": .string(node.label),
+                    "shape": .string(node.shape.modelName),
+                    "range": rangeJson(node.range),
+                ]
+                if hasClusters { n["parent"] = node.parent.map { .string($0) } ?? .null }
+                styleJson(&n, node.classes, node.styles, node.labelMarkdown, node.labelSpans, "label")
+                if let click = node.click {
+                    var m: [String: JsonValue] = [:]
+                    if let link = click.link { m["link"] = .string(link) }
+                    if let target = click.target { m["target"] = .string(target) }
+                    if let callback = click.callback {
+                        m["callback"] = .string(callback)
+                        m["callbackArgs"] = .array(click.callbackArgs.map { .string($0) })
+                    }
+                    n["click"] = .object(m)
+                }
+                if let tooltip = node.tooltip { n["tooltip"] = .string(tooltip) }
+                if let asset = node.asset { n["asset"] = assetJson(asset) }
+                return .object(n)
+            }),
+            "edges": .array(model.edges.map { edge in
+                let stroke: String
+                switch edge.stroke {
+                case .solid: stroke = "solid"
+                case .dotted: stroke = "dotted"
+                case .thick: stroke = "thick"
+                case .invisible: stroke = "invisible"
+                }
+                var e: [String: JsonValue] = [
+                    "elementId": .string(edge.elementId),
+                    "from": .string(edge.from),
+                    "to": .string(edge.to),
+                    "stroke": .string(stroke),
+                    "head": .string(headName(edge.head)),
+                    "length": Json.integer(edge.length),
+                    "label": edge.label.map { .string($0) } ?? .null,
+                    "range": rangeJson(edge.range),
+                    "mermaidId": .string(edge.mermaidId),
+                ]
+                // Written only when set, so edges without them read as before they existed.
+                if edge.startHead != .none { e["startHead"] = .string(headName(edge.startHead)) }
+                if let userId = edge.userId { e["userId"] = .string(userId) }
+                if edge.animate { e["animate"] = .bool(true) }
+                if let animation = edge.animation { e["animation"] = .string(animation) }
+                styleJson(&e, edge.classes, edge.styles, edge.labelMarkdown, edge.labelSpans, "label")
+                if let interpolate = edge.interpolate { e["interpolate"] = .string(interpolate) }
+                return .object(e)
+            }),
+        ]
+        if hasClusters {
+            members["clusters"] = .array(model.clusters.map { c in
+                var m: [String: JsonValue] = [
+                    "id": .string(c.id),
+                    "elementId": .string(c.elementId),
+                    "title": .string(c.title),
+                    "parent": c.parent.map { .string($0) } ?? .null,
+                    "direction": c.direction.map { .string($0.rawValue) } ?? .null,
+                    "children": .array(c.children.map { .string($0) }),
+                    "range": rangeJson(c.range),
+                ]
+                styleJson(&m, c.classes, c.styles, c.titleMarkdown, c.titleSpans, "title")
+                return .object(m)
+            })
+        }
+        if !model.classDefs.isEmpty {
+            members["classDefs"] = .array(model.classDefs.map { d in
+                .object([
+                    "id": .string(d.id),
+                    "styles": .array(d.styles.map { .string($0) }),
+                    "textStyles": .array(d.textStyles.map { .string($0) }),
+                ])
+            })
+        }
+        if !model.defaultEdgeStyles.isEmpty { members["defaultEdgeStyles"] = .array(model.defaultEdgeStyles.map { .string($0) }) }
+        if let v = model.defaultInterpolate { members["defaultInterpolate"] = .string(v) }
+        if let v = model.accTitle { members["accTitle"] = .string(v) }
+        if let v = model.accDescr { members["accDescr"] = .string(v) }
+        if let v = model.title { members["title"] = .string(v) }
+        if model.config != .default { members["config"] = configJson(model.config) }
+        return .object(members)
     }
 
     /// The style keys of a node, edge or cluster, each only when set, so a model without styles is written

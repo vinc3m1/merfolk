@@ -1,0 +1,34 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "actor"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "actor"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Alice",
+      "id": "0",
+      "message": "Hi Bob",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "1",
+      "message": "Hi Alice",
+      "to": "Alice",
+      "type": "SOLID"
+    }
+  ]
+}

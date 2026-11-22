@@ -1,0 +1,10 @@
+{
+  "description": "A state whose label is only a line break, in a diagram that runs left to right: the label measures nothing, so the state's side is too short to spread edges along (its span is 0, not negative, which the layout refuses).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk, from a Swift fuzzer finding",
+  "stages": [
+    "diagnostics",
+    "scene"
+  ]
+}

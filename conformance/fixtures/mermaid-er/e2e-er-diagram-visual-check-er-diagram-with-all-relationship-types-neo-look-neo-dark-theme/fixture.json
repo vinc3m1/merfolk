@@ -1,0 +1,16 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/er-diagram-with-all-relationship-types-neo-look-neo-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/er-diagram-with-all-relationship-types-neo-look-redux-color-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/er-diagram-with-all-relationship-types-neo-look-redux-dark-color-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/er-diagram-with-all-relationship-types-neo-look-redux-dark-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/er-diagram-with-all-relationship-types-neo-look-redux-theme.mmd (frontmatter removed)"
+  ],
+  "description": "ER diagram covering all 5 relationship-cardinality/identifying combinations mermaid supports, one pair of entities each, rendered under the \"neo\" look with the \"neo-dark\" theme.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/er-diagram-with-all-relationship-types-neo-look-neo-dark-theme.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

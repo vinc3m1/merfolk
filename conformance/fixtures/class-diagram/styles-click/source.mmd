@@ -1,0 +1,12 @@
+classDiagram
+    class Animal:::someclass
+    class Mineral
+    class Plant
+    classDef someclass fill:#f96,stroke:#333
+    classDef green fill:#9f6,color:#fff
+    style Mineral fill:#ccf,stroke:#f66,stroke-width:2px
+    cssClass "Plant,Mineral" green
+    click Animal href "https://example.com/animal" "An animal" _blank
+    link Mineral "https://example.com/mineral"
+    callback Plant "plantCallback" "A plant"
+    click Mineral call mineralClicked("a", 1) "Rocks"

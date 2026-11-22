@@ -1,0 +1,13 @@
+{
+  "description": "Several labelled self-relations on one class: the labels sit side by side beyond the outermost loop, and the loops' ends are a marker's height apart where the box is tall enough.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "scene"
+  ]
+}

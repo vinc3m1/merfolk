@@ -1,0 +1,180 @@
+{
+  "actors": [
+    {
+      "description": "Web Browser",
+      "id": "web",
+      "name": "web",
+      "type": "participant"
+    },
+    {
+      "description": "Blog Service",
+      "id": "blog",
+      "name": "blog",
+      "type": "participant"
+    },
+    {
+      "description": "Account Service",
+      "id": "account",
+      "name": "account",
+      "type": "participant"
+    },
+    {
+      "description": "Mail Service",
+      "id": "mail",
+      "name": "mail",
+      "type": "participant"
+    },
+    {
+      "description": "Storage",
+      "id": "db",
+      "name": "db",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "web",
+      "id": "0",
+      "message": "The user must be logged in to submit blog posts",
+      "placement": "OVER",
+      "to": "db",
+      "type": "NOTE"
+    },
+    {
+      "activate": true,
+      "from": "web",
+      "id": "1",
+      "message": "Logs in using credentials",
+      "to": "account",
+      "type": "SOLID"
+    },
+    {
+      "from": "account",
+      "id": "2",
+      "message": "",
+      "type": "ACTIVE_START"
+    },
+    {
+      "from": "account",
+      "id": "3",
+      "message": "Query stored accounts",
+      "to": "db",
+      "type": "SOLID"
+    },
+    {
+      "from": "db",
+      "id": "4",
+      "message": "Respond with query result",
+      "to": "account",
+      "type": "SOLID"
+    },
+    {
+      "id": "5",
+      "message": "Credentials not found",
+      "type": "ALT_START"
+    },
+    {
+      "from": "account",
+      "id": "6",
+      "message": "Invalid credentials",
+      "to": "web",
+      "type": "SOLID"
+    },
+    {
+      "id": "7",
+      "message": "Credentials found",
+      "type": "ALT_ELSE"
+    },
+    {
+      "from": "account",
+      "id": "8",
+      "message": "Successfully logged in",
+      "to": "web",
+      "type": "SOLID"
+    },
+    {
+      "from": "account",
+      "id": "9",
+      "message": "",
+      "type": "ACTIVE_END"
+    },
+    {
+      "from": "web",
+      "id": "10",
+      "message": "When the user is authenticated, they can now submit new posts",
+      "placement": "OVER",
+      "to": "db",
+      "type": "NOTE"
+    },
+    {
+      "activate": true,
+      "from": "web",
+      "id": "11",
+      "message": "Submit new post",
+      "to": "blog",
+      "type": "SOLID"
+    },
+    {
+      "from": "blog",
+      "id": "12",
+      "message": "",
+      "type": "ACTIVE_START"
+    },
+    {
+      "from": "blog",
+      "id": "13",
+      "message": "Store post data",
+      "to": "db",
+      "type": "SOLID"
+    },
+    {
+      "id": "14",
+      "message": "Notifications",
+      "type": "PAR_START"
+    },
+    {
+      "from": "blog",
+      "id": "15",
+      "message": "Send mail to blog subscribers",
+      "to": "mail",
+      "type": "DOTTED_POINT"
+    },
+    {
+      "from": "blog",
+      "id": "16",
+      "message": "Store in-site notifications",
+      "to": "db",
+      "type": "DOTTED_POINT"
+    },
+    {
+      "id": "17",
+      "message": "Response",
+      "type": "PAR_AND"
+    },
+    {
+      "from": "blog",
+      "id": "18",
+      "message": "Successfully posted",
+      "to": "web",
+      "type": "DOTTED"
+    },
+    {
+      "from": "blog",
+      "id": "19",
+      "message": "",
+      "type": "ACTIVE_END"
+    },
+    {
+      "id": "20",
+      "message": "",
+      "type": "PAR_END"
+    },
+    {
+      "id": "21",
+      "message": "",
+      "type": "ALT_END"
+    }
+  ]
+}

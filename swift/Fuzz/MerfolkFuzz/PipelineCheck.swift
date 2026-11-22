@@ -126,13 +126,13 @@ enum PipelineCheck {
         }
         for s in result.statements { try checkRange(source, length, s.range, "\(what): statement") }
         if case .flowchart(let model) = result.model {
-            var ids = Set<String>()
+            var ids = Set<[UInt16]>()
             for n in model.nodes {
-                if !ids.insert(n.elementId).inserted { throw finding("\(what): duplicate node \(n.elementId)", source) }
+                if !ids.insert(Array(n.elementId.utf16)).inserted { throw finding("\(what): duplicate node \(n.elementId)", source) }
                 try checkRange(source, length, n.range, "\(what): node \(n.elementId)")
             }
             for e in model.edges {
-                if !ids.insert(e.elementId).inserted { throw finding("\(what): duplicate edge \(e.elementId)", source) }
+                if !ids.insert(Array(e.elementId.utf16)).inserted { throw finding("\(what): duplicate edge \(e.elementId)", source) }
                 if e.length < 1 || e.length > 10 { throw finding("\(what): edge \(e.elementId) has length \(e.length)", source) }
                 try checkRange(source, length, e.range, "\(what): edge \(e.elementId)")
             }
@@ -253,7 +253,9 @@ enum PipelineCheck {
         _ source: String, _ merfolk: Merfolk, _ model: DiagramModel, _ out: inout RunOutput, _ viewport: Viewport = .unbounded,
         _ policy: LayoutPolicy = .asAuthored, _ prior: AdaptationDecision? = nil
     ) throws -> Scene? {
-        guard case .flowchart(let flowchart) = model else { return nil }
+        // The flowchart's own checks below need its model; every family gets the rest.
+        var flow: FlowchartModel?
+        if case .flowchart(let f) = model { flow = f }
         let result = merfolk.scene(model, TestTextMeasurer(), viewport: viewport, policy: policy, prior: prior)
         for d in result.diagnostics where d.code == .internalError {
             throw finding("scene: internal error: \(d.message)", source)
@@ -269,26 +271,30 @@ enum PipelineCheck {
             out.sceneDiagnostics.append(d)
             return nil
         }
-        let walk = Walk(source: source, invisible: Set(flowchart.edges.filter { $0.stroke == .invisible }.map(\.elementId)))
+        let walk = Walk(source: source, invisible: Set((flow?.edges ?? []).filter { $0.stroke == .invisible }.map { Array($0.elementId.utf16) }))
         try walk.scene(scene)
         out.scenes.append(scene)
 
-        var ids = Set<String>()
-        for el in scene.elements where !ids.insert(el.id).inserted {
+        // Element ids are compared by UTF-16 code units, as Kotlin compares them, never by `String ==`,
+        // which takes canonically equivalent ids (`é` and `e` + U+0301) for one.
+        var ids = Set<[UInt16]>()
+        for el in scene.elements where !ids.insert(Array(el.id.utf16)).inserted {
             throw finding("scene: duplicate element id \(el.id)", source)
         }
-        // One element per node, edge and cluster, in that order. Element ids are compared by UTF-16
-        // code units, as Kotlin compares them.
-        var expectedIds: [[UInt16]] = []
-        for n in flowchart.nodes { expectedIds.append(Array(n.elementId.utf16)) }
-        // An invisible link without a label has no element (scene choice 12).
-        for e in flowchart.edges where e.stroke != .invisible || e.label != nil { expectedIds.append(Array(e.elementId.utf16)) }
-        for c in flowchart.clusters { expectedIds.append(Array(c.elementId.utf16)) }
-        if scene.elements.map({ Array($0.id.utf16) }) != expectedIds {
-            throw finding(
-                "scene: elements \(scene.elements.count) for \(flowchart.nodes.count) nodes, \(flowchart.edges.count) edges and \(flowchart.clusters.count) clusters",
-                source
-            )
+        // A flowchart: one element per node, edge and cluster, in that order. Element ids are compared
+        // by UTF-16 code units, as Kotlin compares them.
+        if let flowchart = flow {
+            var expectedIds: [[UInt16]] = []
+            for n in flowchart.nodes { expectedIds.append(Array(n.elementId.utf16)) }
+            // An invisible link without a label has no element (scene choice 12).
+            for e in flowchart.edges where e.stroke != .invisible || e.label != nil { expectedIds.append(Array(e.elementId.utf16)) }
+            for c in flowchart.clusters { expectedIds.append(Array(c.elementId.utf16)) }
+            if scene.elements.map({ Array($0.id.utf16) }) != expectedIds {
+                throw finding(
+                    "scene: elements \(scene.elements.count) for \(flowchart.nodes.count) nodes, \(flowchart.edges.count) edges and \(flowchart.clusters.count) clusters",
+                    source
+                )
+            }
         }
         // Reading positions are 0 until the table's size, each once.
         if scene.elements.map(\.accessibilityOrder).sorted() != Array(scene.elements.indices) {
@@ -308,21 +314,24 @@ enum PipelineCheck {
                 throw finding("scene: \(el.id) is outside its cluster \(parent)", source)
             }
         }
+        // Every top-level op is an element's group; outside flowcharts a text may stand alone (a sequence
+        // diagram's title, which is decoration with no element).
         for op in scene.ops {
+            if flow == nil, case .text = op { continue }
             guard case .group(let group) = op else { throw finding("scene: top-level op is not a group", source) }
-            if !ids.contains(group.elementId) { throw finding("scene: group for unknown element \(group.elementId)", source) }
+            if !ids.contains(Array(group.elementId.utf16)) { throw finding("scene: group for unknown element \(group.elementId)", source) }
         }
 
-        // Hit testing: fixed points, each node's centre (which must hit that node: nodes do not
-        // overlap), and points that are not numbers.
+        // Hit testing: fixed points, each flowchart node's centre (which must hit that node: nodes do
+        // not overlap), and points that are not numbers.
         for x in points {
             for y in points { out.hits.append(scene.hitTest(x * scene.width / 100.0, y * scene.height / 100.0, 4.0)) }
         }
-        for el in scene.elements where el.kind == .node {
+        for el in scene.elements where flow != nil && el.kind == .node {
             let cx = el.bounds.x + el.bounds.width / 2.0
             let cy = el.bounds.y + el.bounds.height / 2.0
             let hit = scene.hitTest(cx, cy, 0.0)
-            if hit != el.id { throw finding("hit test at the centre of \(el.id) (\(cx), \(cy)) returned \(hit ?? "nil")", source) }
+            if hit.map({ Array($0.utf16) }) != Array(el.id.utf16) { throw finding("hit test at the centre of \(el.id) (\(cx), \(cy)) returned \(hit ?? "nil")", source) }
         }
         out.hits.append(scene.hitTest(Double.nan, 1.0, 4.0))
         out.hits.append(scene.hitTest(1.0, 1.0, Double.nan))
@@ -356,7 +365,7 @@ enum PipelineCheck {
     /// Checks that every number in a scene is finite and every size is not negative.
     private struct Walk {
         let source: String
-        var invisible: Set<String> = []
+        var invisible: Set<[UInt16]> = []
 
         func num(_ v: Double, _ what: String) throws {
             if !v.isFinite { throw finding("scene: \(what) is \(v)", source) }
@@ -459,7 +468,7 @@ enum PipelineCheck {
                 try points(p.points, "\(id) hit polygon")
             case .polyline(let p):
                 // An invisible link is hit only on its label: its polyline is empty.
-                if invisible.contains(id) ? !p.points.isEmpty : p.points.count < 2 {
+                if invisible.contains(Array(id.utf16)) ? !p.points.isEmpty : p.points.count < 2 {
                     throw finding("scene: \(id) hit polyline has \(p.points.count) points", source)
                 }
                 try points(p.points, "\(id) hit polyline")

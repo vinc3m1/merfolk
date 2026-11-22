@@ -1,0 +1,64 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "FooBase",
+      "label": "FooBase",
+      "text": "FooBase&lt;T&gt;",
+      "type": "T"
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Bar",
+      "label": "Bar",
+      "members": [
+        {
+          "classifier": "",
+          "id": "Zip",
+          "memberType": "attribute",
+          "text": "\\+Zip",
+          "visibility": "+"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "Zap",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+Zap()",
+          "visibility": "+"
+        }
+      ],
+      "text": "Bar",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Ba",
+      "label": "Ba",
+      "text": "Ba",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": [
+    {
+      "id1": "FooBase",
+      "id2": "Ba",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "EXTENSION",
+      "type2": "none"
+    }
+  ]
+}

@@ -1,0 +1,3086 @@
+[
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "class:AccountService",
+      "class:AccountRepository",
+      "class:NotificationCentre",
+      "class:MailGateway",
+      "class:AuditTrail",
+      "class:ReportBuilder",
+      "class:Clock",
+      "class:FeatureFlags",
+      "edge:AccountService->AccountRepository#0",
+      "edge:NotificationCentre->MailGateway#0",
+      "edge:ReportBuilder->Clock#0"
+    ],
+    "report": {
+      "adaptations": [
+        "wrapParts"
+      ],
+      "decision": {
+        "flipped": false
+      },
+      "direction": "TB",
+      "fitTextSize": 12.240,
+      "fits": true,
+      "layouts": 1,
+      "measureRounds": 1,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "elements": [
+        {
+          "accessibilityLabel": "Class AccountService. Methods: +open(Customer c) : Account, +close(Account a) : void",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 95.000,
+            "width": 207.600,
+            "x": 8.000,
+            "y": 8.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 95.000,
+              "width": 207.600,
+              "x": 8.000,
+              "y": 8.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:AccountService",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 35,
+            "endColumn": 23,
+            "endLine": 2,
+            "start": 21,
+            "startColumn": 9,
+            "startLine": 2
+          }
+        },
+        {
+          "accessibilityLabel": "Class AccountRepository",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 57.000,
+            "width": 181.080,
+            "x": 21.260,
+            "y": 159.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 181.080,
+              "x": 21.260,
+              "y": 159.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:AccountRepository",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 137,
+            "endColumn": 39,
+            "endLine": 6,
+            "start": 120,
+            "startColumn": 22,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "Class NotificationCentre. Methods: +send(Message m) : void",
+          "accessibilityOrder": 2,
+          "bounds": {
+            "height": 77.000,
+            "width": 190.320,
+            "x": 8.000,
+            "y": 256.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 77.000,
+              "width": 190.320,
+              "x": 8.000,
+              "y": 256.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:NotificationCentre",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 164,
+            "endColumn": 27,
+            "endLine": 7,
+            "start": 146,
+            "startColumn": 9,
+            "startLine": 7
+          }
+        },
+        {
+          "accessibilityLabel": "Class MailGateway",
+          "accessibilityOrder": 3,
+          "bounds": {
+            "height": 57.000,
+            "width": 125.640,
+            "x": 40.340,
+            "y": 398.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 125.640,
+              "x": 40.340,
+              "y": 398.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:MailGateway",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 233,
+            "endColumn": 37,
+            "endLine": 10,
+            "start": 222,
+            "startColumn": 26,
+            "startLine": 10
+          }
+        },
+        {
+          "accessibilityLabel": "Class ReportBuilder. Methods: +build(Period p) : Report",
+          "accessibilityOrder": 5,
+          "bounds": {
+            "height": 77.000,
+            "width": 193.200,
+            "x": 8.000,
+            "y": 495.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 77.000,
+              "width": 193.200,
+              "x": 8.000,
+              "y": 495.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:ReportBuilder",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 255,
+            "endColumn": 22,
+            "endLine": 11,
+            "start": 242,
+            "startColumn": 9,
+            "startLine": 11
+          }
+        },
+        {
+          "accessibilityLabel": "Class Clock",
+          "accessibilityOrder": 6,
+          "bounds": {
+            "height": 57.000,
+            "width": 70.200,
+            "x": 69.500,
+            "y": 637.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 70.200,
+              "x": 69.500,
+              "y": 637.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:Clock",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 315,
+            "endColumn": 26,
+            "endLine": 14,
+            "start": 310,
+            "startColumn": 21,
+            "startLine": 14
+          }
+        },
+        {
+          "accessibilityLabel": "Class AuditTrail",
+          "accessibilityOrder": 4,
+          "bounds": {
+            "height": 57.000,
+            "width": 116.400,
+            "x": 241.200,
+            "y": 495.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 116.400,
+              "x": 241.200,
+              "y": 495.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:AuditTrail",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 334,
+            "endColumn": 19,
+            "endLine": 15,
+            "start": 324,
+            "startColumn": 9,
+            "startLine": 15
+          }
+        },
+        {
+          "accessibilityLabel": "Class FeatureFlags",
+          "accessibilityOrder": 7,
+          "bounds": {
+            "height": 57.000,
+            "width": 134.880,
+            "x": 8.000,
+            "y": 734.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 134.880,
+              "x": 8.000,
+              "y": 734.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:FeatureFlags",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 355,
+            "endColumn": 21,
+            "endLine": 16,
+            "start": 343,
+            "startColumn": 9,
+            "startLine": 16
+          }
+        },
+        {
+          "accessibilityLabel": "AccountService to AccountRepository, dependency",
+          "accessibilityOrder": 8,
+          "bounds": {
+            "height": 55.000,
+            "width": 12.000,
+            "x": 105.800,
+            "y": 103.000
+          },
+          "hitShape": {
+            "halfWidth": 1.000,
+            "points": [
+              {
+                "x": 111.800,
+                "y": 103.000
+              },
+              {
+                "x": 111.800,
+                "y": 153.000
+              },
+              {
+                "x": 111.800,
+                "y": 159.000
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:AccountService->AccountRepository#0",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 137,
+            "endColumn": 39,
+            "endLine": 6,
+            "start": 101,
+            "startColumn": 3,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "NotificationCentre to MailGateway, dependency",
+          "accessibilityOrder": 9,
+          "bounds": {
+            "height": 64.000,
+            "width": 12.000,
+            "x": 97.160,
+            "y": 333.000
+          },
+          "hitShape": {
+            "halfWidth": 1.000,
+            "points": [
+              {
+                "x": 103.160,
+                "y": 333.000
+              },
+              {
+                "x": 103.160,
+                "y": 392.000
+              },
+              {
+                "x": 103.160,
+                "y": 398.000
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:NotificationCentre->MailGateway#0",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 233,
+            "endColumn": 37,
+            "endLine": 10,
+            "start": 199,
+            "startColumn": 3,
+            "startLine": 10
+          }
+        },
+        {
+          "accessibilityLabel": "ReportBuilder to Clock, dependency",
+          "accessibilityOrder": 10,
+          "bounds": {
+            "height": 64.000,
+            "width": 12.000,
+            "x": 98.600,
+            "y": 572.000
+          },
+          "hitShape": {
+            "halfWidth": 1.000,
+            "points": [
+              {
+                "x": 104.600,
+                "y": 572.000
+              },
+              {
+                "x": 104.600,
+                "y": 631.000
+              },
+              {
+                "x": 104.600,
+                "y": 637.000
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:ReportBuilder->Clock#0",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 315,
+            "endColumn": 26,
+            "endLine": 14,
+            "start": 292,
+            "startColumn": 3,
+            "startLine": 14
+          }
+        }
+      ],
+      "height": 799.000,
+      "ops": [
+        {
+          "element": "edge:AccountService->AccountRepository#0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 111.800,
+                  "y": 103.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 111.800,
+                  "y": 153.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 111.800,
+                  "y": 158.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 105.800,
+                  "y": 149.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 111.800,
+                  "y": 154.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 117.800,
+                  "y": 149.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "lineColor"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:NotificationCentre->MailGateway#0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 103.160,
+                  "y": 333.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 103.160,
+                  "y": 392.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 103.160,
+                  "y": 397.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 97.160,
+                  "y": 388.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 103.160,
+                  "y": 393.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 109.160,
+                  "y": 388.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "lineColor"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:ReportBuilder->Clock#0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 104.600,
+                  "y": 572.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 104.600,
+                  "y": 631.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [
+                  3.000,
+                  3.000
+                ],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 104.600,
+                  "y": 636.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 98.600,
+                  "y": 627.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 104.600,
+                  "y": 632.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 110.600,
+                  "y": 627.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "lineColor"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "class:AccountService",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 95.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 207.600,
+              "x": 12.000,
+              "y": 12.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[0]"
+              },
+              "height": 95.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[0]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 207.600,
+              "x": 8.000,
+              "y": 8.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 8.000,
+                  "y": 45.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 215.600,
+                  "y": 45.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 8.000,
+                  "y": 55.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 215.600,
+                  "y": 55.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[0]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 129.360,
+                "x": 47.120,
+                "y": 17.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 28.950,
+                  "end": 14,
+                  "start": 0,
+                  "width": 129.360,
+                  "x": 47.120
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "AccountService",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 183.600,
+                "x": 20.000,
+                "y": 62.500
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 72.100,
+                  "end": 27,
+                  "start": 0,
+                  "width": 183.600,
+                  "x": 20.000
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "+open(Customer c) : Account",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 162.000,
+                "x": 20.000,
+                "y": 80.500
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 90.100,
+                  "end": 24,
+                  "start": 0,
+                  "width": 162.000,
+                  "x": 20.000
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "+close(Account a) : void",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "class:AccountRepository",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 181.080,
+              "x": 25.260,
+              "y": 163.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[1]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[1]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 181.080,
+              "x": 21.260,
+              "y": 159.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 21.260,
+                  "y": 196.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 202.340,
+                  "y": 196.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 21.260,
+                  "y": 206.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 202.340,
+                  "y": 206.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[1]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 157.080,
+                "x": 33.260,
+                "y": 168.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 179.950,
+                  "end": 17,
+                  "start": 0,
+                  "width": 157.080,
+                  "x": 33.260
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "AccountRepository",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "class:NotificationCentre",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 77.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 190.320,
+              "x": 12.000,
+              "y": 260.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[2]"
+              },
+              "height": 77.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[2]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 190.320,
+              "x": 8.000,
+              "y": 256.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 8.000,
+                  "y": 293.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 198.320,
+                  "y": 293.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 8.000,
+                  "y": 303.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 198.320,
+                  "y": 303.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[2]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 166.320,
+                "x": 20.000,
+                "y": 265.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 276.950,
+                  "end": 18,
+                  "start": 0,
+                  "width": 166.320,
+                  "x": 20.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "NotificationCentre",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 154.800,
+                "x": 20.000,
+                "y": 310.500
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 320.100,
+                  "end": 23,
+                  "start": 0,
+                  "width": 154.800,
+                  "x": 20.000
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "+send(Message m) : void",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "class:MailGateway",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 125.640,
+              "x": 44.340,
+              "y": 402.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[3]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[3]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 125.640,
+              "x": 40.340,
+              "y": 398.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 40.340,
+                  "y": 435.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 165.980,
+                  "y": 435.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 40.340,
+                  "y": 445.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 165.980,
+                  "y": 445.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[3]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 101.640,
+                "x": 52.340,
+                "y": 407.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 418.950,
+                  "end": 11,
+                  "start": 0,
+                  "width": 101.640,
+                  "x": 52.340
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "MailGateway",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "class:ReportBuilder",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 77.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 193.200,
+              "x": 12.000,
+              "y": 499.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[4]"
+              },
+              "height": 77.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[4]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 193.200,
+              "x": 8.000,
+              "y": 495.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 8.000,
+                  "y": 532.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 201.200,
+                  "y": 532.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 8.000,
+                  "y": 542.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 201.200,
+                  "y": 542.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[4]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 120.120,
+                "x": 44.540,
+                "y": 504.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 515.950,
+                  "end": 13,
+                  "start": 0,
+                  "width": 120.120,
+                  "x": 44.540
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "ReportBuilder",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 169.200,
+                "x": 20.000,
+                "y": 549.500
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 559.100,
+                  "end": 25,
+                  "start": 0,
+                  "width": 169.200,
+                  "x": 20.000
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "+build(Period p) : Report",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "class:Clock",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 70.200,
+              "x": 73.500,
+              "y": 641.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[5]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[5]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 70.200,
+              "x": 69.500,
+              "y": 637.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 69.500,
+                  "y": 674.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 139.700,
+                  "y": 674.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 69.500,
+                  "y": 684.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 139.700,
+                  "y": 684.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[5]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 46.200,
+                "x": 81.500,
+                "y": 646.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 657.950,
+                  "end": 5,
+                  "start": 0,
+                  "width": 46.200,
+                  "x": 81.500
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Clock",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "class:AuditTrail",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 116.400,
+              "x": 245.200,
+              "y": 499.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[6]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[6]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 116.400,
+              "x": 241.200,
+              "y": 495.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 241.200,
+                  "y": 532.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 357.600,
+                  "y": 532.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 241.200,
+                  "y": 542.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 357.600,
+                  "y": 542.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[6]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 92.400,
+                "x": 253.200,
+                "y": 504.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 515.950,
+                  "end": 10,
+                  "start": 0,
+                  "width": 92.400,
+                  "x": 253.200
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "AuditTrail",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "class:FeatureFlags",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 134.880,
+              "x": 12.000,
+              "y": 738.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[7]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[7]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 134.880,
+              "x": 8.000,
+              "y": 734.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 8.000,
+                  "y": 771.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 142.880,
+                  "y": 771.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 8.000,
+                  "y": 781.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 142.880,
+                  "y": 781.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[7]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 110.880,
+                "x": 20.000,
+                "y": 743.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 754.950,
+                  "end": 12,
+                  "start": 0,
+                  "width": 110.880,
+                  "x": 20.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "FeatureFlags",
+              "weight": 700
+            }
+          ]
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#1e1a2eff",
+          "edgeLabelBackground": "#474949ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#f9f9fbff",
+          "edgeLabelBackground": "#ccccccff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [
+          "wrapParts"
+        ],
+        "measurerFallback": false
+      },
+      "width": 366.000
+    },
+    "streaming": false,
+    "widthClass": "w320"
+  },
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "class:AccountService",
+      "class:NotificationCentre",
+      "class:ReportBuilder",
+      "class:AuditTrail",
+      "class:FeatureFlags",
+      "class:AccountRepository",
+      "class:MailGateway",
+      "class:Clock",
+      "edge:AccountService->AccountRepository#0",
+      "edge:NotificationCentre->MailGateway#0",
+      "edge:ReportBuilder->Clock#0"
+    ],
+    "report": {
+      "adaptations": [],
+      "decision": {
+        "flipped": false
+      },
+      "direction": "TB",
+      "fitTextSize": 14.000,
+      "fits": true,
+      "layouts": 1,
+      "measureRounds": 1,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "elements": [
+        {
+          "accessibilityLabel": "Class AccountService. Methods: +open(Customer c) : Account, +close(Account a) : void",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 95.000,
+            "width": 207.600,
+            "x": 8.000,
+            "y": 8.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 95.000,
+              "width": 207.600,
+              "x": 8.000,
+              "y": 8.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:AccountService",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 35,
+            "endColumn": 23,
+            "endLine": 2,
+            "start": 21,
+            "startColumn": 9,
+            "startLine": 2
+          }
+        },
+        {
+          "accessibilityLabel": "Class AccountRepository",
+          "accessibilityOrder": 5,
+          "bounds": {
+            "height": 57.000,
+            "width": 181.080,
+            "x": 21.260,
+            "y": 159.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 181.080,
+              "x": 21.260,
+              "y": 159.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:AccountRepository",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 137,
+            "endColumn": 39,
+            "endLine": 6,
+            "start": 120,
+            "startColumn": 22,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "Class NotificationCentre. Methods: +send(Message m) : void",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 77.000,
+            "width": 190.320,
+            "x": 255.600,
+            "y": 17.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 77.000,
+              "width": 190.320,
+              "x": 255.600,
+              "y": 17.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:NotificationCentre",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 164,
+            "endColumn": 27,
+            "endLine": 7,
+            "start": 146,
+            "startColumn": 9,
+            "startLine": 7
+          }
+        },
+        {
+          "accessibilityLabel": "Class MailGateway",
+          "accessibilityOrder": 6,
+          "bounds": {
+            "height": 57.000,
+            "width": 125.640,
+            "x": 287.940,
+            "y": 159.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 125.640,
+              "x": 287.940,
+              "y": 159.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:MailGateway",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 233,
+            "endColumn": 37,
+            "endLine": 10,
+            "start": 222,
+            "startColumn": 26,
+            "startLine": 10
+          }
+        },
+        {
+          "accessibilityLabel": "Class ReportBuilder. Methods: +build(Period p) : Report",
+          "accessibilityOrder": 2,
+          "bounds": {
+            "height": 77.000,
+            "width": 193.200,
+            "x": 485.920,
+            "y": 17.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 77.000,
+              "width": 193.200,
+              "x": 485.920,
+              "y": 17.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:ReportBuilder",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 255,
+            "endColumn": 22,
+            "endLine": 11,
+            "start": 242,
+            "startColumn": 9,
+            "startLine": 11
+          }
+        },
+        {
+          "accessibilityLabel": "Class Clock",
+          "accessibilityOrder": 7,
+          "bounds": {
+            "height": 57.000,
+            "width": 70.200,
+            "x": 547.420,
+            "y": 159.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 70.200,
+              "x": 547.420,
+              "y": 159.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:Clock",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 315,
+            "endColumn": 26,
+            "endLine": 14,
+            "start": 310,
+            "startColumn": 21,
+            "startLine": 14
+          }
+        },
+        {
+          "accessibilityLabel": "Class AuditTrail",
+          "accessibilityOrder": 3,
+          "bounds": {
+            "height": 57.000,
+            "width": 116.400,
+            "x": 719.120,
+            "y": 27.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 116.400,
+              "x": 719.120,
+              "y": 27.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:AuditTrail",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 334,
+            "endColumn": 19,
+            "endLine": 15,
+            "start": 324,
+            "startColumn": 9,
+            "startLine": 15
+          }
+        },
+        {
+          "accessibilityLabel": "Class FeatureFlags",
+          "accessibilityOrder": 4,
+          "bounds": {
+            "height": 57.000,
+            "width": 134.880,
+            "x": 875.520,
+            "y": 27.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 134.880,
+              "x": 875.520,
+              "y": 27.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:FeatureFlags",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 355,
+            "endColumn": 21,
+            "endLine": 16,
+            "start": 343,
+            "startColumn": 9,
+            "startLine": 16
+          }
+        },
+        {
+          "accessibilityLabel": "AccountService to AccountRepository, dependency",
+          "accessibilityOrder": 8,
+          "bounds": {
+            "height": 55.000,
+            "width": 12.000,
+            "x": 105.800,
+            "y": 103.000
+          },
+          "hitShape": {
+            "halfWidth": 1.000,
+            "points": [
+              {
+                "x": 111.800,
+                "y": 103.000
+              },
+              {
+                "x": 111.800,
+                "y": 153.000
+              },
+              {
+                "x": 111.800,
+                "y": 159.000
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:AccountService->AccountRepository#0",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 137,
+            "endColumn": 39,
+            "endLine": 6,
+            "start": 101,
+            "startColumn": 3,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "NotificationCentre to MailGateway, dependency",
+          "accessibilityOrder": 9,
+          "bounds": {
+            "height": 64.000,
+            "width": 12.000,
+            "x": 344.760,
+            "y": 94.000
+          },
+          "hitShape": {
+            "halfWidth": 1.000,
+            "points": [
+              {
+                "x": 350.760,
+                "y": 94.000
+              },
+              {
+                "x": 350.760,
+                "y": 153.000
+              },
+              {
+                "x": 350.760,
+                "y": 159.000
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:NotificationCentre->MailGateway#0",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 233,
+            "endColumn": 37,
+            "endLine": 10,
+            "start": 199,
+            "startColumn": 3,
+            "startLine": 10
+          }
+        },
+        {
+          "accessibilityLabel": "ReportBuilder to Clock, dependency",
+          "accessibilityOrder": 10,
+          "bounds": {
+            "height": 64.000,
+            "width": 12.000,
+            "x": 576.520,
+            "y": 94.000
+          },
+          "hitShape": {
+            "halfWidth": 1.000,
+            "points": [
+              {
+                "x": 582.520,
+                "y": 94.000
+              },
+              {
+                "x": 582.520,
+                "y": 153.000
+              },
+              {
+                "x": 582.520,
+                "y": 159.000
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:ReportBuilder->Clock#0",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 315,
+            "endColumn": 26,
+            "endLine": 14,
+            "start": 292,
+            "startColumn": 3,
+            "startLine": 14
+          }
+        }
+      ],
+      "height": 224.000,
+      "ops": [
+        {
+          "element": "edge:AccountService->AccountRepository#0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 111.800,
+                  "y": 103.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 111.800,
+                  "y": 153.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 111.800,
+                  "y": 158.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 105.800,
+                  "y": 149.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 111.800,
+                  "y": 154.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 117.800,
+                  "y": 149.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "lineColor"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:NotificationCentre->MailGateway#0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 350.760,
+                  "y": 94.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 350.760,
+                  "y": 153.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 350.760,
+                  "y": 158.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 344.760,
+                  "y": 149.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 350.760,
+                  "y": 154.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 356.760,
+                  "y": 149.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "lineColor"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:ReportBuilder->Clock#0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 582.520,
+                  "y": 94.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 582.520,
+                  "y": 153.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [
+                  3.000,
+                  3.000
+                ],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 582.520,
+                  "y": 158.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 576.520,
+                  "y": 149.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 582.520,
+                  "y": 154.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 588.520,
+                  "y": 149.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "lineColor"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "class:AccountService",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 95.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 207.600,
+              "x": 12.000,
+              "y": 12.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[0]"
+              },
+              "height": 95.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[0]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 207.600,
+              "x": 8.000,
+              "y": 8.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 8.000,
+                  "y": 45.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 215.600,
+                  "y": 45.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 8.000,
+                  "y": 55.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 215.600,
+                  "y": 55.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[0]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 129.360,
+                "x": 47.120,
+                "y": 17.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 28.950,
+                  "end": 14,
+                  "start": 0,
+                  "width": 129.360,
+                  "x": 47.120
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "AccountService",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 183.600,
+                "x": 20.000,
+                "y": 62.500
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 72.100,
+                  "end": 27,
+                  "start": 0,
+                  "width": 183.600,
+                  "x": 20.000
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "+open(Customer c) : Account",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 162.000,
+                "x": 20.000,
+                "y": 80.500
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 90.100,
+                  "end": 24,
+                  "start": 0,
+                  "width": 162.000,
+                  "x": 20.000
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "+close(Account a) : void",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "class:AccountRepository",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 181.080,
+              "x": 25.260,
+              "y": 163.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[1]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[1]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 181.080,
+              "x": 21.260,
+              "y": 159.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 21.260,
+                  "y": 196.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 202.340,
+                  "y": 196.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 21.260,
+                  "y": 206.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 202.340,
+                  "y": 206.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[1]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 157.080,
+                "x": 33.260,
+                "y": 168.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 179.950,
+                  "end": 17,
+                  "start": 0,
+                  "width": 157.080,
+                  "x": 33.260
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "AccountRepository",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "class:NotificationCentre",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 77.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 190.320,
+              "x": 259.600,
+              "y": 21.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[2]"
+              },
+              "height": 77.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[2]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 190.320,
+              "x": 255.600,
+              "y": 17.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 255.600,
+                  "y": 54.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 445.920,
+                  "y": 54.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 255.600,
+                  "y": 64.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 445.920,
+                  "y": 64.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[2]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 166.320,
+                "x": 267.600,
+                "y": 26.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 37.950,
+                  "end": 18,
+                  "start": 0,
+                  "width": 166.320,
+                  "x": 267.600
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "NotificationCentre",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 154.800,
+                "x": 267.600,
+                "y": 71.500
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 81.100,
+                  "end": 23,
+                  "start": 0,
+                  "width": 154.800,
+                  "x": 267.600
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "+send(Message m) : void",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "class:MailGateway",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 125.640,
+              "x": 291.940,
+              "y": 163.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[3]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[3]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 125.640,
+              "x": 287.940,
+              "y": 159.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 287.940,
+                  "y": 196.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 413.580,
+                  "y": 196.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 287.940,
+                  "y": 206.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 413.580,
+                  "y": 206.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[3]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 101.640,
+                "x": 299.940,
+                "y": 168.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 179.950,
+                  "end": 11,
+                  "start": 0,
+                  "width": 101.640,
+                  "x": 299.940
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "MailGateway",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "class:ReportBuilder",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 77.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 193.200,
+              "x": 489.920,
+              "y": 21.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[4]"
+              },
+              "height": 77.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[4]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 193.200,
+              "x": 485.920,
+              "y": 17.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 485.920,
+                  "y": 54.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 679.120,
+                  "y": 54.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 485.920,
+                  "y": 64.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 679.120,
+                  "y": 64.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[4]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 120.120,
+                "x": 522.460,
+                "y": 26.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 37.950,
+                  "end": 13,
+                  "start": 0,
+                  "width": 120.120,
+                  "x": 522.460
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "ReportBuilder",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 169.200,
+                "x": 497.920,
+                "y": 71.500
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 81.100,
+                  "end": 25,
+                  "start": 0,
+                  "width": 169.200,
+                  "x": 497.920
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "+build(Period p) : Report",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "class:Clock",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 70.200,
+              "x": 551.420,
+              "y": 163.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[5]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[5]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 70.200,
+              "x": 547.420,
+              "y": 159.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 547.420,
+                  "y": 196.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 617.620,
+                  "y": 196.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 547.420,
+                  "y": 206.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 617.620,
+                  "y": 206.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[5]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 46.200,
+                "x": 559.420,
+                "y": 168.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 179.950,
+                  "end": 5,
+                  "start": 0,
+                  "width": 46.200,
+                  "x": 559.420
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Clock",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "class:AuditTrail",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 116.400,
+              "x": 723.120,
+              "y": 31.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[6]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[6]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 116.400,
+              "x": 719.120,
+              "y": 27.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 719.120,
+                  "y": 64.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 835.520,
+                  "y": 64.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 719.120,
+                  "y": 74.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 835.520,
+                  "y": 74.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[6]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 92.400,
+                "x": 731.120,
+                "y": 36.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 47.950,
+                  "end": 10,
+                  "start": 0,
+                  "width": 92.400,
+                  "x": 731.120
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "AuditTrail",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "class:FeatureFlags",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 134.880,
+              "x": 879.520,
+              "y": 31.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[7]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[7]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 134.880,
+              "x": 875.520,
+              "y": 27.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 875.520,
+                  "y": 64.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 1010.400,
+                  "y": 64.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 875.520,
+                  "y": 74.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 1010.400,
+                  "y": 74.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[7]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 110.880,
+                "x": 887.520,
+                "y": 36.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 47.950,
+                  "end": 12,
+                  "start": 0,
+                  "width": 110.880,
+                  "x": 887.520
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "FeatureFlags",
+              "weight": 700
+            }
+          ]
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#1e1a2eff",
+          "edgeLabelBackground": "#474949ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "clusterBkg": "#f9f9fbff",
+          "edgeLabelBackground": "#ccccccff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [],
+        "measurerFallback": false
+      },
+      "width": 1019.000
+    },
+    "streaming": false,
+    "widthClass": "unbounded"
+  }
+]

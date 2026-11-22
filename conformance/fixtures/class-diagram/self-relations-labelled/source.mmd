@@ -1,0 +1,11 @@
+classDiagram
+A --> A : one
+A ..> A : two
+A "1" --> "*" A : three
+class B {
+  +int x
+  +int y
+  +f() void
+}
+B --> B : next
+B o-- B : owner

@@ -1,0 +1,41 @@
+{
+  "actors": [
+    {
+      "description": "participant0",
+      "id": "participant0",
+      "name": "participant0",
+      "type": "participant"
+    },
+    {
+      "description": "actor1",
+      "id": "actor1",
+      "name": "actor1",
+      "type": "actor"
+    },
+    {
+      "description": "boundary2",
+      "id": "boundary2",
+      "name": "boundary2",
+      "type": "boundary"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "participant0",
+      "id": "0",
+      "message": "Regular message",
+      "to": "actor1",
+      "type": "SOLID"
+    },
+    {
+      "from": "actor1",
+      "id": "1",
+      "message": "Regular note",
+      "placement": "RIGHTOF",
+      "to": "actor1",
+      "type": "NOTE"
+    }
+  ]
+}

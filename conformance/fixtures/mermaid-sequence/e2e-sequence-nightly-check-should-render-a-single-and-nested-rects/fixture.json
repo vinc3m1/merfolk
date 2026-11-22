@@ -1,0 +1,9 @@
+{
+  "description": "Sibling and doubly-nested rect background blocks with explicit RGB colors, combined with activation bars (`+`/`-`) across multiple participants.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-a-single-and-nested-rects.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "description": "Every block, nested, with dividers: loop, alt and else, opt, par and and, par_over, critical and option, break, rect.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

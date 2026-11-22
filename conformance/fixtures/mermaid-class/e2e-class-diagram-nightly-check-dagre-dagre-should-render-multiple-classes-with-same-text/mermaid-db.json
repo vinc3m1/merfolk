@@ -1,0 +1,53 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "C1",
+      "label": "Class with text label",
+      "text": "Class with text label",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "C2",
+      "label": "Class with text label",
+      "text": "Class with text label",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "C3",
+      "label": "Class with text label",
+      "text": "Class with text label",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": [
+    {
+      "id1": "C1",
+      "id2": "C2",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    },
+    {
+      "id1": "C3",
+      "id2": "C2",
+      "lineType": "DOTTED_LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    }
+  ]
+}

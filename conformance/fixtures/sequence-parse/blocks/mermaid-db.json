@@ -1,0 +1,222 @@
+{
+  "actors": [
+    {
+      "description": "A",
+      "id": "A",
+      "name": "A",
+      "type": "participant"
+    },
+    {
+      "description": "B",
+      "id": "B",
+      "name": "B",
+      "type": "participant"
+    },
+    {
+      "description": "C",
+      "id": "C",
+      "name": "C",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": "Every minute",
+      "type": "LOOP_START"
+    },
+    {
+      "from": "A",
+      "id": "1",
+      "message": "ping",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "id": "2",
+      "message": "is up",
+      "type": "ALT_START"
+    },
+    {
+      "from": "B",
+      "id": "3",
+      "message": "pong",
+      "to": "A",
+      "type": "SOLID"
+    },
+    {
+      "id": "4",
+      "message": "is down",
+      "type": "ALT_ELSE"
+    },
+    {
+      "from": "A",
+      "id": "5",
+      "message": "wait",
+      "to": "A",
+      "type": "SOLID"
+    },
+    {
+      "id": "6",
+      "message": "",
+      "type": "ALT_ELSE"
+    },
+    {
+      "from": "A",
+      "id": "7",
+      "message": "retry",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "id": "8",
+      "message": "",
+      "type": "ALT_END"
+    },
+    {
+      "id": "9",
+      "message": "",
+      "type": "LOOP_END"
+    },
+    {
+      "id": "10",
+      "message": "Extra",
+      "type": "OPT_START"
+    },
+    {
+      "from": "A",
+      "id": "11",
+      "message": "more",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "id": "12",
+      "message": "",
+      "type": "OPT_END"
+    },
+    {
+      "id": "13",
+      "message": "A to B",
+      "type": "PAR_START"
+    },
+    {
+      "from": "A",
+      "id": "14",
+      "message": "one",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "id": "15",
+      "message": "A to C",
+      "type": "PAR_AND"
+    },
+    {
+      "from": "A",
+      "id": "16",
+      "message": "two",
+      "to": "C",
+      "type": "SOLID"
+    },
+    {
+      "id": "17",
+      "message": "",
+      "type": "PAR_END"
+    },
+    {
+      "id": "18",
+      "message": "overlapping",
+      "type": "PAR_OVER_START"
+    },
+    {
+      "from": "A",
+      "id": "19",
+      "message": "x",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "id": "20",
+      "message": "",
+      "type": "PAR_AND"
+    },
+    {
+      "from": "B",
+      "id": "21",
+      "message": "y",
+      "to": "C",
+      "type": "SOLID"
+    },
+    {
+      "id": "22",
+      "message": "",
+      "type": "PAR_END"
+    },
+    {
+      "id": "23",
+      "message": "Connect",
+      "type": "CRITICAL_START"
+    },
+    {
+      "from": "A",
+      "id": "24",
+      "message": "connect",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "id": "25",
+      "message": "Timeout",
+      "type": "CRITICAL_OPTION"
+    },
+    {
+      "from": "A",
+      "id": "26",
+      "message": "log",
+      "to": "A",
+      "type": "SOLID"
+    },
+    {
+      "id": "27",
+      "message": "",
+      "type": "CRITICAL_END"
+    },
+    {
+      "id": "28",
+      "message": "when failing",
+      "type": "BREAK_START"
+    },
+    {
+      "from": "A",
+      "id": "29",
+      "message": "stop",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "id": "30",
+      "message": "",
+      "type": "BREAK_END"
+    },
+    {
+      "id": "31",
+      "message": "rgba(0, 0, 255, .1)",
+      "type": "RECT_START"
+    },
+    {
+      "from": "A",
+      "id": "32",
+      "message": "inside",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "id": "33",
+      "message": "",
+      "type": "RECT_END"
+    }
+  ]
+}

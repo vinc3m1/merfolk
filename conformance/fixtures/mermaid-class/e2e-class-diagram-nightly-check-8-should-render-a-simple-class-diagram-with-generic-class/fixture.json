@@ -1,0 +1,14 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/8-should-render-a-simple-class-diagram-with-generic-class-and-relations-3.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/dagre/dagre-8-should-render-a-simple-class-diagram-with-generic-class-and-relations.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/pr-check/hd-8-should-render-a-simple-class-diagram-with-generic-class-and-relations.mmd (frontmatter removed)"
+  ],
+  "description": "Generic classes combined with inheritance (`<|--`) and composition (`*--`) relationships between generic types, plus a labeled bidirectional association and an annotated service class; rendered with `htmlLabels: true` set explicitly.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/8-should-render-a-simple-class-diagram-with-generic-class-and-relations-2.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

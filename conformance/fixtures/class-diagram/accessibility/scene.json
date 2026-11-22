@@ -1,0 +1,563 @@
+{
+  "accessibility": {
+    "description": "A person owns\nany number of pets",
+    "title": "Pets and owners"
+  },
+  "elements": [
+    {
+      "accessibilityLabel": "Class Person",
+      "accessibilityOrder": 0,
+      "bounds": {
+        "height": 57.000,
+        "width": 79.440,
+        "x": 8.000,
+        "y": 8.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 57.000,
+          "width": 79.440,
+          "x": 8.000,
+          "y": 8.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "class:Person",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 123,
+        "endColumn": 11,
+        "endLine": 7,
+        "start": 117,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "accessibilityLabel": "Class Pet",
+      "accessibilityOrder": 1,
+      "bounds": {
+        "height": 57.000,
+        "width": 64.000,
+        "x": 15.720,
+        "y": 156.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 57.000,
+          "width": 64.000,
+          "x": 15.720,
+          "y": 156.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "class:Pet",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 139,
+        "endColumn": 27,
+        "endLine": 7,
+        "start": 136,
+        "startColumn": 24,
+        "startLine": 7
+      }
+    },
+    {
+      "accessibilityLabel": "Person to Pet, aggregation, 1 to *: owns",
+      "accessibilityOrder": 2,
+      "bounds": {
+        "height": 90.750,
+        "width": 36.800,
+        "x": 29.320,
+        "y": 65.250
+      },
+      "hitShape": {
+        "halfWidth": 1.000,
+        "points": [
+          {
+            "x": 47.720,
+            "y": 65.000
+          },
+          {
+            "x": 47.720,
+            "y": 82.250
+          },
+          {
+            "x": 47.720,
+            "y": 77.600
+          },
+          {
+            "x": 47.720,
+            "y": 156.000
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "edge:Person->Pet#0",
+      "kind": "edge",
+      "labelBounds": {
+        "height": 17.000,
+        "width": 36.800,
+        "x": 29.320,
+        "y": 102.000
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 146,
+        "endColumn": 34,
+        "endLine": 7,
+        "start": 117,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    }
+  ],
+  "height": 221.000,
+  "ops": [
+    {
+      "element": "edge:Person->Pet#0",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 47.720,
+              "y": 82.250
+            },
+            {
+              "cmd": "L",
+              "x": 47.720,
+              "y": 77.600
+            },
+            {
+              "cmd": "L",
+              "x": 47.720,
+              "y": 156.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "lineColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 47.720,
+              "y": 65.250
+            },
+            {
+              "cmd": "L",
+              "x": 53.720,
+              "y": 74.250
+            },
+            {
+              "cmd": "L",
+              "x": 47.720,
+              "y": 82.250
+            },
+            {
+              "cmd": "L",
+              "x": 41.720,
+              "y": 74.250
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "literal": "#00000000"
+          },
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "lineColor"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        }
+      ]
+    },
+    {
+      "element": "edge:Person->Pet#0",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "edgeLabelBackground"
+          },
+          "height": 17.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 36.800,
+          "x": 29.320,
+          "y": 102.000
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 28.800,
+            "x": 33.320,
+            "y": 103.000
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 112.600,
+              "end": 4,
+              "start": 0,
+              "width": 28.800,
+              "x": 33.320
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "owns",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "edge:Person->Pet#0",
+      "op": "group",
+      "ops": [
+        {
+          "box": {
+            "height": 13.750,
+            "width": 6.600,
+            "x": 56.720,
+            "y": 68.625
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 77.425,
+              "end": 1,
+              "start": 0,
+              "width": 6.600,
+              "x": 56.720
+            }
+          ],
+          "op": "text",
+          "size": 11.000,
+          "text": "1",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "edge:Person->Pet#0",
+      "op": "group",
+      "ops": [
+        {
+          "box": {
+            "height": 13.750,
+            "width": 6.600,
+            "x": 56.720,
+            "y": 138.625
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 147.425,
+              "end": 1,
+              "start": 0,
+              "width": 6.600,
+              "x": 56.720
+            }
+          ],
+          "op": "text",
+          "size": 11.000,
+          "text": "*",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "class:Person",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 57.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 79.440,
+          "x": 12.000,
+          "y": 12.000
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "bkgColorArray[0]"
+          },
+          "height": 57.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[0]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 79.440,
+          "x": 8.000,
+          "y": 8.000
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 8.000,
+              "y": 45.000
+            },
+            {
+              "cmd": "L",
+              "x": 87.440,
+              "y": 45.000
+            },
+            {
+              "cmd": "M",
+              "x": 8.000,
+              "y": 55.000
+            },
+            {
+              "cmd": "L",
+              "x": 87.440,
+              "y": 55.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[0]"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 55.440,
+            "x": 20.000,
+            "y": 17.750
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 28.950,
+              "end": 6,
+              "start": 0,
+              "width": 55.440,
+              "x": 20.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Person",
+          "weight": 700
+        }
+      ]
+    },
+    {
+      "element": "class:Pet",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 57.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 64.000,
+          "x": 19.720,
+          "y": 160.000
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "bkgColorArray[1]"
+          },
+          "height": 57.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[1]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 64.000,
+          "x": 15.720,
+          "y": 156.000
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 15.720,
+              "y": 193.000
+            },
+            {
+              "cmd": "L",
+              "x": 79.720,
+              "y": 193.000
+            },
+            {
+              "cmd": "M",
+              "x": 15.720,
+              "y": 203.000
+            },
+            {
+              "cmd": "L",
+              "x": 79.720,
+              "y": 203.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[1]"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 27.720,
+            "x": 33.860,
+            "y": 165.750
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 176.950,
+              "end": 3,
+              "start": 0,
+              "width": 27.720,
+              "x": 33.860
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Pet",
+          "weight": 700
+        }
+      ]
+    }
+  ],
+  "palettes": {
+    "dark": {
+      "background": "#333333ff",
+      "bkgColorArray[0]": "#1e1a2eff",
+      "bkgColorArray[10]": "#1e1a2eff",
+      "bkgColorArray[11]": "#1e1a2eff",
+      "bkgColorArray[1]": "#1e1a2eff",
+      "bkgColorArray[2]": "#1e1a2eff",
+      "bkgColorArray[3]": "#1e1a2eff",
+      "bkgColorArray[4]": "#1e1a2eff",
+      "bkgColorArray[5]": "#1e1a2eff",
+      "bkgColorArray[6]": "#1e1a2eff",
+      "bkgColorArray[7]": "#1e1a2eff",
+      "bkgColorArray[8]": "#1e1a2eff",
+      "bkgColorArray[9]": "#1e1a2eff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#1e1a2eff",
+      "edgeLabelBackground": "#474949ff",
+      "erEdgeLabelBackground": "#16141fff",
+      "lineColor": "#ccccccff",
+      "mainBkg": "#111113ff",
+      "nodeBorder": "#ffffffff",
+      "nodeTextColor": "#e0dfdfff",
+      "shadowColor": "#0000003d",
+      "titleColor": "#dfe0e0ff"
+    },
+    "light": {
+      "background": "#ffffffff",
+      "bkgColorArray[0]": "#fdf4ffff",
+      "bkgColorArray[10]": "#f0f9ffff",
+      "bkgColorArray[11]": "#fff1f2ff",
+      "bkgColorArray[1]": "#f0fdfaff",
+      "bkgColorArray[2]": "#fff7edff",
+      "bkgColorArray[3]": "#ecfeffff",
+      "bkgColorArray[4]": "#f0fdf4ff",
+      "bkgColorArray[5]": "#f5f3ffff",
+      "bkgColorArray[6]": "#fef2f2ff",
+      "bkgColorArray[7]": "#fefce8ff",
+      "bkgColorArray[8]": "#eef2ffff",
+      "bkgColorArray[9]": "#f7fee7ff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#f9f9fbff",
+      "edgeLabelBackground": "#ccccccff",
+      "erEdgeLabelBackground": "#ffffffff",
+      "lineColor": "#000000ff",
+      "mainBkg": "#ffffffff",
+      "nodeBorder": "#28253dff",
+      "nodeTextColor": "#28253dff",
+      "shadowColor": "#0000000f",
+      "titleColor": "#000000ff"
+    }
+  },
+  "report": {
+    "adaptations": [],
+    "measurerFallback": false
+  },
+  "width": 96.000
+}

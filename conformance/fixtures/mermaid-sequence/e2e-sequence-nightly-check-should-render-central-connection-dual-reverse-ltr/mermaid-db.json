@@ -1,0 +1,201 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    },
+    {
+      "description": "Charlie",
+      "id": "Charlie",
+      "name": "Charlie",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": {
+        "visible": true
+      },
+      "type": "AUTONUMBER"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Bob",
+      "id": "1",
+      "message": "Circles at both ends with solid top reverse (LTR)",
+      "to": "Alice",
+      "type": "SOLID_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "Alice",
+      "id": "2",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Bob",
+      "id": "3",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Bob",
+      "id": "4",
+      "message": "Circles at both ends with solid bottom reverse (LTR)",
+      "to": "Alice",
+      "type": "SOLID_ARROW_BOTTOM_REVERSE"
+    },
+    {
+      "from": "Alice",
+      "id": "5",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Bob",
+      "id": "6",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Bob",
+      "id": "7",
+      "message": "Circles at both ends with stick top reverse (LTR)",
+      "to": "Alice",
+      "type": "STICK_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "Alice",
+      "id": "8",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Bob",
+      "id": "9",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Bob",
+      "id": "10",
+      "message": "Circles at both ends with stick bottom reverse (LTR)",
+      "to": "Alice",
+      "type": "STICK_ARROW_BOTTOM_REVERSE"
+    },
+    {
+      "from": "Alice",
+      "id": "11",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Bob",
+      "id": "12",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Bob",
+      "id": "13",
+      "message": "Circles at both ends with dotted solid top reverse (LTR)",
+      "to": "Alice",
+      "type": "SOLID_ARROW_TOP_REVERSE_DOTTED"
+    },
+    {
+      "from": "Alice",
+      "id": "14",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Bob",
+      "id": "15",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Bob",
+      "id": "16",
+      "message": "Circles at both ends with dotted solid bottom reverse (LTR)",
+      "to": "Alice",
+      "type": "SOLID_ARROW_BOTTOM_REVERSE_DOTTED"
+    },
+    {
+      "from": "Alice",
+      "id": "17",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Bob",
+      "id": "18",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Bob",
+      "id": "19",
+      "message": "Circles at both ends with dotted stick top reverse (LTR)",
+      "to": "Alice",
+      "type": "STICK_ARROW_TOP_REVERSE_DOTTED"
+    },
+    {
+      "from": "Alice",
+      "id": "20",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Bob",
+      "id": "21",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Bob",
+      "id": "22",
+      "message": "Circles at both ends with dotted stick bottom reverse (LTR)",
+      "to": "Alice",
+      "type": "STICK_ARROW_BOTTOM_REVERSE_DOTTED"
+    },
+    {
+      "from": "Alice",
+      "id": "23",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Bob",
+      "id": "24",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1005",
+      "message": "An attribute block is not closed with '}'",
+      "range": {
+        "end": 36,
+        "endColumn": 8,
+        "endLine": 3,
+        "start": 35,
+        "startColumn": 7,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1005",
+      "message": "An attribute block is not closed with '}'",
+      "range": {
+        "end": 36,
+        "endColumn": 8,
+        "endLine": 3,
+        "start": 35,
+        "startColumn": 7,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Car",
+      "label": "Car",
+      "members": [
+        {
+          "classifier": "",
+          "id": "wheels",
+          "memberType": "attribute",
+          "text": "wheels",
+          "visibility": ""
+        }
+      ],
+      "text": "Car",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

@@ -1,0 +1,127 @@
+{
+  "model": {
+    "events": [
+      {
+        "elementId": "message:0",
+        "from": "A",
+        "index": 0,
+        "kind": "SOLID",
+        "range": {
+          "end": 124,
+          "endColumn": 1,
+          "endLine": 7,
+          "start": 114,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "text": "hi",
+        "to": "B"
+      }
+    ],
+    "participants": [
+      {
+        "elementId": "participant:A",
+        "id": "A",
+        "label": "Again",
+        "range": {
+          "end": 32,
+          "endColumn": 1,
+          "endLine": 3,
+          "start": 18,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "type": "participant"
+      },
+      {
+        "elementId": "participant:B",
+        "id": "B",
+        "label": "B",
+        "range": {
+          "end": 87,
+          "endColumn": 1,
+          "endLine": 5,
+          "start": 73,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "type": "participant"
+      }
+    ],
+    "type": "sequence"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 32,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 18,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 71,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 34,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 87,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 73,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 112,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 89,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 124,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 114,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    }
+  ]
+}

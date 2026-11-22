@@ -1,0 +1,11 @@
+{
+  "description": "Every participant type: boxes, the stick figure and the icons on the band model.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "actors": [
+    {
+      "description": "External Name",
+      "id": "API",
+      "name": "API",
+      "type": "boundary"
+    },
+    {
+      "description": "External DB",
+      "id": "DB",
+      "name": "DB",
+      "type": "database"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "API",
+      "id": "0",
+      "message": "Query",
+      "to": "DB",
+      "type": "SOLID"
+    },
+    {
+      "from": "DB",
+      "id": "1",
+      "message": "Result",
+      "to": "API",
+      "type": "DOTTED"
+    }
+  ]
+}

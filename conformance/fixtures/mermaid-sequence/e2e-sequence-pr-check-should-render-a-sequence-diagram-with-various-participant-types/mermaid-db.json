@@ -1,0 +1,126 @@
+{
+  "actors": [
+    {
+      "description": "User",
+      "id": "User",
+      "name": "User",
+      "type": "actor"
+    },
+    {
+      "description": "AuthService",
+      "id": "AuthService",
+      "name": "AuthService",
+      "type": "control"
+    },
+    {
+      "description": "UI",
+      "id": "UI",
+      "name": "UI",
+      "type": "boundary"
+    },
+    {
+      "description": "OrderController",
+      "id": "OrderController",
+      "name": "OrderController",
+      "type": "control"
+    },
+    {
+      "description": "Product",
+      "id": "Product",
+      "name": "Product",
+      "type": "entity"
+    },
+    {
+      "description": "MongoDB",
+      "id": "MongoDB",
+      "name": "MongoDB",
+      "type": "database"
+    },
+    {
+      "description": "Products",
+      "id": "Products",
+      "name": "Products",
+      "type": "collections"
+    },
+    {
+      "description": "OrderQueue",
+      "id": "OrderQueue",
+      "name": "OrderQueue",
+      "type": "queue"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "User",
+      "id": "0",
+      "message": "Login request",
+      "to": "UI",
+      "type": "SOLID"
+    },
+    {
+      "from": "UI",
+      "id": "1",
+      "message": "Validate credentials",
+      "to": "AuthService",
+      "type": "SOLID"
+    },
+    {
+      "from": "AuthService",
+      "id": "2",
+      "message": "Authentication token",
+      "to": "UI",
+      "type": "DOTTED"
+    },
+    {
+      "from": "UI",
+      "id": "3",
+      "message": "Place order",
+      "to": "OrderController",
+      "type": "SOLID"
+    },
+    {
+      "from": "OrderController",
+      "id": "4",
+      "message": "Check availability",
+      "to": "Product",
+      "type": "SOLID"
+    },
+    {
+      "from": "Product",
+      "id": "5",
+      "message": "Available",
+      "to": "OrderController",
+      "type": "DOTTED"
+    },
+    {
+      "from": "OrderController",
+      "id": "6",
+      "message": "Save order",
+      "to": "MongoDB",
+      "type": "SOLID"
+    },
+    {
+      "from": "MongoDB",
+      "id": "7",
+      "message": "Order saved",
+      "to": "OrderController",
+      "type": "DOTTED"
+    },
+    {
+      "from": "OrderController",
+      "id": "8",
+      "message": "Process payment",
+      "to": "OrderQueue",
+      "type": "SOLID"
+    },
+    {
+      "from": "OrderQueue",
+      "id": "9",
+      "message": "Order confirmation",
+      "to": "User",
+      "type": "DOTTED"
+    }
+  ]
+}

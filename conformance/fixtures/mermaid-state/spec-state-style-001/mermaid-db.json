@@ -1,0 +1,14 @@
+{
+  "classDefs": [
+    {
+      "id": "exampleClass",
+      "styles": [
+        "background:#bbb"
+      ]
+    }
+  ],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [],
+  "nodes": []
+}

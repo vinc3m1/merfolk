@@ -1,0 +1,13 @@
+{
+  "description": "A bad class statement whose '}' the lexer takes as the namespace's end, then an unclosed string: lenient recovery put the lexer back inside the string and read it again for ever (a Swift fuzzer hang after the families merge). Recovery now puts back the namespace's whole condition stack.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk, minimised from a Swift fuzzer finding",
+  "stages": [
+    "diagnostics",
+    "model",
+    "stream",
+    "scene"
+  ]
+}

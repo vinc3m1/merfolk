@@ -1,0 +1,30 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant",
+      "wrap": true
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant",
+      "wrap": true
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Alice",
+      "id": "0",
+      "message": "Hello Bob, how are you?",
+      "to": "Bob",
+      "type": "SOLID_OPEN",
+      "wrap": true
+    }
+  ]
+}

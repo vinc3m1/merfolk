@@ -1,0 +1,9 @@
+{
+  "description": "Bidirectional solid (`<<->>`) and dotted (`<<-->>`) arrows exercised in both left-to-right and right-to-left direction across three participants, with autonumbering enabled.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-bidirectional-arrows-with-autonumbering.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

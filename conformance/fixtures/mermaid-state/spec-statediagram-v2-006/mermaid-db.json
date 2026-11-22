@@ -1,0 +1,84 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State1",
+      "id": "edge0",
+      "label": "",
+      "start": "root_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "root_end",
+      "id": "edge1",
+      "label": "",
+      "start": "State1"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State2",
+      "id": "edge2",
+      "label": "",
+      "start": "State1"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "root_end",
+      "id": "edge3",
+      "label": "",
+      "start": "State2"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "root_start",
+      "label": "root_start",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "description": [
+        "this is another string"
+      ],
+      "id": "State1",
+      "label": "this is a string",
+      "shape": "rectWithTitle"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "root_end",
+      "label": "root_end",
+      "shape": "stateEnd"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "State2",
+      "label": "State2",
+      "shape": "rect"
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Invoice",
+      "label": "Invoice",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "calculate",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+calculate()",
+          "visibility": "+"
+        }
+      ],
+      "parent": "App.Services.Billing",
+      "text": "Invoice",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Logger",
+      "label": "Logger",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "log",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+log()",
+          "visibility": "+"
+        }
+      ],
+      "parent": "App.Services",
+      "text": "Logger",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "User",
+      "label": "User",
+      "members": [
+        {
+          "classifier": "",
+          "id": "String name",
+          "memberType": "attribute",
+          "text": "\\+String name",
+          "visibility": "+"
+        }
+      ],
+      "parent": "App.Models",
+      "text": "User",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "namespaces": [
+    {
+      "children": [
+        "App.Services",
+        "App.Models"
+      ],
+      "classes": [],
+      "id": "App",
+      "label": "App"
+    },
+    {
+      "children": [
+        "App.Services.Billing"
+      ],
+      "classes": [
+        "Logger"
+      ],
+      "explicit": true,
+      "id": "App.Services",
+      "label": "Services",
+      "parent": "App"
+    },
+    {
+      "classes": [
+        "Invoice"
+      ],
+      "explicit": true,
+      "id": "App.Services.Billing",
+      "label": "Billing",
+      "parent": "App.Services"
+    },
+    {
+      "classes": [
+        "User"
+      ],
+      "explicit": true,
+      "id": "App.Models",
+      "label": "Models",
+      "parent": "App"
+    }
+  ],
+  "relations": [
+    {
+      "id1": "Invoice",
+      "id2": "Logger",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "logs to",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    },
+    {
+      "id1": "Invoice",
+      "id2": "User",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "bills",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    }
+  ]
+}

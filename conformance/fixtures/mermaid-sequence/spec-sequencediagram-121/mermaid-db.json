@@ -1,0 +1,31 @@
+{
+  "actors": [
+    {
+      "description": "lead-actor",
+      "id": "lead-actor",
+      "name": "lead-actor",
+      "type": "database"
+    },
+    {
+      "description": "order-svc",
+      "id": "order-svc",
+      "name": "order-svc",
+      "type": "queue"
+    },
+    {
+      "description": "Kebab-Cased",
+      "id": "kebab-case",
+      "name": "kebab-case",
+      "type": "control"
+    },
+    {
+      "description": "Web UI",
+      "id": "web-ui",
+      "name": "web-ui",
+      "type": "entity"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": []
+}

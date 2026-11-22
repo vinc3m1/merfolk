@@ -1,0 +1,34 @@
+{
+  "actors": [
+    {
+      "description": "A",
+      "id": "A",
+      "name": "A",
+      "type": "participant"
+    },
+    {
+      "description": "B",
+      "id": "B",
+      "name": "B",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "A",
+      "id": "0",
+      "message": "I #9829; you!",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "from": "B",
+      "id": "1",
+      "message": "I #9829; you #infin; times more!",
+      "to": "A",
+      "type": "SOLID"
+    }
+  ]
+}

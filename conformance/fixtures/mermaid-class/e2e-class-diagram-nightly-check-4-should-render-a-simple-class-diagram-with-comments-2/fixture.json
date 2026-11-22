@@ -1,0 +1,14 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/4-should-render-a-simple-class-diagram-with-comments-3.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/handdrawn/hd-4-should-render-a-simple-class-diagram-with-comments.mmd (frontmatter removed)"
+  ],
+  "description": "A `%% this is a comment` line mixed into an otherwise broad classDiagram relationship smoke test (inheritance, composition, aggregation, dependency, link, an `interface` stereotype, and a class body block), to verify comments are stripped correctly.",
+  "licence": "MIT",
+  "mermaid": "reject",
+  "mermaidError": "Parse error on line 3:",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/4-should-render-a-simple-class-diagram-with-comments-2.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

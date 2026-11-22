@@ -1,0 +1,259 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": {
+        "visible": true
+      },
+      "type": "AUTONUMBER"
+    },
+    {
+      "from": "Alice",
+      "id": "1",
+      "message": "Solid arrow (->>)",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "2",
+      "message": "Dotted arrow (-->>)",
+      "to": "Bob",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Alice",
+      "id": "3",
+      "message": "Solid open arrow (->)",
+      "to": "Bob",
+      "type": "SOLID_OPEN"
+    },
+    {
+      "from": "Alice",
+      "id": "4",
+      "message": "Dotted open arrow (-->)",
+      "to": "Bob",
+      "type": "DOTTED_OPEN"
+    },
+    {
+      "from": "Alice",
+      "id": "5",
+      "message": "Solid cross (-x)",
+      "to": "Bob",
+      "type": "SOLID_CROSS"
+    },
+    {
+      "from": "Alice",
+      "id": "6",
+      "message": "Dotted cross (--x)",
+      "to": "Bob",
+      "type": "DOTTED_CROSS"
+    },
+    {
+      "from": "Alice",
+      "id": "7",
+      "message": "Solid point async (-)",
+      "to": "Bob",
+      "type": "SOLID_POINT"
+    },
+    {
+      "from": "Alice",
+      "id": "8",
+      "message": "Dotted point async (--)",
+      "to": "Bob",
+      "type": "DOTTED_POINT"
+    },
+    {
+      "from": "Alice",
+      "id": "9",
+      "message": "Bidirectional solid (<<->>)",
+      "to": "Bob",
+      "type": "BIDIRECTIONAL_SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "10",
+      "message": "Bidirectional dotted (<<-->>)",
+      "to": "Bob",
+      "type": "BIDIRECTIONAL_DOTTED"
+    },
+    {
+      "from": "Alice",
+      "id": "11",
+      "message": "Solid top half (-|\\)",
+      "to": "Bob",
+      "type": "SOLID_TOP"
+    },
+    {
+      "from": "Alice",
+      "id": "12",
+      "message": "Solid bottom half (-|/)",
+      "to": "Bob",
+      "type": "SOLID_BOTTOM"
+    },
+    {
+      "from": "Alice",
+      "id": "13",
+      "message": "Stick top half (-\\\\)",
+      "to": "Bob",
+      "type": "STICK_TOP"
+    },
+    {
+      "from": "Alice",
+      "id": "14",
+      "message": "Stick bottom half (-//)",
+      "to": "Bob",
+      "type": "STICK_BOTTOM"
+    },
+    {
+      "from": "Bob",
+      "id": "15",
+      "message": "Solid top reverse (/|-)",
+      "to": "Alice",
+      "type": "SOLID_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "Bob",
+      "id": "16",
+      "message": "Solid bottom reverse (\\|-)",
+      "to": "Alice",
+      "type": "SOLID_ARROW_BOTTOM_REVERSE"
+    },
+    {
+      "from": "Bob",
+      "id": "17",
+      "message": "Stick top reverse (//-)",
+      "to": "Alice",
+      "type": "STICK_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "Bob",
+      "id": "18",
+      "message": "Stick bottom reverse (\\\\-)",
+      "to": "Alice",
+      "type": "STICK_ARROW_BOTTOM_REVERSE"
+    },
+    {
+      "from": "Alice",
+      "id": "19",
+      "message": "Dotted solid top (--|\\)",
+      "to": "Bob",
+      "type": "SOLID_TOP_DOTTED"
+    },
+    {
+      "from": "Alice",
+      "id": "20",
+      "message": "Dotted solid bottom (--|/)",
+      "to": "Bob",
+      "type": "SOLID_BOTTOM_DOTTED"
+    },
+    {
+      "from": "Alice",
+      "id": "21",
+      "message": "Dotted stick top (--\\\\)",
+      "to": "Bob",
+      "type": "STICK_TOP_DOTTED"
+    },
+    {
+      "from": "Alice",
+      "id": "22",
+      "message": "Dotted stick bottom (--//)",
+      "to": "Bob",
+      "type": "STICK_BOTTOM_DOTTED"
+    },
+    {
+      "from": "Bob",
+      "id": "23",
+      "message": "Dotted solid top reverse (/|--)",
+      "to": "Alice",
+      "type": "SOLID_ARROW_TOP_REVERSE_DOTTED"
+    },
+    {
+      "from": "Bob",
+      "id": "24",
+      "message": "Dotted solid bottom reverse (\\|--)",
+      "to": "Alice",
+      "type": "SOLID_ARROW_BOTTOM_REVERSE_DOTTED"
+    },
+    {
+      "from": "Bob",
+      "id": "25",
+      "message": "Dotted stick top reverse (//--)",
+      "to": "Alice",
+      "type": "STICK_ARROW_TOP_REVERSE_DOTTED"
+    },
+    {
+      "from": "Bob",
+      "id": "26",
+      "message": "Dotted stick bottom reverse (\\\\--)",
+      "to": "Alice",
+      "type": "STICK_ARROW_BOTTOM_REVERSE_DOTTED"
+    },
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "Alice",
+      "id": "27",
+      "message": "Solid with central connection",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "28",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "centralConnection": 60,
+      "from": "Alice",
+      "id": "29",
+      "message": "Dotted with reverse central",
+      "to": "Bob",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Alice",
+      "id": "30",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Alice",
+      "id": "31",
+      "message": "Dual central connections",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "32",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Alice",
+      "id": "33",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    }
+  ]
+}

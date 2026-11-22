@@ -1,0 +1,9 @@
+{
+  "description": "Variant of should-render-a-long-descriptions-instead-of-id-when-available.mmd where the aliased state S1 also gets an extra inline description (\"The description\") appended on the same `state ...",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram/nightly-check/should-render-a-long-descriptions-with-additional-descriptions.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

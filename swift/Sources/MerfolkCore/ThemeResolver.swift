@@ -55,6 +55,26 @@ package struct ResolvedColors: Hashable, Sendable {
         return Palette(out)
     }
 
+    /// `palette` for a scene's own palette (`Scene.light` or `Scene.dark`, as `dark` says), and the
+    /// colours a family derives from others in it derived again from this table: a sequence diagram's
+    /// participant and activation fills and its `rect` fill. So host colours reach them, and a view that
+    /// drops the source's `themeVariables` drops them there too. A palette without them is `palette`'s.
+    package func scenePalette(_ base: Palette, dark: Bool) -> Palette {
+        let p = palette(base)
+        let derived = SequenceScene.derived(self, dark)
+        var out: [PaletteEntry] = []
+        out.reserveCapacity(p.entries.count)
+        for entry in p.entries {
+            var c = entry.color
+            for d in derived where d.name.utf16.elementsEqual(entry.name.utf16) {
+                c = d.color
+                break
+            }
+            out.append(PaletteEntry(entry.name, c))
+        }
+        return Palette(out)
+    }
+
     private static let clusterFillPrefix = "bkgColorArray["
 }
 

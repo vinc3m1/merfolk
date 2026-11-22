@@ -1,0 +1,8 @@
+sequenceDiagram
+  participant A as Alice
+  actor B as wrap: Bob the builder
+  participant C@{ "type": "database" }
+  participant D@{ "type": "queue", "alias": "The queue" }
+  participant E@{ type: entity } as Entity E
+  Participant f
+  A->>f: hi

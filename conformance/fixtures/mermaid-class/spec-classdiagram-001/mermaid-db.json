@@ -1,0 +1,98 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "User",
+      "label": "User",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "login",
+          "memberType": "method",
+          "parameters": "username: String, password: String",
+          "returnType": "",
+          "text": "\\+login(username: String, password: String)",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "logout",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+logout()",
+          "visibility": "+"
+        }
+      ],
+      "parent": "Company.Project",
+      "text": "User",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Admin",
+      "label": "Admin",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "addUser",
+          "memberType": "method",
+          "parameters": "user: User",
+          "returnType": "",
+          "text": "\\+addUser(user: User)",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "removeUser",
+          "memberType": "method",
+          "parameters": "user: User",
+          "returnType": "",
+          "text": "\\+removeUser(user: User)",
+          "visibility": "+"
+        }
+      ],
+      "parent": "Company.Project.Module",
+      "text": "Admin",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "namespaces": [
+    {
+      "children": [
+        "Company.Project"
+      ],
+      "classes": [],
+      "id": "Company",
+      "label": "Company"
+    },
+    {
+      "children": [
+        "Company.Project.Module"
+      ],
+      "classes": [
+        "User"
+      ],
+      "explicit": true,
+      "id": "Company.Project",
+      "label": "Project",
+      "parent": "Company"
+    },
+    {
+      "classes": [
+        "Admin"
+      ],
+      "explicit": true,
+      "id": "Company.Project.Module",
+      "label": "Module",
+      "parent": "Company.Project"
+    }
+  ],
+  "relations": []
+}

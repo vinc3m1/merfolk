@@ -1,0 +1,52 @@
+{
+  "actors": [
+    {
+      "description": "Multi<br/>line<br/>actor",
+      "id": "U",
+      "name": "U",
+      "type": "actor"
+    },
+    {
+      "description": "Plain",
+      "id": "P",
+      "name": "P",
+      "type": "participant"
+    },
+    {
+      "description": "Single",
+      "id": "B",
+      "name": "B",
+      "type": "boundary"
+    },
+    {
+      "description": "Two<br/>lines",
+      "id": "C",
+      "name": "C",
+      "type": "control"
+    },
+    {
+      "description": "Database",
+      "id": "DB",
+      "name": "DB",
+      "type": "database"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "U",
+      "id": "0",
+      "message": "the lifelines should share one start",
+      "to": "P",
+      "type": "SOLID"
+    },
+    {
+      "from": "P",
+      "id": "1",
+      "message": "and one end",
+      "to": "DB",
+      "type": "SOLID"
+    }
+  ]
+}

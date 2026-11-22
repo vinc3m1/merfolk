@@ -1,0 +1,114 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "destroyed": 8,
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "destroyed": 9,
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    },
+    {
+      "created": 2,
+      "description": "Polo",
+      "id": "Polo",
+      "name": "Polo",
+      "type": "participant"
+    },
+    {
+      "created": 3,
+      "description": "Ola",
+      "destroyed": 5,
+      "id": "Ola1",
+      "name": "Ola1",
+      "type": "actor"
+    },
+    {
+      "created": 7,
+      "description": "Ola",
+      "id": "Ola2",
+      "name": "Ola2",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Alice",
+      "id": "0",
+      "message": "Hello Bob, how are you ?",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "1",
+      "message": "Fine, thank you. And you?",
+      "to": "Alice",
+      "type": "SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "2",
+      "message": "Hi Polo!",
+      "to": "Polo",
+      "type": "SOLID"
+    },
+    {
+      "from": "Polo",
+      "id": "3",
+      "message": "Hiii",
+      "to": "Ola1",
+      "type": "SOLID"
+    },
+    {
+      "from": "Ola1",
+      "id": "4",
+      "message": "Hi too",
+      "to": "Alice",
+      "type": "SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "5",
+      "message": "Bye!",
+      "to": "Ola1",
+      "type": "DOTTED_CROSS"
+    },
+    {
+      "from": "Alice",
+      "id": "6",
+      "message": "And now?",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "7",
+      "message": "Hello again",
+      "to": "Ola2",
+      "type": "SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "8",
+      "message": "Bye for me!",
+      "to": "Ola2",
+      "type": "DOTTED_CROSS"
+    },
+    {
+      "from": "Ola2",
+      "id": "9",
+      "message": "The end",
+      "to": "Bob",
+      "type": "DOTTED_OPEN"
+    }
+  ]
+}

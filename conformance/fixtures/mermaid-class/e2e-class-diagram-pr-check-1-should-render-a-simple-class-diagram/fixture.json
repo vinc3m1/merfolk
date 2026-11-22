@@ -1,0 +1,9 @@
+{
+  "description": "Broad classDiagram-v2 smoke test covering inheritance, composition, aggregation, dependency, link, and realization relationship arrows, an interface stereotype, member visibility markers (+/-/#), and a class body block with an entity-escaped stereotype (required so the fixture survives the e2e harness's innerHTML round-trip).",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/pr-check/1-should-render-a-simple-class-diagram.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

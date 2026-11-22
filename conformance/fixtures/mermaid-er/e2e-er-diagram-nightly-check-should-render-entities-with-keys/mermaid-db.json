@@ -1,0 +1,67 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "keys": [
+            "PK"
+          ],
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "AUTHOR_WITH_LONG_ENTITY_NAME",
+      "labelType": "markdown",
+      "name": "AUTHOR_WITH_LONG_ENTITY_NAME"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "price",
+          "type": "float"
+        },
+        {
+          "comment": "",
+          "keys": [
+            "FK"
+          ],
+          "name": "author",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "keys": [
+            "PK"
+          ],
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "BOOK",
+      "labelType": "markdown",
+      "name": "BOOK"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ONE_OR_MORE",
+      "cardB": "ONE_OR_MORE",
+      "entityA": "AUTHOR_WITH_LONG_ENTITY_NAME",
+      "entityB": "BOOK",
+      "relType": "NON_IDENTIFYING",
+      "roleA": "writes"
+    }
+  ]
+}

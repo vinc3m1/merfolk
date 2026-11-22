@@ -1,0 +1,35 @@
+{
+  "actors": [
+    {
+      "description": "1",
+      "id": "1",
+      "name": "1",
+      "type": "participant"
+    },
+    {
+      "description": "2",
+      "id": "2",
+      "name": "2",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "1",
+      "id": "0",
+      "message": "single-line text",
+      "to": "2",
+      "type": "SOLID"
+    },
+    {
+      "from": "2",
+      "id": "1",
+      "message": "single-line text",
+      "placement": "RIGHTOF",
+      "to": "2",
+      "type": "NOTE"
+    }
+  ]
+}

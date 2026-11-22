@@ -1,0 +1,9 @@
+{
+  "description": "CUSTOMER and ADDRESS are connected by two separate identifying one-to-many relationships (\"invoiced at\" and \"receives goods at\"), verifying that multiple distinct edges between the same pair of entities render as separate, correctly labeled relationships.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/pr-check/should-render-an-er-diagram-with-multiple-relationships-between-the-same-two-entities.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

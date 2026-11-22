@@ -1,0 +1,20 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default",
+        "clickable"
+      ],
+      "id": "ShapeLink",
+      "label": "ShapeLink",
+      "link": "/info.html",
+      "linkTarget": "_blank",
+      "text": "ShapeLink",
+      "tooltip": "This is a tooltip for a link",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

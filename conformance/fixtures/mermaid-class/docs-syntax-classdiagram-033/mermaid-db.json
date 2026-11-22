@@ -1,0 +1,37 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Animal",
+      "label": "Animal",
+      "styles": [
+        "fill:#f9f",
+        "stroke:#333",
+        "stroke-width:4px"
+      ],
+      "text": "Animal",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Mineral",
+      "label": "Mineral",
+      "styles": [
+        "fill:#bbf",
+        "stroke:#f66",
+        "stroke-width:2px",
+        "color:#fff",
+        "stroke-dasharray: 5 5"
+      ],
+      "text": "Mineral",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

@@ -1,0 +1,76 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    },
+    {
+      "description": "John",
+      "id": "John",
+      "name": "John",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Alice",
+      "id": "0",
+      "message": "Hello Bob, how are you?",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "1",
+      "message": "How about you John?",
+      "to": "John",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Bob",
+      "id": "2",
+      "message": "I am good thanks!",
+      "to": "Alice",
+      "type": "DOTTED_CROSS"
+    },
+    {
+      "from": "Bob",
+      "id": "3",
+      "message": "I am good thanks!",
+      "to": "John",
+      "type": "SOLID_CROSS"
+    },
+    {
+      "from": "John",
+      "id": "4",
+      "message": "Bob thinks a long<br/>long time, so long<br/>that the text does<br/>not fit on a row.",
+      "placement": "RIGHTOF",
+      "to": "John",
+      "type": "NOTE"
+    },
+    {
+      "from": "Bob",
+      "id": "5",
+      "message": "Checking with John...",
+      "to": "Alice",
+      "type": "DOTTED_OPEN"
+    },
+    {
+      "from": "Alice",
+      "id": "6",
+      "message": "Yes... John, how are you?",
+      "to": "John",
+      "type": "SOLID_OPEN"
+    }
+  ]
+}

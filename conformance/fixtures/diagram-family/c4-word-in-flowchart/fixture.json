@@ -1,0 +1,11 @@
+{
+  "description": "Mermaid's C4 detector anchors only its first word, so C4Container anywhere makes a C4 diagram, even in a flowchart; Mermaid's C4 parser then rejects it.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Triangle",
+      "label": "Triangle",
+      "parent": "Shapes",
+      "text": "Triangle",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Square",
+      "label": "Square",
+      "members": [
+        {
+          "classifier": "",
+          "id": "int side",
+          "memberType": "attribute",
+          "text": "int side",
+          "visibility": ""
+        }
+      ],
+      "parent": "Shapes",
+      "text": "Square",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Circle",
+      "label": "Circle",
+      "parent": "Shapes.Round",
+      "text": "Circle",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Service",
+      "label": "Service",
+      "parent": "Company.Project.Module",
+      "text": "Service",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "namespaces": [
+    {
+      "children": [
+        "Shapes.Round"
+      ],
+      "classes": [
+        "Triangle",
+        "Square"
+      ],
+      "explicit": true,
+      "id": "Shapes",
+      "label": "Geometry",
+      "notes": [
+        "note0"
+      ]
+    },
+    {
+      "classes": [
+        "Circle"
+      ],
+      "explicit": true,
+      "id": "Shapes.Round",
+      "label": "Round",
+      "parent": "Shapes"
+    },
+    {
+      "children": [
+        "Company.Project"
+      ],
+      "classes": [],
+      "id": "Company",
+      "label": "Company"
+    },
+    {
+      "children": [
+        "Company.Project.Module"
+      ],
+      "classes": [],
+      "id": "Company.Project",
+      "label": "Project",
+      "parent": "Company"
+    },
+    {
+      "classes": [
+        "Service"
+      ],
+      "explicit": true,
+      "id": "Company.Project.Module",
+      "label": "Module",
+      "parent": "Company.Project"
+    }
+  ],
+  "notes": [
+    {
+      "class": "Square",
+      "id": "note0",
+      "parent": "Shapes",
+      "text": "four sides"
+    }
+  ],
+  "relations": [
+    {
+      "id1": "Triangle",
+      "id2": "Square",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "EXTENSION",
+      "type2": "none"
+    },
+    {
+      "id1": "Service",
+      "id2": "Circle",
+      "lineType": "DOTTED_LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "draws",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    },
+    {
+      "id1": "Service",
+      "id2": "Triangle",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    }
+  ]
+}

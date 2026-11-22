@@ -1,0 +1,53 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Moving",
+      "id": "edge0",
+      "label": "",
+      "start": "root_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Still",
+      "id": "edge1",
+      "label": "",
+      "start": "Moving"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "root_start",
+      "label": "root_start",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Moving",
+      "label": "Moving",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Still",
+      "label": "Still",
+      "shape": "rect"
+    }
+  ]
+}

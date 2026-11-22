@@ -1,0 +1,45 @@
+{
+  "actors": [
+    {
+      "description": "A",
+      "id": "A",
+      "links": {
+        "Dashboard": "https://dashboard.example.com/a",
+        "Wiki": "https://wiki.example.com/a"
+      },
+      "name": "A",
+      "properties": {
+        "class": "internal",
+        "list": [
+          1,
+          true,
+          null
+        ],
+        "n": 1.5
+      },
+      "type": "participant"
+    },
+    {
+      "description": "B",
+      "id": "B",
+      "links": {
+        "1": "https://example.com/one",
+        "2": "https://example.com/two",
+        "Repo": "https://git.example.com/b"
+      },
+      "name": "B",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "A",
+      "id": "0",
+      "message": "hi",
+      "to": "B",
+      "type": "SOLID"
+    }
+  ]
+}

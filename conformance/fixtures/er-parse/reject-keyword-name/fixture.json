@@ -1,0 +1,12 @@
+{
+  "description": "A cardinality word as an entity name is a keyword: an error in strict mode, a skipped statement in lenient mode.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

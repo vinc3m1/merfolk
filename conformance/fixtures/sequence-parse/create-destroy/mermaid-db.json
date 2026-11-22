@@ -1,0 +1,71 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "destroyed": 4,
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    },
+    {
+      "created": 1,
+      "description": "Carl",
+      "destroyed": 3,
+      "id": "Carl",
+      "name": "Carl",
+      "type": "participant"
+    },
+    {
+      "created": 2,
+      "description": "Donald",
+      "id": "D",
+      "name": "D",
+      "type": "actor"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Alice",
+      "id": "0",
+      "message": "Hello",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "1",
+      "message": "Hi Carl!",
+      "to": "Carl",
+      "type": "SOLID"
+    },
+    {
+      "from": "Carl",
+      "id": "2",
+      "message": "Hi!",
+      "to": "D",
+      "type": "SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "3",
+      "message": "We are too many",
+      "to": "Carl",
+      "type": "SOLID_CROSS"
+    },
+    {
+      "from": "Bob",
+      "id": "4",
+      "message": "I agree",
+      "to": "Alice",
+      "type": "SOLID"
+    }
+  ]
+}

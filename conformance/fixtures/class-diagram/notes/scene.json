@@ -1,0 +1,709 @@
+{
+  "elements": [
+    {
+      "accessibilityLabel": "Class MyClass. Methods: +run()",
+      "accessibilityOrder": 3,
+      "bounds": {
+        "height": 77.000,
+        "width": 88.680,
+        "x": 266.460,
+        "y": 110.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 77.000,
+          "width": 88.680,
+          "x": 266.460,
+          "y": 110.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "class:MyClass",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 134,
+        "endColumn": 18,
+        "endLine": 4,
+        "start": 127,
+        "startColumn": 11,
+        "startLine": 4
+      }
+    },
+    {
+      "accessibilityLabel": "Note: This is a general note",
+      "accessibilityOrder": 0,
+      "bounds": {
+        "height": 31.000,
+        "width": 168.000,
+        "x": 8.000,
+        "y": 15.500
+      },
+      "hitShape": {
+        "box": {
+          "height": 31.000,
+          "width": 168.000,
+          "x": 8.000,
+          "y": 15.500
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "note:note0",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 45,
+        "endColumn": 33,
+        "endLine": 2,
+        "start": 17,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "accessibilityLabel": "Note: This is a note for a class with a second line",
+      "accessibilityOrder": 1,
+      "bounds": {
+        "height": 46.000,
+        "width": 189.600,
+        "x": 216.000,
+        "y": 8.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 46.000,
+          "width": 189.600,
+          "x": 216.000,
+          "y": 8.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "note:note1",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 115,
+        "endColumn": 69,
+        "endLine": 3,
+        "start": 51,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "accessibilityLabel": "Note: a note for no class",
+      "accessibilityOrder": 2,
+      "bounds": {
+        "height": 31.000,
+        "width": 146.400,
+        "x": 445.600,
+        "y": 15.500
+      },
+      "hitShape": {
+        "box": {
+          "height": 31.000,
+          "width": 146.400,
+          "x": 445.600,
+          "y": 15.500
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "note:note2",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 198,
+        "endColumn": 42,
+        "endLine": 7,
+        "start": 161,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "accessibilityLabel": "Note linked to MyClass",
+      "accessibilityOrder": 4,
+      "bounds": {
+        "height": 56.000,
+        "width": 0.000,
+        "x": 310.800,
+        "y": 54.000
+      },
+      "hitShape": {
+        "halfWidth": 1.000,
+        "points": [
+          {
+            "x": 310.800,
+            "y": 54.000
+          },
+          {
+            "x": 310.800,
+            "y": 110.000
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "link:note1",
+      "kind": "edge",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 115,
+        "endColumn": 69,
+        "endLine": 3,
+        "start": 51,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    }
+  ],
+  "height": 195.000,
+  "ops": [
+    {
+      "element": "link:note1",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 310.800,
+              "y": 54.000
+            },
+            {
+              "cmd": "L",
+              "x": 310.800,
+              "y": 110.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "lineColor"
+            },
+            "dash": [
+              1.000,
+              2.000
+            ],
+            "width": 2.000
+          }
+        }
+      ]
+    },
+    {
+      "element": "class:MyClass",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 77.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 88.680,
+          "x": 270.460,
+          "y": 114.000
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "bkgColorArray[0]"
+          },
+          "height": 77.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[0]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 88.680,
+          "x": 266.460,
+          "y": 110.000
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 266.460,
+              "y": 147.000
+            },
+            {
+              "cmd": "L",
+              "x": 355.140,
+              "y": 147.000
+            },
+            {
+              "cmd": "M",
+              "x": 266.460,
+              "y": 157.000
+            },
+            {
+              "cmd": "L",
+              "x": 355.140,
+              "y": 157.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[0]"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 64.680,
+            "x": 278.460,
+            "y": 119.750
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 130.950,
+              "end": 7,
+              "start": 0,
+              "width": 64.680,
+              "x": 278.460
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "MyClass",
+          "weight": 700
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 43.200,
+            "x": 278.460,
+            "y": 164.500
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 174.100,
+              "end": 6,
+              "start": 0,
+              "width": 43.200,
+              "x": 278.460
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "+run()",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "note:note0",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 8.000,
+              "y": 15.500
+            },
+            {
+              "cmd": "L",
+              "x": 168.000,
+              "y": 15.500
+            },
+            {
+              "cmd": "L",
+              "x": 176.000,
+              "y": 23.500
+            },
+            {
+              "cmd": "L",
+              "x": 176.000,
+              "y": 46.500
+            },
+            {
+              "cmd": "L",
+              "x": 8.000,
+              "y": 46.500
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "bkgColorArray[7]"
+          },
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[7]"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 168.000,
+              "y": 15.500
+            },
+            {
+              "cmd": "L",
+              "x": 168.000,
+              "y": 23.500
+            },
+            {
+              "cmd": "L",
+              "x": 176.000,
+              "y": 23.500
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[7]"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 144.000,
+            "x": 20.000,
+            "y": 23.500
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 33.100,
+              "end": 22,
+              "start": 0,
+              "width": 144.000,
+              "x": 20.000
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "This is a general note",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "note:note1",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 216.000,
+              "y": 8.000
+            },
+            {
+              "cmd": "L",
+              "x": 397.600,
+              "y": 8.000
+            },
+            {
+              "cmd": "L",
+              "x": 405.600,
+              "y": 16.000
+            },
+            {
+              "cmd": "L",
+              "x": 405.600,
+              "y": 54.000
+            },
+            {
+              "cmd": "L",
+              "x": 216.000,
+              "y": 54.000
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "bkgColorArray[7]"
+          },
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[7]"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 397.600,
+              "y": 8.000
+            },
+            {
+              "cmd": "L",
+              "x": 397.600,
+              "y": 16.000
+            },
+            {
+              "cmd": "L",
+              "x": 405.600,
+              "y": 16.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[7]"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "box": {
+            "height": 30.000,
+            "width": 165.600,
+            "x": 228.000,
+            "y": 16.000
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 25.600,
+              "end": 26,
+              "start": 0,
+              "width": 165.600,
+              "x": 228.000
+            },
+            {
+              "baseline": 40.600,
+              "end": 45,
+              "start": 27,
+              "width": 118.800,
+              "x": 228.000
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "This is a note for a class\nwith a second line",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "note:note2",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 445.600,
+              "y": 15.500
+            },
+            {
+              "cmd": "L",
+              "x": 584.000,
+              "y": 15.500
+            },
+            {
+              "cmd": "L",
+              "x": 592.000,
+              "y": 23.500
+            },
+            {
+              "cmd": "L",
+              "x": 592.000,
+              "y": 46.500
+            },
+            {
+              "cmd": "L",
+              "x": 445.600,
+              "y": 46.500
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "bkgColorArray[7]"
+          },
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[7]"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 584.000,
+              "y": 15.500
+            },
+            {
+              "cmd": "L",
+              "x": 584.000,
+              "y": 23.500
+            },
+            {
+              "cmd": "L",
+              "x": 592.000,
+              "y": 23.500
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[7]"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 122.400,
+            "x": 457.600,
+            "y": 23.500
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 33.100,
+              "end": 19,
+              "start": 0,
+              "width": 122.400,
+              "x": 457.600
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "a note for no class",
+          "weight": 400
+        }
+      ]
+    }
+  ],
+  "palettes": {
+    "dark": {
+      "background": "#333333ff",
+      "bkgColorArray[0]": "#1e1a2eff",
+      "bkgColorArray[10]": "#1e1a2eff",
+      "bkgColorArray[11]": "#1e1a2eff",
+      "bkgColorArray[1]": "#1e1a2eff",
+      "bkgColorArray[2]": "#1e1a2eff",
+      "bkgColorArray[3]": "#1e1a2eff",
+      "bkgColorArray[4]": "#1e1a2eff",
+      "bkgColorArray[5]": "#1e1a2eff",
+      "bkgColorArray[6]": "#1e1a2eff",
+      "bkgColorArray[7]": "#1e1a2eff",
+      "bkgColorArray[8]": "#1e1a2eff",
+      "bkgColorArray[9]": "#1e1a2eff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#1e1a2eff",
+      "edgeLabelBackground": "#474949ff",
+      "erEdgeLabelBackground": "#16141fff",
+      "lineColor": "#ccccccff",
+      "mainBkg": "#111113ff",
+      "nodeBorder": "#ffffffff",
+      "nodeTextColor": "#e0dfdfff",
+      "shadowColor": "#0000003d",
+      "titleColor": "#dfe0e0ff"
+    },
+    "light": {
+      "background": "#ffffffff",
+      "bkgColorArray[0]": "#fdf4ffff",
+      "bkgColorArray[10]": "#f0f9ffff",
+      "bkgColorArray[11]": "#fff1f2ff",
+      "bkgColorArray[1]": "#f0fdfaff",
+      "bkgColorArray[2]": "#fff7edff",
+      "bkgColorArray[3]": "#ecfeffff",
+      "bkgColorArray[4]": "#f0fdf4ff",
+      "bkgColorArray[5]": "#f5f3ffff",
+      "bkgColorArray[6]": "#fef2f2ff",
+      "bkgColorArray[7]": "#fefce8ff",
+      "bkgColorArray[8]": "#eef2ffff",
+      "bkgColorArray[9]": "#f7fee7ff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#f9f9fbff",
+      "edgeLabelBackground": "#ccccccff",
+      "erEdgeLabelBackground": "#ffffffff",
+      "lineColor": "#000000ff",
+      "mainBkg": "#ffffffff",
+      "nodeBorder": "#28253dff",
+      "nodeTextColor": "#28253dff",
+      "shadowColor": "#0000000f",
+      "titleColor": "#000000ff"
+    }
+  },
+  "report": {
+    "adaptations": [],
+    "measurerFallback": false
+  },
+  "width": 600.000
+}

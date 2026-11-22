@@ -1,0 +1,136 @@
+{
+  "actors": [
+    {
+      "description": "A",
+      "id": "A",
+      "name": "A",
+      "type": "participant"
+    },
+    {
+      "description": "B",
+      "id": "B",
+      "name": "B",
+      "type": "participant"
+    },
+    {
+      "created": 0,
+      "description": "participant0",
+      "destroyed": 1,
+      "id": "participant0",
+      "name": "participant0",
+      "type": "participant"
+    },
+    {
+      "created": 1,
+      "description": "actor1",
+      "id": "actor1",
+      "name": "actor1",
+      "type": "actor"
+    },
+    {
+      "created": 2,
+      "description": "boundary2",
+      "destroyed": 3,
+      "id": "boundary2",
+      "name": "boundary2",
+      "type": "boundary"
+    },
+    {
+      "created": 3,
+      "description": "control3",
+      "id": "control3",
+      "name": "control3",
+      "type": "control"
+    },
+    {
+      "created": 4,
+      "description": "entity4",
+      "destroyed": 5,
+      "id": "entity4",
+      "name": "entity4",
+      "type": "entity"
+    },
+    {
+      "created": 5,
+      "description": "database5",
+      "id": "database5",
+      "name": "database5",
+      "type": "database"
+    },
+    {
+      "created": 6,
+      "description": "collections6",
+      "destroyed": 7,
+      "id": "collections6",
+      "name": "collections6",
+      "type": "collections"
+    },
+    {
+      "created": 7,
+      "description": "queue7",
+      "id": "queue7",
+      "name": "queue7",
+      "type": "queue"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "A",
+      "id": "0",
+      "message": "Hello participant",
+      "to": "participant0",
+      "type": "SOLID"
+    },
+    {
+      "from": "A",
+      "id": "1",
+      "message": "Hello actor",
+      "to": "actor1",
+      "type": "SOLID"
+    },
+    {
+      "from": "A",
+      "id": "2",
+      "message": "Hello boundary",
+      "to": "boundary2",
+      "type": "SOLID"
+    },
+    {
+      "from": "A",
+      "id": "3",
+      "message": "Hello control",
+      "to": "control3",
+      "type": "SOLID"
+    },
+    {
+      "from": "A",
+      "id": "4",
+      "message": "Hello entity",
+      "to": "entity4",
+      "type": "SOLID"
+    },
+    {
+      "from": "A",
+      "id": "5",
+      "message": "Hello database",
+      "to": "database5",
+      "type": "SOLID"
+    },
+    {
+      "from": "A",
+      "id": "6",
+      "message": "Hello collections",
+      "to": "collections6",
+      "type": "SOLID"
+    },
+    {
+      "from": "A",
+      "id": "7",
+      "message": "Hello queue",
+      "to": "queue7",
+      "type": "SOLID"
+    }
+  ]
+}

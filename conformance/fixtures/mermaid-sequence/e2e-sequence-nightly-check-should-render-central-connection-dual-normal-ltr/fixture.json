@@ -1,0 +1,9 @@
+{
+  "description": "Dual central-connection circles (circle at both source and destination, `()->>()`) applied to the \"normal\" arrow family (solid, dotted, open, cross, close), with Alice as the sender throughout (left-to-right) -- part of a matched LTR/RTL pair.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-central-connection-dual-normal-ltr.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

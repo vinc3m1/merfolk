@@ -1,0 +1,11 @@
+{
+  "description": "The word error alone, in any case, is Mermaid's error diagram, which it accepts and merfolk does not parse.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "mermaidException": "Mermaid's error diagram; merfolk does not parse it",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

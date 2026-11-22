@@ -1,0 +1,72 @@
+{
+  "model": {
+    "classes": [
+      {
+        "elementId": "class:A",
+        "id": "A",
+        "label": "A",
+        "range": {
+          "end": 40,
+          "endColumn": 12,
+          "endLine": 3,
+          "start": 39,
+          "startColumn": 11,
+          "startLine": 3
+        }
+      }
+    ],
+    "direction": "TB",
+    "relations": [],
+    "type": "class"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 41,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 33,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 66,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 45,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 72,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 70,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    }
+  ]
+}

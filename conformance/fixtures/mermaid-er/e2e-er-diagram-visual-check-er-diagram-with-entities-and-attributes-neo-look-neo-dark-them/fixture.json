@@ -1,0 +1,16 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/er-diagram-with-entities-and-attributes-neo-look-neo-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/er-diagram-with-entities-and-attributes-neo-look-redux-color-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/er-diagram-with-entities-and-attributes-neo-look-redux-dark-color-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/er-diagram-with-entities-and-attributes-neo-look-redux-dark-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/er-diagram-with-entities-and-attributes-neo-look-redux-theme.mmd (frontmatter removed)"
+  ],
+  "description": "ER diagram covering three entities each with their own attribute block, related by two relationships, rendered under the \"neo\" look with the \"neo-dark\" theme.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/er-diagram-with-entities-and-attributes-neo-look-neo-dark-theme.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

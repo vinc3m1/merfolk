@@ -1,0 +1,10 @@
+{
+  "description": "Lenient mode skips each bad line and goes on, inside composite states too; strict mode stops at the first.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

@@ -42,7 +42,7 @@ class FlowParserTest {
     fun headerErrors() {
         assertEquals(listOf("MF1001"), codes(strict("")))
         assertEquals(listOf("MF1001"), codes(lenient("   \n")))
-        assertNull(lenient("sequenceDiagram\nA->>B: hi").model)
+        assertNull(lenient("pie\n\"a\": 1").model)
         assertEquals(listOf("MF1001"), codes(strict("graphs TD")))
         assertEquals(listOf("MF1002"), codes(strict("graph td\nA")))
         assertEquals(listOf("MF1003"), codes(strict("graph TD A-->B")))
@@ -263,9 +263,16 @@ class FlowParserTest {
             assertEquals("maxSubgraphDepth must not be negative, was $limit", depth.message)
             val subgraphs = assertFailsWith<IllegalArgumentException> { Limits(maxSubgraphs = limit) }
             assertEquals("maxSubgraphs must not be negative, was $limit", subgraphs.message)
+            val messages = assertFailsWith<IllegalArgumentException> { Limits(maxMessages = limit) }
+            assertEquals("maxMessages must not be negative, was $limit", messages.message)
+            val members = assertFailsWith<IllegalArgumentException> { Limits(maxMembers = limit) }
+            assertEquals("maxMembers must not be negative, was $limit", members.message)
         }
-        val zero = Limits(maxSourceLength = 0, maxNodes = 0, maxEdges = 0, maxSubgraphDepth = 0, maxSubgraphs = 0)
-        assertEquals("Limits(maxSourceLength=0, maxNodes=0, maxEdges=0, maxSubgraphDepth=0, maxSubgraphs=0)", zero.toString())
+        val zero = Limits(maxSourceLength = 0, maxNodes = 0, maxEdges = 0, maxSubgraphDepth = 0, maxSubgraphs = 0, maxMessages = 0, maxMembers = 0)
+        assertEquals(
+            "Limits(maxSourceLength=0, maxNodes=0, maxEdges=0, maxSubgraphDepth=0, maxSubgraphs=0, maxMessages=0, maxMembers=0)",
+            zero.toString(),
+        )
     }
 
     @Test
@@ -383,10 +390,10 @@ class FlowParserTest {
             "graph TD\nA e1@--> B\n" + "e1@{ animate: true }\n".repeat(2_000),
         )
         for (input in inputs) {
-            val start = System.nanoTime()
-            lenient(input)
-            strict(input)
-            val ms = (System.nanoTime() - start) / 1_000_000
+            val ms = cpuMillis(2_000) {
+                lenient(input)
+                strict(input)
+            }
             assertTrue(ms < 2_000, "took $ms ms on input starting ${input.take(20)}")
         }
     }

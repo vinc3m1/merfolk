@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "'else' only belongs in an 'alt' block",
+      "range": {
+        "end": 45,
+        "endColumn": 7,
+        "endLine": 4,
+        "start": 41,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "'else' only belongs in an 'alt' block",
+      "range": {
+        "end": 45,
+        "endColumn": 7,
+        "endLine": 4,
+        "start": 41,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ]
+}

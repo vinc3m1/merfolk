@@ -1,0 +1,201 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "A",
+      "id": "edge0",
+      "label": "",
+      "start": "divider-1_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "B",
+      "id": "edge1",
+      "label": "",
+      "start": "generated-1_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "C",
+      "id": "edge2",
+      "label": "",
+      "start": "divider-2_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "D",
+      "id": "edge3",
+      "label": "",
+      "start": "generated-2_start"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "First",
+      "isGroup": true,
+      "label": "First",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster",
+        "statediagram-cluster-alt"
+      ],
+      "dir": "TB",
+      "id": "divider-1",
+      "isGroup": true,
+      "label": "",
+      "parentId": "First",
+      "shape": "divider",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "divider-1_start",
+      "label": "divider-1_start",
+      "parentId": "divider-1",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "A",
+      "label": "A",
+      "parentId": "divider-1",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster",
+        "statediagram-cluster-alt"
+      ],
+      "dir": "TB",
+      "id": "generated-1",
+      "isGroup": true,
+      "label": "",
+      "parentId": "First",
+      "shape": "divider",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "generated-1_start",
+      "label": "generated-1_start",
+      "parentId": "generated-1",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "B",
+      "label": "B",
+      "parentId": "generated-1",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "Second",
+      "isGroup": true,
+      "label": "Second",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster",
+        "statediagram-cluster-alt"
+      ],
+      "dir": "TB",
+      "id": "divider-2",
+      "isGroup": true,
+      "label": "",
+      "parentId": "Second",
+      "shape": "divider",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "divider-2_start",
+      "label": "divider-2_start",
+      "parentId": "divider-2",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "C",
+      "label": "C",
+      "parentId": "divider-2",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster",
+        "statediagram-cluster-alt"
+      ],
+      "dir": "TB",
+      "id": "generated-2",
+      "isGroup": true,
+      "label": "",
+      "parentId": "Second",
+      "shape": "divider",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "generated-2_start",
+      "label": "generated-2_start",
+      "parentId": "generated-2",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "D",
+      "label": "D",
+      "parentId": "generated-2",
+      "shape": "rect"
+    }
+  ]
+}

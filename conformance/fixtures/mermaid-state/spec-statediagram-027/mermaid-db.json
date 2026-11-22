@@ -1,0 +1,131 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "NotShooting",
+      "id": "edge0",
+      "label": "",
+      "start": "root_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Idle",
+      "id": "edge1",
+      "label": "",
+      "start": "NotShooting_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Configuring",
+      "id": "edge2",
+      "label": "EvConfig",
+      "start": "Idle"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Idle",
+      "id": "edge3",
+      "label": "EvConfig",
+      "start": "Configuring"
+    },
+    {
+      "arrowTypeEnd": "",
+      "classes": [
+        "transition",
+        "note-edge"
+      ],
+      "end": "NotShooting----note-4",
+      "id": "NotShooting-NotShooting----note-4",
+      "label": null,
+      "pattern": "dashed",
+      "start": "NotShooting"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "root_start",
+      "label": "root_start",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "NotShooting",
+      "isGroup": true,
+      "label": "Not Shooting State",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Idle",
+      "label": "Idle mode",
+      "parentId": "NotShooting",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Configuring",
+      "label": "Configuring mode",
+      "parentId": "NotShooting",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "NotShooting_start",
+      "label": "NotShooting_start",
+      "parentId": "NotShooting",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "id": "NotShooting----parent",
+      "isGroup": true,
+      "label": "This is a note on a composite state",
+      "position": "right of",
+      "shape": "noteGroup",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-note"
+      ],
+      "id": "NotShooting----note-4",
+      "label": "This is a note on a composite state",
+      "parentId": "NotShooting----parent",
+      "position": "right of",
+      "shape": "note",
+      "type": "node"
+    }
+  ]
+}

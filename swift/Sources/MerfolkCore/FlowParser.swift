@@ -23,7 +23,7 @@
 /// strings, never by Swift's `String ==`, which treats canonically equivalent ids as equal.
 ///
 /// Port changes line by line to `FlowParser.kt`.
-final class FlowParser {
+final class FlowParser: ProblemSink {
     /// A node as one statement mentions it. Offsets are in the cleaned text. `markdown` is a Markdown
     /// label's source (then `label` is the text as drawn, styled by `spans`); `styleClass` is a `:::` class.
     private struct VertexRef {
@@ -236,7 +236,7 @@ final class FlowParser {
 
     private var diagnostics: [Diagnostic] = []
     private var statements: [StatementSpan] = []
-    private var src: FlowSource?
+    private var src: MermaidSource?
     private var text: [UInt16] = []
     private var lexer = FlowLexer(Array("\n".utf16))
     private var virtualNewline = 0
@@ -336,11 +336,24 @@ final class FlowParser {
 
     var faulted: Bool { fault || lexer.faulted || (src?.faulted ?? false) }
 
-    init(_ source: String, _ mode: ParseMode, _ limits: Limits, _ control: Control = Control()) {
+    /// The source already preprocessed by `Families.parse`, or nil to preprocess it here.
+    private let prepared: MermaidSource?
+
+    init(_ source: String, _ mode: ParseMode, _ limits: Limits, _ control: Control = Control(), prepared: MermaidSource? = nil) {
         self.source = Array(source.utf16)
         self.mode = mode
         self.limits = limits
         self.control = control
+        self.prepared = prepared
+    }
+
+    /// The same parser over UTF-16 units `Families.parse` already has.
+    init(units source: [UInt16], _ mode: ParseMode, _ limits: Limits, _ control: Control, prepared: MermaidSource) {
+        self.source = source
+        self.mode = mode
+        self.limits = limits
+        self.control = control
+        self.prepared = prepared
     }
 
     func parse() -> ParseResult {
@@ -350,7 +363,7 @@ final class FlowParser {
             diagnostics.append(Diagnostic(code: .sourceTooLong, severity: .error, message: message, range: range))
             return ParseResult(model: nil, diagnostics: diagnostics, statements: statements)
         }
-        let s = FlowSource(source)
+        let s = prepared ?? MermaidSource(source)
         src = s
         text = s.text
         virtualNewline = s.virtualNewline
@@ -473,7 +486,7 @@ final class FlowParser {
         return ClusterEntry([], "", nil, 0, 0)
     }
 
-    /// One end of a (start, end) pair from `FlowSource`.
+    /// One end of a (start, end) pair from `MermaidSource`.
     private func pair(_ p: [Int], _ i: Int) -> Int { p.checked(i, or: 0, fault: &fault) }
 
     // ---- Tokens ----
@@ -515,8 +528,14 @@ final class FlowParser {
 
     // ---- Diagnostics ----
 
+    var isStopped: Bool { stopped }
+
+    func report(_ diagnostic: Diagnostic) {
+        diagnostics.append(diagnostic)
+    }
+
     /// A problem whose severity depends on the mode: an error that stops strict mode, or a lenient warning.
-    private func problemAt(_ code: DiagnosticCode, _ message: String, _ at: SourceRange) {
+    func problemAt(_ code: DiagnosticCode, _ message: String, _ at: SourceRange) {
         if mode == .strict {
             diagnostics.append(Diagnostic(code: code, severity: .error, message: message, range: at))
             stopped = true
@@ -634,7 +653,7 @@ final class FlowParser {
 
     private func parseHeader() {
         let graph = peek()
-        if !(FlowSource.startsWith(text, "graph", 0) || FlowSource.startsWith(text, "flowchart", 0)) || graph.type != .GRAPH {
+        if !(MermaidSource.startsWith(text, "graph", 0) || MermaidSource.startsWith(text, "flowchart", 0)) || graph.type != .GRAPH {
             var end = 0
             while end < text.count - 1 && char(end) != ch("\n") { end += 1 }
             let first = end > 0 ? "found '" + slice(0, codePointEnd(0, min(end, 24))) + "'" : "the source is empty"
@@ -650,7 +669,7 @@ final class FlowParser {
         let d = consume()
         if d.type == .NODIR {
             direction = .tb
-            let newline = FlowSource.indexOf(text, ch("\n"), d.start)
+            let newline = MermaidSource.indexOf(text, ch("\n"), d.start)
             addStatement(headerStart, newline + 1, .header, newline < virtualNewline)
             return
         }
@@ -659,7 +678,7 @@ final class FlowParser {
             if stopped { return }
             // Lenient: top to bottom, and skip the rest of the header line.
             direction = .tb
-            let newline = FlowSource.indexOf(text, ch("\n"), d.start)
+            let newline = MermaidSource.indexOf(text, ch("\n"), d.start)
             lexer.reset(newline + 1)
             peeked = nil
             addStatement(headerStart, newline + 1, .header, newline < virtualNewline)
@@ -2205,7 +2224,7 @@ final class FlowParser {
                 return
             }
             for d in declarations {
-                if FlowSource.indexOf(d, "color", 0) >= 0 { classDefTextStyles[k].append(utf16String(replaceFirst(d, "fill", "bgFill"))) }
+                if MermaidSource.indexOf(d, "color", 0) >= 0 { classDefTextStyles[k].append(utf16String(replaceFirst(d, "fill", "bgFill"))) }
                 classDefStyles[k].append(utf16String(d))
             }
         }
@@ -2213,7 +2232,7 @@ final class FlowParser {
 
     /// `s` with the first `old` replaced by `new`, as JavaScript's `String.replace` with a string.
     private func replaceFirst(_ s: [UInt16], _ old: String, _ new: String) -> [UInt16] {
-        let i = FlowSource.indexOf(s, old, 0)
+        let i = MermaidSource.indexOf(s, old, 0)
         if i < 0 { return s }
         return Array(s[0..<i]) + Array(new.utf16) + Array(s[(i + old.utf16.count)...])
     }
@@ -2223,7 +2242,7 @@ final class FlowParser {
         var out: [[UInt16]] = []
         var start = 0
         while true {
-            let comma = FlowSource.indexOf(ids, ch(","), start)
+            let comma = MermaidSource.indexOf(ids, ch(","), start)
             if comma < 0 {
                 out.append(Array(ids[min(start, ids.count)...]))
                 return out
@@ -2349,40 +2368,12 @@ final class FlowParser {
 
     /// The frontmatter and directives: their problems first (in strict mode an `MF1008` or `MF2004` stops
     /// the parse), then the source theme colours checked as the views will resolve them (`MF4001`).
-    private func readConfig(_ s: FlowSource) {
-        if s.frontmatter == nil && s.directives.isEmpty { return }
-        let reader = ConfigReader(source, s)
-        reader.read()
-        for p in reader.problems {
-            let r = s.originalRange(min(p.start, source.count), min(max(p.start, p.end), source.count))
-            if p.severity == .error {
-                problemAt(p.code, p.message, r)
-                if stopped { return }
-            } else {
-                diagnostics.append(Diagnostic(code: p.code, severity: p.severity, message: p.message, range: r))
-            }
-        }
-        config = reader.config()
+    private func readConfig(_ s: MermaidSource) {
+        let section = FlowchartConfigSection()
+        guard let reader = SourceConfig.read(source, s, section, self) else { return }
+        if stopped { return }
+        config = section.config(reader)
         title = reader.title
-        let variables = config.themeVariables
-        if variables.isEmpty { return }
-        var overrides: [ThemeOverride] = []
-        for v in variables { overrides.append(ThemeOverride(v.name, v.value, range: v.range)) }
-        // Where Mermaid's parse throws on a value, strict mode rejects the source; otherwise a warning.
-        var rejected = Set<SourceRange>() // lookup only, never iterated
-        for i in ThemeResolver.rejectedByMermaid(overrides) where i < overrides.count { rejected.insert(overrides[i].range) }
-        var seen = Set<Diagnostic>() // lookup only, never iterated
-        for dark in [false, true] {
-            for d in ThemeResolver.resolve(dark, [], overrides).diagnostics {
-                if !seen.insert(d).inserted { continue }
-                if rejected.contains(d.range) {
-                    problemAt(d.code, d.message, d.range)
-                    if stopped { return }
-                } else {
-                    diagnostics.append(d)
-                }
-            }
-        }
     }
 
     // ---- Subgraphs ----
@@ -2621,7 +2612,7 @@ final class FlowParser {
         failure = nil
         problem(f.code, f.message, f.start, f.end)
         if stopped { return }
-        let newline = FlowSource.indexOf(text, ch("\n"), statementStart)
+        let newline = MermaidSource.indexOf(text, ch("\n"), statementStart)
         while true {
             let t = consume()
             if t.type == .NEWLINE || t.type == .SEMI {
@@ -2674,7 +2665,7 @@ final class FlowParser {
         return utf16String(out)
     }
 
-    /// A range of original offsets without building a `FlowSource`, for sources over the length limit.
+    /// A range of original offsets without building a `MermaidSource`, for sources over the length limit.
     static func plainRange(_ source: [UInt16], _ start: Int, _ end: Int) -> SourceRange {
         var line = 1
         var lineStart = 0

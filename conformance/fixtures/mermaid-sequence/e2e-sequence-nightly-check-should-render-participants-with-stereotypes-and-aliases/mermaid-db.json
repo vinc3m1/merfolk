@@ -1,0 +1,74 @@
+{
+  "actors": [
+    {
+      "description": "Public API",
+      "id": "API",
+      "name": "API",
+      "type": "boundary"
+    },
+    {
+      "description": "Auth Controller",
+      "id": "Auth",
+      "name": "Auth",
+      "type": "control"
+    },
+    {
+      "description": "User Database",
+      "id": "DB",
+      "name": "DB",
+      "type": "database"
+    },
+    {
+      "description": "Cache Layer",
+      "id": "Cache",
+      "name": "Cache",
+      "type": "entity"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "API",
+      "id": "0",
+      "message": "Authenticate request",
+      "to": "Auth",
+      "type": "SOLID"
+    },
+    {
+      "from": "Auth",
+      "id": "1",
+      "message": "Query user",
+      "to": "DB",
+      "type": "SOLID"
+    },
+    {
+      "from": "DB",
+      "id": "2",
+      "message": "User data",
+      "to": "Auth",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Auth",
+      "id": "3",
+      "message": "Store session",
+      "to": "Cache",
+      "type": "SOLID"
+    },
+    {
+      "from": "Cache",
+      "id": "4",
+      "message": "Confirmed",
+      "to": "Auth",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Auth",
+      "id": "5",
+      "message": "Token",
+      "to": "API",
+      "type": "DOTTED"
+    }
+  ]
+}

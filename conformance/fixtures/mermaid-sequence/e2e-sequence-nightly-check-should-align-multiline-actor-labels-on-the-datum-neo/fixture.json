@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/platform/dev-diagrams/diagrams/sequence-fixes/07-multiline-labels.mmd"
+  ],
+  "description": "Mixed participant types (actor, plain participant, boundary, control, database) with labels of varying line counts, including a three-line actor label, under the neo look -- checks that lifelines share a common start/end baseline despite differing label heights.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-align-multiline-actor-labels-on-the-datum-neo.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

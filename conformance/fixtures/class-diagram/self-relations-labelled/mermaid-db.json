@@ -1,0 +1,103 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "A",
+      "label": "A",
+      "text": "A",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "B",
+      "label": "B",
+      "members": [
+        {
+          "classifier": "",
+          "id": "int x",
+          "memberType": "attribute",
+          "text": "\\+int x",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "int y",
+          "memberType": "attribute",
+          "text": "\\+int y",
+          "visibility": "+"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "f",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "void",
+          "text": "\\+f() : void",
+          "visibility": "+"
+        }
+      ],
+      "text": "B",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": [
+    {
+      "id1": "A",
+      "id2": "A",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "one",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    },
+    {
+      "id1": "A",
+      "id2": "A",
+      "lineType": "DOTTED_LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "two",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    },
+    {
+      "id1": "A",
+      "id2": "A",
+      "lineType": "LINE",
+      "relationTitle1": "1",
+      "relationTitle2": "*",
+      "title": "three",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    },
+    {
+      "id1": "B",
+      "id2": "B",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "next",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    },
+    {
+      "id1": "B",
+      "id2": "B",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "owner",
+      "type1": "AGGREGATION",
+      "type2": "none"
+    }
+  ]
+}

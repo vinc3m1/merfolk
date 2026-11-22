@@ -1,0 +1,74 @@
+{
+  "model": {
+    "events": [
+      {
+        "elementId": "block:0",
+        "index": 0,
+        "kind": "LOOP_START",
+        "range": {
+          "end": 24,
+          "endColumn": 9,
+          "endLine": 2,
+          "start": 18,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "text": "a"
+      },
+      {
+        "elementId": "block:1",
+        "index": 1,
+        "kind": "LOOP_START",
+        "range": {
+          "end": 35,
+          "endColumn": 11,
+          "endLine": 3,
+          "start": 29,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "text": "b"
+      }
+    ],
+    "participants": [],
+    "type": "sequence"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 25,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 18,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 36,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 29,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    }
+  ]
+}

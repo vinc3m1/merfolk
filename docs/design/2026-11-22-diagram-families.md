@@ -1,0 +1,83 @@
+# Diagram families: the shared plumbing
+
+How sequence, state, class and ER diagrams plug into merfolk, so the four families can be built at the same time without editing the same files. Milestones 4 (sequence) and 5 (state, class, ER) of the [native architecture doc](2026-11-16-native-architecture.md) build on this.
+
+- **Date**: 2026-11-22T03:50-08:00
+- **Status**: built in both cores (branch `families-prep`); the four families have landed on it (branch `families-integration`).
+- **Revised**: 2026-11-22T05:30-08:00 (state diagrams landed in both cores: parser, StateDB port, Pele's state layout and the scene; conformance/README.md, "State diagrams")
+- **Revised**: 2026-11-22T07:10-08:00 (sequence, state, class and ER merged together: `Families` draws `LayoutPolicy.TRANSCRIPT` as `ADAPTIVE` for every family but sequence, in the scene and the size guess, the one edit to the shared files; the agreement of each corpus is in conformance/README.md, "The Mermaid oracle")
+
+## What a source goes through
+
+`Merfolk.parse` → `Families.parse`:
+
+1. The source length limit (`MF3001`), as before.
+2. `MermaidSource`: Mermaid's preprocessing, the same for every diagram type (line endings, frontmatter, directives, comment lines, `encodeEntities`' style semicolons). Its `text` is what every family lexes; `range(start, end)` maps text offsets back to the original source.
+3. `DiagramDetector.detect`: Mermaid 12.2.0's `detectType`, all 39 detectors in Mermaid's order (`diagram-orchestration.ts`), on Mermaid's `code.cleaned` (`MermaidSource.detectionText`), after detectType's own frontmatter, directive and `stripAnyComments` pass. Prefixes as Mermaid tests them (`sequenceDiagramX` is a sequence diagram whose parser rejects it), `stateDiagram` and `stateDiagram-v2` both `stateDiagram`, `classDiagram` and `classDiagram-v2` both `classDiagram`, case-insensitive and `\b` patterns as written, and two quirks kept: C4's detector matches `C4Container` (and three other words) anywhere in the text, and `error` alone is Mermaid's error diagram. The result, `DetectedDiagram`, has the Mermaid id, the `DiagramFamily` (null for a type merfolk has no family for) and the header word's offsets in `MermaidSource.text` (`stateDiagram-v2`, …).
+4. The family's parser: `FlowParser` for flowcharts (and, as before, for a source no detector matches, so its `MF1001` message `Expected a 'flowchart' or 'graph' header; …` is unchanged); `<Family>Family.parse(ParseContext)` for the four families; for any other type, `MF1001` naming it (`Pie charts are not supported yet (Mermaid diagram type 'pie')`), after the configuration's own diagnostics.
+
+Until a family lands, its `parse` returns that same `MF1001` (`Sequence diagrams are not supported yet (Mermaid diagram type 'sequence')`), and its corpus in `conformance/fixtures/mermaid-<family>/` is pending in both languages with the reason `unsupported-family`.
+
+## Extension points: the files each family owns
+
+Every family has the same files, already in place as stubs, in both languages (Kotlin package `com.makeramen.merfolk.core`, because the model is a subtype of the sealed `DiagramModel`; Swift module `MerfolkCore`). A family edits these and adds new files of its own (`Sequence*.kt`, `Sequence*.swift`, …); it does not need to edit the shared files below.
+
+| What | Kotlin | Swift |
+|---|---|---|
+| Entry points: `SUPPORTED`, `CODES`, `configSection()`, `parse`, `scene`, `estimate`, `withDirection` | `<Family>Family.kt` | `<Family>Family.swift` (`supported`, `codes`, …) |
+| The model (preview tier): its fields, `direction`, `isEmpty` | `<Family>Model.kt` (`SequenceModel`, `StateModel`, `ClassModel`, `ErModel`) | `<Family>Model.swift`; `DiagramModel` has the cases `.sequence`, `.state`, `.classDiagram`, `.er` |
+| `model.json`, `stream.json` ids, the `mermaidDb` comparison | `src/test/.../conformance/<Family>Conformance.kt` | `swift/Tests/MerfolkCoreTests/<Family>Conformance.swift` |
+| Mermaid's database projection | `tools/oracle/families.mjs`, the family's entry | (shared) |
+| Fixtures | `conformance/fixtures/mermaid-<family>/` (harvested) and `conformance/fixtures/<family>-*/` (hand-written) | (shared) |
+| Diagnostic codes | the family's own section of `conformance/diagnostics.md`, in its range | |
+
+The stubs' signatures are what `Families` and the runners call: keep them. The family with the `DiagramFamily` value is `FLOWCHART`, `SEQUENCE`, `STATE`, `CLASS`, `ER` (Swift `.flowchart`, `.sequence`, `.state`, `.classDiagram`, `.er`).
+
+### Landing a family
+
+1. Model and parser in the family's files; `parse` takes a `ParseContext` and returns `context.result(model)`.
+2. `scene` (with the theme, measurer, `Control`, viewport, policy and prior decision, as `Merfolk.scene` has them) and `estimate`.
+3. `withDirection` for a family with a `direction`; the model's `direction` returns it (null for sequence).
+4. Set `SUPPORTED = true` (Swift `supported = true`). From then on the runners compare the strict model with Mermaid's database instead of counting the fixture as `unsupported-family`.
+5. `<Family>Conformance`: write the model's `model.json` object (its `type` first) and compare it with `mermaid-db.json` in `compareDb`; `elementIds` in the scene's element order.
+6. Run both regenerators: markers that go are agreement; a `pendingReason` that changes is a fixture that now stops somewhere else. The family is done when no marker is left in its folder (or each remaining difference is a `mermaidException`).
+7. Extend the fuzz generators' family statements (`FlowchartGenerator.kt` and `.swift`, `familyStatements`) if the family reads syntax they do not make yet.
+
+## Shared helpers
+
+**Parsing** (`ParseContext.kt`, `ParseContext.swift`):
+
+- `ParseContext`: `text`, `virtualNewline`, `range`; `problem` (strict: an error that stops the parse and drops the model; lenient: a warning, the statement skipped), `warning`, `info`, `fatal`; `overLimit(count, limit, code, noun, start, end)` for the typed limit errors; `charge(units)` for `Control` (one call per statement loop step); `addStatement(start, end, kind, complete)`; `readConfig(section)`; `result(model)`; `unsupportedFamily(section)`; `quote` for messages. Swift adds `char(i)` (checked; a fault becomes MF9001) and `faulted`.
+- `SourceConfig.read` and `ConfigSection`: the frontmatter and directives are read for every family by one `ConfigReader` (sanitizeDirective, `themeVariables`, `markdownAutoWrap`, the frontmatter `title`, the source theme colour checks, every diagnostic the flowchart has always given). A family's own object (`sequence:`, `state:`, `class:`, `er:`) goes to its `ConfigSection`; the stubs use `IgnoredConfigSection`, which reports each key as `MF2008`. `directiveConfigKey` follows Mermaid's detectInit: a directive's top-level `config` moves to the detected id, which is a config key for `sequence` and `er` but not for `stateDiagram` and `classDiagram` (Mermaid drops it, with an `MF2008`).
+- `MermaidLexing`: the rules every grammar shares: `skipSpaces`, `skipLineSpaces`, `lineEnd`, `wordEnd`, `keyword`, `accTitleStart`, `accDescrStart`, `accDescrBlockStart`, `blockValueEnd`, `commentEnd`, `accTitle` and `accDescription` (commonDb's clean-ups), `jsTrim`, `breakLines`. `DirectionRules` is the `.*direction\s+(TB|BT|RL|LR)[^\n]*` rules in linear time, as the flowchart lexer has them.
+- `CharClasses` (JavaScript's `\s`, `\w`, `.`'s line ends) as before.
+
+**Limits** (`ParseResult.kt`, `.swift`): each family counts against the same limits: `maxNodes` (participants, states, classes, entities), `maxEdges` (transitions, relations, relationships), the new `maxMessages` (sequence messages and notes, `MF3009`) and `maxMembers` (class attributes and methods, ER attributes, `MF3010`), `maxSubgraphDepth` and `maxSubgraphs` (sequence blocks, composite states, namespaces). Mermaid has none of these but `maxEdges`, so a limit in strict mode is a documented difference.
+
+**Statement kinds**: `HEADER`, `GRAPH`, `SUBGRAPH` (any block opener), `END` (`end` or `}`), `DIRECTION`, `STYLE`, `CLICK`, `ACCESSIBILITY`, `SKIPPED`, and new: `DECLARATION`, `MESSAGE`, `NOTE`, `DIVIDER`, `ACTIVATION`, `TITLE`, `SETTING`. Each kind's doc lists what it covers in each family.
+
+**Diagnostics**: shared codes first; each family has its own ranges (sequence `MF11xx`, `MF21xx`, `MF31xx`, `MF41xx`; state `MFx2xx`; class `MFx3xx`; ER `MFx4xx`), makes them with `DiagnosticCode.family("MF1101")`, lists them in `CODES` (they join `DiagnosticCode.ALL`) and registers them in its own section of `conformance/diagnostics.md`. A test checks every code is registered and in its family's range.
+
+**Scenes** (`SceneMarkers.kt`, `SceneText.kt` and the Swift files of the same names; internal tier, so the Android module and tests can use them): every family draws with the existing op kinds (paths, rectangles, ellipses, text), so the Canvas and CoreGraphics renderers needed nothing new.
+
+- `SceneMarkers.place(kind, x, y, dx, dy, line, background, lineWidth, scale)`: one of Mermaid's markers at a line's end, pointing along (`dx`, `dy`) into what it touches, placed as Mermaid places it (reference point, viewBox scale, `markerOffsets`, stroke-width units for the sequence heads that use them). `MarkerKind`: `POINT`, `CIRCLE`, `CROSS`, `BARB` (state transitions), `EXTENSION`, `COMPOSITION`, `AGGREGATION`, `DEPENDENCY`, `LOLLIPOP` (class), `ER_ONLY_ONE`, `ER_ZERO_OR_ONE`, `ER_ONE_OR_MORE`, `ER_ZERO_OR_MORE`, `SEQUENCE_ARROW`, `SEQUENCE_ASYNC`, `SEQUENCE_CROSS`, `SEQUENCE_HALF_TOP`, `SEQUENCE_HALF_BOTTOM`, `SEQUENCE_STICK_TOP`, `SEQUENCE_STICK_BOTTOM`. The result has the ops, the points for bounds and hit shapes, and `lineEnd`, where the line stops. Filled parts take the line colour; open ones the background colour inside, so the line does not show through.
+- `SceneMarkers.line(points, stroke, start, end, background, bounds)`: a polyline with markers at either end, shortened for them; the stroke's dash (solid, dashed, dotted) is the line's, and the markers stay solid.
+- `SceneMarkers.stateStart`, `stateEnd`: the state diagram's circles (Mermaid's sizes as defaults). `unit(dx, dy)`.
+- `SceneText.placed(request, measured, left, top, width, align, color)` with `TextAlign.LEFT`, `CENTER`, `RIGHT` (class members and ER attributes are left aligned); `centered`; `withBackground(text, fill, paddingX, paddingY, cornerRadius, stroke)` and `backgroundBox`, for labels on lines, notes and cardinalities.
+- Element kinds stay `NODE`, `EDGE` and `CLUSTER` (they are stable API in the views): a family maps its things onto them (participants, states, classes and entities are nodes; messages, transitions and relations edges; blocks, composite states and namespaces clusters).
+
+The float rule holds (`tools/check-float-ops.sh` covers `Scene*`): arithmetic and square roots only, in the same order in both languages.
+
+## Streaming
+
+`StreamingSession` needs nothing from a family: it cuts at the parse's statement spans (`StatementSpan.complete`), holds back diagnostics, never draws less while the text grows, and holds the first `DiagramModel.direction` until the final update (`Families.withDirection`). A `}` may now complete a statement (class bodies, composite states, ER attribute blocks), as `\n`, `\r`, `;` and `end` could. A family keeps ids stable as text is appended (element ids from the source, never from counters a later statement can change) and marks a statement complete only when the source holds its separator.
+
+## The oracle and the corpus
+
+`tools/oracle/families.mjs` records each family's database (see [its README](../../tools/oracle/README.md)): sequence actors, boxes and every message line type (notes, blocks, activations, autonumber included), created and destroyed actors and links; state diagrams as `getData()` hands them to the renderer (states, composites, forks, joins, choices, notes, concurrency dividers, transitions, classDefs, the direction), with Mermaid's random region ids renumbered; class diagrams' classes, members, methods, generics, annotations, relations with cardinalities, namespaces, notes, interfaces and styles; ER entities, attributes with keys and comments, relationships with cardinalities and identification, aliases. `harvest.mjs --family` and `write-corpus.mjs --family` built the four corpora (400 sequence, 305 state, 602 class and 671 ER sources from Mermaid's e2e fixtures, docs, demos and parser tests), and `verify.mjs` re-records them without a difference.
+
+## Not done here
+
+- `MermaidSource.frontmatterEnd` takes the first closing fence, where Mermaid 12.2.0's `matchFrontMatter` takes the longest opening that still leaves one (`---\n\n---\n\nMORE\n---\n` is all frontmatter to Mermaid); detection and every parser follow merfolk's reading. A pre-existing difference, for any family.
+- The flowchart streaming session's held-direction model keeps nodes, edges and clusters only (styles come back with the final update), as before; families get `withDirection` of their own.
+- The sequence harvest skips what three sizing specs would give (they need a DOM while they load).

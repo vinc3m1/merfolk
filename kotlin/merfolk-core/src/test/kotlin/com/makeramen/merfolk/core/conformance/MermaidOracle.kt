@@ -1,7 +1,10 @@
 package com.makeramen.merfolk.core.conformance
 
 import com.makeramen.merfolk.core.CharClasses
+import com.makeramen.merfolk.core.DiagramDetector
 import com.makeramen.merfolk.core.Diagnostic
+import com.makeramen.merfolk.core.Families
+import com.makeramen.merfolk.core.MermaidSource
 import com.makeramen.merfolk.core.EdgeHead
 import com.makeramen.merfolk.core.EdgeStroke
 import com.makeramen.merfolk.core.FlowchartModel
@@ -16,8 +19,23 @@ import java.io.File
 internal object MermaidOracle {
     const val STAGE = "mermaidDb"
 
-    /** The harvested corpus: its categories make the summary table, and the regenerators manage its markers. */
+    /** The harvested flowchart corpus. */
     const val FAMILY = "mermaid-flowchart"
+
+    /**
+     * The harvested corpora, one folder per family (tools/oracle/): their categories make the summary
+     * tables, and the regenerators manage their markers. A family adds its folder here.
+     */
+    val FAMILIES = listOf(FAMILY, "mermaid-sequence", "mermaid-state", "mermaid-class", "mermaid-er")
+
+    /** The harvested corpus fixture [name] is in, or null for a fixture in no oracle folder. */
+    fun familyOf(name: String): String? {
+        for (f in FAMILIES) {
+            if (name.startsWith("$f/")) return f
+        }
+        return null
+    }
+
     const val AGREE = "agree"
 
     /** Strict mode disagrees with Mermaid on purpose (`mermaidException`). */
@@ -42,6 +60,7 @@ internal object MermaidOracle {
         "unsupported-directive",
         "unsupported-elk",
         "unsupported-syntax",
+        "unsupported-family",
         "html-label",
         "limit",
         "bug-rejects-valid",
@@ -73,13 +92,18 @@ internal object MermaidOracle {
             if (fixture.mermaidException != null) return Check(EXCEPTION, emptyList(), detail)
             return Check(if (accepts) "bug-accepts-invalid" else rejectCategory(source, parsed.strict.diagnostics), emptyList(), detail)
         }
+        // Both reject, but merfolk only because one of its families is still a stub: not agreement
+        // (the family's fixtures stay pending until it lands).
+        if (!accepts && stubFamily(source) && rejectCategory(source, parsed.strict.diagnostics) == UNSUPPORTED_FAMILY) {
+            return Check(UNSUPPORTED_FAMILY, listOf("merfolk does not parse this diagram type yet"), detail)
+        }
         if (!accepts) return Check(AGREE, emptyList(), detail)
-        val model = parsed.strict.model as? FlowchartModel
-            ?: return Check("bug-model-differs", listOf("strict mode has no flowchart model"), "")
+        val model = parsed.strict.model
+            ?: return Check("bug-model-differs", listOf("strict mode has no model"), "")
         val db = Json.parse(File(fixture.dir, "mermaid-db.json").readText(Charsets.UTF_8)) as? JsonObject
             ?: throw JsonException("mermaid-db.json is not an object")
         val c = Comparison()
-        compareModel(db, model, c)
+        FamilyConformance.of(model).compareDb(db, model, c)
         val category = when {
             c.problems.isEmpty() -> AGREE
             c.htmlOnly -> "html-label"
@@ -88,11 +112,33 @@ internal object MermaidOracle {
         return Check(category, c.problems, c.problems.firstOrNull() ?: "")
     }
 
+    /** A diagram type merfolk does not parse yet: `MF1001` for a source Mermaid detects as one. */
+    const val UNSUPPORTED_FAMILY = "unsupported-family"
+
+    /**
+     * Whether [source] is a diagram type merfolk does not parse yet: Mermaid detects a type, and it is
+     * not a family merfolk has, or its family is still a stub.
+     */
+    fun unsupportedFamily(source: String): Boolean {
+        val src = MermaidSource(source)
+        val detected = DiagramDetector.detect(src.detectionText, src.text) ?: return false
+        val family = detected.family ?: return true
+        return !Families.isSupported(family)
+    }
+
+    /** Whether Mermaid detects [source] as one of merfolk's families that is still a stub. */
+    fun stubFamily(source: String): Boolean {
+        val src = MermaidSource(source)
+        val family = DiagramDetector.detect(src.detectionText, src.text)?.family ?: return false
+        return !Families.isSupported(family)
+    }
+
     /** Why strict mode rejects a source Mermaid accepts, from its first error. */
     fun rejectCategory(source: String, diagnostics: List<Diagnostic>): String {
         val d = diagnostics.firstOrNull { it.severity == Severity.ERROR } ?: return "bug-rejects-valid"
         val start = d.range.start
         fun at(prefix: String): Boolean = start >= 0 && start <= source.length && source.startsWith(prefix, start)
+        if (d.code.code == "MF1001" && unsupportedFamily(source)) return UNSUPPORTED_FAMILY
         return when (d.code.code) {
             "MF2001" -> when {
                 at("subgraph") || at("end") || at("direction") -> "unsupported-subgraph"
@@ -553,14 +599,18 @@ internal object MermaidOracle {
         return true
     }
 
-    /** The summary table: fixtures with a `mermaidDb` stage by category, agreement first, then by count. */
-    fun summary(categories: List<String>): String {
+    /**
+     * The summary table of one corpus: its fixtures by category, agreement first, then by count. The
+     * flowchart corpus's first line reads as it did before families: `mermaid oracle (kotlin): …`.
+     */
+    fun summary(categories: List<String>, family: String = FAMILY): String {
         val counts = HashMap<String, Int>()
         for (c in categories) counts[c] = (counts[c] ?: 0) + 1
         val rows = counts.entries.sortedWith(
             compareBy<Map.Entry<String, Int>> { if (it.key == AGREE) 0 else 1 }.thenByDescending { it.value }.thenBy { it.key },
         )
-        val sb = StringBuilder("mermaid oracle (${Fixtures.LANGUAGE}): ${categories.size} fixtures, ${counts[AGREE] ?: 0} agree")
+        val which = if (family == FAMILY) "" else ", " + family.removePrefix("mermaid-")
+        val sb = StringBuilder("mermaid oracle$which (${Fixtures.LANGUAGE}): ${categories.size} fixtures, ${counts[AGREE] ?: 0} agree")
         for (row in rows) sb.append("\n  ").append(row.key.padEnd(28)).append(row.value.toString().padStart(5))
         return sb.toString()
     }

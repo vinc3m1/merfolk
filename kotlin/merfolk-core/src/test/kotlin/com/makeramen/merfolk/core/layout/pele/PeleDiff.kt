@@ -25,7 +25,8 @@ private const val RANK_SEP = 50.0
 private const val PAD = 20.0 // group padding on every side
 
 // Optional fields, as run_pele.ts reads them (variants.mjs writes them): an edge
-// [s, d, labelW, labelH, minlen]; a node's `dir`; the graph's `style`, "tracks" or "straight".
+// [s, d, labelW, labelH, minlen]; a node's `dir`; the graph's `style`, "tracks" or "straight";
+// and (components.mjs) the graph's `apart` and `wrap`, [width, gap], for wrapComponents.
 private class Input(
     val name: String,
     val dir: String,
@@ -38,6 +39,8 @@ private class Input(
     val ends: IntArray,
     val label: DoubleArray,
     val minlen: IntArray,
+    val apart: Boolean,
+    val wrap: DoubleArray?,
 )
 
 private fun num(v: JsonValue?): Double = (v as JsonNumber).token.toDouble()
@@ -73,7 +76,9 @@ private fun read(file: File): Input {
     val name = (g.members["name"] as JsonString).value
     val dir = (g.members["dir"] as? JsonString)?.value ?: "TB"
     val style = (g.members["style"] as? JsonString)?.value
-    return Input(name, dir, style, w, h, parent, group, nodeDir, ends, label, minlen)
+    val apart = (g.members["apart"] as? JsonBool)?.value ?: false
+    val wrap = (g.members["wrap"] as? JsonArray)?.let { doubleArrayOf(num(it.items[0]), num(it.items[1])) }
+    return Input(name, dir, style, w, h, parent, group, nodeDir, ends, label, minlen, apart, wrap)
 }
 
 private fun build(g: Input): Pair<List<CNode>, List<CEdge>> {
@@ -175,13 +180,14 @@ internal fun drawn(path: EdgePath): DoubleArray {
 }
 
 /** The harness's options (common.ts `opts`, headRoom 7), with the graph's style. */
-internal fun options(style: String?): LayeredOptions = LayeredOptions(
+internal fun options(style: String?, apart: Boolean = false): LayeredOptions = LayeredOptions(
     nodeSep = NODE_SEP,
     edgeSep = 16.0,
     rankSep = RANK_SEP,
     portSep = 20.0,
     tracks = style == "tracks",
     straight = style == "straight",
+    apart = apart,
     headRoom = 7.0,
 )
 
@@ -204,18 +210,22 @@ private fun run(file: File, outDir: File, reps: Int) {
     var nodes: List<CNode>? = null
     var edges: List<CEdge>? = null
     var result: CompoundResult? = null
+    var wrapped: CompoundResult? = null
     var error: String? = null
     var spent = 0.0
     try {
         for (r in 0..reps) {
             val built = build(g)
             val t0 = System.nanoTime()
-            val outcome = PeleLayout.layout(built.first, built.second, direction(g.dir), options(g.style), Control())
+            val outcome = PeleLayout.layout(built.first, built.second, direction(g.dir), options(g.style, g.apart), Control())
+            val wrap = g.wrap
+            val w = if (wrap != null && outcome.result != null) wrapComponents(built.first, built.second, wrap[0], wrap[1]) else null
             val took = (System.nanoTime() - t0) / 1e6
             if (r == 0) {
                 nodes = built.first
                 edges = built.second
                 result = outcome.result
+                wrapped = w
                 error = outcome.error
             } else {
                 ms.add(took)
@@ -236,6 +246,10 @@ private fun run(file: File, outDir: File, reps: Int) {
     out.append(']')
     if (res != null && error == null) {
         out.append(",\"width\":").number(res.width).append(",\"height\":").number(res.height)
+        if (g.wrap != null) {
+            val wr = wrapped
+            if (wr == null) out.append(",\"wrapped\":null") else out.append(",\"wrapped\":[").number(wr.width).append(',').number(wr.height).append(']')
+        }
         out.append(",\"nodes\":[")
         for (i in nodes!!.indices) {
             val c = nodes[i]

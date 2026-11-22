@@ -1,0 +1,224 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "classA",
+      "label": "classA",
+      "text": "classA",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "classB",
+      "label": "classB",
+      "text": "classB",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "classC",
+      "label": "classC",
+      "text": "classC",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "classD",
+      "label": "classD",
+      "text": "classD",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "classE",
+      "label": "classE",
+      "text": "classE",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "classF",
+      "label": "classF",
+      "text": "classF",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "classG",
+      "label": "classG",
+      "text": "classG",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "classH",
+      "label": "classH",
+      "text": "classH",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "classI",
+      "label": "classI",
+      "text": "classI",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "classJ",
+      "label": "classJ",
+      "text": "classJ",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "classK",
+      "label": "classK",
+      "text": "classK",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "classL",
+      "label": "classL",
+      "text": "classL",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "classM",
+      "label": "classM",
+      "text": "classM",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "classN",
+      "label": "classN",
+      "text": "classN",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "classO",
+      "label": "classO",
+      "text": "classO",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "classP",
+      "label": "classP",
+      "text": "classP",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": [
+    {
+      "id1": "classA",
+      "id2": "classB",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "EXTENSION",
+      "type2": "none"
+    },
+    {
+      "id1": "classC",
+      "id2": "classD",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "COMPOSITION",
+      "type2": "none"
+    },
+    {
+      "id1": "classE",
+      "id2": "classF",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "AGGREGATION",
+      "type2": "none"
+    },
+    {
+      "id1": "classG",
+      "id2": "classH",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "DEPENDENCY",
+      "type2": "none"
+    },
+    {
+      "id1": "classI",
+      "id2": "classJ",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "none",
+      "type2": "none"
+    },
+    {
+      "id1": "classK",
+      "id2": "classL",
+      "lineType": "DOTTED_LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "DEPENDENCY",
+      "type2": "none"
+    },
+    {
+      "id1": "classM",
+      "id2": "classN",
+      "lineType": "DOTTED_LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "EXTENSION",
+      "type2": "none"
+    },
+    {
+      "id1": "classO",
+      "id2": "classP",
+      "lineType": "DOTTED_LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "none",
+      "type2": "none"
+    }
+  ]
+}

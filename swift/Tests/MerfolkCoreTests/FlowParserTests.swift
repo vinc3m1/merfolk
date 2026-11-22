@@ -39,7 +39,7 @@ struct FlowParserTests {
     @Test func headerErrors() throws {
         #expect(codes(strict("")) == ["MF1001"])
         #expect(codes(lenient("   \n")) == ["MF1001"])
-        #expect(lenient("sequenceDiagram\nA->>B: hi").model == nil)
+        #expect(lenient("pie\n\"a\": 1").model == nil)
         #expect(codes(strict("graphs TD")) == ["MF1001"])
         #expect(codes(strict("graph td\nA")) == ["MF1002"])
         #expect(codes(strict("graph TD A-->B")) == ["MF1003"])
@@ -237,9 +237,13 @@ struct FlowParserTests {
             #expect(throws: InvalidLimits("maxEdges must not be negative, was \(limit)")) { try Limits(maxEdges: limit) }
             #expect(throws: InvalidLimits("maxSubgraphDepth must not be negative, was \(limit)")) { try Limits(maxSubgraphDepth: limit) }
             #expect(throws: InvalidLimits("maxSubgraphs must not be negative, was \(limit)")) { try Limits(maxSubgraphs: limit) }
+            #expect(throws: InvalidLimits("maxMessages must not be negative, was \(limit)")) { try Limits(maxMessages: limit) }
+            #expect(throws: InvalidLimits("maxMembers must not be negative, was \(limit)")) { try Limits(maxMembers: limit) }
         }
-        let zero = try Limits(maxSourceLength: 0, maxNodes: 0, maxEdges: 0, maxSubgraphDepth: 0, maxSubgraphs: 0)
-        #expect("\(zero)" == "Limits(maxSourceLength=0, maxNodes=0, maxEdges=0, maxSubgraphDepth=0, maxSubgraphs=0)")
+        let zero = try Limits(maxSourceLength: 0, maxNodes: 0, maxEdges: 0, maxSubgraphDepth: 0, maxSubgraphs: 0, maxMessages: 0, maxMembers: 0)
+        #expect(
+            "\(zero)" == "Limits(maxSourceLength=0, maxNodes=0, maxEdges=0, maxSubgraphDepth=0, maxSubgraphs=0, maxMessages=0, maxMembers=0)"
+        )
     }
 
     @Test func strictModelEqualsLenientModelWhenThereAreNoErrors() {
@@ -344,13 +348,12 @@ struct FlowParserTests {
             "graph TD\n" + String(repeating: "A & B -->\n", count: 4_900),
             "graph TD\nA e1@--> B\n" + String(repeating: "e1@{ animate: true }\n", count: 2_000),
         ]
-        let clock = ContinuousClock()
         for input in inputs {
-            let elapsed = clock.measure {
+            let ms = cpuMillis(2000) {
                 _ = lenient(input)
                 _ = strict(input)
             }
-            #expect(elapsed < .seconds(2), "took \(elapsed) on input starting \((String(input.utf16.prefix(20)) ?? "").replacingNewlines())")
+            #expect(ms < 2000, "took \(ms) ms on input starting \((String(input.utf16.prefix(20)) ?? "").replacingNewlines())")
         }
     }
 

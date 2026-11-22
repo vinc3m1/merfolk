@@ -1,0 +1,58 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Unexpected '}'; expected a class name",
+      "range": {
+        "end": 31,
+        "endColumn": 19,
+        "endLine": 2,
+        "start": 30,
+        "startColumn": 18,
+        "startLine": 2
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Unexpected '\n'; expected a class name",
+      "range": {
+        "end": 41,
+        "endColumn": 10,
+        "endLine": 3,
+        "start": 41,
+        "startColumn": 10,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1005",
+      "message": "Namespace 'y' is not closed with '}' before the end of the input",
+      "range": {
+        "end": 41,
+        "endColumn": 10,
+        "endLine": 3,
+        "start": 13,
+        "startColumn": 1,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Unexpected '}'; expected a class name",
+      "range": {
+        "end": 31,
+        "endColumn": 19,
+        "endLine": 2,
+        "start": 30,
+        "startColumn": 18,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

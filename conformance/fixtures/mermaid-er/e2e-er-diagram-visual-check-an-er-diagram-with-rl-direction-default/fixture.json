@@ -1,0 +1,13 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/an-er-diagram-with-rl-direction-elk-layout.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/an-er-diagram-with-rl-direction-handdrawn-look.mmd (frontmatter removed)"
+  ],
+  "description": "An explicit `direction RL` statement.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/an-er-diagram-with-rl-direction-default.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

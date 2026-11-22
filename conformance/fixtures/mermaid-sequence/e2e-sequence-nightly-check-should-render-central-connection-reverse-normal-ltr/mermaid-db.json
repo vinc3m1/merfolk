@@ -1,0 +1,103 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    },
+    {
+      "description": "Charlie",
+      "id": "Charlie",
+      "name": "Charlie",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": {
+        "visible": true
+      },
+      "type": "AUTONUMBER"
+    },
+    {
+      "centralConnection": 60,
+      "from": "Alice",
+      "id": "1",
+      "message": "Circle at source with solid arrow",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "2",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "centralConnection": 60,
+      "from": "Alice",
+      "id": "3",
+      "message": "Circle at source with dotted arrow",
+      "to": "Bob",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Alice",
+      "id": "4",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "centralConnection": 60,
+      "from": "Alice",
+      "id": "5",
+      "message": "Circle at source with open arrow",
+      "to": "Bob",
+      "type": "SOLID_OPEN"
+    },
+    {
+      "from": "Alice",
+      "id": "6",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "centralConnection": 60,
+      "from": "Alice",
+      "id": "7",
+      "message": "Circle at source with cross arrow",
+      "to": "Bob",
+      "type": "DOTTED_CROSS"
+    },
+    {
+      "from": "Alice",
+      "id": "8",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "centralConnection": 60,
+      "from": "Alice",
+      "id": "9",
+      "message": "Circle at source with close arrow",
+      "to": "Bob",
+      "type": "DOTTED_POINT"
+    },
+    {
+      "from": "Alice",
+      "id": "10",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    }
+  ]
+}

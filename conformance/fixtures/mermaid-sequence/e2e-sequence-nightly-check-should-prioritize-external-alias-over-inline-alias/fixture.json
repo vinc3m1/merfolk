@@ -1,0 +1,9 @@
+{
+  "description": "Participants that declare both an inline `\"alias\"` field in the `@{...}` metadata and an external `as`/`AS` alias, verifying the external alias (\"External Name\" / \"External DB\") takes priority and is what actually renders.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-prioritize-external-alias-over-inline-alias.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

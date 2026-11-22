@@ -1,0 +1,17 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/6-should-render-a-simple-class-diagram-with-static-method-2.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/6-should-render-a-simple-class-diagram-with-static-method-3.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/dagre/dagre-6-1-should-render-a-simple-class-diagram-with-static-method-without-htmllabels.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/dagre/dagre-6-should-render-a-simple-class-diagram-with-static-method.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/handdrawn/hd-6-1-should-render-a-simple-class-diagram-with-static-method-without-htmllabels.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/handdrawn/hd-6-should-render-a-simple-class-diagram-with-static-method.mmd (frontmatter removed)"
+  ],
+  "description": "Generalization relationship (Class01 <|-- AveryLongClass) plus a static method declared with the `$` suffix, rendered with `htmlLabels: false` in config to confirm the static-method marker renders correctly without HTML labels.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/6-1-should-render-a-simple-class-diagram-with-static-method-without-htmllabels.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

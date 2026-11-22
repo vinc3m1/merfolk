@@ -1,0 +1,9 @@
+{
+  "description": "A Person entity relates to four differently-aliased \"Customer Account\" variants, each via a relationship whose label contains a progressively longer chain of <br /> / <br/> line-break tags (one, two, three, and five breaks), testing multi-line relationship label rendering at increasing label heights.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/nightly-check/should-render-relationship-labels-with-line-breaks.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

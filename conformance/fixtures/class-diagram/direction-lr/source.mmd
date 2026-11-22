@@ -1,0 +1,9 @@
+classDiagram
+    direction LR
+    class Order {
+        +id
+        +total()
+    }
+    Customer "1" --> "*" Order : places
+    Order *-- LineItem
+    LineItem --> Product

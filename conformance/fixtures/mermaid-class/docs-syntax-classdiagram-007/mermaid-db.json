@@ -1,0 +1,35 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Animal Class!",
+      "label": "Animal Class!",
+      "text": "Animal Class!",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Car Class",
+      "label": "Car Class",
+      "text": "Car Class",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": [
+    {
+      "id1": "Animal Class!",
+      "id2": "Car Class",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    }
+  ]
+}

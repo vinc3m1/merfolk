@@ -1,0 +1,9 @@
+{
+  "description": "Four `actor`-keyword participants (actor, boundary, control, database stereotypes) each aliased via the external `as` keyword rather than an inline alias field, chained through a full request/response round trip.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-actors-with-stereotypes-and-aliases.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

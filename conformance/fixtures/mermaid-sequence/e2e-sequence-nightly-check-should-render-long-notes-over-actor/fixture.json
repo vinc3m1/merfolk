@@ -1,0 +1,9 @@
+{
+  "description": "No-frontmatter sequence diagram between two plain actors with a very long `Note over` text spanning a single actor, checking that long note content wraps/sizes correctly for the default actor shape.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-long-notes-over-actor.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

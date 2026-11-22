@@ -1,0 +1,42 @@
+{
+  "classDefs": [
+    {
+      "id": "exampleStyleClass",
+      "styles": [
+        "fill:#fff",
+        "color: blue"
+      ],
+      "textStyles": [
+        "fill: blue"
+      ]
+    }
+  ],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [],
+  "nodes": [
+    {
+      "cssClasses": [
+        "exampleStyleClass",
+        "statediagram-state"
+      ],
+      "cssStyles": [
+        "fill:#636",
+        "border:1px solid red",
+        "color:white"
+      ],
+      "id": "AState",
+      "label": "Should NOT be white",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "exampleStyleClass",
+        "statediagram-state"
+      ],
+      "id": "BState",
+      "label": "BState",
+      "shape": "rect"
+    }
+  ]
+}

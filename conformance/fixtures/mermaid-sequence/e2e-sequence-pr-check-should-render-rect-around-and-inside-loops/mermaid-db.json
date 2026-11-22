@@ -1,0 +1,114 @@
+{
+  "actors": [
+    {
+      "description": "A",
+      "id": "A",
+      "name": "A",
+      "type": "participant"
+    },
+    {
+      "description": "B",
+      "id": "B",
+      "name": "B",
+      "type": "participant"
+    },
+    {
+      "description": "C",
+      "id": "C",
+      "name": "C",
+      "type": "participant"
+    },
+    {
+      "description": "D",
+      "id": "D",
+      "name": "D",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "A",
+      "id": "0",
+      "message": "1",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "id": "1",
+      "message": "rgb(204, 0, 102)",
+      "type": "RECT_START"
+    },
+    {
+      "id": "2",
+      "message": "check C",
+      "type": "LOOP_START"
+    },
+    {
+      "from": "C",
+      "id": "3",
+      "message": "Every 10 seconds",
+      "to": "C",
+      "type": "SOLID"
+    },
+    {
+      "id": "4",
+      "message": "",
+      "type": "LOOP_END"
+    },
+    {
+      "id": "5",
+      "message": "",
+      "type": "RECT_END"
+    },
+    {
+      "from": "A",
+      "id": "6",
+      "message": "2",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "id": "7",
+      "message": "check D",
+      "type": "LOOP_START"
+    },
+    {
+      "from": "C",
+      "id": "8",
+      "message": "3",
+      "to": "D",
+      "type": "SOLID"
+    },
+    {
+      "id": "9",
+      "message": "rgb(153, 153, 255)",
+      "type": "RECT_START"
+    },
+    {
+      "from": "D",
+      "id": "10",
+      "message": "5",
+      "to": "D",
+      "type": "DOTTED"
+    },
+    {
+      "from": "D",
+      "id": "11",
+      "message": "4",
+      "to": "C",
+      "type": "DOTTED_OPEN"
+    },
+    {
+      "id": "12",
+      "message": "",
+      "type": "RECT_END"
+    },
+    {
+      "id": "13",
+      "message": "",
+      "type": "LOOP_END"
+    }
+  ]
+}

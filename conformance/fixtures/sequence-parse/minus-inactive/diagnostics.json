@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1101",
+      "message": "'A' is not active, so it cannot be deactivated",
+      "range": {
+        "end": 29,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 18,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1101",
+      "message": "'A' is not active, so it cannot be deactivated",
+      "range": {
+        "end": 29,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 18,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

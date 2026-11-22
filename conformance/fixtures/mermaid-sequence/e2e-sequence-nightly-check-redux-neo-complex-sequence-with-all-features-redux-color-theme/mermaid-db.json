@@ -1,0 +1,208 @@
+{
+  "actors": [
+    {
+      "box": 0,
+      "description": "User",
+      "id": "User",
+      "name": "User",
+      "type": "actor"
+    },
+    {
+      "box": 0,
+      "description": "LoginUI",
+      "id": "LoginUI",
+      "name": "LoginUI",
+      "type": "boundary"
+    },
+    {
+      "box": 0,
+      "description": "AuthService",
+      "id": "AuthService",
+      "name": "AuthService",
+      "type": "control"
+    },
+    {
+      "box": 0,
+      "description": "UserDB",
+      "id": "UserDB",
+      "name": "UserDB",
+      "type": "database"
+    },
+    {
+      "box": 1,
+      "description": "Order",
+      "id": "Order",
+      "name": "Order",
+      "type": "entity"
+    },
+    {
+      "box": 1,
+      "description": "OrderQueue",
+      "id": "OrderQueue",
+      "name": "OrderQueue",
+      "type": "queue"
+    },
+    {
+      "box": 1,
+      "description": "AuditLogs",
+      "id": "AuditLogs",
+      "name": "AuditLogs",
+      "type": "collections"
+    }
+  ],
+  "boxes": [
+    {
+      "actorKeys": [
+        "User",
+        "LoginUI",
+        "AuthService",
+        "UserDB"
+      ],
+      "fill": "rgb(40,150,150)",
+      "name": "Authentication"
+    },
+    {
+      "actorKeys": [
+        "Order",
+        "OrderQueue",
+        "AuditLogs"
+      ],
+      "fill": "rgb(200,55,22)",
+      "name": "Order Processing"
+    }
+  ],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "User",
+      "id": "0",
+      "message": "Enter credentials",
+      "to": "LoginUI",
+      "type": "SOLID"
+    },
+    {
+      "from": "LoginUI",
+      "id": "1",
+      "message": "Validate",
+      "to": "AuthService",
+      "type": "SOLID"
+    },
+    {
+      "from": "AuthService",
+      "id": "2",
+      "message": "Query user",
+      "to": "UserDB",
+      "type": "SOLID"
+    },
+    {
+      "from": "UserDB",
+      "id": "3",
+      "message": "User data",
+      "to": "AuthService",
+      "type": "DOTTED"
+    },
+    {
+      "id": "4",
+      "message": "Valid credentials",
+      "type": "ALT_START"
+    },
+    {
+      "from": "AuthService",
+      "id": "5",
+      "message": "Success",
+      "to": "LoginUI",
+      "type": "DOTTED"
+    },
+    {
+      "from": "LoginUI",
+      "id": "6",
+      "message": "Welcome",
+      "to": "User",
+      "type": "DOTTED"
+    },
+    {
+      "id": "7",
+      "message": "Place order",
+      "type": "PAR_START"
+    },
+    {
+      "from": "User",
+      "id": "8",
+      "message": "New order",
+      "to": "Order",
+      "type": "SOLID"
+    },
+    {
+      "from": "Order",
+      "id": "9",
+      "message": "Process",
+      "to": "OrderQueue",
+      "type": "SOLID"
+    },
+    {
+      "id": "10",
+      "message": "",
+      "type": "PAR_AND"
+    },
+    {
+      "from": "Order",
+      "id": "11",
+      "message": "Record",
+      "to": "AuditLogs",
+      "type": "SOLID"
+    },
+    {
+      "id": "12",
+      "message": "",
+      "type": "PAR_END"
+    },
+    {
+      "id": "13",
+      "message": "Until confirmed",
+      "type": "LOOP_START"
+    },
+    {
+      "from": "OrderQueue",
+      "id": "14",
+      "message": "Update status",
+      "to": "Order",
+      "type": "SOLID"
+    },
+    {
+      "from": "Order",
+      "id": "15",
+      "message": "Notification",
+      "to": "User",
+      "type": "DOTTED"
+    },
+    {
+      "id": "16",
+      "message": "",
+      "type": "LOOP_END"
+    },
+    {
+      "id": "17",
+      "message": "Invalid credentials",
+      "type": "ALT_ELSE"
+    },
+    {
+      "from": "AuthService",
+      "id": "18",
+      "message": "Failure",
+      "to": "LoginUI",
+      "type": "DOTTED_CROSS"
+    },
+    {
+      "from": "LoginUI",
+      "id": "19",
+      "message": "Retry",
+      "to": "User",
+      "type": "DOTTED_CROSS"
+    },
+    {
+      "id": "20",
+      "message": "",
+      "type": "ALT_END"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "classDefs": [
+    {
+      "id": "pink",
+      "styles": [
+        "fill:#f9f"
+      ]
+    }
+  ],
+  "classes": [
+    {
+      "cssClasses": [
+        "default",
+        "pink"
+      ],
+      "id": "Class01",
+      "label": "Class01",
+      "styles": [
+        "fill:#f9f"
+      ],
+      "text": "Class01",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF3003",
+      "message": "More than 2 relationships",
+      "range": {
+        "end": 66,
+        "endColumn": 19,
+        "endLine": 4,
+        "start": 52,
+        "startColumn": 5,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF3003",
+      "message": "More than 2 relationships",
+      "range": {
+        "end": 66,
+        "endColumn": 19,
+        "endLine": 4,
+        "start": 52,
+        "startColumn": 5,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ]
+}

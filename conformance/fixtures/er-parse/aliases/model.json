@@ -1,0 +1,159 @@
+{
+  "model": {
+    "direction": "TB",
+    "entities": [
+      {
+        "alias": "Person",
+        "attributes": [
+          {
+            "name": "firstName",
+            "type": "string"
+          }
+        ],
+        "elementId": "node:p",
+        "name": "p",
+        "range": {
+          "end": 15,
+          "endColumn": 6,
+          "endLine": 2,
+          "start": 14,
+          "startColumn": 5,
+          "startLine": 2
+        }
+      },
+      {
+        "alias": "Customer Account",
+        "attributes": [
+          {
+            "keys": [
+              "PK"
+            ],
+            "name": "email",
+            "type": "string"
+          }
+        ],
+        "classes": [
+          "hot"
+        ],
+        "elementId": "node:a",
+        "name": "a",
+        "range": {
+          "end": 62,
+          "endColumn": 6,
+          "endLine": 5,
+          "start": 61,
+          "startColumn": 5,
+          "startLine": 5
+        }
+      },
+      {
+        "alias": "Q",
+        "attributes": [],
+        "elementId": "node:q",
+        "name": "q",
+        "range": {
+          "end": 169,
+          "endColumn": 6,
+          "endLine": 10,
+          "start": 168,
+          "startColumn": 5,
+          "startLine": 10
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "cardA": "ZERO_OR_ONE",
+        "cardB": "ONLY_ONE",
+        "elementId": "edge:p--a#0",
+        "entityA": "p",
+        "entityB": "a",
+        "identifying": true,
+        "range": {
+          "end": 141,
+          "endColumn": 21,
+          "endLine": 8,
+          "start": 125,
+          "startColumn": 5,
+          "startLine": 8
+        },
+        "role": "has"
+      }
+    ],
+    "type": "er"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 10,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 57,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 14,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 121,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 61,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 142,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 125,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 164,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 146,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 173,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 168,
+        "startColumn": 5,
+        "startLine": 10
+      }
+    }
+  ]
+}

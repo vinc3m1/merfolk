@@ -1,0 +1,11 @@
+{
+  "description": "33 composite states written inside each other, each with regions: every region is one level more, so the 33rd composite would be nested 65 deep, past maxSubgraphDepth 64. Strict mode stops at the limit (MF3007); lenient mode keeps the statements before, which have a scene (it was an internal error).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "mermaidException": "a host limit; Mermaid has none for nesting",
+  "provenance": "hand-written for merfolk, from a review finding",
+  "stages": [
+    "diagnostics",
+    "sceneDiagnostics"
+  ]
+}

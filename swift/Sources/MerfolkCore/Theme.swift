@@ -69,6 +69,13 @@ package enum Tokens {
     /// Cluster titles (Mermaid's `.cluster-label` rule).
     package static let titleColor = "titleColor"
 
+    /// A subgraph's fill in an entity relationship diagram: Mermaid's ER styles paint `.cluster rect`
+    /// with `clusterBkg`, and stamp no palette slot on clusters (its outline is ``nodeBorder``).
+    package static let clusterBkg = "clusterBkg"
+
+    /// The box behind a relationship label in an entity relationship diagram (`erEdgeLabelBackground`).
+    package static let erEdgeLabelBackground = "erEdgeLabelBackground"
+
     /// How many cluster colour slots the palettes hold (Mermaid's 12-colour `borderColorArray`).
     package static let clusterSlots = 12
 
@@ -316,6 +323,8 @@ package struct Theme: Hashable, Sendable {
             PaletteEntry(Tokens.edgeLabelBackground, Rgba(0xcc, 0xcc, 0xcc, 0xff)), // hsl(-120, 0%, 80%)
             PaletteEntry(Tokens.shadowColor, Rgba(0x00, 0x00, 0x00, 0x0f)), // black, flood-opacity 0.06
             PaletteEntry(Tokens.titleColor, Rgba(0x00, 0x00, 0x00, 0xff)), // #000000
+            PaletteEntry(Tokens.clusterBkg, Rgba(0xf9, 0xf9, 0xfb, 0xff)), // #F9F9FB
+            PaletteEntry(Tokens.erEdgeLabelBackground, Rgba(0xff, 0xff, 0xff, 0xff)), // #FFFFFF
             PaletteEntry(Tokens.clusterBorder(0), Rgba(0xe8, 0x79, 0xf9, 0xff)), // #E879F9
             PaletteEntry(Tokens.clusterBorder(1), Rgba(0x2d, 0xd4, 0xbf, 0xff)), // #2DD4BF
             PaletteEntry(Tokens.clusterBorder(2), Rgba(0xfb, 0x92, 0x3c, 0xff)), // #FB923C
@@ -350,6 +359,8 @@ package struct Theme: Hashable, Sendable {
             PaletteEntry(Tokens.edgeLabelBackground, Rgba(0x47, 0x49, 0x49, 0xff)), // hsl(180, 1.587%, 28.353%)
             PaletteEntry(Tokens.shadowColor, Rgba(0x00, 0x00, 0x00, 0x3d)), // merfolk: black at 24%
             PaletteEntry(Tokens.titleColor, Rgba(0xdf, 0xe0, 0xe0, 0xff)), // rgb(223, 223.67, 224)
+            PaletteEntry(Tokens.clusterBkg, Rgba(0x1e, 0x1a, 0x2e, 0xff)), // #1E1A2E
+            PaletteEntry(Tokens.erEdgeLabelBackground, Rgba(0x16, 0x14, 0x1f, 0xff)), // #16141F
             PaletteEntry(Tokens.clusterBorder(0), Rgba(0xe8, 0x79, 0xf9, 0xff)), // #E879F9
             PaletteEntry(Tokens.clusterBorder(1), Rgba(0x2d, 0xd4, 0xbf, 0xff)), // #2DD4BF
             PaletteEntry(Tokens.clusterBorder(2), Rgba(0xfb, 0x92, 0x3c, 0xff)), // #FB923C

@@ -1,0 +1,47 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "John",
+      "id": "John",
+      "name": "John",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "activate": true,
+      "from": "Alice",
+      "id": "0",
+      "message": "Hello John, how are you?",
+      "to": "John",
+      "type": "SOLID"
+    },
+    {
+      "from": "John",
+      "id": "1",
+      "message": "",
+      "type": "ACTIVE_START"
+    },
+    {
+      "from": "John",
+      "id": "2",
+      "message": "Great!",
+      "to": "Alice",
+      "type": "DOTTED"
+    },
+    {
+      "from": "John",
+      "id": "3",
+      "message": "",
+      "type": "ACTIVE_END"
+    }
+  ]
+}

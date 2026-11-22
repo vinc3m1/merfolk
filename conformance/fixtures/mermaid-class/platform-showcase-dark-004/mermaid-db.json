@@ -1,0 +1,176 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Animal",
+      "label": "Animal",
+      "members": [
+        {
+          "classifier": "",
+          "id": "int age",
+          "memberType": "attribute",
+          "text": "\\+int age",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "String gender",
+          "memberType": "attribute",
+          "text": "\\+String gender",
+          "visibility": "+"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "isMammal",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+isMammal()",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "mate",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+mate()",
+          "visibility": "+"
+        }
+      ],
+      "text": "Animal",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Duck",
+      "label": "Duck",
+      "members": [
+        {
+          "classifier": "",
+          "id": "String beakColor",
+          "memberType": "attribute",
+          "text": "\\+String beakColor",
+          "visibility": "+"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "swim",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+swim()",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "quack",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+quack()",
+          "visibility": "+"
+        }
+      ],
+      "text": "Duck",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Fish",
+      "label": "Fish",
+      "members": [
+        {
+          "classifier": "",
+          "id": "int sizeInFeet",
+          "memberType": "attribute",
+          "text": "\\-int sizeInFeet",
+          "visibility": "-"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "canEat",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\-canEat()",
+          "visibility": "-"
+        }
+      ],
+      "text": "Fish",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Zebra",
+      "label": "Zebra",
+      "members": [
+        {
+          "classifier": "",
+          "id": "bool is_wild",
+          "memberType": "attribute",
+          "text": "\\+bool is_wild",
+          "visibility": "+"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "run",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+run()",
+          "visibility": "+"
+        }
+      ],
+      "text": "Zebra",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": [
+    {
+      "id1": "Animal",
+      "id2": "Duck",
+      "lineType": "LINE",
+      "relationTitle1": "1",
+      "relationTitle2": "none",
+      "type1": "EXTENSION",
+      "type2": "none"
+    },
+    {
+      "id1": "Animal",
+      "id2": "Fish",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "EXTENSION",
+      "type2": "none"
+    },
+    {
+      "id1": "Animal",
+      "id2": "Zebra",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "DEPENDENCY",
+      "type2": "AGGREGATION"
+    }
+  ]
+}

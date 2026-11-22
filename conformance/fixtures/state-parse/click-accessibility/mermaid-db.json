@@ -1,0 +1,49 @@
+{
+  "accDescr": "A description\nover lines",
+  "accTitle": "The title",
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "B",
+      "id": "edge0",
+      "label": "",
+      "start": "A"
+    }
+  ],
+  "links": [
+    {
+      "id": "A",
+      "tooltip": "\"Go\"",
+      "url": "\"https://example.com\""
+    },
+    {
+      "id": "B",
+      "tooltip": "",
+      "url": "\"https://example.org\""
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "A",
+      "label": "A",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "B",
+      "label": "B",
+      "shape": "rect"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "actors": [
+    {
+      "description": "A",
+      "id": "A",
+      "name": "A",
+      "type": "actor"
+    },
+    {
+      "description": "B",
+      "id": "B",
+      "name": "B",
+      "type": "boundary"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "A",
+      "id": "0",
+      "message": "Note left of 0",
+      "placement": "LEFTOF",
+      "to": "A",
+      "type": "NOTE"
+    },
+    {
+      "from": "A",
+      "id": "1",
+      "message": "Note right of 1",
+      "placement": "RIGHTOF",
+      "to": "A",
+      "type": "NOTE"
+    },
+    {
+      "from": "A",
+      "id": "2",
+      "message": "Note over 2",
+      "placement": "OVER",
+      "to": "A",
+      "type": "NOTE"
+    },
+    {
+      "from": "A",
+      "id": "3",
+      "message": "Message with notes",
+      "to": "B",
+      "type": "SOLID"
+    }
+  ]
+}

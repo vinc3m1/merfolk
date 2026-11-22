@@ -1,0 +1,13 @@
+{
+  "description": "Two names that differ only in Unicode normalization (precomposed and decomposed) are two classes and two namespaces, as Mermaid and Kotlin compare strings by UTF-16 units; Swift must not merge them.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "scene"
+  ]
+}

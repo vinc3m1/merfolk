@@ -1,0 +1,12 @@
+{
+  "description": "An empty namespace: Mermaid's grammar wants a class in it; lenient mode keeps it.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

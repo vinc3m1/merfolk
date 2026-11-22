@@ -1,0 +1,15 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram/nightly-check/a-state-with-a-note-neo-look-neo-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram/nightly-check/a-state-with-a-note-neo-look-redux-dark-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram/nightly-check/a-state-with-a-note-neo-look-redux-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/platform/dev-diagrams/diagrams/state-diagram/10-state-with-a-note.mmd"
+  ],
+  "description": "Legacy stateDiagram (v1) syntax covering a single state with a `note right of` annotation spanning two lines, rendered under the \"neo\" look with the \"neo-dark\" theme and the courier font family.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram/nightly-check/a-state-with-a-note-neo-look-neo-dark-theme.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

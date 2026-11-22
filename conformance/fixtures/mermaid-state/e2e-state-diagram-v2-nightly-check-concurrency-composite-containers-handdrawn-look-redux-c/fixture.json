@@ -1,0 +1,16 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/concurrency-composite-containers-handdrawn-look-redux-dark-color-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/concurrency-composite-containers-redux-color-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/concurrency-composite-containers-redux-dark-color-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/concurrency-composite-containers-redux-dark-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/concurrency-composite-containers-redux-theme.mmd (frontmatter removed)"
+  ],
+  "description": "State diagram composite-container colouring under the handDrawn look (roughjs shapes, not rects — a separate style codepath from the classic look): three concurrency regions (NumLock/CapsLock/ScrollLock) in one composite state.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/concurrency-composite-containers-handdrawn-look-redux-color-theme.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

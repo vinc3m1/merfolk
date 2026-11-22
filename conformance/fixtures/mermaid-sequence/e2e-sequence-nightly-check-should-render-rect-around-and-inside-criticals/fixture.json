@@ -1,0 +1,9 @@
+{
+  "description": "No-frontmatter sequence diagram nesting `rect` background blocks both around and inside a `critical`/`option` block: an outer rect wraps the whole critical fragment, and a second rect is nested inside the `option` branch, checking that rect coloring composes correctly with critical fragment nesting.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-rect-around-and-inside-criticals.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

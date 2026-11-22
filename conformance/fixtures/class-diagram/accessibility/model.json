@@ -1,0 +1,107 @@
+{
+  "model": {
+    "accDescr": "A person owns\nany number of pets",
+    "accTitle": "Pets and owners",
+    "classes": [
+      {
+        "elementId": "class:Person",
+        "id": "Person",
+        "label": "Person",
+        "range": {
+          "end": 123,
+          "endColumn": 11,
+          "endLine": 7,
+          "start": 117,
+          "startColumn": 5,
+          "startLine": 7
+        }
+      },
+      {
+        "elementId": "class:Pet",
+        "id": "Pet",
+        "label": "Pet",
+        "range": {
+          "end": 139,
+          "endColumn": 27,
+          "endLine": 7,
+          "start": 136,
+          "startColumn": 24,
+          "startLine": 7
+        }
+      }
+    ],
+    "direction": "TB",
+    "relations": [
+      {
+        "cardinality1": "1",
+        "cardinality2": "*",
+        "elementId": "edge:Person->Pet#0",
+        "id1": "Person",
+        "id2": "Pet",
+        "label": "owns",
+        "line": "solid",
+        "range": {
+          "end": 146,
+          "endColumn": 34,
+          "endLine": 7,
+          "start": 117,
+          "startColumn": 5,
+          "startLine": 7
+        },
+        "type1": "AGGREGATION",
+        "type2": "none"
+      }
+    ],
+    "type": "class"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 43,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 17,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 113,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 66,
+        "startColumn": 9,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 147,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 117,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    }
+  ]
+}

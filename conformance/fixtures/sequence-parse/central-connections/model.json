@@ -1,0 +1,239 @@
+{
+  "model": {
+    "events": [
+      {
+        "activate": true,
+        "centralConnection": "CENTRAL_CONNECTION",
+        "elementId": "message:0",
+        "from": "A",
+        "index": 0,
+        "kind": "SOLID",
+        "range": {
+          "end": 41,
+          "endColumn": 1,
+          "endLine": 3,
+          "start": 18,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "text": "to the centre",
+        "to": "B"
+      },
+      {
+        "from": "B",
+        "index": 1,
+        "kind": "CENTRAL_CONNECTION",
+        "range": {
+          "end": 41,
+          "endColumn": 1,
+          "endLine": 3,
+          "start": 18,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "text": ""
+      },
+      {
+        "centralConnection": "CENTRAL_CONNECTION_REVERSE",
+        "elementId": "message:2",
+        "from": "A",
+        "index": 2,
+        "kind": "SOLID",
+        "range": {
+          "end": 68,
+          "endColumn": 1,
+          "endLine": 4,
+          "start": 43,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "text": "from the centre",
+        "to": "B"
+      },
+      {
+        "from": "A",
+        "index": 3,
+        "kind": "CENTRAL_CONNECTION_REVERSE",
+        "range": {
+          "end": 68,
+          "endColumn": 1,
+          "endLine": 4,
+          "start": 43,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "text": ""
+      },
+      {
+        "activate": true,
+        "centralConnection": "CENTRAL_CONNECTION_DUAL",
+        "elementId": "message:4",
+        "from": "A",
+        "index": 4,
+        "kind": "SOLID",
+        "range": {
+          "end": 86,
+          "endColumn": 1,
+          "endLine": 5,
+          "start": 70,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "text": "both",
+        "to": "B"
+      },
+      {
+        "from": "B",
+        "index": 5,
+        "kind": "CENTRAL_CONNECTION",
+        "range": {
+          "end": 86,
+          "endColumn": 1,
+          "endLine": 5,
+          "start": 70,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "text": ""
+      },
+      {
+        "from": "A",
+        "index": 6,
+        "kind": "CENTRAL_CONNECTION_REVERSE",
+        "range": {
+          "end": 86,
+          "endColumn": 1,
+          "endLine": 5,
+          "start": 70,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "text": ""
+      },
+      {
+        "centralConnection": "CENTRAL_CONNECTION_REVERSE",
+        "elementId": "message:7",
+        "from": "B",
+        "index": 7,
+        "kind": "DOTTED",
+        "range": {
+          "end": 103,
+          "endColumn": 1,
+          "endLine": 6,
+          "start": 88,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "text": "back",
+        "to": "A"
+      },
+      {
+        "from": "B",
+        "index": 8,
+        "kind": "CENTRAL_CONNECTION_REVERSE",
+        "range": {
+          "end": 103,
+          "endColumn": 1,
+          "endLine": 6,
+          "start": 88,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "text": ""
+      }
+    ],
+    "participants": [
+      {
+        "elementId": "participant:A",
+        "id": "A",
+        "label": "A",
+        "range": {
+          "end": 41,
+          "endColumn": 1,
+          "endLine": 3,
+          "start": 18,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "type": "participant"
+      },
+      {
+        "elementId": "participant:B",
+        "id": "B",
+        "label": "B",
+        "range": {
+          "end": 41,
+          "endColumn": 1,
+          "endLine": 3,
+          "start": 18,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "type": "participant"
+      }
+    ],
+    "type": "sequence"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 41,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 18,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 68,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 43,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 86,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 70,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 103,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 88,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    }
+  ]
+}

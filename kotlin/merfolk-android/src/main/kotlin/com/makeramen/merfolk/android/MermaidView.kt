@@ -23,6 +23,7 @@ import android.view.ScaleGestureDetector
 import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.ViewTreeObserver
 import android.view.accessibility.AccessibilityEvent
 import android.view.animation.DecelerateInterpolator
 import android.widget.EdgeEffect
@@ -357,10 +358,12 @@ public class MermaidView @JvmOverloads constructor(
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        viewTreeObserver.addOnScrollChangedListener(scrollListener)
         submit()
     }
 
     override fun onDetachedFromWindow() {
+        viewTreeObserver.removeOnScrollChangedListener(scrollListener)
         // Cancelling stops the core at its next check; the newest request renders on re-attach.
         job?.cancel()
         job = null
@@ -446,11 +449,35 @@ public class MermaidView @JvmOverloads constructor(
                     scale(fit.scale, fit.scale)
                     renderer.draw(this, d, style, dark)
                 }
+                drawStickyHeader(this, d, fit, dark)
             }
         } else {
             val s = state
             if (s is MermaidState.Failed) drawError(canvas, s, dark)
         }
+    }
+
+    /**
+     * A sequence diagram's participant row, pinned to the top of what shows once the diagram has
+     * scrolled up past it: panned inside the view, or with the view scrolled partly out of a
+     * scrolling parent. It moves sideways with the diagram.
+     */
+    private fun drawStickyHeader(canvas: Canvas, d: MermaidDiagram, fit: DiagramFit, dark: Boolean) {
+        if (!d.hasStickyHeader) return
+        // The top of what shows, in content-box pixels: past the padding, and past what a scrolling
+        // parent has moved out of sight.
+        var visibleTop = 0f
+        if (getLocalVisibleRect(visibleRect) && visibleRect.top - paddingTop > visibleTop) visibleTop = (visibleRect.top - paddingTop).toFloat()
+        canvas.withTranslation(paddingLeft.toFloat(), paddingTop.toFloat()) {
+            renderer.drawStickyHeader(this, d, style, dark, fit, visibleTop, contentWidth().toFloat())
+        }
+    }
+
+    private val visibleRect = Rect()
+
+    /** Redraws the pinned header when a scrolling parent moves the view. */
+    private val scrollListener = ViewTreeObserver.OnScrollChangedListener {
+        if (diagram?.hasStickyHeader == true) invalidate()
     }
 
     override fun draw(canvas: Canvas) {

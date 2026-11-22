@@ -1,0 +1,11 @@
+{
+  "description": "Descriptions: the first replaces the id as label, more make a titled box; state \\\"x\\\" as y:z; a composite titled by its description.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

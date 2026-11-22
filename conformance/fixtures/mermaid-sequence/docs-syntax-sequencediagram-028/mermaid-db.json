@@ -1,0 +1,69 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    },
+    {
+      "description": "John",
+      "id": "John",
+      "name": "John",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": "Alice to Bob",
+      "type": "PAR_START"
+    },
+    {
+      "from": "Alice",
+      "id": "1",
+      "message": "Hello guys!",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "id": "2",
+      "message": "Alice to John",
+      "type": "PAR_AND"
+    },
+    {
+      "from": "Alice",
+      "id": "3",
+      "message": "Hello guys!",
+      "to": "John",
+      "type": "SOLID"
+    },
+    {
+      "id": "4",
+      "message": "",
+      "type": "PAR_END"
+    },
+    {
+      "from": "Bob",
+      "id": "5",
+      "message": "Hi Alice!",
+      "to": "Alice",
+      "type": "DOTTED"
+    },
+    {
+      "from": "John",
+      "id": "6",
+      "message": "Hi Alice!",
+      "to": "Alice",
+      "type": "DOTTED"
+    }
+  ]
+}

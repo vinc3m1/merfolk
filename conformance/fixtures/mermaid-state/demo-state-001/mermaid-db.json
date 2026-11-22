@@ -1,0 +1,37 @@
+{
+  "accDescr": "This is an accessible description",
+  "accTitle": "This is the accessible title",
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State2",
+      "id": "edge0",
+      "label": "",
+      "start": "State1"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "State1",
+      "label": "State1",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "State2",
+      "label": "State2",
+      "shape": "rect"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "description": "Autonumbering enabled purely through the `showSequenceNumbers: true` config option (no `autonumber` keyword in the diagram source), combined with a custom `actorMargin` -- contrast with the sibling variant that uses the `autonumber` keyword instead.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-autonumber-when-configured-with-such.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

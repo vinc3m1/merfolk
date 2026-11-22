@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF3009",
+      "message": "More than 2 messages",
+      "range": {
+        "end": 55,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 40,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF3009",
+      "message": "More than 2 messages",
+      "range": {
+        "end": 55,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 40,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ]
+}

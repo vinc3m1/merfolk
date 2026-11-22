@@ -1,0 +1,108 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    },
+    {
+      "description": "Charlie",
+      "id": "Charlie",
+      "name": "Charlie",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": {
+        "visible": true
+      },
+      "type": "AUTONUMBER"
+    },
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "Alice",
+      "id": "1",
+      "message": "Solid arrow with circle at destination",
+      "to": "Alice",
+      "type": "SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "2",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "Bob",
+      "id": "3",
+      "message": "Dotted arrow with circle at destination",
+      "to": "Bob",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Bob",
+      "id": "4",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "Charlie",
+      "id": "5",
+      "message": "Open arrow with circle at destination",
+      "to": "Charlie",
+      "type": "SOLID_OPEN"
+    },
+    {
+      "from": "Charlie",
+      "id": "6",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "Alice",
+      "id": "7",
+      "message": "Cross arrow with circle at destination",
+      "to": "Alice",
+      "type": "DOTTED_CROSS"
+    },
+    {
+      "from": "Alice",
+      "id": "8",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "Bob",
+      "id": "9",
+      "message": "Close arrow with circle at destination",
+      "to": "Bob",
+      "type": "DOTTED_POINT"
+    },
+    {
+      "from": "Bob",
+      "id": "10",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    }
+  ]
+}

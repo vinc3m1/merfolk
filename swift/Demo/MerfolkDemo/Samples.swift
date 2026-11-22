@@ -121,6 +121,54 @@ enum Samples {
         ),
     ]
 
+    /// State diagrams: composite states with concurrent regions, a note and labelled transitions; and a
+    /// left-to-right one with a fork, a join, a choice and a classDef, which runs down on a phone. The
+    /// Android demo's `states`; kept out of `all` so the long list's rows stay as the UI tests expect.
+    static let states: [Sample] = [
+        Sample(
+            id: "state", title: "State diagram: composite states, regions, a note",
+            source: """
+                stateDiagram-v2
+                  [*] --> A
+                  A : Idle
+                  A --> Working : start
+                  state Working {
+                    [*] --> Fetching
+                    Fetching --> Parsing : data
+                    --
+                    [*] --> Logging
+                  }
+                  Working --> Done : finish
+                  Working --> A : cancel
+                  note right of Done : All work saved
+                  Done --> [*]
+                """
+        ),
+        Sample(
+            id: "stateLr", title: "State diagram: fork, join and choice, left to right",
+            source: """
+                stateDiagram-v2
+                  direction LR
+                  [*] --> A
+                  A : Order
+                  state split <<fork>>
+                  A --> split
+                  split --> Pack
+                  split --> Bill
+                  state merge <<join>>
+                  Pack --> merge
+                  Bill --> merge
+                  state paid <<choice>>
+                  merge --> paid
+                  paid --> Ship : paid
+                  paid --> Cancel : refused
+                  classDef warn fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+                  class Cancel warn
+                  Ship --> [*]
+                """
+        ),
+    ]
+
     /// A long left-to-right pipeline, far wider than a phone: adapted to the width (the default) it
     /// runs down and reads without panning; as authored it rests at a readable size and pans
     /// sideways. Not in `all`; shown after it, as in the Android demo.
@@ -157,17 +205,175 @@ enum Samples {
             """
     )
 
+    /// Entity relationship diagrams: attribute tables with keys and comments, every kind of crow's
+    /// foot, a self-relationship, aliases, a subgraph and a class. Shown after `wide`, as in the
+    /// Android demo; not in `all`, which the long list's rows and the UI tests index.
+    static let er: [Sample] = [
+        Sample(
+            id: "er", title: "Entity relationship: a shop's tables",
+            source: """
+                erDiagram
+                  CUSTOMER ||--o{ ORDER : places
+                  CUSTOMER {
+                    string id PK
+                    string name
+                    string email UK "used to sign in"
+                  }
+                  ORDER ||--|{ LINE-ITEM : contains
+                  ORDER {
+                    int number PK
+                    string customerId FK
+                    date placed
+                  }
+                  LINE-ITEM }o--|| PRODUCT : "refers to"
+                  LINE-ITEM {
+                    string sku FK
+                    int quantity
+                  }
+                  PRODUCT {
+                    string sku PK
+                    List~string~ tags
+                  }
+                """
+        ),
+        Sample(
+            id: "er-org", title: "Entity relationship: left to right, a self-relationship and a subgraph",
+            source: """
+                erDiagram
+                  direction LR
+                  emp[Employee] {
+                    int id PK
+                    int managerId FK
+                  }
+                  emp |o--o{ emp : manages
+                  emp }|..|| dept : "works in"
+                  subgraph org [Organisation]
+                    dept[Department]
+                    team[Team]
+                    dept ||--o{ team : has
+                  end
+                  classDef warm fill:#fff7ed,stroke:#ea580c,color:#7c2d12
+                  class dept warm
+                """
+        ),
+    ]
+
     /// What the Stream button types out: `streaming`, or `broken` with `-streamSample broken`.
     static var streamed: Sample {
-        DemoSettings.streamSample == "broken" ? Sample(id: "stream", title: "Streaming: not a flowchart", source: broken.source + "\n") : streaming
+        DemoSettings.streamSample == "broken" ? Sample(id: "stream", title: "Streaming: not a diagram merfolk draws", source: broken.source + "\n") : streaming
     }
 
+    /// Sequence diagrams, as in the Android demo: a conversation with every kind of statement, taller
+    /// than a phone's screen so the participant row stays pinned while it scrolls (the Transcript switch
+    /// lists the messages instead), and the participant types in boxes.
+    static let sequence: [Sample] = [
+        Sample(
+            id: "sequence", title: "Sequence: a checkout, with blocks, notes and activations",
+            source: """
+                sequenceDiagram
+                  autonumber
+                  actor C as Customer
+                  participant W as Web shop
+                  participant P as Payments
+                  participant S as Warehouse
+                  C->>+W: Check out the basket
+                  W->>+P: Authorise the card
+                  P-->>-W: Authorised
+                  Note over W,P: The card is charged only when the order ships
+                  alt everything in stock
+                    W->>S: Reserve the items
+                    S-->>W: Reserved
+                    W-->>C: Order confirmed
+                  else something is missing
+                    W-->>C: Sorry, one item is out of stock
+                  end
+                  loop until delivered
+                    S->>S: Track the parcel
+                  end
+                  S-)C: Delivered
+                  W-->>-C: Receipt
+                """
+        ),
+        Sample(
+            id: "sequence-types", title: "Sequence: participant types in boxes",
+            source: """
+                sequenceDiagram
+                  box Aqua Front end
+                    actor U as User
+                    participant App@{ "type": "boundary" }
+                  end
+                  box rgb(255, 240, 220) Back end
+                    participant API@{ "type": "control" }
+                    participant DB@{ "type": "database" }
+                    participant Q@{ "type": "queue" }
+                  end
+                  U->>App: Tap "Save"
+                  App->>API: PUT /notes/42
+                  API->>DB: UPDATE notes
+                  API--)Q: note.saved
+                  API-->>App: 200 OK
+                """
+        ),
+    ]
+
     /// A source with an error, for the failed state.
-    static let broken = Sample(id: "broken", title: "Failed state: not a flowchart", source: "sequenceDiagram\n  Alice->>Bob: Hi")
+    static let broken = Sample(id: "broken", title: "Failed state: not a diagram merfolk draws", source: "pie title Pets\n  \"Dogs\" : 386\n  \"Cats\" : 85")
+
+    /// Class diagrams: classes with members and methods, generics, annotations, every relation marker,
+    /// cardinalities, a namespace, a note and a lollipop interface. The Android demo's `classes`; not in
+    /// `all`, which the long list's rows and the UI tests index.
+    static let classes: [Sample] = [
+        Sample(
+            id: "classes", title: "Class diagram: members, generics, relations and a namespace",
+            source: """
+                classDiagram
+                  namespace Shapes {
+                    class Shape {
+                      <<interface>>
+                      +area() double
+                      +name String
+                    }
+                    class Circle {
+                      -double radius
+                      +area() double
+                    }
+                  }
+                  class Square~T~ {
+                    -List~T~ points$
+                    +add(T point) bool*
+                  }
+                  Shape <|.. Circle : implements
+                  Shape <|.. Square
+                  Canvas "1" *-- "many" Shape : draws
+                  Canvas o-- Layer
+                  Canvas ..> Renderer : uses
+                  Renderer --() Drawable
+                  note for Canvas "Owns every shape\\nit draws"
+                """
+        ),
+        Sample(
+            id: "classes-lr", title: "Class diagram left to right: a domain model",
+            source: """
+                classDiagram
+                  direction LR
+                  Customer "1" --> "*" Order : places
+                  Order *-- "1..*" LineItem
+                  LineItem --> Product
+                  Order --> Payment
+                  class Payment {
+                    <<abstract>>
+                    +amount Money
+                    +pay()*
+                  }
+                  CardPayment --|> Payment
+                  Invoice ..> Order : bills
+                """
+        ),
+    ]
 
     /// Every sample the demo shows, or only `-sample <id>` when the app is launched with it.
     static var shown: [Sample] {
-        let everything = all + styled + [wide, broken]
+        let everything = all + styled + sequence + states + [wide] + classes + er + [broken]
         guard let only = DemoSettings.onlySample else { return everything }
         return everything.filter { $0.id == only }
     }

@@ -1,0 +1,15 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram/nightly-check/a-simple-state-diagram-neo-look-neo-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram/nightly-check/a-simple-state-diagram-neo-look-redux-dark-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram/nightly-check/a-simple-state-diagram-neo-look-redux-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/platform/dev-diagrams/diagrams/state-diagram/1-simple-state-diagram.mmd"
+  ],
+  "description": "Legacy stateDiagram (v1) syntax covering a minimal 2-state chain (State1), rendered under the \"neo\" look with the \"neo-dark\" theme and the courier font family.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram/nightly-check/a-simple-state-diagram-neo-look-neo-dark-theme.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "actors": [
+    {
+      "description": "boundary",
+      "id": "boundary",
+      "name": "boundary",
+      "type": "boundary"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "boundary",
+      "id": "0",
+      "message": "test",
+      "to": "boundary",
+      "type": "SOLID_OPEN"
+    }
+  ]
+}

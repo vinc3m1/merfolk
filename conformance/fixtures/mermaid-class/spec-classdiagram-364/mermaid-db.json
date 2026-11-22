@@ -1,0 +1,122 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "A1",
+      "label": "A1",
+      "members": [
+        {
+          "classifier": "",
+          "id": "foo : string",
+          "memberType": "attribute",
+          "text": "\\+foo : string",
+          "visibility": "+"
+        }
+      ],
+      "parent": "A",
+      "text": "A1",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "B1",
+      "label": "B1",
+      "members": [
+        {
+          "classifier": "",
+          "id": "foo : bool",
+          "memberType": "attribute",
+          "text": "\\+foo : bool",
+          "visibility": "+"
+        }
+      ],
+      "parent": "B",
+      "text": "B1",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "A2",
+      "label": "A2",
+      "members": [
+        {
+          "classifier": "",
+          "id": "bar : int",
+          "memberType": "attribute",
+          "text": "\\+bar : int",
+          "visibility": "+"
+        }
+      ],
+      "parent": "A",
+      "text": "A2",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "B2",
+      "label": "B2",
+      "members": [
+        {
+          "classifier": "",
+          "id": "bar : float",
+          "memberType": "attribute",
+          "text": "\\+bar : float",
+          "visibility": "+"
+        }
+      ],
+      "parent": "B",
+      "text": "B2",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "namespaces": [
+    {
+      "classes": [
+        "A1",
+        "A2"
+      ],
+      "explicit": true,
+      "id": "A",
+      "label": "A"
+    },
+    {
+      "classes": [
+        "B1",
+        "B2"
+      ],
+      "explicit": true,
+      "id": "B",
+      "label": "B"
+    }
+  ],
+  "relations": [
+    {
+      "id1": "A1",
+      "id2": "B1",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    },
+    {
+      "id1": "A2",
+      "id2": "B2",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    }
+  ]
+}

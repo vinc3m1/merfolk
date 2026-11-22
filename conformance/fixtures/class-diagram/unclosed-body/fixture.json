@@ -1,0 +1,12 @@
+{
+  "description": "A class body the input ends inside: an error in strict mode; lenient mode keeps its members.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Hand",
+      "label": "Hand",
+      "members": [
+        {
+          "classifier": "",
+          "id": "String beakColor",
+          "memberType": "attribute",
+          "text": "\\+String beakColor",
+          "visibility": "+"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "swim",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+swim()",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "quack",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+quack()",
+          "visibility": "+"
+        }
+      ],
+      "styles": [
+        "fill:#f9f",
+        "stroke:#29f",
+        "stroke-width:2px"
+      ],
+      "text": "Hand",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

@@ -1,0 +1,12 @@
+{
+  "description": "Mermaid's detector takes erDiagramX, but its lexer does not.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

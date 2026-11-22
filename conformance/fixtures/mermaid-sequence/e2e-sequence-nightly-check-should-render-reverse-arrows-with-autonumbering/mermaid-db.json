@@ -1,0 +1,117 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    },
+    {
+      "description": "Charlie",
+      "id": "Charlie",
+      "name": "Charlie",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": {
+        "visible": true
+      },
+      "type": "AUTONUMBER"
+    },
+    {
+      "from": "Bob",
+      "id": "1",
+      "message": "Solid top reverse left to right",
+      "to": "Alice",
+      "type": "SOLID_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "Alice",
+      "id": "2",
+      "message": "Solid top reverse right to left",
+      "to": "Bob",
+      "type": "SOLID_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "Bob",
+      "id": "3",
+      "message": "Solid bottom reverse left to right",
+      "to": "Alice",
+      "type": "SOLID_ARROW_BOTTOM_REVERSE"
+    },
+    {
+      "from": "Alice",
+      "id": "4",
+      "message": "Solid bottom reverse right to left",
+      "to": "Bob",
+      "type": "SOLID_ARROW_BOTTOM_REVERSE"
+    },
+    {
+      "from": "Bob",
+      "id": "5",
+      "message": "Stick top reverse left to right",
+      "to": "Alice",
+      "type": "STICK_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "Alice",
+      "id": "6",
+      "message": "Stick top reverse right to left",
+      "to": "Bob",
+      "type": "STICK_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "Bob",
+      "id": "7",
+      "message": "Stick bottom reverse left to right",
+      "to": "Alice",
+      "type": "STICK_ARROW_BOTTOM_REVERSE"
+    },
+    {
+      "from": "Alice",
+      "id": "8",
+      "message": "Stick bottom reverse right to left",
+      "to": "Bob",
+      "type": "STICK_ARROW_BOTTOM_REVERSE"
+    },
+    {
+      "from": "Bob",
+      "id": "9",
+      "message": "Dotted solid top reverse",
+      "to": "Alice",
+      "type": "SOLID_ARROW_TOP_REVERSE_DOTTED"
+    },
+    {
+      "from": "Alice",
+      "id": "10",
+      "message": "Dotted solid bottom reverse",
+      "to": "Bob",
+      "type": "SOLID_ARROW_BOTTOM_REVERSE_DOTTED"
+    },
+    {
+      "from": "Bob",
+      "id": "11",
+      "message": "Dotted stick top reverse",
+      "to": "Alice",
+      "type": "STICK_ARROW_TOP_REVERSE_DOTTED"
+    },
+    {
+      "from": "Alice",
+      "id": "12",
+      "message": "Dotted stick bottom reverse",
+      "to": "Bob",
+      "type": "STICK_ARROW_BOTTOM_REVERSE_DOTTED"
+    }
+  ]
+}

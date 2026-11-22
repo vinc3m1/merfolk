@@ -1,0 +1,19 @@
+{
+  "classes": [
+    {
+      "annotations": [
+        "interface"
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class1",
+      "label": "Class1",
+      "text": "Class1",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

@@ -1,0 +1,93 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "John",
+      "id": "John",
+      "name": "John",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "activate": true,
+      "from": "Alice",
+      "id": "0",
+      "message": "Hello",
+      "to": "John",
+      "type": "SOLID"
+    },
+    {
+      "from": "John",
+      "id": "1",
+      "message": "",
+      "type": "ACTIVE_START"
+    },
+    {
+      "activate": true,
+      "from": "Alice",
+      "id": "2",
+      "message": "Can you hear me?",
+      "to": "John",
+      "type": "SOLID"
+    },
+    {
+      "from": "John",
+      "id": "3",
+      "message": "",
+      "type": "ACTIVE_START"
+    },
+    {
+      "from": "John",
+      "id": "4",
+      "message": "Hi",
+      "to": "Alice",
+      "type": "DOTTED"
+    },
+    {
+      "from": "John",
+      "id": "5",
+      "message": "",
+      "type": "ACTIVE_END"
+    },
+    {
+      "from": "John",
+      "id": "6",
+      "message": "I hear you",
+      "to": "Alice",
+      "type": "DOTTED"
+    },
+    {
+      "from": "John",
+      "id": "7",
+      "message": "",
+      "type": "ACTIVE_END"
+    },
+    {
+      "from": "Alice",
+      "id": "8",
+      "message": "",
+      "type": "ACTIVE_START"
+    },
+    {
+      "from": "Alice",
+      "id": "9",
+      "message": "Ok",
+      "to": "John",
+      "type": "SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "10",
+      "message": "",
+      "type": "ACTIVE_END"
+    }
+  ]
+}

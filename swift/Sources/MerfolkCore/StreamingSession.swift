@@ -82,8 +82,8 @@ public struct StreamRequest: Sendable, CustomStringConvertible {
 ///   before the first incomplete one is drawn (`StatementSpan.complete`). The incomplete tail is dropped,
 ///   not guessed at, and so are its diagnostics.
 /// - **Nothing changed.** If the cut text equals the last request's, the step is ``StreamStep/unchanged``.
-///   Text appended with no `\n`, `\r` or `;`, and no character that could end an `end`, cannot complete
-///   a statement, so it is answered without parsing.
+///   Text appended with no `\n`, `\r`, `;` or `}`, and no character that could end an `end`, cannot
+///   complete a statement in any family, so it is answered without parsing.
 /// - **Subgraphs.** A `subgraph` line and the statements inside are drawn as they complete; the cluster
 ///   is drawn once its `end` is complete (until then the cut text has an unclosed subgraph, whose
 ///   warning is held back). Made-up `subGraph<n>` ids are numbered in closing order, which a stream
@@ -175,14 +175,14 @@ public final class StreamingSession {
         guard let model = parsed.model else { return .unchanged }
         var shown = model
         var held = false
-        if case .flowchart(let flowchart) = model {
+        if let direction = model.direction {
             if let d = heldDirection {
-                if d != flowchart.direction {
-                    shown = .flowchart(FlowchartModel(direction: d, nodes: flowchart.nodes, edges: flowchart.edges, clusters: flowchart.clusters))
+                if d != direction {
+                    shown = Families.withDirection(model, d)
                     held = true
                 }
             } else {
-                heldDirection = flowchart.direction
+                heldDirection = direction
             }
         }
         return emit(StreamRequest(text, false, parsed, shown, [], parsed.diagnostics, held))
@@ -210,13 +210,15 @@ public final class StreamingSession {
         return end
     }
 
-    /// True if a statement may have completed at or after `from`: `source` has a `\n`, `\r` or `;`
-    /// there, or a character that is not a word character right after `end` (an `end` statement needs
-    /// no separator: it is complete once the character after it is in the source).
+    /// True if a statement may have completed at or after `from`: `source` has a `\n`, `\r`, `;` or
+    /// `}` there (a `}` closes a class body, a composite state or an entity's attributes), or a
+    /// character that is not a word character right after `end` (an `end` statement, in flowcharts
+    /// and sequence diagrams, needs no separator: it is complete once the character after it is in
+    /// the source).
     static func mayComplete(_ source: [UInt16], _ from: Int) -> Bool {
         for i in stride(from: max(from, 0), to: source.count, by: 1) {
             let c = source[i]
-            if c == 0x0A || c == 0x0D || c == 0x3B { return true }
+            if c == 0x0A || c == 0x0D || c == 0x3B || c == 0x7D { return true }
             if i >= 3 && !CharClasses.isWord(c) && source[i - 3] == ch("e") && source[i - 2] == ch("n") && source[i - 1] == ch("d") {
                 return true
             }

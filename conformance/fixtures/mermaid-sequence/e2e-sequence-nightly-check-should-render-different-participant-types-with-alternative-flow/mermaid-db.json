@@ -1,0 +1,142 @@
+{
+  "actors": [
+    {
+      "description": "Client",
+      "id": "Client",
+      "name": "Client",
+      "type": "actor"
+    },
+    {
+      "description": "MobileApp",
+      "id": "MobileApp",
+      "name": "MobileApp",
+      "type": "participant"
+    },
+    {
+      "description": "CloudService",
+      "id": "CloudService",
+      "name": "CloudService",
+      "type": "boundary"
+    },
+    {
+      "description": "DataProcessor",
+      "id": "DataProcessor",
+      "name": "DataProcessor",
+      "type": "control"
+    },
+    {
+      "description": "Transaction",
+      "id": "Transaction",
+      "name": "Transaction",
+      "type": "entity"
+    },
+    {
+      "description": "TransactionsDB",
+      "id": "TransactionsDB",
+      "name": "TransactionsDB",
+      "type": "database"
+    },
+    {
+      "description": "EventBus",
+      "id": "EventBus",
+      "name": "EventBus",
+      "type": "queue"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Client",
+      "id": "0",
+      "message": "Initiate transaction",
+      "to": "MobileApp",
+      "type": "SOLID"
+    },
+    {
+      "from": "MobileApp",
+      "id": "1",
+      "message": "Authenticate",
+      "to": "CloudService",
+      "type": "SOLID"
+    },
+    {
+      "id": "2",
+      "message": "Authentication successful",
+      "type": "ALT_START"
+    },
+    {
+      "from": "CloudService",
+      "id": "3",
+      "message": "Auth token",
+      "to": "MobileApp",
+      "type": "DOTTED"
+    },
+    {
+      "from": "MobileApp",
+      "id": "4",
+      "message": "Process data",
+      "to": "DataProcessor",
+      "type": "SOLID"
+    },
+    {
+      "from": "DataProcessor",
+      "id": "5",
+      "message": "Create transaction",
+      "to": "Transaction",
+      "type": "SOLID"
+    },
+    {
+      "from": "Transaction",
+      "id": "6",
+      "message": "Save record",
+      "to": "TransactionsDB",
+      "type": "SOLID"
+    },
+    {
+      "from": "TransactionsDB",
+      "id": "7",
+      "message": "Confirmation",
+      "to": "Transaction",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Transaction",
+      "id": "8",
+      "message": "Publish event",
+      "to": "EventBus",
+      "type": "SOLID"
+    },
+    {
+      "from": "EventBus",
+      "id": "9",
+      "message": "Notification",
+      "to": "Client",
+      "type": "DOTTED"
+    },
+    {
+      "id": "10",
+      "message": "Authentication failed",
+      "type": "ALT_ELSE"
+    },
+    {
+      "from": "CloudService",
+      "id": "11",
+      "message": "Error",
+      "to": "MobileApp",
+      "type": "DOTTED"
+    },
+    {
+      "from": "MobileApp",
+      "id": "12",
+      "message": "Show error",
+      "to": "Client",
+      "type": "DOTTED"
+    },
+    {
+      "id": "13",
+      "message": "",
+      "type": "ALT_END"
+    }
+  ]
+}

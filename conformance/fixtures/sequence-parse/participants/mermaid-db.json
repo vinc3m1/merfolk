@@ -1,0 +1,52 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "A",
+      "name": "A",
+      "type": "participant"
+    },
+    {
+      "description": "Bob the builder",
+      "id": "B",
+      "name": "B",
+      "type": "actor",
+      "wrap": true
+    },
+    {
+      "description": "C",
+      "id": "C",
+      "name": "C",
+      "type": "database"
+    },
+    {
+      "description": "The queue",
+      "id": "D",
+      "name": "D",
+      "type": "queue"
+    },
+    {
+      "description": "Entity E",
+      "id": "E",
+      "name": "E",
+      "type": "entity"
+    },
+    {
+      "description": "f",
+      "id": "f",
+      "name": "f",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "A",
+      "id": "0",
+      "message": "hi",
+      "to": "f",
+      "type": "SOLID"
+    }
+  ]
+}

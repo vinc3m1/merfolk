@@ -1,0 +1,45 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "'||' is a keyword and cannot be an entity name",
+      "range": {
+        "end": 36,
+        "endColumn": 7,
+        "endLine": 3,
+        "start": 34,
+        "startColumn": 5,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Expected an alias after '[', found ']'",
+      "range": {
+        "end": 112,
+        "endColumn": 9,
+        "endLine": 8,
+        "start": 111,
+        "startColumn": 8,
+        "startLine": 8
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "'||' is a keyword and cannot be an entity name",
+      "range": {
+        "end": 36,
+        "endColumn": 7,
+        "endLine": 3,
+        "start": 34,
+        "startColumn": 5,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

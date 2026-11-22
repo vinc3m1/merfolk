@@ -1,0 +1,10 @@
+erDiagram
+    p[Person] {
+        string firstName
+    }
+    a["Customer Account"]:::hot {
+        string email PK
+    }
+    p ||--o| a : has
+    p["Someone else"]
+    q[Q]

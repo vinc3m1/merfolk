@@ -1,0 +1,77 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "CUSTOMER",
+      "labelType": "markdown",
+      "name": "CUSTOMER"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "u",
+      "labelType": "markdown",
+      "name": "u"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "ORDER",
+      "labelType": "markdown",
+      "name": "ORDER"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "PROJECT",
+      "labelType": "markdown",
+      "name": "PROJECT"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "TEAM_MEMBER",
+      "labelType": "markdown",
+      "name": "TEAM_MEMBER"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "CUSTOMER",
+      "entityB": "u",
+      "relType": "IDENTIFYING",
+      "roleA": "has"
+    },
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "u",
+      "entityB": "ORDER",
+      "relType": "IDENTIFYING",
+      "roleA": "places"
+    },
+    {
+      "cardA": "ZERO_OR_MORE",
+      "cardB": "MD_PARENT",
+      "entityA": "PROJECT",
+      "entityB": "TEAM_MEMBER",
+      "relType": "IDENTIFYING",
+      "roleA": "parent"
+    }
+  ]
+}

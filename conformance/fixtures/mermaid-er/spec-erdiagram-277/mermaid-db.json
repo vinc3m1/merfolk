@@ -1,0 +1,16 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "Bloƒƒrf",
+      "labelType": "markdown",
+      "name": "Bloƒƒrf"
+    }
+  ],
+  "relationships": []
+}

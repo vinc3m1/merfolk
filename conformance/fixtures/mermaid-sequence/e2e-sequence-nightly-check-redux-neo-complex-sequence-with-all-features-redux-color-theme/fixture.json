@@ -1,0 +1,14 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/redux-neo-complex-sequence-with-all-features-redux-dark-color-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/redux-neo-complex-sequence-with-all-features-redux-dark-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/redux-neo-complex-sequence-with-all-features-redux-theme.mmd (frontmatter removed)"
+  ],
+  "description": "Sequence diagram covering two boxed groups (Authentication/Order Processing) covering every participant type, an alt with a nested par and loop, and an actor, rendered under the \"neo\" look with the \"redux-color\" theme.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/redux-neo-complex-sequence-with-all-features-redux-color-theme.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

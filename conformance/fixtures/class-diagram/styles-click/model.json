@@ -1,0 +1,240 @@
+{
+  "model": {
+    "classDefs": [
+      {
+        "id": "someclass",
+        "styles": [
+          "fill:#f96,stroke:#333"
+        ],
+        "textStyles": []
+      },
+      {
+        "id": "green",
+        "styles": [
+          "fill:#9f6,color:#fff"
+        ],
+        "textStyles": [
+          "bgFill:#9f6,color:#fff"
+        ]
+      }
+    ],
+    "classes": [
+      {
+        "cssClasses": "default someclass clickable",
+        "elementId": "class:Animal",
+        "id": "Animal",
+        "label": "Animal",
+        "link": "https://example.com/animal",
+        "linkTarget": "_blank",
+        "range": {
+          "end": 29,
+          "endColumn": 17,
+          "endLine": 2,
+          "start": 23,
+          "startColumn": 11,
+          "startLine": 2
+        },
+        "styles": [
+          "fill:#f96",
+          "stroke:#333"
+        ],
+        "tooltip": "An animal"
+      },
+      {
+        "callback": "mineralClicked",
+        "callbackArgs": [
+          "a",
+          "1"
+        ],
+        "cssClasses": "default green clickable clickable",
+        "elementId": "class:Mineral",
+        "id": "Mineral",
+        "label": "Mineral",
+        "link": "https://example.com/mineral",
+        "linkTarget": "_blank",
+        "range": {
+          "end": 59,
+          "endColumn": 18,
+          "endLine": 3,
+          "start": 52,
+          "startColumn": 11,
+          "startLine": 3
+        },
+        "styles": [
+          "fill:#ccf",
+          "stroke:#f66",
+          "stroke-width:2px"
+        ],
+        "tooltip": "Rocks"
+      },
+      {
+        "callback": "plantCallback",
+        "callbackArgs": [
+          "Plant"
+        ],
+        "cssClasses": "default green clickable",
+        "elementId": "class:Plant",
+        "id": "Plant",
+        "label": "Plant",
+        "range": {
+          "end": 75,
+          "endColumn": 16,
+          "endLine": 4,
+          "start": 70,
+          "startColumn": 11,
+          "startLine": 4
+        },
+        "tooltip": "A plant"
+      }
+    ],
+    "direction": "TB",
+    "relations": [],
+    "type": "class"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 42,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 17,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 60,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 46,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 76,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 64,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 121,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 80,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 161,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 125,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 218,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 165,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 253,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 222,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 323,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 257,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 370,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 327,
+        "startColumn": 5,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 415,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 374,
+        "startColumn": 5,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 469,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 419,
+        "startColumn": 5,
+        "startLine": 12
+      }
+    }
+  ]
+}

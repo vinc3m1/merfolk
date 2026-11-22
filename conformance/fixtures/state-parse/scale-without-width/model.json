@@ -1,0 +1,105 @@
+{
+  "model": {
+    "direction": "TB",
+    "edges": [
+      {
+        "elementId": "edge:A->B#0",
+        "from": "A",
+        "id": "edge0",
+        "label": "",
+        "range": {
+          "end": 41,
+          "endColumn": 12,
+          "endLine": 3,
+          "start": 34,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "to": "B"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:A",
+        "id": "A",
+        "label": "A",
+        "parent": null,
+        "range": {
+          "end": 35,
+          "endColumn": 6,
+          "endLine": 3,
+          "start": 34,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "shape": "rect"
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "label": "B",
+        "parent": null,
+        "range": {
+          "end": 41,
+          "endColumn": 12,
+          "endLine": 3,
+          "start": 40,
+          "startColumn": 11,
+          "startLine": 3
+        },
+        "shape": "rect"
+      }
+    ],
+    "type": "state"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 29,
+        "endColumn": 14,
+        "endLine": 2,
+        "start": 20,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 30,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 29,
+        "startColumn": 14,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 42,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 34,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    }
+  ]
+}

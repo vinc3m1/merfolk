@@ -1,0 +1,43 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "CUSTOMER",
+      "labelType": "markdown",
+      "name": "CUSTOMER"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "DELIVERY-ADDRESS",
+      "labelType": "markdown",
+      "name": "DELIVERY-ADDRESS"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "0.1",
+      "labelType": "markdown",
+      "name": "0.1"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ONE_OR_MORE",
+      "cardB": "ONE_OR_MORE",
+      "entityA": "CUSTOMER",
+      "entityB": "DELIVERY-ADDRESS",
+      "relType": "NON_IDENTIFYING",
+      "roleA": "has"
+    }
+  ]
+}

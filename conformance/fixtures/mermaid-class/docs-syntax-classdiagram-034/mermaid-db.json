@@ -1,0 +1,28 @@
+{
+  "classDefs": [
+    {
+      "id": "someclass",
+      "styles": [
+        "fill:#f96"
+      ]
+    }
+  ],
+  "classes": [
+    {
+      "cssClasses": [
+        "default",
+        "someclass"
+      ],
+      "id": "Animal",
+      "label": "Animal",
+      "styles": [
+        "fill:#f96"
+      ],
+      "text": "Animal",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

@@ -1,0 +1,9 @@
+{
+  "description": "Class diagram demo page example, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 demos/classchart.html block 3",
+  "stages": [
+    "mermaidDb"
+  ]
+}

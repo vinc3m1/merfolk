@@ -1,0 +1,96 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    },
+    {
+      "description": "Charlie",
+      "id": "Charlie",
+      "name": "Charlie",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "centralConnection": 60,
+      "from": "Alice",
+      "id": "0",
+      "message": "Circle at source with solid arrow",
+      "to": "Alice",
+      "type": "SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "1",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "centralConnection": 60,
+      "from": "Bob",
+      "id": "2",
+      "message": "Circle at source with dotted arrow",
+      "to": "Bob",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Bob",
+      "id": "3",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "centralConnection": 60,
+      "from": "Charlie",
+      "id": "4",
+      "message": "Circle at source with open arrow",
+      "to": "Charlie",
+      "type": "SOLID_OPEN"
+    },
+    {
+      "from": "Charlie",
+      "id": "5",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "centralConnection": 60,
+      "from": "Alice",
+      "id": "6",
+      "message": "Circle at source with cross arrow",
+      "to": "Alice",
+      "type": "DOTTED_CROSS"
+    },
+    {
+      "from": "Alice",
+      "id": "7",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "centralConnection": 60,
+      "from": "Bob",
+      "id": "8",
+      "message": "Circle at source with close arrow",
+      "to": "Bob",
+      "type": "DOTTED_POINT"
+    },
+    {
+      "from": "Bob",
+      "id": "9",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "description": "Solid half-arrowhead pointing into the bottom half only (`-|/`), solid line, from Alice to John.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-solid-half-arrow-bottom.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

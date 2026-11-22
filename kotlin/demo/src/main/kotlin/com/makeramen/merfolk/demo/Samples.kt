@@ -116,6 +116,56 @@ object Samples {
     )
 
     /**
+     * State diagrams: composite states with concurrent regions, a note and labelled transitions; and a
+     * left-to-right one with a fork, a join, a choice and a classDef, which runs down on a phone. Not in
+     * [all], which the list screen's rows and the tests index.
+     */
+    val states: List<Sample> = listOf(
+        Sample(
+            "state", "State diagram: composite states, regions, a note",
+            """
+            stateDiagram-v2
+              [*] --> A
+              A : Idle
+              A --> Working : start
+              state Working {
+                [*] --> Fetching
+                Fetching --> Parsing : data
+                --
+                [*] --> Logging
+              }
+              Working --> Done : finish
+              Working --> A : cancel
+              note right of Done : All work saved
+              Done --> [*]
+            """.trimIndent(),
+        ),
+        Sample(
+            "stateLr", "State diagram: fork, join and choice, left to right",
+            """
+            stateDiagram-v2
+              direction LR
+              [*] --> A
+              A : Order
+              state split <<fork>>
+              A --> split
+              split --> Pack
+              split --> Bill
+              state merge <<join>>
+              Pack --> merge
+              Bill --> merge
+              state paid <<choice>>
+              merge --> paid
+              paid --> Ship : paid
+              paid --> Cancel : refused
+              classDef warn fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+              class Cancel warn
+              Ship --> [*]
+            """.trimIndent(),
+        ),
+    )
+
+    /**
      * A long left-to-right pipeline, far wider than a phone, as in the iOS demo: adapted to the width
      * (the default) it runs down and reads without panning; as authored it pans sideways. Not in
      * [all], which the list screen's rows and the tests index.
@@ -129,6 +179,115 @@ object Samples {
           C -->|no| G(Fix the comments) --> B
           F --> H((Done))
         """.trimIndent(),
+    )
+
+    /**
+     * Class diagrams: classes with members and methods, generics, annotations, every relation marker,
+     * cardinalities, a namespace, a note and a lollipop interface. Not in [all], which the list
+     * screen's rows and the tests index; shown after [wide], as in the iOS demo.
+     */
+    val classes: List<Sample> = listOf(
+        Sample(
+            "classes", "Class diagram: members, generics, relations and a namespace",
+            """
+            classDiagram
+              namespace Shapes {
+                class Shape {
+                  <<interface>>
+                  +area() double
+                  +name String
+                }
+                class Circle {
+                  -double radius
+                  +area() double
+                }
+              }
+              class Square~T~ {
+                -List~T~ points$
+                +add(T point) bool*
+              }
+              Shape <|.. Circle : implements
+              Shape <|.. Square
+              Canvas "1" *-- "many" Shape : draws
+              Canvas o-- Layer
+              Canvas ..> Renderer : uses
+              Renderer --() Drawable
+              note for Canvas "Owns every shape\nit draws"
+            """.trimIndent(),
+        ),
+        Sample(
+            "classes-lr", "Class diagram left to right: a domain model",
+            """
+            classDiagram
+              direction LR
+              Customer "1" --> "*" Order : places
+              Order *-- "1..*" LineItem
+              LineItem --> Product
+              Order --> Payment
+              class Payment {
+                <<abstract>>
+                +amount Money
+                +pay()*
+              }
+              CardPayment --|> Payment
+              Invoice ..> Order : bills
+            """.trimIndent(),
+        ),
+    )
+
+    /**
+     * Entity relationship diagrams: attribute tables with keys and comments, every kind of crow's
+     * foot, a self-relationship, aliases, a subgraph and a class. Shown after [wide]; not in [all],
+     * which the list screen's rows and the tests index.
+     */
+    val er: List<Sample> = listOf(
+        Sample(
+            "er", "Entity relationship: a shop's tables",
+            """
+            erDiagram
+              CUSTOMER ||--o{ ORDER : places
+              CUSTOMER {
+                string id PK
+                string name
+                string email UK "used to sign in"
+              }
+              ORDER ||--|{ LINE-ITEM : contains
+              ORDER {
+                int number PK
+                string customerId FK
+                date placed
+              }
+              LINE-ITEM }o--|| PRODUCT : "refers to"
+              LINE-ITEM {
+                string sku FK
+                int quantity
+              }
+              PRODUCT {
+                string sku PK
+                List~string~ tags
+              }
+            """.trimIndent(),
+        ),
+        Sample(
+            "er-org", "Entity relationship: left to right, a self-relationship and a subgraph",
+            """
+            erDiagram
+              direction LR
+              emp[Employee] {
+                int id PK
+                int managerId FK
+              }
+              emp |o--o{ emp : manages
+              emp }|..|| dept : "works in"
+              subgraph org [Organisation]
+                dept[Department]
+                team[Team]
+                dept ||--o{ team : has
+              end
+              classDef warm fill:#fff7ed,stroke:#ea580c,color:#7c2d12
+              class dept warm
+            """.trimIndent(),
+        ),
     )
 
     /** Typed out character by character by the demo's Stream button. */
@@ -145,8 +304,63 @@ object Samples {
         """.trimIndent() + "\n",
     )
 
+    /**
+     * Sequence diagrams, as in the iOS demo: a conversation with every kind of statement, taller than a
+     * phone's screen so the participant row stays pinned while it scrolls (the Transcript chip lists
+     * the messages instead), and the participant types in boxes. Not in [all], which the tests index.
+     */
+    val sequence: List<Sample> = listOf(
+        Sample(
+            "sequence", "Sequence: a checkout, with blocks, notes and activations",
+            """
+            sequenceDiagram
+              autonumber
+              actor C as Customer
+              participant W as Web shop
+              participant P as Payments
+              participant S as Warehouse
+              C->>+W: Check out the basket
+              W->>+P: Authorise the card
+              P-->>-W: Authorised
+              Note over W,P: The card is charged only when the order ships
+              alt everything in stock
+                W->>S: Reserve the items
+                S-->>W: Reserved
+                W-->>C: Order confirmed
+              else something is missing
+                W-->>C: Sorry, one item is out of stock
+              end
+              loop until delivered
+                S->>S: Track the parcel
+              end
+              S-)C: Delivered
+              W-->>-C: Receipt
+            """.trimIndent(),
+        ),
+        Sample(
+            "sequence-types", "Sequence: participant types in boxes",
+            """
+            sequenceDiagram
+              box Aqua Front end
+                actor U as User
+                participant App@{ "type": "boundary" }
+              end
+              box rgb(255, 240, 220) Back end
+                participant API@{ "type": "control" }
+                participant DB@{ "type": "database" }
+                participant Q@{ "type": "queue" }
+              end
+              U->>App: Tap "Save"
+              App->>API: PUT /notes/42
+              API->>DB: UPDATE notes
+              API--)Q: note.saved
+              API-->>App: 200 OK
+            """.trimIndent(),
+        ),
+    )
+
     /** A source with an error, for the failed state. */
-    val broken: Sample = Sample("broken", "Failed state: not a flowchart", "sequenceDiagram\n  Alice->>Bob: Hi")
+    val broken: Sample = Sample("broken", "Failed state: not a diagram merfolk draws", "pie title Pets\n  \"Dogs\" : 386\n  \"Cats\" : 85")
 
     /** The long-list screen's rows: the samples above in turn, each with a row number node so no two are alike. */
     val list: List<Sample> = (1..30).map { i ->

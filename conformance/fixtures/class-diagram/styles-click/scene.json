@@ -1,0 +1,483 @@
+{
+  "elements": [
+    {
+      "accessibilityLabel": "Class Animal",
+      "accessibilityOrder": 0,
+      "bounds": {
+        "height": 57.000,
+        "width": 79.440,
+        "x": 8.000,
+        "y": 8.000
+      },
+      "click": {
+        "link": "https://example.com/animal",
+        "target": "_blank"
+      },
+      "hitShape": {
+        "box": {
+          "height": 57.000,
+          "width": 79.440,
+          "x": 8.000,
+          "y": 8.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "class:Animal",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 29,
+        "endColumn": 17,
+        "endLine": 2,
+        "start": 23,
+        "startColumn": 11,
+        "startLine": 2
+      },
+      "tooltip": "An animal"
+    },
+    {
+      "accessibilityLabel": "Class Mineral",
+      "accessibilityOrder": 1,
+      "bounds": {
+        "height": 57.000,
+        "width": 88.680,
+        "x": 127.440,
+        "y": 8.000
+      },
+      "click": {
+        "callback": "mineralClicked",
+        "callbackArgs": [
+          "a",
+          "1"
+        ],
+        "link": "https://example.com/mineral",
+        "target": "_blank"
+      },
+      "hitShape": {
+        "box": {
+          "height": 57.000,
+          "width": 88.680,
+          "x": 127.440,
+          "y": 8.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "class:Mineral",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 59,
+        "endColumn": 18,
+        "endLine": 3,
+        "start": 52,
+        "startColumn": 11,
+        "startLine": 3
+      },
+      "tooltip": "Rocks"
+    },
+    {
+      "accessibilityLabel": "Class Plant",
+      "accessibilityOrder": 2,
+      "bounds": {
+        "height": 57.000,
+        "width": 70.200,
+        "x": 256.120,
+        "y": 8.000
+      },
+      "click": {
+        "callback": "plantCallback",
+        "callbackArgs": [
+          "Plant"
+        ]
+      },
+      "hitShape": {
+        "box": {
+          "height": 57.000,
+          "width": 70.200,
+          "x": 256.120,
+          "y": 8.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "class:Plant",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 75,
+        "endColumn": 16,
+        "endLine": 4,
+        "start": 70,
+        "startColumn": 11,
+        "startLine": 4
+      },
+      "tooltip": "A plant"
+    }
+  ],
+  "height": 73.000,
+  "ops": [
+    {
+      "element": "class:Animal",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 57.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 79.440,
+          "x": 12.000,
+          "y": 12.000
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "literal": "#ff9966ff"
+          },
+          "height": 57.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "literal": "#333333ff"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 79.440,
+          "x": 8.000,
+          "y": 8.000
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 8.000,
+              "y": 45.000
+            },
+            {
+              "cmd": "L",
+              "x": 87.440,
+              "y": 45.000
+            },
+            {
+              "cmd": "M",
+              "x": 8.000,
+              "y": 55.000
+            },
+            {
+              "cmd": "L",
+              "x": 87.440,
+              "y": 55.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "literal": "#333333ff"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 55.440,
+            "x": 20.000,
+            "y": 17.750
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 28.950,
+              "end": 6,
+              "start": 0,
+              "width": 55.440,
+              "x": 20.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Animal",
+          "weight": 700
+        }
+      ]
+    },
+    {
+      "element": "class:Mineral",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 57.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 88.680,
+          "x": 131.440,
+          "y": 12.000
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "literal": "#ccccffff"
+          },
+          "height": 57.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "literal": "#ff6666ff"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 88.680,
+          "x": 127.440,
+          "y": 8.000
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 127.440,
+              "y": 45.000
+            },
+            {
+              "cmd": "L",
+              "x": 216.120,
+              "y": 45.000
+            },
+            {
+              "cmd": "M",
+              "x": 127.440,
+              "y": 55.000
+            },
+            {
+              "cmd": "L",
+              "x": 216.120,
+              "y": 55.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "literal": "#ff6666ff"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 64.680,
+            "x": 139.440,
+            "y": 17.750
+          },
+          "color": {
+            "literal": "#ffffffff"
+          },
+          "lines": [
+            {
+              "baseline": 28.950,
+              "end": 7,
+              "start": 0,
+              "width": 64.680,
+              "x": 139.440
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Mineral",
+          "weight": 700
+        }
+      ]
+    },
+    {
+      "element": "class:Plant",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 57.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 70.200,
+          "x": 260.120,
+          "y": 12.000
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "literal": "#99ff66ff"
+          },
+          "height": 57.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[2]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 70.200,
+          "x": 256.120,
+          "y": 8.000
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 256.120,
+              "y": 45.000
+            },
+            {
+              "cmd": "L",
+              "x": 326.320,
+              "y": 45.000
+            },
+            {
+              "cmd": "M",
+              "x": 256.120,
+              "y": 55.000
+            },
+            {
+              "cmd": "L",
+              "x": 326.320,
+              "y": 55.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[2]"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 46.200,
+            "x": 268.120,
+            "y": 17.750
+          },
+          "color": {
+            "literal": "#ffffffff"
+          },
+          "lines": [
+            {
+              "baseline": 28.950,
+              "end": 5,
+              "start": 0,
+              "width": 46.200,
+              "x": 268.120
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Plant",
+          "weight": 700
+        }
+      ]
+    }
+  ],
+  "palettes": {
+    "dark": {
+      "background": "#333333ff",
+      "bkgColorArray[0]": "#1e1a2eff",
+      "bkgColorArray[10]": "#1e1a2eff",
+      "bkgColorArray[11]": "#1e1a2eff",
+      "bkgColorArray[1]": "#1e1a2eff",
+      "bkgColorArray[2]": "#1e1a2eff",
+      "bkgColorArray[3]": "#1e1a2eff",
+      "bkgColorArray[4]": "#1e1a2eff",
+      "bkgColorArray[5]": "#1e1a2eff",
+      "bkgColorArray[6]": "#1e1a2eff",
+      "bkgColorArray[7]": "#1e1a2eff",
+      "bkgColorArray[8]": "#1e1a2eff",
+      "bkgColorArray[9]": "#1e1a2eff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#1e1a2eff",
+      "edgeLabelBackground": "#474949ff",
+      "erEdgeLabelBackground": "#16141fff",
+      "lineColor": "#ccccccff",
+      "mainBkg": "#111113ff",
+      "nodeBorder": "#ffffffff",
+      "nodeTextColor": "#e0dfdfff",
+      "shadowColor": "#0000003d",
+      "titleColor": "#dfe0e0ff"
+    },
+    "light": {
+      "background": "#ffffffff",
+      "bkgColorArray[0]": "#fdf4ffff",
+      "bkgColorArray[10]": "#f0f9ffff",
+      "bkgColorArray[11]": "#fff1f2ff",
+      "bkgColorArray[1]": "#f0fdfaff",
+      "bkgColorArray[2]": "#fff7edff",
+      "bkgColorArray[3]": "#ecfeffff",
+      "bkgColorArray[4]": "#f0fdf4ff",
+      "bkgColorArray[5]": "#f5f3ffff",
+      "bkgColorArray[6]": "#fef2f2ff",
+      "bkgColorArray[7]": "#fefce8ff",
+      "bkgColorArray[8]": "#eef2ffff",
+      "bkgColorArray[9]": "#f7fee7ff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#f9f9fbff",
+      "edgeLabelBackground": "#ccccccff",
+      "erEdgeLabelBackground": "#ffffffff",
+      "lineColor": "#000000ff",
+      "mainBkg": "#ffffffff",
+      "nodeBorder": "#28253dff",
+      "nodeTextColor": "#28253dff",
+      "shadowColor": "#0000000f",
+      "titleColor": "#000000ff"
+    }
+  },
+  "report": {
+    "adaptations": [],
+    "measurerFallback": false
+  },
+  "width": 335.000
+}

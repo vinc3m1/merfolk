@@ -1,0 +1,9 @@
+{
+  "description": "All relationship types without cardinality labels, preceded by a `%%` comment line, under the dagre layout, verifying comments are stripped and don't interfere with parsing.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/dagre/dagre-4-should-render-a-simple-class-diagram-with-comments.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

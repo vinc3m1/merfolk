@@ -1,0 +1,11 @@
+{
+  "description": "A participant declared again: the alias is replaced and its links reset, as SequenceDB.addActor does.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

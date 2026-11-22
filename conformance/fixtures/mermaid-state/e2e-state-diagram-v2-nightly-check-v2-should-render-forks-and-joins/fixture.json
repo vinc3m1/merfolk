@@ -1,0 +1,9 @@
+{
+  "description": "A top-level fork/join pair - `<<fork>>` splitting into State2/State3, then a `<<join>>` merging them back into State4 - testing fork/join pseudo-state syntax at the diagram's top level (contrast with the nested variant in v2-should-render-forks-in-composite-states.mmd).",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/v2-should-render-forks-and-joins.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "description": "A composite state named [*] with a description (`state \"w\" as [*] {`): its id keeps the space before `{`, so Mermaid's first translation trims it to [*] and the second (getRootDocV2 again, before dataFetcher reads the tree) makes it the top level's start state, root_start, holding the composite's states.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

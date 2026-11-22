@@ -1,0 +1,43 @@
+{
+  "accDescr": "My Sequence Diagram Description",
+  "accTitle": "My Sequence Diagram",
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "John",
+      "id": "John",
+      "name": "John",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Alice",
+      "id": "0",
+      "message": "Hello John, how are you?",
+      "to": "John",
+      "type": "SOLID"
+    },
+    {
+      "from": "John",
+      "id": "1",
+      "message": "Great!",
+      "to": "Alice",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Alice",
+      "id": "2",
+      "message": "See you later!",
+      "to": "John",
+      "type": "SOLID_POINT"
+    }
+  ]
+}

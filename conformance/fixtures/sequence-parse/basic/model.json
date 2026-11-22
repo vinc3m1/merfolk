@@ -1,0 +1,135 @@
+{
+  "model": {
+    "events": [
+      {
+        "elementId": "message:0",
+        "from": "Alice",
+        "index": 0,
+        "kind": "SOLID",
+        "range": {
+          "end": 59,
+          "endColumn": 1,
+          "endLine": 3,
+          "start": 20,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "text": "Hello John, how are you?",
+        "to": "John"
+      },
+      {
+        "elementId": "message:1",
+        "from": "John",
+        "index": 1,
+        "kind": "DOTTED",
+        "range": {
+          "end": 85,
+          "endColumn": 1,
+          "endLine": 4,
+          "start": 63,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "text": "Great!",
+        "to": "Alice"
+      },
+      {
+        "elementId": "message:2",
+        "from": "Alice",
+        "index": 2,
+        "kind": "SOLID_POINT",
+        "range": {
+          "end": 117,
+          "endColumn": 1,
+          "endLine": 5,
+          "start": 89,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "text": "See you later!",
+        "to": "John"
+      }
+    ],
+    "participants": [
+      {
+        "elementId": "participant:Alice",
+        "id": "Alice",
+        "label": "Alice",
+        "range": {
+          "end": 59,
+          "endColumn": 1,
+          "endLine": 3,
+          "start": 20,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "type": "participant"
+      },
+      {
+        "elementId": "participant:John",
+        "id": "John",
+        "label": "John",
+        "range": {
+          "end": 59,
+          "endColumn": 1,
+          "endLine": 3,
+          "start": 20,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "type": "participant"
+      }
+    ],
+    "type": "sequence"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 59,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 20,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 85,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 63,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 117,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 89,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    }
+  ]
+}

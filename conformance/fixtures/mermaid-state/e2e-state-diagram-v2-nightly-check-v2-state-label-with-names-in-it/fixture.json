@@ -1,0 +1,9 @@
+{
+  "description": "A single state (Yswsii) given a description text containing spaces (\"Your state with spaces in it\"), reached directly from the start state - tests that a state's colon-declared description can contain whitespace.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/v2-state-label-with-names-in-it.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

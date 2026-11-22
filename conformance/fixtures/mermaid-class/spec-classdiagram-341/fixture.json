@@ -1,0 +1,17 @@
+{
+  "description": "Class diagram example, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "html-label",
+    "swift": "html-label"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/diagrams/class/classDiagram.spec.ts parse call 341",
+  "stages": [
+    "mermaidDb"
+  ]
+}

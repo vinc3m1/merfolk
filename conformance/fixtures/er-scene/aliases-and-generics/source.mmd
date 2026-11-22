@@ -1,0 +1,10 @@
+erDiagram
+    direction LR
+    p[Person] {
+        List~string~ names
+        Map~K, V~ props "a long comment about the properties"
+    }
+    a["Customer Account"] {
+        string email PK, FK
+    }
+    p ||--o| a : has

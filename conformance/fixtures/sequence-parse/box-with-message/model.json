@@ -1,0 +1,102 @@
+{
+  "model": {
+    "boxes": [
+      {
+        "fill": "transparent",
+        "name": "Team",
+        "participants": [
+          "A"
+        ],
+        "range": {
+          "end": 26,
+          "endColumn": 11,
+          "endLine": 2,
+          "start": 18,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      }
+    ],
+    "events": [],
+    "participants": [
+      {
+        "box": 0,
+        "elementId": "participant:A",
+        "id": "A",
+        "label": "A",
+        "range": {
+          "end": 45,
+          "endColumn": 1,
+          "endLine": 4,
+          "start": 31,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "type": "participant"
+      }
+    ],
+    "type": "sequence"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 27,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 18,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 45,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 31,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 59,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 49,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 65,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 61,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    }
+  ]
+}

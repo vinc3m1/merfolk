@@ -1,0 +1,13 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/er-diagram-with-edge-labels-centered-when-htmllabels-is-false-elk-layout.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/er-diagram-with-edge-labels-centered-when-htmllabels-is-false-handdrawn-look.mmd (frontmatter removed)"
+  ],
+  "description": "Multiple relationships sharing entities (CUSTOMER/ORDER/ADDRESS/INVOICE), verifying edge labels stay centered with htmlLabels disabled.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/er-diagram-with-edge-labels-centered-when-htmllabels-is-false-default.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

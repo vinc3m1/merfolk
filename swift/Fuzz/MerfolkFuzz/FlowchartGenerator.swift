@@ -112,10 +112,284 @@ enum FlowchartGenerator {
     private static let bigRepeatCounts = [499, 500, 501, 700, 1_999, 2_000, 2_001, 3_000]
     private static let repeatSeparators = ["\n", ";", " "]
 
+    // The other diagram families: their headers (and other types' and near misses), and statements of
+    // each, which the family parsers will read (until then each source is one MF1001).
+    private static let familyHeaders = [
+        "sequenceDiagram",
+        "stateDiagram",
+        "stateDiagram-v2",
+        "classDiagram",
+        "classDiagram-v2",
+        "erDiagram",
+        "sequenceDiagram",
+        "stateDiagram-v2",
+        "classDiagram",
+        "erDiagram",
+        "pie",
+        "gantt",
+        "C4Context",
+        "error",
+        "sequenceDiagramX",
+        "classDiagramX",
+        "info",
+        "erdiagram",
+        "  stateDiagram",
+    ]
+    private static let familyStatements = [
+        "participant A as Alice",
+        "actor B",
+        "participant D@{ \"type\": \"database\" }",
+        "A->>B: hi",
+        "B-->>A: ok",
+        "A->B: open",
+        "A-)B: async",
+        "A-xB: x",
+        "A--xB: y",
+        "A<<->>B: both",
+        "A->>+B: on",
+        "B-->>-A: off",
+        "loop every minute",
+        "alt ok",
+        "else bad",
+        "opt maybe",
+        "par a",
+        "and b",
+        "critical c",
+        "option o",
+        "break b",
+        "rect rgb(1,2,3)",
+        "end",
+        "Note right of A: n",
+        "Note over A,B: n",
+        "activate A",
+        "deactivate A",
+        "autonumber",
+        "autonumber 10 5",
+        "box Aqua Group",
+        "create participant C",
+        "destroy C",
+        "link A: Dashboard @ https://example.com",
+        "links A: {\"x\": \"https://example.com\"}",
+        "title Sequence",
+        "A->>B: a;b",
+        "[*] --> S1",
+        "S1 --> S2 : go",
+        "S2 --> [*]",
+        "state S {",
+        "}",
+        "state f <<fork>>",
+        "state j <<join>>",
+        "state c <<choice>>",
+        "--",
+        "note right of S1 : n",
+        "note left of S2\n  multi\nend note",
+        "S1 : description",
+        "state \"Long name\" as L",
+        "classDef bad fill:#f00",
+        "class S1 bad",
+        "S1:::bad",
+        "direction LR",
+        "click S1 \"https://example.com\" \"tip\"",
+        "state S2 {\n  direction LR\n  a --> b\n  --\n  c --> [*]\n}",
+        "state \"Desc\" as D:extra",
+        "S1 --> S1 : again",
+        "note \"floating\" as N1",
+        "note right of [*] : on start",
+        "accDescr {\n  long\n}",
+        "hide empty description",
+        "scale 100 width",
+        "scale 10",
+        "state a b {",
+        "state ch [[choice]]",
+        "classDef c fill:#f00,color:white;",
+        "classDef default fill:#f00",
+        "style S1 fill:#ff0,stroke:#333",
+        "class S1,S2 bad",
+        "S1:::bad --> S2:::bad",
+        "S1 --> S2; S2 --> S3",
+        "STATE X <<FORK>>",
+        "NOTE LEFT OF S1:caps",
+        "S1 : set direction TB",
+        "state Outer {\n  state Inner {\n    x\n  }\n  note left of Inner : n\n}",
+        "root --> S1",
+        "class A",
+        "class B {\n  +int x\n  +go() bool\n  <<interface>>\n}",
+        "A <|-- B",
+        "A *-- C : has",
+        "A o-- D",
+        "A ..> E",
+        "A --() F",
+        "A \"1\" --> \"*\" B : r",
+        "namespace N {",
+        "note for A \"n\"",
+        "note \"general\"",
+        "<<interface>> A",
+        "A : +field",
+        "A : +method(int a) String",
+        "class G~T~",
+        "cssClass \"A\" c",
+        "click A href \"https://example.com\" \"tip\"",
+        "callback A \"cb\"",
+        "class A[\"Label\"]",
+        "A <|..|> B",
+        "A : +run)",
+        "class C:::css {\n  -a\n}",
+        "namespace A.B[\"L\"] {\n  class X\n}",
+        "class D~K, V~ <<abstract>> {\n}",
+        "link A \"https://example.com\" _self",
+        "click A call cb(\"x\", 1) \"tip\"",
+        "A `B c` --> C",
+        "A -- A : self",
+        "obj o-- o2",
+        "A \"1\" ..|> \"many\" B",
+        "class E {\n  +f(List~T~ a)$ Map~K, V~\n  #x; y\n}",
+        "A ||--o{ B : has",
+        "B }|..|{ C : uses",
+        "A {\n  string name PK \"comment\"\n}",
+        "p[Person] {\n  int age FK, UK\n}",
+        "A |o--o| B : \"is a\"",
+        "A one or more to zero or many B : r",
+        "A }o--|| B : \"\"",
+        "\"quoted entity\" ||--|| A : x",
+        "A {",
+        "style A fill:#f00",
+        // ER: every cardinality word, MD_PARENT, aliases, generics, subgraph titles, styles, entity codes.
+        "A u--o{ B : parent",
+        "A many(0) optionally to 1+ B : w",
+        "A only one to zero or one B : w",
+        "1 ||--o{ 2.5 : n",
+        "A:::hot ||..|{ B:::cold : c",
+        "A ||--|{ A : self",
+        "e[\"Alias\"]:::c {\n  List~int~ xs\n  int? n\n  `odd` `name` UK\n}",
+        "subgraph S [Two words]",
+        "subgraph \"Quoted id\"",
+        "classDef hot fill:#f96,stroke:#333,color:#fff",
+        "classDef c fill:#fff ",
+        "class A,B hot",
+        "style A fill:#f00;stroke:#0f0;",
+        "A#quot;B ||--|| C : z",
+        "title Some words",
+        "A one B",
+        // Names that join to the same relationship id; lines a later line turns into one token.
+        "A- ||--o{ B : x",
+        "A ||--o{ -B : y",
+        "\"A--\" ||--|{ \"--B\" : z",
+        "B direction",
+        "LR",
+        "accTitle",
+        ": t",
+        "**bold** ||--o{ *it* : \"**x** _y_\"",
+        "accTitle: t",
+        "accDescr: d",
+        "accDescr {\n  a\n  b\n}",
+        "accDescr {",
+        "%% comment",
+        "%%{init: {\"theme\": \"dark\"}}%%",
+        "",
+    ]
+
+    // A sequence diagram's own statements, more of them than in familyStatements: every participant
+    // type, create and destroy, the half arrows, notes, activations, autonumber, links, properties
+    // (with deep and large JSON), details, wrap directives, entity codes and blocks nested a few deep
+    // (with ends missing).
+    private static let sequenceStatements = [
+        "participant Alice as Alice<br/>Smith",
+        "participant E@{ \"type\": \"entity\", \"alias\": \"Ent\" }",
+        "participant Q@{ \"type\": \"queue\" }",
+        "participant L@{ \"type\": \"collections\" }",
+        "participant Bd@{ \"type\": \"boundary\" }",
+        "participant Ct@{ \"type\": \"control\" }",
+        "participant Y@{ \"type\": \"nope\" }",
+        "participant Z@{ \"type\": ",
+        "participant W@{ type: database }",
+        "actor A as Alice",
+        "participant A",
+        "participant B as Bob",
+        "create actor N",
+        "create participant M as Mx",
+        "A->>N: make",
+        "A->>M: make",
+        "destroy N",
+        "N-xA: bye",
+        "destroy A",
+        "A-|\\B: half",
+        "A--|/B: half",
+        "A-\\\\B: half",
+        "A--//B: half",
+        "A/|-B: half",
+        "A\\|--B: half",
+        "A//-B: half",
+        "A\\\\--B: half",
+        "A<<-->>B: both",
+        "A-->B: dotted",
+        "A--)B: async",
+        "A->>A: self",
+        "A->>+A: self on",
+        "A->>-B: off",
+        "A->>B: ",
+        "A->>B",
+        "A->>B: line<br/>break",
+        "A->>B: #9829; and #amp;",
+        "A->>B:text;C->>D: two",
+        "A->>B: wrap:a long message that will be wrapped onto more lines on a phone",
+        "A->>B: nowrap:no",
+        "Note left of A: left",
+        "Note right of B: right<br/>two",
+        "Note over A: over",
+        "note over A,B: wide note that spans",
+        "Note over A,Nobody: new",
+        "Note right of A",
+        "activate B",
+        "deactivate B",
+        "deactivate Nobody",
+        "autonumber off",
+        "autonumber 1",
+        "autonumber 5 10",
+        "link A: Mail @ mailto:a@example.com",
+        "link A: Bad @ javascript:alert(1)",
+        "links B: {\"Repo\": \"https://example.com/r\", \"Docs\": \"https://example.com/d\"}",
+        "links B: {bad json",
+        "properties A: {\"class\": \"x\"}",
+        // Deep, wide and long JSON: nesting past JsJson.maxDepth, and many keys for one statement.
+        "properties A: " + String(repeating: "[", count: 2500) + String(repeating: "]", count: 2500),
+        "links B: {\"a\": " + String(repeating: "[", count: 70) + String(repeating: "]", count: 70) + "}",
+        "properties A: [" + String(repeating: "1,", count: 4000) + "1]",
+        "properties A: \"" + String(repeating: "x", count: 8000) + "\"",
+        "details A: {\"x\": 1}",
+        "box",
+        "box transparent Team",
+        "box rgb(255, 0, 0) Red",
+        "end",
+        "else",
+        "and",
+        "option",
+        "wrap",
+        "%%{wrap}%%",
+        "%%{init: {\"sequence\": {\"mirrorActors\": false}}}%%",
+        "%%{init: {\"sequence\": {\"showSequenceNumbers\": true, \"wrap\": true}}}%%",
+        "title: Colon title",
+        "Alice->>John: Hello John, how are you?",
+        "John-->>Alice: Great!",
+    ]
+    private static let sequenceBlockOpeners = [
+        "loop", "loop every second", "alt ok", "alt", "opt maybe", "par one", "par_over both", "critical c",
+        "break b", "rect rgb(0, 0, 255, 0.1)", "rect", "box Aqua G", "box", "loop%%c",
+    ]
+    private static let sequenceBlockMiddles = ["else", "else no", "and", "and more", "option o", "option", ""]
+
     static func generate(_ bytes: [UInt8]) -> String {
         var c = ByteChoices(bytes)
         var sb = ""
         sb += c.pick(preludes)
+        // One input in five is another diagram family.
+        if c.int(5) == 0 {
+            family(&c, &sb)
+            if c.int(5) == 0 {
+                let scalars = sb.unicodeScalars
+                sb = String(String.UnicodeScalarView(scalars.prefix(c.int(scalars.count + 1))))
+            }
+            return sb
+        }
         sb += c.pick(headers)
         let direction = c.pick(directions)
         if !direction.isEmpty { sb += " " + direction }
@@ -131,6 +405,47 @@ enum FlowchartGenerator {
             sb = String(String.UnicodeScalarView(scalars.prefix(c.int(scalars.count + 1))))
         }
         return sb
+    }
+
+    /// A source of another family: its header, then its statements, its blocks, flowchart tokens and garbage.
+    private static func family(_ c: inout ByteChoices, _ sb: inout String) {
+        let header = c.pick(familyHeaders)
+        sb += header
+        let sequence = header.utf16.elementsEqual("sequenceDiagram".utf16)
+        if c.int(4) == 0 { sb += " " + c.pick(directions) }
+        sb += c.pick(separators)
+        let count = c.int(40)
+        for _ in 0..<count {
+            switch c.int(8) {
+            case 0:
+                for _ in 0..<(1 + c.int(8)) { sb += c.pick(garbage) }
+            case 1:
+                chain(&c, &sb)
+            case 2:
+                // Many of one statement, towards the participant, message and member limits.
+                let line = c.pick(familyStatements)
+                for k in 0..<c.pick(smallRepeatCounts) { sb += line + String(k) + "\n" }
+            case 3:
+                if sequence { sequenceBlock(&c, &sb, 0) } else { deepStates(&c, &sb) }
+            default:
+                sb += sequence && c.bool() ? c.pick(sequenceStatements) : c.pick(familyStatements)
+            }
+            sb += c.pick(separators)
+        }
+    }
+
+    /// A sequence diagram's block: an opener, statements, middles and nested blocks, and usually an `end`.
+    private static func sequenceBlock(_ c: inout ByteChoices, _ sb: inout String, _ depth: Int) {
+        sb += c.pick(sequenceBlockOpeners) + "\n"
+        for _ in 0..<c.int(6) {
+            switch c.int(4) {
+            case 0: if depth < 4 { sequenceBlock(&c, &sb, depth + 1) } else { sb += c.pick(sequenceStatements) }
+            case 1: sb += c.pick(sequenceBlockMiddles)
+            default: sb += c.pick(sequenceStatements)
+            }
+            sb += "\n"
+        }
+        if c.int(6) != 0 { sb += "end" }
     }
 
     private static func statement(_ c: inout ByteChoices, _ sb: inout String) {
@@ -173,6 +488,31 @@ enum FlowchartGenerator {
             sb += c.pick(separators)
         }
         sb += c.pick(subgraphEnds)
+    }
+
+    private static let deepCounts = [8, 33, 40, 66, 70]
+    private static let deepInnermost = ["x\n", "x\nnote right of x : n\n", "x --> x\n", "[*] --> x\n", "state T {\n y\n}\nT --> T\n"]
+
+    /// Deeply nested state diagrams, past the layout's nesting cap: composite states each used inside the
+    /// one before (Mermaid nests a state where it is first used, so the chain has no bound in the
+    /// source), or composites written inside each other, some with regions, with a note, a
+    /// self-transition or a start innermost.
+    private static func deepStates(_ c: inout ByteChoices, _ sb: inout String) {
+        let n = c.pick(deepCounts)
+        if c.bool() {
+            for i in 0..<n {
+                sb += "state C" + String(i) + " {\n a" + String(i) + " --> C" + String(i + 1) + "\n"
+                if c.int(4) == 0 { sb += " --\n b" + String(i) + "\n" }
+                sb += "}\n"
+            }
+            return
+        }
+        for i in 0..<n {
+            sb += "state N" + String(i) + " {\n"
+            if c.int(4) == 0 { sb += "r" + String(i) + "\n--\n" }
+        }
+        sb += c.pick(deepInnermost)
+        for _ in 0..<n { sb += "}\n" }
     }
 
     private static func chain(_ c: inout ByteChoices, _ sb: inout String) {

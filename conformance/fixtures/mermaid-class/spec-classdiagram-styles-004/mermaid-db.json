@@ -1,0 +1,17 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default",
+        "exClass"
+      ],
+      "id": "Class01",
+      "label": "Class01",
+      "text": "Class01",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

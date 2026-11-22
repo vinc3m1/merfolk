@@ -1,0 +1,84 @@
+{
+  "classDefs": [
+    {
+      "id": "badBadEvent",
+      "styles": [
+        "fill:#f00",
+        "color:white",
+        "font-weight:bold"
+      ],
+      "textStyles": [
+        "fill:white"
+      ]
+    }
+  ],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "A",
+      "id": "edge0",
+      "label": "",
+      "start": "root_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "B",
+      "id": "edge1",
+      "label": "test({ foo#colon; 'far' })",
+      "start": "A"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "root_end",
+      "id": "edge2",
+      "label": "",
+      "start": "B"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "root_start",
+      "label": "root_start",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "A",
+      "label": "A",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "badBadEvent",
+        "statediagram-state"
+      ],
+      "id": "B",
+      "label": "B",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "root_end",
+      "label": "root_end",
+      "shape": "stateEnd"
+    }
+  ]
+}

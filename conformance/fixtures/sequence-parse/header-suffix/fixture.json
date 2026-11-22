@@ -1,0 +1,10 @@
+{
+  "description": "sequenceDiagramX: Mermaid detects a sequence diagram but its lexer reads an actor, so it rejects.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

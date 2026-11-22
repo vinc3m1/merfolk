@@ -1,0 +1,177 @@
+{
+  "actors": [
+    {
+      "description": "A",
+      "id": "A",
+      "name": "A",
+      "type": "participant"
+    },
+    {
+      "description": "B",
+      "id": "B",
+      "name": "B",
+      "type": "participant"
+    },
+    {
+      "description": "C",
+      "id": "C",
+      "name": "C",
+      "type": "participant"
+    },
+    {
+      "description": "D",
+      "id": "D",
+      "name": "D",
+      "type": "participant"
+    },
+    {
+      "description": "E",
+      "id": "E",
+      "name": "E",
+      "type": "participant"
+    },
+    {
+      "description": "G",
+      "id": "G",
+      "name": "G",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "activate": true,
+      "from": "A",
+      "id": "0",
+      "message": "Task 1",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "from": "B",
+      "id": "1",
+      "message": "",
+      "type": "ACTIVE_START"
+    },
+    {
+      "id": "2",
+      "message": "rgb(178, 102, 255)",
+      "type": "RECT_START"
+    },
+    {
+      "activate": true,
+      "from": "B",
+      "id": "3",
+      "message": "Task 2",
+      "to": "C",
+      "type": "SOLID"
+    },
+    {
+      "from": "C",
+      "id": "4",
+      "message": "",
+      "type": "ACTIVE_START"
+    },
+    {
+      "from": "C",
+      "id": "5",
+      "message": "Return",
+      "to": "B",
+      "type": "DOTTED"
+    },
+    {
+      "from": "C",
+      "id": "6",
+      "message": "",
+      "type": "ACTIVE_END"
+    },
+    {
+      "id": "7",
+      "message": "",
+      "type": "RECT_END"
+    },
+    {
+      "from": "A",
+      "id": "8",
+      "message": "Task 3",
+      "to": "D",
+      "type": "SOLID"
+    },
+    {
+      "id": "9",
+      "message": "rgb(0, 128, 255)",
+      "type": "RECT_START"
+    },
+    {
+      "activate": true,
+      "from": "D",
+      "id": "10",
+      "message": "Task 4",
+      "to": "E",
+      "type": "SOLID"
+    },
+    {
+      "from": "E",
+      "id": "11",
+      "message": "",
+      "type": "ACTIVE_START"
+    },
+    {
+      "id": "12",
+      "message": "rgb(0, 204, 0)",
+      "type": "RECT_START"
+    },
+    {
+      "activate": true,
+      "from": "E",
+      "id": "13",
+      "message": "Task 5",
+      "to": "G",
+      "type": "SOLID"
+    },
+    {
+      "from": "G",
+      "id": "14",
+      "message": "",
+      "type": "ACTIVE_START"
+    },
+    {
+      "from": "G",
+      "id": "15",
+      "message": "Return",
+      "to": "E",
+      "type": "DOTTED"
+    },
+    {
+      "from": "G",
+      "id": "16",
+      "message": "",
+      "type": "ACTIVE_END"
+    },
+    {
+      "id": "17",
+      "message": "",
+      "type": "RECT_END"
+    },
+    {
+      "from": "E",
+      "id": "18",
+      "message": "Task 6",
+      "to": "E",
+      "type": "SOLID"
+    },
+    {
+      "id": "19",
+      "message": "",
+      "type": "RECT_END"
+    },
+    {
+      "from": "D",
+      "id": "20",
+      "message": "Complete",
+      "to": "A",
+      "type": "DOTTED"
+    }
+  ]
+}

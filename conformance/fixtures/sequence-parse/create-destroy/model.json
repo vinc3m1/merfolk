@@ -1,0 +1,271 @@
+{
+  "model": {
+    "events": [
+      {
+        "elementId": "message:0",
+        "from": "Alice",
+        "index": 0,
+        "kind": "SOLID",
+        "range": {
+          "end": 37,
+          "endColumn": 1,
+          "endLine": 3,
+          "start": 18,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "text": "Hello",
+        "to": "Bob"
+      },
+      {
+        "elementId": "message:1",
+        "from": "Alice",
+        "index": 1,
+        "kind": "SOLID",
+        "range": {
+          "end": 88,
+          "endColumn": 1,
+          "endLine": 5,
+          "start": 65,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "text": "Hi Carl!",
+        "to": "Carl"
+      },
+      {
+        "elementId": "message:2",
+        "from": "Carl",
+        "index": 2,
+        "kind": "SOLID",
+        "range": {
+          "end": 131,
+          "endColumn": 1,
+          "endLine": 7,
+          "start": 117,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "text": "Hi!",
+        "to": "D"
+      },
+      {
+        "elementId": "message:3",
+        "from": "Alice",
+        "index": 3,
+        "kind": "SOLID_CROSS",
+        "range": {
+          "end": 177,
+          "endColumn": 1,
+          "endLine": 9,
+          "start": 148,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "text": "We are too many",
+        "to": "Carl"
+      },
+      {
+        "elementId": "message:4",
+        "from": "Bob",
+        "index": 4,
+        "kind": "SOLID",
+        "range": {
+          "end": 214,
+          "endColumn": 1,
+          "endLine": 11,
+          "start": 193,
+          "startColumn": 3,
+          "startLine": 10
+        },
+        "text": "I agree",
+        "to": "Alice"
+      }
+    ],
+    "participants": [
+      {
+        "elementId": "participant:Alice",
+        "id": "Alice",
+        "label": "Alice",
+        "range": {
+          "end": 37,
+          "endColumn": 1,
+          "endLine": 3,
+          "start": 18,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "type": "participant"
+      },
+      {
+        "destroyedAt": 4,
+        "elementId": "participant:Bob",
+        "id": "Bob",
+        "label": "Bob",
+        "range": {
+          "end": 37,
+          "endColumn": 1,
+          "endLine": 3,
+          "start": 18,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "type": "participant"
+      },
+      {
+        "createdAt": 1,
+        "destroyedAt": 3,
+        "elementId": "participant:Carl",
+        "id": "Carl",
+        "label": "Carl",
+        "range": {
+          "end": 63,
+          "endColumn": 1,
+          "endLine": 4,
+          "start": 39,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "type": "participant"
+      },
+      {
+        "createdAt": 2,
+        "elementId": "participant:D",
+        "id": "D",
+        "label": "Donald",
+        "range": {
+          "end": 115,
+          "endColumn": 1,
+          "endLine": 6,
+          "start": 90,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "type": "actor"
+      }
+    ],
+    "type": "sequence"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 37,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 18,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 63,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 39,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 88,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 65,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 115,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 90,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 131,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 117,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 146,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 133,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 177,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 148,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 191,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 179,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 214,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 193,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "description": "Two sibling subgraphs (\"customers\" containing CUSTOMER, \"orders\" containing ORDER) are connected by a relationship drawn between the subgraph ids themselves (customers ||--o{ orders) rather than their member entities, contrasting with the sibling \"across-subgraphs\" fixture, which links the two entities directly.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/nightly-check/should-render-relationships-between-subgraphs.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

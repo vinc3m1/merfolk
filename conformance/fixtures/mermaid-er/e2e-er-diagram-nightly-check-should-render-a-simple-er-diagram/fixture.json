@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/pr-check/1433-should-render-a-simple-er-diagram-with-a-title.mmd (frontmatter removed)"
+  ],
+  "description": "Baseline smoke test: a minimal two-relationship ER diagram (CUSTOMER places ORDER, ORDER contains LINE-ITEM) using standard one-to-many and identifying one-to-many cardinalities, with no other feature under test.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/nightly-check/should-render-a-simple-er-diagram.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

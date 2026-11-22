@@ -1,0 +1,146 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    },
+    {
+      "description": "Charlie",
+      "id": "Charlie",
+      "name": "Charlie",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": {
+        "visible": true
+      },
+      "type": "AUTONUMBER"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Alice",
+      "id": "1",
+      "message": "Dual central with bidirectional solid LTR",
+      "to": "Bob",
+      "type": "BIDIRECTIONAL_SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "2",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Alice",
+      "id": "3",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Bob",
+      "id": "4",
+      "message": "Dual central with bidirectional solid RTL",
+      "to": "Alice",
+      "type": "BIDIRECTIONAL_SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "5",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Bob",
+      "id": "6",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Alice",
+      "id": "7",
+      "message": "Dual central with bidirectional dotted LTR",
+      "to": "Bob",
+      "type": "BIDIRECTIONAL_DOTTED"
+    },
+    {
+      "from": "Bob",
+      "id": "8",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Alice",
+      "id": "9",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Bob",
+      "id": "10",
+      "message": "Dual central with bidirectional dotted RTL",
+      "to": "Alice",
+      "type": "BIDIRECTIONAL_DOTTED"
+    },
+    {
+      "from": "Alice",
+      "id": "11",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Bob",
+      "id": "12",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "Alice",
+      "id": "13",
+      "message": "Central at end with bidirectional LTR",
+      "to": "Bob",
+      "type": "BIDIRECTIONAL_SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "14",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "centralConnection": 60,
+      "from": "Bob",
+      "id": "15",
+      "message": "Central at start with bidirectional RTL",
+      "to": "Alice",
+      "type": "BIDIRECTIONAL_SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "16",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    }
+  ]
+}

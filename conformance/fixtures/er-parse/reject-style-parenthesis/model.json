@@ -1,0 +1,85 @@
+{
+  "model": {
+    "direction": "TB",
+    "entities": [
+      {
+        "attributes": [],
+        "elementId": "node:A",
+        "name": "A",
+        "range": {
+          "end": 15,
+          "endColumn": 6,
+          "endLine": 2,
+          "start": 14,
+          "startColumn": 5,
+          "startLine": 2
+        }
+      },
+      {
+        "attributes": [],
+        "elementId": "node:B",
+        "name": "B",
+        "range": {
+          "end": 49,
+          "endColumn": 6,
+          "endLine": 4,
+          "start": 48,
+          "startColumn": 5,
+          "startLine": 4
+        }
+      }
+    ],
+    "relationships": [],
+    "type": "er"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 10,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 14,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 44,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 20,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 50,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 48,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "model": {
+    "direction": "TB",
+    "entities": [
+      {
+        "attributes": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "comment": "the id",
+            "keys": [
+              "PK"
+            ],
+            "name": "custNumber",
+            "type": "string"
+          },
+          {
+            "name": "sector",
+            "type": "string"
+          }
+        ],
+        "elementId": "node:CUSTOMER",
+        "name": "CUSTOMER",
+        "range": {
+          "end": 22,
+          "endColumn": 13,
+          "endLine": 2,
+          "start": 14,
+          "startColumn": 5,
+          "startLine": 2
+        }
+      },
+      {
+        "attributes": [
+          {
+            "keys": [
+              "PK"
+            ],
+            "name": "orderNumber",
+            "type": "int"
+          },
+          {
+            "name": "deliveryAddress",
+            "type": "string"
+          }
+        ],
+        "elementId": "node:ORDER",
+        "name": "ORDER",
+        "range": {
+          "end": 35,
+          "endColumn": 26,
+          "endLine": 2,
+          "start": 30,
+          "startColumn": 21,
+          "startLine": 2
+        }
+      },
+      {
+        "attributes": [
+          {
+            "keys": [
+              "FK"
+            ],
+            "name": "productCode",
+            "type": "string"
+          },
+          {
+            "name": "quantity",
+            "type": "int"
+          },
+          {
+            "name": "pricePerUnit",
+            "type": "float"
+          }
+        ],
+        "elementId": "node:LINE-ITEM",
+        "name": "LINE-ITEM",
+        "range": {
+          "end": 172,
+          "endColumn": 27,
+          "endLine": 8,
+          "start": 163,
+          "startColumn": 18,
+          "startLine": 8
+        }
+      },
+      {
+        "attributes": [],
+        "elementId": "node:DELIVERY-ADDRESS",
+        "name": "DELIVERY-ADDRESS",
+        "range": {
+          "end": 396,
+          "endColumn": 37,
+          "endLine": 18,
+          "start": 380,
+          "startColumn": 21,
+          "startLine": 18
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "cardA": "ZERO_OR_MORE",
+        "cardB": "ONLY_ONE",
+        "elementId": "edge:CUSTOMER--ORDER#0",
+        "entityA": "CUSTOMER",
+        "entityB": "ORDER",
+        "identifying": true,
+        "range": {
+          "end": 44,
+          "endColumn": 35,
+          "endLine": 2,
+          "start": 14,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "role": "places"
+      },
+      {
+        "cardA": "ONE_OR_MORE",
+        "cardB": "ONLY_ONE",
+        "elementId": "edge:ORDER--LINE-ITEM#0",
+        "entityA": "ORDER",
+        "entityB": "LINE-ITEM",
+        "identifying": true,
+        "range": {
+          "end": 183,
+          "endColumn": 38,
+          "endLine": 8,
+          "start": 150,
+          "startColumn": 5,
+          "startLine": 8
+        },
+        "role": "contains"
+      },
+      {
+        "cardA": "ONE_OR_MORE",
+        "cardB": "ONE_OR_MORE",
+        "elementId": "edge:CUSTOMER--DELIVERY-ADDRESS#0",
+        "entityA": "CUSTOMER",
+        "entityB": "DELIVERY-ADDRESS",
+        "identifying": false,
+        "range": {
+          "end": 403,
+          "endColumn": 44,
+          "endLine": 18,
+          "start": 364,
+          "startColumn": 5,
+          "startLine": 18
+        },
+        "role": "uses"
+      }
+    ],
+    "type": "er"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 10,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 45,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 14,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 146,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 49,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 184,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 150,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 260,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 188,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 360,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 264,
+        "startColumn": 5,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 404,
+        "endColumn": 1,
+        "endLine": 19,
+        "start": 364,
+        "startColumn": 5,
+        "startLine": 18
+      }
+    }
+  ]
+}

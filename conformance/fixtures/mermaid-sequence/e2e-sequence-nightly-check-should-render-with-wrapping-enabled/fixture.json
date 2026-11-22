@@ -1,0 +1,9 @@
+{
+  "description": "Global `wrap: true` set via an `%%{init}%%` directive, exercised on several long back-and-forth messages between an aliased actor (Alice, the talkative one) and John to confirm automatic text wrapping.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-with-wrapping-enabled.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

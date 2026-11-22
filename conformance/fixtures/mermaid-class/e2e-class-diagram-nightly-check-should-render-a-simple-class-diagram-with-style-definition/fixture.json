@@ -1,0 +1,9 @@
+{
+  "description": "classDiagram-v2 with a single class styled via a `style` statement (fill, stroke, stroke- width, no color), with htmlLabels disabled via the flowchart config key rather than a top- level key.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/should-render-a-simple-class-diagram-with-style-definition.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

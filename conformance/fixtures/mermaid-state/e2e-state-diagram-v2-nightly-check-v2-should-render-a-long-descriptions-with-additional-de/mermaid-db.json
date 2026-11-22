@@ -1,0 +1,38 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "S1",
+      "id": "edge0",
+      "label": "",
+      "start": "root_start"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "root_start",
+      "label": "root_start",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "description": [
+        " The description"
+      ],
+      "id": "S1",
+      "label": "Some long name",
+      "shape": "rectWithTitle"
+    }
+  ]
+}

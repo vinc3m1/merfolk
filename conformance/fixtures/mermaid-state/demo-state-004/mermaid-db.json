@@ -1,0 +1,18 @@
+{
+  "accDescr": "This is a state diagram showing one state",
+  "accTitle": "very very simple state",
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "State1",
+      "label": "State1",
+      "shape": "rect"
+    }
+  ]
+}

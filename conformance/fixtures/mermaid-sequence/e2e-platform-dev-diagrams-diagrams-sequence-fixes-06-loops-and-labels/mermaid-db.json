@@ -1,0 +1,83 @@
+{
+  "actors": [
+    {
+      "description": "User",
+      "id": "User",
+      "name": "User",
+      "type": "actor"
+    },
+    {
+      "description": "Database",
+      "id": "DB",
+      "name": "DB",
+      "type": "database"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": "every retry",
+      "type": "LOOP_START"
+    },
+    {
+      "from": "User",
+      "id": "1",
+      "message": "attempt",
+      "to": "DB",
+      "type": "SOLID"
+    },
+    {
+      "id": "2",
+      "message": "",
+      "type": "LOOP_END"
+    },
+    {
+      "id": "3",
+      "message": "found",
+      "type": "ALT_START"
+    },
+    {
+      "from": "DB",
+      "id": "4",
+      "message": "rows",
+      "to": "User",
+      "type": "DOTTED"
+    },
+    {
+      "id": "5",
+      "message": "missing",
+      "type": "ALT_ELSE"
+    },
+    {
+      "from": "DB",
+      "id": "6",
+      "message": "empty",
+      "to": "User",
+      "type": "DOTTED"
+    },
+    {
+      "id": "7",
+      "message": "",
+      "type": "ALT_END"
+    },
+    {
+      "id": "8",
+      "message": "cache",
+      "type": "OPT_START"
+    },
+    {
+      "from": "User",
+      "id": "9",
+      "message": "warm",
+      "to": "DB",
+      "type": "SOLID"
+    },
+    {
+      "id": "10",
+      "message": "",
+      "type": "OPT_END"
+    }
+  ]
+}

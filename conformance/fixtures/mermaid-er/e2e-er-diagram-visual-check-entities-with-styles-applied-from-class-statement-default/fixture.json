@@ -1,0 +1,16 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/entities-with-styles-applied-from-class-statement-elk-layout.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/entities-with-styles-applied-from-class-statement-handdrawn-look.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/entities-with-styles-applied-from-class-statement-without-htmllabels-default.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/entities-with-styles-applied-from-class-statement-without-htmllabels-elk-layout.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/entities-with-styles-applied-from-class-statement-without-htmllabels-handdrawn-look.mmd (frontmatter removed)"
+  ],
+  "description": "Entities styled via classDef + `class` statement, plus one entity's inline `:::blue` shorthand.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/entities-with-styles-applied-from-class-statement-default.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

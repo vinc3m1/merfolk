@@ -1,0 +1,9 @@
+{
+  "description": "Same generic-class diagram as its numbered siblings, but written using the `classDiagram-v2` alias and disabling HTML labels via the nested `flowchart.htmlLabels: false` config key rather than the top-level `htmlLabels` key.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/7-should-render-a-simple-class-diagram-with-generic-class.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

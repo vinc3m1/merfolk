@@ -1,0 +1,9 @@
+{
+  "description": "Sequence diagram example, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/diagrams/sequence/sequenceDiagram.spec.js parse call 65",
+  "stages": [
+    "mermaidDb"
+  ]
+}

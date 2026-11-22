@@ -1,0 +1,8 @@
+{
+  "description": "Fork and join bars sized by their transitions, a choice diamond, a state with descriptions, a note, a self-transition.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "scene"
+  ]
+}

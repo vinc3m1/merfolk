@@ -1,0 +1,15 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/1-should-render-a-simple-class-diagram-2.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/1-should-render-a-simple-class-diagram-3.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/pr-check/dagre-1-1-should-render-a-simple-class-diagram-without-htmllabels.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/pr-check/dagre-1-should-render-a-simple-class-diagram.mmd (frontmatter removed)"
+  ],
+  "description": "Broad classDiagram relationship smoke test (inheritance, composition, aggregation, dependency, link, realization, an `interface` stereotype, visibility markers, and a class body block) with a top-level `htmlLabels: false` config key.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/1-1-should-render-a-simple-class-diagram-without-htmllabels.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

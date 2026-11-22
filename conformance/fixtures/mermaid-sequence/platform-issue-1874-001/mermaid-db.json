@@ -1,0 +1,55 @@
+{
+  "actors": [
+    {
+      "description": "Bert",
+      "id": "Bert",
+      "name": "Bert",
+      "type": "participant"
+    },
+    {
+      "description": "Ernie",
+      "id": "Ernie",
+      "name": "Ernie",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "activate": true,
+      "from": "Bert",
+      "id": "0",
+      "message": "Start looking for the cookie!",
+      "to": "Ernie",
+      "type": "SOLID"
+    },
+    {
+      "from": "Ernie",
+      "id": "1",
+      "message": "",
+      "type": "ACTIVE_START"
+    },
+    {
+      "from": "Ernie",
+      "id": "2",
+      "message": "Found it!",
+      "to": "Bert",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Ernie",
+      "id": "3",
+      "message": "",
+      "type": "ACTIVE_END"
+    },
+    {
+      "from": "Ernie",
+      "id": "4",
+      "message": "Cookies are good",
+      "placement": "LEFTOF",
+      "to": "Ernie",
+      "type": "NOTE"
+    }
+  ]
+}

@@ -1,0 +1,237 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    },
+    {
+      "description": "Charlie",
+      "id": "Charlie",
+      "name": "Charlie",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": {
+        "visible": true
+      },
+      "type": "AUTONUMBER"
+    },
+    {
+      "from": "Alice",
+      "id": "1",
+      "message": "Normal arrows",
+      "placement": "OVER",
+      "to": "Charlie",
+      "type": "NOTE"
+    },
+    {
+      "from": "Alice",
+      "id": "2",
+      "message": "Normal solid",
+      "to": "Alice",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "3",
+      "message": "Normal dotted",
+      "to": "Bob",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Charlie",
+      "id": "4",
+      "message": "Normal open",
+      "to": "Charlie",
+      "type": "SOLID_OPEN"
+    },
+    {
+      "from": "Alice",
+      "id": "5",
+      "message": "Reverse arrows",
+      "placement": "OVER",
+      "to": "Charlie",
+      "type": "NOTE"
+    },
+    {
+      "from": "Alice",
+      "id": "6",
+      "message": "Reverse solid top",
+      "to": "Alice",
+      "type": "SOLID_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "Bob",
+      "id": "7",
+      "message": "Reverse solid bottom",
+      "to": "Bob",
+      "type": "SOLID_ARROW_BOTTOM_REVERSE"
+    },
+    {
+      "from": "Alice",
+      "id": "8",
+      "message": "Bidirectional arrows",
+      "placement": "OVER",
+      "to": "Charlie",
+      "type": "NOTE"
+    },
+    {
+      "from": "Charlie",
+      "id": "9",
+      "message": "Bidirectional solid",
+      "to": "Charlie",
+      "type": "BIDIRECTIONAL_SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "10",
+      "message": "Bidirectional dotted",
+      "to": "Alice",
+      "type": "BIDIRECTIONAL_DOTTED"
+    },
+    {
+      "from": "Alice",
+      "id": "11",
+      "message": "Central connections",
+      "placement": "OVER",
+      "to": "Charlie",
+      "type": "NOTE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "Bob",
+      "id": "12",
+      "message": "Central at destination",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "13",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "centralConnection": 60,
+      "from": "Charlie",
+      "id": "14",
+      "message": "Central at source",
+      "to": "Charlie",
+      "type": "SOLID"
+    },
+    {
+      "from": "Charlie",
+      "id": "15",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Alice",
+      "id": "16",
+      "message": "Dual central",
+      "to": "Alice",
+      "type": "SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "17",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Alice",
+      "id": "18",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "from": "Alice",
+      "id": "19",
+      "message": "Reverse with central",
+      "placement": "OVER",
+      "to": "Charlie",
+      "type": "NOTE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Bob",
+      "id": "20",
+      "message": "Reverse with dual central",
+      "to": "Bob",
+      "type": "SOLID_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "Bob",
+      "id": "21",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Bob",
+      "id": "22",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "Charlie",
+      "id": "23",
+      "message": "Reverse with central at destination",
+      "to": "Charlie",
+      "type": "SOLID_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "Charlie",
+      "id": "24",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Alice",
+      "id": "25",
+      "message": "Bidirectional with central",
+      "placement": "OVER",
+      "to": "Charlie",
+      "type": "NOTE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Alice",
+      "id": "26",
+      "message": "Bidirectional with dual central",
+      "to": "Alice",
+      "type": "BIDIRECTIONAL_SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "27",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Alice",
+      "id": "28",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/handdrawn/hd-should-render-syntactically-nested-namespaces.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/should-render-syntactically-nested-namespaces.mmd (frontmatter removed)"
+  ],
+  "description": "Dagre-layout class diagram where namespaces are nested syntactically (namespace blocks written inside another namespace block, e.g.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/dagre/dagre-should-render-syntactically-nested-namespaces.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

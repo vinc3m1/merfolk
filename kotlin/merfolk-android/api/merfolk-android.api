@@ -74,6 +74,7 @@ public final class com/makeramen/merfolk/android/DiagramViewport$Drag : java/lan
 public final class com/makeramen/merfolk/android/MermaidAdaptation : java/lang/Enum {
 	public static final field Adaptive Lcom/makeramen/merfolk/android/MermaidAdaptation;
 	public static final field AsAuthored Lcom/makeramen/merfolk/android/MermaidAdaptation;
+	public static final field Transcript Lcom/makeramen/merfolk/android/MermaidAdaptation;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/android/MermaidAdaptation;
 	public static fun values ()[Lcom/makeramen/merfolk/android/MermaidAdaptation;
@@ -83,6 +84,7 @@ public final class com/makeramen/merfolk/android/MermaidAdaptationKind : java/la
 	public static final field CompactSpacing Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
 	public static final field Companion Lcom/makeramen/merfolk/android/MermaidAdaptationKind$Companion;
 	public static final field FlipDirection Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
+	public static final field HideFooter Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
 	public static final field NarrowNodes Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
 	public static final field WrapLabels Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
@@ -146,6 +148,7 @@ public final class com/makeramen/merfolk/android/MermaidDiagram {
 	public final fun getContentDescription ()Ljava/lang/String;
 	public final fun getDiagnostics ()Ljava/util/List;
 	public final fun getElements ()Ljava/util/List;
+	public final fun getHasStickyHeader ()Z
 	public final fun getHeight ()D
 	public final fun getScene ()Lcom/makeramen/merfolk/core/Scene;
 	public final fun getSummary ()Ljava/lang/String;
@@ -449,6 +452,7 @@ public final class com/makeramen/merfolk/android/SceneRenderer {
 	public final fun drawBackground (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/android/MermaidStyle;Lcom/makeramen/merfolk/android/MermaidDiagram;ZFF)V
 	public final fun drawBackground (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/android/MermaidStyle;ZFF)V
 	public final fun drawBackground (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/core/Palette;FF)V
+	public final fun drawStickyHeader (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/android/MermaidDiagram;Lcom/makeramen/merfolk/android/MermaidStyle;ZLcom/makeramen/merfolk/android/DiagramFit;FF)V
 	public final fun getDrawCount ()I
 	public final fun getPrepareCount ()I
 }

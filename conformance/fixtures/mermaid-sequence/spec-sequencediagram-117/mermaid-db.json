@@ -1,0 +1,41 @@
+{
+  "actors": [
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "actor"
+    },
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "actor"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Alice",
+      "id": "0",
+      "message": "hey?",
+      "to": "Bob",
+      "type": "BIDIRECTIONAL_SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "1",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Alice",
+      "id": "2",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    }
+  ]
+}

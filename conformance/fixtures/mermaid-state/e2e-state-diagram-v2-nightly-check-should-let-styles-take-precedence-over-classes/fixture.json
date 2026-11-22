@@ -1,0 +1,9 @@
+{
+  "description": "States AState and BState both get the classDef `exampleStyleClass` applied, but AState also receives a direct `style` statement with a different fill/border/color - verifies the inline style takes precedence over the class-based style.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/should-let-styles-take-precedence-over-classes.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

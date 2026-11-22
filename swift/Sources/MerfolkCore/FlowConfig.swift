@@ -435,7 +435,7 @@ final class YamlConfigReader {
             var j = i
             while j < end && unit(s, j) != ch("\n") && unit(s, j) != ch("\r") { j += 1 }
             var start = i
-            if !indent.isEmpty && FlowSource.startsWith(s, indent, i) && i + indent.count <= j { start = i + indent.count }
+            if !indent.isEmpty && MermaidSource.startsWith(s, indent, i) && i + indent.count <= j { start = i + indent.count }
             lineStarts.append(start)
             lineEnds.append(j)
             if j >= end { break }
@@ -637,7 +637,7 @@ final class YamlConfigReader {
 
     /// Whether the line from `ls` is js-yaml's document end marker: `...` and then white space or the line end.
     private func isDocumentEnd(_ ls: Int, _ le: Int) -> Bool {
-        FlowSource.startsWith(s, "...", ls) && ls + 3 <= le && (ls + 3 == le || isSpace(c(ls + 3)))
+        MermaidSource.startsWith(s, "...", ls) && ls + 3 <= le && (ls + 3 == le || isSpace(c(ls + 3)))
     }
 
     /// The leading spaces (not tabs) of the line from `ls`, as js-yaml counts a line's indent.
@@ -1269,9 +1269,138 @@ final class YamlConfigReader {
     }
 }
 
-/// Reads a source's frontmatter and directives into a `FlowConfig` and the frontmatter `title`, and
-/// reports what merfolk ignores (`MF2008`), what Mermaid rejects (`MF1008`) and the YAML merfolk cannot
-/// read yet (`MF2004`).
+/// One diagram family's own settings in the source configuration: the `flowchart:`, `sequence:`,
+/// `state:`, `class:` or `er:` object of the frontmatter `config:` and of `%%{init}%%` directives. The
+/// `ConfigReader` reads what every family shares (`themeVariables`, `markdownAutoWrap`, the frontmatter
+/// `title`, Mermaid's sanitizeDirective) and hands the family's object to its section. Each family has
+/// its section in its own files (`FlowchartConfigSection` for flowcharts); a family that reads none of
+/// its settings yet uses `IgnoredConfigSection`.
+class ConfigSection {
+    /// The config key of this family's settings, such as `flowchart` or `sequence`.
+    var key: String { "" }
+
+    /// Where Mermaid's detectInit moves a directive's top-level `config`: the detected diagram's id
+    /// (`flowchart` for `flowchart-v2`, `sequence`, `stateDiagram`, `classDiagram`, `er`). When that is
+    /// not one of Mermaid's config keys (`stateDiagram`, `classDiagram`), Mermaid drops it.
+    var directiveConfigKey: String { "" }
+
+    /// Reads this family's object `map` (already sanitized). With `clearOnNull` (the only init
+    /// directive) a nil value clears what the frontmatter set; otherwise a null changes nothing.
+    /// Problems go to `reader`'s `problems` (`ignored` for keys merfolk does not use).
+    func read(_ map: ConfigValue, _ clearOnNull: Bool, _ reader: ConfigReader) {}
+
+    /// A null for the whole object, in the only init directive: clears what the frontmatter set.
+    func clear() {}
+
+    /// A top-level config key other than the shared ones and the family objects, such as the sequence
+    /// diagram's `wrap`. True when the family reads it; otherwise the reader reports it as ignored
+    /// (`MF2008`). A null value is never passed.
+    func readTopLevel(_ key: String, _ value: ConfigValue, _ reader: ConfigReader) -> Bool { false }
+
+    /// A directive that is not `init` or `initialize`, such as `%%{wrap}%%`, in source order, with its
+    /// original range. True when the family reads it; otherwise the reader reports it as ignored (`MF2008`).
+    func readDirective(_ type: String, _ start: Int, _ end: Int, _ reader: ConfigReader) -> Bool { false }
+}
+
+/// A family that reads none of its own settings yet: each key is an `MF2008` info, as merfolk does not use it.
+final class IgnoredConfigSection: ConfigSection {
+    private let sectionKey: String
+    private let movedKey: String
+
+    init(_ key: String, _ directiveConfigKey: String) {
+        sectionKey = key
+        movedKey = directiveConfigKey
+    }
+
+    override var key: String { sectionKey }
+    override var directiveConfigKey: String { movedKey }
+
+    override func read(_ map: ConfigValue, _ clearOnNull: Bool, _ reader: ConfigReader) {
+        for i in 0..<map.keys.count where i < map.values.count {
+            if map.values[i].kind == ConfigValue.null { continue }
+            reader.ignored(sectionKey + "." + utf16String(map.keys[i]), map.keyStarts.checkedValue(i), map.keyEnds.checkedValue(i))
+        }
+    }
+}
+
+/// The `flowchart:` settings merfolk draws with: `FlowConfig`'s, apart from `themeVariables` and `markdownAutoWrap`.
+final class FlowchartConfigSection: ConfigSection {
+    override var key: String { "flowchart" }
+    override var directiveConfigKey: String { "flowchart" }
+
+    var curve: String?
+    var nodeSpacing: Double?
+    var rankSpacing: Double?
+    var wrappingWidth: Double?
+    var inheritDir = false
+
+    override func clear() {
+        curve = nil
+        nodeSpacing = nil
+        rankSpacing = nil
+        wrappingWidth = nil
+        inheritDir = false
+    }
+
+    override func read(_ map: ConfigValue, _ clearOnNull: Bool, _ reader: ConfigReader) {
+        for i in 0..<map.keys.count where i < map.values.count {
+            let key = utf16String(map.keys[i])
+            let v = map.values[i]
+            if v.kind == ConfigValue.null {
+                if !clearOnNull { continue }
+                switch key {
+                case "curve": curve = nil
+                case "nodeSpacing": nodeSpacing = nil
+                case "rankSpacing": rankSpacing = nil
+                case "wrappingWidth": wrappingWidth = nil
+                case "inheritDir": inheritDir = false
+                default: break
+                }
+                continue
+            }
+            switch key {
+            case "curve":
+                if v.kind == ConfigValue.string {
+                    let name = utf16String(v.text)
+                    curve = name
+                    if !FlowConfig.drawnCurves.contains(where: { $0.utf16.elementsEqual(v.text) }) {
+                        reader.add(ConfigReader.Problem(
+                            code: .ignoredConfig, severity: .info, message: ConfigReader.curveMessage(name), start: v.start, end: v.end
+                        ))
+                    }
+                }
+            case "nodeSpacing":
+                if let d = ConfigReader.number(v) { nodeSpacing = d }
+            case "rankSpacing":
+                if let d = ConfigReader.number(v) { rankSpacing = d }
+            case "wrappingWidth":
+                if let d = ConfigReader.number(v) { wrappingWidth = d }
+            case "inheritDir":
+                inheritDir = v.truthy()
+            default:
+                reader.ignored("flowchart.\(key)", map.keyStarts.checkedValue(i), map.keyEnds.checkedValue(i))
+            }
+        }
+    }
+
+    /// The flowchart's `FlowConfig`: `reader`'s shared settings with these.
+    func config(_ reader: ConfigReader) -> FlowConfig {
+        let variables = reader.themeVariables()
+        if variables.isEmpty && curve == nil && nodeSpacing == nil && rankSpacing == nil && wrappingWidth == nil &&
+            reader.markdownAutoWrap && !inheritDir {
+            return .default
+        }
+        return FlowConfig(
+            themeVariables: variables, curve: curve, nodeSpacing: nodeSpacing, rankSpacing: rankSpacing,
+            wrappingWidth: wrappingWidth, markdownAutoWrap: reader.markdownAutoWrap, inheritDir: inheritDir
+        )
+    }
+}
+
+/// Reads a source's frontmatter and directives: the frontmatter `title`, `themeVariables`,
+/// `markdownAutoWrap` and, through `section`, the diagram family's own settings; and reports what
+/// merfolk ignores (`MF2008`), what Mermaid rejects (`MF1008`) and the YAML merfolk cannot read yet
+/// (`MF2004`). Parsers run it through `SourceConfig.read`.
 final class ConfigReader {
     struct Problem {
         let code: DiagnosticCode
@@ -1282,24 +1411,28 @@ final class ConfigReader {
     }
 
     private let source: [UInt16]
-    private let src: FlowSource
+    private let src: MermaidSource
+    let section: ConfigSection
     private(set) var problems: [Problem] = []
     private(set) var title: String?
+
+    /// `markdownAutoWrap`: false keeps Markdown labels on the lines they are written on.
+    private(set) var markdownAutoWrap = true
 
     private var themeNames: [[UInt16]] = []
     private var themeValues: [[UInt16]] = []
     private var themeStarts: [Int] = []
     private var themeEnds: [Int] = []
-    private var curve: String?
-    private var nodeSpacing: Double?
-    private var rankSpacing: Double?
-    private var wrappingWidth: Double?
-    private var markdownAutoWrap = true
-    private var inheritDir = false
 
-    init(_ source: [UInt16], _ src: FlowSource) {
+    init(_ source: [UInt16], _ src: MermaidSource, _ section: ConfigSection) {
         self.source = source
         self.src = src
+        self.section = section
+    }
+
+    /// Adds `problem`, for a section.
+    func add(_ problem: Problem) {
+        problems.append(problem)
     }
 
     private func c(_ i: Int) -> UInt16 { unit(source, i) }
@@ -1312,21 +1445,23 @@ final class ConfigReader {
         return true
     }
 
-    func config() -> FlowConfig {
-        if themeNames.isEmpty && curve == nil && nodeSpacing == nil && rankSpacing == nil && wrappingWidth == nil &&
-            markdownAutoWrap && !inheritDir {
-            return .default
-        }
+    /// `themeVariables`, in the order first written; a later value of the same name replaces the earlier.
+    func themeVariables() -> [ThemeVariable] {
+        if themeNames.isEmpty { return [] }
         var variables: [ThemeVariable] = []
         for i in 0..<themeNames.count {
             variables.append(ThemeVariable(
                 name: utf16String(themeNames[i]), value: utf16String(themeValues[i]), range: src.originalRange(themeStarts[i], themeEnds[i])
             ))
         }
-        return FlowConfig(
-            themeVariables: variables, curve: curve, nodeSpacing: nodeSpacing, rankSpacing: rankSpacing,
-            wrappingWidth: wrappingWidth, markdownAutoWrap: markdownAutoWrap, inheritDir: inheritDir
-        )
+        return variables
+    }
+
+    /// An `MF2008` info: merfolk does not use the config key `name`, between `start` and `end`.
+    func ignored(_ name: String, _ start: Int, _ end: Int) {
+        problems.append(Problem(
+            code: .ignoredConfig, severity: .info, message: "The config key '\(name)' is ignored: merfolk does not use it", start: start, end: end
+        ))
     }
 
     private func slice(_ start: Int, _ end: Int) -> [UInt16] {
@@ -1354,7 +1489,7 @@ final class ConfigReader {
         while lineStart < end {
             var e = lineStart
             while e < end && c(e) != ch("\n") && c(e) != ch("\r") { e += 1 }
-            if FlowSource.startsWith(source, fence, lineStart) {
+            if MermaidSource.startsWith(source, fence, lineStart) {
                 var k = lineStart + fence.count
                 while k < e && CharClasses.isJsSpace(c(k)) { k += 1 }
                 if k >= e {
@@ -1419,13 +1554,14 @@ final class ConfigReader {
             while p < argsEnd && CharClasses.isJsSpace(c(p)) { p += 1 }
             while argsEnd > p && CharClasses.isJsSpace(c(argsEnd - 1)) { argsEnd -= 1 }
             if !isInit(type) {
+                if section.readDirective(utf16String(type), start, end, self) { continue }
                 problems.append(Problem(
                     code: .ignoredConfig, severity: .info, message: "The '%%{" + utf16String(type) + "}%%' directive is ignored", start: start, end: end
                 ))
                 continue
             }
             initCount += 1
-            if d[4] != FlowSource.argsBody || p >= argsEnd { continue }
+            if d[4] != MermaidSource.argsBody || p >= argsEnd { continue }
             let reader = JsonConfigReader(source, p, argsEnd)
             guard let value = reader.read() else {
                 broken = true
@@ -1449,12 +1585,12 @@ final class ConfigReader {
 
     /// Mermaid's detectInit: a directive type that matches `init\b` or `initialize\b` anywhere.
     private func isInit(_ type: [UInt16]) -> Bool {
-        var i = FlowSource.indexOf(type, "init", 0)
+        var i = MermaidSource.indexOf(type, "init", 0)
         while i >= 0 {
             let after = i + 4
             if after >= type.count || !CharClasses.isWord(unit(type, after)) { return true }
-            if FlowSource.startsWith(type, "initialize", i) && (i + 10 >= type.count || !CharClasses.isWord(unit(type, i + 10))) { return true }
-            i = FlowSource.indexOf(type, "init", i + 1)
+            if MermaidSource.startsWith(type, "initialize", i) && (i + 10 >= type.count || !CharClasses.isWord(unit(type, i + 10))) { return true }
+            i = MermaidSource.indexOf(type, "init", i + 1)
         }
         return false
     }
@@ -1470,6 +1606,8 @@ final class ConfigReader {
     /// and dropped when there are more. Null values are handled where they are read, and
     /// `themeVariables` strings by `sanitizedTheme`. Iterative.
     private func sanitize(_ root: ConfigValue, _ inDirective: Bool, _ multi: Bool) {
+        let movedKey = section.directiveConfigKey
+        let movedKnown = MermaidTables.isConfigKey(movedKey)
         var stack: [ConfigValue] = [root]
         var paths: [[UInt16]] = [[]]
         while let map = stack.popLast() {
@@ -1482,11 +1620,13 @@ final class ConfigReader {
                 let key = map.keys[i]
                 let v = map.values[i]
                 let name = path + key
-                let known = !FlowSource.startsWith(key, "__", 0) && FlowSource.indexOf(key, "proto", 0) < 0 &&
-                    FlowSource.indexOf(key, "constr", 0) < 0 && MermaidTables.isConfigKey(utf16String(key))
+                let known = !MermaidSource.startsWith(key, "__", 0) && MermaidSource.indexOf(key, "proto", 0) < 0 &&
+                    MermaidSource.indexOf(key, "constr", 0) < 0 && MermaidTables.isConfigKey(utf16String(key))
                 let movedConfig = inDirective && path.isEmpty && isKey(key, "config")
-                if !known && !(movedConfig && !multi) {
-                    let why = movedConfig ? "with more than one init directive, Mermaid drops it" : "Mermaid does not know it"
+                if !known && !(movedConfig && !multi && movedKnown) {
+                    let why = movedConfig && multi
+                        ? "with more than one init directive, Mermaid drops it"
+                        : movedConfig ? "Mermaid moves it to '\(movedKey)', which is not a config key" : "Mermaid does not know it"
                     problems.append(Problem(
                         code: .ignoredConfig, severity: .info, message: "The config key '\(utf16String(name))' is ignored: \(why)",
                         start: map.keyStarts.checkedValue(i), end: map.keyEnds.checkedValue(i)
@@ -1514,14 +1654,16 @@ final class ConfigReader {
     /// clears what the frontmatter set, as Mermaid's merge of the two does before sanitizeDirective
     /// drops the null; otherwise a null is dropped and changes nothing.
     private func readConfig(_ map: ConfigValue, _ directive: Bool, _ clearOnNull: Bool) {
-        // A directive's `config` replaces its `flowchart` (Mermaid's detectInit moves it there).
-        var flowchartIndex = -1
-        for i in 0..<map.keys.count where isKey(map.keys[i], "flowchart") {
-            flowchartIndex = i
+        // A directive's `config` replaces the family's object (Mermaid's detectInit moves it there;
+        // sanitize has dropped it when it would go to a key that is not a config key).
+        let sectionKey = section.key
+        var sectionIndex = -1
+        for i in 0..<map.keys.count where isKey(map.keys[i], sectionKey) {
+            sectionIndex = i
         }
         if directive {
             for i in 0..<map.keys.count where isKey(map.keys[i], "config") {
-                flowchartIndex = i
+                sectionIndex = i
             }
         }
         for i in 0..<map.keys.count where i < map.values.count {
@@ -1534,9 +1676,9 @@ final class ConfigReader {
                 if v.kind == ConfigValue.null && clearOnNull { clearTheme([]) }
                 continue
             }
-            if isKey(key, "flowchart") || (directive && isKey(key, "config")) {
-                if i == flowchartIndex && v.kind == ConfigValue.map { readFlowchart(v, clearOnNull) }
-                if i == flowchartIndex && v.kind == ConfigValue.null && clearOnNull { clearFlowchart() }
+            if isKey(key, sectionKey) || (directive && isKey(key, "config")) {
+                if i == sectionIndex && v.kind == ConfigValue.map { section.read(v, clearOnNull, self) }
+                if i == sectionIndex && v.kind == ConfigValue.null && clearOnNull { section.clear() }
                 continue
             }
             if v.kind == ConfigValue.null {
@@ -1547,18 +1689,11 @@ final class ConfigReader {
                 markdownAutoWrap = !(v.kind == ConfigValue.bool && v.text == Array("false".utf16))
                 continue
             }
-            // Other diagram types' settings (`sequence`, `gantt`, …) do not apply to a flowchart.
+            // Other diagram types' settings (`sequence`, `gantt`, …) do not apply to this one.
             if v.kind == ConfigValue.map && !isKey(key, "elk") { continue }
+            if section.readTopLevel(utf16String(key), v, self) { continue }
             problems.append(Problem(code: .ignoredConfig, severity: .info, message: ignoredMessage(utf16String(key)), start: ks, end: ke))
         }
-    }
-
-    private func clearFlowchart() {
-        curve = nil
-        nodeSpacing = nil
-        rankSpacing = nil
-        wrappingWidth = nil
-        inheritDir = false
     }
 
     private func ignoredMessage(_ key: String) -> String {
@@ -1576,50 +1711,8 @@ final class ConfigReader {
         return "The config key '\(key)' is ignored: \(why)"
     }
 
-    private func readFlowchart(_ map: ConfigValue, _ clearOnNull: Bool) {
-        for i in 0..<map.keys.count where i < map.values.count {
-            let key = utf16String(map.keys[i])
-            let v = map.values[i]
-            if v.kind == ConfigValue.null {
-                if !clearOnNull { continue }
-                switch key {
-                case "curve": curve = nil
-                case "nodeSpacing": nodeSpacing = nil
-                case "rankSpacing": rankSpacing = nil
-                case "wrappingWidth": wrappingWidth = nil
-                case "inheritDir": inheritDir = false
-                default: break
-                }
-                continue
-            }
-            switch key {
-            case "curve":
-                if v.kind == ConfigValue.string {
-                    let name = utf16String(v.text)
-                    curve = name
-                    if !FlowConfig.drawnCurves.contains(where: { $0.utf16.elementsEqual(v.text) }) {
-                        problems.append(Problem(code: .ignoredConfig, severity: .info, message: ConfigReader.curveMessage(name), start: v.start, end: v.end))
-                    }
-                }
-            case "nodeSpacing":
-                if let d = number(v) { nodeSpacing = d }
-            case "rankSpacing":
-                if let d = number(v) { rankSpacing = d }
-            case "wrappingWidth":
-                if let d = number(v) { wrappingWidth = d }
-            case "inheritDir":
-                inheritDir = v.truthy()
-            default:
-                problems.append(Problem(
-                    code: .ignoredConfig, severity: .info, message: "The config key 'flowchart.\(key)' is ignored: merfolk does not use it",
-                    start: map.keyStarts.checkedValue(i), end: map.keyEnds.checkedValue(i)
-                ))
-            }
-        }
-    }
-
     /// A positive finite number, or nil. Mermaid's spacings and widths are numbers.
-    private func number(_ v: ConfigValue) -> Double? {
+    static func number(_ v: ConfigValue) -> Double? {
         if v.kind != ConfigValue.number { return nil }
         guard let d = Double(utf16String(v.text)) else { return nil }
         if d.isNaN || d.isInfinite || d < 0.0 || d > LayoutValidation.maxSize { return nil }
@@ -1681,7 +1774,7 @@ final class ConfigReader {
         var ends: [Int] = []
         for i in 0..<themeNames.count where i < themeValues.count {
             let n = themeNames[i]
-            let gone = name.isEmpty || n == name || FlowSource.startsWith(n, name + [ch(".")], 0) || FlowSource.startsWith(n, name + [ch("[")], 0)
+            let gone = name.isEmpty || n == name || MermaidSource.startsWith(n, name + [ch(".")], 0) || MermaidSource.startsWith(n, name + [ch("[")], 0)
             if gone { continue }
             names.append(n)
             values.append(themeValues[i])

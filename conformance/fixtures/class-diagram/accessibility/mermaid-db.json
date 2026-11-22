@@ -1,0 +1,38 @@
+{
+  "accDescr": "A person owns\nany number of pets",
+  "accTitle": "Pets and owners",
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Person",
+      "label": "Person",
+      "text": "Person",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Pet",
+      "label": "Pet",
+      "text": "Pet",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": [
+    {
+      "id1": "Person",
+      "id2": "Pet",
+      "lineType": "LINE",
+      "relationTitle1": "1",
+      "relationTitle2": "*",
+      "title": "owns",
+      "type1": "AGGREGATION",
+      "type2": "none"
+    }
+  ]
+}

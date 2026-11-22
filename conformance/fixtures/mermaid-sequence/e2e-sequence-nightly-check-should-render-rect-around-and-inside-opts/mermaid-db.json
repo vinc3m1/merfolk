@@ -1,0 +1,117 @@
+{
+  "actors": [
+    {
+      "description": "A",
+      "id": "A",
+      "name": "A",
+      "type": "participant"
+    },
+    {
+      "description": "B",
+      "id": "B",
+      "name": "B",
+      "type": "participant"
+    },
+    {
+      "description": "C",
+      "id": "C",
+      "name": "C",
+      "type": "participant"
+    },
+    {
+      "description": "D",
+      "id": "D",
+      "name": "D",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "A",
+      "id": "0",
+      "message": "1",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "id": "1",
+      "message": "rgb(204, 0, 102)",
+      "type": "RECT_START"
+    },
+    {
+      "id": "2",
+      "message": "maybe",
+      "type": "OPT_START"
+    },
+    {
+      "from": "C",
+      "id": "3",
+      "message": "Do something",
+      "to": "D",
+      "type": "DOTTED"
+    },
+    {
+      "id": "4",
+      "message": "rgb(0, 204, 204)",
+      "type": "RECT_START"
+    },
+    {
+      "from": "C",
+      "id": "5",
+      "message": "0",
+      "to": "C",
+      "type": "SOLID"
+    },
+    {
+      "id": "6",
+      "message": "",
+      "type": "RECT_END"
+    },
+    {
+      "id": "7",
+      "message": "",
+      "type": "OPT_END"
+    },
+    {
+      "id": "8",
+      "message": "",
+      "type": "RECT_END"
+    },
+    {
+      "id": "9",
+      "message": "possibly",
+      "type": "OPT_START"
+    },
+    {
+      "id": "10",
+      "message": "rgb(0, 204, 204)",
+      "type": "RECT_START"
+    },
+    {
+      "from": "C",
+      "id": "11",
+      "message": "0",
+      "to": "C",
+      "type": "SOLID"
+    },
+    {
+      "id": "12",
+      "message": "",
+      "type": "RECT_END"
+    },
+    {
+      "id": "13",
+      "message": "",
+      "type": "OPT_END"
+    },
+    {
+      "from": "B",
+      "id": "14",
+      "message": "Return",
+      "to": "A",
+      "type": "SOLID"
+    }
+  ]
+}

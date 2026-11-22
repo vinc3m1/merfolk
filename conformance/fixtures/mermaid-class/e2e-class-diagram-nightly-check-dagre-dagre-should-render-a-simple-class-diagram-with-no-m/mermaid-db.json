@@ -1,0 +1,39 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Duck",
+      "label": "Duck",
+      "members": [
+        {
+          "classifier": "",
+          "id": "String beakColor",
+          "memberType": "attribute",
+          "text": "\\+String beakColor",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "int age",
+          "memberType": "attribute",
+          "text": "\\+int age",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "float weight",
+          "memberType": "attribute",
+          "text": "\\+float weight",
+          "visibility": "+"
+        }
+      ],
+      "text": "Duck",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

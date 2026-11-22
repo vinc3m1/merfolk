@@ -1,0 +1,106 @@
+{
+  "model": {
+    "classes": [
+      {
+        "elementId": "class:A",
+        "id": "A",
+        "label": "A",
+        "parent": "N",
+        "range": {
+          "end": 46,
+          "endColumn": 16,
+          "endLine": 3,
+          "start": 45,
+          "startColumn": 15,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "class:B",
+        "id": "B",
+        "label": "B",
+        "parent": "N",
+        "range": {
+          "end": 62,
+          "endColumn": 16,
+          "endLine": 4,
+          "start": 61,
+          "startColumn": 15,
+          "startLine": 4
+        }
+      }
+    ],
+    "direction": "TB",
+    "namespaces": [
+      {
+        "classes": [
+          "A",
+          "B"
+        ],
+        "explicit": true,
+        "id": "N",
+        "label": "N",
+        "range": {
+          "end": 30,
+          "endColumn": 18,
+          "endLine": 2,
+          "start": 17,
+          "startColumn": 5,
+          "startLine": 2
+        }
+      }
+    ],
+    "relations": [],
+    "type": "class"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 31,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 17,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 47,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 39,
+        "startColumn": 9,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 63,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 55,
+        "startColumn": 9,
+        "startLine": 4
+      }
+    }
+  ]
+}

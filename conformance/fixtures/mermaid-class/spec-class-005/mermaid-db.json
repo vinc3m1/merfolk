@@ -1,0 +1,27 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "IPC::Sender",
+      "label": "IPC::Sender",
+      "parent": "A::B",
+      "text": "IPC::Sender",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "namespaces": [
+    {
+      "classes": [
+        "IPC::Sender"
+      ],
+      "explicit": true,
+      "id": "A::B",
+      "label": "A::B"
+    }
+  ],
+  "relations": []
+}

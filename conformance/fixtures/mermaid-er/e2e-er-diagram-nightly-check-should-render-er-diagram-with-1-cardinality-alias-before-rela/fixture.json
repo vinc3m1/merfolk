@@ -1,0 +1,9 @@
+{
+  "description": "Uses the numeric \"1\" cardinality alias placed before relationship operators (1--1, 1--o{, 1--|{, 1..1) across four entity pairs, covering exactly-one, one-to-many, one-or-more, and dotted exactly-one relationship styles expressed with the shorthand numeric alias.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/nightly-check/should-render-er-diagram-with-1-cardinality-alias-before-relationship-operators.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

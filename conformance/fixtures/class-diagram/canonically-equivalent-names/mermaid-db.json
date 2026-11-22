@@ -1,0 +1,80 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "é",
+      "label": "é",
+      "text": "é",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "é",
+      "label": "é",
+      "text": "é",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "X",
+      "label": "X",
+      "parent": "ñ",
+      "text": "X",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Y",
+      "label": "Y",
+      "parent": "ñ",
+      "text": "Y",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "namespaces": [
+    {
+      "classes": [
+        "X"
+      ],
+      "explicit": true,
+      "id": "ñ",
+      "label": "ñ"
+    },
+    {
+      "classes": [
+        "Y"
+      ],
+      "explicit": true,
+      "id": "ñ",
+      "label": "ñ"
+    }
+  ],
+  "notes": [
+    {
+      "class": "é",
+      "id": "note0",
+      "text": "decomposed"
+    }
+  ],
+  "relations": [
+    {
+      "id1": "é",
+      "id2": "é",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    }
+  ]
+}

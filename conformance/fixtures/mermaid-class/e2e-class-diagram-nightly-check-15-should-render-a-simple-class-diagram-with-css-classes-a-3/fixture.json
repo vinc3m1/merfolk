@@ -1,0 +1,9 @@
+{
+  "description": "Two empty classes get the same CSS class applied via a single comma-separated `cssClass \"Class10, class20\" exClass2` statement (note the lowercase \"class20\", checking class-name matching is case-insensitive).",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/15-should-render-a-simple-class-diagram-with-css-classes-applied-two-multiple-classes.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

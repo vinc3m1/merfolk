@@ -1,0 +1,372 @@
+{
+  "model": {
+    "events": [
+      {
+        "elementId": "message:0",
+        "from": "C",
+        "index": 0,
+        "kind": "SOLID",
+        "range": {
+          "end": 186,
+          "endColumn": 1,
+          "endLine": 7,
+          "start": 139,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "text": "Put a long list of things in the basket",
+        "to": "W"
+      },
+      {
+        "elementId": "message:1",
+        "from": "W",
+        "index": 1,
+        "kind": "SOLID",
+        "range": {
+          "end": 232,
+          "endColumn": 1,
+          "endLine": 8,
+          "start": 188,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "text": "Authorise the payment for the basket",
+        "to": "P"
+      },
+      {
+        "elementId": "message:2",
+        "from": "P",
+        "index": 2,
+        "kind": "DOTTED",
+        "range": {
+          "end": 253,
+          "endColumn": 1,
+          "endLine": 9,
+          "start": 234,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "text": "Authorised",
+        "to": "W"
+      },
+      {
+        "elementId": "block:3",
+        "index": 3,
+        "kind": "ALT_START",
+        "range": {
+          "end": 267,
+          "endColumn": 15,
+          "endLine": 9,
+          "start": 255,
+          "startColumn": 3,
+          "startLine": 9
+        },
+        "text": "in stock"
+      },
+      {
+        "elementId": "message:4",
+        "from": "W",
+        "index": 4,
+        "kind": "SOLID",
+        "range": {
+          "end": 307,
+          "endColumn": 1,
+          "endLine": 11,
+          "start": 272,
+          "startColumn": 5,
+          "startLine": 10
+        },
+        "text": "Reserve and ship every item",
+        "to": "S"
+      },
+      {
+        "elementId": "block:5",
+        "index": 5,
+        "kind": "ALT_ELSE",
+        "range": {
+          "end": 326,
+          "endColumn": 20,
+          "endLine": 11,
+          "start": 309,
+          "startColumn": 3,
+          "startLine": 11
+        },
+        "text": "out of stock"
+      },
+      {
+        "elementId": "message:6",
+        "from": "W",
+        "index": 6,
+        "kind": "DOTTED",
+        "range": {
+          "end": 352,
+          "endColumn": 1,
+          "endLine": 13,
+          "start": 331,
+          "startColumn": 5,
+          "startLine": 12
+        },
+        "text": "Sorry, later",
+        "to": "C"
+      },
+      {
+        "index": 7,
+        "kind": "ALT_END",
+        "range": {
+          "end": 357,
+          "endColumn": 6,
+          "endLine": 13,
+          "start": 354,
+          "startColumn": 3,
+          "startLine": 13
+        },
+        "text": ""
+      },
+      {
+        "elementId": "message:8",
+        "from": "S",
+        "index": 8,
+        "kind": "DOTTED",
+        "range": {
+          "end": 378,
+          "endColumn": 1,
+          "endLine": 15,
+          "start": 360,
+          "startColumn": 3,
+          "startLine": 14
+        },
+        "text": "Delivered",
+        "to": "C"
+      }
+    ],
+    "participants": [
+      {
+        "elementId": "participant:C",
+        "id": "C",
+        "label": "Customer",
+        "range": {
+          "end": 44,
+          "endColumn": 1,
+          "endLine": 3,
+          "start": 18,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "type": "participant"
+      },
+      {
+        "elementId": "participant:W",
+        "id": "W",
+        "label": "Web shop",
+        "range": {
+          "end": 72,
+          "endColumn": 1,
+          "endLine": 4,
+          "start": 46,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "type": "participant"
+      },
+      {
+        "elementId": "participant:P",
+        "id": "P",
+        "label": "Payment provider",
+        "range": {
+          "end": 108,
+          "endColumn": 1,
+          "endLine": 5,
+          "start": 74,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "type": "participant"
+      },
+      {
+        "elementId": "participant:S",
+        "id": "S",
+        "label": "Warehouse",
+        "range": {
+          "end": 137,
+          "endColumn": 1,
+          "endLine": 6,
+          "start": 110,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "type": "participant"
+      }
+    ],
+    "type": "sequence"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 44,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 18,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 72,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 46,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 108,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 74,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 137,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 110,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 186,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 139,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 232,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 188,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 253,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 234,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 268,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 255,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 307,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 272,
+        "startColumn": 5,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 327,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 309,
+        "startColumn": 3,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 352,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 331,
+        "startColumn": 5,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 358,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 354,
+        "startColumn": 3,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 378,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 360,
+        "startColumn": 3,
+        "startLine": 14
+      }
+    }
+  ]
+}

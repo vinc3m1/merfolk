@@ -1,0 +1,9 @@
+{
+  "description": "The letter \"u\" is used both as an entity name (CUSTOMER-u-ORDER) and as part of the unspecified/\"many\" cardinality operator u--o{ in \"PROJECT u--o{ TEAM_MEMBER\", verifying the parser disambiguates the reserved cardinality character from an identical entity identifier.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/nightly-check/should-render-er-diagram-with-u-character-in-entity-names-and-cardinality.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

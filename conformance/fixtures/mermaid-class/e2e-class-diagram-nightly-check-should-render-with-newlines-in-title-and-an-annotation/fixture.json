@@ -1,0 +1,10 @@
+{
+  "description": "classDiagram with a backtick-quoted class name spanning many embedded newlines, given both member attributes/methods and an Interface annotation, verifying multi-line titles combine correctly with stereotype annotations.",
+  "licence": "MIT",
+  "mermaid": "reject",
+  "mermaidError": "Parse error on line 14:",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/should-render-with-newlines-in-title-and-an-annotation.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

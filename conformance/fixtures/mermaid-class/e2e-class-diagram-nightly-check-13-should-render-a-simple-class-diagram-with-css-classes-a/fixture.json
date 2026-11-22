@@ -1,0 +1,13 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/dagre/dagre-13-should-render-a-simple-class-diagram-with-css-classes-applied.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/handdrawn/hd-13-should-render-a-simple-class-diagram-with-css-classes-applied.mmd (frontmatter removed)"
+  ],
+  "description": "A class with generic-type members gets a CSS class applied via the standalone `cssClass \"Class10\" exClass2` statement.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/13-should-render-a-simple-class-diagram-with-css-classes-applied-2.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

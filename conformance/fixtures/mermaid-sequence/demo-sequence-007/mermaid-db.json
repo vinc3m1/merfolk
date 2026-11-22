@@ -1,0 +1,92 @@
+{
+  "actors": [
+    {
+      "description": "$$\\frac{\\lim_{x\\rightarrow0}{\\frac{1}{x}}}{\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}}$$",
+      "id": "1",
+      "name": "1",
+      "type": "participant"
+    },
+    {
+      "description": "$$\\beta$$",
+      "id": "2",
+      "name": "2",
+      "type": "participant"
+    },
+    {
+      "description": "$$\\delta$$",
+      "id": "3",
+      "name": "3",
+      "type": "participant"
+    },
+    {
+      "description": "$$\\frac{\\frac{\\lim_{x\\rightarrow0}{\\frac{1}{x}}}{\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}}}{\\frac{\\text{d}}{\\text{d}x}{x^2}}$$",
+      "id": "4",
+      "name": "4",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "1",
+      "id": "0",
+      "message": "$$\\sqrt{2}$$",
+      "to": "2",
+      "type": "SOLID"
+    },
+    {
+      "from": "2",
+      "id": "1",
+      "message": "$$\\frac{1+\\frac{1+\\frac{1+\\frac{1}{2}}{2}}{2}}{2}+\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}$$",
+      "placement": "RIGHTOF",
+      "to": "2",
+      "type": "NOTE"
+    },
+    {
+      "from": "2",
+      "id": "2",
+      "message": "$$\\frac{\\lim_{x\\rightarrow0}{\\frac{1}{x}}}{\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}}$$",
+      "to": "3",
+      "type": "SOLID"
+    },
+    {
+      "from": "3",
+      "id": "3",
+      "message": "$$\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}$$",
+      "placement": "RIGHTOF",
+      "to": "3",
+      "type": "NOTE"
+    },
+    {
+      "from": "3",
+      "id": "4",
+      "message": "$$\\lim_{x\\rightarrow0}{\\frac{1}{x}}$$",
+      "to": "4",
+      "type": "SOLID"
+    },
+    {
+      "from": "4",
+      "id": "5",
+      "message": "multiline",
+      "placement": "RIGHTOF",
+      "to": "4",
+      "type": "NOTE"
+    },
+    {
+      "from": "4",
+      "id": "6",
+      "message": "multiline<br />using #lt;br /#gt;",
+      "to": "1",
+      "type": "SOLID"
+    },
+    {
+      "from": "1",
+      "id": "7",
+      "message": "multiline<br />$$\\frac{1}{2}$$<br />3rd line",
+      "placement": "RIGHTOF",
+      "to": "1",
+      "type": "NOTE"
+    }
+  ]
+}

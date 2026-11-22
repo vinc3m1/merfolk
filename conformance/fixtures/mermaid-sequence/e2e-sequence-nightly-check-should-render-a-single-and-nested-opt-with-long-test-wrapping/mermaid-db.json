@@ -1,0 +1,204 @@
+{
+  "actors": [
+    {
+      "description": "A",
+      "id": "A",
+      "name": "A",
+      "type": "participant",
+      "wrap": true
+    },
+    {
+      "description": "B",
+      "id": "B",
+      "name": "B",
+      "type": "participant",
+      "wrap": true
+    },
+    {
+      "description": "C",
+      "id": "C",
+      "name": "C",
+      "type": "participant",
+      "wrap": true
+    },
+    {
+      "description": "D",
+      "id": "D",
+      "name": "D",
+      "type": "participant",
+      "wrap": true
+    },
+    {
+      "description": "E",
+      "id": "E",
+      "name": "E",
+      "type": "participant",
+      "wrap": true
+    },
+    {
+      "description": "G",
+      "id": "G",
+      "name": "G",
+      "type": "participant",
+      "wrap": true
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "activate": true,
+      "from": "A",
+      "id": "0",
+      "message": "Task 1",
+      "to": "B",
+      "type": "SOLID",
+      "wrap": true
+    },
+    {
+      "from": "B",
+      "id": "1",
+      "message": "",
+      "type": "ACTIVE_START",
+      "wrap": true
+    },
+    {
+      "id": "2",
+      "message": "this is an opt with a long title that will overflow",
+      "type": "OPT_START",
+      "wrap": true
+    },
+    {
+      "activate": true,
+      "from": "B",
+      "id": "3",
+      "message": "Task 2",
+      "to": "C",
+      "type": "SOLID",
+      "wrap": true
+    },
+    {
+      "from": "C",
+      "id": "4",
+      "message": "",
+      "type": "ACTIVE_START",
+      "wrap": true
+    },
+    {
+      "from": "C",
+      "id": "5",
+      "message": "Return",
+      "to": "B",
+      "type": "DOTTED",
+      "wrap": true
+    },
+    {
+      "from": "C",
+      "id": "6",
+      "message": "",
+      "type": "ACTIVE_END",
+      "wrap": true
+    },
+    {
+      "id": "7",
+      "message": "",
+      "type": "OPT_END",
+      "wrap": true
+    },
+    {
+      "from": "A",
+      "id": "8",
+      "message": "Task 3",
+      "to": "D",
+      "type": "SOLID",
+      "wrap": true
+    },
+    {
+      "id": "9",
+      "message": "this is another opt with a long title that will overflow",
+      "type": "OPT_START",
+      "wrap": true
+    },
+    {
+      "activate": true,
+      "from": "D",
+      "id": "10",
+      "message": "Task 4",
+      "to": "E",
+      "type": "SOLID",
+      "wrap": true
+    },
+    {
+      "from": "E",
+      "id": "11",
+      "message": "",
+      "type": "ACTIVE_START",
+      "wrap": true
+    },
+    {
+      "id": "12",
+      "message": "this is a nested opt with a long title that will overflow",
+      "type": "OPT_START",
+      "wrap": true
+    },
+    {
+      "activate": true,
+      "from": "E",
+      "id": "13",
+      "message": "Task 5",
+      "to": "G",
+      "type": "SOLID",
+      "wrap": true
+    },
+    {
+      "from": "G",
+      "id": "14",
+      "message": "",
+      "type": "ACTIVE_START",
+      "wrap": true
+    },
+    {
+      "from": "G",
+      "id": "15",
+      "message": "Return",
+      "to": "E",
+      "type": "DOTTED",
+      "wrap": true
+    },
+    {
+      "from": "G",
+      "id": "16",
+      "message": "",
+      "type": "ACTIVE_END",
+      "wrap": true
+    },
+    {
+      "id": "17",
+      "message": "",
+      "type": "OPT_END",
+      "wrap": true
+    },
+    {
+      "from": "E",
+      "id": "18",
+      "message": "Task 6",
+      "to": "E",
+      "type": "SOLID",
+      "wrap": true
+    },
+    {
+      "id": "19",
+      "message": "",
+      "type": "OPT_END",
+      "wrap": true
+    },
+    {
+      "from": "D",
+      "id": "20",
+      "message": "Complete",
+      "to": "A",
+      "type": "DOTTED",
+      "wrap": true
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "description": "Autonumbered diagram exercising every central-connection variant (forward, reverse-source, dual) in both LTR and RTL direction, the same set applied to reverse half-arrows, and central connections that skip over a participant (e.g.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/pr-check/should-render-mixed-central-connections-with-autonumber.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

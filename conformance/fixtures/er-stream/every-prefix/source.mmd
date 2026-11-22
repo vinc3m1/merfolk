@@ -1,0 +1,7 @@
+erDiagram
+    CUSTOMER ||--o{ ORDER : places
+    ORDER {
+        int id PK
+        string note
+    }
+    ORDER ||--|{ ITEM : contains

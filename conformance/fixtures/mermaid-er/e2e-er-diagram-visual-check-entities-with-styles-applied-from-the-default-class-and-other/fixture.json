@@ -1,0 +1,13 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/entities-with-styles-applied-from-the-default-class-and-other-styles-elk-layout.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/entities-with-styles-applied-from-the-default-class-and-other-styles-handdrawn-look.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies precedence across three simultaneous styling mechanisms: the implicit `default` classDef (applies to c), an explicit `:::blue` classDef (applies to p), and a direct `style` statement (also applies to c, on top of default).",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/entities-with-styles-applied-from-the-default-class-and-other-styles-default.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

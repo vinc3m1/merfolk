@@ -1,0 +1,140 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Customer",
+      "label": "Customer",
+      "members": [
+        {
+          "classifier": "",
+          "id": "String name",
+          "memberType": "attribute",
+          "text": "\\+String name",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "String email",
+          "memberType": "attribute",
+          "text": "\\+String email",
+          "visibility": "+"
+        }
+      ],
+      "text": "Customer",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Order",
+      "label": "Order",
+      "members": [
+        {
+          "classifier": "",
+          "id": "String id",
+          "memberType": "attribute",
+          "text": "\\+String id",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "Date placedAt",
+          "memberType": "attribute",
+          "text": "\\+Date placedAt",
+          "visibility": "+"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "total",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "Money",
+          "text": "\\+total() : Money",
+          "visibility": "+"
+        }
+      ],
+      "text": "Order",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "LineItem",
+      "label": "LineItem",
+      "members": [
+        {
+          "classifier": "",
+          "id": "int quantity",
+          "memberType": "attribute",
+          "text": "\\+int quantity",
+          "visibility": "+"
+        }
+      ],
+      "text": "LineItem",
+      "type": ""
+    },
+    {
+      "annotations": [
+        "interface"
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Payment",
+      "label": "Payment",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "authorise",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "bool",
+          "text": "\\+authorise() : bool",
+          "visibility": "+"
+        }
+      ],
+      "text": "Payment",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": [
+    {
+      "id1": "Customer",
+      "id2": "Order",
+      "lineType": "LINE",
+      "relationTitle1": "1",
+      "relationTitle2": "*",
+      "title": "places",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    },
+    {
+      "id1": "Order",
+      "id2": "LineItem",
+      "lineType": "LINE",
+      "relationTitle1": "1",
+      "relationTitle2": "*",
+      "title": "contains",
+      "type1": "COMPOSITION",
+      "type2": "none"
+    },
+    {
+      "id1": "Order",
+      "id2": "Payment",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "settled by",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    }
+  ]
+}

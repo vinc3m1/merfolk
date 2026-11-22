@@ -1,0 +1,36 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "actor"
+    },
+    {
+      "description": "Charlie",
+      "id": "Charlie",
+      "name": "Charlie",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Alice",
+      "id": "0",
+      "message": "some note",
+      "placement": "OVER",
+      "to": "Alice",
+      "type": "NOTE"
+    },
+    {
+      "from": "Charlie",
+      "id": "1",
+      "message": "other note",
+      "placement": "OVER",
+      "to": "Charlie",
+      "type": "NOTE"
+    }
+  ]
+}

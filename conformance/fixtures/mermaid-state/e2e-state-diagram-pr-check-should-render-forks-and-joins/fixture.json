@@ -1,0 +1,9 @@
+{
+  "description": "Legacy v1 state diagram exercising explicit fork and join state annotations at the top level: a fork splits into State2/State3, which then rejoin at a join state before continuing to State4.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram/pr-check/should-render-forks-and-joins.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

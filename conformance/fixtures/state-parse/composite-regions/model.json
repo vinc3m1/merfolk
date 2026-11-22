@@ -1,0 +1,683 @@
+{
+  "model": {
+    "direction": "TB",
+    "edges": [
+      {
+        "elementId": "edge:root_start->Active#0",
+        "from": "root_start",
+        "id": "edge0",
+        "label": "",
+        "range": {
+          "end": 34,
+          "endColumn": 19,
+          "endLine": 2,
+          "start": 20,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "to": "Active"
+      },
+      {
+        "elementId": "edge:Active_start->NumLockOff#0",
+        "from": "divider-id-1_start",
+        "id": "edge1",
+        "label": "",
+        "range": {
+          "end": 80,
+          "endColumn": 27,
+          "endLine": 4,
+          "start": 62,
+          "startColumn": 9,
+          "startLine": 4
+        },
+        "to": "NumLockOff"
+      },
+      {
+        "elementId": "edge:NumLockOff->NumLockOn#0",
+        "from": "NumLockOff",
+        "id": "edge2",
+        "label": "EvNumLockPressed",
+        "range": {
+          "end": 132,
+          "endColumn": 52,
+          "endLine": 5,
+          "start": 89,
+          "startColumn": 9,
+          "startLine": 5
+        },
+        "to": "NumLockOn"
+      },
+      {
+        "elementId": "edge:Active/region-2_start->CapsLockOff#0",
+        "from": "divider-id-2_start",
+        "id": "edge3",
+        "label": "",
+        "range": {
+          "end": 171,
+          "endColumn": 28,
+          "endLine": 7,
+          "start": 152,
+          "startColumn": 9,
+          "startLine": 7
+        },
+        "to": "CapsLockOff"
+      },
+      {
+        "elementId": "edge:CapsLockOff->CapsLockOn#0",
+        "from": "CapsLockOff",
+        "id": "edge4",
+        "label": "EvCapsLockPressed",
+        "range": {
+          "end": 226,
+          "endColumn": 55,
+          "endLine": 8,
+          "start": 180,
+          "startColumn": 9,
+          "startLine": 8
+        },
+        "to": "CapsLockOn"
+      },
+      {
+        "elementId": "edge:Active/region-3_start->ScrollLockOff#0",
+        "from": "id-region-1_start",
+        "id": "edge5",
+        "label": "",
+        "range": {
+          "end": 267,
+          "endColumn": 30,
+          "endLine": 10,
+          "start": 246,
+          "startColumn": 9,
+          "startLine": 10
+        },
+        "to": "ScrollLockOff"
+      },
+      {
+        "elementId": "edge:a->b#0",
+        "from": "a",
+        "id": "edge6",
+        "label": "",
+        "range": {
+          "end": 358,
+          "endColumn": 20,
+          "endLine": 15,
+          "start": 351,
+          "startColumn": 13,
+          "startLine": 15
+        },
+        "to": "b"
+      },
+      {
+        "elementId": "edge:Inner----note-7->Inner#0",
+        "from": "Inner----note-7",
+        "id": "Inner----note-7-Inner",
+        "isNote": true,
+        "label": null,
+        "range": {
+          "end": 404,
+          "endColumn": 36,
+          "endLine": 17,
+          "start": 377,
+          "startColumn": 9,
+          "startLine": 17
+        },
+        "to": "Inner"
+      },
+      {
+        "elementId": "edge:Active->Outer#0",
+        "from": "Active",
+        "id": "edge8",
+        "label": "",
+        "range": {
+          "end": 431,
+          "endColumn": 21,
+          "endLine": 19,
+          "start": 415,
+          "startColumn": 5,
+          "startLine": 19
+        },
+        "to": "Outer"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:root_start",
+        "id": "root_start",
+        "label": "root_start",
+        "parent": null,
+        "range": {
+          "end": 23,
+          "endColumn": 8,
+          "endLine": 2,
+          "start": 20,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "shape": "stateStart"
+      },
+      {
+        "colorIndex": 0,
+        "direction": "TB",
+        "elementId": "cluster:Active",
+        "id": "Active",
+        "isGroup": true,
+        "label": "Active",
+        "parent": null,
+        "range": {
+          "end": 34,
+          "endColumn": 19,
+          "endLine": 2,
+          "start": 28,
+          "startColumn": 13,
+          "startLine": 2
+        },
+        "shape": "roundedWithTitle"
+      },
+      {
+        "colorIndex": 0,
+        "direction": "TB",
+        "elementId": "node:Active/region-1",
+        "id": "divider-id-1",
+        "isGroup": true,
+        "label": "",
+        "parent": "Active",
+        "range": {
+          "end": 143,
+          "endColumn": 11,
+          "endLine": 6,
+          "start": 141,
+          "startColumn": 9,
+          "startLine": 6
+        },
+        "shape": "divider"
+      },
+      {
+        "elementId": "node:Active_start",
+        "id": "divider-id-1_start",
+        "label": "divider-id-1_start",
+        "parent": "divider-id-1",
+        "range": {
+          "end": 65,
+          "endColumn": 12,
+          "endLine": 4,
+          "start": 62,
+          "startColumn": 9,
+          "startLine": 4
+        },
+        "shape": "stateStart"
+      },
+      {
+        "elementId": "node:NumLockOff",
+        "id": "NumLockOff",
+        "label": "NumLockOff",
+        "parent": "divider-id-1",
+        "range": {
+          "end": 80,
+          "endColumn": 27,
+          "endLine": 4,
+          "start": 70,
+          "startColumn": 17,
+          "startLine": 4
+        },
+        "shape": "rect"
+      },
+      {
+        "elementId": "node:NumLockOn",
+        "id": "NumLockOn",
+        "label": "NumLockOn",
+        "parent": "divider-id-1",
+        "range": {
+          "end": 113,
+          "endColumn": 33,
+          "endLine": 5,
+          "start": 104,
+          "startColumn": 24,
+          "startLine": 5
+        },
+        "shape": "rect"
+      },
+      {
+        "colorIndex": 0,
+        "direction": "TB",
+        "elementId": "node:Active/region-2",
+        "id": "divider-id-2",
+        "isGroup": true,
+        "label": "",
+        "parent": "Active",
+        "range": {
+          "end": 237,
+          "endColumn": 11,
+          "endLine": 9,
+          "start": 235,
+          "startColumn": 9,
+          "startLine": 9
+        },
+        "shape": "divider"
+      },
+      {
+        "elementId": "node:Active/region-2_start",
+        "id": "divider-id-2_start",
+        "label": "divider-id-2_start",
+        "parent": "divider-id-2",
+        "range": {
+          "end": 155,
+          "endColumn": 12,
+          "endLine": 7,
+          "start": 152,
+          "startColumn": 9,
+          "startLine": 7
+        },
+        "shape": "stateStart"
+      },
+      {
+        "elementId": "node:CapsLockOff",
+        "id": "CapsLockOff",
+        "label": "CapsLockOff",
+        "parent": "divider-id-2",
+        "range": {
+          "end": 171,
+          "endColumn": 28,
+          "endLine": 7,
+          "start": 160,
+          "startColumn": 17,
+          "startLine": 7
+        },
+        "shape": "rect"
+      },
+      {
+        "elementId": "node:CapsLockOn",
+        "id": "CapsLockOn",
+        "label": "CapsLockOn",
+        "parent": "divider-id-2",
+        "range": {
+          "end": 206,
+          "endColumn": 35,
+          "endLine": 8,
+          "start": 196,
+          "startColumn": 25,
+          "startLine": 8
+        },
+        "shape": "rect"
+      },
+      {
+        "colorIndex": 0,
+        "direction": "TB",
+        "elementId": "node:Active/region-3",
+        "id": "id-region-1",
+        "isGroup": true,
+        "label": "",
+        "parent": "Active",
+        "range": {
+          "end": 53,
+          "endColumn": 19,
+          "endLine": 3,
+          "start": 39,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "shape": "divider"
+      },
+      {
+        "elementId": "node:Active/region-3_start",
+        "id": "id-region-1_start",
+        "label": "id-region-1_start",
+        "parent": "id-region-1",
+        "range": {
+          "end": 249,
+          "endColumn": 12,
+          "endLine": 10,
+          "start": 246,
+          "startColumn": 9,
+          "startLine": 10
+        },
+        "shape": "stateStart"
+      },
+      {
+        "elementId": "node:ScrollLockOff",
+        "id": "ScrollLockOff",
+        "label": "ScrollLockOff",
+        "parent": "id-region-1",
+        "range": {
+          "end": 267,
+          "endColumn": 30,
+          "endLine": 10,
+          "start": 254,
+          "startColumn": 17,
+          "startLine": 10
+        },
+        "shape": "rect"
+      },
+      {
+        "colorIndex": 1,
+        "direction": "TB",
+        "elementId": "cluster:Outer",
+        "id": "Outer",
+        "isGroup": true,
+        "label": "Outer",
+        "parent": null,
+        "range": {
+          "end": 291,
+          "endColumn": 18,
+          "endLine": 12,
+          "start": 278,
+          "startColumn": 5,
+          "startLine": 12
+        },
+        "shape": "roundedWithTitle"
+      },
+      {
+        "colorIndex": 2,
+        "direction": "LR",
+        "elementId": "cluster:Inner",
+        "id": "Inner",
+        "isGroup": true,
+        "label": "Inner",
+        "parent": "Outer",
+        "range": {
+          "end": 313,
+          "endColumn": 22,
+          "endLine": 13,
+          "start": 300,
+          "startColumn": 9,
+          "startLine": 13
+        },
+        "shape": "roundedWithTitle"
+      },
+      {
+        "elementId": "node:a",
+        "id": "a",
+        "label": "a",
+        "parent": "Inner",
+        "range": {
+          "end": 352,
+          "endColumn": 14,
+          "endLine": 15,
+          "start": 351,
+          "startColumn": 13,
+          "startLine": 15
+        },
+        "shape": "rect"
+      },
+      {
+        "elementId": "node:b",
+        "id": "b",
+        "label": "b",
+        "parent": "Inner",
+        "range": {
+          "end": 358,
+          "endColumn": 20,
+          "endLine": 15,
+          "start": 357,
+          "startColumn": 19,
+          "startLine": 15
+        },
+        "shape": "rect"
+      },
+      {
+        "elementId": "node:Inner----parent",
+        "id": "Inner----parent",
+        "isGroup": true,
+        "label": "inside",
+        "notePosition": "left of",
+        "parent": null,
+        "range": {
+          "end": 404,
+          "endColumn": 36,
+          "endLine": 17,
+          "start": 377,
+          "startColumn": 9,
+          "startLine": 17
+        },
+        "shape": "noteGroup"
+      },
+      {
+        "elementId": "node:Inner----note-7",
+        "id": "Inner----note-7",
+        "label": "inside",
+        "noteFor": "Inner",
+        "notePosition": "left of",
+        "parent": "Inner----parent",
+        "range": {
+          "end": 404,
+          "endColumn": 36,
+          "endLine": 17,
+          "start": 377,
+          "startColumn": 9,
+          "startLine": 17
+        },
+        "shape": "note"
+      }
+    ],
+    "type": "state"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 35,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 20,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 54,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 39,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 81,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 62,
+        "startColumn": 9,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 133,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 89,
+        "startColumn": 9,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 144,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 141,
+        "startColumn": 9,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 172,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 152,
+        "startColumn": 9,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 227,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 180,
+        "startColumn": 9,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 238,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 235,
+        "startColumn": 9,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 268,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 246,
+        "startColumn": 9,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 274,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 272,
+        "startColumn": 5,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 292,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 278,
+        "startColumn": 5,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 314,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 300,
+        "startColumn": 9,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "direction",
+      "range": {
+        "end": 339,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 326,
+        "startColumn": 13,
+        "startLine": 14
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 359,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 351,
+        "startColumn": 13,
+        "startLine": 15
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 369,
+        "endColumn": 1,
+        "endLine": 17,
+        "start": 367,
+        "startColumn": 9,
+        "startLine": 16
+      }
+    },
+    {
+      "complete": true,
+      "kind": "note",
+      "range": {
+        "end": 405,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 377,
+        "startColumn": 9,
+        "startLine": 17
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 411,
+        "endColumn": 1,
+        "endLine": 19,
+        "start": 409,
+        "startColumn": 5,
+        "startLine": 18
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 432,
+        "endColumn": 1,
+        "endLine": 20,
+        "start": 415,
+        "startColumn": 5,
+        "startLine": 19
+      }
+    }
+  ]
+}

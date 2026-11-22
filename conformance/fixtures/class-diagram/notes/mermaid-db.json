@@ -1,0 +1,43 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "MyClass",
+      "label": "MyClass",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "run",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+run()",
+          "visibility": "+"
+        }
+      ],
+      "text": "MyClass",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "notes": [
+    {
+      "id": "note0",
+      "text": "This is a general note"
+    },
+    {
+      "class": "MyClass",
+      "id": "note1",
+      "text": "This is a note for a class\\nwith a second line"
+    },
+    {
+      "class": "Missing",
+      "id": "note2",
+      "text": "a note for no class"
+    }
+  ],
+  "relations": []
+}

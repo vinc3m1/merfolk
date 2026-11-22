@@ -1,0 +1,123 @@
+{
+  "model": {
+    "direction": "TB",
+    "edges": [
+      {
+        "elementId": "edge:A->B#0",
+        "from": "A",
+        "id": "edge0",
+        "label": "",
+        "range": {
+          "end": 27,
+          "endColumn": 12,
+          "endLine": 2,
+          "start": 20,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "to": "B"
+      },
+      {
+        "elementId": "edge:B->C#0",
+        "from": "B",
+        "id": "edge1",
+        "label": "",
+        "range": {
+          "end": 39,
+          "endColumn": 12,
+          "endLine": 3,
+          "start": 32,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "to": "C"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:A",
+        "id": "A",
+        "label": "A",
+        "parent": null,
+        "range": {
+          "end": 21,
+          "endColumn": 6,
+          "endLine": 2,
+          "start": 20,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "shape": "rect"
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "label": "B",
+        "parent": null,
+        "range": {
+          "end": 27,
+          "endColumn": 12,
+          "endLine": 2,
+          "start": 26,
+          "startColumn": 11,
+          "startLine": 2
+        },
+        "shape": "rect"
+      },
+      {
+        "elementId": "node:C",
+        "id": "C",
+        "label": "C",
+        "parent": null,
+        "range": {
+          "end": 39,
+          "endColumn": 12,
+          "endLine": 3,
+          "start": 38,
+          "startColumn": 11,
+          "startLine": 3
+        },
+        "shape": "rect"
+      }
+    ],
+    "type": "state"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 28,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 20,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 40,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 32,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    }
+  ]
+}

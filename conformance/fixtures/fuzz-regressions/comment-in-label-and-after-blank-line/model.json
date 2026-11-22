@@ -1,0 +1,104 @@
+{
+  "model": {
+    "classes": [
+      {
+        "elementId": "class:a-b",
+        "id": "a-b",
+        "label": "a-b",
+        "range": {
+          "end": 20,
+          "endColumn": 5,
+          "endLine": 2,
+          "start": 17,
+          "startColumn": 2,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "class:-A",
+        "id": "-A",
+        "label": "-A",
+        "range": {
+          "end": 28,
+          "endColumn": 13,
+          "endLine": 2,
+          "start": 26,
+          "startColumn": 11,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "class:Q\nstyle A stroke-width:2px\n\n",
+        "id": "Q\nstyle A stroke-width:2px\n\n",
+        "label": "Q\nstyle A stroke-width:2px\n\n",
+        "range": {
+          "end": 93,
+          "endColumn": 1,
+          "endLine": 8,
+          "start": 52,
+          "startColumn": 8,
+          "startLine": 4
+        }
+      }
+    ],
+    "direction": "TB",
+    "relations": [
+      {
+        "elementId": "edge:a-b->-A#0",
+        "id1": "a-b",
+        "id2": "-A",
+        "label": "#amp;",
+        "line": "dotted",
+        "range": {
+          "end": 37,
+          "endColumn": 22,
+          "endLine": 2,
+          "start": 17,
+          "startColumn": 2,
+          "startLine": 2
+        },
+        "type1": "AGGREGATION",
+        "type2": "COMPOSITION"
+      }
+    ],
+    "type": "class"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 45,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 17,
+        "startColumn": 2,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 93,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 45,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    }
+  ]
+}

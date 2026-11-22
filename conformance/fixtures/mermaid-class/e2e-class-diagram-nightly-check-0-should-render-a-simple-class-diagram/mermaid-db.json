@@ -1,0 +1,83 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "classA",
+      "label": "classA",
+      "text": "classA",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "classB",
+      "label": "classB",
+      "text": "classB",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "classC",
+      "label": "classC",
+      "text": "classC",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "classD",
+      "label": "classD",
+      "text": "classD",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": [
+    {
+      "id1": "classA",
+      "id2": "classB",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "Inheritance",
+      "type1": "none",
+      "type2": "none"
+    },
+    {
+      "id1": "classA",
+      "id2": "classC",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "link",
+      "type1": "none",
+      "type2": "none"
+    },
+    {
+      "id1": "classC",
+      "id2": "classD",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "link",
+      "type1": "none",
+      "type2": "none"
+    },
+    {
+      "id1": "classB",
+      "id2": "classD",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "none",
+      "type2": "none"
+    }
+  ]
+}

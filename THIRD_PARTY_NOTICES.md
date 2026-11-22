@@ -5,7 +5,7 @@ merfolk contains code derived from the software below. Each derived file names i
 ## Pele
 
 - Source: https://github.com/obsidianmd/pele, commit `3a2f075` (release 1.13.0)
-- Used for: the layout engine. `src/layout/layered.ts`, `src/layout/compound.ts` and the route geometry of `src/svg/edges.ts` are ported to Kotlin (`kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/layout/pele/`) and Swift (`swift/Sources/MerfolkCore/Layout/Pele/`).
+- Used for: the layout engine. `src/layout/layered.ts`, `src/layout/compound.ts` and the route geometry of `src/svg/edges.ts` are ported to Kotlin (`kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/layout/pele/`) and Swift (`swift/Sources/MerfolkCore/Layout/Pele/`); `src/layout/components.ts` (`wrapComponents`) the same way (`PeleComponents.kt`, `PeleComponents.swift`). The layout half of the state diagram renderer, `src/diagrams/state/render.ts` (sizes, the groups for notes and self-transitions, the anchors for transitions into a composite state, the layout order, the route ends and loops), is ported to `StateLayout.kt` and `StateLayout.swift`, and its drawing choices (title bar, region lines, the note's folded corner) are followed in `StateScene.kt` and `StateScene.swift`. The class diagram renderer's layout half (`src/diagrams/class/render.ts` and `graph.ts`: the drawn graph, class box sizes, edge-end spreading and cardinality placement) and its one-pass member parser (`src/diagrams/class/members.ts`) are followed in `ClassScene.kt` and `ClassText.kt` and their Swift twins. The entity relationship diagram lexer and parser (`src/diagrams/er/lexer.ts`, `tokens.ts`, `parser.ts`, `db.ts`) are ported to `ErLexer.kt` and `ErParser.kt` and the Swift files of the same names, and the generic type text of `src/diagrams/common/generics.ts` to `SceneEr.kt` and `SceneEr.swift`.
 - License: MIT
 
 ```
@@ -36,10 +36,17 @@ SOFTWARE.
 
 - Source: https://github.com/mermaid-js/mermaid, tag `mermaid@12.2.0` (commit `1fb7869`); the license text below is the `LICENSE` file of the `mermaid@12.2.0` npm package
 - Used for:
-  - the flowchart parser: the grammar of `flow.jison` and the rules of `flowDb.ts`, ported to Kotlin (`FlowSource.kt`, `FlowLexer.kt`, `FlowParser.kt`) and Swift (the files of the same names);
+  - the flowchart parser: the grammar of `flow.jison` and the rules of `flowDb.ts`, ported to Kotlin (`MermaidSource.kt`, `FlowLexer.kt`, `FlowParser.kt`) and Swift (the files of the same names);
+  - the state diagram parser: the lexer and grammar of `stateDiagram.jison` and the rules of `stateDb.ts` (`docTranslator`, `extract`) and `dataFetcher.ts`, ported to Kotlin (`StateLexer.kt`, `StateParser.kt`) and Swift (the files of the same names);
+  - the class diagram parser: the lexer and grammar of `diagrams/class/parser/classDiagram.jison`, the rules of `classDb.ts`, `ClassMember` of `classTypes.ts`, `parseGenericTypes` of `diagrams/common/common.ts` and `encodeEntities` of `utils.ts`, ported to Kotlin (`ClassLexer.kt`, `ClassParser.kt`, `ClassText.kt`, `ClassEntityText.kt`, `ClassModel.kt`) and Swift (the files of the same names);
+  - diagram detection: `detectType.ts`, the detector order of `diagram-orchestration.ts` and each family's detector pattern, ported to `DiagramFamily.kt` and `DiagramFamily.swift`; the lexer rules every grammar shares (`accTitle`, `accDescr`, `.*direction\s+…`, `%%` comments) and `commonDb.ts`'s text clean-ups, ported to `MermaidLexing.kt` and `MermaidLexing.swift`;
+  - the sequence diagram parser: the lexer rules and grammar of `diagrams/sequence/parser/sequenceDiagram.jison` (as jison compiles them) and the rules of `sequenceDb.ts` (actors, boxes, messages, `create` and `destroy`, links and properties), ported to Kotlin (`SequenceLexer.kt`, `SequenceParser.kt`, `SequenceJson.kt`, `SequenceColors.kt`, `SequenceConfig.kt`) and Swift (the files of the same names);
+  - the sequence diagram layout and drawing: the arithmetic of `diagrams/sequence/sequenceRenderer.ts` (the bounds model, actor margins, loops, messages, notes, activations, created and destroyed actors, boxes, the view box), the neo look's participant bands (`actorBands.ts`), the shapes `svgDraw.js` draws for each participant type, message, note and block, and the colours of `styles.js`, ported to Kotlin (`SequenceLayout.kt`, `SequenceScene.kt`) and Swift (the files of the same names); the transcript (`SequenceTranscript`) is merfolk's own;
+  - edge markers: the marker shapes, reference points and line offsets of `rendering-util/rendering-elements/markers.js`, `diagrams/sequence/svgDraw.js` and `utils/lineWithOffset.ts`, and the state start and end shapes (`shapes/stateStart.ts`, `shapes/stateEnd.ts`), ported to `SceneMarkers.kt` and `SceneMarkers.swift`;
+  - entity relationship diagrams: the grammar of `diagrams/er/parser/erDiagram.jison` and the rules of `erDb.ts` (through Pele's port, above), and the entity box measures of `rendering-util/rendering-elements/shapes/erBox.ts`, in `ErLexer`, `ErParser` and `SceneEr` in each language;
   - the theme derivation: `theme-redux-color.js` and `theme-redux-dark-color.js`, ported to `ThemeDerivation.kt` and `ThemeDerivation.swift`, and the neo look's colours and sizes (`Theme.kt`, `Theme.swift`);
-  - the source configuration: `preprocess.ts`, `detectInit`, `removeDirectives`, `sanitizeDirective` and `markdownToHTML`'s token mapping, ported to `FlowSource`, `FlowConfig` and `MarkdownLabel` in each language, and the names of Mermaid's config keys (`configKeys`), in `conformance/tables/mermaid-config-keys.txt` and `MermaidTables.kt` / `MermaidTables.swift`;
-  - conformance sources: `conformance/fixtures/mermaid-flowchart/` and the fixtures whose `provenance` names a Mermaid test, taken from Mermaid's tests, docs and demo pages, with Mermaid's recorded output (`mermaid-db.json`, `theme.json`).
+  - the source configuration: `preprocess.ts`, `detectInit`, `removeDirectives`, `sanitizeDirective` and `markdownToHTML`'s token mapping, ported to `MermaidSource`, `FlowConfig` and `MarkdownLabel` in each language, and the names of Mermaid's config keys (`configKeys`), in `conformance/tables/mermaid-config-keys.txt` and `MermaidTables.kt` / `MermaidTables.swift`;
+  - conformance sources: `conformance/fixtures/mermaid-flowchart/`, `mermaid-sequence/`, `mermaid-state/`, `mermaid-class/` and `mermaid-er/`, and the fixtures whose `provenance` names a Mermaid test, taken from Mermaid's tests, docs and demo pages, with Mermaid's recorded output (`mermaid-db.json`, `theme.json`).
 - License: MIT
 
 ```
@@ -64,6 +71,37 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+## js-sequence-diagrams
+
+- Source: https://github.com/bramp/js-sequence-diagrams; Mermaid's `sequenceDiagram.jison` says it is based on its jison grammar
+- Used for: through Mermaid's grammar, the sequence diagram lexer and parser (`SequenceLexer` and `SequenceParser` in each language)
+- License: Simplified BSD
+
+```
+Copyright (c) 2012-2013, Andrew Brampton
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
 ## khroma

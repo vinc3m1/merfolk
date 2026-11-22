@@ -1,0 +1,46 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Person",
+      "label": "Person",
+      "members": [
+        {
+          "classifier": "",
+          "id": "String name",
+          "memberType": "attribute",
+          "text": "\\+String name",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "Int id",
+          "memberType": "attribute",
+          "text": "\\-Int id",
+          "visibility": "-"
+        },
+        {
+          "classifier": "",
+          "id": "double age",
+          "memberType": "attribute",
+          "text": "\\#double age",
+          "visibility": "#"
+        },
+        {
+          "classifier": "",
+          "id": "Text demographicProfile",
+          "memberType": "attribute",
+          "text": "\\+Text demographicProfile",
+          "visibility": "+"
+        }
+      ],
+      "text": "Person",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

@@ -1,0 +1,54 @@
+{
+  "actors": [
+    {
+      "description": "Public API",
+      "id": "API",
+      "name": "API",
+      "type": "boundary"
+    },
+    {
+      "description": "User Database",
+      "id": "DB",
+      "name": "DB",
+      "type": "database"
+    },
+    {
+      "description": "Auth Service",
+      "id": "Svc",
+      "name": "Svc",
+      "type": "control"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "API",
+      "id": "0",
+      "message": "Authenticate",
+      "to": "Svc",
+      "type": "SOLID"
+    },
+    {
+      "from": "Svc",
+      "id": "1",
+      "message": "Query user",
+      "to": "DB",
+      "type": "SOLID"
+    },
+    {
+      "from": "DB",
+      "id": "2",
+      "message": "User data",
+      "to": "Svc",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Svc",
+      "id": "3",
+      "message": "Token",
+      "to": "API",
+      "type": "DOTTED"
+    }
+  ]
+}

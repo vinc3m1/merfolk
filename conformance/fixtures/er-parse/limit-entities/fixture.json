@@ -1,0 +1,15 @@
+{
+  "description": "The fourth entity is over a maxNodes limit of 3: the statement that would add it is not applied.",
+  "licence": "MIT OR Apache-2.0",
+  "limits": {
+    "maxNodes": 3
+  },
+  "mermaid": "accept",
+  "mermaidException": "Mermaid has no entity limit",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

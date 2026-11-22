@@ -1,0 +1,61 @@
+{
+  "actors": [
+    {
+      "description": "Service",
+      "id": "Service",
+      "name": "Service",
+      "type": "participant"
+    },
+    {
+      "description": "DB",
+      "id": "DB",
+      "name": "DB",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": "Establish a connection to the DB",
+      "type": "CRITICAL_START"
+    },
+    {
+      "from": "Service",
+      "id": "1",
+      "message": "connect",
+      "to": "DB",
+      "type": "DOTTED_OPEN"
+    },
+    {
+      "id": "2",
+      "message": "Network timeout",
+      "type": "CRITICAL_OPTION"
+    },
+    {
+      "from": "Service",
+      "id": "3",
+      "message": "Log error",
+      "to": "Service",
+      "type": "DOTTED_OPEN"
+    },
+    {
+      "id": "4",
+      "message": "Credentials rejected",
+      "type": "CRITICAL_OPTION"
+    },
+    {
+      "from": "Service",
+      "id": "5",
+      "message": "Log different error",
+      "to": "Service",
+      "type": "DOTTED_OPEN"
+    },
+    {
+      "id": "6",
+      "message": "",
+      "type": "CRITICAL_END"
+    }
+  ]
+}

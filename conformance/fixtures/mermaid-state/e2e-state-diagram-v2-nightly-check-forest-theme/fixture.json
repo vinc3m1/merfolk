@@ -1,0 +1,9 @@
+{
+  "description": "\"stateDiagram-v2\" syntax, the v2-syntax sibling of the legacy-stateDiagram theme fixture: same two composite states (one with three parallel concurrent regions, one a simple cycle), accTitle/accDescr, and a note, rendered under the \"forest\" theme via an in-body %%{init}%% directive.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/forest-theme.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

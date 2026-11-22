@@ -1,0 +1,94 @@
+{
+  "model": {
+    "classes": [
+      {
+        "elementId": "class:X",
+        "id": "X",
+        "label": "X",
+        "range": {
+          "end": 48,
+          "endColumn": 16,
+          "endLine": 3,
+          "start": 47,
+          "startColumn": 15,
+          "startLine": 3
+        }
+      }
+    ],
+    "direction": "TB",
+    "namespaces": [
+      {
+        "children": [
+          "A.B"
+        ],
+        "classes": [],
+        "explicit": false,
+        "id": "A",
+        "label": "A",
+        "range": {
+          "end": 32,
+          "endColumn": 20,
+          "endLine": 2,
+          "start": 17,
+          "startColumn": 5,
+          "startLine": 2
+        }
+      },
+      {
+        "classes": [],
+        "explicit": true,
+        "id": "A.B",
+        "label": "B",
+        "parent": "A",
+        "range": {
+          "end": 32,
+          "endColumn": 20,
+          "endLine": 2,
+          "start": 17,
+          "startColumn": 5,
+          "startLine": 2
+        }
+      }
+    ],
+    "relations": [],
+    "type": "class"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 33,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 17,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 49,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 41,
+        "startColumn": 9,
+        "startLine": 3
+      }
+    }
+  ]
+}

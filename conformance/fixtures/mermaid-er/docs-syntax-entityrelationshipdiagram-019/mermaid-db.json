@@ -1,0 +1,166 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "A1",
+      "labelType": "markdown",
+      "name": "A1"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "A2",
+      "labelType": "markdown",
+      "name": "A2"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "B1",
+      "labelType": "markdown",
+      "name": "B1"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "B2",
+      "labelType": "markdown",
+      "name": "B2"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "C1",
+      "labelType": "markdown",
+      "name": "C1"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "C2",
+      "labelType": "markdown",
+      "name": "C2"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "title1",
+      "labelType": "markdown",
+      "name": "title1"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "title2",
+      "labelType": "markdown",
+      "name": "title2"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "title3",
+      "labelType": "markdown",
+      "name": "title3"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "A1",
+      "entityB": "A2",
+      "relType": "IDENTIFYING",
+      "roleA": "links"
+    },
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "B1",
+      "entityB": "B2",
+      "relType": "IDENTIFYING",
+      "roleA": "links"
+    },
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "C1",
+      "entityB": "C2",
+      "relType": "IDENTIFYING",
+      "roleA": "links"
+    },
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "title1",
+      "entityB": "title2",
+      "relType": "IDENTIFYING",
+      "roleA": "links"
+    },
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "title2",
+      "entityB": "title3",
+      "relType": "IDENTIFYING",
+      "roleA": "links"
+    },
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "title2",
+      "entityB": "C2",
+      "relType": "IDENTIFYING",
+      "roleA": "links"
+    }
+  ],
+  "subgraphs": [
+    {
+      "id": "title1",
+      "labelType": "markdown",
+      "nodes": [
+        "A1",
+        "A2"
+      ],
+      "title": "title1"
+    },
+    {
+      "id": "title2",
+      "labelType": "markdown",
+      "nodes": [
+        "B1",
+        "B2"
+      ],
+      "title": "title2"
+    },
+    {
+      "id": "title3",
+      "labelType": "markdown",
+      "nodes": [
+        "C1",
+        "C2"
+      ],
+      "title": "title3"
+    }
+  ]
+}

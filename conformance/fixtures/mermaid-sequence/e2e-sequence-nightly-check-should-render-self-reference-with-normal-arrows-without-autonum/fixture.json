@@ -1,0 +1,9 @@
+{
+  "description": "Baseline self-reference smoke test: solid, dotted, open, dotted-open, cross and dotted-cross arrows all looping back to the same actor with no circle markers, autonumber disabled.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-self-reference-with-normal-arrows-without-autonumber.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Dog",
+      "label": "Dog",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "bark",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "bark()",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "species",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "species()",
+          "visibility": ""
+        }
+      ],
+      "text": "Dog",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Cat",
+      "label": "Cat",
+      "text": "Cat",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "LR",
+  "interfaces": [
+    {
+      "classId": "Dog",
+      "id": "interface0",
+      "label": "Animal"
+    },
+    {
+      "classId": "Cat",
+      "id": "interface1",
+      "label": "Animal"
+    }
+  ],
+  "notes": [
+    {
+      "class": "Cat",
+      "id": "note0",
+      "text": "should have no members area"
+    }
+  ],
+  "relations": [
+    {
+      "id1": "interface0",
+      "id2": "Dog",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "LOLLIPOP",
+      "type2": "none"
+    },
+    {
+      "id1": "interface1",
+      "id2": "Cat",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "LOLLIPOP",
+      "type2": "none"
+    }
+  ]
+}

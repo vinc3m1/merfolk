@@ -1,0 +1,12 @@
+{
+  "description": "Every cardinality marker at both ends, solid and dashed lines, and MD_PARENT, which draws no marker.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

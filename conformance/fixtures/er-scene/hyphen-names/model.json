@@ -1,0 +1,247 @@
+{
+  "model": {
+    "direction": "TB",
+    "entities": [
+      {
+        "attributes": [],
+        "elementId": "node:A-",
+        "name": "A-",
+        "range": {
+          "end": 16,
+          "endColumn": 7,
+          "endLine": 2,
+          "start": 14,
+          "startColumn": 5,
+          "startLine": 2
+        }
+      },
+      {
+        "attributes": [],
+        "elementId": "node:B",
+        "name": "B",
+        "range": {
+          "end": 25,
+          "endColumn": 16,
+          "endLine": 2,
+          "start": 24,
+          "startColumn": 15,
+          "startLine": 2
+        }
+      },
+      {
+        "attributes": [],
+        "elementId": "node:A",
+        "name": "A",
+        "range": {
+          "end": 35,
+          "endColumn": 6,
+          "endLine": 3,
+          "start": 34,
+          "startColumn": 5,
+          "startLine": 3
+        }
+      },
+      {
+        "attributes": [],
+        "elementId": "node:-B",
+        "name": "-B",
+        "range": {
+          "end": 45,
+          "endColumn": 16,
+          "endLine": 3,
+          "start": 43,
+          "startColumn": 14,
+          "startLine": 3
+        }
+      },
+      {
+        "attributes": [],
+        "elementId": "node:A--",
+        "name": "A--",
+        "range": {
+          "end": 83,
+          "endColumn": 10,
+          "endLine": 5,
+          "start": 78,
+          "startColumn": 5,
+          "startLine": 5
+        }
+      },
+      {
+        "attributes": [],
+        "elementId": "node:--B",
+        "name": "--B",
+        "range": {
+          "end": 115,
+          "endColumn": 19,
+          "endLine": 6,
+          "start": 110,
+          "startColumn": 14,
+          "startLine": 6
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "cardA": "ZERO_OR_MORE",
+        "cardB": "ONLY_ONE",
+        "elementId": "edge:A---B#0",
+        "entityA": "A-",
+        "entityB": "B",
+        "identifying": true,
+        "range": {
+          "end": 29,
+          "endColumn": 20,
+          "endLine": 2,
+          "start": 14,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "role": "x"
+      },
+      {
+        "cardA": "ZERO_OR_MORE",
+        "cardB": "ONLY_ONE",
+        "elementId": "edge:A---B#1",
+        "entityA": "A",
+        "entityB": "-B",
+        "identifying": true,
+        "range": {
+          "end": 49,
+          "endColumn": 20,
+          "endLine": 3,
+          "start": 34,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "role": "y"
+      },
+      {
+        "cardA": "ZERO_OR_MORE",
+        "cardB": "ONLY_ONE",
+        "elementId": "edge:A---B#2",
+        "entityA": "A-",
+        "entityB": "B",
+        "identifying": true,
+        "range": {
+          "end": 73,
+          "endColumn": 24,
+          "endLine": 4,
+          "start": 54,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "role": "again"
+      },
+      {
+        "cardA": "ONE_OR_MORE",
+        "cardB": "ONLY_ONE",
+        "elementId": "edge:A----B#0",
+        "entityA": "A--",
+        "entityB": "B",
+        "identifying": true,
+        "range": {
+          "end": 96,
+          "endColumn": 23,
+          "endLine": 5,
+          "start": 78,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "role": "z"
+      },
+      {
+        "cardA": "ZERO_OR_ONE",
+        "cardB": "ZERO_OR_ONE",
+        "elementId": "edge:A----B#1",
+        "entityA": "A",
+        "entityB": "--B",
+        "identifying": true,
+        "range": {
+          "end": 119,
+          "endColumn": 23,
+          "endLine": 6,
+          "start": 101,
+          "startColumn": 5,
+          "startLine": 6
+        },
+        "role": "w"
+      }
+    ],
+    "type": "er"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 10,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 30,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 14,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 50,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 34,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 74,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 54,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 97,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 78,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 120,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 101,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    }
+  ]
+}

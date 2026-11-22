@@ -1,0 +1,9 @@
+{
+  "description": "Base-theme sequence diagram with `autonumber`, a comprehensive combinatorial smoke test of self-referencing messages (actor messaging itself): normal solid/dotted/open arrows, reverse arrows, bidirectional arrows, and the central-connection (`()`) variant of each of those, grouped under `Note over` section headers.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-comprehensive-self-reference-scenario-all-arrow-types-mixed-with-central-connections.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

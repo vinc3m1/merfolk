@@ -1,0 +1,10 @@
+{
+  "description": "64 composite states written inside each other, with a state and a note on it innermost: the unseen group that holds a state and its notes is one level more than the layout takes, so it goes into the deepest group that can hold it, and the diagram has a scene (it was an internal error).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk, from a review finding",
+  "stages": [
+    "diagnostics",
+    "sceneDiagnostics"
+  ]
+}

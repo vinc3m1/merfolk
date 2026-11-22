@@ -18,6 +18,13 @@ public enum class LayoutPolicy {
      * diagram does not fit at readable size otherwise. Every adaptation is in the report.
      */
     ADAPTIVE,
+
+    /**
+     * A sequence diagram as a transcript (layout strategy doc, section 4.2, outline mode): one row per
+     * message, `Alice → Bob: Hello`, with the participants first, notes in place and blocks as
+     * indented sections, wrapped to the viewport's width. Other families draw as [ADAPTIVE].
+     */
+    TRANSCRIPT,
 }
 
 /**
@@ -170,4 +177,10 @@ public object Adaptations {
 
     /** A top-level LR flowchart drawn TB, or RL drawn BT ([AdaptationReport.direction]). */
     public const val FLIP_DIRECTION: String = "flipDirection"
+
+    /**
+     * A sequence diagram drawn without the participants' bottom row (Mermaid's `mirrorActors`): the
+     * view keeps the top row in sight instead ([Scene.stickyHeader]).
+     */
+    public const val HIDE_FOOTER: String = "hideFooter"
 }

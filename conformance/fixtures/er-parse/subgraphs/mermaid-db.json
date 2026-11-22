@@ -1,0 +1,106 @@
+{
+  "classDefs": [
+    {
+      "id": "x",
+      "styles": [
+        "fill:#fff"
+      ]
+    }
+  ],
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "A",
+      "labelType": "markdown",
+      "name": "A"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "B",
+      "labelType": "markdown",
+      "name": "B"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "C",
+      "labelType": "markdown",
+      "name": "C"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "D",
+      "labelType": "markdown",
+      "name": "D"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "INNER",
+      "labelType": "markdown",
+      "name": "INNER"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ZERO_OR_MORE",
+      "cardB": "ONLY_ONE",
+      "entityA": "A",
+      "entityB": "B",
+      "relType": "IDENTIFYING",
+      "roleA": "ab"
+    },
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "D",
+      "entityB": "INNER",
+      "relType": "IDENTIFYING",
+      "roleA": "toGroup"
+    }
+  ],
+  "subgraphs": [
+    {
+      "id": "INNER",
+      "labelType": "markdown",
+      "nodes": [
+        "C",
+        "classDef"
+      ],
+      "title": "INNER"
+    },
+    {
+      "id": "OUTER",
+      "labelType": "markdown",
+      "nodes": [
+        "A",
+        "B",
+        "INNER"
+      ],
+      "title": "Outer group"
+    },
+    {
+      "id": "SECOND",
+      "labelType": "markdown",
+      "nodes": [
+        "D"
+      ],
+      "title": "SECOND"
+    }
+  ]
+}

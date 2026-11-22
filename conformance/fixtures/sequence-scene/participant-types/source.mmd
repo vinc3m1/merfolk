@@ -1,0 +1,16 @@
+sequenceDiagram
+  participant P
+  actor A
+  participant B@{ "type": "boundary" }
+  participant C@{ "type": "control" }
+  participant E@{ "type": "entity" }
+  participant D@{ "type": "database" }
+  participant Col@{ "type": "collections" }
+  participant Q@{ "type": "queue" }
+  P->>A: 1
+  A->>B: 2
+  B->>C: 3
+  C->>E: 4
+  E->>D: 5
+  D->>Col: 6
+  Col->>Q: 7

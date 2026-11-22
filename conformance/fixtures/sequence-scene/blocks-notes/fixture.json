@@ -1,0 +1,11 @@
+{
+  "description": "Nested blocks with section labels, a rect background, notes over two participants, activations.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

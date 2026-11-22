@@ -1,0 +1,69 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "LR",
+  "edges": [
+    {
+      "arrowTypeEnd": "",
+      "classes": [
+        "transition",
+        "note-edge"
+      ],
+      "end": "A----note-0",
+      "id": "A-A----note-0",
+      "label": null,
+      "pattern": "dashed",
+      "start": "A"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "X",
+      "id": "edge1",
+      "label": "",
+      "start": "A"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "A----parent",
+      "isGroup": true,
+      "label": "ello",
+      "position": "LEFT OF",
+      "shape": "noteGroup",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-note"
+      ],
+      "id": "A----note-0",
+      "label": "ello",
+      "parentId": "A----parent",
+      "position": "LEFT OF",
+      "shape": "note",
+      "type": "node"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "A",
+      "label": "A",
+      "shape": null
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "X",
+      "label": "X",
+      "shape": "fork"
+    }
+  ]
+}

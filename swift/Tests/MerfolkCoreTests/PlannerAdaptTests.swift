@@ -283,4 +283,22 @@ struct PlannerAdaptTests {
         // No break widths are asked for when nothing can adapt.
         #expect(authored.labels.requests.allSatisfy { !$0.reportBreaks })
     }
+
+    @Test func familiesWithoutATranscriptDrawItAdaptive() throws {
+        let sources = [
+            wide,
+            "stateDiagram-v2\n  direction LR\n  [*] --> Writing --> Reviewing --> Merging --> Releasing --> Shipping --> [*]\n",
+            "classDiagram\n  direction LR\n  Customer --> Order : places\n  Order *-- LineItem\n  LineItem --> Product\n  Product --> Supplier\n  Supplier --> Warehouse\n",
+            "erDiagram\n  direction LR\n  CUSTOMER ||--o{ ORDER : places\n  ORDER ||--|{ LINE-ITEM : contains\n  LINE-ITEM }o--|| PRODUCT : \"refers to\"\n  PRODUCT }o--|| SUPPLIER : from\n",
+        ]
+        for source in sources {
+            let model = try #require(Merfolk().parse(source).model)
+            let adaptive = try #require(Merfolk().scene(model, TestTextMeasurer(), viewport: phone, policy: .adaptive).scene)
+            let transcript = try #require(Merfolk().scene(model, TestTextMeasurer(), viewport: phone, policy: .transcript).scene)
+            #expect(transcript.report.policy == .adaptive, "\(source)")
+            #expect(adaptive.report.adaptations == transcript.report.adaptations, "\(source)")
+            #expect(adaptive.width == transcript.width, "\(source)")
+            #expect(EstimatedSize.of(model, viewport: phone, policy: .adaptive).width == EstimatedSize.of(model, viewport: phone, policy: .transcript).width, "\(source)")
+        }
+    }
 }

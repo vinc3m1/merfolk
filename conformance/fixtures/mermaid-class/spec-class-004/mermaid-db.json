@@ -1,0 +1,27 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "A",
+      "label": "A",
+      "parent": "constructor",
+      "text": "A",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "namespaces": [
+    {
+      "classes": [
+        "A"
+      ],
+      "explicit": true,
+      "id": "constructor",
+      "label": "constructor"
+    }
+  ],
+  "relations": []
+}

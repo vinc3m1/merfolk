@@ -1,0 +1,9 @@
+{
+  "description": "While streaming with a prior turn, the diagram stays turned even where across would fit; the final update (not streaming) decides afresh.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "adapt"
+  ]
+}

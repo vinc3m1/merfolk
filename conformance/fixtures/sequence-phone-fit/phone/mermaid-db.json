@@ -1,0 +1,89 @@
+{
+  "actors": [
+    {
+      "description": "Customer",
+      "id": "C",
+      "name": "C",
+      "type": "participant"
+    },
+    {
+      "description": "Web shop",
+      "id": "W",
+      "name": "W",
+      "type": "participant"
+    },
+    {
+      "description": "Payment provider",
+      "id": "P",
+      "name": "P",
+      "type": "participant"
+    },
+    {
+      "description": "Warehouse",
+      "id": "S",
+      "name": "S",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "C",
+      "id": "0",
+      "message": "Put a long list of things in the basket",
+      "to": "W",
+      "type": "SOLID"
+    },
+    {
+      "from": "W",
+      "id": "1",
+      "message": "Authorise the payment for the basket",
+      "to": "P",
+      "type": "SOLID"
+    },
+    {
+      "from": "P",
+      "id": "2",
+      "message": "Authorised",
+      "to": "W",
+      "type": "DOTTED"
+    },
+    {
+      "id": "3",
+      "message": "in stock",
+      "type": "ALT_START"
+    },
+    {
+      "from": "W",
+      "id": "4",
+      "message": "Reserve and ship every item",
+      "to": "S",
+      "type": "SOLID"
+    },
+    {
+      "id": "5",
+      "message": "out of stock",
+      "type": "ALT_ELSE"
+    },
+    {
+      "from": "W",
+      "id": "6",
+      "message": "Sorry, later",
+      "to": "C",
+      "type": "DOTTED"
+    },
+    {
+      "id": "7",
+      "message": "",
+      "type": "ALT_END"
+    },
+    {
+      "from": "S",
+      "id": "8",
+      "message": "Delivered",
+      "to": "C",
+      "type": "DOTTED"
+    }
+  ]
+}

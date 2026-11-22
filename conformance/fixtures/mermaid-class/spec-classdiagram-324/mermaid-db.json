@@ -1,0 +1,45 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "actual",
+      "label": "actual",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "privateMethod",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\-privateMethod()",
+          "visibility": "-"
+        },
+        {
+          "classifier": "",
+          "id": "publicMethod",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+publicMethod()",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "protectedMethod",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\#protectedMethod()",
+          "visibility": "#"
+        }
+      ],
+      "text": "actual",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

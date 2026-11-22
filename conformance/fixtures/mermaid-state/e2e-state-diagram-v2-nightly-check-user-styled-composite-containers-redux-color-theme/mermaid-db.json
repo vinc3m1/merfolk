@@ -1,0 +1,146 @@
+{
+  "classDefs": [
+    {
+      "id": "pinned",
+      "styles": [
+        "fill:#111827",
+        "stroke:#F59E0B",
+        "color:#F9FAFB"
+      ],
+      "textStyles": [
+        "fill:#F9FAFB"
+      ]
+    }
+  ],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Step",
+      "id": "edge0",
+      "label": "",
+      "start": "Outer_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Held",
+      "id": "edge1",
+      "label": "",
+      "start": "Pinned_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Free",
+      "id": "edge2",
+      "label": "",
+      "start": "Plain_start"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "Outer",
+      "isGroup": true,
+      "label": "Outer",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Outer_start",
+      "label": "Outer_start",
+      "parentId": "Outer",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Step",
+      "label": "Step",
+      "parentId": "Outer",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "pinned",
+        "statediagram-state",
+        "statediagram-cluster",
+        "statediagram-cluster-alt"
+      ],
+      "dir": "TB",
+      "id": "Pinned",
+      "isGroup": true,
+      "label": "Pinned",
+      "parentId": "Outer",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Pinned_start",
+      "label": "Pinned_start",
+      "parentId": "Pinned",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Held",
+      "label": "Held",
+      "parentId": "Pinned",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster",
+        "statediagram-cluster-alt"
+      ],
+      "dir": "TB",
+      "id": "Plain",
+      "isGroup": true,
+      "label": "Plain",
+      "parentId": "Outer",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Plain_start",
+      "label": "Plain_start",
+      "parentId": "Plain",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Free",
+      "label": "Free",
+      "parentId": "Plain",
+      "shape": "rect"
+    }
+  ]
+}

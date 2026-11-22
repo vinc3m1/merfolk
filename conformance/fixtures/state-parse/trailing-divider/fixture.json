@@ -1,0 +1,11 @@
+{
+  "description": "A -- that ends a composite's last region makes no regions (Mermaid keeps the statements and a divider node); one that starts it makes an empty first region.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

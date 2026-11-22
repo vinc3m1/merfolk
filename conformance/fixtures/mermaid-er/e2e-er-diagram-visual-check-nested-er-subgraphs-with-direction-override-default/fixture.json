@@ -1,0 +1,13 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/nested-er-subgraphs-with-direction-override-elk-layout.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/nested-er-subgraphs-with-direction-override-handdrawn-look.mmd (frontmatter removed)"
+  ],
+  "description": "Nested subgraphs (a \"details\" subgraph inside \"domain\") where the inner subgraph's `direction TB` overrides the outer diagram's `direction LR`, plus a relationship targeting the subgraph itself rather than an entity inside it.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/nested-er-subgraphs-with-direction-override-default.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

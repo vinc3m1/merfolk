@@ -1,0 +1,9 @@
+{
+  "description": "Renders an abstract method (`someMethod()*`, trailing asterisk) on a class inheriting from another via `<|--`, using classDiagram-v2 syntax with `flowchart.htmlLabels: false`.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/5-should-render-a-simple-class-diagram-with-abstract-method.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

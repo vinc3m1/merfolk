@@ -1,0 +1,44 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "John",
+      "id": "John",
+      "name": "John",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Alice",
+      "id": "0",
+      "message": "Hello John, how are you?",
+      "to": "John",
+      "type": "SOLID_OPEN"
+    },
+    {
+      "id": "1",
+      "message": "Every minute",
+      "type": "LOOP_START"
+    },
+    {
+      "from": "John",
+      "id": "2",
+      "message": "Great!",
+      "to": "Alice",
+      "type": "DOTTED_OPEN"
+    },
+    {
+      "id": "3",
+      "message": "",
+      "type": "LOOP_END"
+    }
+  ]
+}

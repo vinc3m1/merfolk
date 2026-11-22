@@ -1,0 +1,87 @@
+@_spi(Preview) @testable import MerfolkCore
+import Testing
+
+// Mermaid 12.2.0's detectType, as DiagramDetector ports it. Each expectation was checked with
+// tools/oracle (mermaid.parse's diagramType, or its UnknownDiagramError). Same cases, in the same
+// order, as kotlin/merfolk-core/src/test/.../DiagramDetectorTest.kt.
+struct DiagramDetectorTests {
+    /// The Mermaid id, family and header word for `source`, after Mermaid's preprocessing.
+    private func detect(_ source: String) -> String {
+        let src = MermaidSource(Array(source.utf16))
+        guard let d = DiagramDetector.detect(src.detectionText, src.text) else { return "none" }
+        return d.mermaidId + " " + (d.family?.modelType ?? "-") + " " + utf16String(src.text[d.keywordStart..<d.keywordEnd])
+    }
+
+    @Test func familiesByHeader() {
+        #expect(detect("flowchart TD\nA") == "flowchart-v2 flowchart flowchart")
+        #expect(detect("graph LR\nA") == "flowchart-v2 flowchart graph")
+        #expect(detect("flowchart-elk TD\nA") == "flowchart-elk flowchart flowchart-elk")
+        #expect(detect("sequenceDiagram\nA->>B: x") == "sequence sequence sequenceDiagram")
+        #expect(detect("stateDiagram\ns1 --> s2") == "stateDiagram state stateDiagram")
+        #expect(detect("stateDiagram-v2\ns1 --> s2") == "stateDiagram state stateDiagram-v2")
+        #expect(detect("classDiagram\nclass A") == "classDiagram class classDiagram")
+        #expect(detect("classDiagram-v2\nclass A") == "classDiagram class classDiagram-v2")
+        #expect(detect("erDiagram\nA ||--o{ B : has") == "er er erDiagram")
+    }
+
+    @Test func prefixesMatchAsMermaidsPatternsDo() {
+        // A detector tests a prefix: the family's parser then rejects the rest of the word.
+        #expect(detect("sequenceDiagramX\nA->>B: x") == "sequence sequence sequenceDiagramX")
+        #expect(detect("stateDiagramFoo\ns1 --> s2") == "stateDiagram state stateDiagramFoo")
+        #expect(detect("information") == "info - information")
+        #expect(detect("piex") == "pie - piex")
+        #expect(detect("requirementDiagram") == "requirement - requirementDiagram")
+        // `\b` after the word, and case-insensitive patterns.
+        #expect(detect("swimlane-beta2") == "none")
+        #expect(detect("swimlane-beta") == "swimlane - swimlane-beta")
+        #expect(detect("Ishikawa-beta") == "ishikawa - Ishikawa-beta")
+        #expect(detect("RAILROAD-beta") == "railroad - RAILROAD-beta")
+        #expect(detect("cynefin-beta:") == "cynefin - cynefin-beta:")
+        #expect(detect("cynefin-betax") == "none")
+        #expect(detect("usecase-beta") == "usecase - usecase-beta")
+        #expect(detect("flow TD\nA") == "none")
+        #expect(detect("") == "none")
+    }
+
+    @Test func whatComesBeforeTheHeader() {
+        #expect(detect("---\ntitle: x\n---\n%%{init: {\"theme\": \"dark\"}}%%\n%% c\npie\n\"a\": 1") == "pie - pie")
+        #expect(detect("  \n%% c\nsequenceDiagram\nA->>B: x") == "sequence sequence sequenceDiagram")
+        // A directive's body may run over lines: here it takes the header too.
+        #expect(detect("%%{ \nflowchart TD\nA") == "none")
+        // detectType removes a second frontmatter block, so a flowchart is found (its parser then rejects it).
+        #expect(detect("---\ntitle: x\n---\n---\na: 1\n---\nflowchart TD\nA") == "flowchart-v2 flowchart ---")
+        // An unclosed frontmatter is text: Mermaid's `---` diagram, which always fails.
+        #expect(detect("---\nflowchart TD\nA") == "--- - ---")
+    }
+
+    @Test func mermaidsQuirks() {
+        // C4's pattern anchors only its first word: C4Container anywhere makes a C4 diagram.
+        #expect(detect("flowchart TD\n  A[C4Container]") == "c4 - flowchart")
+        // stripAnyComments runs first, so one in a comment does not count.
+        #expect(detect("flowchart TD\n %% C4Container\n A") == "flowchart-v2 flowchart flowchart")
+        // `error` alone, any case, trimmed, is Mermaid's error diagram.
+        #expect(detect("  Error  \n") == "error - Error")
+        #expect(detect("errors") == "none")
+    }
+
+    @Test func unsupportedFamiliesAreNamed() throws {
+        let result = Merfolk().parse("pie\n  \"Dogs\" : 386\n", mode: .lenient)
+        #expect(result.model == nil)
+        #expect(result.diagnostics.count == 1)
+        let d = try #require(result.diagnostics.first)
+        #expect(d.code == .notAFlowchart)
+        #expect(d.severity == .error)
+        #expect(d.message == "Pie charts are not supported yet (Mermaid diagram type 'pie')")
+        #expect(d.range.start == 0)
+        #expect(d.range.end == 3)
+        // No detector: the flowchart parser's message, as before families.
+        #expect(Merfolk().parse("flow TD\nA").diagnostics.first?.message == "Expected a 'flowchart' or 'graph' header; found 'flow TD'")
+    }
+
+    @Test func everyMermaidDetectorHasAName() {
+        #expect(DiagramDetector.mermaidIds.count == 39)
+        for id in DiagramDetector.mermaidIds {
+            #expect(!DiagramDetector.displayName(id).hasPrefix("'"), "\(id)")
+        }
+    }
+}

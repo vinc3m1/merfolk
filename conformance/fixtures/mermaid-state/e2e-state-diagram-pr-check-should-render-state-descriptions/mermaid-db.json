@@ -1,0 +1,38 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "XState2",
+      "id": "edge0",
+      "label": "",
+      "start": "XState1"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "XState1",
+      "label": "Long state description",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "description": [
+        "New line"
+      ],
+      "id": "XState2",
+      "label": "Another Long state description",
+      "shape": "rectWithTitle"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "keys": [
+            "PK"
+          ],
+          "name": "id",
+          "type": "int"
+        },
+        {
+          "comment": "",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "keys": [
+            "FK"
+          ],
+          "name": "managerId",
+          "type": "int"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "EMPLOYEE",
+      "labelType": "markdown",
+      "name": "EMPLOYEE"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "DEPARTMENT",
+      "labelType": "markdown",
+      "name": "DEPARTMENT"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ZERO_OR_MORE",
+      "cardB": "ONLY_ONE",
+      "entityA": "EMPLOYEE",
+      "entityB": "EMPLOYEE",
+      "relType": "IDENTIFYING",
+      "roleA": "manages"
+    },
+    {
+      "cardA": "ONE_OR_MORE",
+      "cardB": "ONLY_ONE",
+      "entityA": "DEPARTMENT",
+      "entityB": "EMPLOYEE",
+      "relType": "IDENTIFYING",
+      "roleA": "employs"
+    }
+  ]
+}

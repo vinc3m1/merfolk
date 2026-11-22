@@ -2,9 +2,23 @@ package com.makeramen.merfolk.core
 
 // The semantic model: preview tier. Port changes line by line to FlowchartModel.swift.
 
-/** A parsed diagram of any family. Only flowcharts exist so far. */
+/**
+ * A parsed diagram of any family: [FlowchartModel], [SequenceModel], [StateModel], [ClassModel] or
+ * [ErModel]. Only the flowchart parser makes a model so far; the other families' models are stubs
+ * until each family lands.
+ */
 @MerfolkPreview
-public sealed interface DiagramModel
+public sealed interface DiagramModel {
+    /**
+     * The direction the diagram is drawn in (its header's or `direction` statement's), or null for a
+     * family that has none (sequence diagrams). Views key their scene cache on it, and the streaming
+     * session holds the first one until the final update.
+     */
+    public val direction: FlowDirection?
+
+    /** True when there is nothing to draw yet (a flowchart with no nodes): views show their placeholder. */
+    public val isEmpty: Boolean
+}
 
 /** Layout direction from the header. `TD` is stored as [TB], as Mermaid does. */
 @MerfolkPreview
@@ -669,7 +683,7 @@ public class FlowClassDef(public val id: String, public val styles: List<String>
  */
 @MerfolkPreview
 public class FlowchartModel(
-    public val direction: FlowDirection,
+    override val direction: FlowDirection,
     public val nodes: List<FlowNode>,
     public val edges: List<FlowEdge>,
     public val clusters: List<FlowCluster> = emptyList(),
@@ -681,6 +695,9 @@ public class FlowchartModel(
     public val title: String? = null,
     public val config: FlowConfig = FlowConfig.DEFAULT,
 ) : DiagramModel {
+    override val isEmpty: Boolean
+        get() = nodes.isEmpty()
+
     override fun equals(other: Any?): Boolean =
         other is FlowchartModel && direction == other.direction && nodes == other.nodes && edges == other.edges &&
             clusters == other.clusters && classDefs == other.classDefs && defaultEdgeStyles == other.defaultEdgeStyles &&

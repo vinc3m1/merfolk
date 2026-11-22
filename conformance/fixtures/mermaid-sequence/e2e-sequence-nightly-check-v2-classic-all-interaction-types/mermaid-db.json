@@ -1,0 +1,90 @@
+{
+  "actors": [
+    {
+      "description": "A",
+      "id": "A",
+      "name": "A",
+      "type": "actor"
+    },
+    {
+      "description": "B",
+      "id": "B",
+      "name": "B",
+      "type": "boundary"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "A",
+      "id": "0",
+      "message": "->> message 0",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "from": "A",
+      "id": "1",
+      "message": "-->> message 1",
+      "to": "B",
+      "type": "DOTTED"
+    },
+    {
+      "from": "A",
+      "id": "2",
+      "message": "-> message 2",
+      "to": "B",
+      "type": "SOLID_OPEN"
+    },
+    {
+      "from": "A",
+      "id": "3",
+      "message": "--> message 3",
+      "to": "B",
+      "type": "DOTTED_OPEN"
+    },
+    {
+      "from": "A",
+      "id": "4",
+      "message": "-x message 4",
+      "to": "B",
+      "type": "SOLID_CROSS"
+    },
+    {
+      "from": "A",
+      "id": "5",
+      "message": "--x message 5",
+      "to": "B",
+      "type": "DOTTED_CROSS"
+    },
+    {
+      "activate": true,
+      "from": "A",
+      "id": "6",
+      "message": "->>+ message 6",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "from": "B",
+      "id": "7",
+      "message": "",
+      "type": "ACTIVE_START"
+    },
+    {
+      "activate": true,
+      "from": "A",
+      "id": "8",
+      "message": "-->>+ message 7",
+      "to": "B",
+      "type": "DOTTED"
+    },
+    {
+      "from": "B",
+      "id": "9",
+      "message": "",
+      "type": "ACTIVE_START"
+    }
+  ]
+}

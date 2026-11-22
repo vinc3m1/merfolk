@@ -1,0 +1,9 @@
+{
+  "description": "Legacy v1 state diagram with a single state carrying both an inline description and a two-line note positioned to its right (`note right of`), the basic single-note-direction baseline case.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram/nightly-check/should-render-a-state-with-a-note.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

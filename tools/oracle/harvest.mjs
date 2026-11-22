@@ -1,16 +1,24 @@
-// Collects flowchart sources from a Mermaid checkout (and optionally Pele's docs corpus), de-duplicated.
-// Usage: node harvest.mjs --mermaid <mermaid checkout at mermaid@12.2.0> [--pele <flowchart-docs.json>]
+// Collects one diagram family's sources from a Mermaid checkout (and, for flowcharts, optionally Pele's
+// docs corpus), de-duplicated.
+// Usage: node harvest.mjs --mermaid <mermaid checkout at mermaid@12.2.0> [--family <name>] [--pele <flowchart-docs.json>]
 //                         --work <scratch dir> --out <harvest.json>
+// --family is flowchart (the default), sequence, state, class or er (families.mjs).
 // The output is [{name, text, origins: [..]}], in a stable order. See README.md.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { FAMILIES, looksLike } from './families.mjs';
 
 const args = process.argv.slice(2);
 const opt = {};
 for (let i = 0; i < args.length; i += 2) opt[args[i].replace(/^--/, '')] = args[i + 1];
 if (!opt.mermaid || !opt.out || !opt.work) {
-  console.error('usage: node harvest.mjs --mermaid <dir> [--pele <flowchart-docs.json>] --work <scratch dir> --out <harvest.json>');
+  console.error('usage: node harvest.mjs --mermaid <dir> [--family <name>] [--pele <flowchart-docs.json>] --work <scratch dir> --out <harvest.json>');
+  process.exit(2);
+}
+const family = opt.family ?? 'flowchart';
+if (!FAMILIES[family]) {
+  console.error(`unknown family ${family}; one of ${Object.keys(FAMILIES).join(', ')}`);
   process.exit(2);
 }
 const root = path.resolve(opt.mermaid);
@@ -20,13 +28,20 @@ const MAX_LENGTH = 20000;
 // Mermaid 12.2.0's frontmatter rule (diagram-api/regexes.ts).
 const FRONTMATTER = /^-{3}\s*[\n\r](.*?)[\n\r]-{3}\s*[\n\r]+/s;
 
-/** True when Mermaid's detectors would see a flowchart: the first word after frontmatter, directives and comments. */
+/**
+ * True when Mermaid's detectors would see a flowchart: the first word after frontmatter, directives and
+ * comments. Kept as the flowchart corpus was harvested; the other families use Mermaid's detector order
+ * (families.mjs), so a source another detector takes first (C4's, say) is not theirs.
+ */
 function looksLikeFlowchart(text) {
   let t = text.replace(/\r\n?/g, '\n').replace(FRONTMATTER, '');
   t = t.replace(/%{2}{\s*(?:(\w+)\s*:|(\w+))\s*(?:(\w+)|((?:(?!}%{2}).|\r?\n)*))?\s*(?:}%{2})?/gi, '');
   t = t.replace(/^\s*%%.*$/gm, '');
   return /^\s*(graph|flowchart)/.test(t);
 }
+
+/** Whether `text` is a source of the family being harvested. */
+const looks = (text) => (family === 'flowchart' ? looksLikeFlowchart(text) : looksLike(text, family));
 
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const pad = (n) => String(n).padStart(3, '0');
@@ -53,7 +68,7 @@ const found = []; // {name, text, origin}
 //    and render config (layout, look, theme), so it is removed; the body is what is compared.
 for (const f of walk(path.join(root, 'e2e'), (p) => p.endsWith('.mmd'))) {
   const raw = fs.readFileSync(f, 'utf8');
-  if (!looksLikeFlowchart(raw)) continue;
+  if (!looks(raw)) continue;
   const m = FRONTMATTER.exec(raw);
   const text = m ? raw.slice(m[0].length) : raw;
   const r = rel(f).replace(/^e2e\/(diagrams\/)?/, '').replace(/\.mmd$/, '');
@@ -81,7 +96,7 @@ for (const f of walk(path.join(root, 'packages/mermaid/src/docs'), (p) => p.ends
   const base = 'docs-' + slug(rel(f).replace(/^packages\/mermaid\/src\/docs\//, '').replace(/\.md$/, ''));
   while ((m = re.exec(md))) {
     n++;
-    if (!looksLikeFlowchart(m[2])) continue;
+    if (!looks(m[2])) continue;
     found.push({ name: base + '-' + pad(n), text: m[2], origin: { path: rel(f), block: n } });
   }
 }
@@ -97,7 +112,7 @@ for (const f of htmlFiles) {
   while ((m = re.exec(html))) {
     n++;
     const text = dedent(decodeHtml(m[1])).trim() + '\n';
-    if (!looksLikeFlowchart(text)) continue;
+    if (!looks(text)) continue;
     found.push({ name: base + '-' + pad(n), text, origin: { path: rel(f), block: n } });
   }
 }
@@ -116,16 +131,20 @@ function dedent(s) {
   return lines.map((l) => l.slice(Number.isFinite(min) ? min : 0)).join('\n');
 }
 
-// 4. Parser unit tests: run each parser/*.spec.js with stubs that record every string given to
-//    flow.parser.parse. Imports are replaced; describe/it run at once; expect(fn) calls fn.
-const specDir = path.join(root, 'packages/mermaid/src/diagrams/flowchart/parser');
-const workDir = path.resolve(opt.work, 'specs');
+// 4. Parser unit tests: run each spec of the family (flowchart: parser/*.spec.js; the others: every
+//    *.spec.js and *.spec.ts in the family's folder) with stubs that record every string given to a
+//    `parse` or `fromText` call. Imports are replaced; describe/it run at once; expect(fn) calls fn.
+const workDir = path.resolve(opt.work, 'specs-' + family);
 fs.mkdirSync(workDir, { recursive: true });
-for (const f of walk(specDir, (p) => p.endsWith('.spec.js'))) {
+const specFiles = [];
+for (const dir of FAMILIES[family].specs) {
+  specFiles.push(...walk(path.join(root, dir), (p) => p.endsWith('.spec.js') || (family !== 'flowchart' && p.endsWith('.spec.ts'))));
+}
+for (const f of specFiles.sort()) {
   const recorded = await recordSpec(f);
-  const base = 'spec-' + slug(path.basename(f, '.spec.js'));
+  const base = 'spec-' + slug(path.basename(f).replace(/\.spec\.[jt]s$/, ''));
   recorded.forEach((text, i) => {
-    if (looksLikeFlowchart(text)) found.push({ name: base + '-' + pad(i + 1), text, origin: { path: rel(f), call: i + 1 } });
+    if (looks(text)) found.push({ name: base + '-' + pad(i + 1), text, origin: { path: rel(f), call: i + 1 } });
   });
 }
 
@@ -138,14 +157,25 @@ async function recordSpec(file) {
       recorded.push(s);
     }
   });
-  const modules = {
-    flow: anything,
-    named: { FlowDB: anything, setConfig: () => {}, cleanupComments: (s) => s, log: anything, vi: anything },
-  };
+  // Named imports: the test globals for vitest's names, a few real helpers, anything for the rest.
+  const fixed = { setConfig: () => {}, setSiteConfig: () => {}, cleanupComments: (s) => s };
+  const testNames = ['describe', 'it', 'test', 'expect', 'beforeEach', 'afterEach', 'beforeAll', 'afterAll'];
+  const named = new Proxy(
+    {},
+    { get: (_, key) => (testNames.includes(key) ? globalThis[key] : key in fixed ? fixed[key] : anything) },
+  );
+  const modules = { flow: anything, named };
   let src = fs.readFileSync(file, 'utf8');
+  src = src.replace(/^import\s+type\s+[^;]*;?$/gm, '');
+  src = src.replace(/^import\s+(\w+)\s*,\s*\{([^}]*)\}\s+from\s+['"][^'"]+['"];?/gm, (_, def, names) =>
+    `const ${def} = globalThis.__oracle.flow; const {${names.replace(/\s+as\s+/g, ': ')}} = globalThis.__oracle.named;`);
   src = src.replace(/^import\s+(\w+)\s+from\s+['"][^'"]+['"];?/gm, 'const $1 = globalThis.__oracle.flow;');
-  src = src.replace(/^import\s+\{([^}]*)\}\s+from\s+['"][^'"]+['"];?/gm, (_, names) => `const {${names.replace(/\s+as\s+/g, ': ')}} = globalThis.__oracle.named;`);
-  const out = path.join(workDir, path.basename(file) + '.mjs');
+  src = src.replace(/^import\s+\*\s+as\s+(\w+)\s+from\s+['"][^'"]+['"];?/gm, 'const $1 = globalThis.__oracle.flow;');
+  src = src.replace(/^import\s+\{([^}]*)\}\s+from\s+['"][^'"]+['"];?/gm, (_, names) =>
+    `const {${names.replace(/\btype\s+\w+\s*,?/g, '').replace(/\s+as\s+/g, ': ')}} = globalThis.__oracle.named;`);
+  src = src.replace(/^import\s+['"][^'"]+['"];?/gm, '');
+  // TypeScript specs: Node strips the types of a .mts file.
+  const out = path.join(workDir, path.basename(file) + (file.endsWith('.ts') ? '.mts' : '.mjs'));
   fs.writeFileSync(out, src);
   const queue = [];
   const hooks = [[]];
@@ -174,7 +204,12 @@ async function recordSpec(file) {
     afterAll: () => {},
     expect: makeExpect(),
   });
-  await import(pathToFileURL(out).href);
+  try {
+    await import(pathToFileURL(out).href);
+  } catch (e) {
+    // A spec that needs a DOM at load time (renderer specs) stops there; what it queued still runs.
+    console.error(`harvest: ${rel(file)} stopped loading: ${String(e?.message ?? e).split('\n')[0]}`);
+  }
   for (const t of queue) {
     try {
       for (const b of t.before) await b();
@@ -195,7 +230,7 @@ function makeAnything(onParse) {
       if (prop === 'then') return undefined;
       if (prop === Symbol.iterator) return function* () {};
       if (prop === Symbol.toPrimitive) return () => '';
-      if (prop === 'parse') return (s) => (onParse(s), proxy);
+      if (prop === 'parse' || prop === 'fromText') return (s) => (onParse(s), proxy);
       return proxy;
     },
     set: () => true,
@@ -231,10 +266,10 @@ function makeExpect() {
   return new Proxy(expect, { get: (t, prop) => (prop in t ? t[prop] : () => matcher(undefined)) });
 }
 
-// 5. Pele's docs corpus (MIT), if given: one source per array entry.
-if (opt.pele) {
+// 5. Pele's docs corpus (MIT), if given: one source per array entry (flowcharts only).
+if (opt.pele && family === 'flowchart') {
   JSON.parse(fs.readFileSync(opt.pele, 'utf8')).forEach((text, i) => {
-    if (looksLikeFlowchart(text)) found.push({ name: 'pele-docs-' + pad(i + 1), text, origin: { path: 'pele:tests/corpus/flowchart-docs.json', entry: i + 1 } });
+    if (looks(text)) found.push({ name: 'pele-docs-' + pad(i + 1), text, origin: { path: 'pele:tests/corpus/flowchart-docs.json', entry: i + 1 } });
   });
 }
 
@@ -264,6 +299,6 @@ for (const s of byKey.values()) {
 fs.writeFileSync(opt.out, JSON.stringify(out, null, 1) + '\n');
 const count = (p) => found.filter((s) => s.name.startsWith(p)).length;
 console.error(
-  `harvest: ${found.length} flowchart sources (e2e ${count('e2e-')}, docs ${count('docs-')}, demos ${count('demo-')}, ` +
+  `harvest: ${found.length} ${family} sources (e2e ${count('e2e-')}, docs ${count('docs-')}, demos ${count('demo-')}, ` +
     `platform ${count('platform-')}, specs ${count('spec-')}, pele ${count('pele-')}), ${tooLong} too long, ${out.length} distinct`,
 );

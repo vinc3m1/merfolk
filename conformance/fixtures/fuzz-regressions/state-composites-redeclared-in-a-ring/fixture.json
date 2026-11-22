@@ -1,0 +1,10 @@
+{
+  "description": "A composite state redeclared inside a composite inside it: Mermaid's parent ids form a ring (A in B, B in A). The layout breaks the ring, and every scene element is inside its parent.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk, from a Swift fuzzer finding",
+  "stages": [
+    "diagnostics",
+    "scene"
+  ]
+}

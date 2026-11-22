@@ -1,0 +1,1169 @@
+{
+  "elements": [
+    {
+      "accessibilityLabel": "Class Animal. Attributes: +int age. Methods: +isMammal() : bool",
+      "accessibilityOrder": 0,
+      "bounds": {
+        "height": 97.000,
+        "width": 146.400,
+        "x": 55.900,
+        "y": 8.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 97.000,
+          "width": 146.400,
+          "x": 55.900,
+          "y": 8.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "class:Animal",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 23,
+        "endColumn": 11,
+        "endLine": 2,
+        "start": 17,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "accessibilityLabel": "Class Duck. Attributes: +String beakColor. Methods: +swim(), +quack()",
+      "accessibilityOrder": 1,
+      "bounds": {
+        "height": 115.000,
+        "width": 142.800,
+        "x": 8.000,
+        "y": 161.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 115.000,
+          "width": 142.800,
+          "x": 8.000,
+          "y": 161.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "class:Duck",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 33,
+        "endColumn": 21,
+        "endLine": 2,
+        "start": 29,
+        "startColumn": 17,
+        "startLine": 2
+      }
+    },
+    {
+      "accessibilityLabel": "Class Fish. Attributes: -int sizeInFeet. Methods: -canEat()",
+      "accessibilityOrder": 2,
+      "bounds": {
+        "height": 97.000,
+        "width": 128.400,
+        "x": 64.900,
+        "y": 351.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 97.000,
+          "width": 128.400,
+          "x": 64.900,
+          "y": 351.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "class:Fish",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 54,
+        "endColumn": 21,
+        "endLine": 3,
+        "start": 50,
+        "startColumn": 17,
+        "startLine": 3
+      }
+    },
+    {
+      "accessibilityLabel": "Animal to Duck, inheritance",
+      "accessibilityOrder": 3,
+      "bounds": {
+        "height": 55.750,
+        "width": 43.700,
+        "x": 79.400,
+        "y": 105.250
+      },
+      "hitShape": {
+        "halfWidth": 1.000,
+        "points": [
+          {
+            "x": 117.100,
+            "y": 105.000
+          },
+          {
+            "x": 117.100,
+            "y": 122.250
+          },
+          {
+            "x": 117.100,
+            "y": 128.250
+          },
+          {
+            "x": 115.480,
+            "y": 133.687
+          },
+          {
+            "x": 111.209,
+            "y": 137.973
+          },
+          {
+            "x": 105.171,
+            "y": 141.491
+          },
+          {
+            "x": 98.250,
+            "y": 144.625
+          },
+          {
+            "x": 91.329,
+            "y": 147.759
+          },
+          {
+            "x": 85.291,
+            "y": 151.277
+          },
+          {
+            "x": 81.020,
+            "y": 155.563
+          },
+          {
+            "x": 79.400,
+            "y": 161.000
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "edge:Animal->Duck#0",
+      "kind": "edge",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 33,
+        "endColumn": 21,
+        "endLine": 2,
+        "start": 17,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "accessibilityLabel": "Animal to Fish, inheritance",
+      "accessibilityOrder": 4,
+      "bounds": {
+        "height": 245.750,
+        "width": 43.700,
+        "x": 135.100,
+        "y": 105.250
+      },
+      "hitShape": {
+        "halfWidth": 1.000,
+        "points": [
+          {
+            "x": 141.100,
+            "y": 105.000
+          },
+          {
+            "x": 141.100,
+            "y": 122.250
+          },
+          {
+            "x": 141.100,
+            "y": 128.250
+          },
+          {
+            "x": 142.720,
+            "y": 133.687
+          },
+          {
+            "x": 146.991,
+            "y": 137.973
+          },
+          {
+            "x": 153.029,
+            "y": 141.491
+          },
+          {
+            "x": 159.950,
+            "y": 144.625
+          },
+          {
+            "x": 166.871,
+            "y": 147.759
+          },
+          {
+            "x": 172.909,
+            "y": 151.277
+          },
+          {
+            "x": 177.180,
+            "y": 155.563
+          },
+          {
+            "x": 178.800,
+            "y": 161.000
+          },
+          {
+            "x": 178.800,
+            "y": 276.000
+          },
+          {
+            "x": 177.180,
+            "y": 288.451
+          },
+          {
+            "x": 172.909,
+            "y": 298.266
+          },
+          {
+            "x": 166.871,
+            "y": 306.322
+          },
+          {
+            "x": 159.950,
+            "y": 313.500
+          },
+          {
+            "x": 153.029,
+            "y": 320.678
+          },
+          {
+            "x": 146.991,
+            "y": 328.734
+          },
+          {
+            "x": 142.720,
+            "y": 338.549
+          },
+          {
+            "x": 141.100,
+            "y": 351.000
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "edge:Animal->Fish#0",
+      "kind": "edge",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 54,
+        "endColumn": 21,
+        "endLine": 3,
+        "start": 38,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "accessibilityLabel": "Duck to Fish, dependency: chases",
+      "accessibilityOrder": 5,
+      "bounds": {
+        "height": 74.000,
+        "width": 69.300,
+        "x": 53.800,
+        "y": 276.000
+      },
+      "hitShape": {
+        "halfWidth": 1.000,
+        "points": [
+          {
+            "x": 79.400,
+            "y": 276.000
+          },
+          {
+            "x": 79.400,
+            "y": 323.000
+          },
+          {
+            "x": 81.020,
+            "y": 325.739
+          },
+          {
+            "x": 85.291,
+            "y": 327.898
+          },
+          {
+            "x": 91.329,
+            "y": 329.671
+          },
+          {
+            "x": 98.250,
+            "y": 331.250
+          },
+          {
+            "x": 105.171,
+            "y": 332.829
+          },
+          {
+            "x": 111.209,
+            "y": 334.602
+          },
+          {
+            "x": 115.480,
+            "y": 336.761
+          },
+          {
+            "x": 117.100,
+            "y": 339.500
+          },
+          {
+            "x": 117.100,
+            "y": 345.000
+          },
+          {
+            "x": 117.100,
+            "y": 351.000
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "edge:Duck->Fish#0",
+      "kind": "edge",
+      "labelBounds": {
+        "height": 17.000,
+        "width": 51.200,
+        "x": 53.800,
+        "y": 305.000
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 278,
+        "endColumn": 27,
+        "endLine": 15,
+        "start": 256,
+        "startColumn": 5,
+        "startLine": 15
+      }
+    }
+  ],
+  "height": 456.000,
+  "ops": [
+    {
+      "element": "edge:Animal->Duck#0",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 117.100,
+              "y": 122.250
+            },
+            {
+              "cmd": "L",
+              "x": 117.100,
+              "y": 128.250
+            },
+            {
+              "cmd": "C",
+              "x": 79.400,
+              "x1": 117.100,
+              "x2": 79.400,
+              "y": 161.000,
+              "y1": 144.625,
+              "y2": 144.625
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "lineColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 111.100,
+              "y": 122.250
+            },
+            {
+              "cmd": "L",
+              "x": 123.100,
+              "y": 122.250
+            },
+            {
+              "cmd": "L",
+              "x": 117.100,
+              "y": 105.250
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "literal": "#00000000"
+          },
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "lineColor"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        }
+      ]
+    },
+    {
+      "element": "edge:Animal->Fish#0",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 141.100,
+              "y": 122.250
+            },
+            {
+              "cmd": "L",
+              "x": 141.100,
+              "y": 128.250
+            },
+            {
+              "cmd": "C",
+              "x": 178.800,
+              "x1": 141.100,
+              "x2": 178.800,
+              "y": 161.000,
+              "y1": 144.625,
+              "y2": 144.625
+            },
+            {
+              "cmd": "L",
+              "x": 178.800,
+              "y": 276.000
+            },
+            {
+              "cmd": "C",
+              "x": 141.100,
+              "x1": 178.800,
+              "x2": 141.100,
+              "y": 351.000,
+              "y1": 313.500,
+              "y2": 313.500
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "lineColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 135.100,
+              "y": 122.250
+            },
+            {
+              "cmd": "L",
+              "x": 147.100,
+              "y": 122.250
+            },
+            {
+              "cmd": "L",
+              "x": 141.100,
+              "y": 105.250
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "literal": "#00000000"
+          },
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "lineColor"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        }
+      ]
+    },
+    {
+      "element": "edge:Duck->Fish#0",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 79.400,
+              "y": 276.000
+            },
+            {
+              "cmd": "L",
+              "x": 79.400,
+              "y": 323.000
+            },
+            {
+              "cmd": "C",
+              "x": 117.100,
+              "x1": 79.400,
+              "x2": 117.100,
+              "y": 339.500,
+              "y1": 331.250,
+              "y2": 331.250
+            },
+            {
+              "cmd": "L",
+              "x": 117.100,
+              "y": 345.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "lineColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 117.100,
+              "y": 350.000
+            },
+            {
+              "cmd": "L",
+              "x": 111.100,
+              "y": 341.000
+            },
+            {
+              "cmd": "L",
+              "x": 117.100,
+              "y": 346.000
+            },
+            {
+              "cmd": "L",
+              "x": 123.100,
+              "y": 341.000
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "lineColor"
+          },
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "lineColor"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        }
+      ]
+    },
+    {
+      "element": "edge:Duck->Fish#0",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "edgeLabelBackground"
+          },
+          "height": 17.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 51.200,
+          "x": 53.800,
+          "y": 305.000
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 43.200,
+            "x": 57.800,
+            "y": 306.000
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 315.600,
+              "end": 6,
+              "start": 0,
+              "width": 43.200,
+              "x": 57.800
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "chases",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "class:Animal",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 97.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 146.400,
+          "x": 59.900,
+          "y": 12.000
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "bkgColorArray[0]"
+          },
+          "height": 97.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[0]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 146.400,
+          "x": 55.900,
+          "y": 8.000
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 55.900,
+              "y": 45.000
+            },
+            {
+              "cmd": "L",
+              "x": 202.300,
+              "y": 45.000
+            },
+            {
+              "cmd": "M",
+              "x": 55.900,
+              "y": 75.000
+            },
+            {
+              "cmd": "L",
+              "x": 202.300,
+              "y": 75.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[0]"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 55.440,
+            "x": 101.380,
+            "y": 17.750
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 28.950,
+              "end": 6,
+              "start": 0,
+              "width": 55.440,
+              "x": 101.380
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Animal",
+          "weight": 700
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 54.000,
+            "x": 67.900,
+            "y": 52.500
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 62.100,
+              "end": 8,
+              "start": 0,
+              "width": 54.000,
+              "x": 67.900
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "+int age",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 122.400,
+            "x": 67.900,
+            "y": 82.500
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 92.100,
+              "end": 18,
+              "start": 0,
+              "width": 122.400,
+              "x": 67.900
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "+isMammal() : bool",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "class:Duck",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 115.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 142.800,
+          "x": 12.000,
+          "y": 165.000
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "bkgColorArray[1]"
+          },
+          "height": 115.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[1]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 142.800,
+          "x": 8.000,
+          "y": 161.000
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 8.000,
+              "y": 198.000
+            },
+            {
+              "cmd": "L",
+              "x": 150.800,
+              "y": 198.000
+            },
+            {
+              "cmd": "M",
+              "x": 8.000,
+              "y": 228.000
+            },
+            {
+              "cmd": "L",
+              "x": 150.800,
+              "y": 228.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[1]"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 36.960,
+            "x": 60.920,
+            "y": 170.750
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 181.950,
+              "end": 4,
+              "start": 0,
+              "width": 36.960,
+              "x": 60.920
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Duck",
+          "weight": 700
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 118.800,
+            "x": 20.000,
+            "y": 205.500
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 215.100,
+              "end": 17,
+              "start": 0,
+              "width": 118.800,
+              "x": 20.000
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "+String beakColor",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 50.400,
+            "x": 20.000,
+            "y": 235.500
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 245.100,
+              "end": 7,
+              "start": 0,
+              "width": 50.400,
+              "x": 20.000
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "+swim()",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 57.600,
+            "x": 20.000,
+            "y": 253.500
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 263.100,
+              "end": 8,
+              "start": 0,
+              "width": 57.600,
+              "x": 20.000
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "+quack()",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "class:Fish",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 97.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 128.400,
+          "x": 68.900,
+          "y": 355.000
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "bkgColorArray[2]"
+          },
+          "height": 97.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[2]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 128.400,
+          "x": 64.900,
+          "y": 351.000
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 64.900,
+              "y": 388.000
+            },
+            {
+              "cmd": "L",
+              "x": 193.300,
+              "y": 388.000
+            },
+            {
+              "cmd": "M",
+              "x": 64.900,
+              "y": 418.000
+            },
+            {
+              "cmd": "L",
+              "x": 193.300,
+              "y": 418.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[2]"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 36.960,
+            "x": 110.620,
+            "y": 360.750
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 371.950,
+              "end": 4,
+              "start": 0,
+              "width": 36.960,
+              "x": 110.620
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Fish",
+          "weight": 700
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 104.400,
+            "x": 76.900,
+            "y": 395.500
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 405.100,
+              "end": 15,
+              "start": 0,
+              "width": 104.400,
+              "x": 76.900
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "-int sizeInFeet",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 64.800,
+            "x": 76.900,
+            "y": 425.500
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 435.100,
+              "end": 9,
+              "start": 0,
+              "width": 64.800,
+              "x": 76.900
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "-canEat()",
+          "weight": 400
+        }
+      ]
+    }
+  ],
+  "palettes": {
+    "dark": {
+      "background": "#333333ff",
+      "bkgColorArray[0]": "#1e1a2eff",
+      "bkgColorArray[10]": "#1e1a2eff",
+      "bkgColorArray[11]": "#1e1a2eff",
+      "bkgColorArray[1]": "#1e1a2eff",
+      "bkgColorArray[2]": "#1e1a2eff",
+      "bkgColorArray[3]": "#1e1a2eff",
+      "bkgColorArray[4]": "#1e1a2eff",
+      "bkgColorArray[5]": "#1e1a2eff",
+      "bkgColorArray[6]": "#1e1a2eff",
+      "bkgColorArray[7]": "#1e1a2eff",
+      "bkgColorArray[8]": "#1e1a2eff",
+      "bkgColorArray[9]": "#1e1a2eff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#1e1a2eff",
+      "edgeLabelBackground": "#474949ff",
+      "erEdgeLabelBackground": "#16141fff",
+      "lineColor": "#ccccccff",
+      "mainBkg": "#111113ff",
+      "nodeBorder": "#ffffffff",
+      "nodeTextColor": "#e0dfdfff",
+      "shadowColor": "#0000003d",
+      "titleColor": "#dfe0e0ff"
+    },
+    "light": {
+      "background": "#ffffffff",
+      "bkgColorArray[0]": "#fdf4ffff",
+      "bkgColorArray[10]": "#f0f9ffff",
+      "bkgColorArray[11]": "#fff1f2ff",
+      "bkgColorArray[1]": "#f0fdfaff",
+      "bkgColorArray[2]": "#fff7edff",
+      "bkgColorArray[3]": "#ecfeffff",
+      "bkgColorArray[4]": "#f0fdf4ff",
+      "bkgColorArray[5]": "#f5f3ffff",
+      "bkgColorArray[6]": "#fef2f2ff",
+      "bkgColorArray[7]": "#fefce8ff",
+      "bkgColorArray[8]": "#eef2ffff",
+      "bkgColorArray[9]": "#f7fee7ff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#f9f9fbff",
+      "edgeLabelBackground": "#ccccccff",
+      "erEdgeLabelBackground": "#ffffffff",
+      "lineColor": "#000000ff",
+      "mainBkg": "#ffffffff",
+      "nodeBorder": "#28253dff",
+      "nodeTextColor": "#28253dff",
+      "shadowColor": "#0000000f",
+      "titleColor": "#000000ff"
+    }
+  },
+  "report": {
+    "adaptations": [],
+    "measurerFallback": false
+  },
+  "width": 211.000
+}

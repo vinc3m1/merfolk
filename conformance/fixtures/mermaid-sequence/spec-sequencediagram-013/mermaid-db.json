@@ -1,0 +1,41 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Alice",
+      "id": "0",
+      "message": "Normal message",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "1",
+      "message": "Normal dotted message",
+      "to": "Alice",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Alice",
+      "id": "2",
+      "message": "Normal cross message",
+      "to": "Bob",
+      "type": "SOLID_CROSS"
+    }
+  ]
+}

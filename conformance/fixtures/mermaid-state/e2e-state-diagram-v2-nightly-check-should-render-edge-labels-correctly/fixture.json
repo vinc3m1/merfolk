@@ -1,0 +1,9 @@
+{
+  "description": "Eight composite states (State1-State8, each wrapping one nested child) connected by a branching, cyclic web of transitions, including four different edges sharing the label \"Transition4_____\" - tests edge-label rendering under crossing/converging paths, as a smaller variant of the 9-state version in pr/should-render-edge-labels-correctly-with-multiple-transitions.mmd.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/should-render-edge-labels-correctly.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

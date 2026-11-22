@@ -1,0 +1,9 @@
+{
+  "description": "A long message, a long multi-participant note, a par block with explicit <br> line breaks, and a loop with a long note — all with sequence.wrap enabled.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/v2-with-wrapped-messages-and-notes.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

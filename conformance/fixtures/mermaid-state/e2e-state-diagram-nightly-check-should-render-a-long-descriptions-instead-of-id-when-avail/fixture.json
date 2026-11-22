@@ -1,0 +1,9 @@
+{
+  "description": "Legacy v1 state diagram where state S1 is aliased to a long display name (\"Some long name\") via `state \"...\" as S1`, verifying the long name is shown in place of the short id when rendering.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram/nightly-check/should-render-a-long-descriptions-instead-of-id-when-available.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/handdrawn/hd-should-render-classes-with-different-text-labels.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/should-render-classes-with-different-text-labels.mmd (frontmatter removed)"
+  ],
+  "description": "Twelve classes each given a custom quoted text label covering a range of edge-case characters (comma, brackets, braces, digits, period, dash, underscore, single quote, symbols, and a foreign-language/accented string), under the dagre layout, stress-testing label text parsing.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/dagre/dagre-should-render-classes-with-different-text-labels.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

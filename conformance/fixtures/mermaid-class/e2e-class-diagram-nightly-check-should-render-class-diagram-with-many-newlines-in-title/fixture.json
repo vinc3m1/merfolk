@@ -1,0 +1,9 @@
+{
+  "description": "classDiagram with a backtick-quoted class name spanning many embedded newlines, containing attributes and methods across all visibility modifiers, verifying multi-line class titles render correctly.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/should-render-class-diagram-with-many-newlines-in-title.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

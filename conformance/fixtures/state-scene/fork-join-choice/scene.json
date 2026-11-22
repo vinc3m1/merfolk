@@ -1,0 +1,2740 @@
+{
+  "elements": [
+    {
+      "accessibilityLabel": "fork fork_state",
+      "accessibilityOrder": 0,
+      "bounds": {
+        "height": 8.000,
+        "width": 96.000,
+        "x": 131.700,
+        "y": 66.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 8.000,
+          "width": 96.000,
+          "x": 131.700,
+          "y": 66.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "node:fork_state",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 45,
+        "endColumn": 30,
+        "endLine": 2,
+        "start": 20,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "accessibilityLabel": "start",
+      "accessibilityOrder": 1,
+      "bounds": {
+        "height": 18.000,
+        "width": 18.000,
+        "x": 170.700,
+        "y": 6.000
+      },
+      "hitShape": {
+        "centerX": 179.700,
+        "centerY": 15.000,
+        "radiusX": 7.000,
+        "radiusY": 7.000,
+        "type": "ellipse"
+      },
+      "id": "node:root_start",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 53,
+        "endColumn": 8,
+        "endLine": 3,
+        "start": 50,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "accessibilityLabel": "with a description, and another",
+      "accessibilityOrder": 2,
+      "bounds": {
+        "height": 66.500,
+        "width": 174.800,
+        "x": 8.000,
+        "y": 118.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 66.500,
+          "width": 174.800,
+          "x": 8.000,
+          "y": 118.000
+        },
+        "cornerRadius": 10.000,
+        "type": "roundedRect"
+      },
+      "id": "node:State2",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 94,
+        "endColumn": 26,
+        "endLine": 4,
+        "start": 88,
+        "startColumn": 20,
+        "startLine": 4
+      }
+    },
+    {
+      "accessibilityLabel": "State3",
+      "accessibilityOrder": 3,
+      "bounds": {
+        "height": 37.500,
+        "width": 82.400,
+        "x": 222.800,
+        "y": 132.500
+      },
+      "hitShape": {
+        "box": {
+          "height": 37.500,
+          "width": 82.400,
+          "x": 222.800,
+          "y": 132.500
+        },
+        "cornerRadius": 10.000,
+        "type": "roundedRect"
+      },
+      "id": "node:State3",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 120,
+        "endColumn": 26,
+        "endLine": 5,
+        "start": 114,
+        "startColumn": 20,
+        "startLine": 5
+      }
+    },
+    {
+      "accessibilityLabel": "join join_state",
+      "accessibilityOrder": 4,
+      "bounds": {
+        "height": 8.000,
+        "width": 96.000,
+        "x": 131.700,
+        "y": 228.500
+      },
+      "hitShape": {
+        "box": {
+          "height": 8.000,
+          "width": 96.000,
+          "x": 131.700,
+          "y": 228.500
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "node:join_state",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 150,
+        "endColumn": 30,
+        "endLine": 6,
+        "start": 125,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "accessibilityLabel": "State4",
+      "accessibilityOrder": 5,
+      "bounds": {
+        "height": 37.500,
+        "width": 82.400,
+        "x": 138.500,
+        "y": 280.500
+      },
+      "hitShape": {
+        "box": {
+          "height": 37.500,
+          "width": 82.400,
+          "x": 138.500,
+          "y": 280.500
+        },
+        "cornerRadius": 10.000,
+        "type": "roundedRect"
+      },
+      "id": "node:State4",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 228,
+        "endColumn": 26,
+        "endLine": 9,
+        "start": 222,
+        "startColumn": 20,
+        "startLine": 9
+      }
+    },
+    {
+      "accessibilityLabel": "end",
+      "accessibilityOrder": 6,
+      "bounds": {
+        "height": 18.000,
+        "width": 18.000,
+        "x": 138.700,
+        "y": 368.000
+      },
+      "hitShape": {
+        "centerX": 147.700,
+        "centerY": 377.000,
+        "radiusX": 9.000,
+        "radiusY": 9.000,
+        "type": "ellipse"
+      },
+      "id": "node:root_end",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 247,
+        "endColumn": 19,
+        "endLine": 10,
+        "start": 244,
+        "startColumn": 16,
+        "startLine": 10
+      }
+    },
+    {
+      "accessibilityLabel": "choice if_state",
+      "accessibilityOrder": 7,
+      "bounds": {
+        "height": 30.000,
+        "width": 30.000,
+        "x": 196.700,
+        "y": 362.000
+      },
+      "hitShape": {
+        "points": [
+          {
+            "x": 211.700,
+            "y": 362.000
+          },
+          {
+            "x": 226.700,
+            "y": 377.000
+          },
+          {
+            "x": 211.700,
+            "y": 392.000
+          },
+          {
+            "x": 196.700,
+            "y": 377.000
+          }
+        ],
+        "type": "polygon"
+      },
+      "id": "node:if_state",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 277,
+        "endColumn": 30,
+        "endLine": 11,
+        "start": 252,
+        "startColumn": 5,
+        "startLine": 11
+      }
+    },
+    {
+      "accessibilityLabel": "False",
+      "accessibilityOrder": 8,
+      "bounds": {
+        "height": 37.500,
+        "width": 74.000,
+        "x": 82.800,
+        "y": 455.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 37.500,
+          "width": 74.000,
+          "x": 82.800,
+          "y": 455.000
+        },
+        "cornerRadius": 10.000,
+        "type": "roundedRect"
+      },
+      "id": "node:False",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 324,
+        "endColumn": 23,
+        "endLine": 13,
+        "start": 319,
+        "startColumn": 18,
+        "startLine": 13
+      }
+    },
+    {
+      "accessibilityLabel": "True",
+      "accessibilityOrder": 9,
+      "bounds": {
+        "height": 37.500,
+        "width": 65.600,
+        "x": 270.800,
+        "y": 455.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 37.500,
+          "width": 65.600,
+          "x": 270.800,
+          "y": 455.000
+        },
+        "cornerRadius": 10.000,
+        "type": "roundedRect"
+      },
+      "id": "node:True",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 357,
+        "endColumn": 22,
+        "endLine": 14,
+        "start": 353,
+        "startColumn": 18,
+        "startLine": 14
+      }
+    },
+    {
+      "accessibilityLabel": "note: A note",
+      "accessibilityOrder": 10,
+      "bounds": {
+        "height": 31.000,
+        "width": 63.600,
+        "x": 264.900,
+        "y": 283.750
+      },
+      "hitShape": {
+        "box": {
+          "height": 31.000,
+          "width": 63.600,
+          "x": 264.900,
+          "y": 283.750
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "node:State4----note-10",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 403,
+        "endColumn": 34,
+        "endLine": 15,
+        "start": 374,
+        "startColumn": 5,
+        "startLine": 15
+      }
+    },
+    {
+      "accessibilityLabel": "start to fork fork_state",
+      "accessibilityOrder": 11,
+      "bounds": {
+        "height": 44.000,
+        "width": 12.000,
+        "x": 173.700,
+        "y": 22.000
+      },
+      "hitShape": {
+        "halfWidth": 1.000,
+        "points": [
+          {
+            "x": 179.700,
+            "y": 22.000
+          },
+          {
+            "x": 179.700,
+            "y": 59.000
+          },
+          {
+            "x": 179.700,
+            "y": 66.000
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "edge:root_start->fork_state#0",
+      "kind": "edge",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 68,
+        "endColumn": 23,
+        "endLine": 3,
+        "start": 50,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "accessibilityLabel": "fork fork_state to with a description, and another",
+      "accessibilityOrder": 12,
+      "bounds": {
+        "height": 44.000,
+        "width": 48.300,
+        "x": 89.400,
+        "y": 74.000
+      },
+      "hitShape": {
+        "halfWidth": 1.000,
+        "points": [
+          {
+            "x": 137.700,
+            "y": 74.000
+          },
+          {
+            "x": 135.882,
+            "y": 79.146
+          },
+          {
+            "x": 131.091,
+            "y": 83.203
+          },
+          {
+            "x": 124.316,
+            "y": 86.533
+          },
+          {
+            "x": 116.550,
+            "y": 89.500
+          },
+          {
+            "x": 108.784,
+            "y": 92.467
+          },
+          {
+            "x": 102.009,
+            "y": 95.797
+          },
+          {
+            "x": 97.218,
+            "y": 99.854
+          },
+          {
+            "x": 95.400,
+            "y": 105.000
+          },
+          {
+            "x": 95.400,
+            "y": 111.000
+          },
+          {
+            "x": 95.400,
+            "y": 118.000
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "edge:fork_state->State2#0",
+      "kind": "edge",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 94,
+        "endColumn": 26,
+        "endLine": 4,
+        "start": 73,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "accessibilityLabel": "fork fork_state to State3",
+      "accessibilityOrder": 13,
+      "bounds": {
+        "height": 58.500,
+        "width": 48.300,
+        "x": 221.700,
+        "y": 74.000
+      },
+      "hitShape": {
+        "halfWidth": 1.000,
+        "points": [
+          {
+            "x": 221.700,
+            "y": 74.000
+          },
+          {
+            "x": 223.518,
+            "y": 81.554
+          },
+          {
+            "x": 228.309,
+            "y": 87.508
+          },
+          {
+            "x": 235.084,
+            "y": 92.396
+          },
+          {
+            "x": 242.850,
+            "y": 96.750
+          },
+          {
+            "x": 250.616,
+            "y": 101.104
+          },
+          {
+            "x": 257.391,
+            "y": 105.992
+          },
+          {
+            "x": 262.182,
+            "y": 111.946
+          },
+          {
+            "x": 264.000,
+            "y": 119.500
+          },
+          {
+            "x": 264.000,
+            "y": 125.500
+          },
+          {
+            "x": 264.000,
+            "y": 132.500
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "edge:fork_state->State3#0",
+      "kind": "edge",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 120,
+        "endColumn": 26,
+        "endLine": 5,
+        "start": 99,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "accessibilityLabel": "with a description, and another to join join_state",
+      "accessibilityOrder": 14,
+      "bounds": {
+        "height": 44.000,
+        "width": 48.300,
+        "x": 95.400,
+        "y": 184.500
+      },
+      "hitShape": {
+        "halfWidth": 1.000,
+        "points": [
+          {
+            "x": 95.400,
+            "y": 184.500
+          },
+          {
+            "x": 97.218,
+            "y": 189.646
+          },
+          {
+            "x": 102.009,
+            "y": 193.703
+          },
+          {
+            "x": 108.784,
+            "y": 197.033
+          },
+          {
+            "x": 116.550,
+            "y": 200.000
+          },
+          {
+            "x": 124.316,
+            "y": 202.967
+          },
+          {
+            "x": 131.091,
+            "y": 206.297
+          },
+          {
+            "x": 135.882,
+            "y": 210.354
+          },
+          {
+            "x": 137.700,
+            "y": 215.500
+          },
+          {
+            "x": 137.700,
+            "y": 221.500
+          },
+          {
+            "x": 137.700,
+            "y": 228.500
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "edge:State2->join_state#0",
+      "kind": "edge",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 176,
+        "endColumn": 26,
+        "endLine": 7,
+        "start": 155,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "accessibilityLabel": "State3 to join join_state",
+      "accessibilityOrder": 15,
+      "bounds": {
+        "height": 58.500,
+        "width": 48.300,
+        "x": 215.700,
+        "y": 170.000
+      },
+      "hitShape": {
+        "halfWidth": 1.000,
+        "points": [
+          {
+            "x": 264.000,
+            "y": 170.000
+          },
+          {
+            "x": 262.182,
+            "y": 177.554
+          },
+          {
+            "x": 257.391,
+            "y": 183.508
+          },
+          {
+            "x": 250.616,
+            "y": 188.396
+          },
+          {
+            "x": 242.850,
+            "y": 192.750
+          },
+          {
+            "x": 235.084,
+            "y": 197.104
+          },
+          {
+            "x": 228.309,
+            "y": 201.992
+          },
+          {
+            "x": 223.518,
+            "y": 207.946
+          },
+          {
+            "x": 221.700,
+            "y": 215.500
+          },
+          {
+            "x": 221.700,
+            "y": 221.500
+          },
+          {
+            "x": 221.700,
+            "y": 228.500
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "edge:State3->join_state#0",
+      "kind": "edge",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 202,
+        "endColumn": 26,
+        "endLine": 8,
+        "start": 181,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "accessibilityLabel": "join join_state to State4",
+      "accessibilityOrder": 16,
+      "bounds": {
+        "height": 44.000,
+        "width": 12.000,
+        "x": 173.700,
+        "y": 236.500
+      },
+      "hitShape": {
+        "halfWidth": 1.000,
+        "points": [
+          {
+            "x": 179.700,
+            "y": 236.500
+          },
+          {
+            "x": 179.700,
+            "y": 273.500
+          },
+          {
+            "x": 179.700,
+            "y": 280.500
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "edge:join_state->State4#0",
+      "kind": "edge",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 228,
+        "endColumn": 26,
+        "endLine": 9,
+        "start": 207,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    },
+    {
+      "accessibilityLabel": "State4 to end",
+      "accessibilityOrder": 17,
+      "bounds": {
+        "height": 50.000,
+        "width": 38.000,
+        "x": 141.700,
+        "y": 318.000
+      },
+      "hitShape": {
+        "halfWidth": 1.000,
+        "points": [
+          {
+            "x": 179.700,
+            "y": 318.000
+          },
+          {
+            "x": 178.325,
+            "y": 324.143
+          },
+          {
+            "x": 174.700,
+            "y": 328.984
+          },
+          {
+            "x": 169.575,
+            "y": 332.959
+          },
+          {
+            "x": 163.700,
+            "y": 336.500
+          },
+          {
+            "x": 157.825,
+            "y": 340.041
+          },
+          {
+            "x": 152.700,
+            "y": 344.016
+          },
+          {
+            "x": 149.075,
+            "y": 348.857
+          },
+          {
+            "x": 147.700,
+            "y": 355.000
+          },
+          {
+            "x": 147.700,
+            "y": 361.000
+          },
+          {
+            "x": 147.700,
+            "y": 368.000
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "edge:State4->root_end#0",
+      "kind": "edge",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 247,
+        "endColumn": 19,
+        "endLine": 10,
+        "start": 233,
+        "startColumn": 5,
+        "startLine": 10
+      }
+    },
+    {
+      "accessibilityLabel": "State4 to choice if_state",
+      "accessibilityOrder": 18,
+      "bounds": {
+        "height": 44.000,
+        "width": 38.000,
+        "x": 179.700,
+        "y": 318.000
+      },
+      "hitShape": {
+        "halfWidth": 1.000,
+        "points": [
+          {
+            "x": 179.700,
+            "y": 318.000
+          },
+          {
+            "x": 181.075,
+            "y": 323.146
+          },
+          {
+            "x": 184.700,
+            "y": 327.203
+          },
+          {
+            "x": 189.825,
+            "y": 330.533
+          },
+          {
+            "x": 195.700,
+            "y": 333.500
+          },
+          {
+            "x": 201.575,
+            "y": 336.467
+          },
+          {
+            "x": 206.700,
+            "y": 339.797
+          },
+          {
+            "x": 210.325,
+            "y": 343.854
+          },
+          {
+            "x": 211.700,
+            "y": 349.000
+          },
+          {
+            "x": 211.700,
+            "y": 355.000
+          },
+          {
+            "x": 211.700,
+            "y": 362.000
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "edge:State4->if_state#0",
+      "kind": "edge",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 301,
+        "endColumn": 24,
+        "endLine": 12,
+        "start": 282,
+        "startColumn": 5,
+        "startLine": 12
+      }
+    },
+    {
+      "accessibilityLabel": "choice if_state to False: if n < 0",
+      "accessibilityOrder": 19,
+      "bounds": {
+        "height": 63.000,
+        "width": 119.300,
+        "x": 92.400,
+        "y": 392.000
+      },
+      "hitShape": {
+        "halfWidth": 1.000,
+        "points": [
+          {
+            "x": 211.700,
+            "y": 392.000
+          },
+          {
+            "x": 207.751,
+            "y": 395.071
+          },
+          {
+            "x": 197.341,
+            "y": 397.492
+          },
+          {
+            "x": 182.622,
+            "y": 399.479
+          },
+          {
+            "x": 165.750,
+            "y": 401.250
+          },
+          {
+            "x": 148.878,
+            "y": 403.021
+          },
+          {
+            "x": 134.159,
+            "y": 405.008
+          },
+          {
+            "x": 123.749,
+            "y": 407.429
+          },
+          {
+            "x": 119.800,
+            "y": 410.500
+          },
+          {
+            "x": 119.800,
+            "y": 448.000
+          },
+          {
+            "x": 119.800,
+            "y": 455.000
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "edge:if_state->False#0",
+      "kind": "edge",
+      "labelBounds": {
+        "height": 15.000,
+        "width": 54.800,
+        "x": 92.400,
+        "y": 412.500
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 335,
+        "endColumn": 34,
+        "endLine": 13,
+        "start": 306,
+        "startColumn": 5,
+        "startLine": 13
+      }
+    },
+    {
+      "accessibilityLabel": "choice if_state to True: if n >= 0",
+      "accessibilityOrder": 20,
+      "bounds": {
+        "height": 63.000,
+        "width": 122.900,
+        "x": 211.700,
+        "y": 392.000
+      },
+      "hitShape": {
+        "halfWidth": 1.000,
+        "points": [
+          {
+            "x": 211.700,
+            "y": 392.000
+          },
+          {
+            "x": 215.649,
+            "y": 395.071
+          },
+          {
+            "x": 226.059,
+            "y": 397.492
+          },
+          {
+            "x": 240.778,
+            "y": 399.479
+          },
+          {
+            "x": 257.650,
+            "y": 401.250
+          },
+          {
+            "x": 274.522,
+            "y": 403.021
+          },
+          {
+            "x": 289.241,
+            "y": 405.008
+          },
+          {
+            "x": 299.651,
+            "y": 407.429
+          },
+          {
+            "x": 303.600,
+            "y": 410.500
+          },
+          {
+            "x": 303.600,
+            "y": 448.000
+          },
+          {
+            "x": 303.600,
+            "y": 455.000
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "edge:if_state->True#0",
+      "kind": "edge",
+      "labelBounds": {
+        "height": 15.000,
+        "width": 62.000,
+        "x": 272.600,
+        "y": 412.500
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 369,
+        "endColumn": 34,
+        "endLine": 14,
+        "start": 340,
+        "startColumn": 5,
+        "startLine": 14
+      }
+    },
+    {
+      "accessibilityLabel": "State4 to note: A note",
+      "accessibilityOrder": 21,
+      "bounds": {
+        "height": 0.000,
+        "width": 44.000,
+        "x": 220.900,
+        "y": 299.250
+      },
+      "hitShape": {
+        "halfWidth": 1.000,
+        "points": [
+          {
+            "x": 220.900,
+            "y": 299.250
+          },
+          {
+            "x": 264.900,
+            "y": 299.250
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "edge:State4->State4----note-10#0",
+      "kind": "edge",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 403,
+        "endColumn": 34,
+        "endLine": 15,
+        "start": 374,
+        "startColumn": 5,
+        "startLine": 15
+      }
+    },
+    {
+      "accessibilityLabel": "True to True: again",
+      "accessibilityOrder": 22,
+      "bounds": {
+        "height": 25.953,
+        "width": 76.000,
+        "x": 336.400,
+        "y": 464.473
+      },
+      "hitShape": {
+        "halfWidth": 1.000,
+        "points": [
+          {
+            "x": 336.400,
+            "y": 465.750
+          },
+          {
+            "x": 344.944,
+            "y": 464.473
+          },
+          {
+            "x": 351.130,
+            "y": 466.032
+          },
+          {
+            "x": 355.034,
+            "y": 469.515
+          },
+          {
+            "x": 356.736,
+            "y": 474.007
+          },
+          {
+            "x": 356.315,
+            "y": 478.596
+          },
+          {
+            "x": 353.848,
+            "y": 482.368
+          },
+          {
+            "x": 349.413,
+            "y": 484.410
+          },
+          {
+            "x": 343.090,
+            "y": 483.809
+          },
+          {
+            "x": 336.400,
+            "y": 481.750
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "edge:True->True#0",
+      "kind": "edge",
+      "labelBounds": {
+        "height": 15.000,
+        "width": 44.000,
+        "x": 368.400,
+        "y": 466.250
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 486,
+        "endColumn": 26,
+        "endLine": 18,
+        "start": 465,
+        "startColumn": 5,
+        "startLine": 18
+      }
+    }
+  ],
+  "height": 501.000,
+  "ops": [
+    {
+      "element": "edge:root_start->fork_state#0",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 179.700,
+              "y": 22.000
+            },
+            {
+              "cmd": "L",
+              "x": 179.700,
+              "y": 59.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "lineColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 179.700,
+              "y": 66.000
+            },
+            {
+              "cmd": "L",
+              "x": 173.700,
+              "y": 56.000
+            },
+            {
+              "cmd": "L",
+              "x": 179.700,
+              "y": 61.000
+            },
+            {
+              "cmd": "L",
+              "x": 185.700,
+              "y": 56.000
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "lineColor"
+          },
+          "op": "path",
+          "stroke": null
+        }
+      ]
+    },
+    {
+      "element": "edge:fork_state->State2#0",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 137.700,
+              "y": 74.000
+            },
+            {
+              "cmd": "C",
+              "x": 95.400,
+              "x1": 137.700,
+              "x2": 95.400,
+              "y": 105.000,
+              "y1": 89.500,
+              "y2": 89.500
+            },
+            {
+              "cmd": "L",
+              "x": 95.400,
+              "y": 111.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "lineColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 95.400,
+              "y": 118.000
+            },
+            {
+              "cmd": "L",
+              "x": 89.400,
+              "y": 108.000
+            },
+            {
+              "cmd": "L",
+              "x": 95.400,
+              "y": 113.000
+            },
+            {
+              "cmd": "L",
+              "x": 101.400,
+              "y": 108.000
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "lineColor"
+          },
+          "op": "path",
+          "stroke": null
+        }
+      ]
+    },
+    {
+      "element": "edge:fork_state->State3#0",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 221.700,
+              "y": 74.000
+            },
+            {
+              "cmd": "C",
+              "x": 264.000,
+              "x1": 221.700,
+              "x2": 264.000,
+              "y": 119.500,
+              "y1": 96.750,
+              "y2": 96.750
+            },
+            {
+              "cmd": "L",
+              "x": 264.000,
+              "y": 125.500
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "lineColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 264.000,
+              "y": 132.500
+            },
+            {
+              "cmd": "L",
+              "x": 258.000,
+              "y": 122.500
+            },
+            {
+              "cmd": "L",
+              "x": 264.000,
+              "y": 127.500
+            },
+            {
+              "cmd": "L",
+              "x": 270.000,
+              "y": 122.500
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "lineColor"
+          },
+          "op": "path",
+          "stroke": null
+        }
+      ]
+    },
+    {
+      "element": "edge:State2->join_state#0",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 95.400,
+              "y": 184.500
+            },
+            {
+              "cmd": "C",
+              "x": 137.700,
+              "x1": 95.400,
+              "x2": 137.700,
+              "y": 215.500,
+              "y1": 200.000,
+              "y2": 200.000
+            },
+            {
+              "cmd": "L",
+              "x": 137.700,
+              "y": 221.500
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "lineColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 137.700,
+              "y": 228.500
+            },
+            {
+              "cmd": "L",
+              "x": 131.700,
+              "y": 218.500
+            },
+            {
+              "cmd": "L",
+              "x": 137.700,
+              "y": 223.500
+            },
+            {
+              "cmd": "L",
+              "x": 143.700,
+              "y": 218.500
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "lineColor"
+          },
+          "op": "path",
+          "stroke": null
+        }
+      ]
+    },
+    {
+      "element": "edge:State3->join_state#0",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 264.000,
+              "y": 170.000
+            },
+            {
+              "cmd": "C",
+              "x": 221.700,
+              "x1": 264.000,
+              "x2": 221.700,
+              "y": 215.500,
+              "y1": 192.750,
+              "y2": 192.750
+            },
+            {
+              "cmd": "L",
+              "x": 221.700,
+              "y": 221.500
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "lineColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 221.700,
+              "y": 228.500
+            },
+            {
+              "cmd": "L",
+              "x": 215.700,
+              "y": 218.500
+            },
+            {
+              "cmd": "L",
+              "x": 221.700,
+              "y": 223.500
+            },
+            {
+              "cmd": "L",
+              "x": 227.700,
+              "y": 218.500
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "lineColor"
+          },
+          "op": "path",
+          "stroke": null
+        }
+      ]
+    },
+    {
+      "element": "edge:join_state->State4#0",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 179.700,
+              "y": 236.500
+            },
+            {
+              "cmd": "L",
+              "x": 179.700,
+              "y": 273.500
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "lineColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 179.700,
+              "y": 280.500
+            },
+            {
+              "cmd": "L",
+              "x": 173.700,
+              "y": 270.500
+            },
+            {
+              "cmd": "L",
+              "x": 179.700,
+              "y": 275.500
+            },
+            {
+              "cmd": "L",
+              "x": 185.700,
+              "y": 270.500
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "lineColor"
+          },
+          "op": "path",
+          "stroke": null
+        }
+      ]
+    },
+    {
+      "element": "edge:State4->root_end#0",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 179.700,
+              "y": 318.000
+            },
+            {
+              "cmd": "C",
+              "x": 147.700,
+              "x1": 179.700,
+              "x2": 147.700,
+              "y": 355.000,
+              "y1": 336.500,
+              "y2": 336.500
+            },
+            {
+              "cmd": "L",
+              "x": 147.700,
+              "y": 361.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "lineColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 147.700,
+              "y": 368.000
+            },
+            {
+              "cmd": "L",
+              "x": 141.700,
+              "y": 358.000
+            },
+            {
+              "cmd": "L",
+              "x": 147.700,
+              "y": 363.000
+            },
+            {
+              "cmd": "L",
+              "x": 153.700,
+              "y": 358.000
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "lineColor"
+          },
+          "op": "path",
+          "stroke": null
+        }
+      ]
+    },
+    {
+      "element": "edge:State4->if_state#0",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 179.700,
+              "y": 318.000
+            },
+            {
+              "cmd": "C",
+              "x": 211.700,
+              "x1": 179.700,
+              "x2": 211.700,
+              "y": 349.000,
+              "y1": 333.500,
+              "y2": 333.500
+            },
+            {
+              "cmd": "L",
+              "x": 211.700,
+              "y": 355.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "lineColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 211.700,
+              "y": 362.000
+            },
+            {
+              "cmd": "L",
+              "x": 205.700,
+              "y": 352.000
+            },
+            {
+              "cmd": "L",
+              "x": 211.700,
+              "y": 357.000
+            },
+            {
+              "cmd": "L",
+              "x": 217.700,
+              "y": 352.000
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "lineColor"
+          },
+          "op": "path",
+          "stroke": null
+        }
+      ]
+    },
+    {
+      "element": "edge:if_state->False#0",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 211.700,
+              "y": 392.000
+            },
+            {
+              "cmd": "C",
+              "x": 119.800,
+              "x1": 211.700,
+              "x2": 119.800,
+              "y": 410.500,
+              "y1": 401.250,
+              "y2": 401.250
+            },
+            {
+              "cmd": "L",
+              "x": 119.800,
+              "y": 448.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "lineColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 119.800,
+              "y": 455.000
+            },
+            {
+              "cmd": "L",
+              "x": 113.800,
+              "y": 445.000
+            },
+            {
+              "cmd": "L",
+              "x": 119.800,
+              "y": 450.000
+            },
+            {
+              "cmd": "L",
+              "x": 125.800,
+              "y": 445.000
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "lineColor"
+          },
+          "op": "path",
+          "stroke": null
+        }
+      ]
+    },
+    {
+      "element": "edge:if_state->True#0",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 211.700,
+              "y": 392.000
+            },
+            {
+              "cmd": "C",
+              "x": 303.600,
+              "x1": 211.700,
+              "x2": 303.600,
+              "y": 410.500,
+              "y1": 401.250,
+              "y2": 401.250
+            },
+            {
+              "cmd": "L",
+              "x": 303.600,
+              "y": 448.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "lineColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 303.600,
+              "y": 455.000
+            },
+            {
+              "cmd": "L",
+              "x": 297.600,
+              "y": 445.000
+            },
+            {
+              "cmd": "L",
+              "x": 303.600,
+              "y": 450.000
+            },
+            {
+              "cmd": "L",
+              "x": 309.600,
+              "y": 445.000
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "lineColor"
+          },
+          "op": "path",
+          "stroke": null
+        }
+      ]
+    },
+    {
+      "element": "edge:State4->State4----note-10#0",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 220.900,
+              "y": 299.250
+            },
+            {
+              "cmd": "L",
+              "x": 264.900,
+              "y": 299.250
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "nodeBorder"
+            },
+            "dash": [
+              3.000,
+              4.000
+            ],
+            "width": 1.000
+          }
+        }
+      ]
+    },
+    {
+      "element": "edge:True->True#0",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 336.400,
+              "y": 465.750
+            },
+            {
+              "cmd": "C",
+              "x": 343.090,
+              "x1": 362.400,
+              "x2": 362.400,
+              "y": 483.809,
+              "y1": 457.750,
+              "y2": 489.750
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "lineColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 336.400,
+              "y": 481.750
+            },
+            {
+              "cmd": "L",
+              "x": 347.722,
+              "y": 478.956
+            },
+            {
+              "cmd": "L",
+              "x": 341.179,
+              "y": 483.220
+            },
+            {
+              "cmd": "L",
+              "x": 344.193,
+              "y": 490.426
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "lineColor"
+          },
+          "op": "path",
+          "stroke": null
+        }
+      ]
+    },
+    {
+      "element": "edge:if_state->False#0",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "edgeLabelBackground"
+          },
+          "height": 15.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 54.800,
+          "x": 92.400,
+          "y": 412.500
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 46.800,
+            "x": 96.400,
+            "y": 412.500
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 422.100,
+              "end": 8,
+              "start": 0,
+              "width": 46.800,
+              "x": 96.400
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "if n < 0",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "edge:if_state->True#0",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "edgeLabelBackground"
+          },
+          "height": 15.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 62.000,
+          "x": 272.600,
+          "y": 412.500
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 54.000,
+            "x": 276.600,
+            "y": 412.500
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 422.100,
+              "end": 9,
+              "start": 0,
+              "width": 54.000,
+              "x": 276.600
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "if n >= 0",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "edge:True->True#0",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "edgeLabelBackground"
+          },
+          "height": 15.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 44.000,
+          "x": 368.400,
+          "y": 466.250
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 36.000,
+            "x": 372.400,
+            "y": 466.250
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 475.850,
+              "end": 5,
+              "start": 0,
+              "width": 36.000,
+              "x": 372.400
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "again",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "node:fork_state",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 2.000,
+          "fill": {
+            "token": "lineColor"
+          },
+          "height": 8.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 96.000,
+          "x": 131.700,
+          "y": 66.000
+        }
+      ]
+    },
+    {
+      "element": "node:root_start",
+      "op": "group",
+      "ops": [
+        {
+          "centerX": 179.700,
+          "centerY": 15.000,
+          "fill": {
+            "token": "lineColor"
+          },
+          "op": "ellipse",
+          "radiusX": 7.000,
+          "radiusY": 7.000,
+          "stroke": null
+        }
+      ]
+    },
+    {
+      "element": "node:State2",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 10.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 66.500,
+          "op": "rect",
+          "stroke": null,
+          "width": 174.800,
+          "x": 12.000,
+          "y": 122.000
+        },
+        {
+          "cornerRadius": 10.000,
+          "fill": {
+            "token": "mainBkg"
+          },
+          "height": 66.500,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "nodeBorder"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 174.800,
+          "x": 8.000,
+          "y": 118.000
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 8.000,
+              "y": 151.500
+            },
+            {
+              "cmd": "L",
+              "x": 182.800,
+              "y": 151.500
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "nodeBorder"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 142.800,
+            "x": 24.000,
+            "y": 128.000
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 139.200,
+              "end": 18,
+              "start": 0,
+              "width": 142.800,
+              "x": 24.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "with a description",
+          "weight": 400
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 75.600,
+            "x": 57.600,
+            "y": 159.500
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 169.100,
+              "end": 11,
+              "start": 0,
+              "width": 75.600,
+              "x": 57.600
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "and another",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "node:State3",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 10.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 37.500,
+          "op": "rect",
+          "stroke": null,
+          "width": 82.400,
+          "x": 226.800,
+          "y": 136.500
+        },
+        {
+          "cornerRadius": 10.000,
+          "fill": {
+            "token": "mainBkg"
+          },
+          "height": 37.500,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "nodeBorder"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 82.400,
+          "x": 222.800,
+          "y": 132.500
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 50.400,
+            "x": 238.800,
+            "y": 142.500
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 153.700,
+              "end": 6,
+              "start": 0,
+              "width": 50.400,
+              "x": 238.800
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "State3",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "node:join_state",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 2.000,
+          "fill": {
+            "token": "lineColor"
+          },
+          "height": 8.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 96.000,
+          "x": 131.700,
+          "y": 228.500
+        }
+      ]
+    },
+    {
+      "element": "node:root_end",
+      "op": "group",
+      "ops": [
+        {
+          "centerX": 147.700,
+          "centerY": 377.000,
+          "fill": {
+            "token": "background"
+          },
+          "op": "ellipse",
+          "radiusX": 8.000,
+          "radiusY": 8.000,
+          "stroke": {
+            "color": {
+              "token": "lineColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "centerX": 147.700,
+          "centerY": 377.000,
+          "fill": {
+            "token": "lineColor"
+          },
+          "op": "ellipse",
+          "radiusX": 2.857,
+          "radiusY": 2.857,
+          "stroke": {
+            "color": {
+              "token": "lineColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        }
+      ]
+    },
+    {
+      "element": "node:if_state",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 215.700,
+              "y": 366.000
+            },
+            {
+              "cmd": "L",
+              "x": 230.700,
+              "y": 381.000
+            },
+            {
+              "cmd": "L",
+              "x": 215.700,
+              "y": 396.000
+            },
+            {
+              "cmd": "L",
+              "x": 200.700,
+              "y": 381.000
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "shadowColor"
+          },
+          "op": "path",
+          "stroke": null
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 211.700,
+              "y": 362.000
+            },
+            {
+              "cmd": "L",
+              "x": 226.700,
+              "y": 377.000
+            },
+            {
+              "cmd": "L",
+              "x": 211.700,
+              "y": 392.000
+            },
+            {
+              "cmd": "L",
+              "x": 196.700,
+              "y": 377.000
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "mainBkg"
+          },
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "nodeBorder"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        }
+      ]
+    },
+    {
+      "element": "node:False",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 10.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 37.500,
+          "op": "rect",
+          "stroke": null,
+          "width": 74.000,
+          "x": 86.800,
+          "y": 459.000
+        },
+        {
+          "cornerRadius": 10.000,
+          "fill": {
+            "token": "mainBkg"
+          },
+          "height": 37.500,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "nodeBorder"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 74.000,
+          "x": 82.800,
+          "y": 455.000
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 42.000,
+            "x": 98.800,
+            "y": 465.000
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 476.200,
+              "end": 5,
+              "start": 0,
+              "width": 42.000,
+              "x": 98.800
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "False",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "node:True",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 10.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 37.500,
+          "op": "rect",
+          "stroke": null,
+          "width": 65.600,
+          "x": 274.800,
+          "y": 459.000
+        },
+        {
+          "cornerRadius": 10.000,
+          "fill": {
+            "token": "mainBkg"
+          },
+          "height": 37.500,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "nodeBorder"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 65.600,
+          "x": 270.800,
+          "y": 455.000
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 33.600,
+            "x": 286.800,
+            "y": 465.000
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 476.200,
+              "end": 4,
+              "start": 0,
+              "width": 33.600,
+              "x": 286.800
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "True",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "node:State4",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 10.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 37.500,
+          "op": "rect",
+          "stroke": null,
+          "width": 82.400,
+          "x": 142.500,
+          "y": 284.500
+        },
+        {
+          "cornerRadius": 10.000,
+          "fill": {
+            "token": "mainBkg"
+          },
+          "height": 37.500,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "nodeBorder"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 82.400,
+          "x": 138.500,
+          "y": 280.500
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 50.400,
+            "x": 154.500,
+            "y": 290.500
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 301.700,
+              "end": 6,
+              "start": 0,
+              "width": 50.400,
+              "x": 154.500
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "State4",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "node:State4----note-10",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 264.900,
+              "y": 283.750
+            },
+            {
+              "cmd": "L",
+              "x": 320.500,
+              "y": 283.750
+            },
+            {
+              "cmd": "L",
+              "x": 328.500,
+              "y": 291.750
+            },
+            {
+              "cmd": "L",
+              "x": 328.500,
+              "y": 314.750
+            },
+            {
+              "cmd": "L",
+              "x": 264.900,
+              "y": 314.750
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "bkgColorArray[7]"
+          },
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[7]"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 320.500,
+              "y": 283.750
+            },
+            {
+              "cmd": "L",
+              "x": 320.500,
+              "y": 291.750
+            },
+            {
+              "cmd": "L",
+              "x": 328.500,
+              "y": 291.750
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[7]"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 39.600,
+            "x": 276.900,
+            "y": 291.750
+          },
+          "color": {
+            "token": "nodeTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 301.350,
+              "end": 6,
+              "start": 0,
+              "width": 39.600,
+              "x": 276.900
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "A note",
+          "weight": 400
+        }
+      ]
+    }
+  ],
+  "palettes": {
+    "dark": {
+      "background": "#333333ff",
+      "bkgColorArray[0]": "#1e1a2eff",
+      "bkgColorArray[10]": "#1e1a2eff",
+      "bkgColorArray[11]": "#1e1a2eff",
+      "bkgColorArray[1]": "#1e1a2eff",
+      "bkgColorArray[2]": "#1e1a2eff",
+      "bkgColorArray[3]": "#1e1a2eff",
+      "bkgColorArray[4]": "#1e1a2eff",
+      "bkgColorArray[5]": "#1e1a2eff",
+      "bkgColorArray[6]": "#1e1a2eff",
+      "bkgColorArray[7]": "#1e1a2eff",
+      "bkgColorArray[8]": "#1e1a2eff",
+      "bkgColorArray[9]": "#1e1a2eff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#1e1a2eff",
+      "edgeLabelBackground": "#474949ff",
+      "erEdgeLabelBackground": "#16141fff",
+      "lineColor": "#ccccccff",
+      "mainBkg": "#111113ff",
+      "nodeBorder": "#ffffffff",
+      "nodeTextColor": "#e0dfdfff",
+      "shadowColor": "#0000003d",
+      "titleColor": "#dfe0e0ff"
+    },
+    "light": {
+      "background": "#ffffffff",
+      "bkgColorArray[0]": "#fdf4ffff",
+      "bkgColorArray[10]": "#f0f9ffff",
+      "bkgColorArray[11]": "#fff1f2ff",
+      "bkgColorArray[1]": "#f0fdfaff",
+      "bkgColorArray[2]": "#fff7edff",
+      "bkgColorArray[3]": "#ecfeffff",
+      "bkgColorArray[4]": "#f0fdf4ff",
+      "bkgColorArray[5]": "#f5f3ffff",
+      "bkgColorArray[6]": "#fef2f2ff",
+      "bkgColorArray[7]": "#fefce8ff",
+      "bkgColorArray[8]": "#eef2ffff",
+      "bkgColorArray[9]": "#f7fee7ff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#f9f9fbff",
+      "edgeLabelBackground": "#ccccccff",
+      "erEdgeLabelBackground": "#ffffffff",
+      "lineColor": "#000000ff",
+      "mainBkg": "#ffffffff",
+      "nodeBorder": "#28253dff",
+      "nodeTextColor": "#28253dff",
+      "shadowColor": "#0000000f",
+      "titleColor": "#000000ff"
+    }
+  },
+  "report": {
+    "adaptations": [],
+    "measurerFallback": false
+  },
+  "width": 419.000
+}

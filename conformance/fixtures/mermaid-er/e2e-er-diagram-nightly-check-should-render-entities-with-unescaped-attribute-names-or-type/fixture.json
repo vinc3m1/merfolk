@@ -1,0 +1,9 @@
+{
+  "description": "HOTEL and ROOM declare attribute types containing an unescaped comma inside parentheses (GEOMETRY(point,4326), DECIMAL(10,2)) and attribute names containing an unescaped period (room.number, bed.type) without backtick-escaping, checking the parser tolerates these special characters directly - contrast with the sibling \"backtick-escaped\" fixture, which requires escaping the same kind of characters.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/nightly-check/should-render-entities-with-unescaped-attribute-names-or-types-containing-commas-or-periods.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

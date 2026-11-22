@@ -3,6 +3,7 @@ package com.makeramen.merfolk.android
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Canvas
@@ -27,6 +28,7 @@ import android.view.animation.DecelerateInterpolator
 import android.widget.EdgeEffect
 import android.widget.OverScroller
 import androidx.core.graphics.withClip
+import androidx.core.graphics.withRotation
 import androidx.core.graphics.withTranslation
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
@@ -384,32 +386,29 @@ public class MermaidView @JvmOverloads constructor(
         val h = height
         var more = false
         if (!edgeLeft.isFinished) {
-            val count = canvas.save()
-            canvas.rotate(270f)
-            canvas.translate(-h.toFloat(), 0f)
-            edgeLeft.setSize(h, w)
-            more = edgeLeft.draw(canvas) or more
-            canvas.restoreToCount(count)
+            canvas.withRotation(270f) {
+                translate(-h.toFloat(), 0f)
+                edgeLeft.setSize(h, w)
+                more = edgeLeft.draw(this) or more
+            }
         }
         if (!edgeRight.isFinished) {
-            val count = canvas.save()
-            canvas.rotate(90f)
-            canvas.translate(0f, -w.toFloat())
-            edgeRight.setSize(h, w)
-            more = edgeRight.draw(canvas) or more
-            canvas.restoreToCount(count)
+            canvas.withRotation(90f) {
+                translate(0f, -w.toFloat())
+                edgeRight.setSize(h, w)
+                more = edgeRight.draw(this) or more
+            }
         }
         if (!edgeTop.isFinished) {
             edgeTop.setSize(w, h)
             more = edgeTop.draw(canvas) or more
         }
         if (!edgeBottom.isFinished) {
-            val count = canvas.save()
-            canvas.rotate(180f)
-            canvas.translate(-w.toFloat(), -h.toFloat())
-            edgeBottom.setSize(w, h)
-            more = edgeBottom.draw(canvas) or more
-            canvas.restoreToCount(count)
+            canvas.withRotation(180f) {
+                translate(-w.toFloat(), -h.toFloat())
+                edgeBottom.setSize(w, h)
+                more = edgeBottom.draw(this) or more
+            }
         }
         return more
     }
@@ -446,6 +445,8 @@ public class MermaidView @JvmOverloads constructor(
 
     // Touch: taps, double tap, pinch, drag and fling. Every one of them only moves the transform.
 
+    // Taps come through the gesture detector, whose callback (tapAt) calls performClick.
+    @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val v = syncViewport() ?: return super.onTouchEvent(event)
         val action = event.actionMasked

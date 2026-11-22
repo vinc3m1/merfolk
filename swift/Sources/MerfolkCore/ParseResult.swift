@@ -12,7 +12,22 @@ public enum ParseMode: Hashable, Sendable {
     case lenient
 }
 
-/// Host-configurable limits. Going over one is an error diagnostic, never a crash.
+/// Host-configurable limits. Going over one is an error diagnostic, never a crash. Each family
+/// counts its own things against the same limits:
+///
+/// - `maxNodes`: a flowchart's nodes; a sequence diagram's participants and actors; a state diagram's
+///   states (start, end, fork, join, choice and composite states included); a class diagram's classes;
+///   an entity relationship diagram's entities.
+/// - `maxEdges`: a flowchart's edges (Mermaid's `maxEdges`); a state diagram's transitions; a class
+///   diagram's relations; an entity relationship diagram's relationships.
+/// - `maxMessages`: a sequence diagram's messages and notes.
+/// - `maxMembers`: a class diagram's attributes and methods, an entity relationship diagram's attributes.
+/// - `maxSubgraphDepth` and `maxSubgraphs`: a flowchart's subgraphs; a sequence diagram's blocks
+///   (`loop`, `alt`, `opt`, `par`, `critical`, `break`, `rect`; a `box` counts towards `maxSubgraphs`
+///   only); a state diagram's composite states; a class diagram's namespaces.
+///
+/// Mermaid has none of these but `maxEdges` (for flowcharts), so a strict-mode error at a limit is
+/// one of the documented differences from Mermaid. `ParseContext.overLimit` reports them.
 public struct Limits: Hashable, Sendable, CustomStringConvertible {
     /// Longest source, in UTF-16 units. Longer sources are not parsed.
     public let maxSourceLength: Int
@@ -26,6 +41,10 @@ public struct Limits: Hashable, Sendable, CustomStringConvertible {
     public let maxSubgraphDepth: Int
     /// Most distinct clusters. The `end` that would close one more is not applied and parsing stops.
     public let maxSubgraphs: Int
+    /// Most messages and notes in a sequence diagram. The same rule as `maxNodes`.
+    public let maxMessages: Int
+    /// Most attributes and methods, in all, in a class or entity relationship diagram. The same rule as `maxNodes`.
+    public let maxMembers: Int
 
     /// The defaults. Cannot fail.
     public init() {
@@ -34,29 +53,35 @@ public struct Limits: Hashable, Sendable, CustomStringConvertible {
         maxEdges = 500
         maxSubgraphDepth = 64
         maxSubgraphs = 1_000
+        maxMessages = 5_000
+        maxMembers = 10_000
     }
 
     /// Throws ``InvalidLimits`` if any limit is negative, as Kotlin's constructor throws
     /// `IllegalArgumentException`. Zero is allowed: nothing fits.
     public init(
         maxSourceLength: Int = 50_000, maxNodes: Int = 2_000, maxEdges: Int = 500, maxSubgraphDepth: Int = 64,
-        maxSubgraphs: Int = 1_000
+        maxSubgraphs: Int = 1_000, maxMessages: Int = 5_000, maxMembers: Int = 10_000
     ) throws(InvalidLimits) {
         if maxSourceLength < 0 { throw InvalidLimits("maxSourceLength must not be negative, was \(maxSourceLength)") }
         if maxNodes < 0 { throw InvalidLimits("maxNodes must not be negative, was \(maxNodes)") }
         if maxEdges < 0 { throw InvalidLimits("maxEdges must not be negative, was \(maxEdges)") }
         if maxSubgraphDepth < 0 { throw InvalidLimits("maxSubgraphDepth must not be negative, was \(maxSubgraphDepth)") }
         if maxSubgraphs < 0 { throw InvalidLimits("maxSubgraphs must not be negative, was \(maxSubgraphs)") }
+        if maxMessages < 0 { throw InvalidLimits("maxMessages must not be negative, was \(maxMessages)") }
+        if maxMembers < 0 { throw InvalidLimits("maxMembers must not be negative, was \(maxMembers)") }
         self.maxSourceLength = maxSourceLength
         self.maxNodes = maxNodes
         self.maxEdges = maxEdges
         self.maxSubgraphDepth = maxSubgraphDepth
         self.maxSubgraphs = maxSubgraphs
+        self.maxMessages = maxMessages
+        self.maxMembers = maxMembers
     }
 
     public var description: String {
         "Limits(maxSourceLength=\(maxSourceLength), maxNodes=\(maxNodes), maxEdges=\(maxEdges), "
-            + "maxSubgraphDepth=\(maxSubgraphDepth), maxSubgraphs=\(maxSubgraphs))"
+            + "maxSubgraphDepth=\(maxSubgraphDepth), maxSubgraphs=\(maxSubgraphs), maxMessages=\(maxMessages), maxMembers=\(maxMembers))"
     }
 }
 
@@ -71,28 +96,33 @@ public struct InvalidLimits: Error, Hashable, Sendable, CustomStringConvertible 
     public var description: String { message }
 }
 
-/// What a statement turned out to be.
+/// What a statement turned out to be. The kinds are shared by every family; each says which
+/// statements of which family it covers. `model.json` writes them in lower case.
 @_spi(Preview)
 public enum StatementKind: Hashable, Sendable {
-    /// The `flowchart` or `graph` line.
+    /// The header line: `flowchart`, `graph`, `sequenceDiagram`, `stateDiagram-v2`, `classDiagram`, `erDiagram`.
     case header
 
-    /// Nodes and edges that are in the model.
+    /// Nodes and edges that are in the model: a flowchart's nodes, links and chains; a state diagram's
+    /// transitions; a class diagram's relations; an entity relationship diagram's relationships.
     case graph
 
-    /// A `subgraph` line, which opens a cluster. The cluster is in the model once its `end` is.
+    /// A line that opens a block: a flowchart's `subgraph` (the cluster is in the model once its `end`
+    /// is); a sequence diagram's `box`, `loop`, `alt`, `opt`, `par`, `critical`, `break` and `rect`; a
+    /// state diagram's `state X {`; a class diagram's `namespace X {`.
     case subgraph
 
-    /// The `end` that closes a `subgraph`.
+    /// The `end` or `}` that closes a block.
     case end
 
-    /// A `direction` statement: inside a subgraph it sets the cluster's direction; outside, Mermaid ignores it.
+    /// A `direction` statement: inside a subgraph it sets the cluster's direction; outside, Mermaid ignores it (flowcharts).
     case direction
 
-    /// A `style`, `classDef`, `class` or `linkStyle` statement.
+    /// A `style`, `classDef`, `class`, `cssClass` or `linkStyle` statement.
     case style
 
-    /// A `click` statement: a link or a callback for a node.
+    /// A `click` statement: a link or a callback for a node; also a class diagram's `link` and
+    /// `callback`, and a sequence diagram's `link` and `links`.
     case click
 
     /// `accTitle` or `accDescr`: the diagram's accessibility label or description.
@@ -100,6 +130,30 @@ public enum StatementKind: Hashable, Sendable {
 
     /// Skipped in lenient mode because of a warning.
     case skipped
+
+    /// One thing declared without an edge: a sequence diagram's `participant`, `actor`, `create` and
+    /// `destroy`; a state diagram's `state "…" as id`, `id : description` and a lone state; a class
+    /// diagram's `class X`, a member line `X : +field` and a class body `class X { … }` (one statement
+    /// from `class` to `}`); an entity relationship diagram's entity and its `{ … }` attributes.
+    case declaration
+
+    /// A sequence diagram's message, such as `A->>B: text`.
+    case message
+
+    /// A note: `note left of A: text`, its multi-line `note … end note` form, `note for X "text"`.
+    case note
+
+    /// A divider inside a block: a sequence diagram's `else`, `and` and `option`; a state diagram's `--` between concurrent regions.
+    case divider
+
+    /// A sequence diagram's `activate` or `deactivate`.
+    case activation
+
+    /// A `title` statement, drawn with the diagram (not the frontmatter `title`).
+    case title
+
+    /// A statement that changes a diagram-wide setting, such as a sequence diagram's `autonumber`.
+    case setting
 }
 
 /// Where one statement is in the source, for re-rendering at statement boundaries while text streams in.

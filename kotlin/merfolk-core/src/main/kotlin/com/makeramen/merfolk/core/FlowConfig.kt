@@ -1221,27 +1221,132 @@ internal class YamlConfigReader(private val s: String, private val begin: Int, p
 }
 
 /**
- * Reads a source's frontmatter and directives into a [FlowConfig] and the frontmatter `title`, and
- * reports what merfolk ignores (`MF2008`), what Mermaid rejects (`MF1008`) and the YAML merfolk cannot
- * read yet (`MF2004`).
+ * One diagram family's own settings in the source configuration: the `flowchart:`, `sequence:`,
+ * `state:`, `class:` or `er:` object of the frontmatter `config:` and of `%%{init}%%` directives. The
+ * [ConfigReader] reads what every family shares (`themeVariables`, `markdownAutoWrap`, the frontmatter
+ * `title`, Mermaid's sanitizeDirective) and hands the family's object to its section. Each family has
+ * its section in its own files ([FlowchartConfigSection] for flowcharts); a family that reads none of
+ * its settings yet uses [IgnoredConfigSection].
  */
-internal class ConfigReader(private val source: String, private val src: MermaidSource) {
+internal abstract class ConfigSection {
+    /** The config key of this family's settings, such as `flowchart` or `sequence`. */
+    abstract val key: String
+
+    /**
+     * Where Mermaid's detectInit moves a directive's top-level `config`: the detected diagram's id
+     * (`flowchart` for `flowchart-v2`, `sequence`, `stateDiagram`, `classDiagram`, `er`). When that is
+     * not one of Mermaid's config keys (`stateDiagram`, `classDiagram`), Mermaid drops it.
+     */
+    abstract val directiveConfigKey: String
+
+    /**
+     * Reads this family's object [map] (already sanitized). With [clearOnNull] (the only init
+     * directive) a null value clears what the frontmatter set; otherwise a null changes nothing.
+     * Problems go to [reader]'s [ConfigReader.problems] ([ConfigReader.ignored] for keys merfolk does not use).
+     */
+    abstract fun read(map: ConfigValue, clearOnNull: Boolean, reader: ConfigReader)
+
+    /** A null for the whole object, in the only init directive: clears what the frontmatter set. */
+    abstract fun clear()
+}
+
+/** A family that reads none of its own settings yet: each key is an `MF2008` info, as merfolk does not use it. */
+internal class IgnoredConfigSection(override val key: String, override val directiveConfigKey: String) : ConfigSection() {
+    override fun read(map: ConfigValue, clearOnNull: Boolean, reader: ConfigReader) {
+        for (i in map.keys.indices) {
+            if (map.values[i].kind == ConfigValue.NULL) continue
+            reader.ignored(key + "." + map.keys[i], map.keyStarts[i], map.keyEnds[i])
+        }
+    }
+
+    override fun clear() {}
+}
+
+/** The `flowchart:` settings merfolk draws with: [FlowConfig]'s, apart from `themeVariables` and `markdownAutoWrap`. */
+internal class FlowchartConfigSection : ConfigSection() {
+    override val key: String get() = "flowchart"
+    override val directiveConfigKey: String get() = "flowchart"
+
+    var curve: String? = null
+    var nodeSpacing: Double? = null
+    var rankSpacing: Double? = null
+    var wrappingWidth: Double? = null
+    var inheritDir = false
+
+    override fun clear() {
+        curve = null
+        nodeSpacing = null
+        rankSpacing = null
+        wrappingWidth = null
+        inheritDir = false
+    }
+
+    override fun read(map: ConfigValue, clearOnNull: Boolean, reader: ConfigReader) {
+        for (i in map.keys.indices) {
+            val key = map.keys[i]
+            val v = map.values[i]
+            if (v.kind == ConfigValue.NULL) {
+                if (!clearOnNull) continue
+                when (key) {
+                    "curve" -> curve = null
+                    "nodeSpacing" -> nodeSpacing = null
+                    "rankSpacing" -> rankSpacing = null
+                    "wrappingWidth" -> wrappingWidth = null
+                    "inheritDir" -> inheritDir = false
+                }
+                continue
+            }
+            when (key) {
+                "curve" -> if (v.kind == ConfigValue.STRING) {
+                    curve = v.text
+                    if (v.text !in FlowConfig.DRAWN_CURVES) {
+                        reader.problems.add(
+                            ConfigReader.Problem(DiagnosticCode.IGNORED_CONFIG, Severity.INFO, ConfigReader.curveMessage(v.text), v.start, v.end),
+                        )
+                    }
+                }
+                "nodeSpacing" -> ConfigReader.number(v)?.let { nodeSpacing = it }
+                "rankSpacing" -> ConfigReader.number(v)?.let { rankSpacing = it }
+                "wrappingWidth" -> ConfigReader.number(v)?.let { wrappingWidth = it }
+                "inheritDir" -> inheritDir = v.truthy()
+                else -> reader.ignored("flowchart.$key", map.keyStarts[i], map.keyEnds[i])
+            }
+        }
+    }
+
+    /** The flowchart's [FlowConfig]: [reader]'s shared settings with these. */
+    fun config(reader: ConfigReader): FlowConfig {
+        val variables = reader.themeVariables()
+        if (variables.isEmpty() && curve == null && nodeSpacing == null && rankSpacing == null && wrappingWidth == null &&
+            reader.markdownAutoWrap && !inheritDir
+        ) {
+            return FlowConfig.DEFAULT
+        }
+        return FlowConfig(variables, curve, nodeSpacing, rankSpacing, wrappingWidth, reader.markdownAutoWrap, inheritDir)
+    }
+}
+
+/**
+ * Reads a source's frontmatter and directives: the frontmatter `title`, `themeVariables`,
+ * `markdownAutoWrap` and, through [section], the diagram family's own settings; and reports what
+ * merfolk ignores (`MF2008`), what Mermaid rejects (`MF1008`) and the YAML merfolk cannot read yet
+ * (`MF2004`). Parsers run it through [SourceConfig.read].
+ */
+internal class ConfigReader(private val source: String, private val src: MermaidSource, val section: ConfigSection) {
     class Problem(val code: DiagnosticCode, val severity: Severity, val message: String, val start: Int, val end: Int)
 
     val problems = ArrayList<Problem>()
     var title: String? = null
         private set
 
+    /** `markdownAutoWrap`: false keeps Markdown labels on the lines they are written on. */
+    var markdownAutoWrap = true
+        private set
+
     private val themeNames = ArrayList<String>()
     private val themeValues = ArrayList<String>()
     private val themeStarts = ArrayList<Int>()
     private val themeEnds = ArrayList<Int>()
-    private var curve: String? = null
-    private var nodeSpacing: Double? = null
-    private var rankSpacing: Double? = null
-    private var wrappingWidth: Double? = null
-    private var markdownAutoWrap = true
-    private var inheritDir = false
 
     /** Reads everything. Returns false when the frontmatter is not YAML Mermaid reads (an `MF1008` or `MF2004` problem). */
     fun read(): Boolean {
@@ -1251,15 +1356,17 @@ internal class ConfigReader(private val source: String, private val src: Mermaid
         return true
     }
 
-    fun config(): FlowConfig {
-        if (themeNames.isEmpty() && curve == null && nodeSpacing == null && rankSpacing == null && wrappingWidth == null &&
-            markdownAutoWrap && !inheritDir
-        ) {
-            return FlowConfig.DEFAULT
-        }
+    /** `themeVariables`, in the order first written; a later value of the same name replaces the earlier. */
+    fun themeVariables(): List<ThemeVariable> {
+        if (themeNames.isEmpty()) return emptyList()
         val variables = ArrayList<ThemeVariable>(themeNames.size)
         for (i in themeNames.indices) variables.add(ThemeVariable(themeNames[i], themeValues[i], src.originalRange(themeStarts[i], themeEnds[i])))
-        return FlowConfig(variables, curve, nodeSpacing, rankSpacing, wrappingWidth, markdownAutoWrap, inheritDir)
+        return variables
+    }
+
+    /** An `MF2008` info: merfolk does not use the config key [name], between [start] and [end]. */
+    fun ignored(name: String, start: Int, end: Int) {
+        problems.add(Problem(DiagnosticCode.IGNORED_CONFIG, Severity.INFO, "The config key '$name' is ignored: merfolk does not use it", start, end))
     }
 
     private fun readFrontmatter(start: Int, end: Int): Boolean {
@@ -1386,9 +1493,12 @@ internal class ConfigReader(private val source: String, private val src: Mermaid
      * alone: merfolk reads none of them. A directive's top-level `config` is kept when it is the only init
      * directive ([inDirective] and not [multi]), as Mermaid moves it to `flowchart` before it sanitizes,
      * and dropped when there are more. Null values are handled where they are read, and
-     * `themeVariables` strings by [sanitizedTheme]. Iterative.
+     * `themeVariables` strings by [sanitizedTheme]. Iterative. The only directive's `config` is kept
+     * when Mermaid moves it to a config key ([ConfigSection.directiveConfigKey]), else dropped.
      */
     private fun sanitize(root: ConfigValue, inDirective: Boolean, multi: Boolean) {
+        val movedKey = section.directiveConfigKey
+        val movedKnown = MermaidTables.isConfigKey(movedKey)
         val stack = ArrayList<ConfigValue>()
         val paths = ArrayList<String>()
         stack.add(root)
@@ -1403,9 +1513,11 @@ internal class ConfigReader(private val source: String, private val src: Mermaid
                 val name = path + key
                 val known = !key.startsWith("__") && !key.contains("proto") && !key.contains("constr") && MermaidTables.isConfigKey(key)
                 val movedConfig = inDirective && path.isEmpty() && key == "config"
-                if (!known && !(movedConfig && !multi)) {
-                    val why = if (movedConfig) {
+                if (!known && !(movedConfig && !multi && movedKnown)) {
+                    val why = if (movedConfig && multi) {
                         "with more than one init directive, Mermaid drops it"
+                    } else if (movedConfig) {
+                        "Mermaid moves it to '$movedKey', which is not a config key"
                     } else {
                         "Mermaid does not know it"
                     }
@@ -1438,14 +1550,16 @@ internal class ConfigReader(private val source: String, private val src: Mermaid
      * drops the null; otherwise a null is dropped and changes nothing.
      */
     private fun readConfig(map: ConfigValue, directive: Boolean, clearOnNull: Boolean) {
-        // A directive's `config` replaces its `flowchart` (Mermaid's detectInit moves it there).
-        var flowchartIndex = -1
+        // A directive's `config` replaces the family's object (Mermaid's detectInit moves it there;
+        // sanitize has dropped it when it would go to a key that is not a config key).
+        val sectionKey = section.key
+        var sectionIndex = -1
         for (i in map.keys.indices) {
-            if (map.keys[i] == "flowchart") flowchartIndex = i
+            if (map.keys[i] == sectionKey) sectionIndex = i
         }
         if (directive) {
             for (i in map.keys.indices) {
-                if (map.keys[i] == "config") flowchartIndex = i
+                if (map.keys[i] == "config") sectionIndex = i
             }
         }
         for (i in map.keys.indices) {
@@ -1458,9 +1572,9 @@ internal class ConfigReader(private val source: String, private val src: Mermaid
                 if (v.kind == ConfigValue.NULL && clearOnNull) clearTheme("")
                 continue
             }
-            if (key == "flowchart" || (directive && key == "config")) {
-                if (i == flowchartIndex && v.kind == ConfigValue.MAP) readFlowchart(v, clearOnNull)
-                if (i == flowchartIndex && v.kind == ConfigValue.NULL && clearOnNull) clearFlowchart()
+            if (key == sectionKey || (directive && key == "config")) {
+                if (i == sectionIndex && v.kind == ConfigValue.MAP) section.read(v, clearOnNull, this)
+                if (i == sectionIndex && v.kind == ConfigValue.NULL && clearOnNull) section.clear()
                 continue
             }
             if (v.kind == ConfigValue.NULL) {
@@ -1471,18 +1585,10 @@ internal class ConfigReader(private val source: String, private val src: Mermaid
                 markdownAutoWrap = !(v.kind == ConfigValue.BOOL && v.text == "false")
                 continue
             }
-            // Other diagram types' settings (`sequence`, `gantt`, …) do not apply to a flowchart.
+            // Other diagram types' settings (`sequence`, `gantt`, …) do not apply to this one.
             if (v.kind == ConfigValue.MAP && key != "elk") continue
             problems.add(Problem(DiagnosticCode.IGNORED_CONFIG, Severity.INFO, ignoredMessage(key), ks, ke))
         }
-    }
-
-    private fun clearFlowchart() {
-        curve = null
-        nodeSpacing = null
-        rankSpacing = null
-        wrappingWidth = null
-        inheritDir = false
     }
 
     private fun ignoredMessage(key: String): String {
@@ -1497,47 +1603,6 @@ internal class ConfigReader(private val source: String, private val src: Mermaid
             else -> "merfolk does not use it"
         }
         return "The config key '$key' is ignored: $why"
-    }
-
-    private fun readFlowchart(map: ConfigValue, clearOnNull: Boolean) {
-        for (i in map.keys.indices) {
-            val key = map.keys[i]
-            val v = map.values[i]
-            if (v.kind == ConfigValue.NULL) {
-                if (!clearOnNull) continue
-                when (key) {
-                    "curve" -> curve = null
-                    "nodeSpacing" -> nodeSpacing = null
-                    "rankSpacing" -> rankSpacing = null
-                    "wrappingWidth" -> wrappingWidth = null
-                    "inheritDir" -> inheritDir = false
-                }
-                continue
-            }
-            when (key) {
-                "curve" -> if (v.kind == ConfigValue.STRING) {
-                    curve = v.text
-                    if (v.text !in FlowConfig.DRAWN_CURVES) {
-                        problems.add(
-                            Problem(DiagnosticCode.IGNORED_CONFIG, Severity.INFO, curveMessage(v.text), v.start, v.end),
-                        )
-                    }
-                }
-                "nodeSpacing" -> number(v)?.let { nodeSpacing = it }
-                "rankSpacing" -> number(v)?.let { rankSpacing = it }
-                "wrappingWidth" -> number(v)?.let { wrappingWidth = it }
-                "inheritDir" -> inheritDir = v.truthy()
-                else -> problems.add(Problem(DiagnosticCode.IGNORED_CONFIG, Severity.INFO, "The config key 'flowchart.$key' is ignored: merfolk does not use it", map.keyStarts[i], map.keyEnds[i]))
-            }
-        }
-    }
-
-    /** A positive finite number, or null. Mermaid's spacings and widths are numbers. */
-    private fun number(v: ConfigValue): Double? {
-        if (v.kind != ConfigValue.NUMBER) return null
-        val d = v.text.toDoubleOrNull() ?: return null
-        if (d.isNaN() || d.isInfinite() || d < 0.0 || d > LayoutValidation.MAX_SIZE) return null
-        return d
     }
 
     /**
@@ -1605,6 +1670,14 @@ internal class ConfigReader(private val source: String, private val src: Mermaid
 
     companion object {
         fun curveMessage(name: String): String = "The curve '$name' is drawn as merfolk's default curve"
+
+        /** A positive finite number, or null. Mermaid's spacings and widths are numbers. */
+        fun number(v: ConfigValue): Double? {
+            if (v.kind != ConfigValue.NUMBER) return null
+            val d = v.text.toDoubleOrNull() ?: return null
+            if (d.isNaN() || d.isInfinite() || d < 0.0 || d > LayoutValidation.MAX_SIZE) return null
+            return d
+        }
 
         /**
          * A `themeVariables` string as Mermaid's sanitizeDirective leaves it: unchanged when it matches

@@ -14,11 +14,11 @@
     "step": "unchanged"
   },
   {
-    "cut": 28,
+    "cut": 19,
     "diagnostics": [
       {
         "code": "MF1001",
-        "end": 15,
+        "end": 3,
         "start": 0
       }
     ],

@@ -56,7 +56,12 @@ public class EstimatedSize(public val width: Double, public val height: Double) 
          */
         @MerfolkInternal
         public fun of(model: DiagramModel?, viewport: Viewport, policy: LayoutPolicy): EstimatedSize {
-            val flowchart = model as? FlowchartModel ?: return ZERO
+            if (model == null) return ZERO
+            return Families.estimate(model, viewport, policy)
+        }
+
+        /** [of] for a flowchart: the guess the class describes. */
+        internal fun ofFlowchart(flowchart: FlowchartModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize {
             if (flowchart.nodes.isEmpty()) return ZERO
             val m = Theme.NEO_LITE.metrics
             val normal = LayoutSpacing.of(m)

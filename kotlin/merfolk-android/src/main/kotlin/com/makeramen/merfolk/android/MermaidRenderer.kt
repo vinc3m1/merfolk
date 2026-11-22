@@ -5,7 +5,6 @@ import com.makeramen.merfolk.core.Control
 import com.makeramen.merfolk.core.Diagnostic
 import com.makeramen.merfolk.core.EstimatedSize
 import com.makeramen.merfolk.core.FlowDirection
-import com.makeramen.merfolk.core.FlowchartModel
 import com.makeramen.merfolk.core.Merfolk
 import com.makeramen.merfolk.core.Scene
 import com.makeramen.merfolk.core.Severity
@@ -144,7 +143,7 @@ internal object RenderPipeline {
         // A final source with an error left over (not a flowchart, a limit) is not drawn: the model
         // is missing or cut short. While streaming, the session has held errors back already.
         if (request.isFinal && request.parse.hasErrors) return RenderResult.Failed(request.diagnostics)
-        if (model == null || (model is FlowchartModel && model.nodes.isEmpty())) {
+        if (model == null || model.isEmpty) {
             // A header only: nothing to draw yet. Every statement skipped: say why, once complete.
             return if (request.isFinal && request.diagnostics.isNotEmpty()) {
                 RenderResult.Failed(request.diagnostics)
@@ -295,7 +294,7 @@ public object MermaidRendering {
         target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored,
         prior: AdaptationDecision? = null,
     ): RenderKey {
-        val direction = (request.model as? FlowchartModel)?.direction
+        val direction = request.model?.direction
         val canFlip = direction == FlowDirection.LR || direction == FlowDirection.RL
         val priorFlipped = target.adaptive && canFlip && prior != null && prior.flipped
         return RenderKey(request.source, direction, measurer.fingerprint, style.fontSize, target, priorFlipped, priorFlipped && !request.isFinal)

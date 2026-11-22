@@ -21,6 +21,13 @@ internal class MermaidSource(private val original: String) {
     /** Index in [text] of the appended `\n`: anything from here on is not in the source. */
     val virtualNewline: Int
 
+    /**
+     * Mermaid's `code.cleaned`: the text before encodeEntities and the appended `\n`, which Mermaid's
+     * detectType reads ([DiagramDetector.detect]). The same as [text] up to [virtualNewline] unless a
+     * style line lost a `;`.
+     */
+    val detectionText: String
+
     /** The frontmatter that was cut out, as a (start, end) pair of original offsets. */
     val frontmatter: IntArray?
 
@@ -146,6 +153,7 @@ internal class MermaidSource(private val original: String) {
             k++
         }
         // 5. Mermaid's encodeEntities drops the last `;` of a line with a `style` or `classDef` colour.
+        val cleaned = out.toString()
         val dropped = styleSemicolons(out)
         if (dropped.isNotEmpty()) {
             var w = 0
@@ -166,6 +174,7 @@ internal class MermaidSource(private val original: String) {
         out.append('\n')
         map[out.length] = original.length
         text = out.toString()
+        detectionText = cleaned
         origStart = map
         frontmatter = fmRange
         directives = directiveRanges

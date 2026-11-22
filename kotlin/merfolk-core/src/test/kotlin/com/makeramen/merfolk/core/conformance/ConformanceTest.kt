@@ -25,7 +25,8 @@ class ConformanceTest {
         var passed = 0
         var pendingCount = 0
         var regenerated = 0
-        val oracleCategories = ArrayList<String>()
+        val oracleCategories = LinkedHashMap<String, ArrayList<String>>()
+        for (family in MermaidOracle.FAMILIES) oracleCategories[family] = ArrayList()
         val oracleReport = StringBuilder()
         for (name in names) {
             val fixture = try {
@@ -49,16 +50,17 @@ class ConformanceTest {
             problems.addAll(Fixtures.oracleProblems(fixture))
             var marked = pending
             var stale: String? = null
-            // The oracle table and the managed markers are the mermaid-flowchart family's; a mermaidDb
-            // fixture elsewhere just has to agree (its stage problems are above).
-            if (MermaidOracle.STAGE in fixture.stages && name.startsWith(MermaidOracle.FAMILY + "/")) {
+            // The oracle tables and the managed markers are the harvested corpora's (mermaid-<family>/); a
+            // mermaidDb fixture elsewhere just has to agree (its stage problems are above).
+            val oracleFamily = MermaidOracle.familyOf(name)
+            if (MermaidOracle.STAGE in fixture.stages && oracleFamily != null) {
                 val check = try {
                     MermaidOracle.evaluate(fixture)
                 } catch (e: Exception) {
                     MermaidOracle.Check("bug-internal-error", emptyList(), e.toString())
                 }
                 val category = check.category
-                oracleCategories.add(category)
+                oracleCategories[oracleFamily]?.add(category)
                 oracleReport.append(name).append('\t').append(category).append('\t').append(check.detail.replace('\n', ' ')).append('\n')
                 // Regenerating keeps this family's pendingIn markers in step with what fails.
                 if (regen) {
@@ -87,7 +89,9 @@ class ConformanceTest {
                 "${failures.size} failed; largest decimal difference ${Json.formatDecimal(maxDiff[0].toDouble() / 1000.0)}" +
                 if (regen) "; regenerated $regenerated files" else "",
         )
-        if (oracleCategories.isNotEmpty()) println(MermaidOracle.summary(oracleCategories))
+        for ((family, categories) in oracleCategories) {
+            if (categories.isNotEmpty()) println(MermaidOracle.summary(categories, family))
+        }
         // MERFOLK_ORACLE_REPORT=<file>: one line per mermaidDb fixture, `name<TAB>category<TAB>detail`.
         System.getenv("MERFOLK_ORACLE_REPORT")?.let { File(it).writeText(oracleReport.toString(), Charsets.UTF_8) }
         if (failures.isNotEmpty()) fail("${failures.size} conformance fixture(s) failed:\n" + failures.joinToString("\n"))

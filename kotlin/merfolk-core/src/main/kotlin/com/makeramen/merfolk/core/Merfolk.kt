@@ -14,7 +14,7 @@ public class Merfolk(public val limits: Limits = Limits()) {
      */
     public fun parse(source: String, mode: ParseMode = ParseMode.LENIENT, control: Control? = null): ParseResult {
         try {
-            return FlowParser(source, mode, limits, control ?: Control()).parse()
+            return Families.parse(source, mode, limits, control ?: Control())
         } catch (e: Exception) {
             return internalError(e.toString())
         } catch (e: StackOverflowError) {
@@ -24,7 +24,7 @@ public class Merfolk(public val limits: Limits = Limits()) {
 
     /**
      * A cheap guess at the drawn size of [source] in points, at most [width] wide, before any text is
-     * measured: from the lenient parse only (node and edge counts and the direction). Deterministic.
+     * measured: from the lenient parse only (counts and the direction, by family). Deterministic.
      * Views use it for placeholders, so list rows do not jump. A bounded [width] is planned for as the
      * views do by default, for its width class and readable at 11 points: a diagram too wide for it
      * is guessed with tight spacing, and turned to run down when that makes it fit (see
@@ -54,18 +54,7 @@ public class Merfolk(public val limits: Limits = Limits()) {
     ): SceneResult {
         val c = control ?: Control()
         try {
-            val flowchart = model as FlowchartModel
-            val outcome = Planner(theme).run(flowchart, measurer, c, viewport, policy, prior)
-            if (c.stopReason != null) return SceneResult(null, listOf(stopDiagnostic(c)))
-            val planned = outcome.planned
-            if (planned == null) {
-                val tooLarge = outcome.tooLarge
-                if (tooLarge != null) return SceneResult(null, listOf(tooLargeDiagnostic(flowchart, tooLarge)))
-                return SceneResult(null, listOf(internalErrorDiagnostic(outcome.error ?: "layout failed")))
-            }
-            val scene = SceneBuilder.build(planned, theme, c)
-            if (c.stopReason != null) return SceneResult(null, listOf(stopDiagnostic(c)))
-            return SceneResult(scene, emptyList())
+            return Families.scene(model, measurer, theme, c, viewport, policy, prior)
         } catch (e: Exception) {
             return SceneResult(null, listOf(internalErrorDiagnostic(e.toString())))
         } catch (e: StackOverflowError) {

@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1001",
+      "message": "Info diagrams are not supported yet (Mermaid diagram type 'info')",
+      "range": {
+        "end": 16,
+        "endColumn": 17,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "severity": "error"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1001",
+      "message": "Info diagrams are not supported yet (Mermaid diagram type 'info')",
+      "range": {
+        "end": 16,
+        "endColumn": 17,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "severity": "error"
+    }
+  ]
+}

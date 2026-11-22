@@ -21,6 +21,11 @@ final class MermaidSource {
     /// Index in `text` of the appended `\n`: anything from here on is not in the source.
     let virtualNewline: Int
 
+    /// Mermaid's `code.cleaned`: the text before encodeEntities and the appended `\n`, which Mermaid's
+    /// detectType reads (`DiagramDetector.detect`). The same as `text` up to `virtualNewline` unless a
+    /// style line lost a `;`.
+    let detectionText: [UInt16]
+
     /// The frontmatter that was cut out, as a (start, end) pair of original offsets.
     let frontmatter: [Int]?
 
@@ -152,6 +157,7 @@ final class MermaidSource {
             k += 1
         }
         // 5. Mermaid's encodeEntities drops the last `;` of a line with a `style` or `classDef` colour.
+        let cleaned = out
         let dropped = MermaidSource.styleSemicolons(out)
         if !dropped.isEmpty {
             var w = 0
@@ -172,6 +178,7 @@ final class MermaidSource {
         out.append(ch("\n"))
         map.checkedSet(out.count, original.count, fault: &fault)
         text = out
+        detectionText = cleaned
         origStart = map
         frontmatter = fmRange
         directives = directiveRanges

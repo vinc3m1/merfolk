@@ -62,7 +62,12 @@ public struct EstimatedSize: Hashable, Sendable, CustomStringConvertible {
     /// as authored, or with `.adaptive` following the planner's spacing and flip rungs (see the type).
     /// ``zero`` for none or no nodes.
     package static func of(_ model: DiagramModel?, viewport: Viewport, policy: LayoutPolicy) -> EstimatedSize {
-        guard case .flowchart(let flowchart) = model else { return zero }
+        guard let model else { return zero }
+        return Families.estimate(model, viewport: viewport, policy: policy)
+    }
+
+    /// `of` for a flowchart: the guess the type describes.
+    static func ofFlowchart(_ flowchart: FlowchartModel, viewport: Viewport, policy: LayoutPolicy) -> EstimatedSize {
         if flowchart.nodes.isEmpty { return zero }
         let m = Theme.neoLite.metrics
         let normal = LayoutSpacing.of(m)

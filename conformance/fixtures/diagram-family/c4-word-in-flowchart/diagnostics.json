@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1001",
+      "message": "C4 diagrams are not supported yet (Mermaid diagram type 'c4')",
+      "range": {
+        "end": 12,
+        "endColumn": 13,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "severity": "error"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1001",
+      "message": "C4 diagrams are not supported yet (Mermaid diagram type 'c4')",
+      "range": {
+        "end": 12,
+        "endColumn": 13,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "severity": "error"
+    }
+  ]
+}

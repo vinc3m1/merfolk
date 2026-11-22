@@ -17,6 +17,8 @@ public enum Severity: Hashable, Sendable {
 /// `MF1xxx` are syntax errors, `MF2xxx` where merfolk and Mermaid differ (syntax merfolk does not
 /// support yet, and syntax lenient mode keeps that Mermaid rejects), `MF3xxx` limits and
 /// host stops (work budget, cancellation), `MF4xxx` theme and style values, and `MF9xxx` internal errors.
+/// The codes below are shared by every diagram family; each family's own codes are in a range of its
+/// own (`MF11xx`, `MF21xx`, … for sequence diagrams; conformance/diagnostics.md) and in `all` too.
 public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// The code as written in docs and fixtures, for example `MF1003`.
     public let code: String
@@ -27,7 +29,10 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
 
     public var description: String { code }
 
-    /// The source does not start with a `flowchart` or `graph` header.
+    /// The source is not a diagram merfolk draws: no Mermaid diagram header at all (`Expected a
+    /// 'flowchart' or 'graph' header`), or the header of a diagram type merfolk does not support yet,
+    /// which the message names (`Pie charts are not supported yet (Mermaid diagram type 'pie')`). The
+    /// name is from when flowcharts were the only family.
     public static let notAFlowchart = DiagnosticCode("MF1001")
 
     /// The header's direction is not one Mermaid knows.
@@ -103,6 +108,12 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// The diagram has more clusters than ``Limits/maxSubgraphs``.
     public static let tooManySubgraphs = DiagnosticCode("MF3008")
 
+    /// A sequence diagram has more messages and notes than ``Limits/maxMessages``.
+    public static let tooManyMessages = DiagnosticCode("MF3009")
+
+    /// A class or entity relationship diagram has more attributes and methods than ``Limits/maxMembers``.
+    public static let tooManyMembers = DiagnosticCode("MF3010")
+
     /// A theme colour override (host or source `themeVariables`) that is not a colour. It is ignored.
     public static let invalidThemeColor = DiagnosticCode("MF4001")
 
@@ -112,15 +123,20 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// A bug in merfolk. The source may be fine.
     public static let internalError = DiagnosticCode("MF9001")
 
-    /// Every code, in registry order.
+    /// Every code: the shared ones in registry order, then each family's own.
     public static let all: [DiagnosticCode] = [
         notAFlowchart, invalidDirection, unexpectedToken, unrecognizedText, unterminated,
         unknownShape, invalidShapeData, invalidFrontmatter, linkStyleOutOfRange,
         unsupportedStatement, unsupportedShape, unsupportedEdge, unsupportedSyntax, rejectedByMermaid,
         subgraphCycle, ignoredConfig, sourceTooLong, tooManyNodes, tooManyEdges, workBudgetExceeded,
-        cancelled, tooLargeToLayOut, subgraphsTooDeep, tooManySubgraphs, invalidThemeColor,
-        invalidStyleValue, internalError,
-    ]
+        cancelled, tooLargeToLayOut, subgraphsTooDeep, tooManySubgraphs, tooManyMessages, tooManyMembers,
+        invalidThemeColor, invalidStyleValue, internalError,
+    ] + Families.familyCodes
+
+    /// A family's own code, such as `MF1101`, for the `codes` list in its `<Family>Family.swift` (and a
+    /// public constant, in an extension of `DiagnosticCode` in the family's file, when hosts may test
+    /// for it). It must be in the family's range in conformance/diagnostics.md.
+    static func family(_ code: String) -> DiagnosticCode { DiagnosticCode(code) }
 }
 
 /// A span of the source. Offsets are UTF-16 code units, the same units as iOS's `NSRange` and

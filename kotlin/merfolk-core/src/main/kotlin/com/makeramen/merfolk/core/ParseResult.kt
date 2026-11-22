@@ -19,7 +19,22 @@ public enum class ParseMode {
 }
 
 /**
- * Host-configurable limits. Going over one is an error diagnostic, never an exception.
+ * Host-configurable limits. Going over one is an error diagnostic, never an exception. Each family
+ * counts its own things against the same limits:
+ *
+ * - [maxNodes]: a flowchart's nodes; a sequence diagram's participants and actors; a state diagram's
+ *   states (start, end, fork, join, choice and composite states included); a class diagram's classes;
+ *   an entity relationship diagram's entities.
+ * - [maxEdges]: a flowchart's edges (Mermaid's `maxEdges`); a state diagram's transitions; a class
+ *   diagram's relations; an entity relationship diagram's relationships.
+ * - [maxMessages]: a sequence diagram's messages and notes.
+ * - [maxMembers]: a class diagram's attributes and methods, an entity relationship diagram's attributes.
+ * - [maxSubgraphDepth] and [maxSubgraphs]: a flowchart's subgraphs; a sequence diagram's blocks
+ *   (`loop`, `alt`, `opt`, `par`, `critical`, `break`, `rect`; a `box` counts towards [maxSubgraphs]
+ *   only); a state diagram's composite states; a class diagram's namespaces.
+ *
+ * Mermaid has none of these but `maxEdges` (for flowcharts), so a strict-mode error at a limit is
+ * one of the documented differences from Mermaid. [ParseContext.overLimit] reports them.
  *
  * @property maxSourceLength longest source, in UTF-16 units. Longer sources are not parsed.
  * @property maxNodes most distinct nodes. The statement that would add one more is not applied and parsing stops.
@@ -28,6 +43,9 @@ public enum class ParseMode {
  *   line that would open a deeper one, or an `end` that would nest a cluster deeper (a subgraph can
  *   list another one by id), is not applied and parsing stops.
  * @property maxSubgraphs most distinct clusters. The `end` that would close one more is not applied and parsing stops.
+ * @property maxMessages most messages and notes in a sequence diagram. The same rule as [maxNodes].
+ * @property maxMembers most attributes and methods, in all, in a class or entity relationship
+ *   diagram. The same rule as [maxNodes].
  * @throws IllegalArgumentException if any limit is negative. Zero is allowed: nothing fits.
  */
 public class Limits(
@@ -36,6 +54,8 @@ public class Limits(
     public val maxEdges: Int = 500,
     public val maxSubgraphDepth: Int = 64,
     public val maxSubgraphs: Int = 1_000,
+    public val maxMessages: Int = 5_000,
+    public val maxMembers: Int = 10_000,
 ) {
     init {
         require(maxSourceLength >= 0) { "maxSourceLength must not be negative, was $maxSourceLength" }
@@ -43,11 +63,14 @@ public class Limits(
         require(maxEdges >= 0) { "maxEdges must not be negative, was $maxEdges" }
         require(maxSubgraphDepth >= 0) { "maxSubgraphDepth must not be negative, was $maxSubgraphDepth" }
         require(maxSubgraphs >= 0) { "maxSubgraphs must not be negative, was $maxSubgraphs" }
+        require(maxMessages >= 0) { "maxMessages must not be negative, was $maxMessages" }
+        require(maxMembers >= 0) { "maxMembers must not be negative, was $maxMembers" }
     }
 
     override fun equals(other: Any?): Boolean =
         other is Limits && maxSourceLength == other.maxSourceLength && maxNodes == other.maxNodes &&
-            maxEdges == other.maxEdges && maxSubgraphDepth == other.maxSubgraphDepth && maxSubgraphs == other.maxSubgraphs
+            maxEdges == other.maxEdges && maxSubgraphDepth == other.maxSubgraphDepth && maxSubgraphs == other.maxSubgraphs &&
+            maxMessages == other.maxMessages && maxMembers == other.maxMembers
 
     override fun hashCode(): Int {
         var result = maxSourceLength
@@ -55,36 +78,51 @@ public class Limits(
         result = 31 * result + maxEdges
         result = 31 * result + maxSubgraphDepth
         result = 31 * result + maxSubgraphs
+        result = 31 * result + maxMessages
+        result = 31 * result + maxMembers
         return result
     }
 
     override fun toString(): String =
         "Limits(maxSourceLength=$maxSourceLength, maxNodes=$maxNodes, maxEdges=$maxEdges, " +
-            "maxSubgraphDepth=$maxSubgraphDepth, maxSubgraphs=$maxSubgraphs)"
+            "maxSubgraphDepth=$maxSubgraphDepth, maxSubgraphs=$maxSubgraphs, maxMessages=$maxMessages, maxMembers=$maxMembers)"
 }
 
-/** What a statement turned out to be. */
+/**
+ * What a statement turned out to be. The kinds are shared by every family; each says which
+ * statements of which family it covers. `model.json` writes them in lower case.
+ */
 @MerfolkPreview
 public enum class StatementKind {
-    /** The `flowchart` or `graph` line. */
+    /** The header line: `flowchart`, `graph`, `sequenceDiagram`, `stateDiagram-v2`, `classDiagram`, `erDiagram`. */
     HEADER,
 
-    /** Nodes and edges that are in the model. */
+    /**
+     * Nodes and edges that are in the model: a flowchart's nodes, links and chains; a state diagram's
+     * transitions; a class diagram's relations; an entity relationship diagram's relationships.
+     */
     GRAPH,
 
-    /** A `subgraph` line, which opens a cluster. The cluster is in the model once its `end` is. */
+    /**
+     * A line that opens a block: a flowchart's `subgraph` (the cluster is in the model once its `end`
+     * is); a sequence diagram's `box`, `loop`, `alt`, `opt`, `par`, `critical`, `break` and `rect`; a
+     * state diagram's `state X {`; a class diagram's `namespace X {`.
+     */
     SUBGRAPH,
 
-    /** The `end` that closes a `subgraph`. */
+    /** The `end` or `}` that closes a block. */
     END,
 
-    /** A `direction` statement: inside a subgraph it sets the cluster's direction; outside, Mermaid ignores it. */
+    /** A `direction` statement: inside a subgraph it sets the cluster's direction; outside, Mermaid ignores it (flowcharts). */
     DIRECTION,
 
-    /** A `style`, `classDef`, `class` or `linkStyle` statement. */
+    /** A `style`, `classDef`, `class`, `cssClass` or `linkStyle` statement. */
     STYLE,
 
-    /** A `click` statement: a link or a callback for a node. */
+    /**
+     * A `click` statement: a link or a callback for a node; also a class diagram's `link` and
+     * `callback`, and a sequence diagram's `link` and `links`.
+     */
     CLICK,
 
     /** `accTitle` or `accDescr`: the diagram's accessibility label or description. */
@@ -92,6 +130,32 @@ public enum class StatementKind {
 
     /** Skipped in lenient mode because of a warning. */
     SKIPPED,
+
+    /**
+     * One thing declared without an edge: a sequence diagram's `participant`, `actor`, `create` and
+     * `destroy`; a state diagram's `state "…" as id`, `id : description` and a lone state; a class
+     * diagram's `class X`, a member line `X : +field` and a class body `class X { … }` (one statement
+     * from `class` to `}`); an entity relationship diagram's entity and its `{ … }` attributes.
+     */
+    DECLARATION,
+
+    /** A sequence diagram's message, such as `A->>B: text`. */
+    MESSAGE,
+
+    /** A note: `note left of A: text`, its multi-line `note … end note` form, `note for X "text"`. */
+    NOTE,
+
+    /** A divider inside a block: a sequence diagram's `else`, `and` and `option`; a state diagram's `--` between concurrent regions. */
+    DIVIDER,
+
+    /** A sequence diagram's `activate` or `deactivate`. */
+    ACTIVATION,
+
+    /** A `title` statement, drawn with the diagram (not the frontmatter `title`). */
+    TITLE,
+
+    /** A statement that changes a diagram-wide setting, such as a sequence diagram's `autonumber`. */
+    SETTING,
 }
 
 /**

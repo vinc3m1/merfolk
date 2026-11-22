@@ -744,14 +744,23 @@ final class SequenceParser {
             let link = FlowParser.jsTrim(SequenceParser.jsSlice(s, sep + 1, s.count))
             actor.links.set(label, .str(link))
         case .links:
-            if let parsed = JsJson.parse(menuText(value, true)) { SequenceParser.insert(&actor.links, parsed) }
+            let parsed = JsJson.parse(menuText(value, true))
+            if parsed.tooDeep { reportDeepJson(kw) }
+            if let v = parsed.value { SequenceParser.insert(&actor.links, v) }
         case .properties:
-            if let parsed = JsJson.parse(menuText(value, false)) { SequenceParser.insert(&actor.properties, parsed) }
+            let parsed = JsJson.parse(menuText(value, false))
+            if parsed.tooDeep { reportDeepJson(kw) }
+            if let v = parsed.value { SequenceParser.insert(&actor.properties, v) }
         default:
             // `details` reads an element of the page Mermaid renders in; there is none here.
             ctx.info(SequenceParser.ignoredDetails, "'details' reads its menu from the web page, so merfolk ignores it", kw.start, lastEnd)
         }
         endStatement(.click, false)
+    }
+
+    private func reportDeepJson(_ kw: SeqToken) {
+        let what = kw.kind == .links ? "links" : "properties"
+        ctx.warning(SequenceParser.deepJson, "This '\(what)' value is nested more than \(JsJson.maxDepth) levels deep, so merfolk ignores it", kw.start, lastEnd)
     }
 
     /// The text as Mermaid's sanitizeText leaves it (DOMPurify escapes `&`), then `&equals;` and `&amp;` put back for links.
@@ -1054,8 +1063,10 @@ final class SequenceParser {
     static let participantInTwoBoxes = DiagnosticCode.family("MF1104")
     static let invalidParticipantData = DiagnosticCode.family("MF1105")
     static let ignoredDetails = DiagnosticCode.family("MF2102")
+    static let deepJson = DiagnosticCode.family("MF2103")
 
     static let codes: [DiagnosticCode] = [
         inactiveParticipant, createExisting, createWithoutMessage, participantInTwoBoxes, invalidParticipantData, skippedText, ignoredDetails,
+        deepJson,
     ]
 }

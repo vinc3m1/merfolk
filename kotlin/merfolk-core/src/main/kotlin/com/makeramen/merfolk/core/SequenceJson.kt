@@ -5,11 +5,26 @@ package com.makeramen.merfolk.core
 
 /** `JSON.parse(s)`, or null where it would throw. Iterative: nesting costs no stack. */
 internal object JsJson {
+    /**
+     * The deepest nesting of arrays and objects merfolk keeps. JavaScript's JSON.parse has no limit,
+     * but freeing or comparing a value walks its nesting, so a deeper value is not kept at all.
+     */
+    const val MAX_DEPTH: Int = 64
+
+    /** What [parse] read: [value], or null where JSON.parse throws or when [tooDeep] (nested past [MAX_DEPTH]). */
+    class Parsed(val value: JsValue?, val tooDeep: Boolean)
+
     private class Open(val array: ArrayList<JsValue>?, val obj: JsObject?) {
         var key: String? = null
     }
 
-    fun parse(s: String): JsValue? {
+    fun parse(s: String): Parsed {
+        var tooDeep = false
+        val value = read(s) { tooDeep = true }
+        return Parsed(if (tooDeep) null else value, tooDeep)
+    }
+
+    private fun read(s: String, deep: () -> Unit): JsValue? {
         var i = 0
         val stack = ArrayList<Open>()
         // True right after a `,`: a container may not close here.
@@ -45,11 +60,19 @@ internal object JsJson {
                 when {
                     c == '{' -> {
                         i++
+                        if (stack.size >= MAX_DEPTH) {
+                            deep()
+                            return null
+                        }
                         stack.add(Open(null, JsObject()))
                         continue
                     }
                     c == '[' -> {
                         i++
+                        if (stack.size >= MAX_DEPTH) {
+                            deep()
+                            return null
+                        }
                         stack.add(Open(ArrayList(), null))
                         continue
                     }

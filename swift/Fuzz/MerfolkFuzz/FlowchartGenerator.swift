@@ -229,8 +229,9 @@ enum FlowchartGenerator {
     ]
 
     // A sequence diagram's own statements, more of them than in familyStatements: every participant
-    // type, create and destroy, the half arrows, notes, activations, autonumber, links, properties,
-    // details, wrap directives, entity codes and blocks nested a few deep (with ends missing).
+    // type, create and destroy, the half arrows, notes, activations, autonumber, links, properties
+    // (with deep and large JSON), details, wrap directives, entity codes and blocks nested a few deep
+    // (with ends missing).
     private static let sequenceStatements = [
         "participant Alice as Alice<br/>Smith",
         "participant E@{ \"type\": \"entity\", \"alias\": \"Ent\" }",
@@ -289,6 +290,11 @@ enum FlowchartGenerator {
         "links B: {\"Repo\": \"https://example.com/r\", \"Docs\": \"https://example.com/d\"}",
         "links B: {bad json",
         "properties A: {\"class\": \"x\"}",
+        // Deep, wide and long JSON: nesting past JsJson.maxDepth, and many keys for one statement.
+        "properties A: " + String(repeating: "[", count: 2500) + String(repeating: "]", count: 2500),
+        "links B: {\"a\": " + String(repeating: "[", count: 70) + String(repeating: "]", count: 70) + "}",
+        "properties A: [" + String(repeating: "1,", count: 4000) + "1]",
+        "properties A: \"" + String(repeating: "x", count: 8000) + "\"",
         "details A: {\"x\": 1}",
         "box",
         "box transparent Team",

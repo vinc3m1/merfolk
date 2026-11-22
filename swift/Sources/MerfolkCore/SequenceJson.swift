@@ -3,6 +3,16 @@
 
 /// `JSON.parse(s)`, or nil where it would throw. Iterative: nesting costs no stack.
 enum JsJson {
+    /// The deepest nesting of arrays and objects merfolk keeps. JavaScript's JSON.parse has no limit,
+    /// but freeing or comparing a value walks its nesting, so a deeper value is not kept at all.
+    static let maxDepth = 64
+
+    /// What `parse` read: `value`, or nil where JSON.parse throws or when `tooDeep` (nested past `maxDepth`).
+    struct Parsed {
+        let value: JsValue?
+        let tooDeep: Bool
+    }
+
     private final class Open {
         var array: [JsValue]?
         var obj: JsObject?
@@ -14,7 +24,13 @@ enum JsJson {
         }
     }
 
-    static func parse(_ s: [UInt16]) -> JsValue? {
+    static func parse(_ s: [UInt16]) -> Parsed {
+        var tooDeep = false
+        let value = read(s, &tooDeep)
+        return Parsed(value: tooDeep ? nil : value, tooDeep: tooDeep)
+    }
+
+    private static func read(_ s: [UInt16], _ deep: inout Bool) -> JsValue? {
         var i = 0
         var stack: [Open] = []
         // True right after a `,`: a container may not close here.
@@ -50,10 +66,18 @@ enum JsJson {
                 let c = s[i]
                 if c == ch("{") {
                     i += 1
+                    if stack.count >= maxDepth {
+                        deep = true
+                        return nil
+                    }
                     stack.append(Open(array: nil, obj: JsObject()))
                     continue
                 } else if c == ch("[") {
                     i += 1
+                    if stack.count >= maxDepth {
+                        deep = true
+                        return nil
+                    }
                     stack.append(Open(array: [], obj: nil))
                     continue
                 } else if c == ch("\"") {

@@ -3,7 +3,7 @@ import Testing
 @_spi(Preview) @testable import MerfolkCore
 
 // Same cases, in the same order, as kotlin/merfolk-core/src/test/.../SequenceInputTest.kt.
-// Hostile sequence diagram input: one statement with many keys.
+// Hostile sequence diagram input: JSON nested deep, and one statement with many keys.
 struct SequenceInputTests {
     private struct Failure: Error, CustomStringConvertible {
         let description: String
@@ -17,6 +17,54 @@ struct SequenceInputTests {
     private func sequence(_ r: ParseResult) -> SequenceModel? {
         if case .sequence(let m) = r.model { return m }
         return nil
+    }
+
+    /// What a test on another thread found; written before the thread signals, read after.
+    private final class Notes: @unchecked Sendable {
+        var lines: [String] = []
+    }
+
+    /// Runs `body` on a thread with the 512 KB stack of Swift's cooperative pool, where the views render.
+    private func onSmallStack(_ body: @escaping @Sendable () -> Void) {
+        let done = DispatchSemaphore(value: 0)
+        let thread = Thread {
+            body()
+            done.signal()
+        }
+        thread.stackSize = 512 * 1024
+        thread.start()
+        done.wait()
+    }
+
+    @Test func jsonNestedPastTheLimitIsIgnoredWithAWarning() {
+        let n = 12000
+        let source = "sequenceDiagram\nproperties A: " + String(repeating: "[", count: n) + String(repeating: "]", count: n)
+            + "\nlinks A: {\"a\": " + String(repeating: "[", count: n) + String(repeating: "]", count: n) + "}\n"
+        let outcome = Notes()
+        onSmallStack {
+            var notes: [String] = []
+            let (strict, lenient) = parseBoth(source)
+            guard let sm = sequence(strict), let lm = sequence(lenient) else {
+                outcome.lines = ["no model"]
+                return
+            }
+            // Comparing and hashing the models walks every value they keep; so does freeing them.
+            if sm != lm { notes.append("models differ") }
+            if sm.hashValue != lm.hashValue { notes.append("hashes differ") }
+            notes.append(lenient.diagnostics.map { $0.code.code }.joined(separator: ","))
+            notes.append("\(sm.participants[0].properties.count) \(sm.participants[0].linkValues.count)")
+            if Merfolk().scene(.sequence(lm), TestTextMeasurer()).scene == nil { notes.append("no scene") }
+            outcome.lines = notes
+        }
+        #expect(outcome.lines == ["MF2103,MF2103", "0 0"])
+    }
+
+    @Test func jsonAtTheLimitIsKept() {
+        let ok = String(repeating: "[", count: JsJson.maxDepth) + String(repeating: "]", count: JsJson.maxDepth)
+        let parsed = JsJson.parse(Array(ok.utf16))
+        #expect(!parsed.tooDeep && parsed.value != nil)
+        let deep = JsJson.parse(Array(("[" + ok + "]").utf16))
+        #expect(deep.tooDeep && deep.value == nil)
     }
 
     @Test func oneStatementWithManyKeysIsLinear() throws {

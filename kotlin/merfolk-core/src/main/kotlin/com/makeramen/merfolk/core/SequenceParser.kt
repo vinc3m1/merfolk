@@ -686,11 +686,13 @@ internal class SequenceParser(private val ctx: ParseContext) {
             }
             SeqTok.LINKS -> {
                 val parsed = JsJson.parse(menuText(value, true))
-                if (parsed != null) insert(actor.links, parsed)
+                if (parsed.tooDeep) reportDeepJson(kw)
+                parsed.value?.let { insert(actor.links, it) }
             }
             SeqTok.PROPERTIES -> {
                 val parsed = JsJson.parse(menuText(value, false))
-                if (parsed != null) insert(actor.properties, parsed)
+                if (parsed.tooDeep) reportDeepJson(kw)
+                parsed.value?.let { insert(actor.properties, it) }
             }
             else -> {
                 // `details` reads an element of the page Mermaid renders in; there is none here.
@@ -698,6 +700,11 @@ internal class SequenceParser(private val ctx: ParseContext) {
             }
         }
         endStatement(StatementKind.CLICK, false)
+    }
+
+    private fun reportDeepJson(kw: SeqToken) {
+        val what = if (kw.kind == SeqTok.LINKS) "links" else "properties"
+        ctx.warning(DEEP_JSON, "This '$what' value is nested more than ${JsJson.MAX_DEPTH} levels deep, so merfolk ignores it", kw.start, lastEnd)
     }
 
     /** The text as Mermaid's sanitizeText leaves it (DOMPurify escapes `&`), then `&equals;` and `&amp;` put back for links. */
@@ -965,10 +972,11 @@ internal class SequenceParser(private val ctx: ParseContext) {
         val PARTICIPANT_IN_TWO_BOXES: DiagnosticCode = DiagnosticCode.family("MF1104")
         val INVALID_PARTICIPANT_DATA: DiagnosticCode = DiagnosticCode.family("MF1105")
         val IGNORED_DETAILS: DiagnosticCode = DiagnosticCode.family("MF2102")
+        val DEEP_JSON: DiagnosticCode = DiagnosticCode.family("MF2103")
 
         val CODES: List<DiagnosticCode> = listOf(
             INACTIVE_PARTICIPANT, CREATE_EXISTING, CREATE_WITHOUT_MESSAGE, PARTICIPANT_IN_TWO_BOXES, INVALID_PARTICIPANT_DATA,
-            SKIPPED_TEXT, IGNORED_DETAILS,
+            SKIPPED_TEXT, IGNORED_DETAILS, DEEP_JSON,
         )
     }
 }

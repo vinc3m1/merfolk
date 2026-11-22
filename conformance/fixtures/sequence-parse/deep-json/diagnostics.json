@@ -1,0 +1,58 @@
+{
+  "lenient": [
+    {
+      "code": "MF2103",
+      "message": "This 'properties' value is nested more than 64 levels deep, so merfolk ignores it",
+      "range": {
+        "end": 6081,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 66,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2103",
+      "message": "This 'links' value is nested more than 64 levels deep, so merfolk ignores it",
+      "range": {
+        "end": 6379,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 6231,
+        "startColumn": 3,
+        "startLine": 6
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2103",
+      "message": "This 'properties' value is nested more than 64 levels deep, so merfolk ignores it",
+      "range": {
+        "end": 6081,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 66,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2103",
+      "message": "This 'links' value is nested more than 64 levels deep, so merfolk ignores it",
+      "range": {
+        "end": 6379,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 6231,
+        "startColumn": 3,
+        "startLine": 6
+      },
+      "severity": "warning"
+    }
+  ]
+}

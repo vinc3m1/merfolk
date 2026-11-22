@@ -1,0 +1,17 @@
+{
+  "description": "Introductory check that central-connection circles (`()`) render directly on each actor's vertical lifeline, covering a dual circle solid arrow, a reverse-source-only dotted arrow, and a dual circle bidirectional dotted arrow.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-central-connection-circles-on-actor-vertical-lines.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

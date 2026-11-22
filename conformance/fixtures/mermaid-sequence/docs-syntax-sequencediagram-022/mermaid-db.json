@@ -1,0 +1,22 @@
+{
+  "actors": [
+    {
+      "description": "John",
+      "id": "John",
+      "name": "John",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "John",
+      "id": "0",
+      "message": "Text in note",
+      "placement": "RIGHTOF",
+      "to": "John",
+      "type": "NOTE"
+    }
+  ]
+}

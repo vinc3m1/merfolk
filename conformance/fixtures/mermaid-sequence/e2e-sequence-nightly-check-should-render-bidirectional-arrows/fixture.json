@@ -1,0 +1,17 @@
+{
+  "description": "Bidirectional solid (`<<->>`) and dotted (`<<-->>`) arrows in both directions between the same two participants, plus a plain open arrow and a normal solid arrow mixed in -- no autonumbering, unlike the sibling \"-with-autonumbering\" variant.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-bidirectional-arrows.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

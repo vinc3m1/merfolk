@@ -1,0 +1,66 @@
+{
+  "actors": [
+    {
+      "description": "1",
+      "id": "1",
+      "name": "1",
+      "type": "participant"
+    },
+    {
+      "description": "2",
+      "id": "2",
+      "name": "2",
+      "type": "participant"
+    },
+    {
+      "description": "3",
+      "id": "3",
+      "name": "3",
+      "type": "participant"
+    },
+    {
+      "description": "4",
+      "id": "4",
+      "name": "4",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "1",
+      "id": "0",
+      "message": "single-line text",
+      "to": "2",
+      "type": "SOLID",
+      "wrap": true
+    },
+    {
+      "from": "2",
+      "id": "1",
+      "message": "single-line text",
+      "placement": "RIGHTOF",
+      "to": "2",
+      "type": "NOTE",
+      "wrap": true
+    },
+    {
+      "from": "2",
+      "id": "2",
+      "message": "multiline<br/>text",
+      "to": "3",
+      "type": "SOLID",
+      "wrap": true
+    },
+    {
+      "from": "3",
+      "id": "3",
+      "message": "multiline<br/>text",
+      "placement": "RIGHTOF",
+      "to": "3",
+      "type": "NOTE",
+      "wrap": true
+    }
+  ]
+}

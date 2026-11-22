@@ -1,0 +1,62 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "a",
+      "name": "a",
+      "type": "participant"
+    },
+    {
+      "description": "b",
+      "id": "b",
+      "name": "b",
+      "type": "participant"
+    },
+    {
+      "created": 1,
+      "description": "c",
+      "id": "c",
+      "name": "c",
+      "type": "participant"
+    },
+    {
+      "created": 3,
+      "description": "Donald",
+      "id": "d",
+      "name": "d",
+      "type": "actor"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "a",
+      "id": "0",
+      "message": "Hello Bob?",
+      "to": "b",
+      "type": "SOLID"
+    },
+    {
+      "from": "b",
+      "id": "1",
+      "message": "Hello c!",
+      "to": "c",
+      "type": "DOTTED"
+    },
+    {
+      "from": "c",
+      "id": "2",
+      "message": "Hello b?",
+      "to": "b",
+      "type": "SOLID"
+    },
+    {
+      "from": "a",
+      "id": "3",
+      "message": "Hello Donald?",
+      "to": "d",
+      "type": "SOLID"
+    }
+  ]
+}

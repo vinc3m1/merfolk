@@ -1,0 +1,136 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "actor"
+    },
+    {
+      "description": "Charlie",
+      "id": "Charlie",
+      "name": "Charlie",
+      "type": "boundary"
+    },
+    {
+      "description": "David",
+      "id": "David",
+      "name": "David",
+      "type": "control"
+    },
+    {
+      "description": "Eve",
+      "id": "Eve",
+      "name": "Eve",
+      "type": "entity"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Alice",
+      "id": "0",
+      "message": "To actor",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "1",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Alice",
+      "id": "2",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "centralConnection": 60,
+      "from": "Bob",
+      "id": "3",
+      "message": "To boundary",
+      "to": "Charlie",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Bob",
+      "id": "4",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Charlie",
+      "id": "5",
+      "message": "To control",
+      "to": "David",
+      "type": "SOLID"
+    },
+    {
+      "from": "David",
+      "id": "6",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Charlie",
+      "id": "7",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "David",
+      "id": "8",
+      "message": "To entity",
+      "to": "Eve",
+      "type": "BIDIRECTIONAL_DOTTED"
+    },
+    {
+      "from": "Eve",
+      "id": "9",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "David",
+      "id": "10",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Eve",
+      "id": "11",
+      "message": "Back to participant",
+      "to": "Alice",
+      "type": "SOLID_CROSS"
+    },
+    {
+      "from": "Alice",
+      "id": "12",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Eve",
+      "id": "13",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    }
+  ]
+}

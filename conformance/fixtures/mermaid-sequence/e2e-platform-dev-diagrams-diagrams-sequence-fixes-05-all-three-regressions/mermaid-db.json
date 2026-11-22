@@ -1,0 +1,90 @@
+{
+  "actors": [
+    {
+      "description": "User",
+      "id": "User",
+      "name": "User",
+      "type": "actor"
+    },
+    {
+      "description": "API",
+      "id": "API",
+      "name": "API",
+      "type": "participant"
+    },
+    {
+      "description": "Database",
+      "id": "DB",
+      "name": "DB",
+      "type": "database"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "User",
+      "id": "0",
+      "message": "bold note text was fix 1",
+      "placement": "OVER",
+      "to": "User",
+      "type": "NOTE"
+    },
+    {
+      "id": "1",
+      "message": "",
+      "type": "RECT_START"
+    },
+    {
+      "from": "User",
+      "id": "2",
+      "message": "the band behind this was invisible, fix 3",
+      "to": "API",
+      "type": "SOLID"
+    },
+    {
+      "from": "API",
+      "id": "3",
+      "message": "query",
+      "to": "DB",
+      "type": "SOLID"
+    },
+    {
+      "id": "4",
+      "message": "",
+      "type": "RECT_END"
+    },
+    {
+      "from": "API",
+      "id": "5",
+      "message": "a wider note",
+      "placement": "OVER",
+      "to": "DB",
+      "type": "NOTE"
+    },
+    {
+      "id": "6",
+      "message": "rgb(200, 230, 255)",
+      "type": "RECT_START"
+    },
+    {
+      "from": "DB",
+      "id": "7",
+      "message": "an explicitly coloured band always worked",
+      "to": "API",
+      "type": "DOTTED"
+    },
+    {
+      "id": "8",
+      "message": "",
+      "type": "RECT_END"
+    },
+    {
+      "from": "API",
+      "id": "9",
+      "message": "the stick figure size was fix 2",
+      "to": "User",
+      "type": "DOTTED"
+    }
+  ]
+}

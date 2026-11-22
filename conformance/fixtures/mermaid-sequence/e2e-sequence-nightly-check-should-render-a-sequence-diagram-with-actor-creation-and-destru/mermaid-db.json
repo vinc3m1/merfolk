@@ -1,0 +1,259 @@
+{
+  "accDescr": "Test a description",
+  "accTitle": "test the accTitle",
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "destroyed": 30,
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    },
+    {
+      "created": 4,
+      "description": "John<br />Second Line",
+      "destroyed": 13,
+      "id": "John",
+      "name": "John",
+      "type": "participant"
+    },
+    {
+      "created": 18,
+      "description": "Lola",
+      "id": "Lola",
+      "name": "Lola",
+      "type": "actor"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": {
+        "start": 10,
+        "step": 10,
+        "visible": true
+      },
+      "type": "AUTONUMBER"
+    },
+    {
+      "id": "1",
+      "message": "rgb(200, 220, 100)",
+      "type": "RECT_START"
+    },
+    {
+      "id": "2",
+      "message": "rgb(200, 255, 200)",
+      "type": "RECT_START"
+    },
+    {
+      "from": "Alice",
+      "id": "3",
+      "message": "Hello Bob, how are you?",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "4",
+      "message": "How about you John?",
+      "to": "John",
+      "type": "DOTTED"
+    },
+    {
+      "id": "5",
+      "message": "",
+      "type": "RECT_END"
+    },
+    {
+      "from": "Bob",
+      "id": "6",
+      "message": "I am good thanks!",
+      "to": "Alice",
+      "type": "DOTTED_CROSS"
+    },
+    {
+      "from": "Bob",
+      "id": "7",
+      "message": "I am good thanks!",
+      "to": "John",
+      "type": "SOLID_CROSS"
+    },
+    {
+      "from": "John",
+      "id": "8",
+      "message": "John thinks a long<br />long time, so long<br />that the text does<br />not fit on a row.",
+      "placement": "RIGHTOF",
+      "to": "John",
+      "type": "NOTE"
+    },
+    {
+      "from": "Bob",
+      "id": "9",
+      "message": "Checking with John...",
+      "to": "Alice",
+      "type": "DOTTED_OPEN"
+    },
+    {
+      "from": "John",
+      "id": "10",
+      "message": "John looks like he's still thinking, so Bob prods him a bit.",
+      "placement": "OVER",
+      "to": "John",
+      "type": "NOTE",
+      "wrap": true
+    },
+    {
+      "from": "Bob",
+      "id": "11",
+      "message": "Hey John - we're still waiting to know<br />how you're doing",
+      "to": "John",
+      "type": "SOLID_CROSS"
+    },
+    {
+      "from": "John",
+      "id": "12",
+      "message": "John's trying hard not to break his train of thought.",
+      "placement": "OVER",
+      "to": "John",
+      "type": "NOTE"
+    },
+    {
+      "from": "Bob",
+      "id": "13",
+      "message": "John! Cmon!",
+      "to": "John",
+      "type": "SOLID_CROSS"
+    },
+    {
+      "from": "John",
+      "id": "14",
+      "message": "After a few more moments, John<br />finally snaps out of it.",
+      "placement": "OVER",
+      "to": "John",
+      "type": "NOTE"
+    },
+    {
+      "id": "15",
+      "message": "",
+      "type": "RECT_END"
+    },
+    {
+      "id": "16",
+      "type": "AUTONUMBER"
+    },
+    {
+      "id": "17",
+      "message": "either this",
+      "type": "ALT_START"
+    },
+    {
+      "activate": true,
+      "from": "Alice",
+      "id": "18",
+      "message": "Yes",
+      "to": "Lola",
+      "type": "SOLID"
+    },
+    {
+      "from": "Lola",
+      "id": "19",
+      "message": "",
+      "type": "ACTIVE_START"
+    },
+    {
+      "from": "Lola",
+      "id": "20",
+      "message": "OK",
+      "to": "Alice",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Lola",
+      "id": "21",
+      "message": "",
+      "type": "ACTIVE_END"
+    },
+    {
+      "id": "22",
+      "message": "or this",
+      "type": "ALT_ELSE"
+    },
+    {
+      "id": "23",
+      "message": {
+        "visible": true
+      },
+      "type": "AUTONUMBER"
+    },
+    {
+      "from": "Alice",
+      "id": "24",
+      "message": "No",
+      "to": "Lola",
+      "type": "SOLID"
+    },
+    {
+      "id": "25",
+      "message": "or this will happen",
+      "type": "ALT_ELSE"
+    },
+    {
+      "from": "Alice",
+      "id": "26",
+      "message": "Maybe",
+      "to": "Lola",
+      "type": "SOLID_OPEN"
+    },
+    {
+      "id": "27",
+      "message": "",
+      "type": "ALT_END"
+    },
+    {
+      "id": "28",
+      "message": {
+        "start": 200,
+        "step": 1,
+        "visible": true
+      },
+      "type": "AUTONUMBER"
+    },
+    {
+      "id": "29",
+      "message": "this happens in parallel",
+      "type": "PAR_START"
+    },
+    {
+      "from": "Alice",
+      "id": "30",
+      "message": "Parallel message 1",
+      "to": "Bob",
+      "type": "DOTTED"
+    },
+    {
+      "id": "31",
+      "message": "",
+      "type": "PAR_AND"
+    },
+    {
+      "from": "Alice",
+      "id": "32",
+      "message": "Parallel message 2",
+      "to": "Lola",
+      "type": "DOTTED"
+    },
+    {
+      "id": "33",
+      "message": "",
+      "type": "PAR_END"
+    }
+  ]
+}

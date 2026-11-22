@@ -1,0 +1,70 @@
+{
+  "actors": [
+    {
+      "description": "Consumer",
+      "id": "Consumer",
+      "name": "Consumer",
+      "type": "participant"
+    },
+    {
+      "description": "API",
+      "id": "API",
+      "name": "API",
+      "type": "participant"
+    },
+    {
+      "description": "BookingService",
+      "id": "BookingService",
+      "name": "BookingService",
+      "type": "participant"
+    },
+    {
+      "description": "BillingService",
+      "id": "BillingService",
+      "name": "BillingService",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Consumer",
+      "id": "0",
+      "message": "Book something",
+      "to": "API",
+      "type": "DOTTED_OPEN"
+    },
+    {
+      "from": "API",
+      "id": "1",
+      "message": "Start booking process",
+      "to": "BookingService",
+      "type": "DOTTED_OPEN"
+    },
+    {
+      "id": "2",
+      "message": "when the booking process fails",
+      "type": "BREAK_START"
+    },
+    {
+      "from": "API",
+      "id": "3",
+      "message": "show failure",
+      "to": "Consumer",
+      "type": "DOTTED_OPEN"
+    },
+    {
+      "id": "4",
+      "message": "",
+      "type": "BREAK_END"
+    },
+    {
+      "from": "API",
+      "id": "5",
+      "message": "Start billing process",
+      "to": "BillingService",
+      "type": "DOTTED_OPEN"
+    }
+  ]
+}

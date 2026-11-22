@@ -1,0 +1,75 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    },
+    {
+      "description": "Charlie",
+      "id": "Charlie",
+      "name": "Charlie",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": {
+        "visible": true
+      },
+      "type": "AUTONUMBER"
+    },
+    {
+      "from": "Alice",
+      "id": "1",
+      "message": "Bidirectional solid left to right",
+      "to": "Bob",
+      "type": "BIDIRECTIONAL_SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "2",
+      "message": "Bidirectional solid right to left",
+      "to": "Alice",
+      "type": "BIDIRECTIONAL_SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "3",
+      "message": "Bidirectional dotted left to right",
+      "to": "Charlie",
+      "type": "BIDIRECTIONAL_DOTTED"
+    },
+    {
+      "from": "Charlie",
+      "id": "4",
+      "message": "Bidirectional dotted right to left",
+      "to": "Alice",
+      "type": "BIDIRECTIONAL_DOTTED"
+    },
+    {
+      "from": "Bob",
+      "id": "5",
+      "message": "Bidirectional solid",
+      "to": "Charlie",
+      "type": "BIDIRECTIONAL_SOLID"
+    },
+    {
+      "from": "Charlie",
+      "id": "6",
+      "message": "Bidirectional dotted",
+      "to": "Bob",
+      "type": "BIDIRECTIONAL_DOTTED"
+    }
+  ]
+}

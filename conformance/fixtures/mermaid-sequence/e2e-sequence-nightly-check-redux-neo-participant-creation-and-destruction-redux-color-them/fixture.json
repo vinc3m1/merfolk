@@ -1,0 +1,22 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/redux-neo-participant-creation-and-destruction-redux-dark-color-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/redux-neo-participant-creation-and-destruction-redux-dark-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/redux-neo-participant-creation-and-destruction-redux-theme.mmd (frontmatter removed)"
+  ],
+  "description": "Sequence diagram covering the `create`/`destroy` lifecycle for both a typed participant and an aliased actor, rendered under the \"neo\" look with the \"redux-color\" theme.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/redux-neo-participant-creation-and-destruction-redux-color-theme.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

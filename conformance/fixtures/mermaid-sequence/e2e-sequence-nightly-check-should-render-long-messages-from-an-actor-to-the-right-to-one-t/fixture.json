@@ -1,0 +1,17 @@
+{
+  "description": "No-frontmatter sequence diagram where a short message is sent first, then the rightmost actor (Bob) sends a very long message back to the actor on the left (Alice), checking that a long right-to-left message wraps/sizes correctly — the mirror image of the sibling \"-to-the-left-to-one-to-the-right\" fixture.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-long-messages-from-an-actor-to-the-right-to-one-to-the-left.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

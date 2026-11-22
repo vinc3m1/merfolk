@@ -1,0 +1,334 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    },
+    {
+      "description": "Charlie",
+      "id": "Charlie",
+      "name": "Charlie",
+      "type": "participant"
+    },
+    {
+      "description": "David",
+      "id": "David",
+      "name": "David",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": {
+        "visible": true
+      },
+      "type": "AUTONUMBER"
+    },
+    {
+      "from": "Alice",
+      "id": "1",
+      "message": "Normal arrows with central connections",
+      "placement": "OVER",
+      "to": "David",
+      "type": "NOTE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "Alice",
+      "id": "2",
+      "message": "CENTRAL_CONNECTION LTR",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "3",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "Bob",
+      "id": "4",
+      "message": "CENTRAL_CONNECTION RTL",
+      "to": "Alice",
+      "type": "SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "5",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "centralConnection": 60,
+      "from": "Alice",
+      "id": "6",
+      "message": "CENTRAL_CONNECTION_REVERSE LTR",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "7",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "centralConnection": 60,
+      "from": "Bob",
+      "id": "8",
+      "message": "CENTRAL_CONNECTION_REVERSE RTL",
+      "to": "Alice",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "9",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Alice",
+      "id": "10",
+      "message": "CENTRAL_CONNECTION_DUAL LTR",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "11",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Alice",
+      "id": "12",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Bob",
+      "id": "13",
+      "message": "CENTRAL_CONNECTION_DUAL RTL",
+      "to": "Alice",
+      "type": "SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "14",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Bob",
+      "id": "15",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "from": "Alice",
+      "id": "16",
+      "message": "Reverse arrows with central connections",
+      "placement": "OVER",
+      "to": "David",
+      "type": "NOTE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "Bob",
+      "id": "17",
+      "message": "Reverse with CENTRAL_CONNECTION LTR",
+      "to": "Alice",
+      "type": "SOLID_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "Alice",
+      "id": "18",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "Alice",
+      "id": "19",
+      "message": "Reverse with CENTRAL_CONNECTION RTL",
+      "to": "Bob",
+      "type": "SOLID_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "Bob",
+      "id": "20",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "centralConnection": 60,
+      "from": "Bob",
+      "id": "21",
+      "message": "Reverse with CENTRAL_CONNECTION_REVERSE LTR",
+      "to": "Alice",
+      "type": "SOLID_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "Bob",
+      "id": "22",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "centralConnection": 60,
+      "from": "Alice",
+      "id": "23",
+      "message": "Reverse with CENTRAL_CONNECTION_REVERSE RTL",
+      "to": "Bob",
+      "type": "SOLID_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "Alice",
+      "id": "24",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Bob",
+      "id": "25",
+      "message": "Reverse with CENTRAL_CONNECTION_DUAL LTR",
+      "to": "Alice",
+      "type": "SOLID_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "Alice",
+      "id": "26",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Bob",
+      "id": "27",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Alice",
+      "id": "28",
+      "message": "Reverse with CENTRAL_CONNECTION_DUAL RTL",
+      "to": "Bob",
+      "type": "SOLID_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "Bob",
+      "id": "29",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Alice",
+      "id": "30",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "from": "Alice",
+      "id": "31",
+      "message": "Mixed with different participants",
+      "placement": "OVER",
+      "to": "David",
+      "type": "NOTE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "Alice",
+      "id": "32",
+      "message": "Skip participant",
+      "to": "Charlie",
+      "type": "SOLID"
+    },
+    {
+      "from": "Charlie",
+      "id": "33",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "centralConnection": 60,
+      "from": "Charlie",
+      "id": "34",
+      "message": "Back skip",
+      "to": "Alice",
+      "type": "SOLID"
+    },
+    {
+      "from": "Charlie",
+      "id": "35",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Bob",
+      "id": "36",
+      "message": "Another skip",
+      "to": "David",
+      "type": "SOLID"
+    },
+    {
+      "from": "David",
+      "id": "37",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Bob",
+      "id": "38",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "David",
+      "id": "39",
+      "message": "Return skip",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "40",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "David",
+      "id": "41",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    }
+  ]
+}

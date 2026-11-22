@@ -1,0 +1,89 @@
+{
+  "actors": [
+    {
+      "description": "A",
+      "id": "A",
+      "name": "A",
+      "type": "participant"
+    },
+    {
+      "description": "B",
+      "id": "B",
+      "name": "B",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "A",
+      "id": "0",
+      "message": "This is a very long message that should wrap properly in the diagram rendering",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "from": "A",
+      "id": "1",
+      "message": "This is a very long note that should also wrap properly when rendered in the diagram",
+      "placement": "OVER",
+      "to": "B",
+      "type": "NOTE"
+    },
+    {
+      "id": "2",
+      "message": "Wrapped parallel",
+      "type": "PAR_START"
+    },
+    {
+      "from": "A",
+      "id": "3",
+      "message": "Parallel message 1<br>with explicit line break",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "id": "4",
+      "message": "",
+      "type": "PAR_AND"
+    },
+    {
+      "from": "B",
+      "id": "5",
+      "message": "Parallel message 2<br>with explicit line break",
+      "to": "A",
+      "type": "SOLID"
+    },
+    {
+      "id": "6",
+      "message": "",
+      "type": "PAR_END"
+    },
+    {
+      "id": "7",
+      "message": "Wrapped loop",
+      "type": "LOOP_START"
+    },
+    {
+      "from": "B",
+      "id": "8",
+      "message": "This is a long note<br>in a loop",
+      "placement": "RIGHTOF",
+      "to": "B",
+      "type": "NOTE"
+    },
+    {
+      "from": "A",
+      "id": "9",
+      "message": "Message in loop",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "id": "10",
+      "message": "",
+      "type": "LOOP_END"
+    }
+  ]
+}

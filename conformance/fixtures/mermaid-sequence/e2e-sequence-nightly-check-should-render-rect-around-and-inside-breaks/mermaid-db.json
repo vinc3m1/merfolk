@@ -1,0 +1,77 @@
+{
+  "actors": [
+    {
+      "description": "A",
+      "id": "A",
+      "name": "A",
+      "type": "participant"
+    },
+    {
+      "description": "B",
+      "id": "B",
+      "name": "B",
+      "type": "participant"
+    },
+    {
+      "description": "C",
+      "id": "C",
+      "name": "C",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "A",
+      "id": "0",
+      "message": "1",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "id": "1",
+      "message": "rgb(204, 0, 102)",
+      "type": "RECT_START"
+    },
+    {
+      "id": "2",
+      "message": "yes",
+      "type": "BREAK_START"
+    },
+    {
+      "id": "3",
+      "message": "rgb(0, 204, 204)",
+      "type": "RECT_START"
+    },
+    {
+      "from": "C",
+      "id": "4",
+      "message": "0",
+      "to": "C",
+      "type": "SOLID"
+    },
+    {
+      "id": "5",
+      "message": "",
+      "type": "RECT_END"
+    },
+    {
+      "id": "6",
+      "message": "",
+      "type": "BREAK_END"
+    },
+    {
+      "id": "7",
+      "message": "",
+      "type": "RECT_END"
+    },
+    {
+      "from": "B",
+      "id": "8",
+      "message": "Return",
+      "to": "A",
+      "type": "SOLID"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "John",
+      "id": "John",
+      "name": "John",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Alice",
+      "id": "0",
+      "message": "Hello John, how are you?",
+      "to": "John",
+      "type": "SOLID_OPEN"
+    },
+    {
+      "from": "Alice",
+      "id": "1",
+      "message": "A typical interaction",
+      "placement": "OVER",
+      "to": "John",
+      "type": "NOTE"
+    }
+  ]
+}

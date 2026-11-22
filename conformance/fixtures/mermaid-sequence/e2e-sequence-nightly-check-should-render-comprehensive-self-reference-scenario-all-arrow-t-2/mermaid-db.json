@@ -1,0 +1,106 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    },
+    {
+      "description": "Charlie",
+      "id": "Charlie",
+      "name": "Charlie",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": {
+        "visible": true
+      },
+      "type": "AUTONUMBER"
+    },
+    {
+      "from": "Alice",
+      "id": "1",
+      "message": "Normal arrows",
+      "placement": "OVER",
+      "to": "Charlie",
+      "type": "NOTE"
+    },
+    {
+      "from": "Alice",
+      "id": "2",
+      "message": "Normal solid",
+      "to": "Alice",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "3",
+      "message": "Normal dotted",
+      "to": "Bob",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Charlie",
+      "id": "4",
+      "message": "Normal open",
+      "to": "Charlie",
+      "type": "SOLID_OPEN"
+    },
+    {
+      "from": "Alice",
+      "id": "5",
+      "message": "Reverse arrows",
+      "placement": "OVER",
+      "to": "Charlie",
+      "type": "NOTE"
+    },
+    {
+      "from": "Alice",
+      "id": "6",
+      "message": "Reverse solid top",
+      "to": "Alice",
+      "type": "SOLID_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "Bob",
+      "id": "7",
+      "message": "Reverse solid bottom",
+      "to": "Bob",
+      "type": "SOLID_ARROW_BOTTOM_REVERSE"
+    },
+    {
+      "from": "Alice",
+      "id": "8",
+      "message": "Bidirectional arrows",
+      "placement": "OVER",
+      "to": "Charlie",
+      "type": "NOTE"
+    },
+    {
+      "from": "Charlie",
+      "id": "9",
+      "message": "Bidirectional solid",
+      "to": "Charlie",
+      "type": "BIDIRECTIONAL_SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "10",
+      "message": "Bidirectional dotted",
+      "to": "Alice",
+      "type": "BIDIRECTIONAL_DOTTED"
+    }
+  ]
+}

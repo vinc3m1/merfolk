@@ -1,0 +1,70 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "John",
+      "id": "John",
+      "name": "John",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "Alice",
+      "id": "0",
+      "message": "Hello John",
+      "to": "John",
+      "type": "SOLID"
+    },
+    {
+      "from": "John",
+      "id": "1",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "centralConnection": 60,
+      "from": "Alice",
+      "id": "2",
+      "message": "How are you?",
+      "to": "John",
+      "type": "SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "3",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "John",
+      "id": "4",
+      "message": "Great!",
+      "to": "Alice",
+      "type": "SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "5",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "John",
+      "id": "6",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    }
+  ]
+}

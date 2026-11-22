@@ -1,0 +1,40 @@
+{
+  "actors": [
+    {
+      "description": "Service A",
+      "id": "A",
+      "name": "A",
+      "type": "boundary"
+    },
+    {
+      "description": "Service B",
+      "id": "B",
+      "name": "B",
+      "type": "control"
+    },
+    {
+      "description": "C",
+      "id": "C",
+      "name": "C",
+      "type": "database"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "A",
+      "id": "0",
+      "message": "Request",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "from": "B",
+      "id": "1",
+      "message": "Query",
+      "to": "C",
+      "type": "SOLID"
+    }
+  ]
+}

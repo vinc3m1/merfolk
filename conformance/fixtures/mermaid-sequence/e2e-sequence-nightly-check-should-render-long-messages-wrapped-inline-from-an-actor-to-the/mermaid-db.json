@@ -1,0 +1,35 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Alice",
+      "id": "0",
+      "message": "Extremely utterly long line of longness which had previously overflown the actor box as it is much longer than what it should be",
+      "to": "Bob",
+      "type": "SOLID",
+      "wrap": true
+    },
+    {
+      "from": "Bob",
+      "id": "1",
+      "message": "I'm short though",
+      "to": "Alice",
+      "type": "SOLID"
+    }
+  ]
+}

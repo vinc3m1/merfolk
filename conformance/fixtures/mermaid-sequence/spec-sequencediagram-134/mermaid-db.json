@@ -1,0 +1,21 @@
+{
+  "actors": [
+    {
+      "description": "C",
+      "id": "C",
+      "name": "C",
+      "type": "control"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "C",
+      "id": "0",
+      "message": "test",
+      "to": "C",
+      "type": "SOLID_OPEN"
+    }
+  ]
+}

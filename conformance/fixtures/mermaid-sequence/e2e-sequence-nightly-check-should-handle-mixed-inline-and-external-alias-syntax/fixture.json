@@ -1,0 +1,17 @@
+{
+  "description": "Two ways of naming a typed participant used side by side: an inline `\"alias\"` field inside the `@{...}` metadata (participant A), and the external `as` keyword (participant B), plus a plain typed participant with no alias (participant C).",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-handle-mixed-inline-and-external-alias-syntax.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

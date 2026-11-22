@@ -1,0 +1,21 @@
+{
+  "actors": [
+    {
+      "description": "P",
+      "id": "P",
+      "name": "P",
+      "type": "database"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "P",
+      "id": "0",
+      "message": "test",
+      "to": "P",
+      "type": "SOLID_OPEN"
+    }
+  ]
+}

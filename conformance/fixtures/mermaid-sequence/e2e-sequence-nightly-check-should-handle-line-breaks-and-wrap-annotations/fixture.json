@@ -1,0 +1,17 @@
+{
+  "description": "Per-message and per-note `:wrap`/`:nowrap` annotations combined with `<br/>` line breaks, covering wrap annotations on notes, a cross (`-x`) message, and default (unannotated) long-text overflow.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-handle-line-breaks-and-wrap-annotations.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

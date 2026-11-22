@@ -1,0 +1,17 @@
+{
+  "description": "Classic-look sequence diagram where participants combine typed `@{ \"type\": ...",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-participants-with-stereotypes-and-aliases.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

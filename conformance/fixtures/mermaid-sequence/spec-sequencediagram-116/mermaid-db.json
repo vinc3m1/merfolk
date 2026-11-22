@@ -1,0 +1,76 @@
+{
+  "actors": [
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "actor"
+    },
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "actor"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Bob",
+      "id": "0",
+      "message": "Hello Alice, how are you?",
+      "to": "Alice",
+      "type": "SOLID_TOP"
+    },
+    {
+      "from": "Bob",
+      "id": "1",
+      "message": "Hello Alice, how are you?",
+      "to": "Alice",
+      "type": "SOLID_BOTTOM"
+    },
+    {
+      "from": "Bob",
+      "id": "2",
+      "message": "Hello Alice, how are you?",
+      "to": "Alice",
+      "type": "STICK_BOTTOM"
+    },
+    {
+      "from": "Bob",
+      "id": "3",
+      "message": "Hello Alice, how are you?",
+      "to": "Alice",
+      "type": "STICK_TOP"
+    },
+    {
+      "from": "Bob",
+      "id": "4",
+      "message": "Hello Alice, how are you?",
+      "to": "Alice",
+      "type": "SOLID_ARROW_BOTTOM_REVERSE"
+    },
+    {
+      "from": "Bob",
+      "id": "5",
+      "message": "Hello Alice, how are you?",
+      "to": "Alice",
+      "type": "SOLID_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "Bob",
+      "id": "6",
+      "message": "Hello Alice, how are you?",
+      "to": "Alice",
+      "type": "STICK_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "Bob",
+      "id": "7",
+      "message": "Hello Alice, how are you?",
+      "to": "Alice",
+      "type": "STICK_ARROW_BOTTOM_REVERSE"
+    }
+  ]
+}

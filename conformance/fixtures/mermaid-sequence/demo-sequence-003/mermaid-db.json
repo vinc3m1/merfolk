@@ -1,0 +1,92 @@
+{
+  "actors": [
+    {
+      "description": "multiline<br>using #lt;br#gt;",
+      "id": "1",
+      "name": "1",
+      "type": "participant"
+    },
+    {
+      "description": "multiline<br />using #lt;br/#gt;",
+      "id": "2",
+      "name": "2",
+      "type": "participant"
+    },
+    {
+      "description": "multiline<br />using #lt;br /#gt;",
+      "id": "3",
+      "name": "3",
+      "type": "participant"
+    },
+    {
+      "description": "multiline<br />using #lt;br /#gt;",
+      "id": "4",
+      "name": "4",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "1",
+      "id": "0",
+      "message": "multiline<br>using #lt;br#gt;",
+      "to": "2",
+      "type": "SOLID"
+    },
+    {
+      "from": "2",
+      "id": "1",
+      "message": "multiline<br>using #lt;br#gt;",
+      "placement": "RIGHTOF",
+      "to": "2",
+      "type": "NOTE"
+    },
+    {
+      "from": "2",
+      "id": "2",
+      "message": "multiline<br />using #lt;br/#gt;",
+      "to": "3",
+      "type": "SOLID"
+    },
+    {
+      "from": "3",
+      "id": "3",
+      "message": "multiline<br />using #lt;br/#gt;",
+      "placement": "RIGHTOF",
+      "to": "3",
+      "type": "NOTE"
+    },
+    {
+      "from": "3",
+      "id": "4",
+      "message": "multiline<br />using #lt;br /#gt;",
+      "to": "4",
+      "type": "SOLID"
+    },
+    {
+      "from": "4",
+      "id": "5",
+      "message": "multiline<br />using #lt;br /#gt;",
+      "placement": "RIGHTOF",
+      "to": "4",
+      "type": "NOTE"
+    },
+    {
+      "from": "4",
+      "id": "6",
+      "message": "multiline<br />using #lt;br /#gt;",
+      "to": "1",
+      "type": "SOLID"
+    },
+    {
+      "from": "1",
+      "id": "7",
+      "message": "multiline<br />using #lt;br /#gt;",
+      "placement": "RIGHTOF",
+      "to": "1",
+      "type": "NOTE"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "description": "All 8 message-arrow variants (->>/-->>/->/-->/-x/--x/->>+/-->>+) between the same two participants.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/v2-classic-all-interaction-types.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

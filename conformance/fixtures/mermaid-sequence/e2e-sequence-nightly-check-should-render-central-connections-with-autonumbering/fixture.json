@@ -1,0 +1,17 @@
+{
+  "description": "Base-theme sequence diagram with `autonumber` enabled, exercising several central-connection arrow placements (`()` at destination, at source, on both ends, and combined with a dotted reverse or dual bidirectional arrow) to confirm autonumbering stays correct alongside the central-connection marker.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-central-connections-with-autonumbering.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

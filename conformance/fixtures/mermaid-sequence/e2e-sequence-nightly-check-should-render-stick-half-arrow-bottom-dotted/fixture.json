@@ -1,0 +1,17 @@
+{
+  "description": "Stick (open V) half-arrowhead pointing into the bottom half only (`--//`), dotted line, from Alice to John.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-stick-half-arrow-bottom-dotted.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

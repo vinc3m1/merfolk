@@ -1,0 +1,50 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": {
+        "start": 10.01,
+        "step": 0.01,
+        "visible": true
+      },
+      "type": "AUTONUMBER"
+    },
+    {
+      "from": "Alice",
+      "id": "1",
+      "message": "Hello Bob, how are you?",
+      "to": "Bob",
+      "type": "SOLID_OPEN"
+    },
+    {
+      "from": "Bob",
+      "id": "2",
+      "message": "I am good thanks!",
+      "to": "Alice",
+      "type": "DOTTED_OPEN"
+    },
+    {
+      "from": "Alice",
+      "id": "3",
+      "message": "Have a good day!",
+      "to": "Bob",
+      "type": "DOTTED_OPEN"
+    }
+  ]
+}

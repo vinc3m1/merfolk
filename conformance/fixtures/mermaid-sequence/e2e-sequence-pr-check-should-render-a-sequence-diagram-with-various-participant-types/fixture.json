@@ -1,0 +1,17 @@
+{
+  "description": "Linear sequence flow using all seven typed participant kinds (actor, control, boundary, entity, database, collections, queue) without boxes, alt, or loop blocks -- a simpler baseline than the complex-interactions variant.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/pr-check/should-render-a-sequence-diagram-with-various-participant-types.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "actors": [
+    {
+      "description": "a",
+      "id": "a",
+      "name": "a",
+      "type": "participant"
+    },
+    {
+      "description": "b",
+      "id": "b",
+      "name": "b",
+      "type": "participant"
+    },
+    {
+      "created": 1,
+      "description": "c",
+      "destroyed": 3,
+      "id": "c",
+      "name": "c",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "a",
+      "id": "0",
+      "message": "Hello Bob?",
+      "to": "b",
+      "type": "SOLID"
+    },
+    {
+      "from": "b",
+      "id": "1",
+      "message": "Hello c!",
+      "to": "c",
+      "type": "SOLID"
+    },
+    {
+      "from": "c",
+      "id": "2",
+      "message": "Hello b?",
+      "to": "b",
+      "type": "SOLID"
+    },
+    {
+      "from": "b",
+      "id": "3",
+      "message": "Bye c !",
+      "to": "c",
+      "type": "SOLID"
+    }
+  ]
+}

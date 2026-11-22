@@ -1,0 +1,89 @@
+{
+  "actors": [
+    {
+      "description": "A",
+      "id": "A",
+      "name": "A",
+      "type": "participant"
+    },
+    {
+      "description": "B",
+      "id": "B",
+      "name": "B",
+      "type": "participant"
+    },
+    {
+      "description": "C",
+      "id": "C",
+      "name": "C",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "A",
+      "id": "0",
+      "message": "1",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "id": "1",
+      "message": "rgb(204, 0, 102)",
+      "type": "RECT_START"
+    },
+    {
+      "id": "2",
+      "message": "yes",
+      "type": "CRITICAL_START"
+    },
+    {
+      "from": "C",
+      "id": "3",
+      "message": "1",
+      "to": "C",
+      "type": "SOLID"
+    },
+    {
+      "id": "4",
+      "message": "no",
+      "type": "CRITICAL_OPTION"
+    },
+    {
+      "id": "5",
+      "message": "rgb(0, 204, 204)",
+      "type": "RECT_START"
+    },
+    {
+      "from": "C",
+      "id": "6",
+      "message": "0",
+      "to": "C",
+      "type": "SOLID"
+    },
+    {
+      "id": "7",
+      "message": "",
+      "type": "RECT_END"
+    },
+    {
+      "id": "8",
+      "message": "",
+      "type": "CRITICAL_END"
+    },
+    {
+      "id": "9",
+      "message": "",
+      "type": "RECT_END"
+    },
+    {
+      "from": "B",
+      "id": "10",
+      "message": "Return",
+      "to": "A",
+      "type": "SOLID"
+    }
+  ]
+}

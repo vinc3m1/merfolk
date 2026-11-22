@@ -1,0 +1,56 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "destroyed": 1,
+      "id": "a",
+      "name": "a",
+      "type": "participant"
+    },
+    {
+      "description": "b",
+      "id": "b",
+      "name": "b",
+      "type": "participant"
+    },
+    {
+      "description": "c",
+      "destroyed": 3,
+      "id": "c",
+      "name": "c",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "a",
+      "id": "0",
+      "message": "Hello Bob?",
+      "to": "b",
+      "type": "SOLID"
+    },
+    {
+      "from": "b",
+      "id": "1",
+      "message": "Hello Alice!",
+      "to": "a",
+      "type": "DOTTED"
+    },
+    {
+      "from": "b",
+      "id": "2",
+      "message": "Where is Alice?",
+      "to": "c",
+      "type": "SOLID"
+    },
+    {
+      "from": "b",
+      "id": "3",
+      "message": "Where are you?",
+      "to": "c",
+      "type": "SOLID"
+    }
+  ]
+}

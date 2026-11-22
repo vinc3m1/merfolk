@@ -1,0 +1,54 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    },
+    {
+      "description": "Charlie",
+      "id": "Charlie",
+      "name": "Charlie",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Alice",
+      "id": "0",
+      "message": "Bidirectional solid self-reference",
+      "to": "Alice",
+      "type": "BIDIRECTIONAL_SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "1",
+      "message": "Bidirectional dotted self-reference",
+      "to": "Bob",
+      "type": "BIDIRECTIONAL_DOTTED"
+    },
+    {
+      "from": "Charlie",
+      "id": "2",
+      "message": "Another bidirectional solid",
+      "to": "Charlie",
+      "type": "BIDIRECTIONAL_SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "3",
+      "message": "Another bidirectional dotted",
+      "to": "Alice",
+      "type": "BIDIRECTIONAL_DOTTED"
+    }
+  ]
+}

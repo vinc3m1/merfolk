@@ -1,0 +1,19 @@
+{
+  "actors": [
+    {
+      "description": "Gina",
+      "id": "Gina",
+      "name": "Gina",
+      "type": "database"
+    },
+    {
+      "description": "Harry",
+      "id": "Harry",
+      "name": "Harry",
+      "type": "database"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": []
+}

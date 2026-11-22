@@ -1,0 +1,21 @@
+{
+  "actors": [
+    {
+      "description": "E",
+      "id": "E",
+      "name": "E",
+      "type": "entity"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "E",
+      "id": "0",
+      "message": "test",
+      "to": "E",
+      "type": "SOLID_OPEN"
+    }
+  ]
+}

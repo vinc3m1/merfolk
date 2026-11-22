@@ -1,0 +1,34 @@
+{
+  "actors": [
+    {
+      "description": "A",
+      "id": "A",
+      "name": "A",
+      "type": "participant"
+    },
+    {
+      "description": "Channel",
+      "id": "link",
+      "name": "link",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "A",
+      "id": "0",
+      "message": "message",
+      "to": "link",
+      "type": "SOLID"
+    },
+    {
+      "from": "link",
+      "id": "1",
+      "message": "reply",
+      "to": "A",
+      "type": "DOTTED"
+    }
+  ]
+}

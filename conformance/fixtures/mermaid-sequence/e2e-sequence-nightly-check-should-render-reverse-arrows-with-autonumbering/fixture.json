@@ -1,0 +1,17 @@
+{
+  "description": "Reverse-arrow syntax between two actors (not self-references) - solid and stick heads, top and bottom half-arrows, solid and dotted lines - sent back and forth between Bob and Alice, with autonumber enabled to verify numbering alongside every reverse-arrow variant.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-reverse-arrows-with-autonumbering.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "actors": [
+    {
+      "description": "P",
+      "id": "P",
+      "name": "P",
+      "type": "participant"
+    },
+    {
+      "description": "A",
+      "id": "A",
+      "name": "A",
+      "type": "actor"
+    },
+    {
+      "description": "B",
+      "id": "B",
+      "name": "B",
+      "type": "boundary"
+    },
+    {
+      "description": "C",
+      "id": "C",
+      "name": "C",
+      "type": "control"
+    },
+    {
+      "description": "E",
+      "id": "E",
+      "name": "E",
+      "type": "entity"
+    },
+    {
+      "description": "D",
+      "id": "D",
+      "name": "D",
+      "type": "database"
+    },
+    {
+      "description": "Col",
+      "id": "Col",
+      "name": "Col",
+      "type": "collections"
+    },
+    {
+      "description": "Q",
+      "id": "Q",
+      "name": "Q",
+      "type": "queue"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "P",
+      "id": "0",
+      "message": "Message 1",
+      "to": "A",
+      "type": "SOLID"
+    },
+    {
+      "from": "A",
+      "id": "1",
+      "message": "Message 2",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "from": "B",
+      "id": "2",
+      "message": "Message 3",
+      "to": "C",
+      "type": "SOLID"
+    },
+    {
+      "from": "C",
+      "id": "3",
+      "message": "Message 4",
+      "to": "E",
+      "type": "SOLID"
+    },
+    {
+      "from": "E",
+      "id": "4",
+      "message": "Message 5",
+      "to": "D",
+      "type": "SOLID"
+    },
+    {
+      "from": "D",
+      "id": "5",
+      "message": "Message 6",
+      "to": "Col",
+      "type": "SOLID"
+    },
+    {
+      "from": "Col",
+      "id": "6",
+      "message": "Message 7",
+      "to": "Q",
+      "type": "SOLID"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "actors": [
+    {
+      "description": "Alice2",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "actor"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "actor"
+    },
+    {
+      "description": "John2",
+      "id": "John",
+      "name": "John",
+      "type": "participant"
+    },
+    {
+      "description": "Mandy",
+      "id": "Mandy",
+      "name": "Mandy",
+      "type": "participant"
+    },
+    {
+      "description": "Joan",
+      "id": "Joan",
+      "name": "Joan",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Alice",
+      "id": "0",
+      "message": "Hi Bob",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "1",
+      "message": "Hi Alice",
+      "to": "Alice",
+      "type": "SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "2",
+      "message": "Hi John",
+      "to": "John",
+      "type": "SOLID"
+    },
+    {
+      "from": "John",
+      "id": "3",
+      "message": "Hi Mandy",
+      "to": "Mandy",
+      "type": "SOLID"
+    },
+    {
+      "from": "Mandy",
+      "id": "4",
+      "message": "Hi Joan",
+      "to": "Joan",
+      "type": "SOLID"
+    }
+  ]
+}

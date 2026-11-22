@@ -1,0 +1,26 @@
+{
+  "actors": [
+    {
+      "description": "A",
+      "id": "A",
+      "links": {
+        "Help": "https://example.com/help"
+      },
+      "name": "A",
+      "type": "participant"
+    },
+    {
+      "description": "Channel",
+      "id": "link",
+      "links": {
+        "Help": "https://example.com/channel",
+        "Repo": "https://example.com/repo"
+      },
+      "name": "link",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": []
+}

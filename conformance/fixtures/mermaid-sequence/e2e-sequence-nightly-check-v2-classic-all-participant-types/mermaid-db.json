@@ -1,0 +1,105 @@
+{
+  "actors": [
+    {
+      "description": "participant0",
+      "id": "participant0",
+      "name": "participant0",
+      "type": "participant"
+    },
+    {
+      "description": "actor1",
+      "id": "actor1",
+      "name": "actor1",
+      "type": "actor"
+    },
+    {
+      "description": "boundary2",
+      "id": "boundary2",
+      "name": "boundary2",
+      "type": "boundary"
+    },
+    {
+      "description": "control3",
+      "id": "control3",
+      "name": "control3",
+      "type": "control"
+    },
+    {
+      "description": "entity4",
+      "id": "entity4",
+      "name": "entity4",
+      "type": "entity"
+    },
+    {
+      "description": "database5",
+      "id": "database5",
+      "name": "database5",
+      "type": "database"
+    },
+    {
+      "description": "collections6",
+      "id": "collections6",
+      "name": "collections6",
+      "type": "collections"
+    },
+    {
+      "description": "queue7",
+      "id": "queue7",
+      "name": "queue7",
+      "type": "queue"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "participant0",
+      "id": "0",
+      "message": "Message 0",
+      "to": "actor1",
+      "type": "SOLID"
+    },
+    {
+      "from": "actor1",
+      "id": "1",
+      "message": "Message 1",
+      "to": "boundary2",
+      "type": "SOLID"
+    },
+    {
+      "from": "boundary2",
+      "id": "2",
+      "message": "Message 2",
+      "to": "control3",
+      "type": "SOLID"
+    },
+    {
+      "from": "control3",
+      "id": "3",
+      "message": "Message 3",
+      "to": "entity4",
+      "type": "SOLID"
+    },
+    {
+      "from": "entity4",
+      "id": "4",
+      "message": "Message 4",
+      "to": "database5",
+      "type": "SOLID"
+    },
+    {
+      "from": "database5",
+      "id": "5",
+      "message": "Message 5",
+      "to": "collections6",
+      "type": "SOLID"
+    },
+    {
+      "from": "collections6",
+      "id": "6",
+      "message": "Message 6",
+      "to": "queue7",
+      "type": "SOLID"
+    }
+  ]
+}

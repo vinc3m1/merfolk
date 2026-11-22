@@ -1,0 +1,17 @@
+{
+  "description": "An `actor` participant (Bob) exchanging messages with a plain default participant (Alice) — verifies the actor symbol renders at both the top and bottom of the diagram, distinct from the plain participant box.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/visual-check/actor-top-and-bottom-symbols.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

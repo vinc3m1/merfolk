@@ -1,0 +1,128 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    },
+    {
+      "description": "Charlie",
+      "id": "Charlie",
+      "name": "Charlie",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": "Every minute",
+      "type": "LOOP_START"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Alice",
+      "id": "1",
+      "message": "Central heartbeat",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "2",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Alice",
+      "id": "3",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "centralConnection": 60,
+      "from": "Bob",
+      "id": "4",
+      "message": "Forward heartbeat",
+      "to": "Charlie",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Bob",
+      "id": "5",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "id": "6",
+      "message": "",
+      "type": "LOOP_END"
+    },
+    {
+      "id": "7",
+      "message": "Success",
+      "type": "ALT_START"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Charlie",
+      "id": "8",
+      "message": "Success response",
+      "to": "Alice",
+      "type": "BIDIRECTIONAL_DOTTED"
+    },
+    {
+      "from": "Alice",
+      "id": "9",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Charlie",
+      "id": "10",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "id": "11",
+      "message": "Failure",
+      "type": "ALT_ELSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Charlie",
+      "id": "12",
+      "message": "Failure response",
+      "to": "Alice",
+      "type": "SOLID_CROSS"
+    },
+    {
+      "from": "Alice",
+      "id": "13",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Charlie",
+      "id": "14",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "id": "15",
+      "message": "",
+      "type": "ALT_END"
+    }
+  ]
+}

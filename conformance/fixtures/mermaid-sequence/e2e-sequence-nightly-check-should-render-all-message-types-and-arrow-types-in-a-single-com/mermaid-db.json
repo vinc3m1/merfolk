@@ -1,0 +1,666 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    },
+    {
+      "description": "Charlie",
+      "id": "Charlie",
+      "name": "Charlie",
+      "type": "participant"
+    },
+    {
+      "description": "David",
+      "id": "David",
+      "name": "David",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": {
+        "visible": true
+      },
+      "type": "AUTONUMBER"
+    },
+    {
+      "from": "Alice",
+      "id": "1",
+      "message": "SOLID ARROWS (Filled arrowhead)",
+      "placement": "OVER",
+      "to": "David",
+      "type": "NOTE"
+    },
+    {
+      "from": "Alice",
+      "id": "2",
+      "message": "Solid arrow (->>)",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "3",
+      "message": "Solid open arrow (->)",
+      "to": "Charlie",
+      "type": "SOLID_OPEN"
+    },
+    {
+      "from": "Alice",
+      "id": "4",
+      "message": "Solid cross (-x)",
+      "to": "David",
+      "type": "SOLID_CROSS"
+    },
+    {
+      "from": "Alice",
+      "id": "5",
+      "message": "Solid point async (-)",
+      "to": "Bob",
+      "type": "SOLID_POINT"
+    },
+    {
+      "from": "Alice",
+      "id": "6",
+      "message": "DOTTED ARROWS (Dashed line)",
+      "placement": "OVER",
+      "to": "David",
+      "type": "NOTE"
+    },
+    {
+      "from": "Bob",
+      "id": "7",
+      "message": "Dotted arrow (-->>)",
+      "to": "Alice",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Bob",
+      "id": "8",
+      "message": "Dotted open arrow (-->)",
+      "to": "Charlie",
+      "type": "DOTTED_OPEN"
+    },
+    {
+      "from": "Bob",
+      "id": "9",
+      "message": "Dotted cross (--x)",
+      "to": "David",
+      "type": "DOTTED_CROSS"
+    },
+    {
+      "from": "Bob",
+      "id": "10",
+      "message": "Dotted point async (--)",
+      "to": "Alice",
+      "type": "DOTTED_POINT"
+    },
+    {
+      "from": "Alice",
+      "id": "11",
+      "message": "BIDIRECTIONAL ARROWS",
+      "placement": "OVER",
+      "to": "David",
+      "type": "NOTE"
+    },
+    {
+      "from": "Alice",
+      "id": "12",
+      "message": "Bidirectional solid (<<->>)",
+      "to": "Bob",
+      "type": "BIDIRECTIONAL_SOLID"
+    },
+    {
+      "from": "Charlie",
+      "id": "13",
+      "message": "Bidirectional dotted (<<-->>)",
+      "to": "David",
+      "type": "BIDIRECTIONAL_DOTTED"
+    },
+    {
+      "from": "Alice",
+      "id": "14",
+      "message": "REVERSE ARROWS (Half arrows)",
+      "placement": "OVER",
+      "to": "David",
+      "type": "NOTE"
+    },
+    {
+      "from": "Bob",
+      "id": "15",
+      "message": "Solid top reverse (/|-)",
+      "to": "Alice",
+      "type": "SOLID_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "Charlie",
+      "id": "16",
+      "message": "Solid bottom reverse (\\|-)",
+      "to": "Bob",
+      "type": "SOLID_ARROW_BOTTOM_REVERSE"
+    },
+    {
+      "from": "David",
+      "id": "17",
+      "message": "Stick top reverse (//)",
+      "to": "Alice",
+      "type": "STICK_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "Alice",
+      "id": "18",
+      "message": "Stick bottom reverse (\\\\-)",
+      "to": "Bob",
+      "type": "STICK_ARROW_BOTTOM_REVERSE"
+    },
+    {
+      "from": "Alice",
+      "id": "19",
+      "message": "DOTTED REVERSE ARROWS",
+      "placement": "OVER",
+      "to": "David",
+      "type": "NOTE"
+    },
+    {
+      "from": "Bob",
+      "id": "20",
+      "message": "Dotted solid top reverse (/|--)",
+      "to": "Alice",
+      "type": "SOLID_ARROW_TOP_REVERSE_DOTTED"
+    },
+    {
+      "from": "Charlie",
+      "id": "21",
+      "message": "Dotted solid bottom reverse (\\|--)",
+      "to": "Bob",
+      "type": "SOLID_ARROW_BOTTOM_REVERSE_DOTTED"
+    },
+    {
+      "from": "David",
+      "id": "22",
+      "message": "Dotted stick top reverse (//--)",
+      "to": "Alice",
+      "type": "STICK_ARROW_TOP_REVERSE_DOTTED"
+    },
+    {
+      "from": "Alice",
+      "id": "23",
+      "message": "Dotted stick bottom reverse (\\\\--)",
+      "to": "Bob",
+      "type": "STICK_ARROW_BOTTOM_REVERSE_DOTTED"
+    },
+    {
+      "from": "Alice",
+      "id": "24",
+      "message": "CENTRAL CONNECTIONS (Circle at destination)",
+      "placement": "OVER",
+      "to": "David",
+      "type": "NOTE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "Alice",
+      "id": "25",
+      "message": "Solid with circle at destination",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "26",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "Alice",
+      "id": "27",
+      "message": "Dotted with circle at destination",
+      "to": "Charlie",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Charlie",
+      "id": "28",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "Alice",
+      "id": "29",
+      "message": "Open with circle at destination",
+      "to": "David",
+      "type": "SOLID_OPEN"
+    },
+    {
+      "from": "David",
+      "id": "30",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "Alice",
+      "id": "31",
+      "message": "Cross with circle at destination",
+      "to": "Bob",
+      "type": "DOTTED_CROSS"
+    },
+    {
+      "from": "Bob",
+      "id": "32",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Alice",
+      "id": "33",
+      "message": "CENTRAL CONNECTIONS REVERSE (Circle at source)",
+      "placement": "OVER",
+      "to": "David",
+      "type": "NOTE"
+    },
+    {
+      "centralConnection": 60,
+      "from": "Bob",
+      "id": "34",
+      "message": "Circle at source with solid",
+      "to": "Alice",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "35",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "centralConnection": 60,
+      "from": "Charlie",
+      "id": "36",
+      "message": "Circle at source with dotted",
+      "to": "Bob",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Charlie",
+      "id": "37",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "centralConnection": 60,
+      "from": "David",
+      "id": "38",
+      "message": "Circle at source with open",
+      "to": "Alice",
+      "type": "SOLID_OPEN"
+    },
+    {
+      "from": "David",
+      "id": "39",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "centralConnection": 60,
+      "from": "Bob",
+      "id": "40",
+      "message": "Circle at source with cross",
+      "to": "Alice",
+      "type": "DOTTED_CROSS"
+    },
+    {
+      "from": "Bob",
+      "id": "41",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "from": "Alice",
+      "id": "42",
+      "message": "CENTRAL CONNECTIONS DUAL (Circles at both ends)",
+      "placement": "OVER",
+      "to": "David",
+      "type": "NOTE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Alice",
+      "id": "43",
+      "message": "Dual circles with solid",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "44",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Alice",
+      "id": "45",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Alice",
+      "id": "46",
+      "message": "Dual circles with dotted",
+      "to": "Charlie",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Charlie",
+      "id": "47",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Alice",
+      "id": "48",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Alice",
+      "id": "49",
+      "message": "Dual circles with open",
+      "to": "David",
+      "type": "SOLID_OPEN"
+    },
+    {
+      "from": "David",
+      "id": "50",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Alice",
+      "id": "51",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Alice",
+      "id": "52",
+      "message": "Dual circles with cross",
+      "to": "Bob",
+      "type": "DOTTED_CROSS"
+    },
+    {
+      "from": "Bob",
+      "id": "53",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Alice",
+      "id": "54",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "from": "Alice",
+      "id": "55",
+      "message": "BIDIRECTIONAL WITH CENTRAL CONNECTIONS",
+      "placement": "OVER",
+      "to": "David",
+      "type": "NOTE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Alice",
+      "id": "56",
+      "message": "Dual circles with bidirectional solid",
+      "to": "Bob",
+      "type": "BIDIRECTIONAL_SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "57",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Alice",
+      "id": "58",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Charlie",
+      "id": "59",
+      "message": "Dual circles with bidirectional dotted",
+      "to": "David",
+      "type": "BIDIRECTIONAL_DOTTED"
+    },
+    {
+      "from": "David",
+      "id": "60",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Charlie",
+      "id": "61",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "from": "Alice",
+      "id": "62",
+      "message": "SELF-REFERENCES (Same participant)",
+      "placement": "OVER",
+      "to": "David",
+      "type": "NOTE"
+    },
+    {
+      "from": "Alice",
+      "id": "63",
+      "message": "Self-reference solid",
+      "to": "Alice",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "64",
+      "message": "Self-reference dotted",
+      "to": "Bob",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Charlie",
+      "id": "65",
+      "message": "Self-reference open",
+      "to": "Charlie",
+      "type": "SOLID_OPEN"
+    },
+    {
+      "from": "David",
+      "id": "66",
+      "message": "Self-reference cross",
+      "to": "David",
+      "type": "SOLID_CROSS"
+    },
+    {
+      "from": "Alice",
+      "id": "67",
+      "message": "SELF-REFERENCES WITH REVERSE ARROWS",
+      "placement": "OVER",
+      "to": "David",
+      "type": "NOTE"
+    },
+    {
+      "from": "Alice",
+      "id": "68",
+      "message": "Self-ref reverse solid top",
+      "to": "Alice",
+      "type": "SOLID_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "Bob",
+      "id": "69",
+      "message": "Self-ref reverse solid bottom",
+      "to": "Bob",
+      "type": "SOLID_ARROW_BOTTOM_REVERSE"
+    },
+    {
+      "from": "Charlie",
+      "id": "70",
+      "message": "Self-ref reverse stick top",
+      "to": "Charlie",
+      "type": "STICK_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "David",
+      "id": "71",
+      "message": "Self-ref reverse stick bottom",
+      "to": "David",
+      "type": "STICK_ARROW_BOTTOM_REVERSE"
+    },
+    {
+      "from": "Alice",
+      "id": "72",
+      "message": "SELF-REFERENCES BIDIRECTIONAL",
+      "placement": "OVER",
+      "to": "David",
+      "type": "NOTE"
+    },
+    {
+      "from": "Alice",
+      "id": "73",
+      "message": "Self-ref bidirectional solid",
+      "to": "Alice",
+      "type": "BIDIRECTIONAL_SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "74",
+      "message": "Self-ref bidirectional dotted",
+      "to": "Bob",
+      "type": "BIDIRECTIONAL_DOTTED"
+    },
+    {
+      "from": "Alice",
+      "id": "75",
+      "message": "MIXED COMPLEX SCENARIO",
+      "placement": "OVER",
+      "to": "David",
+      "type": "NOTE"
+    },
+    {
+      "from": "Alice",
+      "id": "76",
+      "message": "Regular message",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Bob",
+      "id": "77",
+      "message": "Central dual connection",
+      "to": "Charlie",
+      "type": "SOLID"
+    },
+    {
+      "from": "Charlie",
+      "id": "78",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Bob",
+      "id": "79",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "from": "Charlie",
+      "id": "80",
+      "message": "Dotted response",
+      "to": "David",
+      "type": "DOTTED"
+    },
+    {
+      "from": "David",
+      "id": "81",
+      "message": "Reverse arrow",
+      "to": "Alice",
+      "type": "SOLID_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "Alice",
+      "id": "82",
+      "message": "Bidirectional back",
+      "to": "Bob",
+      "type": "BIDIRECTIONAL_SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "83",
+      "message": "Cross message",
+      "to": "Charlie",
+      "type": "SOLID_CROSS"
+    },
+    {
+      "centralConnection": 60,
+      "from": "Charlie",
+      "id": "84",
+      "message": "Central reverse",
+      "to": "David",
+      "type": "SOLID"
+    },
+    {
+      "from": "Charlie",
+      "id": "85",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "David",
+      "id": "86",
+      "message": "Dotted with circle",
+      "to": "Alice",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Alice",
+      "id": "87",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    }
+  ]
+}

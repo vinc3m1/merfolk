@@ -1,0 +1,17 @@
+{
+  "description": "All accepted HTML line-break tag variants (`<br>`, `<br/>`, `<br />`, `<br />` with a tab) used interchangeably across participant aliases, messages, and notes, verifying each form wraps text identically.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-handle-different-line-breaks.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

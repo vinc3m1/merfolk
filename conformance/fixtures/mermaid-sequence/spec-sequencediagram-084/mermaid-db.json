@@ -1,0 +1,33 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "a",
+      "name": "a",
+      "properties": {
+        "class": "internal-service-actor",
+        "icon": "@clock"
+      },
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "b",
+      "name": "b",
+      "properties": {
+        "class": "external-service-actor",
+        "icon": "@computer"
+      },
+      "type": "participant"
+    },
+    {
+      "description": "Charlie",
+      "id": "c",
+      "name": "c",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": []
+}

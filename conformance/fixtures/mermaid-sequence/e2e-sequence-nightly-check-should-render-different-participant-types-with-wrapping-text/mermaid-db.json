@@ -1,0 +1,126 @@
+{
+  "actors": [
+    {
+      "description": "B",
+      "id": "B",
+      "name": "B",
+      "type": "boundary"
+    },
+    {
+      "description": "C",
+      "id": "C",
+      "name": "C",
+      "type": "control"
+    },
+    {
+      "description": "E",
+      "id": "E",
+      "name": "E",
+      "type": "entity"
+    },
+    {
+      "description": "DB",
+      "id": "DB",
+      "name": "DB",
+      "type": "database"
+    },
+    {
+      "description": "COL",
+      "id": "COL",
+      "name": "COL",
+      "type": "collections"
+    },
+    {
+      "description": "Q",
+      "id": "Q",
+      "name": "Q",
+      "type": "queue"
+    },
+    {
+      "description": "FE",
+      "id": "FE",
+      "name": "FE",
+      "type": "participant"
+    },
+    {
+      "description": "LongNameUser",
+      "id": "LongNameUser",
+      "name": "LongNameUser",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "FE",
+      "id": "0",
+      "message": "Another long message<br/>with explicit<br/>line breaks",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "from": "B",
+      "id": "1",
+      "message": "Response message that is also quite long and needs to wrap",
+      "to": "FE",
+      "type": "DOTTED"
+    },
+    {
+      "from": "FE",
+      "id": "2",
+      "message": "Process data",
+      "to": "C",
+      "type": "SOLID"
+    },
+    {
+      "from": "C",
+      "id": "3",
+      "message": "Validate",
+      "to": "E",
+      "type": "SOLID"
+    },
+    {
+      "from": "E",
+      "id": "4",
+      "message": "Validation result",
+      "to": "C",
+      "type": "DOTTED"
+    },
+    {
+      "from": "C",
+      "id": "5",
+      "message": "Save",
+      "to": "DB",
+      "type": "SOLID"
+    },
+    {
+      "from": "DB",
+      "id": "6",
+      "message": "Save result",
+      "to": "C",
+      "type": "DOTTED"
+    },
+    {
+      "from": "C",
+      "id": "7",
+      "message": "Log",
+      "to": "COL",
+      "type": "SOLID"
+    },
+    {
+      "from": "COL",
+      "id": "8",
+      "message": "Forward",
+      "to": "Q",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Q",
+      "id": "9",
+      "message": "Final response with confirmation of all actions taken",
+      "to": "LongNameUser",
+      "type": "DOTTED"
+    }
+  ]
+}

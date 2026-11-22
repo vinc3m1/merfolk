@@ -1,0 +1,17 @@
+{
+  "description": "Per-message `wrap:` prefix forcing a long message to wrap when sent from an `actor`-shaped participant to a database-shaped participant, alongside a short unwrapped message for contrast.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-wrapped-long-messages-from-actor-to-database.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

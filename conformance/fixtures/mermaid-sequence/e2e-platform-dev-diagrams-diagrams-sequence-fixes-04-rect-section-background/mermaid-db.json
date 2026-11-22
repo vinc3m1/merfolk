@@ -1,0 +1,108 @@
+{
+  "actors": [
+    {
+      "description": "User",
+      "id": "User",
+      "name": "User",
+      "type": "actor"
+    },
+    {
+      "description": "API",
+      "id": "API",
+      "name": "API",
+      "type": "participant"
+    },
+    {
+      "description": "Database",
+      "id": "DB",
+      "name": "DB",
+      "type": "database"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": "",
+      "type": "RECT_START"
+    },
+    {
+      "from": "User",
+      "id": "1",
+      "message": "inside a bare rect, theme default fill",
+      "to": "API",
+      "type": "SOLID"
+    },
+    {
+      "from": "API",
+      "id": "2",
+      "message": "query",
+      "to": "DB",
+      "type": "SOLID"
+    },
+    {
+      "id": "3",
+      "message": "",
+      "type": "RECT_END"
+    },
+    {
+      "from": "API",
+      "id": "4",
+      "message": "outside any rect",
+      "to": "User",
+      "type": "DOTTED"
+    },
+    {
+      "id": "5",
+      "message": "rgb(200, 230, 255)",
+      "type": "RECT_START"
+    },
+    {
+      "from": "User",
+      "id": "6",
+      "message": "inside a rect with an explicit colour",
+      "to": "API",
+      "type": "SOLID"
+    },
+    {
+      "id": "7",
+      "message": "",
+      "type": "RECT_END"
+    },
+    {
+      "id": "8",
+      "message": "",
+      "type": "RECT_START"
+    },
+    {
+      "from": "User",
+      "id": "9",
+      "message": "outer bare rect",
+      "to": "API",
+      "type": "SOLID"
+    },
+    {
+      "id": "10",
+      "message": "rgb(255, 230, 200)",
+      "type": "RECT_START"
+    },
+    {
+      "from": "API",
+      "id": "11",
+      "message": "nested rect with an explicit colour",
+      "to": "DB",
+      "type": "SOLID"
+    },
+    {
+      "id": "12",
+      "message": "",
+      "type": "RECT_END"
+    },
+    {
+      "id": "13",
+      "message": "",
+      "type": "RECT_END"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Alice",
+      "id": "0",
+      "message": "Hello Bob, how are you?",
+      "to": "Bob",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Bob",
+      "id": "1",
+      "message": "",
+      "type": "ACTIVE_START"
+    },
+    {
+      "from": "Bob",
+      "id": "2",
+      "message": "Hello Alice, I'm fine and  you?",
+      "to": "Alice",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Bob",
+      "id": "3",
+      "message": "",
+      "type": "ACTIVE_END"
+    }
+  ]
+}

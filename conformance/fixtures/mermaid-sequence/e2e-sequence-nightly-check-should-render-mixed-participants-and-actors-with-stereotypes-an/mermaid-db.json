@@ -1,0 +1,114 @@
+{
+  "actors": [
+    {
+      "description": "Mobile Client",
+      "id": "Client",
+      "name": "Client",
+      "type": "actor"
+    },
+    {
+      "description": "API Gateway",
+      "id": "Gateway",
+      "name": "Gateway",
+      "type": "boundary"
+    },
+    {
+      "description": "Order Service",
+      "id": "OrderSvc",
+      "name": "OrderSvc",
+      "type": "control"
+    },
+    {
+      "description": "Message Queue",
+      "id": "Queue",
+      "name": "Queue",
+      "type": "queue"
+    },
+    {
+      "description": "Order Database",
+      "id": "DB",
+      "name": "DB",
+      "type": "database"
+    },
+    {
+      "description": "Audit Logs",
+      "id": "Logs",
+      "name": "Logs",
+      "type": "collections"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Client",
+      "id": "0",
+      "message": "Place order",
+      "to": "Gateway",
+      "type": "SOLID"
+    },
+    {
+      "from": "Gateway",
+      "id": "1",
+      "message": "Validate order",
+      "to": "OrderSvc",
+      "type": "SOLID"
+    },
+    {
+      "from": "OrderSvc",
+      "id": "2",
+      "message": "Queue for processing  as well",
+      "to": "Queue",
+      "type": "SOLID"
+    },
+    {
+      "from": "OrderSvc",
+      "id": "3",
+      "message": "Save order",
+      "to": "DB",
+      "type": "SOLID"
+    },
+    {
+      "from": "OrderSvc",
+      "id": "4",
+      "message": "Log transaction",
+      "to": "Logs",
+      "type": "SOLID"
+    },
+    {
+      "from": "Queue",
+      "id": "5",
+      "message": "Processing started AS Well",
+      "to": "OrderSvc",
+      "type": "DOTTED"
+    },
+    {
+      "from": "DB",
+      "id": "6",
+      "message": "Order saved",
+      "to": "OrderSvc",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Logs",
+      "id": "7",
+      "message": "Logged",
+      "to": "OrderSvc",
+      "type": "DOTTED"
+    },
+    {
+      "from": "OrderSvc",
+      "id": "8",
+      "message": "Order confirmed",
+      "to": "Gateway",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Gateway",
+      "id": "9",
+      "message": "Confirmation",
+      "to": "Client",
+      "type": "DOTTED"
+    }
+  ]
+}

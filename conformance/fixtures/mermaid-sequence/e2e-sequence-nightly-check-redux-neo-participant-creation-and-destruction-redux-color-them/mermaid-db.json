@@ -1,0 +1,78 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "boundary"
+    },
+    {
+      "description": "Bob",
+      "destroyed": 5,
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    },
+    {
+      "created": 2,
+      "description": "Carl",
+      "destroyed": 4,
+      "id": "Carl",
+      "name": "Carl",
+      "type": "control"
+    },
+    {
+      "created": 3,
+      "description": "Donald",
+      "id": "D",
+      "name": "D",
+      "type": "actor"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Alice",
+      "id": "0",
+      "message": "Hello Bob, how are you?",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "1",
+      "message": "Fine, thank you. And you?",
+      "to": "Alice",
+      "type": "SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "2",
+      "message": "Hi Carl!",
+      "to": "Carl",
+      "type": "SOLID"
+    },
+    {
+      "from": "Carl",
+      "id": "3",
+      "message": "Hi!",
+      "to": "D",
+      "type": "SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "4",
+      "message": "We are too many",
+      "to": "Carl",
+      "type": "SOLID_CROSS"
+    },
+    {
+      "from": "Bob",
+      "id": "5",
+      "message": "I agree",
+      "to": "Alice",
+      "type": "SOLID"
+    }
+  ]
+}

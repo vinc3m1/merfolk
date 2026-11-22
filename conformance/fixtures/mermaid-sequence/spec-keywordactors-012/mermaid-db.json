@@ -1,0 +1,16 @@
+{
+  "actors": [
+    {
+      "description": "A",
+      "id": "A",
+      "links": {
+        "help": "https://example.com"
+      },
+      "name": "A",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": []
+}

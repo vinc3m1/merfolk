@@ -1,0 +1,86 @@
+{
+  "actors": [
+    {
+      "description": "User",
+      "id": "User",
+      "name": "User",
+      "type": "actor"
+    },
+    {
+      "description": "API",
+      "id": "API",
+      "name": "API",
+      "type": "participant"
+    },
+    {
+      "description": "Database",
+      "id": "DB",
+      "name": "DB",
+      "type": "database"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "User",
+      "id": "0",
+      "message": "Note over a single actor",
+      "placement": "OVER",
+      "to": "User",
+      "type": "NOTE"
+    },
+    {
+      "from": "User",
+      "id": "1",
+      "message": "request",
+      "to": "API",
+      "type": "SOLID"
+    },
+    {
+      "from": "API",
+      "id": "2",
+      "message": "Note to the right",
+      "placement": "RIGHTOF",
+      "to": "API",
+      "type": "NOTE"
+    },
+    {
+      "from": "API",
+      "id": "3",
+      "message": "query",
+      "to": "DB",
+      "type": "SOLID"
+    },
+    {
+      "from": "API",
+      "id": "4",
+      "message": "Note spanning two participants",
+      "placement": "OVER",
+      "to": "DB",
+      "type": "NOTE"
+    },
+    {
+      "from": "DB",
+      "id": "5",
+      "message": "rows",
+      "to": "API",
+      "type": "DOTTED"
+    },
+    {
+      "from": "User",
+      "id": "6",
+      "message": "Note to the left",
+      "placement": "LEFTOF",
+      "to": "User",
+      "type": "NOTE"
+    },
+    {
+      "from": "API",
+      "id": "7",
+      "message": "response",
+      "to": "User",
+      "type": "DOTTED"
+    }
+  ]
+}

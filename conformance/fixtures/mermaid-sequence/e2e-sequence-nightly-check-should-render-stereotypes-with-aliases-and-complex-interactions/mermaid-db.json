@@ -1,0 +1,177 @@
+{
+  "actors": [
+    {
+      "description": "Web Portal",
+      "id": "Web",
+      "name": "Web",
+      "type": "boundary"
+    },
+    {
+      "description": "Auth Service",
+      "id": "Auth",
+      "name": "Auth",
+      "type": "control"
+    },
+    {
+      "description": "User DB",
+      "id": "UserDB",
+      "name": "UserDB",
+      "type": "database"
+    },
+    {
+      "description": "Event Queue",
+      "id": "Queue",
+      "name": "Queue",
+      "type": "queue"
+    },
+    {
+      "description": "Audit Trail",
+      "id": "Audit",
+      "name": "Audit",
+      "type": "collections"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Web",
+      "id": "0",
+      "message": "Login request",
+      "to": "Auth",
+      "type": "SOLID"
+    },
+    {
+      "from": "Auth",
+      "id": "1",
+      "message": "",
+      "type": "ACTIVE_START"
+    },
+    {
+      "from": "Auth",
+      "id": "2",
+      "message": "Verify credentials",
+      "to": "UserDB",
+      "type": "SOLID"
+    },
+    {
+      "from": "UserDB",
+      "id": "3",
+      "message": "",
+      "type": "ACTIVE_START"
+    },
+    {
+      "from": "UserDB",
+      "id": "4",
+      "message": "User found",
+      "to": "Auth",
+      "type": "DOTTED"
+    },
+    {
+      "from": "UserDB",
+      "id": "5",
+      "message": "",
+      "type": "ACTIVE_END"
+    },
+    {
+      "id": "6",
+      "message": "Valid credentials",
+      "type": "ALT_START"
+    },
+    {
+      "from": "Auth",
+      "id": "7",
+      "message": "Publish login event",
+      "to": "Queue",
+      "type": "SOLID"
+    },
+    {
+      "from": "Auth",
+      "id": "8",
+      "message": "Log success",
+      "to": "Audit",
+      "type": "SOLID"
+    },
+    {
+      "id": "9",
+      "message": "Parallel processing",
+      "type": "PAR_START"
+    },
+    {
+      "from": "Queue",
+      "id": "10",
+      "message": "Event queued",
+      "to": "Auth",
+      "type": "DOTTED"
+    },
+    {
+      "id": "11",
+      "message": "",
+      "type": "PAR_AND"
+    },
+    {
+      "from": "Audit",
+      "id": "12",
+      "message": "Logged",
+      "to": "Auth",
+      "type": "DOTTED"
+    },
+    {
+      "id": "13",
+      "message": "",
+      "type": "PAR_END"
+    },
+    {
+      "from": "Auth",
+      "id": "14",
+      "message": "Success token",
+      "to": "Web",
+      "type": "DOTTED"
+    },
+    {
+      "id": "15",
+      "message": "Invalid credentials",
+      "type": "ALT_ELSE"
+    },
+    {
+      "from": "Auth",
+      "id": "16",
+      "message": "Log failure",
+      "to": "Audit",
+      "type": "SOLID"
+    },
+    {
+      "from": "Audit",
+      "id": "17",
+      "message": "Logged",
+      "to": "Auth",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Auth",
+      "id": "18",
+      "message": "Access denied",
+      "to": "Web",
+      "type": "DOTTED_CROSS"
+    },
+    {
+      "id": "19",
+      "message": "",
+      "type": "ALT_END"
+    },
+    {
+      "from": "Auth",
+      "id": "20",
+      "message": "",
+      "type": "ACTIVE_END"
+    },
+    {
+      "from": "Web",
+      "id": "21",
+      "message": "All interactions logged",
+      "placement": "OVER",
+      "to": "Audit",
+      "type": "NOTE"
+    }
+  ]
+}

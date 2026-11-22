@@ -1,0 +1,63 @@
+{
+  "actors": [
+    {
+      "description": "A",
+      "id": "A",
+      "name": "A",
+      "type": "actor"
+    },
+    {
+      "description": "B",
+      "id": "B",
+      "name": "B",
+      "type": "boundary"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": "Successful case",
+      "type": "ALT_START"
+    },
+    {
+      "from": "A",
+      "id": "1",
+      "message": "Request",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "from": "B",
+      "id": "2",
+      "message": "Success",
+      "to": "A",
+      "type": "DOTTED"
+    },
+    {
+      "id": "3",
+      "message": "Failure case",
+      "type": "ALT_ELSE"
+    },
+    {
+      "from": "A",
+      "id": "4",
+      "message": "Request",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "from": "B",
+      "id": "5",
+      "message": "Failure",
+      "to": "A",
+      "type": "DOTTED_CROSS"
+    },
+    {
+      "id": "6",
+      "message": "",
+      "type": "ALT_END"
+    }
+  ]
+}

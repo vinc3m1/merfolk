@@ -1,0 +1,9 @@
+{
+  "description": "A namespace that an edge crosses into gives up its title room when that is narrower and the diagram does not fit (compactSpacing).",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "adapt"
+  ]
+}

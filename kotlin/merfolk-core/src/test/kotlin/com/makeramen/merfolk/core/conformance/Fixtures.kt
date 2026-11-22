@@ -3,6 +3,7 @@ package com.makeramen.merfolk.core.conformance
 import com.makeramen.merfolk.core.AdaptationDecision
 import com.makeramen.merfolk.core.AdaptationReport
 import com.makeramen.merfolk.core.Diagnostic
+import com.makeramen.merfolk.core.DiagramModel
 import com.makeramen.merfolk.core.EdgeHead
 import com.makeramen.merfolk.core.LayoutPolicy
 import com.makeramen.merfolk.core.Viewport
@@ -532,12 +533,14 @@ internal object Fixtures {
     /**
      * `adapt.json`: for each case of `viewports.json`, in order, the planner's run on the lenient
      * model with the test measurer: the case as planned (its width class first), the adaptation
-     * report, the layout (as in `layout.json`) and the scene's reading order.
+     * report, the layout (as in `layout.json`) and the scene's reading order. Another family's
+     * model goes through `Merfolk(limits).scene` with the case, and its whole scene (as in
+     * `scene.json`) stands in for the layout.
      */
     private fun adaptJson(fixture: Fixture): JsonValue {
-        val parsed = parseSource(fixture).lenient.model as? FlowchartModel
-            ?: throw IllegalStateException("source.mmd has no flowchart model")
-        val model = withStyles(parsed, fixture)
+        val lenient = parseSource(fixture).lenient.model ?: throw IllegalStateException("source.mmd has no model")
+        if (lenient !is FlowchartModel) return familyAdaptJson(fixture, lenient)
+        val model = withStyles(lenient, fixture)
         return JsonArray(
             readViewports(fixture).map { case ->
                 val outcome = Planner(Theme.NEO_LITE).run(model, TestTextMeasurer(), viewport = case.viewport, policy = case.policy, prior = case.prior)
@@ -558,6 +561,26 @@ internal object Fixtures {
             },
         )
     }
+
+    /** [adaptJson] for a model of another family. */
+    private fun familyAdaptJson(fixture: Fixture, model: DiagramModel): JsonValue = JsonArray(
+        readViewports(fixture).map { case ->
+            val result = Merfolk(fixture.limits).scene(model, TestTextMeasurer(), viewport = case.viewport, policy = case.policy, prior = case.prior)
+            val scene = result.scene ?: throw IllegalStateException("no scene: ${result.diagnostics}")
+            JsonObject(
+                mapOf(
+                    "widthClass" to JsonString(case.viewport.widthClass.name),
+                    "minTextSize" to Json.decimal(case.viewport.minTextSize),
+                    "streaming" to JsonBool(case.viewport.streaming),
+                    "policy" to JsonString(policyName(case.policy)),
+                    "prior" to decisionJson(case.prior),
+                    "report" to reportJson(scene.report),
+                    "scene" to SceneJson.scene(scene),
+                    "reading" to JsonArray(scene.accessibilityOrder().map { JsonString(it.id) }),
+                ),
+            )
+        },
+    )
 
     private fun policyName(policy: LayoutPolicy): String = when (policy) {
         LayoutPolicy.ADAPTIVE -> "adaptive"

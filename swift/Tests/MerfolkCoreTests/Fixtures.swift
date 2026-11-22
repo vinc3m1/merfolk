@@ -537,11 +537,12 @@ enum Fixtures {
 
     /// `adapt.json`: for each case of `viewports.json`, in order, the planner's run on the lenient
     /// model with the test measurer: the case as planned (its width class first), the adaptation
-    /// report, the layout (as in `layout.json`) and the scene's reading order.
+    /// report, the layout (as in `layout.json`) and the scene's reading order. Another family's
+    /// model goes through `Merfolk(limits).scene` with the case, and its whole scene (as in
+    /// `scene.json`) stands in for the layout.
     private static func adaptJson(_ fixture: Fixture) throws -> JsonValue {
-        guard case .flowchart(let parsed) = try parseSource(fixture).lenient.model else {
-            throw JsonError("source.mmd has no flowchart model")
-        }
+        guard let lenient = try parseSource(fixture).lenient.model else { throw JsonError("source.mmd has no model") }
+        guard case .flowchart(let parsed) = lenient else { return try familyAdaptJson(fixture, lenient) }
         let model = try withStyles(parsed, fixture)
         return .array(try readViewports(fixture).map { c in
             let outcome = Planner(Theme.neoLite).run(model, TestTextMeasurer(), viewport: c.viewport, policy: c.policy, prior: c.prior)
@@ -555,6 +556,24 @@ enum Fixtures {
                 "prior": decisionJson(c.prior),
                 "report": try reportJson(planned.report),
                 "layout": try SceneJson.layout(planned),
+                "reading": .array(scene.accessibilityOrder().map { .string($0.id) }),
+            ])
+        })
+    }
+
+    /// `adaptJson` for a model of another family.
+    private static func familyAdaptJson(_ fixture: Fixture, _ model: DiagramModel) throws -> JsonValue {
+        .array(try readViewports(fixture).map { c in
+            let result = Merfolk(limits: fixture.limits).scene(model, TestTextMeasurer(), viewport: c.viewport, policy: c.policy, prior: c.prior)
+            guard let scene = result.scene else { throw JsonError("no scene: \(result.diagnostics)") }
+            return .object([
+                "widthClass": .string(c.viewport.widthClass.name),
+                "minTextSize": try Json.decimal(c.viewport.minTextSize),
+                "streaming": .bool(c.viewport.streaming),
+                "policy": .string(policyName(c.policy)),
+                "prior": decisionJson(c.prior),
+                "report": try reportJson(scene.report),
+                "scene": try SceneJson.scene(scene),
                 "reading": .array(scene.accessibilityOrder().map { .string($0.id) }),
             ])
         })

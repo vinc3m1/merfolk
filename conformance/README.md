@@ -35,6 +35,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-22T02:15-08:00 (edge data on any vertex of a statement, as Mermaid's grammar allows: parser choices 18 and 20, three `flowchart-parse` fixtures; both languages)
 - **Revised**: 2026-11-22T03:50-08:00 (diagram families: Mermaid's detectType picks the family; the `diagram-family` fixtures; per-family `model.json`, `stream.json` ids and `mermaidDb` hooks; the `mermaid-sequence`, `mermaid-state`, `mermaid-class` and `mermaid-er` corpora, pending with the category `unsupported-family`; the `maxMessages` and `maxMembers` limits; new statement kinds; both languages. See [the families design](../docs/design/2026-11-22-diagram-families.md))
 - **Revised**: 2026-11-22T04:57-08:00 (class diagrams: the class family parses, lays out and draws; its `model.json`, element ids and `mermaidDb` comparison; the `class-diagram` fixtures; 599 of 602 `mermaid-class` fixtures agree in both languages; both languages. See [the class diagrams design](../docs/design/2026-11-22-class-diagrams.md))
+- **Revised**: 2026-11-22T05:36-08:00 (the `adapt` stage runs other families' scenes; class phone-fit fixtures; both languages)
 
 ## Running
 
@@ -105,7 +106,7 @@ The viewport and the planner policy are not keys here but an input file of the `
 | `estimate.json` | `source.mmd` | `Merfolk.estimatedSize(source, width)` at two widths | both languages |
 | `mermaidDb` (no `mermaidDb.json`) | `source.mmd`, `mermaid-db.json` | the strict model against Mermaid's recorded database (see [the Mermaid oracle](#the-mermaid-oracle)); never regenerated | both languages |
 | `theme.json` | `overrides.json` | `ThemeResolver.resolve(dark, host, source)`: every resolved colour token, and the diagnostics | both languages |
-| `adapt.json` | `source.mmd`, `viewports.json` (and `styles.json`) | the planner on each viewport case, by width class: the adaptation report, the layout and the reading order | both languages |
+| `adapt.json` | `source.mmd`, `viewports.json` (and `styles.json`) | the planner on each viewport case, by width class: the adaptation report, the layout (another family's whole scene) and the reading order | both languages |
 
 A fixture may stop at any stage. A runner that meets a stage it does not support fails that fixture, so a language that is behind marks it with `pendingIn`.
 
@@ -193,9 +194,9 @@ Each step may add `"isFinal": true` (the default is false). No other keys are al
 
 #### `viewports.json` and `adapt.json`
 
-`viewports.json` is a non-empty array of cases, each what a view passes the planner: `{"width": points or null, "minTextSize": 11, "streaming": false, "policy": "adaptive" | "asAuthored", "prior": null | {"flipped": bool}}`, only `width` required (`null` is unbounded). The runner turns the width into its width class, as views do, and runs `Planner(Theme.NEO_LITE).run(model, TestTextMeasurer(), styles, viewport, policy, prior)` on the lenient model (`styles.json` as for layout), then builds the scene.
+`viewports.json` is a non-empty array of cases, each what a view passes the planner: `{"width": points or null, "minTextSize": 11, "streaming": false, "policy": "adaptive" | "asAuthored", "prior": null | {"flipped": bool}}`, only `width` required (`null` is unbounded). The runner turns the width into its width class, as views do, and runs `Planner(Theme.NEO_LITE).run(model, TestTextMeasurer(), styles, viewport, policy, prior)` on the lenient model (`styles.json` as for layout), then builds the scene. A model of another family goes through `Merfolk(limits).scene(model, TestTextMeasurer(), viewport, policy, prior)` instead, which fits it as that family's scene does.
 
-`adapt.json` has one entry per case, in order: `widthClass` (`w320`, or `unbounded`), `minTextSize`, `streaming`, `policy` and `prior` as planned; `report`, the whole adaptation report (`adaptations`, a list of `compactSpacing`, `wrapLabels`, `narrowNodes`, `flipDirection` in that order; `direction` drawn; `wrapWidth`, or `null` when neither `wrapLabels` nor `narrowNodes` is there; `wrappedLabels`; `fits`; `fitTextSize`; `measureRounds`; `layouts`; `decision`, `{"flipped"}`; `measurerFallback`); `layout`, in the form of `layout.json`; and `reading`, the scene's element ids in reading order. Decimals follow the geometry tolerance; the rest is exact. See [Phone fit](#phone-fit-the-adaptive-planners-tier-1) for what the planner does.
+`adapt.json` has one entry per case, in order: `widthClass` (`w320`, or `unbounded`), `minTextSize`, `streaming`, `policy` and `prior` as planned; `report`, the whole adaptation report (`adaptations`, a list of `compactSpacing`, `wrapLabels`, `narrowNodes`, `flipDirection` in that order; `direction` drawn; `wrapWidth`, or `null` when neither `wrapLabels` nor `narrowNodes` is there; `wrappedLabels`; `fits`; `fitTextSize`; `measureRounds`; `layouts`; `decision`, `{"flipped"}`; `measurerFallback`); `layout`, in the form of `layout.json` (for another family, `scene` in the form of `scene.json` instead, and the report's adaptations are that family's, such as a class diagram's `wrapParts`); and `reading`, the scene's element ids in reading order. Decimals follow the geometry tolerance; the rest is exact. See [Phone fit](#phone-fit-the-adaptive-planners-tier-1) for what the planner does.
 
 #### `overrides.json` and `theme.json`
 
@@ -548,7 +549,7 @@ The session is `StreamingSession.kt` / `StreamingSession.swift` (preview tier); 
 
 ## Class diagrams
 
-The class family is `ClassLexer`, `ClassParser`, `ClassText`, `ClassEntityText`, `ClassModel` and `ClassScene` in each language, a port of Mermaid 12.2.0's `classDiagram.jison` and `classDb.ts` drawn after Pele's class renderer; the [class diagrams design](../docs/design/2026-11-22-class-diagrams.md) says what was decided and why. Its fixtures are `fixtures/class-diagram/` (hand-written, 26) and `fixtures/mermaid-class/` (harvested, 602).
+The class family is `ClassLexer`, `ClassParser`, `ClassText`, `ClassEntityText`, `ClassModel` and `ClassScene` in each language, a port of Mermaid 12.2.0's `classDiagram.jison` and `classDb.ts` drawn after Pele's class renderer; the [class diagrams design](../docs/design/2026-11-22-class-diagrams.md) says what was decided and why. Its fixtures are `fixtures/class-diagram/` (hand-written, 34) and `fixtures/mermaid-class/` (harvested, 602).
 
 **`model.json`** for a class diagram is `{"type": "class", "direction", "classes", "relations"}` and, when there are any, `notes`, `namespaces`, `interfaces`, `classDefs`, `accTitle`, `accDescr`, `title` (the frontmatter's) and `config` (`hideEmptyMembersBox`, `hierarchicalNamespaces`, `nodeSpacing`, `rankSpacing`, each only when not the default):
 
@@ -557,6 +558,8 @@ The class family is `ClassLexer`, `ClassParser`, `ClassText`, `ClassEntityText`,
 - each note: `id` (`note<n>`), `text`, `range`, and `for` (the class as written) and `parent` when set; each namespace: `id` (its dotted name), `label`, `explicit`, `classes`, `range`, and `parent`, `notes`, `children` when set; each interface: `id` (`interface<n>`), `label`, `classId`, `range`.
 
 Statement kinds: `header`; `declaration` for `class X` (with its body, one statement to the `}`), a member line `X : +field`, an annotation statement and a bare class name; `graph` for a relation; `subgraph` for `namespace X {`, `end` for its `}`; `note`; `style` for `classDef`, `style` and `cssClass`; `click` for `click`, `link` and `callback`; `direction`; `accessibility`; `skipped`. A statement is complete only when the source holds its line break (not the `\n` Mermaid appends).
+
+**Phone fit**: the `phone-fit-*` fixtures run the class scene's fitting through the `adapt` stage at 320 points under `adaptive`: turned to run down (`phone-fit-flip`), parts in rows (`phone-fit-wrap-parts`), a crossed namespace's title room given up (`phone-fit-compact-spacing`), and the turn held while streaming with a prior `flipped` decision, then decided afresh by the final update (`phone-fit-stream-holds-turn`).
 
 **Elements** (`stream.json` ids and the scene's element table): classes, notes (`note:note<n>`), interfaces (`interface:interface<n>`); then each note's link to its class (`link:note<n>`, when the class exists) and the relations; then the namespaces drawn (`cluster:` + id; with `hierarchicalNamespaces: false` only the declared ones).
 

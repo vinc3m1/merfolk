@@ -15,8 +15,8 @@ android {
     defaultConfig {
         minSdk = 24
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        // Apps need compileSdk 37 (androidx.core and Compose need it too), not this module's 37.1.
-        aarMetadata { minCompileSdk = 37 }
+        // Apps need compileSdk 35 (as androidx.core and Compose do), not this module's 37.1.
+        aarMetadata { minCompileSdk = 35 }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11

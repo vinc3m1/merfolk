@@ -4,6 +4,7 @@ How to cut a release later. Nothing has been released yet.
 
 - **Date**: 2026-11-21T19:10-08:00 (first version: publishing set up, no release)
 - **Revised**: 2026-11-21T20:08-08:00 (Dokka for merfolk-core's javadoc jar; Kotlin 2.1 floor)
+- **Revised**: 2026-11-21T20:53-08:00 (Android floor: compileSdk 35 and AGP 8.6, androidx.core 1.16 and Compose 1.11)
 
 One version number covers both languages: the Maven version of the Kotlin modules and the git tag that SwiftPM reads are the same.
 
@@ -17,6 +18,8 @@ One version number covers both languages: the Maven version of the Kotlin module
 The version is set once, in `kotlin/gradle.properties` (`version=`). Every javadoc jar holds Dokka HTML: `merfolk-core`'s from the Dokka Gradle plugin (`./gradlew :merfolk-core:dokkaGeneratePublicationHtml` writes the same pages to `kotlin/merfolk-core/build/dokka/html` to read locally), the AARs' from the Android Gradle plugin.
 
 The published modules compile at Kotlin language and API version 2.1 and depend on that standard library (`kotlin-floor` in `kotlin/gradle/libs.versions.toml`), so apps on Kotlin 2.1 or newer can use them; the build itself uses the newest Kotlin. Raise the floor only on purpose, and note it in the CHANGELOG.
+
+The Android floor works the same way. The AARs declare `minCompileSdk` 35, and they depend on androidx.core 1.16.0 (core-ktx) and the Compose BOM 2026.06.01 (Compose 1.11.4): the newest that apps on `compileSdk` 35 and Android Gradle plugin 8.6 can use. Every AAR on the published modules' runtime classpath asks for `compileSdk` 35 at most and AGP 8.6 at most (read from their AAR metadata on 2026-11-21; androidx.core 1.17 asks for 36, Compose 1.12 for 37 and AGP 9.1). No AGP 8 app has been built against merfolk yet. The build itself compiles against the newest SDK (37.1).
 
 ## One-time setup
 

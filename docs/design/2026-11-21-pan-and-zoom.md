@@ -3,6 +3,7 @@
 - **Status**: Accepted (owner decisions below)
 - **Date**: 2026-11-21T19:19-08:00, aligned with Android 2026-11-21T19:52-08:00
 - **Revised**: 2026-11-21T20:14-08:00 (owner decisions: the largest zoom is 4, a zoomed diagram pans vertically, a chart opens on its first node; integrated with Android's pan and zoom)
+- **Revised**: 2026-11-21T21:39-08:00 (zoom from code: SwiftUI's `MermaidViewportState`, UIKit snapshots; the shared rules are in "Zoom from code" in the Android README)
 - **Builds on**: [native architecture](2026-11-16-native-architecture.md), section 8 (host view API, "Sizing") and section 9 (zoom is a view transform, never a re-layout)
 
 **The rules are in one place:** the "Pan and zoom" section of [`kotlin/merfolk-android/README.md`](../../kotlin/merfolk-android/README.md#pan-and-zoom), written for the Android and iOS views alike (it lands with the Android pan and zoom work). This doc covers only the iOS names, how iOS builds those rules, and the few places where iOS differs on purpose.
@@ -18,7 +19,19 @@
 
 - 11 pt is the smallest size Apple's interface guidelines use for body text, as 11 sp is Material's. It scales with Dynamic Type like the labels, so the readable floor is `11 / 14 = 0.786` of the natural size with the default 14 pt labels.
 - `onViewportChange` (SwiftUI: `.onMermaidViewportChange`) reports the scale and the visible part of the diagram after it settles. It is delivered on the next turn of the main run loop, never from inside layout or a SwiftUI view update, so a host may change state in it. Several settles in one turn report once, with the latest viewport.
-- `setZoomScale(_:animated:)` and `resetZoom(animated:)` zoom from code. The double-tap step (1.2), the zoom action step (1.5) and the default largest zoom (4) are constants on `MermaidZoomLevels`, the same numbers as on Android.
+- `setZoomScale(_:animated:)` and `resetZoom(animated:)` zoom from code; before a diagram is on screen, `setZoomScale` waits for one. `isTransformed` says whether a gesture or a call moved it. `viewportSnapshot` and `restoreViewport(_:)` keep the zoom across a scene restore (the scale and the diagram point at the centre, `Codable`). The double-tap step (1.2), the zoom action step (1.5) and the default largest zoom (4) are constants on `MermaidZoomLevels`, the same numbers as on Android.
+
+- **SwiftUI** has `MermaidViewportState`, an `ObservableObject` (iOS 16 has no `@Observable`) passed as `MermaidView(source, viewport:)`, the counterpart of Compose's `rememberMermaidViewportState()`. It publishes `viewport` (with `scale` and `isTransformed` read from it) each time the diagram settles, and has `resetZoom(animated:)`, `zoom(to:animated:)`, `snapshot`, `init(restoring:)` and `restore(_:)`. It is a class rather than a binding to a struct (as `ScrollPosition` is) because the view, not the host, moves the zoom on every gesture: a binding would write back into the host's state from inside gestures and view updates. SwiftUI keeps a view across rotation, so there is nothing to save there; for a scene restored after the app was killed, save `snapshot` in `@SceneStorage`.
+
+```swift
+@StateObject private var viewport = MermaidViewportState()
+@SceneStorage("diagram.zoom") private var savedZoom: Data?
+
+MermaidView(source, viewport: viewport)
+    .onAppear { if let data = savedZoom, let s = try? JSONDecoder().decode(MermaidViewportSnapshot.self, from: data) { viewport.restore(s) } }
+    .onMermaidViewportChange { _ in savedZoom = try? JSONEncoder().encode(viewport.snapshot) }
+Button("Reset zoom") { viewport.resetZoom(animated: true) }.disabled(!viewport.isTransformed)
+```
 
 ## How iOS builds the rules
 

@@ -60,10 +60,46 @@ top-down tree at its root.
 view size, rotation) re-places the initial fit. After a gesture, the zoom and pan are kept, clamped
 to the new bounds. A source that does not start with the previous source (a recycled list row, a
 different chart) resets to the initial fit; streaming text that only grows does not. The Compose
-`Mermaid(state)` overload has no source: wrap it in `key()` to reset.
-`MermaidView.resetZoom()` returns to the initial fit at any time. Compose has no such call: hoist
-`rememberMermaidState()` and change a `key()` around `Mermaid(state)`, which resets the transform
-without a new render.
+`Mermaid(state)` overload has no source: call `resetZoom()` on its viewport state, or with the
+default state wrap it in `key()`, to reset. A failed render that keeps the last good diagram keeps
+the transform too.
+
+### Zoom from code
+
+Decided 2026-11-21. All four views read and set the transform from code, never with a re-layout:
+
+| | Android View | Compose | UIKit | SwiftUI |
+|---|---|---|---|---|
+| Holder | the view | `rememberMermaidViewportState()`, passed as `Mermaid(viewportState = …)` | the view | `MermaidViewportState` (`ObservableObject`), passed as `MermaidView(source, viewport: …)` |
+| Reset | `resetZoom()` | `resetZoom()` | `resetZoom(animated:)` | `resetZoom(animated:)` |
+| Zoom | (gestures only) | `zoomTo(scale)`, `animateZoomTo(scale)` | `setZoomScale(_:animated:)` | `zoom(to:animated:)` |
+| Read | `diagramFit()` | `scale`, `offset`, `minScale`, `maxScale`, `isTransformed` | `zoomScale`, `viewport`, `isTransformed` | `viewport`, `scale`, `isTransformed` (published) |
+| Keep across recreation | not saved | saved by `rememberSaveable` | `viewportSnapshot`, `restoreViewport(_:)` | `snapshot`, `init(restoring:)`, `restore(_:)` (`Codable`, for `@SceneStorage`) |
+
+- **Scale** is relative to the natural size (1 = one diagram point per dp or pt), the same number
+  as the pinch range. A zoom from code goes about the centre of the view and is clamped to the
+  pinch range, [min(fit, base), max(`maxZoom`, base)]; with gestures off the range is just the base
+  zoom, so it does nothing. `resetZoom` always returns to the initial fit.
+- **Before the diagram is laid out**, a zoom (and a restore) waits and is applied, without
+  animation, once it is. A source that does not continue the last drops what is waiting.
+- **What is saved** is the zoom and the diagram point at the centre of the view, nothing at the
+  initial fit. Restoring puts that point back in the middle, clamped to the new view's edges and
+  zoom range, so a rotated screen shows the same part of the diagram. Until the next gesture or
+  call, every change of size or diagram puts the restored transform back (as the initial fit is put
+  back before the first gesture): the view can still change size after the first layout. A restore
+  that lands on the initial fit leaves the view untransformed.
+- **`isTransformed`** is true once a gesture or a call moved the diagram, until `resetZoom` or a new
+  source (on iOS also a new `fit` or turning zoom off, which return to the initial fit there).
+- **Default unchanged.** With no holder passed, Compose and SwiftUI keep their own, not saved,
+  exactly as before.
+- **When it is reported.** Compose's state is snapshot state, updated on every frame of a gesture
+  (read it in a lambda or `derivedStateOf` to recompose less). SwiftUI's state is published when
+  the diagram settles (as `onMermaidViewportChange`), never during a gesture, so a host view that
+  shows it is not redrawn on every frame.
+- **Moving the holder.** A hoisted Compose state outlives its `Mermaid()`: a row that leaves a
+  `LazyColumn` and comes back keeps its zoom. The SwiftUI state does the same for a view SwiftUI
+  makes again, when the new view's source continues the old one's. One holder belongs to one view
+  at a time.
 
 ### Gestures
 
@@ -110,6 +146,7 @@ without a new render.
 - Compose has no hook for screen-reader focus, so focusing a sliver element does not pan it into
   view there; the scroll actions do.
 - Quick scale (double tap and drag) is View-only; Compose's `detectTapGestures` has no equivalent.
-- The transform is not saved across activity recreation.
+- `MermaidView` does not save the transform across activity recreation; Compose's
+  `rememberMermaidViewportState()` does.
 - The accessibility strings (the Zoom in and Zoom out action names, element descriptions and the
   summary) are English only for now, in both views and on iOS.

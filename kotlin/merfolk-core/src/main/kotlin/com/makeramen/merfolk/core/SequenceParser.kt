@@ -436,7 +436,7 @@ internal class SequenceParser(private val ctx: ParseContext) {
         // `.` does not match a line terminator, so the pattern fails on one.
         var lineTerminator = false
         for (c in str) {
-            if (c == ' ' || c == ' ' || c == '\r' || c == '\n') lineTerminator = true
+            if (c == '\u2028' || c == '\u2029' || c == '\r' || c == '\n') lineTerminator = true
         }
         if (lineTerminator) {
             color = "transparent"
@@ -702,7 +702,7 @@ internal class SequenceParser(private val ctx: ParseContext) {
 
     /** The text as Mermaid's sanitizeText leaves it (DOMPurify escapes `&`), then `&equals;` and `&amp;` put back for links. */
     private fun menuText(s: String, link: Boolean): String {
-        if (link) return s.replace("&equals;", "=")
+        if (link) return s.replace("&equals;", "=").replace("&amp;", "&")
         return s.replace("&", "&amp;")
     }
 

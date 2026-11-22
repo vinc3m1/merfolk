@@ -191,9 +191,9 @@ internal object SequenceTranscript {
 
     /** The arrow a row shows: dashed kinds `⇢`, the rest `→`; both ways `↔`. */
     private fun arrow(k: SequenceEventKind): String = when {
-        SequenceKinds.isBidirectional(k) -> "↔"
-        SequenceKinds.isDotted(k) -> "⇢"
-        else -> "→"
+        SequenceKinds.isBidirectional(k) -> "\u2194"
+        SequenceKinds.isDotted(k) -> "\u21E2"
+        else -> "\u2192"
     }
 
     private fun name(model: SequenceModel, id: String?): String {

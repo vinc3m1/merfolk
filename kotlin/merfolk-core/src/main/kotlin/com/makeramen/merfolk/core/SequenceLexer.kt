@@ -569,8 +569,8 @@ internal class SequenceLexer(private val text: String) {
         )
 
         /** Placeholders for an entity's `#` and `;`: neither white space, nor a word character, nor in any rule's class. */
-        private const val ENTITY_START = 'ﬂ'
-        private const val ENTITY_END = 'ß'
+        private const val ENTITY_START = '\uFB02'
+        private const val ENTITY_END = '\u00DF'
 
         /**
          * [text] with each `#\w+;` (Mermaid's encodeEntities pattern, found left to right without

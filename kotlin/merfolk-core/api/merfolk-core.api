@@ -555,7 +555,9 @@ public final class com/makeramen/merfolk/core/NodeAsset {
 }
 
 public final class com/makeramen/merfolk/core/NodeGeometry {
-	public fun <init> (Ljava/util/List;Ljava/util/List;DDZDD)V
+	public fun <init> (Ljava/util/List;Ljava/util/List;DDZDDZ)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/util/List;DDZDDZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getHitBox ()Z
 	public final fun getLabelX ()D
 	public final fun getLabelY ()D
 	public final fun getOutline ()Ljava/util/List;

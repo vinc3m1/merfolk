@@ -2,9 +2,7 @@
   "description": "A second block with the same id adds its nodes to the first cluster; the first title and direction stay. A block nested in one with its own id is the same cluster.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

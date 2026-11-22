@@ -210,10 +210,8 @@ enum PipelineCheck {
         for d in result.diagnostics where d.code == .internalError {
             throw finding("scene: internal error: \(d.message)", source)
         }
-        if result.scene != nil {
-            if !result.diagnostics.isEmpty { throw finding("scene: diagnostics \(result.diagnostics) with a scene", source) }
-            for d in result.diagnostics { try checkRange(source, source.utf16.count, d.range, "scene: diagnostic \(d.code)") }
-        }
+        // A scene comes with no diagnostics.
+        if result.scene != nil && !result.diagnostics.isEmpty { throw finding("scene: diagnostics \(result.diagnostics) with a scene", source) }
         guard let scene = result.scene else {
             // A diagram too large to lay out is an MF3006 error, not a finding.
             guard result.diagnostics.count == 1, let d = result.diagnostics.first, d.code == .tooLargeToLayOut else {
@@ -231,15 +229,35 @@ enum PipelineCheck {
         for el in scene.elements where !ids.insert(el.id).inserted {
             throw finding("scene: duplicate element id \(el.id)", source)
         }
-        // Edges to or from a cluster are not drawn yet.
-        var clusterIds = Set<[UInt16]>()
-        for c in flowchart.clusters { clusterIds.insert(Array(c.id.utf16)) }
-        var drawnEdges = 0
-        for e in flowchart.edges where !clusterIds.contains(Array(e.from.utf16)) && !clusterIds.contains(Array(e.to.utf16)) {
-            drawnEdges += 1
+        // One element per node, edge and cluster, in that order. Element ids are compared by UTF-16
+        // code units, as Kotlin compares them.
+        var expectedIds: [[UInt16]] = []
+        for n in flowchart.nodes { expectedIds.append(Array(n.elementId.utf16)) }
+        for e in flowchart.edges { expectedIds.append(Array(e.elementId.utf16)) }
+        for c in flowchart.clusters { expectedIds.append(Array(c.elementId.utf16)) }
+        if scene.elements.map({ Array($0.id.utf16) }) != expectedIds {
+            throw finding(
+                "scene: elements \(scene.elements.count) for \(flowchart.nodes.count) nodes, \(flowchart.edges.count) edges and \(flowchart.clusters.count) clusters",
+                source
+            )
         }
-        if scene.elements.count != flowchart.nodes.count + drawnEdges {
-            throw finding("scene: \(scene.elements.count) elements for \(flowchart.nodes.count) nodes and \(drawnEdges) edges between nodes", source)
+        // Reading positions are 0 until the table's size, each once.
+        if scene.elements.map(\.accessibilityOrder).sorted() != Array(scene.elements.indices) {
+            throw finding("scene: reading positions are not a permutation", source)
+        }
+        // Every node and cluster lies inside the cluster it is in.
+        var boxes: [[UInt16]: Box] = [:]
+        for el in scene.elements { boxes[Array(el.id.utf16)] = el.bounds }
+        for el in scene.elements {
+            guard let parent = el.parent else { continue }
+            guard let outer = boxes[Array(parent.utf16)] else { throw finding("scene: \(el.id) has an unknown parent \(parent)", source) }
+            let b = el.bounds
+            let eps = 1e-6
+            if b.x < outer.x - eps || b.y < outer.y - eps || b.x + b.width > outer.x + outer.width + eps
+                || b.y + b.height > outer.y + outer.height + eps
+            {
+                throw finding("scene: \(el.id) is outside its cluster \(parent)", source)
+            }
         }
         for op in scene.ops {
             guard case .group(let group) = op else { throw finding("scene: top-level op is not a group", source) }
@@ -313,6 +331,13 @@ enum PipelineCheck {
                 for c in p.commands {
                     switch c {
                     case .moveTo(let x, let y), .lineTo(let x, let y):
+                        try num(x, "path x")
+                        try num(y, "path y")
+                    case .cubicTo(let x1, let y1, let x2, let y2, let x, let y):
+                        try num(x1, "path x")
+                        try num(y1, "path y")
+                        try num(x2, "path x")
+                        try num(y2, "path y")
                         try num(x, "path x")
                         try num(y, "path y")
                     case .close:

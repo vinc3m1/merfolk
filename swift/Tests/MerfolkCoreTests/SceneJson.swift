@@ -17,8 +17,20 @@ enum SceneJson {
                     "centerY": try Json.decimal(n.centerY),
                     "width": try Json.decimal(n.width),
                     "height": try Json.decimal(n.height),
-                    "rank": Json.integer(n.rank),
-                    "order": Json.integer(n.order),
+                ])
+            )
+        }
+        var clusters: [JsonValue] = []
+        for j in model.clusters.indices {
+            let c = layout.clusters[j]
+            clusters.append(
+                .object([
+                    "id": .string(model.clusters[j].elementId),
+                    "box": try box(c.box),
+                    "titleX": try Json.decimal(c.titleX),
+                    "titleY": try Json.decimal(c.titleY),
+                    "titleOverEdges": .bool(c.titleOverEdges),
+                    "direction": .string(c.direction.rawValue),
                 ])
             )
         }
@@ -28,8 +40,11 @@ enum SceneJson {
             edges.append(
                 .object([
                     "id": .string(model.edges[e].elementId),
-                    "reversed": .bool(edge.reversed),
                     "points": try points(edge.points),
+                    "axes": .array(edge.axes.map { Json.integer($0) }),
+                    "sides": .array([Json.integer(edge.startSide), Json.integer(edge.endSide)]),
+                    "loop": edge.loop < 0 ? .null : Json.integer(edge.loop),
+                    "loopSideways": .bool(edge.loopSideways),
                     "label": try edge.label.map { try box($0) } ?? .null,
                 ])
             )
@@ -38,6 +53,7 @@ enum SceneJson {
             "width": try Json.decimal(layout.width),
             "height": try Json.decimal(layout.height),
             "nodes": .array(nodes),
+            "clusters": .array(clusters),
             "edges": .array(edges),
         ])
     }
@@ -52,7 +68,7 @@ enum SceneJson {
                 try scene.elements.map { el in
                     .object([
                         "id": .string(el.id),
-                        "kind": .string(el.kind == .node ? "node" : "edge"),
+                        "kind": .string(kind(el.kind)),
                         "bounds": try box(el.bounds),
                         "hitShape": try hitShape(el.hitShape),
                         "labelBounds": try el.labelBounds.map { try box($0) } ?? .null,
@@ -68,6 +84,14 @@ enum SceneJson {
                 "measurerFallback": .bool(scene.report.measurerFallback),
             ]),
         ])
+    }
+
+    private static func kind(_ k: ElementKind) -> String {
+        switch k {
+        case .node: "node"
+        case .edge: "edge"
+        case .cluster: "cluster"
+        }
     }
 
     private static func palette(_ p: Palette) -> JsonValue {
@@ -152,6 +176,16 @@ enum SceneJson {
         switch c {
         case .moveTo(let x, let y): .object(["cmd": .string("M"), "x": try Json.decimal(x), "y": try Json.decimal(y)])
         case .lineTo(let x, let y): .object(["cmd": .string("L"), "x": try Json.decimal(x), "y": try Json.decimal(y)])
+        case .cubicTo(let x1, let y1, let x2, let y2, let x, let y):
+            .object([
+                "cmd": .string("C"),
+                "x1": try Json.decimal(x1),
+                "y1": try Json.decimal(y1),
+                "x2": try Json.decimal(x2),
+                "y2": try Json.decimal(y2),
+                "x": try Json.decimal(x),
+                "y": try Json.decimal(y),
+            ])
         case .close: .object(["cmd": .string("Z")])
         }
     }

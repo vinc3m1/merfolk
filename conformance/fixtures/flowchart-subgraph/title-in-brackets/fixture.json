@@ -2,9 +2,7 @@
   "description": "An id with a title in brackets, plain or quoted, with or without a space before the bracket; <br> in a title is a line break.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

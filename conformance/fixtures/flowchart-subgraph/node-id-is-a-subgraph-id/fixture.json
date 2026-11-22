@@ -2,9 +2,7 @@
   "description": "A node and a subgraph with the same id: the cluster replaces the node (its label is not used), and edges to the id go to the cluster.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

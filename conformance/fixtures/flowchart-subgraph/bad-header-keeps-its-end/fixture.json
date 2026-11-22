@@ -2,9 +2,7 @@
   "description": "A bad subgraph line is skipped but still pairs with its end, so the end does not close the subgraph around it; the nodes inside go to the enclosing subgraph.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "reject",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

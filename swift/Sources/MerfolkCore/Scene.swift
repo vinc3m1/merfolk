@@ -21,6 +21,8 @@ package struct Stroke: Hashable, Sendable {
 package enum PathCommand: Hashable, Sendable {
     case moveTo(x: Double, y: Double)
     case lineTo(x: Double, y: Double)
+    /// A cubic Bézier curve from the current point to (`x`, `y`), with control points 1 and 2.
+    case cubicTo(x1: Double, y1: Double, x2: Double, y2: Double, x: Double, y: Double)
     case close
 }
 
@@ -141,6 +143,7 @@ package enum DrawOp: Hashable, Sendable {
 package enum ElementKind: Hashable, Sendable {
     case node
     case edge
+    case cluster
 }
 
 /// The area that counts as the element for taps.
@@ -198,8 +201,9 @@ package enum HitShape: Hashable, Sendable {
 /// One row of the element table.
 ///
 /// `bounds` is the element's drawn extent, without shadow. `labelBounds` is an edge's label box, hit
-/// before the edge line; nil for nodes and unlabelled edges. `accessibilityOrder` is the reading
-/// position, 0 first. `parent` is the containing element's id (a cluster, later); nil in milestone 1.
+/// before the edge line; nil for nodes, clusters and unlabelled edges. `accessibilityOrder` is the
+/// reading position, 0 first. `parent` is the id of the cluster a node or cluster is directly in; nil
+/// at the top level and for edges.
 package struct SceneElement: Hashable, Sendable {
     package let id: String
     package let kind: ElementKind
@@ -234,9 +238,10 @@ package struct Scene: Hashable, Sendable {
     package let height: Double
     package let light: Palette
     package let dark: Palette
-    /// Groups in draw order: edge lines, then edge labels, then nodes.
+    /// Groups in draw order: clusters (outer before inner), then edge lines, then cluster titles that
+    /// an edge runs through, then edge labels, then nodes.
     package let ops: [DrawOp]
-    /// Nodes in model order, then edges in model order.
+    /// Nodes in model order, then edges in model order, then clusters in model order.
     package let elements: [SceneElement]
     package let report: AdaptationReport
 

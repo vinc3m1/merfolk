@@ -269,4 +269,21 @@ class PlannerAdaptTest {
         // No break widths are asked for when nothing can adapt.
         assertTrue(authored.labels.requests.none { it.reportBreaks })
     }
+
+    @Test
+    fun familiesWithoutATranscriptDrawItAdaptive() {
+        val sources = listOf(
+            wide,
+            "stateDiagram-v2\n  direction LR\n  [*] --> Writing --> Reviewing --> Merging --> Releasing --> Shipping --> [*]\n",
+        )
+        for (source in sources) {
+            val model = assertNotNull(Merfolk().parse(source).model)
+            val adaptive = assertNotNull(Merfolk().scene(model, TestTextMeasurer(), viewport = phone, policy = LayoutPolicy.ADAPTIVE).scene)
+            val transcript = assertNotNull(Merfolk().scene(model, TestTextMeasurer(), viewport = phone, policy = LayoutPolicy.TRANSCRIPT).scene)
+            assertEquals(LayoutPolicy.ADAPTIVE, transcript.report.policy, source)
+            assertEquals(adaptive.report.adaptations, transcript.report.adaptations, source)
+            assertEquals(adaptive.width, transcript.width, source)
+            assertEquals(EstimatedSize.of(model, phone, LayoutPolicy.ADAPTIVE).width, EstimatedSize.of(model, phone, LayoutPolicy.TRANSCRIPT).width, source)
+        }
+    }
 }

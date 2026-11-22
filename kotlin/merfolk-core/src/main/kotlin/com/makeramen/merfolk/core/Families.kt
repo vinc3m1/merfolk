@@ -44,24 +44,25 @@ internal object Families {
         policy: LayoutPolicy,
         prior: AdaptationDecision?,
     ): SceneResult = when (model) {
-        // Flowcharts have no transcript: they draw adaptive.
-        is FlowchartModel -> flowchartScene(
-            model, measurer, theme, control, viewport, if (policy == LayoutPolicy.TRANSCRIPT) LayoutPolicy.ADAPTIVE else policy, prior,
-        )
+        is FlowchartModel -> flowchartScene(model, measurer, theme, control, viewport, noTranscript(policy), prior)
         is SequenceModel -> SequenceFamily.scene(model, measurer, theme, control, viewport, policy, prior)
-        is StateModel -> StateFamily.scene(model, measurer, theme, control, viewport, policy, prior)
-        is ClassModel -> ClassFamily.scene(model, measurer, theme, control, viewport, policy, prior)
-        is ErModel -> ErFamily.scene(model, measurer, theme, control, viewport, policy, prior)
+        is StateModel -> StateFamily.scene(model, measurer, theme, control, viewport, noTranscript(policy), prior)
+        is ClassModel -> ClassFamily.scene(model, measurer, theme, control, viewport, noTranscript(policy), prior)
+        is ErModel -> ErFamily.scene(model, measurer, theme, control, viewport, noTranscript(policy), prior)
     }
 
     /** The size guess for [model] laid out for [viewport] under [policy], before it is fitted to a width. */
     fun estimate(model: DiagramModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = when (model) {
-        is FlowchartModel -> EstimatedSize.ofFlowchart(model, viewport, policy)
+        is FlowchartModel -> EstimatedSize.ofFlowchart(model, viewport, noTranscript(policy))
         is SequenceModel -> SequenceFamily.estimate(model, viewport, policy)
-        is StateModel -> StateFamily.estimate(model, viewport, policy)
-        is ClassModel -> ClassFamily.estimate(model, viewport, policy)
-        is ErModel -> ErFamily.estimate(model, viewport, policy)
+        is StateModel -> StateFamily.estimate(model, viewport, noTranscript(policy))
+        is ClassModel -> ClassFamily.estimate(model, viewport, noTranscript(policy))
+        is ErModel -> ErFamily.estimate(model, viewport, noTranscript(policy))
     }
+
+    /** Only sequence diagrams have a transcript: the other families draw [LayoutPolicy.TRANSCRIPT] as [LayoutPolicy.ADAPTIVE]. */
+    private fun noTranscript(policy: LayoutPolicy): LayoutPolicy =
+        if (policy == LayoutPolicy.TRANSCRIPT) LayoutPolicy.ADAPTIVE else policy
 
     /**
      * [model] drawn in [direction] instead of its own, for the streaming session's direction hold.

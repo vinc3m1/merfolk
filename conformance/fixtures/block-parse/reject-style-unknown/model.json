@@ -85,7 +85,7 @@
       }
     },
     {
-      "complete": false,
+      "complete": true,
       "kind": "graph",
       "range": {
         "end": 34,

@@ -132,7 +132,17 @@
     "step": "unchanged"
   },
   {
-    "step": "unchanged"
+    "cut": 31,
+    "diagnostics": [],
+    "direction": null,
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "block:a"
+    ],
+    "isFinal": false,
+    "statements": 3,
+    "step": "render"
   },
   {
     "step": "unchanged"
@@ -162,7 +172,18 @@
     "step": "unchanged"
   },
   {
-    "step": "unchanged"
+    "cut": 33,
+    "diagnostics": [],
+    "direction": null,
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "block:a",
+      "block:b"
+    ],
+    "isFinal": false,
+    "statements": 4,
+    "step": "render"
   },
   {
     "step": "unchanged"
@@ -198,7 +219,25 @@
     "step": "unchanged"
   },
   {
-    "step": "unchanged"
+    "cut": 43,
+    "diagnostics": [],
+    "direction": null,
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 43,
+        "start": 36
+      }
+    ],
+    "ids": [
+      "block:a",
+      "block:b",
+      "block:g"
+    ],
+    "isFinal": false,
+    "statements": 5,
+    "step": "render"
   },
   {
     "step": "unchanged"
@@ -216,7 +255,22 @@
     "step": "unchanged"
   },
   {
-    "step": "unchanged"
+    "cut": 61,
+    "diagnostics": [],
+    "direction": null,
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "block:a",
+      "block:b",
+      "block:g",
+      "block:c",
+      "block:d",
+      "edge:1-c-d"
+    ],
+    "isFinal": false,
+    "statements": 7,
+    "step": "render"
   },
   {
     "step": "unchanged"
@@ -240,7 +294,22 @@
     "step": "unchanged"
   },
   {
-    "step": "unchanged"
+    "cut": 69,
+    "diagnostics": [],
+    "direction": null,
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "block:a",
+      "block:b",
+      "block:g",
+      "block:c",
+      "block:d",
+      "edge:1-c-d"
+    ],
+    "isFinal": false,
+    "statements": 8,
+    "step": "render"
   },
   {
     "step": "unchanged"
@@ -330,7 +399,23 @@
     "step": "unchanged"
   },
   {
-    "step": "unchanged"
+    "cut": 99,
+    "diagnostics": [],
+    "direction": null,
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "block:a",
+      "block:b",
+      "block:g",
+      "block:c",
+      "block:d",
+      "edge:1-c-d",
+      "edge:1-a-g"
+    ],
+    "isFinal": false,
+    "statements": 10,
+    "step": "render"
   },
   {
     "cut": 100,

@@ -8,7 +8,9 @@ package com.makeramen.merfolk.core
 // with a loop and a stack of open blocks (no recursion on the input's nesting); each statement makes
 // the values Mermaid's grammar actions make, and at the end they go through populateBlockDatabase as
 // Mermaid's setHierarchy runs it, with a stack in place of its recursion. merfolk's changes: merfolk's
-// diagnostics, statement spans, limits and lenient mode.
+// diagnostics, statement spans, limits and lenient mode. A statement that ends in a block is complete
+// (for streaming) once the next token shows nothing extends it; any other once a real line break or
+// the next token after white space follows.
 //
 // Quirks kept, because Mermaid's database has them:
 // - Statements need no separator; a line break is white space.
@@ -33,7 +35,7 @@ internal class BlockParser(private val ctx: ParseContext) {
     /** The end, in [t], of the last token taken (before the white space its rule took after it). */
     private var lastEnd = 0
 
-    /** Index in [t] of the appended line break: a statement is complete only before a real one. */
+    /** Index in [t] of the appended line break, which completes no statement. */
     private val virtualNewline: Int
 
     /** One value of the grammar's statements, as Mermaid's actions make them (a block, an edge, a setting). */
@@ -114,8 +116,11 @@ internal class BlockParser(private val ctx: ParseContext) {
         val frames = ArrayList<Frame>()
         frames.add(Frame(null, false))
         if (tok.type == BlockTok.KEY) {
-            ctx.addStatement(start(tok), end(tok), StatementKind.HEADER, completeAfter(trimmedEnd(tok)))
+            val s = start(tok)
+            val e = end(tok)
+            val te = trimmedEnd(tok)
             advance()
+            ctx.addStatement(s, e, StatementKind.HEADER, completeAt(te))
         } else {
             problemAt(tok, "Expected 'block-beta' or 'block', found ${describe(tok)}")
             if (ctx.stopped) return ctx.result(null)
@@ -151,8 +156,11 @@ internal class BlockParser(private val ctx: ParseContext) {
                     problemAt(tok, "Expected a block before 'end'")
                     if (ctx.stopped) break
                 }
-                ctx.addStatement(start(tok), end(tok), StatementKind.END, completeAfter(trimmedEnd(tok)))
+                val s = start(tok)
+                val e = end(tok)
+                val te = trimmedEnd(tok)
                 advance()
+                ctx.addStatement(s, e, StatementKind.END, completeAt(te))
                 close(frames)
                 continue
             }
@@ -220,7 +228,9 @@ internal class BlockParser(private val ctx: ParseContext) {
         }
         opener.type = BlockType.COMPOSITE
         opener.range = ctx.range(enc.start(openStart), enc.end(openStart, lastEnd))
-        ctx.addStatement(enc.start(openStart), enc.end(openStart, lastEnd), StatementKind.SUBGRAPH, completeAfter(lastEnd))
+        // `block:id` ends in a block, which a link on a later line may still take; `block` alone does not.
+        val complete = if (anonymous) completeAt(lastEnd) else settles(tok)
+        ctx.addStatement(enc.start(openStart), enc.end(openStart, lastEnd), StatementKind.SUBGRAPH, complete)
         return Frame(opener, anonymous)
     }
 
@@ -265,6 +275,28 @@ internal class BlockParser(private val ctx: ParseContext) {
             i++
         }
         return false
+    }
+
+    /**
+     * Whether the statement whose last token ends at [e] (in [t]) is complete, [tok] being the token
+     * after it, for a statement that does not end in a block: a real line break follows, or the next
+     * token, past white space, is in the text (no token after white space extends such a statement).
+     */
+    private fun completeAt(e: Int): Boolean =
+        completeAfter(e) || (tok.start > e && tok.type != BlockTok.ERROR && tok.type != BlockTok.EOF && tok.type != BlockTok.END_INPUT)
+
+    /**
+     * Whether [k], the token after a statement that ends in a block, shows the statement is complete:
+     * any token but one that would extend the block (a link, a width, a shape or a block arrow) or one
+     * that more text may still turn into such a token (a character no rule reads yet, or the end of the
+     * text). Line breaks are white space, so a line break alone does not end such a statement (a link
+     * may follow on the next line), but the next block on the same line does.
+     */
+    private fun settles(k: BlockToken): Boolean = when (k.type) {
+        BlockTok.LINK, BlockTok.START_LINK, BlockTok.SIZE, BlockTok.NODE_DSTART, BlockTok.BLOCK_ARROW_START,
+        BlockTok.ERROR, BlockTok.EOF, BlockTok.END_INPUT,
+        -> false
+        else -> true
     }
 
     private fun describe(k: BlockToken): String = when (k.type) {
@@ -316,7 +348,7 @@ internal class BlockParser(private val ctx: ParseContext) {
         when (tok.type) {
             BlockTok.NODE_ID -> {
                 val items = nodeStatement(stmtStart) ?: return null
-                span(stmtStart, StatementKind.GRAPH)
+                ctx.addStatement(enc.start(stmtStart), enc.end(stmtStart, lastEnd), StatementKind.GRAPH, settles(tok))
                 return items
             }
             BlockTok.COLUMNS -> {
@@ -397,7 +429,7 @@ internal class BlockParser(private val ctx: ParseContext) {
     }
 
     private fun span(stmtStart: Int, kind: StatementKind) {
-        ctx.addStatement(enc.start(stmtStart), enc.end(stmtStart, lastEnd), kind, completeAfter(lastEnd))
+        ctx.addStatement(enc.start(stmtStart), enc.end(stmtStart, lastEnd), kind, completeAt(lastEnd))
     }
 
     /** One `node`: NODE_ID and an optional shape with its label. */

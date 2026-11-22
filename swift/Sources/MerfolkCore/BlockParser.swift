@@ -6,7 +6,9 @@
 // with a loop and a stack of open blocks (no recursion on the input's nesting); each statement makes
 // the values Mermaid's grammar actions make, and at the end they go through populateBlockDatabase as
 // Mermaid's setHierarchy runs it, with a stack in place of its recursion. merfolk's changes: merfolk's
-// diagnostics, statement spans, limits and lenient mode.
+// diagnostics, statement spans, limits and lenient mode. A statement that ends in a block is complete
+// (for streaming) once the next token shows nothing extends it; any other once a real line break or
+// the next token after white space follows.
 //
 // Quirks kept, because Mermaid's database has them:
 // - Statements need no separator; a line break is white space.
@@ -34,7 +36,7 @@ final class BlockParser {
     /// The end, in `t`, of the last token taken (before the white space its rule took after it).
     private var lastEnd = 0
 
-    /// Index in `t` of the appended line break: a statement is complete only before a real one.
+    /// Index in `t` of the appended line break, which completes no statement.
     private let virtualNewline: Int
 
     /// One value of the grammar's statements, as Mermaid's actions make them (a block, an edge, a setting).
@@ -133,8 +135,11 @@ final class BlockParser {
         advance()
         var frames: [Frame] = [Frame(nil, false)]
         if tok.type == BlockTok.key {
-            ctx.addStatement(start(tok), end(tok), .header, completeAfter(trimmedEnd(tok)))
+            let s = start(tok)
+            let e = end(tok)
+            let te = trimmedEnd(tok)
             advance()
+            ctx.addStatement(s, e, .header, completeAt(te))
         } else {
             problemAt(tok, "Expected 'block-beta' or 'block', found \(describe(tok))")
             if ctx.stopped { return ctx.result(nil) }
@@ -170,8 +175,11 @@ final class BlockParser {
                     problemAt(tok, "Expected a block before 'end'")
                     if ctx.stopped { break }
                 }
-                ctx.addStatement(start(tok), end(tok), .end, completeAfter(trimmedEnd(tok)))
+                let s = start(tok)
+                let e = end(tok)
+                let te = trimmedEnd(tok)
                 advance()
+                ctx.addStatement(s, e, .end, completeAt(te))
                 close(&frames)
                 continue
             }
@@ -240,7 +248,9 @@ final class BlockParser {
         }
         opener.type = .composite
         opener.range = ctx.range(enc.start(openStart), enc.end(openStart, lastEnd))
-        ctx.addStatement(enc.start(openStart), enc.end(openStart, lastEnd), .subgraph, completeAfter(lastEnd))
+        // `block:id` ends in a block, which a link on a later line may still take; `block` alone does not.
+        let complete = anonymous ? completeAt(lastEnd) : settles(tok)
+        ctx.addStatement(enc.start(openStart), enc.end(openStart, lastEnd), .subgraph, complete)
         return Frame(opener, anonymous)
     }
 
@@ -285,6 +295,28 @@ final class BlockParser {
             i += 1
         }
         return false
+    }
+
+    /// Whether the statement whose last token ends at `e` (in `t`) is complete, `tok` being the token
+    /// after it, for a statement that does not end in a block: a real line break follows, or the next
+    /// token, past white space, is in the text (no token after white space extends such a statement).
+    private func completeAt(_ e: Int) -> Bool {
+        completeAfter(e) || (tok.start > e && tok.type != BlockTok.error && tok.type != BlockTok.eof && tok.type != BlockTok.endInput)
+    }
+
+    /// Whether `k`, the token after a statement that ends in a block, shows the statement is complete:
+    /// any token but one that would extend the block (a link, a width, a shape or a block arrow) or one
+    /// that more text may still turn into such a token (a character no rule reads yet, or the end of the
+    /// text). Line breaks are white space, so a line break alone does not end such a statement (a link
+    /// may follow on the next line), but the next block on the same line does.
+    private func settles(_ k: BlockToken) -> Bool {
+        switch k.type {
+        case BlockTok.link, BlockTok.startLink, BlockTok.size, BlockTok.nodeDStart, BlockTok.blockArrowStart,
+             BlockTok.error, BlockTok.eof, BlockTok.endInput:
+            return false
+        default:
+            return true
+        }
     }
 
     private func slice(_ s: Int, _ e: Int) -> [UInt16] { s >= 0 && s <= e && e <= t.count ? Array(t[s..<e]) : [] }
@@ -335,7 +367,7 @@ final class BlockParser {
         switch tok.type {
         case BlockTok.nodeId:
             guard let items = nodeStatement(stmtStart) else { return nil }
-            span(stmtStart, .graph)
+            ctx.addStatement(enc.start(stmtStart), enc.end(stmtStart, lastEnd), .graph, settles(tok))
             return items
         case BlockTok.columns:
             let item = Item(BlockParser.columnsKind)
@@ -414,7 +446,7 @@ final class BlockParser {
     }
 
     private func span(_ stmtStart: Int, _ kind: StatementKind) {
-        ctx.addStatement(enc.start(stmtStart), enc.end(stmtStart, lastEnd), kind, completeAfter(lastEnd))
+        ctx.addStatement(enc.start(stmtStart), enc.end(stmtStart, lastEnd), kind, completeAt(lastEnd))
     }
 
     /// One `node`: NODE_ID and an optional shape with its label.

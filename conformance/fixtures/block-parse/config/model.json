@@ -134,7 +134,7 @@
       }
     },
     {
-      "complete": false,
+      "complete": true,
       "kind": "graph",
       "range": {
         "end": 128,
@@ -146,7 +146,7 @@
       }
     },
     {
-      "complete": false,
+      "complete": true,
       "kind": "graph",
       "range": {
         "end": 130,
@@ -170,7 +170,7 @@
       }
     },
     {
-      "complete": true,
+      "complete": false,
       "kind": "graph",
       "range": {
         "end": 142,

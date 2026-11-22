@@ -67,17 +67,19 @@
     "step": "unchanged"
   },
   {
-    "cut": 14,
-    "diagnostics": [],
-    "direction": null,
-    "directionHeld": false,
-    "heldBack": [],
-    "ids": [
-      "block:a"
-    ],
-    "isFinal": false,
-    "statements": 2,
-    "step": "render"
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
   },
   {
     "step": "unchanged"
@@ -113,31 +115,6 @@
     ],
     "isFinal": false,
     "statements": 2,
-    "step": "render"
-  },
-  {
-    "step": "unchanged"
-  },
-  {
-    "step": "unchanged"
-  },
-  {
-    "step": "unchanged"
-  },
-  {
-    "cut": 26,
-    "diagnostics": [],
-    "direction": null,
-    "directionHeld": false,
-    "heldBack": [],
-    "ids": [
-      "block:a",
-      "block:b",
-      "block:c",
-      "edge:1-a-b"
-    ],
-    "isFinal": false,
-    "statements": 3,
     "step": "render"
   },
   {

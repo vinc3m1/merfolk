@@ -105,7 +105,7 @@
       }
     },
     {
-      "complete": false,
+      "complete": true,
       "kind": "graph",
       "range": {
         "end": 26,
@@ -117,7 +117,7 @@
       }
     },
     {
-      "complete": true,
+      "complete": false,
       "kind": "graph",
       "range": {
         "end": 28,

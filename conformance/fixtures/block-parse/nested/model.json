@@ -291,7 +291,7 @@
       }
     },
     {
-      "complete": false,
+      "complete": true,
       "kind": "graph",
       "range": {
         "end": 58,
@@ -375,7 +375,7 @@
       }
     },
     {
-      "complete": false,
+      "complete": true,
       "kind": "declaration",
       "range": {
         "end": 108,

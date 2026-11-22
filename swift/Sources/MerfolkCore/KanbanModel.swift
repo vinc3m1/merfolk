@@ -107,7 +107,9 @@ public struct KanbanModel: Hashable, Sendable, CustomStringConvertible {
 
     /// The link of `card`'s ticket: `ticketBaseUrl` with its first `#TICKET#` replaced by the ticket as
     /// JavaScript's `String.replace` does it (`$&`, `$$`, `` $` `` and `$'` in the ticket are patterns),
-    /// or nil when there is no ticket or no base URL.
+    /// or nil when there is no ticket or no base URL. This is the raw link Mermaid writes as the anchor's
+    /// href, not sanitised: the card's tap (`SceneElement.click`) carries it after Mermaid's URL sanitising,
+    /// so a `javascript:` base URL reaches the host as `about:blank`.
     public func ticketLink(_ card: KanbanItem) -> String? {
         guard let ticket = card.ticket, !ticket.isEmpty, !ticketBaseUrl.isEmpty else { return nil }
         let base = Array(ticketBaseUrl.utf16)

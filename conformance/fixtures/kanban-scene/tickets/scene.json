@@ -78,7 +78,7 @@
         "y": 86.250
       },
       "click": {
-        "link": "https://example.com/browse/a very long ticket name that wraps",
+        "link": "https://example.com/browse/a%20very%20long%20ticket%20name%20that%20wraps",
         "target": "_blank"
       },
       "hitShape": {

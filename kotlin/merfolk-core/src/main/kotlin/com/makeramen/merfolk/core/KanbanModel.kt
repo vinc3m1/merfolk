@@ -118,7 +118,9 @@ public class KanbanModel internal constructor(
     /**
      * The link of [card]'s ticket: [ticketBaseUrl] with its first `#TICKET#` replaced by the ticket as
      * JavaScript's `String.replace` does it (`$&`, `$$`, `` $` `` and `$'` in the ticket are patterns),
-     * or null when there is no ticket or no base URL.
+     * or null when there is no ticket or no base URL. This is the raw link Mermaid writes as the anchor's
+     * href, not sanitised: the card's tap ([SceneElement.click]) carries it after Mermaid's URL sanitising,
+     * so a `javascript:` base URL reaches the host as `about:blank`.
      */
     public fun ticketLink(card: KanbanItem): String? {
         val ticket = card.ticket ?: return null

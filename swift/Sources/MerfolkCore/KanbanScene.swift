@@ -319,7 +319,11 @@ enum KanbanScene {
                     )
                 }
                 cardOps.append(.group(DrawOp.Group(card.elementId, ops)))
-                let click: FlowClick? = link.map { FlowClick(link: $0, target: "_blank", callback: nil, callbackArgs: []) }
+                // The tap carries the link after Mermaid's URL sanitising, as every family's does: Mermaid writes
+                // the raw link as the anchor's href, and DOMPurify drops a javascript:, data: or vbscript: one.
+                let click: FlowClick? = link.flatMap { l in
+                    LinkUrl.format(Array(l.utf16)).map { FlowClick(link: $0, target: "_blank", callback: nil, callbackArgs: []) }
+                }
                 elements.append(
                     SceneElement(
                         card.elementId, .node, cardBox, .roundedRect(HitShape.RoundedRect(cardBox, corner)), nil, spokenCard(card), order,

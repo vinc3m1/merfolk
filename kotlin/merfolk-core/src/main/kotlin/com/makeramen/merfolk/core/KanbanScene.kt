@@ -298,7 +298,9 @@ internal object KanbanScene {
                     ops.add(SceneText.placed(requests[t.assigned], am, cardLeft + cardWidth - PADDING - am.width, rowY + below, am.width, TextAlign.LEFT, textColor))
                 }
                 cardOps.add(DrawOp.Group(card.elementId, ops))
-                val click = if (link == null) null else FlowClick(link, "_blank", null, emptyList())
+                // The tap carries the link after Mermaid's URL sanitising, as every family's does: Mermaid writes
+                // the raw link as the anchor's href, and DOMPurify drops a javascript:, data: or vbscript: one.
+                val click = if (link == null) null else LinkUrl.format(link)?.let { FlowClick(it, "_blank", null, emptyList()) }
                 elements.add(
                     SceneElement(
                         card.elementId, ElementKind.NODE, cardBox, HitShape.RoundedRect(cardBox, CORNER), null, spokenCard(card),

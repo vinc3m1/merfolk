@@ -598,7 +598,7 @@ object Samples {
     const val ganttNow: Long = 1_795_003_200_000L
 
     /** A source with an error, for the failed state. */
-    val broken: Sample = Sample("broken", "Failed state: not a diagram merfolk draws", "requirementDiagram\n  requirement test_req {\n    id: 1\n    text: the test text.\n    risk: high\n    verifymethod: test\n  }")
+    val broken: Sample = Sample("broken", "Failed state: not a diagram merfolk draws", "info\n  showInfo")
 
     /** The long-list screen's rows: the samples above in turn, each with a row number node so no two are alike. */
     val list: List<Sample> = (1..30).map { i ->

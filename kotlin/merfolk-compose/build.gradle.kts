@@ -1,8 +1,11 @@
 // The Mermaid() composable, drawing through merfolk-android's measurer and renderer.
 plugins {
     alias(libs.plugins.android.library)
+    id("merfolk.publishing")
     alias(libs.plugins.kotlin.compose)
 }
+
+description = "merfolk for Jetpack Compose: the Mermaid() composable."
 
 android {
     namespace = "com.makeramen.merfolk.compose"
@@ -12,10 +15,19 @@ android {
     defaultConfig {
         minSdk = 24
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Apps need compileSdk 37 (androidx.core and Compose need it too), not this module's 37.1.
+        aarMetadata { minCompileSdk = 37 }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+    }
+    // The published AAR: the release variant, with sources and javadoc jars (merfolk.publishing).
+    publishing {
+        singleVariant("release") {
+            withSourcesJar()
+            withJavadocJar()
+        }
     }
 }
 
@@ -25,8 +37,9 @@ kotlin {
 
 dependencies {
     api(project(":merfolk-android"))
-    implementation(platform(libs.compose.bom))
-    implementation(libs.compose.ui)
+    // Modifier and Dp are in Mermaid()'s signature, so Compose UI is part of the API.
+    api(platform(libs.compose.bom))
+    api(libs.compose.ui)
     implementation(libs.compose.foundation)
     implementation(libs.androidx.core)
     implementation(libs.kotlinx.coroutines.android)

@@ -1,7 +1,10 @@
 // StaticLayout measurer, android.graphics.Canvas renderer and MermaidView.
 plugins {
     alias(libs.plugins.android.library)
+    id("merfolk.publishing")
 }
+
+description = "merfolk for Android Views: MermaidView, a StaticLayout text measurer and an android.graphics.Canvas renderer."
 
 android {
     namespace = "com.makeramen.merfolk.android"
@@ -11,10 +14,19 @@ android {
     defaultConfig {
         minSdk = 24
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Apps need compileSdk 37 (androidx.core and Compose need it too), not this module's 37.1.
+        aarMetadata { minCompileSdk = 37 }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+    }
+    // The published AAR: the release variant, with sources and javadoc jars (merfolk.publishing).
+    publishing {
+        singleVariant("release") {
+            withSourcesJar()
+            withJavadocJar()
+        }
     }
 }
 

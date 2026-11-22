@@ -3,11 +3,17 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 // Pure Kotlin/JVM: no android.* imports and no runtime dependencies beyond the Kotlin stdlib.
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    id("merfolk.publishing")
 }
+
+description = "merfolk's pure Kotlin/JVM core: Mermaid parser, layout and scene, no dependencies beyond the Kotlin stdlib."
 
 java {
     sourceCompatibility = JavaVersion.VERSION_11
     targetCompatibility = JavaVersion.VERSION_11
+    // Published next to the jar. Kotlin-only sources, so the javadoc jar is empty; Maven Central needs one.
+    withSourcesJar()
+    withJavadocJar()
 }
 
 kotlin {

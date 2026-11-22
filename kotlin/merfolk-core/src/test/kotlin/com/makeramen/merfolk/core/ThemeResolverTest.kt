@@ -114,4 +114,39 @@ class ThemeResolverTest {
         val inverted = ThemeColor.invert(ThemeColor.parse("hsl(240, 90%, 71.0784313725%)")!!)
         assertEquals("#8c8c07ff", inverted.toRgba().hex())
     }
+
+    @Test
+    fun derivationBitsMatchSwift() {
+        // FNV-1a over the raw bits of every channel of every derived variable. ThemeResolverTests.swift
+        // checks the same number, so the two derivations agree to the bit, not only after rounding.
+        var hash = 0xcbf29ce484222325uL
+        fun mix(x: Double) {
+            var bits = x.toRawBits().toULong()
+            for (k in 0 until 8) {
+                hash = (hash xor (bits and 0xffuL)) * 0x100000001b3uL
+                bits = bits shr 8
+            }
+        }
+        for (dark in listOf(false, true)) {
+            for (case in BIT_CASES) {
+                val overrides = case.map { Pair(it.first, ThemeColor.parse(it.second)!!) }
+                val v = ThemeDerivation.calculate(dark, overrides)
+                for (name in v.names()) {
+                    val c = v[name]!!
+                    for (x in listOf(c.r, c.g, c.b, c.h, c.s, c.l, c.a)) mix(x)
+                }
+            }
+        }
+        assertEquals(BIT_HASH, hash.toString(16))
+    }
+
+    private companion object {
+        val BIT_CASES: List<List<Pair<String, String>>> = listOf(
+            emptyList(),
+            listOf("primaryColor" to "#4f46e5", "background" to "#0b1020", "mainBkg" to "hsl(250, 30%, 15%)"),
+            listOf("primaryColor" to "hsl(-300, 80%, 50%)", "secondaryColor" to "rgba(12.5, 200, 3, 0.37)", "tertiaryColor" to "hsl(0.3turn, 45.5%, 61.25%)"),
+            listOf("primaryTextColor" to "rgb(33.3%, 66.7%, 99.9%)", "noteBkgColor" to "#abcd", "cScale4" to "hsla(359.99999999999, 100%, 50%, 0.5)"),
+        )
+        const val BIT_HASH = "c29634c489db5a07"
+    }
 }

@@ -19,12 +19,16 @@ import com.makeramen.merfolk.core.ThemeColor.Companion.mkBorder
 /** A theme's colour variables by name, in the order they were first set (JavaScript key order). */
 internal class ThemeVariables {
     private val order = ArrayList<String>()
+    private val listed = HashSet<String>()
     private val values = HashMap<String, ThemeColor>()
 
     operator fun get(name: String): ThemeColor? = values[name]
 
     operator fun set(name: String, value: ThemeColor) {
-        if (values.put(name, value) == null && name !in order) order.add(name)
+        if (values.put(name, value) == null && !listed.contains(name)) {
+            listed.add(name)
+            order.add(name)
+        }
     }
 
     fun remove(name: String) {

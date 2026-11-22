@@ -9,9 +9,11 @@ package com.makeramen.merfolk.core
 // the axis and its events stacked below, a dot where it meets the axis, the axis ending in an arrow.
 // Down (`timeline TD`, and the adaptive policy's turn for a narrow view, Pele's `turnToFit`): the
 // periods in a column on the left, the axis to their right, each period's events in a column right
-// of it on a spine, section headers across the whole width. Differences from Pele: a label too wide
-// for its column widens the column instead of being cut between characters; texts are drawn at
-// Mermaid's redux weight (600).
+// of it on a spine, section headers across the whole width; in a view of bounded width the two
+// columns share the width the view has at its smallest text, each narrowed to its widest label (at
+// least 72), so the timeline fits a phone. Differences from Pele: a label too wide for its column
+// widens the column instead of being cut between characters; texts are drawn at Mermaid's redux
+// weight (600).
 //
 // Differences from Mermaid's own renderer, besides the geometry: Mermaid groups periods by section
 // name (two sections of one name both draw every period of that name) and draws no period declared
@@ -41,6 +43,7 @@ internal object TimelineScene {
     private const val TAIL = 12.0
     private const val ARROW = 8.0
     private const val DOT = 4.0
+    private const val MIN_FIT = 72.0
 
     /** Mermaid's redux `fontWeight`. */
     private const val WEIGHT = 600
@@ -273,8 +276,8 @@ internal object TimelineScene {
         if (leading.periods.isNotEmpty()) groups.add(0, leading)
 
         // Columns widen, up to a point, for a word that would not fit. Running down, the two columns
-        // share the width the view has.
-        val room = if (vertical && budget != Double.POSITIVE_INFINITY) budget - 2.0 * pad else Double.POSITIVE_INFINITY
+        // share the width the view has, in whole points so that the rounded-up width stays in it.
+        val room = if (vertical && budget != Double.POSITIVE_INFINITY) floor(budget) - 2.0 * pad else Double.POSITIVE_INFINITY
         val taken = AXIS + SPINE * 2.0 + 4.0 * PAD_X
         val periodText = min(MIN_TEXT, max(80.0, round((room - taken) * 0.38)))
         var eventText = min(EVENT_TEXT_TD, max(110.0, room - taken - periodText))
@@ -304,6 +307,23 @@ internal object TimelineScene {
             for (k in periods.indices) textW = max(textW, measured[k].width)
             if (!vertical) for (k in periods.size until measured.size) textW = max(textW, measured[k].width)
             if (vertical) for (k in periods.size until measured.size) eventText = max(eventText, measured[k].width)
+        }
+        // Running down in a view of bounded width, each column narrows to its widest text (at least
+        // 72), so short labels make a narrow timeline, measured again at the narrower widths.
+        if (room != Double.POSITIVE_INFINITY) {
+            var longestPeriod = 0.0
+            var longestEvent = 0.0
+            for (k in periods.indices) longestPeriod = max(longestPeriod, measured[k].width)
+            for (k in periods.size until measured.size) longestEvent = max(longestEvent, measured[k].width)
+            val narrowPeriod = min(textW, max(ceil(longestPeriod), MIN_FIT))
+            val narrowEvent = min(eventText, max(ceil(longestEvent), MIN_FIT))
+            if (narrowPeriod < textW || narrowEvent < eventText) {
+                textW = narrowPeriod
+                eventText = narrowEvent
+                measured = measureTexts() ?: return null
+                for (k in periods.indices) textW = max(textW, measured[k].width)
+                for (k in periods.size until measured.size) eventText = max(eventText, measured[k].width)
+            }
         }
         val periodMeasured = ArrayList<TextMeasurement>(periods.size)
         val periodRequests = ArrayList<TextRequest>(periods.size)

@@ -1,0 +1,17 @@
+{
+  "description": "No-frontmatter sequence diagram where the leftmost actor (Alice) sends a very long message to the actor on the right (Bob), followed by a short reply, checking that a long left-to-right message wraps/sizes correctly.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-long-messages-from-an-actor-to-the-left-to-one-to-the-right.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

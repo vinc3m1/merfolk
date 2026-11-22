@@ -1,0 +1,62 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "John",
+      "id": "John",
+      "name": "John",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Alice",
+      "id": "0",
+      "message": "Hello John, how are you?",
+      "to": "John",
+      "type": "BIDIRECTIONAL_SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "1",
+      "message": "Hi Alice, I can hear you!",
+      "to": "John",
+      "type": "BIDIRECTIONAL_DOTTED"
+    },
+    {
+      "from": "John",
+      "id": "2",
+      "message": "This also works the other way",
+      "to": "Alice",
+      "type": "BIDIRECTIONAL_SOLID"
+    },
+    {
+      "from": "John",
+      "id": "3",
+      "message": "Yes",
+      "to": "Alice",
+      "type": "BIDIRECTIONAL_DOTTED"
+    },
+    {
+      "from": "Alice",
+      "id": "4",
+      "message": "Test",
+      "to": "John",
+      "type": "SOLID_OPEN"
+    },
+    {
+      "from": "John",
+      "id": "5",
+      "message": "Still works",
+      "to": "Alice",
+      "type": "SOLID"
+    }
+  ]
+}

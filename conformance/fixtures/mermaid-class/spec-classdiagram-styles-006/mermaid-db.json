@@ -1,0 +1,30 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class01",
+      "label": "Class01",
+      "styles": [
+        "fill:#f9f",
+        "stroke:#333",
+        "stroke-width:4px"
+      ],
+      "text": "Class01",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class02",
+      "label": "Class02",
+      "text": "Class02",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

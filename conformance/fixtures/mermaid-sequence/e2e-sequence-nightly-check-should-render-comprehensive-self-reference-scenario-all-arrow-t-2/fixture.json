@@ -1,0 +1,17 @@
+{
+  "description": "Base-theme sequence diagram with `autonumber`, exercising self-referencing messages (actor messaging itself) across normal solid/dotted/open arrows, reverse arrows, and bidirectional arrows, grouped under `Note over` section headers.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-comprehensive-self-reference-scenario-all-arrow-types-mixed.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

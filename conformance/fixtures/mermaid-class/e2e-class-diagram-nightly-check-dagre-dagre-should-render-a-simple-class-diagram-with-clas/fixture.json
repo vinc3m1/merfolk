@@ -1,0 +1,21 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/handdrawn/hd-should-render-a-simple-class-diagram-with-classdef-definitions.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/should-render-a-simple-class-diagram-with-classdef-definitions.mmd (frontmatter removed)"
+  ],
+  "description": "Two `classDef` style-class definitions (pink fill, bold stroke) declared but never applied to the single empty class, under the dagre layout, verifying unused classDefs don't error or affect rendering.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/dagre/dagre-should-render-a-simple-class-diagram-with-classdef-definitions.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

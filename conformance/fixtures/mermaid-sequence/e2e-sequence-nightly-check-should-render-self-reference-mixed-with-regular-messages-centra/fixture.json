@@ -1,0 +1,17 @@
+{
+  "description": "Extends the mixed regular-message/self-reference scenario with self-referencing loops that also carry circle markers at both ends (dual central connection) and a reverse-arrow dual central connection, autonumber enabled throughout.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-self-reference-mixed-with-regular-messages-central-connections-and-autonumber.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -266,10 +266,7 @@ enum RenderPipeline {
         return render(request, MermaidRendering.key(request, measurer, style, target), measurer, style.theme(), control, cache: cache)
     }
 
-    private static func isEmpty(_ model: DiagramModel) -> Bool {
-        if case .flowchart(let flowchart) = model { return flowchart.nodes.isEmpty }
-        return false
-    }
+    private static func isEmpty(_ model: DiagramModel) -> Bool { model.isEmpty }
 
     static func isBlank(_ source: String) -> Bool {
         source.unicodeScalars.allSatisfy { $0.properties.isWhitespace }
@@ -390,8 +387,7 @@ public enum MermaidRendering {
         _ request: StreamRequest, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ target: MermaidLayoutTarget = .asAuthored,
         _ prior: AdaptationDecision? = nil
     ) -> RenderKey {
-        var direction: FlowDirection?
-        if case .flowchart(let flowchart) = request.model { direction = flowchart.direction }
+        let direction = request.model?.direction
         let canFlip = direction == .lr || direction == .rl
         let priorFlipped = target.adaptive && canFlip && (prior?.flipped ?? false)
         return RenderKey(

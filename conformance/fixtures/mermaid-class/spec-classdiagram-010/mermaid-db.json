@@ -1,0 +1,67 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "User",
+      "label": "User",
+      "parent": "Company.Project.Module",
+      "text": "User",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Admin",
+      "label": "Admin",
+      "parent": "Company.Project.Module",
+      "text": "Admin",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "namespaces": [
+    {
+      "children": [
+        "Company.Project"
+      ],
+      "classes": [],
+      "id": "Company",
+      "label": "Company"
+    },
+    {
+      "children": [
+        "Company.Project.Module"
+      ],
+      "classes": [],
+      "id": "Company.Project",
+      "label": "Project",
+      "parent": "Company"
+    },
+    {
+      "classes": [
+        "User",
+        "Admin"
+      ],
+      "explicit": true,
+      "id": "Company.Project.Module",
+      "label": "Module",
+      "parent": "Company.Project"
+    }
+  ],
+  "relations": [
+    {
+      "id1": "Admin",
+      "id2": "User",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "manages",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "description": "Per-participant inline `wrap:` prefix (rather than a global directive) applied to an aliased actor's very long display name, to confirm the actor-box label wraps; frontmatter only sets logLevel.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-wrap-inline-long-actor-descriptions.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

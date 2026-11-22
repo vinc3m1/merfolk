@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1001",
+      "message": "Error diagrams are not supported yet (Mermaid diagram type 'error')",
+      "range": {
+        "end": 7,
+        "endColumn": 8,
+        "endLine": 1,
+        "start": 2,
+        "startColumn": 3,
+        "startLine": 1
+      },
+      "severity": "error"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1001",
+      "message": "Error diagrams are not supported yet (Mermaid diagram type 'error')",
+      "range": {
+        "end": 7,
+        "endColumn": 8,
+        "endLine": 1,
+        "start": 2,
+        "startColumn": 3,
+        "startLine": 1
+      },
+      "severity": "error"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/visual-check/full-with-notes-neo-look-neo-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/visual-check/full-with-notes-neo-look-redux-color-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/visual-check/full-with-notes-neo-look-redux-dark-color-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/visual-check/full-with-notes-neo-look-redux-dark-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/visual-check/full-with-notes-neo-look-redux-theme.mmd (frontmatter removed)"
+  ],
+  "description": "Class diagram covering a global diagram-level note plus a per-class note, on top of the full relationship/visibility matrix, rendered under the \"neo\" look with the \"neo-dark\" theme.",
+  "licence": "MIT",
+  "mermaid": "reject",
+  "mermaidError": "Parse error on line 4:",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/visual-check/full-with-notes-neo-look-neo-dark-theme.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "actor"
+    },
+    {
+      "description": "John",
+      "id": "John",
+      "name": "John",
+      "type": "boundary"
+    },
+    {
+      "description": "New Control",
+      "id": "P1",
+      "name": "P1",
+      "type": "control"
+    },
+    {
+      "description": "New Entity",
+      "id": "P2",
+      "name": "P2",
+      "type": "entity"
+    },
+    {
+      "description": "New Database",
+      "id": "P3",
+      "name": "P3",
+      "type": "database"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "activate": true,
+      "from": "Alice",
+      "id": "0",
+      "message": "Hello John, how are you?",
+      "to": "John",
+      "type": "SOLID"
+    },
+    {
+      "from": "John",
+      "id": "1",
+      "message": "",
+      "type": "ACTIVE_START"
+    },
+    {
+      "from": "John",
+      "id": "2",
+      "message": "new msg",
+      "to": "P1",
+      "type": "SOLID"
+    },
+    {
+      "from": "P1",
+      "id": "3",
+      "message": "new msg",
+      "to": "P2",
+      "type": "SOLID"
+    },
+    {
+      "from": "P2",
+      "id": "4",
+      "message": "new msg",
+      "to": "P3",
+      "type": "SOLID"
+    },
+    {
+      "activate": true,
+      "from": "Alice",
+      "id": "5",
+      "message": "John, can you hear me?",
+      "to": "John",
+      "type": "SOLID"
+    },
+    {
+      "from": "John",
+      "id": "6",
+      "message": "",
+      "type": "ACTIVE_START"
+    },
+    {
+      "from": "P3",
+      "id": "7",
+      "message": "new msg",
+      "to": "P2",
+      "type": "SOLID"
+    },
+    {
+      "from": "P2",
+      "id": "8",
+      "message": "new msg",
+      "to": "P1",
+      "type": "SOLID"
+    },
+    {
+      "from": "John",
+      "id": "9",
+      "message": "Hi Alice, I can hear you!",
+      "to": "Alice",
+      "type": "DOTTED"
+    },
+    {
+      "from": "John",
+      "id": "10",
+      "message": "",
+      "type": "ACTIVE_END"
+    },
+    {
+      "from": "P1",
+      "id": "11",
+      "message": "new msg",
+      "to": "John",
+      "type": "SOLID"
+    },
+    {
+      "from": "John",
+      "id": "12",
+      "message": "I feel great!",
+      "to": "Alice",
+      "type": "DOTTED"
+    },
+    {
+      "from": "John",
+      "id": "13",
+      "message": "",
+      "type": "ACTIVE_END"
+    }
+  ]
+}

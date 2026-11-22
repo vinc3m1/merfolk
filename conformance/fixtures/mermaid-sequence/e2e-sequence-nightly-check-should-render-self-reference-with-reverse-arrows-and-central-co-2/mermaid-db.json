@@ -1,0 +1,146 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    },
+    {
+      "description": "Charlie",
+      "id": "Charlie",
+      "name": "Charlie",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "Alice",
+      "id": "0",
+      "message": "Solid top reverse with circle at destination",
+      "to": "Alice",
+      "type": "SOLID_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "Alice",
+      "id": "1",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "Bob",
+      "id": "2",
+      "message": "Solid bottom reverse with circle at destination",
+      "to": "Bob",
+      "type": "SOLID_ARROW_BOTTOM_REVERSE"
+    },
+    {
+      "from": "Bob",
+      "id": "3",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "Charlie",
+      "id": "4",
+      "message": "Stick top reverse with circle at destination",
+      "to": "Charlie",
+      "type": "STICK_ARROW_TOP_REVERSE"
+    },
+    {
+      "from": "Charlie",
+      "id": "5",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "Alice",
+      "id": "6",
+      "message": "Stick bottom reverse with circle at destination",
+      "to": "Alice",
+      "type": "STICK_ARROW_BOTTOM_REVERSE"
+    },
+    {
+      "from": "Alice",
+      "id": "7",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "Bob",
+      "id": "8",
+      "message": "Dotted solid top reverse with circle at destination",
+      "to": "Bob",
+      "type": "SOLID_ARROW_TOP_REVERSE_DOTTED"
+    },
+    {
+      "from": "Bob",
+      "id": "9",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "Charlie",
+      "id": "10",
+      "message": "Dotted solid bottom reverse with circle at destination",
+      "to": "Charlie",
+      "type": "SOLID_ARROW_BOTTOM_REVERSE_DOTTED"
+    },
+    {
+      "from": "Charlie",
+      "id": "11",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "Alice",
+      "id": "12",
+      "message": "Dotted stick top reverse with circle at destination",
+      "to": "Alice",
+      "type": "STICK_ARROW_TOP_REVERSE_DOTTED"
+    },
+    {
+      "from": "Alice",
+      "id": "13",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "activate": true,
+      "centralConnection": 59,
+      "from": "Bob",
+      "id": "14",
+      "message": "Dotted stick bottom reverse with circle at destination",
+      "to": "Bob",
+      "type": "STICK_ARROW_BOTTOM_REVERSE_DOTTED"
+    },
+    {
+      "from": "Bob",
+      "id": "15",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    }
+  ]
+}

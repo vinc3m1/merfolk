@@ -1,0 +1,34 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "1",
+      "labelType": "markdown",
+      "name": "1"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "ORDER",
+      "labelType": "markdown",
+      "name": "ORDER"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "1",
+      "entityB": "ORDER",
+      "relType": "IDENTIFYING",
+      "roleA": "places"
+    }
+  ]
+}

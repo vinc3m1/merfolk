@@ -104,7 +104,7 @@ package enum ElementStyles {
         var size: Double?
         for declaration in declarations {
             let d = Array(declaration.utf16)
-            let at = FlowSource.indexOf(d, ch(":"), 0)
+            let at = MermaidSource.indexOf(d, ch(":"), 0)
             if at <= 0 { continue }
             let property = utf16String(asciiLower(FlowParser.jsTrim(Array(d[0..<at]))))
             guard let value = cleanValue(Array(d[(at + 1)...])) else { continue }
@@ -133,7 +133,7 @@ package enum ElementStyles {
     /// nil. For the `MF4002` warning; declarations of other properties are ignored without one.
     static func problem(_ declaration: String) -> String? {
         let d = Array(declaration.utf16)
-        let at = FlowSource.indexOf(d, ch(":"), 0)
+        let at = MermaidSource.indexOf(d, ch(":"), 0)
         if at <= 0 { return nil }
         let property = utf16String(asciiLower(FlowParser.jsTrim(Array(d[0..<at]))))
         let raw = FlowParser.jsTrim(Array(d[(at + 1)...]))
@@ -182,7 +182,7 @@ package enum ElementStyles {
         v = FlowParser.jsTrim(v)
         if v.isEmpty { return nil }
         let lower = asciiLower(v)
-        for unsafe in ["url(", "url (", "expression(", "javascript:", "@import", "image-set", "/*"] where FlowSource.indexOf(lower, unsafe, 0) >= 0 {
+        for unsafe in ["url(", "url (", "expression(", "javascript:", "@import", "image-set", "/*"] where MermaidSource.indexOf(lower, unsafe, 0) >= 0 {
             return nil
         }
         for c in v where c == ch("<") || c == ch(">") || c == ch("{") || c == ch("}") || c == ch(";") || c == ch("\\") {
@@ -342,7 +342,7 @@ enum LinkUrl {
         let lower = FlowParser.jsTrim(asciiLower(scheme))
         if isInvalidProtocol(lower) { return blank }
         let back = trimmed.map { $0 == ch("\\") ? ch("/") : $0 }
-        if lower.elementsEqual("mailto:".utf16) || FlowSource.indexOf(lower, "://", 0) >= 0 { return utf16String(back) }
+        if lower.elementsEqual("mailto:".utf16) || MermaidSource.indexOf(lower, "://", 0) >= 0 { return utf16String(back) }
         if lower.elementsEqual("http:".utf16) || lower.elementsEqual("https:".utf16) { return WhatwgUrl.serialize(back) ?? blank }
         return utf16String(back)
     }
@@ -355,7 +355,7 @@ enum LinkUrl {
         var i = 1
         while i < lineEnd {
             if s[i] == ch(":") { best = i + 1 }
-            if i + 7 <= lineEnd && FlowSource.startsWith(s, "&colon;", i) { best = max(best, i + 7) }
+            if i + 7 <= lineEnd && MermaidSource.startsWith(s, "&colon;", i) { best = max(best, i + 7) }
             i += 1
         }
         return best < 0 ? nil : Array(s[0..<best])
@@ -367,11 +367,11 @@ enum LinkUrl {
         while lineStart <= scheme.count {
             var i = lineStart
             while i < scheme.count && !CharClasses.isWord(scheme[i]) && scheme[i] != ch("\n") && scheme[i] != ch("\r") { i += 1 }
-            if FlowSource.startsWith(scheme, "javascript", i) || FlowSource.startsWith(scheme, "data", i) ||
-                FlowSource.startsWith(scheme, "vbscript", i) {
+            if MermaidSource.startsWith(scheme, "javascript", i) || MermaidSource.startsWith(scheme, "data", i) ||
+                MermaidSource.startsWith(scheme, "vbscript", i) {
                 return true
             }
-            let nl = FlowSource.indexOf(scheme, ch("\n"), lineStart)
+            let nl = MermaidSource.indexOf(scheme, ch("\n"), lineStart)
             if nl < 0 { break }
             lineStart = nl + 1
         }
@@ -429,11 +429,11 @@ enum LinkUrl {
         while i < s.count {
             if s[i] == ch("&") {
                 let rest = asciiLower(Array(s[(i + 1)..<min(s.count, i + 9)]))
-                if FlowSource.startsWith(rest, "newline;", 0) {
+                if MermaidSource.startsWith(rest, "newline;", 0) {
                     i += 9
                     continue
                 }
-                if FlowSource.startsWith(rest, "tab;", 0) {
+                if MermaidSource.startsWith(rest, "tab;", 0) {
                     i += 5
                     continue
                 }
@@ -572,7 +572,7 @@ enum WhatwgUrl {
             let c = input[i]
             if c != ch("\t") && c != ch("\n") && c != ch("\r") { s.append(c) }
         }
-        let colon = FlowSource.indexOf(s, ch(":"), 0)
+        let colon = MermaidSource.indexOf(s, ch(":"), 0)
         if colon <= 0 { return nil }
         let scheme = asciiLower(Array(s[0..<colon]))
         let isHttp = scheme.elementsEqual("http".utf16)
@@ -651,7 +651,7 @@ enum WhatwgUrl {
         var from = raw.first == ch("/") ? 1 : 0
         if raw.isEmpty { from = 0 }
         while true {
-            let slash = FlowSource.indexOf(raw, ch("/"), from)
+            let slash = MermaidSource.indexOf(raw, ch("/"), from)
             if slash < 0 {
                 parts.append(Array(raw[min(from, raw.count)...]))
                 break

@@ -1,0 +1,179 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Idle",
+      "id": "edge0",
+      "label": "",
+      "start": "root_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Working",
+      "id": "edge1",
+      "label": "start",
+      "start": "Idle"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Fetching",
+      "id": "edge2",
+      "label": "",
+      "start": "Working_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Parsing",
+      "id": "edge3",
+      "label": "bytes ready",
+      "start": "Fetching"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Working_end",
+      "id": "edge4",
+      "label": "",
+      "start": "Parsing"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Idle",
+      "id": "edge5",
+      "label": "done",
+      "start": "Working"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Failed",
+      "id": "edge6",
+      "label": "error",
+      "start": "Working"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Idle",
+      "id": "edge7",
+      "label": "retry",
+      "start": "Failed"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "root_end",
+      "id": "edge8",
+      "label": "",
+      "start": "Failed"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "root_start",
+      "label": "root_start",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Idle",
+      "label": "Idle",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "Working",
+      "isGroup": true,
+      "label": "Working",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Working_start",
+      "label": "Working_start",
+      "parentId": "Working",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Fetching",
+      "label": "Fetching",
+      "parentId": "Working",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Parsing",
+      "label": "Parsing",
+      "parentId": "Working",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Working_end",
+      "label": "Working_end",
+      "parentId": "Working",
+      "shape": "stateEnd"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Failed",
+      "label": "Failed",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "root_end",
+      "label": "root_end",
+      "shape": "stateEnd"
+    }
+  ]
+}

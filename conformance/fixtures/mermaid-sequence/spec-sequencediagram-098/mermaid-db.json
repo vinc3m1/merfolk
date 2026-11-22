@@ -1,0 +1,38 @@
+{
+  "actors": [
+    {
+      "box": 0,
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "box": 0,
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    }
+  ],
+  "boxes": [
+    {
+      "actorKeys": [
+        "Alice",
+        "Bob"
+      ],
+      "fill": "rgb(34, 56, 0)",
+      "name": "Group1"
+    }
+  ],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Alice",
+      "id": "0",
+      "message": "Hello Bob, how are you?",
+      "to": "Bob",
+      "type": "SOLID_OPEN"
+    }
+  ]
+}

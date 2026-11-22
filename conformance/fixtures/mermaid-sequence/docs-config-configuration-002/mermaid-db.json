@@ -1,0 +1,47 @@
+{
+  "actors": [
+    {
+      "description": "Site",
+      "id": "Site",
+      "name": "Site",
+      "type": "participant"
+    },
+    {
+      "description": "mermaid",
+      "id": "mermaid",
+      "name": "mermaid",
+      "type": "participant"
+    },
+    {
+      "description": "mermaidAPI",
+      "id": "mermaidAPI",
+      "name": "mermaidAPI",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Site",
+      "id": "0",
+      "message": "initialize",
+      "to": "mermaid",
+      "type": "SOLID"
+    },
+    {
+      "from": "Site",
+      "id": "1",
+      "message": "content loaded",
+      "to": "mermaid",
+      "type": "SOLID"
+    },
+    {
+      "from": "mermaid",
+      "id": "2",
+      "message": "init",
+      "to": "mermaidAPI",
+      "type": "SOLID"
+    }
+  ]
+}

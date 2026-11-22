@@ -1,0 +1,376 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State1_____________",
+      "id": "edge0",
+      "label": "",
+      "start": "root_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State2_____________",
+      "id": "edge1",
+      "label": "Transition1_____",
+      "start": "State1_____________"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State4_____________",
+      "id": "edge2",
+      "label": "Transition2_____",
+      "start": "State2_____________"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State3_____________",
+      "id": "edge3",
+      "label": "Transition3_____",
+      "start": "State2_____________"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State2_____________",
+      "id": "edge4",
+      "label": "",
+      "start": "State3_____________"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State2_____________",
+      "id": "edge5",
+      "label": "Transition5_____",
+      "start": "State4_____________"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State5_____________",
+      "id": "edge6",
+      "label": "Transition6_____",
+      "start": "State4_____________"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State6_____________",
+      "id": "edge7",
+      "label": "Transition7_____",
+      "start": "State5_____________"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State4_____________",
+      "id": "edge8",
+      "label": "Transition8_____",
+      "start": "State6_____________"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State7_____________",
+      "id": "edge9",
+      "label": "Transition4_____",
+      "start": "State2_____________"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State7_____________",
+      "id": "edge10",
+      "label": "Transition4_____",
+      "start": "State4_____________"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State7_____________",
+      "id": "edge11",
+      "label": "Transition4_____",
+      "start": "State5_____________"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State7_____________",
+      "id": "edge12",
+      "label": "Transition4_____",
+      "start": "State6_____________"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State1_____________",
+      "id": "edge13",
+      "label": "Transition9_____",
+      "start": "State7_____________"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State8_____________",
+      "id": "edge14",
+      "label": "Transition10____",
+      "start": "State5_____________"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State5_____________",
+      "id": "edge15",
+      "label": "Transition11____",
+      "start": "State8_____________"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State8_____________",
+      "id": "edge16",
+      "label": "Transition12____",
+      "start": "State9_____________"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "State1_____________",
+      "isGroup": true,
+      "label": "State1_____________",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "c0",
+      "label": "c0",
+      "parentId": "State1_____________",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "State2_____________",
+      "isGroup": true,
+      "label": "State2_____________",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "c1",
+      "label": "c1",
+      "parentId": "State2_____________",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "State3_____________",
+      "isGroup": true,
+      "label": "State3_____________",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "c7",
+      "label": "c7",
+      "parentId": "State3_____________",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "State4_____________",
+      "isGroup": true,
+      "label": "State4_____________",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "c2",
+      "label": "c2",
+      "parentId": "State4_____________",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "State5_____________",
+      "isGroup": true,
+      "label": "State5_____________",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "c3",
+      "label": "c3",
+      "parentId": "State5_____________",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "State6_____________",
+      "isGroup": true,
+      "label": "State6_____________",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "c4",
+      "label": "c4",
+      "parentId": "State6_____________",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "State7_____________",
+      "isGroup": true,
+      "label": "State7_____________",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "c5",
+      "label": "c5",
+      "parentId": "State7_____________",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "State8_____________",
+      "isGroup": true,
+      "label": "State8_____________",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "c6",
+      "label": "c6",
+      "parentId": "State8_____________",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "State9_____________",
+      "isGroup": true,
+      "label": "State9_____________",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "c9",
+      "label": "c9",
+      "parentId": "State9_____________",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "root_start",
+      "label": "root_start",
+      "shape": "stateStart"
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Controller",
+      "label": "Controller",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "handleRequest",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": ": void",
+          "text": "\\+handleRequest() : : void",
+          "visibility": "+"
+        }
+      ],
+      "text": "Controller",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "View",
+      "label": "View",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "render",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": ": void",
+          "text": "\\+render() : : void",
+          "visibility": "+"
+        }
+      ],
+      "text": "View",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Model",
+      "label": "Model",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "getData",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": ": any",
+          "text": "\\+getData() : : any",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "setData",
+          "memberType": "method",
+          "parameters": "data: any",
+          "returnType": ": void",
+          "text": "\\+setData(data: any) : : void",
+          "visibility": "+"
+        }
+      ],
+      "text": "Model",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": [
+    {
+      "id1": "Controller",
+      "id2": "Model",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    },
+    {
+      "id1": "Controller",
+      "id2": "View",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    },
+    {
+      "id1": "Model",
+      "id2": "View",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "notifyChange()",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    }
+  ]
+}

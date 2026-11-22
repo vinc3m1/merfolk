@@ -1,0 +1,53 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "turnover",
+          "type": "int"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "PRIVATE_FINANCIAL_INSTITUTION",
+      "labelType": "markdown",
+      "name": "PRIVATE_FINANCIAL_INSTITUTION"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "officer_of_firm",
+          "type": "bool"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "EMPLOYEE",
+      "labelType": "markdown",
+      "name": "EMPLOYEE"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ONE_OR_MORE",
+      "cardB": "ONLY_ONE",
+      "entityA": "PRIVATE_FINANCIAL_INSTITUTION",
+      "entityB": "EMPLOYEE",
+      "relType": "NON_IDENTIFYING",
+      "roleA": "employs"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Foo",
+      "label": "Foo",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "bar",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+bar()",
+          "visibility": "+"
+        }
+      ],
+      "parent": "Outer.Inner",
+      "text": "Foo",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Baz",
+      "label": "Baz",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "qux",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+qux()",
+          "visibility": "+"
+        }
+      ],
+      "parent": "Outer",
+      "text": "Baz",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "namespaces": [
+    {
+      "children": [
+        "Outer.Inner"
+      ],
+      "classes": [
+        "Baz"
+      ],
+      "explicit": true,
+      "id": "Outer",
+      "label": "Outer"
+    },
+    {
+      "classes": [
+        "Foo"
+      ],
+      "explicit": true,
+      "id": "Outer.Inner",
+      "label": "Inner",
+      "parent": "Outer"
+    }
+  ],
+  "relations": []
+}

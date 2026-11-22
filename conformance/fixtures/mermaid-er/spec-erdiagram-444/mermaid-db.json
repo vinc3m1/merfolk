@@ -1,0 +1,56 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "comment1",
+          "keys": [
+            "PK",
+            "FK"
+          ],
+          "name": "customer_number",
+          "type": "int"
+        },
+        {
+          "comment": "",
+          "keys": [
+            "PK",
+            "UK",
+            "FK"
+          ],
+          "name": "customer_status_start_datetime",
+          "type": "datetime"
+        },
+        {
+          "comment": "comment3",
+          "keys": [
+            "PK",
+            "UK"
+          ],
+          "name": "customer_status_end_datetime",
+          "type": "datetime"
+        },
+        {
+          "comment": "",
+          "name": "customer_firstname",
+          "type": "string"
+        },
+        {
+          "comment": "comment5",
+          "name": "customer_lastname",
+          "type": "string"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "CUSTOMER",
+      "labelType": "markdown",
+      "name": "CUSTOMER"
+    }
+  ],
+  "relationships": []
+}

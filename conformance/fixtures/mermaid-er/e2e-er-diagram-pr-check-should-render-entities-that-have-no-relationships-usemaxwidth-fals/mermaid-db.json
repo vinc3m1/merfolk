@@ -1,0 +1,60 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "DEAD_PARROT",
+      "labelType": "markdown",
+      "name": "DEAD_PARROT"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "HERMIT",
+      "labelType": "markdown",
+      "name": "HERMIT"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "RECLUSE",
+      "labelType": "markdown",
+      "name": "RECLUSE"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "SOCIALITE",
+      "labelType": "markdown",
+      "name": "SOCIALITE"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ZERO_OR_MORE",
+      "cardB": "ZERO_OR_MORE",
+      "entityA": "SOCIALITE",
+      "entityB": "SOCIALITE",
+      "relType": "IDENTIFYING",
+      "roleA": "interacts with"
+    },
+    {
+      "cardA": "ZERO_OR_MORE",
+      "cardB": "ZERO_OR_MORE",
+      "entityA": "RECLUSE",
+      "entityB": "SOCIALITE",
+      "relType": "IDENTIFYING",
+      "roleA": "avoids"
+    }
+  ]
+}

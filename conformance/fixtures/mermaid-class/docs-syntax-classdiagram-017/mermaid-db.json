@@ -1,0 +1,90 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class01",
+      "label": "Class01",
+      "members": [
+        {
+          "classifier": "",
+          "id": "int amount",
+          "memberType": "attribute",
+          "text": "int amount",
+          "visibility": ""
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "draw",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "draw()",
+          "visibility": ""
+        }
+      ],
+      "text": "Class01",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class02",
+      "label": "Class02",
+      "text": "Class02",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "interfaces": [
+    {
+      "classId": "Class01",
+      "id": "interface0",
+      "label": "bar"
+    },
+    {
+      "classId": "Class02",
+      "id": "interface1",
+      "label": "bar"
+    },
+    {
+      "classId": "Class01",
+      "id": "interface2",
+      "label": "foo"
+    }
+  ],
+  "relations": [
+    {
+      "id1": "Class01",
+      "id2": "interface0",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "none",
+      "type2": "LOLLIPOP"
+    },
+    {
+      "id1": "Class02",
+      "id2": "interface1",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "none",
+      "type2": "LOLLIPOP"
+    },
+    {
+      "id1": "interface2",
+      "id2": "Class01",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "LOLLIPOP",
+      "type2": "none"
+    }
+  ]
+}

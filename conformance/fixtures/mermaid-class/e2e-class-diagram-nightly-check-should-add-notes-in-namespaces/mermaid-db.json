@@ -1,0 +1,53 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "C1",
+      "label": "C1",
+      "parent": "Namespace1",
+      "text": "C1",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "namespaces": [
+    {
+      "classes": [
+        "C1"
+      ],
+      "explicit": true,
+      "id": "Namespace1",
+      "label": "Namespace1",
+      "notes": [
+        "note2",
+        "note3"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "id": "note0",
+      "text": "This is a outer note"
+    },
+    {
+      "class": "C1",
+      "id": "note1",
+      "text": "This is a outer note for C1"
+    },
+    {
+      "id": "note2",
+      "parent": "Namespace1",
+      "text": "This is a inner note"
+    },
+    {
+      "class": "C1",
+      "id": "note3",
+      "parent": "Namespace1",
+      "text": "This is a inner note for C1"
+    }
+  ],
+  "relations": []
+}

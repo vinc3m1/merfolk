@@ -1,0 +1,135 @@
+{
+  "actors": [
+    {
+      "description": "Customer",
+      "id": "Customer",
+      "name": "Customer",
+      "type": "actor"
+    },
+    {
+      "description": "Frontend",
+      "id": "Frontend",
+      "name": "Frontend",
+      "type": "participant"
+    },
+    {
+      "description": "PaymentService",
+      "id": "PaymentService",
+      "name": "PaymentService",
+      "type": "boundary"
+    },
+    {
+      "description": "InventoryManager",
+      "id": "InventoryManager",
+      "name": "InventoryManager",
+      "type": "control"
+    },
+    {
+      "description": "Order",
+      "id": "Order",
+      "name": "Order",
+      "type": "entity"
+    },
+    {
+      "description": "OrdersDB",
+      "id": "OrdersDB",
+      "name": "OrdersDB",
+      "type": "database"
+    },
+    {
+      "description": "NotificationQueue",
+      "id": "NotificationQueue",
+      "name": "NotificationQueue",
+      "type": "queue"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Customer",
+      "id": "0",
+      "message": "Place order",
+      "to": "Frontend",
+      "type": "SOLID"
+    },
+    {
+      "from": "Frontend",
+      "id": "1",
+      "message": "Create order",
+      "to": "Order",
+      "type": "SOLID"
+    },
+    {
+      "id": "2",
+      "message": "Parallel Processing",
+      "type": "PAR_START"
+    },
+    {
+      "from": "Order",
+      "id": "3",
+      "message": "Process payment",
+      "to": "PaymentService",
+      "type": "SOLID"
+    },
+    {
+      "id": "4",
+      "message": "",
+      "type": "PAR_AND"
+    },
+    {
+      "from": "Order",
+      "id": "5",
+      "message": "Reserve items",
+      "to": "InventoryManager",
+      "type": "SOLID"
+    },
+    {
+      "id": "6",
+      "message": "",
+      "type": "PAR_END"
+    },
+    {
+      "from": "PaymentService",
+      "id": "7",
+      "message": "Payment confirmed",
+      "to": "Order",
+      "type": "DOTTED"
+    },
+    {
+      "from": "InventoryManager",
+      "id": "8",
+      "message": "Items reserved",
+      "to": "Order",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Order",
+      "id": "9",
+      "message": "Save finalized order",
+      "to": "OrdersDB",
+      "type": "SOLID"
+    },
+    {
+      "from": "OrdersDB",
+      "id": "10",
+      "message": "Order saved",
+      "to": "Order",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Order",
+      "id": "11",
+      "message": "Send confirmation",
+      "to": "NotificationQueue",
+      "type": "SOLID"
+    },
+    {
+      "from": "NotificationQueue",
+      "id": "12",
+      "message": "Order confirmation",
+      "to": "Customer",
+      "type": "DOTTED"
+    }
+  ]
+}

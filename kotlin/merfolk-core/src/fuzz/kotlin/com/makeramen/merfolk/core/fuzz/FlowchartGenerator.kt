@@ -93,9 +93,131 @@ internal object FlowchartGenerator {
     private val smallRepeatCounts = listOf(2, 3, 5, 10, 30, 100)
     private val bigRepeatCounts = listOf(499, 500, 501, 700, 1_999, 2_000, 2_001, 3_000)
 
+    // The other diagram families: their headers (and other types' and near misses), and statements of
+    // each, which the family parsers will read (until then each source is one MF1001).
+    private val familyHeaders = listOf(
+        "sequenceDiagram",
+        "stateDiagram",
+        "stateDiagram-v2",
+        "classDiagram",
+        "classDiagram-v2",
+        "erDiagram",
+        "sequenceDiagram",
+        "stateDiagram-v2",
+        "classDiagram",
+        "erDiagram",
+        "pie",
+        "gantt",
+        "C4Context",
+        "error",
+        "sequenceDiagramX",
+        "info",
+        "erdiagram",
+        "  stateDiagram",
+    )
+    private val familyStatements = listOf(
+        "participant A as Alice",
+        "actor B",
+        "participant D@{ \"type\": \"database\" }",
+        "A->>B: hi",
+        "B-->>A: ok",
+        "A->B: open",
+        "A-)B: async",
+        "A-xB: x",
+        "A--xB: y",
+        "A<<->>B: both",
+        "A->>+B: on",
+        "B-->>-A: off",
+        "loop every minute",
+        "alt ok",
+        "else bad",
+        "opt maybe",
+        "par a",
+        "and b",
+        "critical c",
+        "option o",
+        "break b",
+        "rect rgb(1,2,3)",
+        "end",
+        "Note right of A: n",
+        "Note over A,B: n",
+        "activate A",
+        "deactivate A",
+        "autonumber",
+        "autonumber 10 5",
+        "box Aqua Group",
+        "create participant C",
+        "destroy C",
+        "link A: Dashboard @ https://example.com",
+        "links A: {\"x\": \"https://example.com\"}",
+        "title Sequence",
+        "A->>B: a;b",
+        "[*] --> S1",
+        "S1 --> S2 : go",
+        "S2 --> [*]",
+        "state S {",
+        "}",
+        "state f <<fork>>",
+        "state j <<join>>",
+        "state c <<choice>>",
+        "--",
+        "note right of S1 : n",
+        "note left of S2\n  multi\nend note",
+        "S1 : description",
+        "state \"Long name\" as L",
+        "classDef bad fill:#f00",
+        "class S1 bad",
+        "S1:::bad",
+        "direction LR",
+        "click S1 \"https://example.com\" \"tip\"",
+        "class A",
+        "class B {\n  +int x\n  +go() bool\n  <<interface>>\n}",
+        "A <|-- B",
+        "A *-- C : has",
+        "A o-- D",
+        "A ..> E",
+        "A --() F",
+        "A \"1\" --> \"*\" B : r",
+        "namespace N {",
+        "note for A \"n\"",
+        "note \"general\"",
+        "<<interface>> A",
+        "A : +field",
+        "A : +method(int a) String",
+        "class G~T~",
+        "cssClass \"A\" c",
+        "click A href \"https://example.com\" \"tip\"",
+        "callback A \"cb\"",
+        "class A[\"Label\"]",
+        "A <|..|> B",
+        "A ||--o{ B : has",
+        "B }|..|{ C : uses",
+        "A {\n  string name PK \"comment\"\n}",
+        "p[Person] {\n  int age FK, UK\n}",
+        "A |o--o| B : \"is a\"",
+        "A one or more to zero or many B : r",
+        "A }o--|| B : \"\"",
+        "\"quoted entity\" ||--|| A : x",
+        "A {",
+        "style A fill:#f00",
+        "accTitle: t",
+        "accDescr: d",
+        "accDescr {\n  a\n  b\n}",
+        "accDescr {",
+        "%% comment",
+        "%%{init: {\"theme\": \"dark\"}}%%",
+        "",
+    )
+
     fun generate(c: Choices): String {
         val sb = StringBuilder()
         sb.append(c.pick(preludes))
+        // One input in five is another diagram family.
+        if (c.int(5) == 0) {
+            family(c, sb)
+            if (c.int(5) == 0) sb.setLength(c.int(sb.length + 1))
+            return sb.toString()
+        }
         sb.append(c.pick(headers))
         val direction = c.pick(directions)
         if (direction.isNotEmpty()) sb.append(' ').append(direction)
@@ -108,6 +230,27 @@ internal object FlowchartGenerator {
         // A cut, as when text is still streaming in (may split a surrogate pair).
         if (c.int(5) == 0) sb.setLength(c.int(sb.length + 1))
         return sb.toString()
+    }
+
+    /** A source of another family: its header, then its statements, its blocks, flowchart tokens and garbage. */
+    private fun family(c: Choices, sb: StringBuilder) {
+        sb.append(c.pick(familyHeaders))
+        if (c.int(4) == 0) sb.append(' ').append(c.pick(directions))
+        sb.append(c.pick(separators))
+        val count = c.int(40)
+        for (i in 0 until count) {
+            when (c.int(8)) {
+                0 -> for (k in 0 until 1 + c.int(8)) sb.append(c.pick(garbage))
+                1 -> chain(c, sb)
+                2 -> {
+                    // Many of one statement, towards the participant, message and member limits.
+                    val line = c.pick(familyStatements)
+                    for (k in 0 until c.pick(smallRepeatCounts)) sb.append(line).append(k).append('\n')
+                }
+                else -> sb.append(c.pick(familyStatements))
+            }
+            sb.append(c.pick(separators))
+        }
     }
 
     private fun statement(c: Choices, sb: StringBuilder) {

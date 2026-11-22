@@ -1,0 +1,172 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "TV",
+      "id": "edge0",
+      "label": "",
+      "start": "root_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "fork_state",
+      "id": "edge1",
+      "label": "",
+      "start": "TV_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State2",
+      "id": "edge2",
+      "label": "",
+      "start": "fork_state"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State3",
+      "id": "edge3",
+      "label": "",
+      "start": "fork_state"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "join_state",
+      "id": "edge4",
+      "label": "",
+      "start": "State2"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "join_state",
+      "id": "edge5",
+      "label": "",
+      "start": "State3"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "State4",
+      "id": "edge6",
+      "label": "",
+      "start": "join_state"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "TV_end",
+      "id": "edge7",
+      "label": "",
+      "start": "State4"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "root_start",
+      "label": "root_start",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "TV",
+      "isGroup": true,
+      "label": "TV",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "fork_state",
+      "label": "fork_state",
+      "parentId": "TV",
+      "shape": "fork"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "TV_start",
+      "label": "TV_start",
+      "parentId": "TV",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "State2",
+      "label": "State2",
+      "parentId": "TV",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "State3",
+      "label": "State3",
+      "parentId": "TV",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "join_state",
+      "label": "join_state",
+      "parentId": "TV",
+      "shape": "join"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "State4",
+      "label": "State4",
+      "parentId": "TV",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "TV_end",
+      "label": "TV_end",
+      "parentId": "TV",
+      "shape": "stateEnd"
+    }
+  ]
+}

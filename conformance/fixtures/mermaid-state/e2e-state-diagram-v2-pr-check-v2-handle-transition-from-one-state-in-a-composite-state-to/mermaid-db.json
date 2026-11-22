@@ -1,0 +1,90 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "sub2",
+      "id": "edge0",
+      "label": "",
+      "start": "sub1"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "S2",
+      "id": "edge1",
+      "label": "",
+      "start": "S1"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "sub4",
+      "id": "edge2",
+      "label": "",
+      "start": "sub1"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "S1",
+      "isGroup": true,
+      "label": "S1",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "sub1",
+      "label": "sub1",
+      "parentId": "S1",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "sub2",
+      "label": "sub2",
+      "parentId": "S1",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "S2",
+      "isGroup": true,
+      "label": "S2",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "sub4",
+      "label": "sub4",
+      "parentId": "S2",
+      "shape": "rect"
+    }
+  ]
+}

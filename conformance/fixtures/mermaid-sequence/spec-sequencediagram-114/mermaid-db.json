@@ -1,0 +1,27 @@
+{
+  "actors": [
+    {
+      "description": "constructor",
+      "id": "constructor",
+      "name": "constructor",
+      "type": "participant"
+    },
+    {
+      "description": "A",
+      "id": "A",
+      "name": "A",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "constructor",
+      "id": "0",
+      "message": "Hello, how are you?",
+      "to": "A",
+      "type": "DOTTED"
+    }
+  ]
+}

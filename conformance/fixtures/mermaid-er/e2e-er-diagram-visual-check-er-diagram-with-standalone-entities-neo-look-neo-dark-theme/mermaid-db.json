@@ -1,0 +1,67 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "ACTIVE_ENTITY",
+      "labelType": "markdown",
+      "name": "ACTIVE_ENTITY"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "keys": [
+            "PK"
+          ],
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "data",
+          "type": "string"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "ISOLATED_ENTITY",
+      "labelType": "markdown",
+      "name": "ISOLATED_ENTITY"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "CONNECTED_A",
+      "labelType": "markdown",
+      "name": "CONNECTED_A"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "CONNECTED_B",
+      "labelType": "markdown",
+      "name": "CONNECTED_B"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "CONNECTED_A",
+      "entityB": "CONNECTED_B",
+      "relType": "IDENTIFYING",
+      "roleA": "relates"
+    }
+  ]
+}

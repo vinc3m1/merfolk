@@ -1,0 +1,168 @@
+{
+  "classDefs": [
+    {
+      "id": "pinned",
+      "styles": [
+        "fill:#111827",
+        "stroke:#F59E0B",
+        "color:#F9FAFB"
+      ],
+      "textStyles": [
+        "fill:#F9FAFB"
+      ]
+    }
+  ],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Left",
+      "id": "edge0",
+      "label": "",
+      "start": "divider-1_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Right",
+      "id": "edge1",
+      "label": "",
+      "start": "generated-1_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Neighbour",
+      "id": "edge2",
+      "label": "",
+      "start": "Split"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "After",
+      "id": "edge3",
+      "label": "",
+      "start": "Neighbour_start"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "pinned",
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "Split",
+      "isGroup": true,
+      "label": "Split",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster",
+        "statediagram-cluster-alt"
+      ],
+      "dir": "TB",
+      "id": "divider-1",
+      "isGroup": true,
+      "label": "",
+      "parentId": "Split",
+      "shape": "divider",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "divider-1_start",
+      "label": "divider-1_start",
+      "parentId": "divider-1",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Left",
+      "label": "Left",
+      "parentId": "divider-1",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster",
+        "statediagram-cluster-alt"
+      ],
+      "dir": "TB",
+      "id": "generated-1",
+      "isGroup": true,
+      "label": "",
+      "parentId": "Split",
+      "shape": "divider",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "generated-1_start",
+      "label": "generated-1_start",
+      "parentId": "generated-1",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Right",
+      "label": "Right",
+      "parentId": "generated-1",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "Neighbour",
+      "isGroup": true,
+      "label": "Neighbour",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Neighbour_start",
+      "label": "Neighbour_start",
+      "parentId": "Neighbour",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "After",
+      "label": "After",
+      "parentId": "Neighbour",
+      "shape": "rect"
+    }
+  ]
+}

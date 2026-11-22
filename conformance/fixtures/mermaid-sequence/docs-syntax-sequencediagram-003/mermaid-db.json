@@ -1,0 +1,101 @@
+{
+  "actors": [
+    {
+      "description": "Customer",
+      "id": "Customer",
+      "name": "Customer",
+      "type": "actor"
+    },
+    {
+      "description": "Web app",
+      "id": "Web",
+      "name": "Web",
+      "type": "participant"
+    },
+    {
+      "description": "API gateway",
+      "id": "API",
+      "name": "API",
+      "type": "participant"
+    },
+    {
+      "description": "Bank",
+      "id": "Bank",
+      "name": "Bank",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": {
+        "visible": true
+      },
+      "type": "AUTONUMBER"
+    },
+    {
+      "from": "Customer",
+      "id": "1",
+      "message": "Place order",
+      "to": "Web",
+      "type": "SOLID"
+    },
+    {
+      "from": "Web",
+      "id": "2",
+      "message": "POST /orders",
+      "to": "API",
+      "type": "SOLID"
+    },
+    {
+      "from": "API",
+      "id": "3",
+      "message": "",
+      "type": "ACTIVE_START"
+    },
+    {
+      "from": "API",
+      "id": "4",
+      "message": "Authorise payment",
+      "to": "Bank",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bank",
+      "id": "5",
+      "message": "Approved",
+      "to": "API",
+      "type": "DOTTED"
+    },
+    {
+      "from": "API",
+      "id": "6",
+      "message": "201 Created",
+      "to": "Web",
+      "type": "DOTTED"
+    },
+    {
+      "from": "API",
+      "id": "7",
+      "message": "",
+      "type": "ACTIVE_END"
+    },
+    {
+      "from": "Web",
+      "id": "8",
+      "message": "Order confirmed",
+      "to": "Customer",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Customer",
+      "id": "9",
+      "message": "One order, one transaction",
+      "placement": "OVER",
+      "to": "Bank",
+      "type": "NOTE"
+    }
+  ]
+}

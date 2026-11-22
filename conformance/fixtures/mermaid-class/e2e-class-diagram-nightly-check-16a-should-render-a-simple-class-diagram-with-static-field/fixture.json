@@ -1,0 +1,21 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/dagre/dagre-16a-should-render-a-simple-class-diagram-with-static-field.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/handdrawn/hd-16a-should-render-a-simple-class-diagram-with-static-field.mmd (frontmatter removed)"
+  ],
+  "description": "Renders a static field (`+String bar$`, trailing dollar sign) on a single class.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/16a-should-render-a-simple-class-diagram-with-static-field-2.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

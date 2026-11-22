@@ -1,0 +1,39 @@
+{
+  "classes": [
+    {
+      "annotations": [
+        "interface"
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class1",
+      "label": "Class1",
+      "members": [
+        {
+          "classifier": "",
+          "id": "int : test",
+          "memberType": "attribute",
+          "text": "int : test",
+          "visibility": ""
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "test",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "test()",
+          "visibility": ""
+        }
+      ],
+      "text": "Class1",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

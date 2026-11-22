@@ -1,0 +1,30 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default",
+        "clickable"
+      ],
+      "haveCallback": true,
+      "id": "Class1",
+      "label": "Class1",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "someMethod",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "someMethod()",
+          "visibility": ""
+        }
+      ],
+      "text": "Class1",
+      "tooltip": "A Tooltip",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

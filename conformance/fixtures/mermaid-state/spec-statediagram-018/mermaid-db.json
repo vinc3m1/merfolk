@@ -1,0 +1,78 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Idle",
+      "id": "edge0",
+      "label": "",
+      "start": "NotShooting_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Configuring",
+      "id": "edge1",
+      "label": "EvConfig",
+      "start": "Idle"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Idle",
+      "id": "edge2",
+      "label": "EvConfig",
+      "start": "Configuring"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "NotShooting",
+      "isGroup": true,
+      "label": "Not Shooting State",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Idle",
+      "label": "Idle mode",
+      "parentId": "NotShooting",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Configuring",
+      "label": "Configuring mode",
+      "parentId": "NotShooting",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "NotShooting_start",
+      "label": "NotShooting_start",
+      "parentId": "NotShooting",
+      "shape": "stateStart"
+    }
+  ]
+}

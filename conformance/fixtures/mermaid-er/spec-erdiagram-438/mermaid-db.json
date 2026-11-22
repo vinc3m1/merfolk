@@ -1,0 +1,26 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "optional display name",
+          "keys": [
+            "UK"
+          ],
+          "name": "alias",
+          "type": "string?"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "PERSON",
+      "labelType": "markdown",
+      "name": "PERSON"
+    }
+  ],
+  "relationships": []
+}

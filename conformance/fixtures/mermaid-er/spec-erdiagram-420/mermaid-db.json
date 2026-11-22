@@ -1,0 +1,16 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "bar",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "foo",
+      "labelType": "markdown",
+      "name": "foo"
+    }
+  ],
+  "relationships": []
+}

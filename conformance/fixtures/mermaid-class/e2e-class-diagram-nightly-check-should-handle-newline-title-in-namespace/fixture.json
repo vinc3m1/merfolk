@@ -1,0 +1,17 @@
+{
+  "description": "classDiagram with a backtick-quoted class name containing multiple embedded newlines, declared inside a namespace block with member attributes and methods, verifying multi-line titles render correctly inside namespaces.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/should-handle-newline-title-in-namespace.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

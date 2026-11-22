@@ -3,6 +3,19 @@ import _Concurrency
 import _StringProcessing
 import _SwiftConcurrencyShims
 import os
+@_spi(Preview) public struct ClassModel : Swift::Hashable, Swift::Sendable {
+  @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var isEmpty: Swift::Bool {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::ClassModel, b: MerfolkCore::ClassModel) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
 public enum StopReason : Swift::Hashable, Swift::Sendable {
   case cancelled
   case workBudget
@@ -67,6 +80,8 @@ public struct DiagnosticCode : Swift::Hashable, Swift::Sendable, Swift::CustomSt
   public static let tooLargeToLayOut: MerfolkCore::DiagnosticCode
   public static let subgraphsTooDeep: MerfolkCore::DiagnosticCode
   public static let tooManySubgraphs: MerfolkCore::DiagnosticCode
+  public static let tooManyMessages: MerfolkCore::DiagnosticCode
+  public static let tooManyMembers: MerfolkCore::DiagnosticCode
   public static let invalidThemeColor: MerfolkCore::DiagnosticCode
   public static let invalidStyleValue: MerfolkCore::DiagnosticCode
   public static let internalError: MerfolkCore::DiagnosticCode
@@ -108,6 +123,19 @@ public struct Diagnostic : Swift::Hashable, Swift::Sendable, Swift::CustomString
   public func hash(into hasher: inout Swift::Hasher)
   public var hashValue: Swift::Int {
     get
+  }
+}
+@_spi(Preview) public struct ErModel : Swift::Hashable, Swift::Sendable {
+  @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var isEmpty: Swift::Bool {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::ErModel, b: MerfolkCore::ErModel) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
   }
 }
 public struct EstimatedSize : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
@@ -162,6 +190,16 @@ public struct EstimatedSize : Swift::Hashable, Swift::Sendable, Swift::CustomStr
 }
 @_spi(Preview) public enum DiagramModel : Swift::Hashable, Swift::Sendable {
   @_spi(Preview) case flowchart(MerfolkCore::FlowchartModel)
+  @_spi(Preview) case sequence(MerfolkCore::SequenceModel)
+  @_spi(Preview) case state(MerfolkCore::StateModel)
+  @_spi(Preview) case classDiagram(MerfolkCore::ClassModel)
+  @_spi(Preview) case er(MerfolkCore::ErModel)
+  @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var isEmpty: Swift::Bool {
+    @_spi(Preview) get
+  }
   @_spi(Preview) public static func == (a: MerfolkCore::DiagramModel, b: MerfolkCore::DiagramModel) -> Swift::Bool
   @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
   @_spi(Preview) public var hashValue: Swift::Int {
@@ -442,8 +480,10 @@ public struct Limits : Swift::Hashable, Swift::Sendable, Swift::CustomStringConv
   public let maxEdges: Swift::Int
   public let maxSubgraphDepth: Swift::Int
   public let maxSubgraphs: Swift::Int
+  public let maxMessages: Swift::Int
+  public let maxMembers: Swift::Int
   public init()
-  public init(maxSourceLength: Swift::Int = 50_000, maxNodes: Swift::Int = 2_000, maxEdges: Swift::Int = 500, maxSubgraphDepth: Swift::Int = 64, maxSubgraphs: Swift::Int = 1_000) throws(MerfolkCore::InvalidLimits)
+  public init(maxSourceLength: Swift::Int = 50_000, maxNodes: Swift::Int = 2_000, maxEdges: Swift::Int = 500, maxSubgraphDepth: Swift::Int = 64, maxSubgraphs: Swift::Int = 1_000, maxMessages: Swift::Int = 5_000, maxMembers: Swift::Int = 10_000) throws(MerfolkCore::InvalidLimits)
   public var description: Swift::String {
     get
   }
@@ -474,6 +514,13 @@ public struct InvalidLimits : Swift::Error, Swift::Hashable, Swift::Sendable, Sw
   @_spi(Preview) case click
   @_spi(Preview) case accessibility
   @_spi(Preview) case skipped
+  @_spi(Preview) case declaration
+  @_spi(Preview) case message
+  @_spi(Preview) case note
+  @_spi(Preview) case divider
+  @_spi(Preview) case activation
+  @_spi(Preview) case title
+  @_spi(Preview) case setting
   @_spi(Preview) public static func == (a: MerfolkCore::StatementKind, b: MerfolkCore::StatementKind) -> Swift::Bool
   @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
   @_spi(Preview) public var hashValue: Swift::Int {
@@ -503,6 +550,32 @@ public struct ParseResult : Swift::Sendable, Swift::CustomStringConvertible {
   }
   public var description: Swift::String {
     get
+  }
+}
+@_spi(Preview) public struct SequenceModel : Swift::Hashable, Swift::Sendable {
+  @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var isEmpty: Swift::Bool {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::SequenceModel, b: MerfolkCore::SequenceModel) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct StateModel : Swift::Hashable, Swift::Sendable {
+  @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var isEmpty: Swift::Bool {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::StateModel, b: MerfolkCore::StateModel) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
   }
 }
 @_spi(Preview) public enum StreamStep : Swift::Sendable, Swift::CustomStringConvertible {

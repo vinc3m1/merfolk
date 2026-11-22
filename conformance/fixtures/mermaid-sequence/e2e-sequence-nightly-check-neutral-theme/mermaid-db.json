@@ -1,0 +1,143 @@
+{
+  "accDescr": "This is a description",
+  "accTitle": "This is a title",
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "John",
+      "id": "John",
+      "name": "John",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": {
+        "visible": true
+      },
+      "type": "AUTONUMBER"
+    },
+    {
+      "id": "1",
+      "message": "Action 1",
+      "type": "PAR_START"
+    },
+    {
+      "from": "Alice",
+      "id": "2",
+      "message": "Hello John, how are you?",
+      "to": "John",
+      "type": "SOLID"
+    },
+    {
+      "id": "3",
+      "message": "Action 2",
+      "type": "PAR_AND"
+    },
+    {
+      "from": "Alice",
+      "id": "4",
+      "message": "Hello Bob, how are you?",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "id": "5",
+      "message": "",
+      "type": "PAR_END"
+    },
+    {
+      "activate": true,
+      "from": "Alice",
+      "id": "6",
+      "message": "Hello John, how are you?",
+      "to": "John",
+      "type": "SOLID"
+    },
+    {
+      "from": "John",
+      "id": "7",
+      "message": "",
+      "type": "ACTIVE_START"
+    },
+    {
+      "activate": true,
+      "from": "Alice",
+      "id": "8",
+      "message": "John, can you hear me?",
+      "to": "John",
+      "type": "SOLID"
+    },
+    {
+      "from": "John",
+      "id": "9",
+      "message": "",
+      "type": "ACTIVE_START"
+    },
+    {
+      "from": "John",
+      "id": "10",
+      "message": "Hi Alice, I can hear you!",
+      "to": "Alice",
+      "type": "DOTTED"
+    },
+    {
+      "from": "John",
+      "id": "11",
+      "message": "",
+      "type": "ACTIVE_END"
+    },
+    {
+      "from": "John",
+      "id": "12",
+      "message": "John is perceptive",
+      "placement": "RIGHTOF",
+      "to": "John",
+      "type": "NOTE"
+    },
+    {
+      "from": "John",
+      "id": "13",
+      "message": "I feel great!",
+      "to": "Alice",
+      "type": "DOTTED"
+    },
+    {
+      "from": "John",
+      "id": "14",
+      "message": "",
+      "type": "ACTIVE_END"
+    },
+    {
+      "id": "15",
+      "message": "Every minute",
+      "type": "LOOP_START"
+    },
+    {
+      "from": "John",
+      "id": "16",
+      "message": "Great!",
+      "to": "Alice",
+      "type": "DOTTED_OPEN"
+    },
+    {
+      "id": "17",
+      "message": "",
+      "type": "LOOP_END"
+    }
+  ]
+}

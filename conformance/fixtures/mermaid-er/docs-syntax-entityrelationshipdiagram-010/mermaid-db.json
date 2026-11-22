@@ -1,0 +1,33 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "firstName",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "middleName",
+          "type": "string?"
+        },
+        {
+          "comment": "",
+          "name": "lastName",
+          "type": "string"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "PERSON",
+      "labelType": "markdown",
+      "name": "PERSON"
+    }
+  ],
+  "relationships": []
+}

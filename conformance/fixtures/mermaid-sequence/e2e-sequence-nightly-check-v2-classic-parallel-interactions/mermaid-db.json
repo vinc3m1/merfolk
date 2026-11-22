@@ -1,0 +1,66 @@
+{
+  "actors": [
+    {
+      "description": "participant0",
+      "id": "participant0",
+      "name": "participant0",
+      "type": "participant"
+    },
+    {
+      "description": "actor1",
+      "id": "actor1",
+      "name": "actor1",
+      "type": "actor"
+    },
+    {
+      "description": "boundary2",
+      "id": "boundary2",
+      "name": "boundary2",
+      "type": "boundary"
+    },
+    {
+      "description": "control3",
+      "id": "control3",
+      "name": "control3",
+      "type": "control"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": "Parallel actions",
+      "type": "PAR_START"
+    },
+    {
+      "from": "participant0",
+      "id": "1",
+      "message": "Message 0",
+      "to": "actor1",
+      "type": "SOLID"
+    },
+    {
+      "id": "2",
+      "message": "",
+      "type": "PAR_AND"
+    },
+    {
+      "from": "boundary2",
+      "id": "3",
+      "message": "Message 2",
+      "to": "control3",
+      "type": "SOLID"
+    },
+    {
+      "id": "4",
+      "message": "",
+      "type": "PAR_AND"
+    },
+    {
+      "id": "5",
+      "message": "",
+      "type": "PAR_END"
+    }
+  ]
+}

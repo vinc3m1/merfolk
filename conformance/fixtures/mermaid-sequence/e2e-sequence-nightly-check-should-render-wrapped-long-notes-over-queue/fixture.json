@@ -1,0 +1,17 @@
+{
+  "description": "Per-note `wrap:` prefix on a long `Note over` annotation attached to a queue-shaped participant.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-wrapped-long-notes-over-queue.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

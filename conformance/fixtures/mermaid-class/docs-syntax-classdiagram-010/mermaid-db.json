@@ -1,0 +1,52 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "BankAccount",
+      "label": "BankAccount",
+      "members": [
+        {
+          "classifier": "",
+          "id": "String owner",
+          "memberType": "attribute",
+          "text": "\\+String owner",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "BigDecimal balance",
+          "memberType": "attribute",
+          "text": "\\+BigDecimal balance",
+          "visibility": "+"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "deposit",
+          "memberType": "method",
+          "parameters": "amount",
+          "returnType": "bool",
+          "text": "\\+deposit(amount) : bool",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "withdrawal",
+          "memberType": "method",
+          "parameters": "amount",
+          "returnType": "int",
+          "text": "\\+withdrawal(amount) : int",
+          "visibility": "+"
+        }
+      ],
+      "text": "BankAccount",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

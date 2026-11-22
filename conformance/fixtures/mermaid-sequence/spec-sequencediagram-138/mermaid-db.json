@@ -1,0 +1,27 @@
+{
+  "actors": [
+    {
+      "description": "Database Server",
+      "id": "A",
+      "name": "A",
+      "type": "database"
+    },
+    {
+      "description": "Message Queue",
+      "id": "B",
+      "name": "B",
+      "type": "queue"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "A",
+      "id": "0",
+      "message": "Send message",
+      "to": "B",
+      "type": "SOLID"
+    }
+  ]
+}

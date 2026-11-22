@@ -1,0 +1,166 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class1",
+      "label": "Class1",
+      "members": [
+        {
+          "classifier": "",
+          "id": "int : test",
+          "memberType": "attribute",
+          "text": "int : test",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "string : foo",
+          "memberType": "attribute",
+          "text": "string : foo",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "int : test",
+          "memberType": "attribute",
+          "text": "int : test",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "string : foo",
+          "memberType": "attribute",
+          "text": "string : foo",
+          "visibility": ""
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "test",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "test()",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "foo",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "foo()",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "test",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "test()",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "foo",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "foo()",
+          "visibility": ""
+        }
+      ],
+      "parent": "Namespace4",
+      "text": "Class1",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class2",
+      "label": "Class2",
+      "members": [
+        {
+          "classifier": "",
+          "id": "int : test",
+          "memberType": "attribute",
+          "text": "int : test",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "string : foo",
+          "memberType": "attribute",
+          "text": "string : foo",
+          "visibility": ""
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "test",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "test()",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "foo",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "foo()",
+          "visibility": ""
+        }
+      ],
+      "parent": "Namespace4",
+      "text": "Class2",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "namespaces": [
+    {
+      "classes": [
+        "Class1"
+      ],
+      "explicit": true,
+      "id": "Namespace1",
+      "label": "Namespace1"
+    },
+    {
+      "classes": [
+        "Class1"
+      ],
+      "explicit": true,
+      "id": "Namespace2",
+      "label": "Namespace2"
+    },
+    {
+      "classes": [
+        "Class1"
+      ],
+      "explicit": true,
+      "id": "Namespace3",
+      "label": "Namespace3"
+    },
+    {
+      "classes": [
+        "Class1",
+        "Class2"
+      ],
+      "explicit": true,
+      "id": "Namespace4",
+      "label": "Namespace4"
+    }
+  ],
+  "relations": []
+}

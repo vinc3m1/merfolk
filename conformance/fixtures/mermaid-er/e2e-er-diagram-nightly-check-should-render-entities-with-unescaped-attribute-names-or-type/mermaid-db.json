@@ -1,0 +1,63 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "address",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "location",
+          "type": "GEOMETRY(point,4326)"
+        },
+        {
+          "comment": "",
+          "name": "price_per_night",
+          "type": "DECIMAL(10,2)"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "HOTEL",
+      "labelType": "markdown",
+      "name": "HOTEL"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "room.number",
+          "type": "int"
+        },
+        {
+          "comment": "",
+          "name": "bed.type",
+          "type": "string"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "ROOM",
+      "labelType": "markdown",
+      "name": "ROOM"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ZERO_OR_MORE",
+      "cardB": "ONLY_ONE",
+      "entityA": "HOTEL",
+      "entityB": "ROOM",
+      "relType": "IDENTIFYING",
+      "roleA": "has"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/handdrawn/hd-should-render-a-class-with-text-label.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/should-render-a-class-with-text-label.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 packages/mermaid/src/diagrams/class/classDiagram.spec.ts parse call 365"
+  ],
+  "description": "Minimal version of the text-label case: a class with a custom quoted text label (`C1[\"Class 1 with text label\"]`) and an association, but without the interface annotation or members that the sibling '-members-and-annotation' file adds, under the dagre layout.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/dagre/dagre-should-render-a-class-with-text-label.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

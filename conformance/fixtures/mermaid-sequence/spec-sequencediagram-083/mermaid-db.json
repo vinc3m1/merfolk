@@ -1,0 +1,36 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "a",
+      "links": {
+        "Dashboard": "https://dashboard.contoso.com/",
+        "Endpoint": "https://alice.contoso.com",
+        "On-Call": "https://oncall.contoso.com/?svc=alice",
+        "Repo": "https://repo.contoso.com/",
+        "Swagger": "https://swagger.contoso.com",
+        "Tests": "https://tests.contoso.com/?svc=alice@contoso.com"
+      },
+      "name": "a",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "b",
+      "links": {
+        "Dashboard": "https://dashboard.contoso.com/"
+      },
+      "name": "b",
+      "type": "participant"
+    },
+    {
+      "description": "Charlie",
+      "id": "c",
+      "name": "c",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": []
+}

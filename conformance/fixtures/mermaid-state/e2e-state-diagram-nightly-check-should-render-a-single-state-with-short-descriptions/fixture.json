@@ -1,0 +1,17 @@
+{
+  "description": "Legacy v1 state diagram declaring two disconnected, unrelated aliased states (a long display name on a short id \"long1\", and a single character display name \"A\" on a long id \"longlonglongid\") with no transitions between them, testing label/id length combinations in isolation.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram/nightly-check/should-render-a-single-state-with-short-descriptions.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

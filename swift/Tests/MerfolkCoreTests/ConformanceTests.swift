@@ -8,7 +8,7 @@ import Testing
 /// Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/ConformanceTest.kt.
 struct ConformanceTests {
     /// swift/Tests/MerfolkCoreTests/ConformanceTests.swift → <repo>/conformance
-    private static func conformanceDir() -> URL {
+    static func conformanceDir() -> URL {
         if let override = ProcessInfo.processInfo.environment["MERFOLK_CONFORMANCE_DIR"] {
             return URL(fileURLWithPath: override)
         }
@@ -31,7 +31,7 @@ struct ConformanceTests {
         var passed = 0
         var pendingCount = 0
         var regenerated = 0
-        var oracleCategories: [String] = []
+        var oracleCategories: [String: [String]] = [:]
         var oracleReport = ""
         for name in names {
             let fixture: Fixtures.Fixture
@@ -55,9 +55,9 @@ struct ConformanceTests {
             problems.append(contentsOf: Fixtures.oracleProblems(fixture))
             var marked = pending
             var stale: String?
-            // The oracle table and the managed markers are the mermaid-flowchart family's; a mermaidDb
-            // fixture elsewhere just has to agree (its stage problems are above).
-            if fixture.stages.contains(MermaidOracle.stage) && name.hasPrefix(MermaidOracle.family + "/") {
+            // The oracle tables and the managed markers are the harvested corpora's (mermaid-<family>/); a
+            // mermaidDb fixture elsewhere just has to agree (its stage problems are above).
+            if fixture.stages.contains(MermaidOracle.stage), let oracleFamily = MermaidOracle.familyOf(name) {
                 let check: MermaidOracle.Check
                 do {
                     check = try MermaidOracle.evaluate(fixture)
@@ -65,7 +65,7 @@ struct ConformanceTests {
                     check = MermaidOracle.Check(category: "bug-internal-error", problems: [], detail: "\(error)")
                 }
                 let category = check.category
-                oracleCategories.append(category)
+                oracleCategories[oracleFamily, default: []].append(category)
                 oracleReport += name + "\t" + category + "\t" + check.detail.replacingOccurrences(of: "\n", with: " ") + "\n"
                 // Regenerating keeps this family's pendingIn markers in step with what fails.
                 if regen {
@@ -94,7 +94,9 @@ struct ConformanceTests {
                 + "\(failures.count) failed; largest decimal difference \(try Json.formatDecimal(Double(maxDiff) / 1000.0))"
                 + (regen ? "; regenerated \(regenerated) files" : "")
         )
-        if !oracleCategories.isEmpty { print(MermaidOracle.summary(oracleCategories)) }
+        for family in MermaidOracle.families {
+            if let categories = oracleCategories[family], !categories.isEmpty { print(MermaidOracle.summary(categories, family: family)) }
+        }
         // MERFOLK_ORACLE_REPORT=<file>: one line per mermaidDb fixture, `name<TAB>category<TAB>detail`.
         if let report = ProcessInfo.processInfo.environment["MERFOLK_ORACLE_REPORT"] {
             try oracleReport.write(to: URL(fileURLWithPath: report), atomically: true, encoding: .utf8)

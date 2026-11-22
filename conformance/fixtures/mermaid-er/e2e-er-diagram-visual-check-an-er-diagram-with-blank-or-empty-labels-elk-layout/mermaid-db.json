@@ -1,0 +1,59 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "BOOK",
+      "labelType": "markdown",
+      "name": "BOOK"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "AUTHOR",
+      "labelType": "markdown",
+      "name": "AUTHOR"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "GENRE",
+      "labelType": "markdown",
+      "name": "GENRE"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ONE_OR_MORE",
+      "cardB": "ONE_OR_MORE",
+      "entityA": "BOOK",
+      "entityB": "AUTHOR",
+      "relType": "NON_IDENTIFYING",
+      "roleA": ""
+    },
+    {
+      "cardA": "ONE_OR_MORE",
+      "cardB": "ONE_OR_MORE",
+      "entityA": "BOOK",
+      "entityB": "GENRE",
+      "relType": "NON_IDENTIFYING",
+      "roleA": " "
+    },
+    {
+      "cardA": "ONE_OR_MORE",
+      "cardB": "ONE_OR_MORE",
+      "entityA": "AUTHOR",
+      "entityB": "GENRE",
+      "relType": "NON_IDENTIFYING",
+      "roleA": "  "
+    }
+  ]
+}

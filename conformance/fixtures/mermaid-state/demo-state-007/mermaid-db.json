@@ -1,0 +1,267 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "First",
+      "id": "edge0",
+      "label": "",
+      "start": "root_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Second",
+      "id": "edge1",
+      "label": "",
+      "start": "First"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Third",
+      "id": "edge2",
+      "label": "",
+      "start": "First"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "1st",
+      "id": "edge3",
+      "label": "",
+      "start": "First_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "1st1st",
+      "id": "edge4",
+      "label": "",
+      "start": "innerFirst_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "1st2nd",
+      "id": "edge5",
+      "label": "",
+      "start": "1st1st"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "innerFirst",
+      "id": "edge6",
+      "label": "",
+      "start": "1st"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "2nd",
+      "id": "edge7",
+      "label": "",
+      "start": "innerFirst"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Second_end",
+      "id": "edge8",
+      "label": "",
+      "start": "2nd"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "3rd",
+      "id": "edge9",
+      "label": "",
+      "start": "Third_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Third_end",
+      "id": "edge10",
+      "label": "",
+      "start": "3rd"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "root_start",
+      "label": "root_start",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "First",
+      "isGroup": true,
+      "label": "the first composite",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "Second",
+      "isGroup": true,
+      "label": "Second",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "Third",
+      "isGroup": true,
+      "label": "Third",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "First_start",
+      "label": "First_start",
+      "parentId": "First",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "1st",
+      "label": "1st",
+      "parentId": "First",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster",
+        "statediagram-cluster-alt"
+      ],
+      "dir": "TB",
+      "id": "innerFirst",
+      "isGroup": true,
+      "label": "innerFirst",
+      "parentId": "First",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "1st1st",
+      "label": "1 in innerFirst",
+      "parentId": "innerFirst",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "1st2nd",
+      "label": "2 in innerFirst",
+      "parentId": "innerFirst",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "innerFirst_start",
+      "label": "innerFirst_start",
+      "parentId": "innerFirst",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "2nd",
+      "label": "2nd",
+      "parentId": "Second",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Second_end",
+      "label": "Second_end",
+      "parentId": "Second",
+      "shape": "stateEnd"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Third_start",
+      "label": "Third_start",
+      "parentId": "Third",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "3rd",
+      "label": "3rd",
+      "parentId": "Third",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Third_end",
+      "label": "Third_end",
+      "parentId": "Third",
+      "shape": "stateEnd"
+    }
+  ]
+}

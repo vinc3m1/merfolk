@@ -1,0 +1,143 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "AuthService",
+      "label": "AuthService",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "login",
+          "memberType": "method",
+          "parameters": "username: string, password: string",
+          "returnType": ": boolean",
+          "text": "\\+login(username: string, password: string) : : boolean",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "logout",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": ": void",
+          "text": "\\+logout() : : void",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "register",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": ": void",
+          "text": "\\+register() : : void",
+          "visibility": "+"
+        }
+      ],
+      "text": "AuthService",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "User",
+      "label": "User",
+      "members": [
+        {
+          "classifier": "",
+          "id": "username: string",
+          "memberType": "attribute",
+          "text": "\\-username: string",
+          "visibility": "-"
+        },
+        {
+          "classifier": "",
+          "id": "password: string",
+          "memberType": "attribute",
+          "text": "\\-password: string",
+          "visibility": "-"
+        },
+        {
+          "classifier": "",
+          "id": "role: Role",
+          "memberType": "attribute",
+          "text": "\\-role: Role",
+          "visibility": "-"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "changePassword",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": ": void",
+          "text": "\\+changePassword() : : void",
+          "visibility": "+"
+        }
+      ],
+      "text": "User",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Role",
+      "label": "Role",
+      "members": [
+        {
+          "classifier": "",
+          "id": "name: string",
+          "memberType": "attribute",
+          "text": "\\-name: string",
+          "visibility": "-"
+        },
+        {
+          "classifier": "",
+          "id": "permissions: string[]",
+          "memberType": "attribute",
+          "text": "\\-permissions: string[]",
+          "visibility": "-"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "hasPermission",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": ": boolean",
+          "text": "\\+hasPermission() : : boolean",
+          "visibility": "+"
+        }
+      ],
+      "text": "Role",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": [
+    {
+      "id1": "AuthService",
+      "id2": "User",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    },
+    {
+      "id1": "User",
+      "id2": "Role",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    }
+  ]
+}

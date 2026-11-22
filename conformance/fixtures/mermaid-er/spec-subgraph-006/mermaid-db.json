@@ -1,0 +1,26 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "A",
+      "labelType": "markdown",
+      "name": "A"
+    }
+  ],
+  "relationships": [],
+  "subgraphs": [
+    {
+      "id": "Group",
+      "labelType": "markdown",
+      "nodes": [
+        "A"
+      ],
+      "title": "Group"
+    }
+  ]
+}

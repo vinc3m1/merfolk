@@ -1,0 +1,23 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [],
+  "links": [
+    {
+      "id": "A",
+      "tooltip": "\"Visit Google\"",
+      "url": "\"https://google.com\""
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "A",
+      "label": "Google",
+      "shape": "rect"
+    }
+  ]
+}

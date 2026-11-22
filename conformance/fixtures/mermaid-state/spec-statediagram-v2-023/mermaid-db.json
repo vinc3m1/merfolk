@@ -1,0 +1,121 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Active",
+      "id": "edge0",
+      "label": "",
+      "start": "root_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Inactive",
+      "id": "edge1",
+      "label": "",
+      "start": "Active"
+    },
+    {
+      "arrowTypeEnd": "",
+      "classes": [
+        "transition",
+        "note-edge"
+      ],
+      "end": "Active",
+      "id": "Active----note-2-Active",
+      "label": null,
+      "pattern": "dashed",
+      "start": "Active----note-2"
+    },
+    {
+      "arrowTypeEnd": "",
+      "classes": [
+        "transition",
+        "note-edge"
+      ],
+      "end": "Inactive----note-3",
+      "id": "Inactive-Inactive----note-3",
+      "label": null,
+      "pattern": "dashed",
+      "start": "Inactive"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "root_start",
+      "label": "root_start",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Active",
+      "label": "Active",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Inactive",
+      "label": "Inactive",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Active----parent",
+      "isGroup": true,
+      "label": "this is a short<br>note",
+      "position": "left of",
+      "shape": "noteGroup",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-note"
+      ],
+      "id": "Active----note-2",
+      "label": "this is a short<br>note",
+      "parentId": "Active----parent",
+      "position": "left of",
+      "shape": "note",
+      "type": "node"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Inactive----parent",
+      "isGroup": true,
+      "label": "A note can also\n      be defined on\n      several lines",
+      "position": "right of",
+      "shape": "noteGroup",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-note"
+      ],
+      "id": "Inactive----note-3",
+      "label": "A note can also\n      be defined on\n      several lines",
+      "parentId": "Inactive----parent",
+      "position": "right of",
+      "shape": "note",
+      "type": "node"
+    }
+  ]
+}

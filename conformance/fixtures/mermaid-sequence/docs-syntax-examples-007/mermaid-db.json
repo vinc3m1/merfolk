@@ -1,0 +1,79 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    },
+    {
+      "description": "John",
+      "id": "John",
+      "name": "John",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Alice",
+      "id": "0",
+      "message": "Hello John, how are you?",
+      "to": "John",
+      "type": "SOLID"
+    },
+    {
+      "id": "1",
+      "message": "HealthCheck",
+      "type": "LOOP_START"
+    },
+    {
+      "from": "John",
+      "id": "2",
+      "message": "Fight against hypochondria",
+      "to": "John",
+      "type": "SOLID"
+    },
+    {
+      "id": "3",
+      "message": "",
+      "type": "LOOP_END"
+    },
+    {
+      "from": "John",
+      "id": "4",
+      "message": "Rational thoughts<br/>prevail...",
+      "placement": "RIGHTOF",
+      "to": "John",
+      "type": "NOTE"
+    },
+    {
+      "from": "John",
+      "id": "5",
+      "message": "Great!",
+      "to": "Alice",
+      "type": "DOTTED"
+    },
+    {
+      "from": "John",
+      "id": "6",
+      "message": "How about you?",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "7",
+      "message": "Jolly good!",
+      "to": "John",
+      "type": "DOTTED"
+    }
+  ]
+}

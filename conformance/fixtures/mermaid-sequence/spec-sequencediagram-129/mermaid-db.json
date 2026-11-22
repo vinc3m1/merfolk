@@ -1,0 +1,21 @@
+{
+  "actors": [
+    {
+      "description": "L",
+      "id": "L",
+      "name": "L",
+      "type": "collections"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "L",
+      "id": "0",
+      "message": "test",
+      "to": "L",
+      "type": "SOLID_OPEN"
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    },
+    {
+      "description": "John<br/>Second Line",
+      "id": "John",
+      "name": "John",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Alice",
+      "id": "0",
+      "message": "Hello Bob, how are you?",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "1",
+      "message": "How about you John?",
+      "to": "John",
+      "type": "DOTTED"
+    },
+    {
+      "from": "John",
+      "id": "2",
+      "message": "John thinks a long<br/>long time, so long<br/>that the text does<br/>not fit on a row.",
+      "placement": "RIGHTOF",
+      "to": "John",
+      "type": "NOTE"
+    },
+    {
+      "from": "Bob",
+      "id": "3",
+      "message": "Checking with John...",
+      "to": "Alice",
+      "type": "DOTTED_OPEN"
+    },
+    {
+      "from": "John",
+      "id": "4",
+      "message": "John looks like he's still thinking, so Bob prods him a bit.",
+      "placement": "OVER",
+      "to": "John",
+      "type": "NOTE",
+      "wrap": true
+    },
+    {
+      "from": "Bob",
+      "id": "5",
+      "message": "Hey John -<br/>we're still waiting to know<br/>how you're doing",
+      "to": "John",
+      "type": "SOLID_CROSS"
+    },
+    {
+      "from": "John",
+      "id": "6",
+      "message": "John's trying hard not to break his train of thought.",
+      "placement": "OVER",
+      "to": "John",
+      "type": "NOTE"
+    },
+    {
+      "from": "Bob",
+      "id": "7",
+      "message": "John! Are you still debating about how you're doing? How long does it take??",
+      "to": "John",
+      "type": "SOLID_CROSS",
+      "wrap": true
+    },
+    {
+      "from": "John",
+      "id": "8",
+      "message": "After a few more moments, John<br/>finally snaps out of it.",
+      "placement": "OVER",
+      "to": "John",
+      "type": "NOTE"
+    }
+  ]
+}

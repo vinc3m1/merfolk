@@ -1,0 +1,24 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "assemble",
+      "label": "assemble",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "assemblies",
+      "label": "assemblies",
+      "shape": "rect"
+    }
+  ]
+}

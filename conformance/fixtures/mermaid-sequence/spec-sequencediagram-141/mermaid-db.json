@@ -1,0 +1,34 @@
+{
+  "actors": [
+    {
+      "description": "End User",
+      "id": "U",
+      "name": "U",
+      "type": "actor"
+    },
+    {
+      "description": "User Database",
+      "id": "DB",
+      "name": "DB",
+      "type": "database"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "U",
+      "id": "0",
+      "message": "Query",
+      "to": "DB",
+      "type": "SOLID"
+    },
+    {
+      "from": "DB",
+      "id": "1",
+      "message": "Result",
+      "to": "U",
+      "type": "DOTTED"
+    }
+  ]
+}

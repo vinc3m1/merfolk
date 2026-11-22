@@ -1,0 +1,17 @@
+{
+  "description": "State1 (with a note) transitions to State2 (with its own note), where every piece of text - state description, both notes, and the edge label - deliberately contains \"+\" and \"-\" characters, testing that these symbols don't break parsing in descriptions, notes, or labels.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/v2-should-render-a-state-with-a-note-together-with-another-state.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

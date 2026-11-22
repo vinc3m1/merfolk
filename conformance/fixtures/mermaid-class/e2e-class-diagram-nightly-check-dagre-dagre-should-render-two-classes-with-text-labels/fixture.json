@@ -1,0 +1,22 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/handdrawn/hd-should-render-two-classes-with-text-labels.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/should-render-two-classes-with-text-labels.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 packages/mermaid/src/diagrams/class/classDiagram.spec.ts parse call 366"
+  ],
+  "description": "Dagre-layout class diagram with two classes given text labels via bracket syntax, one label containing special characters (\"Class 2 with chars @?\"), connected by a single relationship.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/dagre/dagre-should-render-two-classes-with-text-labels.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

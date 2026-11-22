@@ -1,0 +1,47 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class10",
+      "label": "Class10",
+      "members": [
+        {
+          "classifier": "",
+          "id": "int id",
+          "memberType": "attribute",
+          "text": "int id",
+          "visibility": ""
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "size",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "size()",
+          "visibility": ""
+        }
+      ],
+      "text": "Class10",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "notes": [
+    {
+      "id": "note0",
+      "text": "I love this diagram!\n  Do you love it?"
+    },
+    {
+      "class": "Class10",
+      "id": "note1",
+      "text": "Cool class\n  I said it's very cool class!"
+    }
+  ],
+  "relations": []
+}

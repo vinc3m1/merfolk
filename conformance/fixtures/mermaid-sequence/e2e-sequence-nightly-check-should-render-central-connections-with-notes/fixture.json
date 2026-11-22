@@ -1,0 +1,17 @@
+{
+  "description": "Classic-look sequence diagram combining central-connection arrows with `Note over` and `Note right of` statements, checking that note placement is unaffected by the `()` central-connection marker on adjacent messages.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-central-connections-with-notes.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

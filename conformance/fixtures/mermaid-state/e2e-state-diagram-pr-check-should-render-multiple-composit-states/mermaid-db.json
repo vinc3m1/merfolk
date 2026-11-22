@@ -1,0 +1,237 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "TV",
+      "id": "edge0",
+      "label": "",
+      "start": "root_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Off",
+      "id": "edge1",
+      "label": "Off to start with",
+      "start": "TV_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Off",
+      "id": "edge2",
+      "label": "Turn off",
+      "start": "On"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "On",
+      "id": "edge3",
+      "label": "Turn on",
+      "start": "Off"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Console",
+      "id": "edge4",
+      "label": "",
+      "start": "TV"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Off2",
+      "id": "edge5",
+      "label": "Off to start with",
+      "start": "Console_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Off2",
+      "id": "edge6",
+      "label": "Turn off",
+      "start": "On2"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "On2",
+      "id": "edge7",
+      "label": "Turn on",
+      "start": "Off2"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Playing",
+      "id": "edge8",
+      "label": "",
+      "start": "On2"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Dead",
+      "id": "edge9",
+      "label": "",
+      "start": "Alive"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "Alive",
+      "id": "edge10",
+      "label": "",
+      "start": "Dead"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "root_start",
+      "label": "root_start",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "TV",
+      "isGroup": true,
+      "label": "TV",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "TV_start",
+      "label": "TV_start",
+      "parentId": "TV",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Off",
+      "label": "Off",
+      "parentId": "TV",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "On",
+      "label": "On",
+      "parentId": "TV",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "Console",
+      "isGroup": true,
+      "label": "Console",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Console_start",
+      "label": "Console_start",
+      "parentId": "Console",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Off2",
+      "label": "Off2",
+      "parentId": "Console",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "On2",
+      "label": "On2",
+      "parentId": "Console",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster",
+        "statediagram-cluster-alt"
+      ],
+      "dir": "TB",
+      "id": "Playing",
+      "isGroup": true,
+      "label": "Playing",
+      "parentId": "Console",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Alive",
+      "label": "Alive",
+      "parentId": "Playing",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Dead",
+      "label": "Dead",
+      "parentId": "Playing",
+      "shape": "rect"
+    }
+  ]
+}

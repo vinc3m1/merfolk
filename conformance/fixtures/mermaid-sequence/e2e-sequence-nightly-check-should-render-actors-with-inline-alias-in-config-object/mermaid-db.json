@@ -1,0 +1,54 @@
+{
+  "actors": [
+    {
+      "description": "End User",
+      "id": "U",
+      "name": "U",
+      "type": "actor"
+    },
+    {
+      "description": "Gateway",
+      "id": "G",
+      "name": "G",
+      "type": "boundary"
+    },
+    {
+      "description": "Service",
+      "id": "S",
+      "name": "S",
+      "type": "control"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "U",
+      "id": "0",
+      "message": "Request",
+      "to": "G",
+      "type": "SOLID"
+    },
+    {
+      "from": "G",
+      "id": "1",
+      "message": "Process",
+      "to": "S",
+      "type": "SOLID"
+    },
+    {
+      "from": "S",
+      "id": "2",
+      "message": "Response",
+      "to": "G",
+      "type": "DOTTED"
+    },
+    {
+      "from": "G",
+      "id": "3",
+      "message": "Result",
+      "to": "U",
+      "type": "DOTTED"
+    }
+  ]
+}

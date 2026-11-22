@@ -1,0 +1,21 @@
+{
+  "actors": [
+    {
+      "description": "Public API",
+      "id": "API",
+      "name": "API",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "API",
+      "id": "0",
+      "message": "test",
+      "to": "API",
+      "type": "SOLID"
+    }
+  ]
+}

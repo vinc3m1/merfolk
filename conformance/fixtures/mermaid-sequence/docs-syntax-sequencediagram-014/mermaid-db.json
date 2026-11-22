@@ -1,0 +1,54 @@
+{
+  "actors": [
+    {
+      "description": "Public API",
+      "id": "API",
+      "name": "API",
+      "type": "boundary"
+    },
+    {
+      "description": "Auth Service",
+      "id": "Auth",
+      "name": "Auth",
+      "type": "control"
+    },
+    {
+      "description": "User Database",
+      "id": "DB",
+      "name": "DB",
+      "type": "database"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "API",
+      "id": "0",
+      "message": "Login request",
+      "to": "Auth",
+      "type": "SOLID"
+    },
+    {
+      "from": "Auth",
+      "id": "1",
+      "message": "Query user",
+      "to": "DB",
+      "type": "SOLID"
+    },
+    {
+      "from": "DB",
+      "id": "2",
+      "message": "User data",
+      "to": "Auth",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Auth",
+      "id": "3",
+      "message": "Access token",
+      "to": "API",
+      "type": "DOTTED"
+    }
+  ]
+}

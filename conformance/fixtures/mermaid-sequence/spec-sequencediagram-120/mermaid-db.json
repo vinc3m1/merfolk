@@ -1,0 +1,66 @@
+{
+  "actors": [
+    {
+      "description": "lead",
+      "id": "lead",
+      "name": "lead",
+      "type": "participant"
+    },
+    {
+      "description": "dsa",
+      "id": "dsa",
+      "name": "dsa",
+      "type": "queue"
+    },
+    {
+      "description": "API",
+      "id": "API",
+      "name": "API",
+      "type": "participant"
+    },
+    {
+      "description": "Database",
+      "id": "Database",
+      "name": "Database",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "activate": true,
+      "from": "API",
+      "id": "0",
+      "message": "getUserb",
+      "to": "Database",
+      "type": "SOLID"
+    },
+    {
+      "from": "Database",
+      "id": "1",
+      "message": "",
+      "type": "ACTIVE_START"
+    },
+    {
+      "from": "Database",
+      "id": "2",
+      "message": "userb",
+      "to": "API",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Database",
+      "id": "3",
+      "message": "",
+      "type": "ACTIVE_END"
+    },
+    {
+      "from": "dsa",
+      "id": "4",
+      "message": "hello",
+      "to": "Database",
+      "type": "DOTTED_OPEN"
+    }
+  ]
+}

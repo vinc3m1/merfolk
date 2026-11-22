@@ -1,0 +1,76 @@
+{
+  "actors": [
+    {
+      "box": 0,
+      "description": "participant0",
+      "id": "participant0",
+      "name": "participant0",
+      "type": "participant"
+    },
+    {
+      "box": 0,
+      "description": "actor1",
+      "id": "actor1",
+      "name": "actor1",
+      "type": "actor"
+    },
+    {
+      "box": 0,
+      "description": "boundary2",
+      "id": "boundary2",
+      "name": "boundary2",
+      "type": "boundary"
+    },
+    {
+      "box": 1,
+      "description": "control0",
+      "id": "control0",
+      "name": "control0",
+      "type": "control"
+    },
+    {
+      "box": 1,
+      "description": "entity1",
+      "id": "entity1",
+      "name": "entity1",
+      "type": "entity"
+    },
+    {
+      "box": 1,
+      "description": "database2",
+      "id": "database2",
+      "name": "database2",
+      "type": "database"
+    }
+  ],
+  "boxes": [
+    {
+      "actorKeys": [
+        "participant0",
+        "actor1",
+        "boundary2"
+      ],
+      "fill": "transparent",
+      "name": "Group 1"
+    },
+    {
+      "actorKeys": [
+        "control0",
+        "entity1",
+        "database2"
+      ],
+      "fill": "rgb(200,220,255)",
+      "name": "Group 2"
+    }
+  ],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "participant0",
+      "id": "0",
+      "message": "Cross-group message",
+      "to": "control0",
+      "type": "SOLID"
+    }
+  ]
+}

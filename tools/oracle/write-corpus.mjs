@@ -1,19 +1,30 @@
-// Writes harvested sources into conformance/fixtures/mermaid-flowchart/ with Mermaid 12.2.0's verdict
-// and database projection. Keeps pendingIn, pendingReason and mermaidException of fixtures already there.
-// Usage: node write-corpus.mjs --modules <dir> --harvest <harvest.json> --corpus <conformance dir>
+// Writes harvested sources into conformance/fixtures/mermaid-<family>/ with Mermaid 12.2.0's verdict
+// and database projection. Keeps pendingIn, pendingReason and mermaidException of fixtures already there;
+// a new fixture of a family merfolk does not parse yet is marked pending in both languages with the
+// reason `unsupported-family` (the regenerators then keep the markers in step).
+// Usage: node write-corpus.mjs --modules <dir> --harvest <harvest.json> --corpus <conformance dir> [--family <name>]
 import fs from 'node:fs';
 import path from 'node:path';
 import { setup, record, canonicalJson, compactProjection, MERMAID_VERSION } from './oracle.mjs';
+import { FAMILIES } from './families.mjs';
 
 const args = process.argv.slice(2);
 const opt = {};
 for (let i = 0; i < args.length; i += 2) opt[args[i].replace(/^--/, '')] = args[i + 1];
 if (!opt.modules || !opt.harvest || !opt.corpus) {
-  console.error('usage: node write-corpus.mjs --modules <dir> --harvest <harvest.json> --corpus <conformance dir>');
+  console.error('usage: node write-corpus.mjs --modules <dir> --harvest <harvest.json> --corpus <conformance dir> [--family <name>]');
   process.exit(2);
 }
+const family = opt.family ?? 'flowchart';
+if (!FAMILIES[family]) {
+  console.error(`unknown family ${family}; one of ${Object.keys(FAMILIES).join(', ')}`);
+  process.exit(2);
+}
+// The families merfolk does not parse yet: their new fixtures start pending in both languages.
+const STUB_FAMILIES = ['sequence', 'state', 'class', 'er'];
 await setup(opt.modules);
-const FAMILY = 'mermaid-flowchart';
+const FAMILY = 'mermaid-' + family;
+const NOUN = { flowchart: 'Flowchart', sequence: 'Sequence diagram', state: 'State diagram', class: 'Class diagram', er: 'ER diagram' }[family];
 const familyDir = path.join(path.resolve(opt.corpus), 'fixtures', FAMILY);
 fs.mkdirSync(familyDir, { recursive: true });
 
@@ -23,7 +34,7 @@ const written = new Set();
 const stats = { accept: 0, reject: 0, skippedOtherType: 0 };
 for (const s of harvest) {
   const result = await record(s.text);
-  if (result.verdict === 'accept' && result.db === null) {
+  if (result.verdict === 'accept' && result.family !== family) {
     stats.skippedOtherType++;
     continue;
   }
@@ -33,7 +44,7 @@ for (const s of harvest) {
   const old = readJson(path.join(dir, 'fixture.json'));
   const [first, ...rest] = s.origins.map(originText);
   const meta = {
-    description: s.origins[0].note ?? `Flowchart ${originKind(s.origins[0])}, as Mermaid ${MERMAID_VERSION} parses it.`,
+    description: s.origins[0].note ?? `${NOUN} ${originKind(s.origins[0])}, as Mermaid ${MERMAID_VERSION} parses it.`,
     licence: 'MIT',
     mermaid: result.verdict,
     provenance: first,
@@ -42,6 +53,10 @@ for (const s of harvest) {
   if (rest.length) meta.alsoFrom = rest;
   if (result.error) meta.mermaidError = result.error;
   for (const k of KEPT) if (old && old[k] !== undefined) meta[k] = old[k];
+  if (!old && STUB_FAMILIES.includes(family)) {
+    meta.pendingIn = ['kotlin', 'swift'];
+    meta.pendingReason = { kotlin: 'unsupported-family', swift: 'unsupported-family' };
+  }
   fs.writeFileSync(path.join(dir, 'fixture.json'), canonicalJson(meta));
   fs.writeFileSync(path.join(dir, 'source.mmd'), s.text);
   const dbFile = path.join(dir, 'mermaid-db.json');
@@ -57,7 +72,7 @@ for (const name of fs.readdirSync(familyDir)) {
     removed++;
   }
 }
-console.error(`write-corpus: ${written.size} fixtures (${stats.accept} accepted, ${stats.reject} rejected), ${stats.skippedOtherType} not flowcharts skipped, ${removed} removed`);
+console.error(`write-corpus: ${written.size} ${family} fixtures (${stats.accept} accepted, ${stats.reject} rejected), ${stats.skippedOtherType} of other types skipped, ${removed} removed`);
 
 function readJson(file) {
   try {

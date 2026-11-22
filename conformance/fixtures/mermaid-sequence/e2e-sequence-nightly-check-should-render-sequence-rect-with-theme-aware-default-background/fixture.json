@@ -1,0 +1,17 @@
+{
+  "description": "A `rect` background block with no explicit color argument, so it must fall back to a theme-aware default background rather than a hardcoded color; wraps two request/response message pairs between Alice and John.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-sequence-rect-with-theme-aware-default-background.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

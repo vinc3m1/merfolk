@@ -1,0 +1,82 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    },
+    {
+      "description": "Charlie",
+      "id": "Charlie",
+      "name": "Charlie",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Alice",
+      "id": "0",
+      "message": "Message 1",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "1",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Alice",
+      "id": "2",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "centralConnection": 60,
+      "from": "Bob",
+      "id": "3",
+      "message": "Message 2",
+      "to": "Charlie",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Bob",
+      "id": "4",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    },
+    {
+      "activate": true,
+      "centralConnection": 61,
+      "from": "Charlie",
+      "id": "5",
+      "message": "Message 3",
+      "to": "Alice",
+      "type": "BIDIRECTIONAL_DOTTED"
+    },
+    {
+      "from": "Alice",
+      "id": "6",
+      "message": "",
+      "type": "CENTRAL_CONNECTION"
+    },
+    {
+      "from": "Charlie",
+      "id": "7",
+      "message": "",
+      "type": "CENTRAL_CONNECTION_REVERSE"
+    }
+  ]
+}

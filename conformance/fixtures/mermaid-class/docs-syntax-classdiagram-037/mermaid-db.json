@@ -1,0 +1,17 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default",
+        "styleClass"
+      ],
+      "id": "Animal",
+      "label": "Animal",
+      "text": "Animal",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

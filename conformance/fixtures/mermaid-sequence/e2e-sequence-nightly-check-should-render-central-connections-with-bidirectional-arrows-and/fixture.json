@@ -1,0 +1,17 @@
+{
+  "description": "Base-theme sequence diagram with `autonumber` enabled, covering the full combinatorial set of bidirectional central-connection arrows: solid and dotted, dual-central (`()` on both ends) in both LTR and RTL direction, plus single-sided central-connection bidirectional arrows at the start or end only.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-central-connections-with-bidirectional-arrows-and-autonumber.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

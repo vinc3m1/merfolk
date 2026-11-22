@@ -29,7 +29,9 @@ internal class FlowParser(
     private val mode: ParseMode,
     private val limits: Limits,
     private val control: Control = Control(),
-) {
+    /** The source already preprocessed by [Families.parse], or null to preprocess it here. */
+    private val prepared: MermaidSource? = null,
+) : ProblemSink {
     /**
      * A node as one statement mentions it. Offsets are in the cleaned text. [markdown] is a Markdown
      * label's source (then [label] is the text as drawn, styled by [spans]); [styleClass] is a `:::` class.
@@ -163,7 +165,7 @@ internal class FlowParser(
 
     private val diagnostics = ArrayList<Diagnostic>()
     private val statements = ArrayList<StatementSpan>()
-    private var src: FlowSource? = null
+    private var src: MermaidSource? = null
     private var text = ""
     private var lexer = FlowLexer("\n")
     private var virtualNewline = 0
@@ -264,7 +266,7 @@ internal class FlowParser(
             diagnostics.add(Diagnostic(DiagnosticCode.SOURCE_TOO_LONG, Severity.ERROR, message, range))
             return ParseResult(null, diagnostics, statements)
         }
-        val s = FlowSource(source)
+        val s = prepared ?: MermaidSource(source)
         src = s
         text = s.text
         virtualNewline = s.virtualNewline
@@ -401,8 +403,15 @@ internal class FlowParser(
 
     // ---- Diagnostics ----
 
+    override val isStopped: Boolean
+        get() = stopped
+
+    override fun report(diagnostic: Diagnostic) {
+        diagnostics.add(diagnostic)
+    }
+
     /** A problem whose severity depends on the mode: an error that stops strict mode, or a lenient warning. */
-    private fun problemAt(code: DiagnosticCode, message: String, at: SourceRange) {
+    override fun problemAt(code: DiagnosticCode, message: String, at: SourceRange) {
         if (mode == ParseMode.STRICT) {
             diagnostics.add(Diagnostic(code, Severity.ERROR, message, at))
             stopped = true
@@ -511,7 +520,7 @@ internal class FlowParser(
 
     private fun parseHeader() {
         val graph = peek()
-        if (!(FlowSource.startsWith(text, "graph", 0) || FlowSource.startsWith(text, "flowchart", 0)) || graph.type != Tok.GRAPH) {
+        if (!(MermaidSource.startsWith(text, "graph", 0) || MermaidSource.startsWith(text, "flowchart", 0)) || graph.type != Tok.GRAPH) {
             var end = 0
             while (end < text.length - 1 && text[end] != '\n') end++
             val first = if (end > 0) "found '" + slice(0, codePointEnd(0, minOf(end, 24))) + "'" else "the source is empty"
@@ -2253,40 +2262,12 @@ internal class FlowParser(
      * The frontmatter and directives: their problems first (in strict mode an `MF1008` or `MF2004` stops
      * the parse), then the source theme colours checked as the views will resolve them (`MF4001`).
      */
-    private fun readConfig(s: FlowSource) {
-        if (s.frontmatter == null && s.directives.isEmpty()) return
-        val reader = ConfigReader(source, s)
-        reader.read()
-        for (p in reader.problems) {
-            val r = s.originalRange(minOf(p.start, source.length), minOf(maxOf(p.start, p.end), source.length))
-            if (p.severity == Severity.ERROR) {
-                problemAt(p.code, p.message, r)
-                if (stopped) return
-            } else {
-                diagnostics.add(Diagnostic(p.code, p.severity, p.message, r))
-            }
-        }
-        config = reader.config()
+    private fun readConfig(s: MermaidSource) {
+        val section = FlowchartConfigSection()
+        val reader = SourceConfig.read(source, s, section, this) ?: return
+        if (stopped) return
+        config = section.config(reader)
         title = reader.title
-        val variables = config.themeVariables
-        if (variables.isEmpty()) return
-        val overrides = ArrayList<ThemeOverride>(variables.size)
-        for (v in variables) overrides.add(ThemeOverride(v.name, v.value, v.range))
-        // Where Mermaid's parse throws on a value, strict mode rejects the source; otherwise a warning.
-        val rejected = HashSet<SourceRange>() // lookup only, never iterated
-        for (i in ThemeResolver.rejectedByMermaid(overrides)) rejected.add(overrides[i].range)
-        val seen = HashSet<Diagnostic>() // lookup only, never iterated
-        for (dark in BOTH_SCHEMES) {
-            for (d in ThemeResolver.resolve(dark, emptyList(), overrides).diagnostics) {
-                if (!seen.add(d)) continue
-                if (d.range in rejected) {
-                    problemAt(d.code, d.message, d.range)
-                    if (stopped) return
-                } else {
-                    diagnostics.add(d)
-                }
-            }
-        }
     }
 
     // ---- Subgraphs ----
@@ -2497,8 +2478,6 @@ internal class FlowParser(
     }
 
     companion object {
-        private val BOTH_SCHEMES = booleanArrayOf(false, true)
-
         /** JavaScript's String.prototype.trim. */
         fun jsTrim(s: String): String {
             var start = 0
@@ -2534,7 +2513,7 @@ internal class FlowParser(
             return out.toString()
         }
 
-        /** A range of original offsets without building a [FlowSource], for sources over the length limit. */
+        /** A range of original offsets without building a [MermaidSource], for sources over the length limit. */
         fun plainRange(source: String, start: Int, end: Int): SourceRange {
             var line = 1
             var lineStart = 0

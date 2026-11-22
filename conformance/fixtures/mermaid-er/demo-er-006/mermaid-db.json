@@ -1,0 +1,64 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "keys": [
+            "PK"
+          ],
+          "name": "id",
+          "type": "bigint"
+        },
+        {
+          "comment": "",
+          "keys": [
+            "FK"
+          ],
+          "name": "customer_id",
+          "type": "bigint"
+        },
+        {
+          "comment": "",
+          "name": "shipping_address",
+          "type": "text"
+        },
+        {
+          "comment": "",
+          "name": "delivery_method",
+          "type": "text"
+        },
+        {
+          "comment": "",
+          "name": "ordered_at",
+          "type": "timestamp_with_time_zone"
+        },
+        {
+          "comment": "",
+          "name": "total_tax_amount",
+          "type": "numeric"
+        },
+        {
+          "comment": "",
+          "name": "total_price",
+          "type": "numeric"
+        },
+        {
+          "comment": "",
+          "name": "payment_method",
+          "type": "text"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "_customer_order",
+      "labelType": "markdown",
+      "name": "_customer_order"
+    }
+  ],
+  "relationships": []
+}

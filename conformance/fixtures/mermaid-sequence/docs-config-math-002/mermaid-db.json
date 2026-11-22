@@ -1,0 +1,49 @@
+{
+  "actors": [
+    {
+      "description": "$$\\alpha$$",
+      "id": "1",
+      "name": "1",
+      "type": "participant"
+    },
+    {
+      "description": "$$\\beta$$",
+      "id": "2",
+      "name": "2",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": {
+        "visible": true
+      },
+      "type": "AUTONUMBER"
+    },
+    {
+      "from": "1",
+      "id": "1",
+      "message": "Solve: $$\\sqrt{2+2}$$",
+      "to": "2",
+      "type": "SOLID"
+    },
+    {
+      "from": "2",
+      "id": "2",
+      "message": "Answer: $$2$$",
+      "to": "1",
+      "type": "DOTTED"
+    },
+    {
+      "from": "2",
+      "id": "3",
+      "message": "$$\\sqrt{2+2}=\\sqrt{4}=2$$",
+      "placement": "RIGHTOF",
+      "to": "2",
+      "type": "NOTE"
+    }
+  ]
+}

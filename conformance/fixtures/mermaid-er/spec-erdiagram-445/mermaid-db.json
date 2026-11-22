@@ -1,0 +1,36 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "type",
+          "type": "type~T~"
+        },
+        {
+          "comment": "comment",
+          "name": "readable",
+          "type": "option~T~"
+        },
+        {
+          "comment": "",
+          "keys": [
+            "PK"
+          ],
+          "name": "id",
+          "type": "string"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "BOOK",
+      "labelType": "markdown",
+      "name": "BOOK"
+    }
+  ],
+  "relationships": []
+}

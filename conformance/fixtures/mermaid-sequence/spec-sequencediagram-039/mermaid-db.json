@@ -1,0 +1,80 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    },
+    {
+      "description": "Carol",
+      "id": "Carol",
+      "name": "Carol",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "activate": true,
+      "from": "Alice",
+      "id": "0",
+      "message": "Hello Bob, how are you?",
+      "to": "Bob",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Bob",
+      "id": "1",
+      "message": "",
+      "type": "ACTIVE_START"
+    },
+    {
+      "activate": true,
+      "from": "Bob",
+      "id": "2",
+      "message": "Carol, let me introduce Alice?",
+      "to": "Carol",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Carol",
+      "id": "3",
+      "message": "",
+      "type": "ACTIVE_START"
+    },
+    {
+      "from": "Bob",
+      "id": "4",
+      "message": "Hello Alice, please meet Carol?",
+      "to": "Alice",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Bob",
+      "id": "5",
+      "message": "",
+      "type": "ACTIVE_END"
+    },
+    {
+      "from": "Carol",
+      "id": "6",
+      "message": "Oh Bob, I'm so happy to be here!",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Carol",
+      "id": "7",
+      "message": "",
+      "type": "ACTIVE_END"
+    }
+  ]
+}

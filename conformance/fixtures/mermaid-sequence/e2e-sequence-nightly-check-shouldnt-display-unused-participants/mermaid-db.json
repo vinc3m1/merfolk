@@ -1,0 +1,13 @@
+{
+  "actors": [
+    {
+      "description": "a",
+      "id": "a",
+      "name": "a",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": []
+}

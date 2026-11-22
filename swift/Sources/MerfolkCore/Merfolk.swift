@@ -16,14 +16,14 @@ public struct Merfolk: Sendable {
     /// Kotlin catches exceptions here. Swift cannot catch a trap, so the parser checks every index and
     /// reports an out-of-range one as a fault instead, which becomes the same MF9001 diagnostic.
     public func parse(_ source: String, mode: ParseMode = .lenient, control: Control? = nil) -> ParseResult {
-        let parser = FlowParser(source, mode, limits, control ?? Control())
-        let result = parser.parse()
-        if parser.faulted { return internalError("index out of range") }
+        guard let result = Families.parse(source, mode, limits, control ?? Control()) else {
+            return internalError("index out of range")
+        }
         return result
     }
 
     /// A cheap guess at the drawn size of `source` in points, at most `width` wide, before any text is
-    /// measured: from the lenient parse only (node and edge counts and the direction). Deterministic.
+    /// measured: from the lenient parse only (counts and the direction, by family). Deterministic.
     /// Views use it for placeholders, so list rows do not jump. A bounded `width` is planned for as the
     /// views do by default, for its width class and readable at 11 points: a diagram too wide for it
     /// is guessed with tight spacing, and turned to run down when that makes it fit (see
@@ -52,21 +52,7 @@ public struct Merfolk: Sendable {
         policy: LayoutPolicy = .asAuthored,
         prior: AdaptationDecision? = nil
     ) -> SceneResult {
-        let c = control ?? Control()
-        switch model {
-        case .flowchart(let flowchart):
-            let outcome = Planner(theme).run(flowchart, measurer, c, viewport: viewport, policy: policy, prior: prior)
-            if c.stopReason != nil { return SceneResult(nil, [Merfolk.stopDiagnostic(c)]) }
-            guard let planned = outcome.planned else {
-                if let tooLarge = outcome.tooLarge {
-                    return SceneResult(nil, [Merfolk.tooLargeDiagnostic(flowchart, tooLarge)])
-                }
-                return SceneResult(nil, [Merfolk.internalErrorDiagnostic(outcome.error ?? "layout failed")])
-            }
-            let scene = SceneBuilder.build(planned, theme, c)
-            if c.stopReason != nil { return SceneResult(nil, [Merfolk.stopDiagnostic(c)]) }
-            return SceneResult(scene, [])
-        }
+        Families.scene(model, measurer, theme, control ?? Control(), viewport: viewport, policy: policy, prior: prior)
     }
 
     private func internalError(_ detail: String) -> ParseResult {

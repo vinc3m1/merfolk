@@ -2,10 +2,10 @@
   "lenient": [
     {
       "code": "MF1001",
-      "message": "Expected a 'flowchart' or 'graph' header; found 'sequenceDiagram'",
+      "message": "Pie charts are not supported yet (Mermaid diagram type 'pie')",
       "range": {
-        "end": 15,
-        "endColumn": 16,
+        "end": 3,
+        "endColumn": 4,
         "endLine": 1,
         "start": 0,
         "startColumn": 1,
@@ -17,10 +17,10 @@
   "strict": [
     {
       "code": "MF1001",
-      "message": "Expected a 'flowchart' or 'graph' header; found 'sequenceDiagram'",
+      "message": "Pie charts are not supported yet (Mermaid diagram type 'pie')",
       "range": {
-        "end": 15,
-        "endColumn": 16,
+        "end": 3,
+        "endColumn": 4,
         "endLine": 1,
         "start": 0,
         "startColumn": 1,

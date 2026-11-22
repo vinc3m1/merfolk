@@ -1,0 +1,23 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "location",
+          "type": "public.geometry(point,4326)"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "BUILDING",
+      "labelType": "markdown",
+      "name": "BUILDING"
+    }
+  ],
+  "relationships": []
+}

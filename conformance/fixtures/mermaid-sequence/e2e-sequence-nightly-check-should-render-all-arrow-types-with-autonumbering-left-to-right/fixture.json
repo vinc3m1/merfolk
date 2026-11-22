@@ -1,0 +1,17 @@
+{
+  "description": "Comprehensive, autonumbered smoke test of every sequence arrow type (solid, dotted, open, cross, async, bidirectional, all eight half-arrow reverse/stick variants, and central-connection forms) with every message sent left-to-right from Alice to Bob only -- contrast with the sibling variant that mixes LTR and RTL directions across more participants.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-all-arrow-types-with-autonumbering-left-to-right-only.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

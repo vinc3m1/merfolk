@@ -1,0 +1,41 @@
+{
+  "actors": [
+    {
+      "description": "A",
+      "id": "A",
+      "name": "A",
+      "type": "participant"
+    },
+    {
+      "description": "B",
+      "id": "B",
+      "name": "B",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": {
+        "visible": true
+      },
+      "type": "AUTONUMBER"
+    },
+    {
+      "from": "A",
+      "id": "1",
+      "message": "This is a bidirectional message",
+      "to": "B",
+      "type": "BIDIRECTIONAL_SOLID"
+    },
+    {
+      "from": "A",
+      "id": "2",
+      "message": "This is a normal message",
+      "to": "B",
+      "type": "SOLID_OPEN"
+    }
+  ]
+}

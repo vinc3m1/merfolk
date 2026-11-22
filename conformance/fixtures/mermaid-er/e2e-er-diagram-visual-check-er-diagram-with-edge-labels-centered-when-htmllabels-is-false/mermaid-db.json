@@ -1,0 +1,93 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "CUSTOMER",
+      "labelType": "markdown",
+      "name": "CUSTOMER"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "ORDER",
+      "labelType": "markdown",
+      "name": "ORDER"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "LINE-ITEM",
+      "labelType": "markdown",
+      "name": "LINE-ITEM"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "ADDRESS",
+      "labelType": "markdown",
+      "name": "ADDRESS"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "INVOICE",
+      "labelType": "markdown",
+      "name": "INVOICE"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ZERO_OR_MORE",
+      "cardB": "ONLY_ONE",
+      "entityA": "CUSTOMER",
+      "entityB": "ORDER",
+      "relType": "IDENTIFYING",
+      "roleA": "places"
+    },
+    {
+      "cardA": "ONE_OR_MORE",
+      "cardB": "ONLY_ONE",
+      "entityA": "ORDER",
+      "entityB": "LINE-ITEM",
+      "relType": "IDENTIFYING",
+      "roleA": "contains"
+    },
+    {
+      "cardA": "ONE_OR_MORE",
+      "cardB": "ONLY_ONE",
+      "entityA": "CUSTOMER",
+      "entityB": "ADDRESS",
+      "relType": "IDENTIFYING",
+      "roleA": "invoiced at"
+    },
+    {
+      "cardA": "ONE_OR_MORE",
+      "cardB": "ONLY_ONE",
+      "entityA": "CUSTOMER",
+      "entityB": "ADDRESS",
+      "relType": "IDENTIFYING",
+      "roleA": "receives goods at"
+    },
+    {
+      "cardA": "ZERO_OR_MORE",
+      "cardB": "ONLY_ONE",
+      "entityA": "ORDER",
+      "entityB": "INVOICE",
+      "relType": "IDENTIFYING",
+      "roleA": "liable for"
+    }
+  ]
+}

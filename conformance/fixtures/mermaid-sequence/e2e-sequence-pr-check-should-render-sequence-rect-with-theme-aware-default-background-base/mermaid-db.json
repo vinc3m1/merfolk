@@ -1,0 +1,58 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "John",
+      "id": "John",
+      "name": "John",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": "",
+      "type": "RECT_START"
+    },
+    {
+      "from": "Alice",
+      "id": "1",
+      "message": "Hello John, how are you?",
+      "to": "John",
+      "type": "SOLID"
+    },
+    {
+      "from": "Alice",
+      "id": "2",
+      "message": "John, can you hear me?",
+      "to": "John",
+      "type": "SOLID"
+    },
+    {
+      "from": "John",
+      "id": "3",
+      "message": "Hi Alice, I can hear you!",
+      "to": "Alice",
+      "type": "DOTTED"
+    },
+    {
+      "from": "John",
+      "id": "4",
+      "message": "I feel great!",
+      "to": "Alice",
+      "type": "DOTTED"
+    },
+    {
+      "id": "5",
+      "message": "",
+      "type": "RECT_END"
+    }
+  ]
+}

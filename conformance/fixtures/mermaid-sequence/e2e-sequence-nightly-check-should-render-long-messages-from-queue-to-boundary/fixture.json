@@ -1,0 +1,17 @@
+{
+  "description": "No-frontmatter sequence diagram between a `queue`-typed and a `boundary`-typed participant, where a short message is sent first and then the boundary shape replies with a very long message, checking long-message wrapping against those two specific participant shapes.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-long-messages-from-queue-to-boundary.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

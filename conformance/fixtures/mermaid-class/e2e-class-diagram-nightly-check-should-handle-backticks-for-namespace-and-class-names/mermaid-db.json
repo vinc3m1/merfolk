@@ -1,0 +1,46 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "IPC::Sender",
+      "label": "IPC::Sender",
+      "parent": "A::B",
+      "text": "IPC::Sender",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "RenderProcessHost",
+      "label": "RenderProcessHost",
+      "text": "RenderProcessHost",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "namespaces": [
+    {
+      "classes": [
+        "IPC::Sender"
+      ],
+      "explicit": true,
+      "id": "A::B",
+      "label": "A::B"
+    }
+  ],
+  "relations": [
+    {
+      "id1": "RenderProcessHost",
+      "id2": "IPC::Sender",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "none",
+      "type2": "EXTENSION"
+    }
+  ]
+}

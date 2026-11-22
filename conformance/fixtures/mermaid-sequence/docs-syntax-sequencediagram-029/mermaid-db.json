@@ -1,0 +1,96 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "Bob",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "participant"
+    },
+    {
+      "description": "John",
+      "id": "John",
+      "name": "John",
+      "type": "participant"
+    },
+    {
+      "description": "Charlie",
+      "id": "Charlie",
+      "name": "Charlie",
+      "type": "participant"
+    },
+    {
+      "description": "Diana",
+      "id": "Diana",
+      "name": "Diana",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": "Alice to Bob",
+      "type": "PAR_START"
+    },
+    {
+      "from": "Alice",
+      "id": "1",
+      "message": "Go help John",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "id": "2",
+      "message": "Alice to John",
+      "type": "PAR_AND"
+    },
+    {
+      "from": "Alice",
+      "id": "3",
+      "message": "I want this done today",
+      "to": "John",
+      "type": "SOLID"
+    },
+    {
+      "id": "4",
+      "message": "John to Charlie",
+      "type": "PAR_START"
+    },
+    {
+      "from": "John",
+      "id": "5",
+      "message": "Can we do this today?",
+      "to": "Charlie",
+      "type": "SOLID"
+    },
+    {
+      "id": "6",
+      "message": "John to Diana",
+      "type": "PAR_AND"
+    },
+    {
+      "from": "John",
+      "id": "7",
+      "message": "Can you help us today?",
+      "to": "Diana",
+      "type": "SOLID"
+    },
+    {
+      "id": "8",
+      "message": "",
+      "type": "PAR_END"
+    },
+    {
+      "id": "9",
+      "message": "",
+      "type": "PAR_END"
+    }
+  ]
+}

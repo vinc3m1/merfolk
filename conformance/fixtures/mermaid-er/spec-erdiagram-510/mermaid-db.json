@@ -1,0 +1,36 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "cssClasses": [
+        "default",
+        "myClass"
+      ],
+      "label": "CUSTOMER",
+      "labelType": "markdown",
+      "name": "CUSTOMER"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default",
+        "myClass"
+      ],
+      "label": "PERSON",
+      "labelType": "markdown",
+      "name": "PERSON"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ZERO_OR_MORE",
+      "cardB": "ONLY_ONE",
+      "entityA": "CUSTOMER",
+      "entityB": "PERSON",
+      "relType": "IDENTIFYING",
+      "roleA": "allows"
+    }
+  ]
+}

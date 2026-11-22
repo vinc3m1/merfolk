@@ -1,0 +1,129 @@
+{
+  "actors": [
+    {
+      "description": "Alice",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "participant"
+    },
+    {
+      "description": "John",
+      "id": "John",
+      "name": "John",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": "rgb(191, 223, 255)",
+      "type": "RECT_START"
+    },
+    {
+      "from": "Alice",
+      "id": "1",
+      "message": "Alice calls John.",
+      "placement": "RIGHTOF",
+      "to": "Alice",
+      "type": "NOTE"
+    },
+    {
+      "activate": true,
+      "from": "Alice",
+      "id": "2",
+      "message": "Hello John, how are you?",
+      "to": "John",
+      "type": "SOLID"
+    },
+    {
+      "from": "John",
+      "id": "3",
+      "message": "",
+      "type": "ACTIVE_START"
+    },
+    {
+      "id": "4",
+      "message": "rgb(200, 150, 255)",
+      "type": "RECT_START"
+    },
+    {
+      "activate": true,
+      "from": "Alice",
+      "id": "5",
+      "message": "John, can you hear me?",
+      "to": "John",
+      "type": "SOLID"
+    },
+    {
+      "from": "John",
+      "id": "6",
+      "message": "",
+      "type": "ACTIVE_START"
+    },
+    {
+      "from": "John",
+      "id": "7",
+      "message": "Hi Alice, I can hear you!",
+      "to": "Alice",
+      "type": "DOTTED"
+    },
+    {
+      "from": "John",
+      "id": "8",
+      "message": "",
+      "type": "ACTIVE_END"
+    },
+    {
+      "id": "9",
+      "message": "",
+      "type": "RECT_END"
+    },
+    {
+      "from": "John",
+      "id": "10",
+      "message": "I feel great!",
+      "to": "Alice",
+      "type": "DOTTED"
+    },
+    {
+      "from": "John",
+      "id": "11",
+      "message": "",
+      "type": "ACTIVE_END"
+    },
+    {
+      "id": "12",
+      "message": "",
+      "type": "RECT_END"
+    },
+    {
+      "activate": true,
+      "from": "Alice",
+      "id": "13",
+      "message": "Did you want to go to the game tonight?",
+      "to": "John",
+      "type": "SOLID"
+    },
+    {
+      "from": "John",
+      "id": "14",
+      "message": "",
+      "type": "ACTIVE_START"
+    },
+    {
+      "from": "John",
+      "id": "15",
+      "message": "Yeah! See you there.",
+      "to": "Alice",
+      "type": "DOTTED"
+    },
+    {
+      "from": "John",
+      "id": "16",
+      "message": "",
+      "type": "ACTIVE_END"
+    }
+  ]
+}

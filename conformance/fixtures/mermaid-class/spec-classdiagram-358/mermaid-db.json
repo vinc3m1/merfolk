@@ -1,0 +1,31 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default",
+        "clickable"
+      ],
+      "id": "Class1",
+      "label": "Class1",
+      "link": "google.com",
+      "linkTarget": "_self",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "someMethod",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "someMethod()",
+          "visibility": ""
+        }
+      ],
+      "text": "Class1",
+      "tooltip": "A tooltip",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

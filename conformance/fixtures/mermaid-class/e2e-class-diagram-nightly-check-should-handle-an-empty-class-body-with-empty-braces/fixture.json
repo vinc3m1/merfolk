@@ -1,0 +1,17 @@
+{
+  "description": "classDiagram covering an empty class body declared with explicit empty braces on a generic class (FooBase~T~ {}), alongside a normally-populated class, connected by an inheritance relationship.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/should-handle-an-empty-class-body-with-empty-braces.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

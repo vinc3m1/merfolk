@@ -1,0 +1,21 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "cssStyles": [
+        "fill:#636",
+        "border:1px solid red",
+        "color:white"
+      ],
+      "id": "AState",
+      "label": "AState",
+      "shape": "rect"
+    }
+  ]
+}

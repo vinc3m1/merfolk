@@ -1,0 +1,152 @@
+{
+  "actors": [
+    {
+      "box": 0,
+      "description": "End User",
+      "id": "User",
+      "name": "User",
+      "type": "actor"
+    },
+    {
+      "box": 0,
+      "description": "User Interface",
+      "id": "UI",
+      "name": "UI",
+      "type": "boundary"
+    },
+    {
+      "box": 1,
+      "description": "REST API",
+      "id": "API",
+      "name": "API",
+      "type": "boundary"
+    },
+    {
+      "box": 1,
+      "description": "Business Logic",
+      "id": "Svc",
+      "name": "Svc",
+      "type": "control"
+    },
+    {
+      "box": 2,
+      "description": "Primary DB",
+      "id": "DB",
+      "name": "DB",
+      "type": "database"
+    },
+    {
+      "box": 2,
+      "description": "Cache Store",
+      "id": "Cache",
+      "name": "Cache",
+      "type": "entity"
+    }
+  ],
+  "boxes": [
+    {
+      "actorKeys": [
+        "User",
+        "UI"
+      ],
+      "fill": "rgb(200,220,255)",
+      "name": "Frontend Layer"
+    },
+    {
+      "actorKeys": [
+        "API",
+        "Svc"
+      ],
+      "fill": "rgb(255,220,200)",
+      "name": "Backend Layer"
+    },
+    {
+      "actorKeys": [
+        "DB",
+        "Cache"
+      ],
+      "fill": "rgb(220,255,200)",
+      "name": "Data Layer"
+    }
+  ],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "User",
+      "id": "0",
+      "message": "Click button",
+      "to": "UI",
+      "type": "SOLID"
+    },
+    {
+      "from": "UI",
+      "id": "1",
+      "message": "HTTP request",
+      "to": "API",
+      "type": "SOLID"
+    },
+    {
+      "from": "API",
+      "id": "2",
+      "message": "Process",
+      "to": "Svc",
+      "type": "SOLID"
+    },
+    {
+      "from": "Svc",
+      "id": "3",
+      "message": "Check cache",
+      "to": "Cache",
+      "type": "SOLID"
+    },
+    {
+      "from": "Cache",
+      "id": "4",
+      "message": "Cache miss",
+      "to": "Svc",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Svc",
+      "id": "5",
+      "message": "Query data",
+      "to": "DB",
+      "type": "SOLID"
+    },
+    {
+      "from": "DB",
+      "id": "6",
+      "message": "Data",
+      "to": "Svc",
+      "type": "DOTTED"
+    },
+    {
+      "from": "Svc",
+      "id": "7",
+      "message": "Update cache",
+      "to": "Cache",
+      "type": "SOLID"
+    },
+    {
+      "from": "Svc",
+      "id": "8",
+      "message": "Response",
+      "to": "API",
+      "type": "DOTTED"
+    },
+    {
+      "from": "API",
+      "id": "9",
+      "message": "Data",
+      "to": "UI",
+      "type": "DOTTED"
+    },
+    {
+      "from": "UI",
+      "id": "10",
+      "message": "Display",
+      "to": "User",
+      "type": "DOTTED"
+    }
+  ]
+}

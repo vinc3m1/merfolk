@@ -1,0 +1,27 @@
+{
+  "actors": [
+    {
+      "description": "A",
+      "id": "A",
+      "name": "A",
+      "type": "participant"
+    },
+    {
+      "description": "Alias",
+      "id": "Properties",
+      "name": "Properties",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "A",
+      "id": "0",
+      "message": "message",
+      "to": "Properties",
+      "type": "SOLID"
+    }
+  ]
+}

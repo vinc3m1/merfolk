@@ -1,0 +1,17 @@
+{
+  "description": "No-frontmatter sequence diagram with `Note over` statements placed on a plain `actor` and on a `boundary`-typed participant, checking that note placement works correctly against both shapes.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-notes-over-actor-and-boundary.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Animal",
+      "label": "Animal",
+      "members": [
+        {
+          "classifier": "",
+          "id": "int age",
+          "memberType": "attribute",
+          "text": "\\+int age",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "String gender",
+          "memberType": "attribute",
+          "text": "\\+String gender",
+          "visibility": "+"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "isMammal",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+isMammal()",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "mate",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+mate()",
+          "visibility": "+"
+        }
+      ],
+      "text": "Animal",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Du\n  ck",
+      "label": "Du\n  ck",
+      "members": [
+        {
+          "classifier": "",
+          "id": "String beakColor",
+          "memberType": "attribute",
+          "text": "\\+String beakColor",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "String featherColor",
+          "memberType": "attribute",
+          "text": "\\+String featherColor",
+          "visibility": "+"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "swim",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+swim()",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "quack",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+quack()",
+          "visibility": "+"
+        }
+      ],
+      "text": "Du\n  ck",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": [
+    {
+      "id1": "Animal",
+      "id2": "Du\n  ck",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "EXTENSION",
+      "type2": "none"
+    }
+  ]
+}

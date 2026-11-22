@@ -1,0 +1,17 @@
+{
+  "description": "No-frontmatter sequence diagram using the per-note `:wrap:` inline text modifier on a very long `Note over` text, checking that the inline wrap directive forces wrapping for that one note.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-long-notes-wrapped-inline-over-actor.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

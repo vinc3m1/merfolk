@@ -1,0 +1,22 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/dagre/dagre-17b-should-handle-the-direction-statement-with-rl.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/handdrawn/hd-17b-should-handle-the-direction-statement-with-rl.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/pr-check/17b-should-handle-the-direction-statement-with-rl-2.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies the `direction RL` statement in classDiagram: a Student class aggregating IdCard and Bike via `--o` relations with cardinality labels.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/17b-should-handle-the-direction-statement-with-rl.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,3 +1,5 @@
+import Foundation
+@testable import MerfolkCore
 import Testing
 
 // The runner's own rules. Same cases, in the same order, as kotlin/.../conformance/ConformanceRulesTest.kt.
@@ -90,5 +92,23 @@ struct ConformanceRulesTests {
         #expect(Fixtures.thousandths("1e3") == nil)
         #expect(Fixtures.thousandths(".5") == nil)
         #expect(Fixtures.thousandths("1234567890123456.0") == nil)
+    }
+
+    /// Every code is in conformance/diagnostics.md's table, once, and each family's own codes are in its
+    /// range there (sequence `MFx1xx`, state `MFx2xx`, class `MFx3xx`, ER `MFx4xx`).
+    @Test func everyCodeIsRegistered() throws {
+        let doc = try String(contentsOf: ConformanceTests.conformanceDir().appendingPathComponent("diagnostics.md"), encoding: .utf8)
+        var seen = Set<String>()
+        for code in DiagnosticCode.all {
+            #expect(seen.insert(code.code).inserted, "\(code.code) is in DiagnosticCode.all twice")
+            #expect(doc.contains("| `\(code.code)` |"), "\(code.code) is not in conformance/diagnostics.md")
+        }
+        let families: [([DiagnosticCode], Int)] = [(SequenceFamily.codes, 1), (StateFamily.codes, 2), (ClassFamily.codes, 3), (ErFamily.codes, 4)]
+        for (codes, hundred) in families {
+            for code in codes {
+                let n = Int(code.code.dropFirst(2)) ?? -1
+                #expect(n % 1000 / 100 == hundred, "\(code.code) is outside its family's range")
+            }
+        }
     }
 }

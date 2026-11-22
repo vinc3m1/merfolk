@@ -1,0 +1,25 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Foo",
+      "label": "Foo",
+      "members": [
+        {
+          "classifier": "$",
+          "id": "String bar",
+          "memberType": "attribute",
+          "text": "\\+String bar",
+          "visibility": "+"
+        }
+      ],
+      "text": "Foo",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

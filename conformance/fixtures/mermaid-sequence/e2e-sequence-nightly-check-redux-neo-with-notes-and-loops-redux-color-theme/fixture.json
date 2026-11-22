@@ -1,0 +1,22 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/redux-neo-with-notes-and-loops-redux-dark-color-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/redux-neo-with-notes-and-loops-redux-dark-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/redux-neo-with-notes-and-loops-redux-theme.mmd (frontmatter removed)"
+  ],
+  "description": "Sequence diagram covering a loop block, a note, and 7 distinct participant types in a user-management workflow, rendered under the \"neo\" look with the \"redux-color\" theme.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/redux-neo-with-notes-and-loops-redux-color-theme.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

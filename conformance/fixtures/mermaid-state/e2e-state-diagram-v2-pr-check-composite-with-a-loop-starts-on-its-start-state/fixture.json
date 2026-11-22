@@ -1,0 +1,17 @@
+{
+  "description": "Composite state \"apa\" under the ELK layout, where transitions form a cycle (Still <-> Moving, Moving -> Crash) that loops back to the state marked as the composite's [*] start, verifying ELK positions the loop correctly relative to the initial state.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/pr-check/composite-with-a-loop-starts-on-its-start-state.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

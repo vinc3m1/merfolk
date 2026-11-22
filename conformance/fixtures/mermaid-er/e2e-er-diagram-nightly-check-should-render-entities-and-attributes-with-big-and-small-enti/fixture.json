@@ -1,0 +1,24 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/entities-and-attributes-with-big-and-small-entity-names-elk-layout.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/entities-and-attributes-with-big-and-small-entity-names-handdrawn-look.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/entities-and-attributes-with-big-and-small-entity-names-without-htmllabels-default.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/entities-and-attributes-with-big-and-small-entity-names-without-htmllabels-elk-layout.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/entities-and-attributes-with-big-and-small-entity-names-without-htmllabels-handdrawn-look.mmd (frontmatter removed)"
+  ],
+  "description": "Pairs a long entity name (PRIVATE_FINANCIAL_INSTITUTION) with typed attributes against a short entity name (EMPLOYEE) whose attribute block is written on a single line, checking entity-box sizing and label layout for both very long and very short identifiers.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/nightly-check/should-render-entities-and-attributes-with-big-and-small-entity-names.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

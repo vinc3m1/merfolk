@@ -13,6 +13,7 @@ Fuzzers for the Kotlin and Swift cores. The core must never throw (Kotlin) or tr
 - **Revised**: 2026-11-22T00:12-08:00 (review fixes to the styles and metadata track: directives anywhere, sanitizeDirective, js-yaml rules for frontmatter, marked's inline lexer for Markdown labels; 3-minute runs after them, Kotlin `structured` 18,638 inputs and Swift release `both` 1,328,930 inputs, found nothing)
 - **Revised**: 2026-11-22T01:05-08:00 (the five tracks merged: 3-minute runs after each merge; after the phone fit merge, a Swift release `both` run found the hourglass missed at its centre, fixed in both languages)
 - **Revised**: 2026-11-22T02:30-08:00 (integration fixes: placeholder estimates for the width class, edge data read with the shape data reader and on any vertex; 3-minute runs after them, Kotlin `structured` 7,211 inputs and Swift release `both` 780,292 inputs, found nothing)
+- **Revised**: 2026-11-22T04:10-08:00 (diagram families: one structured input in five is a sequence, state, class or ER diagram (or another type's header, or a near miss), from each family's statements, flowchart tokens and garbage; the checks take a model of any family, with the flowchart's own checks kept for flowcharts; the dictionary has the families' headers and tokens; 3-minute runs after it, Kotlin `structured` 32,059 inputs and Swift release `both` 995,648 inputs, found nothing)
 
 Both fuzzers drive the whole pipeline on each input and check the same things (`PipelineCheck.kt` and `PipelineCheck.swift`, kept line by line):
 
@@ -29,7 +30,7 @@ There are two targets in each language:
 | Target | Input |
 |---|---|
 | `raw` | the bytes, read as UTF-8, are the source; mutated with the [flowchart dictionary](flowchart.dict) |
-| `structured` | the bytes steer `FlowchartGenerator`, which builds a source from flowchart tokens: ids, shapes (supported, unsupported and unclosed), link kinds, inline and pipe labels, separators, statements merfolk does not support, `subgraph` blocks (good and bad headers, nested up to 4 deep, ids that collide with node ids, `direction` lines, ends of every kind or none), numbered repeats that reach the node, edge, length and subgraph depth and count limits, long labels, a cut at the end as in streaming, and unicode (emoji, ZWJ sequences, flags, combining marks, RTL text and bidi controls, CJK, NUL, and in Kotlin lone surrogates) |
+| `structured` | the bytes steer `FlowchartGenerator`, which builds a source from flowchart tokens (one input in five is another diagram family instead: a family header, its statements, flowchart tokens and garbage): ids, shapes (supported, unsupported and unclosed), link kinds, inline and pipe labels, separators, statements merfolk does not support, `subgraph` blocks (good and bad headers, nested up to 4 deep, ids that collide with node ids, `direction` lines, ends of every kind or none), numbered repeats that reach the node, edge, length and subgraph depth and count limits, long labels, a cut at the end as in streaming, and unicode (emoji, ZWJ sequences, flags, combining marks, RTL text and bidi controls, CJK, NUL, and in Kotlin lone surrogates) |
 
 Both are seeded from every `conformance/fixtures/**/source.mmd`.
 

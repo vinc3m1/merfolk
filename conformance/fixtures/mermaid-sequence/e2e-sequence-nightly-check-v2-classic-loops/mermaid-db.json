@@ -1,0 +1,57 @@
+{
+  "actors": [
+    {
+      "description": "participant0",
+      "id": "participant0",
+      "name": "participant0",
+      "type": "participant"
+    },
+    {
+      "description": "actor1",
+      "id": "actor1",
+      "name": "actor1",
+      "type": "actor"
+    },
+    {
+      "description": "boundary2",
+      "id": "boundary2",
+      "name": "boundary2",
+      "type": "boundary"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": "For each participant",
+      "type": "LOOP_START"
+    },
+    {
+      "from": "participant0",
+      "id": "1",
+      "message": "Message 0",
+      "to": "actor1",
+      "type": "SOLID"
+    },
+    {
+      "from": "participant0",
+      "id": "2",
+      "message": "Message 1",
+      "to": "actor1",
+      "type": "SOLID"
+    },
+    {
+      "from": "participant0",
+      "id": "3",
+      "message": "Message 2",
+      "to": "actor1",
+      "type": "SOLID"
+    },
+    {
+      "id": "4",
+      "message": "",
+      "type": "LOOP_END"
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Shape",
+      "label": "Shape",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "calculateArea",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "double",
+          "text": "\\+calculateArea() : double",
+          "visibility": "+"
+        }
+      ],
+      "parent": "Shapes",
+      "text": "Shape",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Circle",
+      "label": "Circle",
+      "members": [
+        {
+          "classifier": "",
+          "id": "double radius",
+          "memberType": "attribute",
+          "text": "\\+double radius",
+          "visibility": "+"
+        }
+      ],
+      "parent": "Shapes",
+      "text": "Circle",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Square",
+      "label": "Square",
+      "members": [
+        {
+          "classifier": "",
+          "id": "double side",
+          "memberType": "attribute",
+          "text": "\\+double side",
+          "visibility": "+"
+        }
+      ],
+      "parent": "Shapes",
+      "text": "Square",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Vehicle",
+      "label": "Vehicle",
+      "members": [
+        {
+          "classifier": "",
+          "id": "String brand",
+          "memberType": "attribute",
+          "text": "\\+String brand",
+          "visibility": "+"
+        }
+      ],
+      "parent": "Vehicles",
+      "text": "Vehicle",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Car",
+      "label": "Car",
+      "members": [
+        {
+          "classifier": "",
+          "id": "int horsepower",
+          "memberType": "attribute",
+          "text": "\\+int horsepower",
+          "visibility": "+"
+        }
+      ],
+      "parent": "Vehicles",
+      "text": "Car",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Bike",
+      "label": "Bike",
+      "members": [
+        {
+          "classifier": "",
+          "id": "boolean hasGears",
+          "memberType": "attribute",
+          "text": "\\+boolean hasGears",
+          "visibility": "+"
+        }
+      ],
+      "parent": "Vehicles",
+      "text": "Bike",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "namespaces": [
+    {
+      "classes": [
+        "Shape",
+        "Circle",
+        "Square"
+      ],
+      "explicit": true,
+      "id": "Shapes",
+      "label": "Shapes"
+    },
+    {
+      "classes": [
+        "Vehicle",
+        "Car",
+        "Bike"
+      ],
+      "explicit": true,
+      "id": "Vehicles",
+      "label": "Vehicles"
+    }
+  ],
+  "relations": [
+    {
+      "id1": "Shape",
+      "id2": "Circle",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "EXTENSION",
+      "type2": "none"
+    },
+    {
+      "id1": "Shape",
+      "id2": "Square",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "EXTENSION",
+      "type2": "none"
+    },
+    {
+      "id1": "Vehicle",
+      "id2": "Car",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "EXTENSION",
+      "type2": "none"
+    },
+    {
+      "id1": "Vehicle",
+      "id2": "Bike",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "EXTENSION",
+      "type2": "none"
+    },
+    {
+      "id1": "Car",
+      "id2": "Circle",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "\"Logo Shape\"",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    },
+    {
+      "id1": "Bike",
+      "id2": "Square",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "\"Logo Shape\"",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    }
+  ]
+}

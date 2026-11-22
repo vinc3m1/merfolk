@@ -1,0 +1,143 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class11",
+      "label": "Class11",
+      "text": "Class11",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class12",
+      "label": "Class12",
+      "text": "Class12",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class13",
+      "label": "Class13",
+      "text": "Class13",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class14",
+      "label": "Class14",
+      "text": "Class14",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class15",
+      "label": "Class15",
+      "text": "Class15",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class16",
+      "label": "Class16",
+      "text": "Class16",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class17",
+      "label": "Class17",
+      "text": "Class17",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class18",
+      "label": "Class18",
+      "text": "Class18",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class19",
+      "label": "Class19",
+      "text": "Class19",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class20",
+      "label": "Class20",
+      "text": "Class20",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": [
+    {
+      "id1": "Class11",
+      "id2": "Class12",
+      "lineType": "DOTTED_LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "EXTENSION",
+      "type2": "none"
+    },
+    {
+      "id1": "Class13",
+      "id2": "Class14",
+      "lineType": "DOTTED_LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "DEPENDENCY",
+      "type2": "none"
+    },
+    {
+      "id1": "Class15",
+      "id2": "Class16",
+      "lineType": "DOTTED_LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "none",
+      "type2": "EXTENSION"
+    },
+    {
+      "id1": "Class17",
+      "id2": "Class18",
+      "lineType": "DOTTED_LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    },
+    {
+      "id1": "Class19",
+      "id2": "Class20",
+      "lineType": "DOTTED_LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "none",
+      "type2": "none"
+    }
+  ]
+}

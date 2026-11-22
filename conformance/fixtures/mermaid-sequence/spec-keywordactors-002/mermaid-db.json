@@ -1,0 +1,27 @@
+{
+  "actors": [
+    {
+      "description": "A",
+      "id": "A",
+      "name": "A",
+      "type": "participant"
+    },
+    {
+      "description": "Channel",
+      "id": "Link",
+      "name": "Link",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Link",
+      "id": "0",
+      "message": "message",
+      "to": "A",
+      "type": "SOLID"
+    }
+  ]
+}

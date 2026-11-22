@@ -1,0 +1,18 @@
+{
+  "description": "Every relationship type (inheritance, composition, aggregation, dependency, association, realization) each annotated with cardinality labels (\"1\", \"*\", \"many\"), plus an `interface` annotation, under the dagre layout, rendered with `htmlLabels: false`.",
+  "licence": "MIT",
+  "mermaid": "reject",
+  "mermaidError": "Parse error on line 4:",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/dagre/dagre-2-1-should-render-a-simple-class-diagrams-with-cardinality-without-htmllabels.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

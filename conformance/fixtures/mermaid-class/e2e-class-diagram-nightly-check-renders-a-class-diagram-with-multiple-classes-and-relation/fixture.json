@@ -1,0 +1,17 @@
+{
+  "description": "classDiagram-v2 with three classes (User, Admin, Report) declared together inside a single namespace block, with relationships between them declared afterward, outside the namespace block.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/renders-a-class-diagram-with-multiple-classes-and-relationships-in-a-namespace.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

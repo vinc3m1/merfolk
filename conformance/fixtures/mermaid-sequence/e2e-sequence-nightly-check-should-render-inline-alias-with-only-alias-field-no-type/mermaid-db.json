@@ -1,0 +1,34 @@
+{
+  "actors": [
+    {
+      "description": "Public API",
+      "id": "API",
+      "name": "API",
+      "type": "participant"
+    },
+    {
+      "description": "Auth Service",
+      "id": "Auth",
+      "name": "Auth",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "API",
+      "id": "0",
+      "message": "Request",
+      "to": "Auth",
+      "type": "SOLID"
+    },
+    {
+      "from": "Auth",
+      "id": "1",
+      "message": "Response",
+      "to": "API",
+      "type": "DOTTED"
+    }
+  ]
+}

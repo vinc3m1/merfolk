@@ -1,0 +1,109 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Report",
+      "label": "Report",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "generatePDF",
+          "memberType": "method",
+          "parameters": "data: List",
+          "returnType": "",
+          "text": "\\+generatePDF(data: List)",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "generateCSV",
+          "memberType": "method",
+          "parameters": "data: List",
+          "returnType": "",
+          "text": "\\+generateCSV(data: List)",
+          "visibility": "+"
+        }
+      ],
+      "parent": "Company.Project.Module.SubModule",
+      "text": "Report",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Admin",
+      "label": "Admin",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "generateReport",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+generateReport()",
+          "visibility": "+"
+        }
+      ],
+      "parent": "Company.Project.Module",
+      "text": "Admin",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "namespaces": [
+    {
+      "children": [
+        "Company.Project"
+      ],
+      "classes": [],
+      "id": "Company",
+      "label": "Company"
+    },
+    {
+      "children": [
+        "Company.Project.Module"
+      ],
+      "classes": [],
+      "id": "Company.Project",
+      "label": "Project",
+      "parent": "Company"
+    },
+    {
+      "children": [
+        "Company.Project.Module.SubModule"
+      ],
+      "classes": [
+        "Admin"
+      ],
+      "explicit": true,
+      "id": "Company.Project.Module",
+      "label": "Module",
+      "parent": "Company.Project"
+    },
+    {
+      "classes": [
+        "Report"
+      ],
+      "explicit": true,
+      "id": "Company.Project.Module.SubModule",
+      "label": "SubModule",
+      "parent": "Company.Project.Module"
+    }
+  ],
+  "relations": [
+    {
+      "id1": "Admin",
+      "id2": "Report",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "generates",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class1",
+      "label": "Class1",
+      "methods": [
+        {
+          "classifier": "*",
+          "id": "someMethod",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "someMethod()",
+          "visibility": ""
+        }
+      ],
+      "text": "Class1",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

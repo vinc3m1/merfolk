@@ -1,0 +1,17 @@
+{
+  "description": "Uses decimal numbers (2.5, 1.5, 3.14, 1.0) as entity identifiers on both sides of relationships, verifying decimal-looking entity names don't get misparsed as cardinality tokens.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/nightly-check/should-render-er-diagram-with-decimal-numbers-in-relationships.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

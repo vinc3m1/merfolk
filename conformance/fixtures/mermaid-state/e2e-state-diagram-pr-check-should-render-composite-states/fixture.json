@@ -1,0 +1,17 @@
+{
+  "description": "Legacy v1 state diagram with a top-level state (NotShooting) that fans out to three sibling states and also contains its own nested start-transition and self-loop, including a long non-ASCII transition label (\"öong öong öong\") to exercise text wrapping.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram/pr-check/should-render-composite-states.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

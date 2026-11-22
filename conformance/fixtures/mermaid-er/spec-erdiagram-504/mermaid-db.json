@@ -1,0 +1,30 @@
+{
+  "classDefs": [
+    {
+      "id": "firstClass",
+      "styles": [
+        "fill:#f9f",
+        "stroke:red",
+        "color:pink"
+      ],
+      "textStyles": [
+        "color:pink"
+      ]
+    },
+    {
+      "id": "secondClass",
+      "styles": [
+        "fill:#f9f",
+        "stroke:red",
+        "color:pink"
+      ],
+      "textStyles": [
+        "color:pink"
+      ]
+    }
+  ],
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [],
+  "relationships": []
+}

@@ -1,0 +1,61 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Dummy_Class",
+      "label": "Dummy_Class",
+      "members": [
+        {
+          "classifier": "",
+          "id": "String data",
+          "memberType": "attribute",
+          "text": "String data",
+          "visibility": ""
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "void methods",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "void methods()",
+          "visibility": ""
+        }
+      ],
+      "text": "Dummy_Class&lt;T&gt;",
+      "type": "T"
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Flight",
+      "label": "Flight",
+      "members": [
+        {
+          "classifier": "",
+          "id": "flightNumber : Integer",
+          "memberType": "attribute",
+          "text": "flightNumber : Integer",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "departureTime : Date",
+          "memberType": "attribute",
+          "text": "departureTime : Date",
+          "visibility": ""
+        }
+      ],
+      "text": "Flight",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

@@ -1,0 +1,18 @@
+{
+  "description": "Comprehensive class diagram smoke test (freestanding and class-attached notes, all core relationship types with multiplicities, visibility markers, interface stereotype) rendered with the hand-drawn look under the `elk` layout engine instead of the default/dagre layout.",
+  "licence": "MIT",
+  "mermaid": "reject",
+  "mermaidError": "Parse error on line 5:",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/handdrawn/hd-should-render-a-full-class-diagram-using-elk.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

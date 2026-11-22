@@ -1,0 +1,39 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Something",
+      "label": "Something",
+      "members": [
+        {
+          "classifier": "",
+          "id": "int id",
+          "memberType": "attribute",
+          "text": "int id",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "string name",
+          "memberType": "attribute",
+          "text": "string name",
+          "visibility": ""
+        }
+      ],
+      "text": "Something",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "notes": [
+    {
+      "class": "Something",
+      "id": "note0",
+      "text": "This is a keyword: <<. It truly is."
+    }
+  ],
+  "relations": []
+}

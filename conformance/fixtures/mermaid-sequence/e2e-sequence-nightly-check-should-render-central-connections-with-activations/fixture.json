@@ -1,0 +1,17 @@
+{
+  "description": "Classic-look sequence diagram combining central-connection arrows (the `()` marker denoting an open circle terminator) with activation bars, verifying that activate/deactivate rendering lines up correctly on an actor whose arrows use the central-connection syntax.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-central-connections-with-activations.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

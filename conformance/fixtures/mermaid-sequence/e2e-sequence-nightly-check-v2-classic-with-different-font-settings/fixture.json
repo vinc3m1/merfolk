@@ -1,0 +1,17 @@
+{
+  "description": "A message and a note rendered with distinct actor/message/note font families, sizes, and note alignment all set via config.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/v2-classic-with-different-font-settings.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

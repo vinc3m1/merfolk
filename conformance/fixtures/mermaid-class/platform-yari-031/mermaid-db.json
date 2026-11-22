@@ -1,0 +1,27 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "MyClass",
+      "label": "MyClass",
+      "text": "MyClass",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "notes": [
+    {
+      "id": "note0",
+      "text": "This is a general note"
+    },
+    {
+      "class": "MyClass",
+      "id": "note1",
+      "text": "This is a note for a class"
+    }
+  ],
+  "relations": []
+}

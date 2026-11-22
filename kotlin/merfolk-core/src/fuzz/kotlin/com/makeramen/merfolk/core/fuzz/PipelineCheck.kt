@@ -4,6 +4,7 @@ import com.makeramen.merfolk.core.AdaptationDecision
 import com.makeramen.merfolk.core.Adaptations
 import com.makeramen.merfolk.core.Box
 import com.makeramen.merfolk.core.ColorRef
+import com.makeramen.merfolk.core.DiagramModel
 import com.makeramen.merfolk.core.Diagnostic
 import com.makeramen.merfolk.core.DiagnosticCode
 import com.makeramen.merfolk.core.DrawOp
@@ -33,10 +34,11 @@ import com.makeramen.merfolk.core.WidthClass
 // The checks every fuzz input goes through, shared by both fuzz targets. Port changes line by line to
 // swift/Fuzz/MerfolkFuzz/PipelineCheck.swift.
 //
-// One input runs the whole pipeline: parse in strict and lenient mode, then (for each model) measure
-// with the test measurer, lay out, build the scene, and hit test at a few points; the default model
-// is also planned adaptively for a phone, and for a narrow width with a flip held while streaming
-// (the planner's tier 1). It runs twice and
+// One input runs the whole pipeline: parse in strict and lenient mode, then (for each model, of any
+// family) measure with the test measurer, lay out, build the scene, and hit test at a few points; the
+// default model is also planned adaptively for a phone, and for a narrow width with a flip held while
+// streaming (the planner's tier 1; its own invariants are checked for flowcharts). Checks that only
+// hold for one family's model say so. It runs twice and
 // the two runs must agree exactly. Any failed check throws FuzzFinding, which Jazzer reports as a
 // finding and saves the input for.
 
@@ -73,19 +75,21 @@ internal object PipelineCheck {
         val strictModel = strict.model
         if (strict.hasErrors != (strictModel == null)) fail("strict mode: hasErrors=${strict.hasErrors} but model ${if (strictModel == null) "null" else "present"}", source)
         if (strictModel != null && strictModel != lenient.model) fail("strict model differs from the lenient model without errors", source)
-        (lenient.model as FlowchartModel?)?.let { model ->
+        lenient.model?.let { model ->
             val authored = scene(source, defaultMerfolk, model, out)
             val adapted = scene(source, defaultMerfolk, model, out, PHONE, LayoutPolicy.ADAPTIVE, null)
-            if (authored != null && adapted != null) checkAdapted(source, model, authored, adapted)
+            if (authored != null && adapted != null && model is FlowchartModel) checkAdapted(source, model, authored, adapted)
             scene(source, defaultMerfolk, model, out, NARROW_STREAMING, LayoutPolicy.ADAPTIVE, AdaptationDecision.FLIPPED)
         }
 
         val tight = tightMerfolk.parse(source, ParseMode.LENIENT)
         checkParse(source, tight, "tight", out, tightMerfolk.limits)
-        val tightModel = tight.model as FlowchartModel?
+        val tightModel = tight.model
         if (tightModel != null) {
-            if (tightModel.nodes.size > tightMerfolk.limits.maxNodes) fail("tight: ${tightModel.nodes.size} nodes over the limit", source)
-            if (tightModel.edges.size > tightMerfolk.limits.maxEdges) fail("tight: ${tightModel.edges.size} edges over the limit", source)
+            if (tightModel is FlowchartModel) {
+                if (tightModel.nodes.size > tightMerfolk.limits.maxNodes) fail("tight: ${tightModel.nodes.size} nodes over the limit", source)
+                if (tightModel.edges.size > tightMerfolk.limits.maxEdges) fail("tight: ${tightModel.edges.size} edges over the limit", source)
+            }
             scene(source, tightMerfolk, tightModel, out)
         }
         return out.toString()
@@ -97,7 +101,7 @@ internal object PipelineCheck {
             checkRange(source, d.range, "$what: diagnostic ${d.code}")
         }
         for (s in result.statements) checkRange(source, s.range, "$what: statement")
-        val model = result.model as FlowchartModel?
+        val model = result.model as? FlowchartModel
         if (model != null) {
             val ids = HashSet<String>()
             for (n in model.nodes) {
@@ -113,7 +117,7 @@ internal object PipelineCheck {
         }
         out.append(what).append(": ").append(result.diagnostics.joinToString { describe(it) }).append('\n')
         out.append(result.statements.joinToString()).append('\n')
-        out.append(model?.toString() ?: "no model").append('\n')
+        out.append(result.model?.toString() ?: "no model").append('\n')
     }
 
     /**
@@ -203,7 +207,7 @@ internal object PipelineCheck {
     private fun scene(
         source: String,
         merfolk: Merfolk,
-        model: FlowchartModel,
+        model: DiagramModel,
         out: StringBuilder,
         viewport: Viewport = Viewport.UNBOUNDED,
         policy: LayoutPolicy = LayoutPolicy.AS_AUTHORED,
@@ -224,7 +228,9 @@ internal object PipelineCheck {
             out.append("scene: ").append(describe(d)).append('\n')
             return null
         }
-        val dump = Dump(source, model.edges.filter { it.stroke == EdgeStroke.INVISIBLE }.map { it.elementId }.toSet())
+        // The flowchart's own checks below need its model; every family gets the rest.
+        val flow = model as? FlowchartModel
+        val dump = Dump(source, flow?.edges?.filter { it.stroke == EdgeStroke.INVISIBLE }?.map { it.elementId }?.toSet() ?: emptySet())
         dump.scene(scene)
         out.append(dump.out).append('\n')
 
@@ -232,12 +238,14 @@ internal object PipelineCheck {
         for (el in scene.elements) {
             if (!ids.add(el.id)) fail("scene: duplicate element id ${el.id}", source)
         }
-        // One element per node, edge and cluster, in that order; an invisible link without a label has
-        // none (scene choice 12).
-        val listed = model.edges.filter { it.stroke != EdgeStroke.INVISIBLE || it.label != null }
-        val expectedIds = model.nodes.map { it.elementId } + listed.map { it.elementId } + model.clusters.map { it.elementId }
-        if (scene.elements.map { it.id } != expectedIds) {
-            fail("scene: elements ${scene.elements.size} for ${model.nodes.size} nodes, ${model.edges.size} edges and ${model.clusters.size} clusters", source)
+        // A flowchart: one element per node, edge and cluster, in that order; an invisible link without
+        // a label has none (scene choice 12).
+        if (flow != null) {
+            val listed = flow.edges.filter { it.stroke != EdgeStroke.INVISIBLE || it.label != null }
+            val expectedIds = flow.nodes.map { it.elementId } + listed.map { it.elementId } + flow.clusters.map { it.elementId }
+            if (scene.elements.map { it.id } != expectedIds) {
+                fail("scene: elements ${scene.elements.size} for ${flow.nodes.size} nodes, ${flow.edges.size} edges and ${flow.clusters.size} clusters", source)
+            }
         }
         // Reading positions are 0 until the table's size, each once.
         if (scene.elements.map { it.accessibilityOrder }.sorted() != scene.elements.indices.toList()) fail("scene: reading positions are not a permutation", source)
@@ -258,11 +266,11 @@ internal object PipelineCheck {
             if (group.elementId !in ids) fail("scene: group for unknown element ${group.elementId}", source)
         }
 
-        // Hit testing: fixed points, each node's centre (which must hit that node: nodes do not
-        // overlap), and points that are not numbers.
+        // Hit testing: fixed points, each flowchart node's centre (which must hit that node: nodes do
+        // not overlap), and points that are not numbers.
         for (x in points) for (y in points) out.append(scene.hitTest(x * scene.width / 100.0, y * scene.height / 100.0, 4.0)).append(' ')
         for (el in scene.elements) {
-            if (el.kind != ElementKind.NODE) continue
+            if (flow == null || el.kind != ElementKind.NODE) continue
             val cx = el.bounds.x + el.bounds.width / 2.0
             val cy = el.bounds.y + el.bounds.height / 2.0
             val hit = scene.hitTest(cx, cy, 0.0)

@@ -1,0 +1,36 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Foo",
+      "label": "Foo",
+      "parent": "A.B",
+      "text": "Foo",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "namespaces": [
+    {
+      "children": [
+        "A.B"
+      ],
+      "classes": [],
+      "id": "A",
+      "label": "A"
+    },
+    {
+      "classes": [
+        "Foo"
+      ],
+      "explicit": true,
+      "id": "A.B",
+      "label": "B",
+      "parent": "A"
+    }
+  ],
+  "relations": []
+}

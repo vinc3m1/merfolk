@@ -1,0 +1,17 @@
+{
+  "description": "Legacy v1 state diagram with a note explicitly positioned to the left of its state (`note left of`), as opposed to the right-side placement in should-render-a-state-with-a-note.mmd, and whose text includes minus/plus characters to check special-character handling.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram/nightly-check/should-render-a-state-with-on-the-left-side-when-so-specified.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

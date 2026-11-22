@@ -1,0 +1,17 @@
+{
+  "description": "Minimal ELK-layout fixture with a single [*] --> [*] transition (start node directly to end node), verifying the start/end edge is centered correctly.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/elk/elk-start-end-edge-centering.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

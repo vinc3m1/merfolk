@@ -1,0 +1,116 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "email",
+          "type": "string"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "CUSTOMER",
+      "labelType": "markdown",
+      "name": "CUSTOMER"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "id",
+          "type": "int"
+        },
+        {
+          "comment": "",
+          "name": "placedAt",
+          "type": "date"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "ORDER",
+      "labelType": "markdown",
+      "name": "ORDER"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "quantity",
+          "type": "int"
+        },
+        {
+          "comment": "",
+          "name": "price",
+          "type": "float"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "LINE_ITEM",
+      "labelType": "markdown",
+      "name": "LINE_ITEM"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "sku",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "PRODUCT",
+      "labelType": "markdown",
+      "name": "PRODUCT"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ZERO_OR_MORE",
+      "cardB": "ONLY_ONE",
+      "entityA": "CUSTOMER",
+      "entityB": "ORDER",
+      "relType": "IDENTIFYING",
+      "roleA": "places"
+    },
+    {
+      "cardA": "ONE_OR_MORE",
+      "cardB": "ONLY_ONE",
+      "entityA": "ORDER",
+      "entityB": "LINE_ITEM",
+      "relType": "IDENTIFYING",
+      "roleA": "contains"
+    },
+    {
+      "cardA": "ZERO_OR_MORE",
+      "cardB": "ONLY_ONE",
+      "entityA": "PRODUCT",
+      "entityB": "LINE_ITEM",
+      "relType": "IDENTIFYING",
+      "roleA": "appears in"
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "User",
+      "label": "User",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "login",
+          "memberType": "method",
+          "parameters": "username: String, password: String",
+          "returnType": "",
+          "text": "\\+login(username: String, password: String)",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "logout",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+logout()",
+          "visibility": "+"
+        }
+      ],
+      "parent": "Company.Project.Module",
+      "text": "User",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Admin",
+      "label": "Admin",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "addUser",
+          "memberType": "method",
+          "parameters": "user: User",
+          "returnType": "",
+          "text": "\\+addUser(user: User)",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "removeUser",
+          "memberType": "method",
+          "parameters": "user: User",
+          "returnType": "",
+          "text": "\\+removeUser(user: User)",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "generateReport",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+generateReport()",
+          "visibility": "+"
+        }
+      ],
+      "parent": "Company.Project.Module",
+      "text": "Admin",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Report",
+      "label": "Report",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "generatePDF",
+          "memberType": "method",
+          "parameters": "reportData: List",
+          "returnType": "",
+          "text": "\\+generatePDF(reportData: List)",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "generateCSV",
+          "memberType": "method",
+          "parameters": "reportData: List",
+          "returnType": "",
+          "text": "\\+generateCSV(reportData: List)",
+          "visibility": "+"
+        }
+      ],
+      "parent": "Company.Project.Module",
+      "text": "Report",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "namespaces": [
+    {
+      "children": [
+        "Company.Project"
+      ],
+      "classes": [],
+      "id": "Company",
+      "label": "Company"
+    },
+    {
+      "children": [
+        "Company.Project.Module"
+      ],
+      "classes": [],
+      "id": "Company.Project",
+      "label": "Project",
+      "parent": "Company"
+    },
+    {
+      "classes": [
+        "User",
+        "Admin",
+        "Report"
+      ],
+      "explicit": true,
+      "id": "Company.Project.Module",
+      "label": "Module",
+      "parent": "Company.Project"
+    }
+  ],
+  "relations": [
+    {
+      "id1": "Admin",
+      "id2": "User",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "manages",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    },
+    {
+      "id1": "Admin",
+      "id2": "Report",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "generates",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    }
+  ]
+}

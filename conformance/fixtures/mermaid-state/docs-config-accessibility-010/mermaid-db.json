@@ -1,0 +1,37 @@
+{
+  "accDescr": "My State Diagram Description",
+  "accTitle": "My State Diagram",
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "s2",
+      "id": "edge0",
+      "label": "",
+      "start": "s1"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "s1",
+      "label": "s1",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "s2",
+      "label": "s2",
+      "shape": "rect"
+    }
+  ]
+}

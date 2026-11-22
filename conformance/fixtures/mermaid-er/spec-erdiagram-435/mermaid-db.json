@@ -1,0 +1,26 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "the comment",
+          "keys": [
+            "PK"
+          ],
+          "name": "geo.accuracy",
+          "type": "string"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "HOTEL",
+      "labelType": "markdown",
+      "name": "HOTEL"
+    }
+  ],
+  "relationships": []
+}

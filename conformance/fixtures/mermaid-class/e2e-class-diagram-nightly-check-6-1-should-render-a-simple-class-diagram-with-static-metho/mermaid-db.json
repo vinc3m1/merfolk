@@ -1,0 +1,47 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Class01",
+      "label": "Class01",
+      "methods": [
+        {
+          "classifier": "$",
+          "id": "someMethod",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "someMethod()",
+          "visibility": ""
+        }
+      ],
+      "text": "Class01",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "AveryLongClass",
+      "label": "AveryLongClass",
+      "text": "AveryLongClass",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": [
+    {
+      "id1": "Class01",
+      "id2": "AveryLongClass",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "Cool",
+      "type1": "EXTENSION",
+      "type2": "none"
+    }
+  ]
+}

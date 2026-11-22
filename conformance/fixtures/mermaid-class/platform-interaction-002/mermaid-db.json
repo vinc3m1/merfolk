@@ -1,0 +1,19 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default",
+        "clickable"
+      ],
+      "haveCallback": true,
+      "id": "ShapeCallback",
+      "label": "ShapeCallback",
+      "text": "ShapeCallback",
+      "tooltip": "This is a tooltip for a callback",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

@@ -1,0 +1,27 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Car",
+      "label": "Car",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "getWheels",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "List~Wheel~",
+          "text": "\\+getWheels() : List&lt;Wheel&gt;",
+          "visibility": "+"
+        }
+      ],
+      "text": "Car",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

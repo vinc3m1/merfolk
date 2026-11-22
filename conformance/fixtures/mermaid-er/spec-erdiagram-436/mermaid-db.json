@@ -1,0 +1,23 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "address",
+          "type": "my.type"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "HOTEL",
+      "labelType": "markdown",
+      "name": "HOTEL"
+    }
+  ],
+  "relationships": []
+}

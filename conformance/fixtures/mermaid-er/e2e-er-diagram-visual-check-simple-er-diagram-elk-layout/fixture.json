@@ -1,0 +1,23 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/simple-er-diagram-handdrawn-look.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/simple-er-diagram-without-htmllabels-default.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/simple-er-diagram-without-htmllabels-elk-layout.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/simple-er-diagram-without-htmllabels-handdrawn-look.mmd (frontmatter removed)"
+  ],
+  "description": "Minimal two-entity ER diagram (CUSTOMER/ORDER/LINE-ITEM) under the elk layout.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/simple-er-diagram-elk-layout.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

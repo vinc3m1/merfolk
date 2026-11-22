@@ -1,0 +1,79 @@
+{
+  "classDefs": [
+    {
+      "id": "someclass",
+      "styles": [
+        "fill:#f96"
+      ]
+    }
+  ],
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "registrationNumber",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "make",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "model",
+          "type": "string"
+        }
+      ],
+      "cssClasses": [
+        "default",
+        "someclass"
+      ],
+      "label": "CAR",
+      "labelType": "markdown",
+      "name": "CAR"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "firstName",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "lastName",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "age",
+          "type": "int"
+        }
+      ],
+      "cssClasses": [
+        "default",
+        "someclass"
+      ],
+      "label": "PERSON",
+      "labelType": "markdown",
+      "name": "PERSON"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default",
+        "someclass"
+      ],
+      "label": "HOUSE",
+      "labelType": "markdown",
+      "name": "HOUSE"
+    }
+  ],
+  "relationships": []
+}

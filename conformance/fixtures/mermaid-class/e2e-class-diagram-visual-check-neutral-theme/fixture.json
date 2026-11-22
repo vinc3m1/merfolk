@@ -1,0 +1,17 @@
+{
+  "description": "Class diagram covering inheritance/composition/aggregation/association/link/dependency/realization relationship types plus member annotations, with an accTitle/accDescr pair, rendered under the \"neutral\" theme via an in-body %%{init}%% directive.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/visual-check/neutral-theme.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

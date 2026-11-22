@@ -1,0 +1,145 @@
+{
+  "actors": [
+    {
+      "description": "Admin",
+      "id": "Admin",
+      "name": "Admin",
+      "type": "actor"
+    },
+    {
+      "description": "Dashboard",
+      "id": "Dashboard",
+      "name": "Dashboard",
+      "type": "participant"
+    },
+    {
+      "description": "AuthService",
+      "id": "AuthService",
+      "name": "AuthService",
+      "type": "boundary"
+    },
+    {
+      "description": "UserManager",
+      "id": "UserManager",
+      "name": "UserManager",
+      "type": "control"
+    },
+    {
+      "description": "UserProfile",
+      "id": "UserProfile",
+      "name": "UserProfile",
+      "type": "entity"
+    },
+    {
+      "description": "UserDB",
+      "id": "UserDB",
+      "name": "UserDB",
+      "type": "database"
+    },
+    {
+      "description": "Logs",
+      "id": "Logs",
+      "name": "Logs",
+      "type": "database"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Admin",
+      "id": "0",
+      "message": "Open user management",
+      "to": "Dashboard",
+      "type": "SOLID"
+    },
+    {
+      "id": "1",
+      "message": "Authentication check",
+      "type": "LOOP_START"
+    },
+    {
+      "from": "Dashboard",
+      "id": "2",
+      "message": "Verify admin rights",
+      "to": "AuthService",
+      "type": "SOLID"
+    },
+    {
+      "from": "AuthService",
+      "id": "3",
+      "message": "Access granted",
+      "to": "Dashboard",
+      "type": "SOLID"
+    },
+    {
+      "id": "4",
+      "message": "",
+      "type": "LOOP_END"
+    },
+    {
+      "from": "Dashboard",
+      "id": "5",
+      "message": "List users",
+      "to": "UserManager",
+      "type": "SOLID"
+    },
+    {
+      "from": "UserManager",
+      "id": "6",
+      "message": "Query users",
+      "to": "UserDB",
+      "type": "SOLID"
+    },
+    {
+      "from": "UserDB",
+      "id": "7",
+      "message": "Return user data",
+      "to": "UserManager",
+      "type": "SOLID"
+    },
+    {
+      "from": "UserDB",
+      "id": "8",
+      "message": "Encrypted data<br/>requires decryption",
+      "placement": "RIGHTOF",
+      "to": "UserDB",
+      "type": "NOTE"
+    },
+    {
+      "from": "UserManager",
+      "id": "9",
+      "message": "Format profiles",
+      "to": "UserProfile",
+      "type": "SOLID"
+    },
+    {
+      "from": "UserProfile",
+      "id": "10",
+      "message": "Formatted data",
+      "to": "UserManager",
+      "type": "SOLID"
+    },
+    {
+      "from": "UserManager",
+      "id": "11",
+      "message": "Display users",
+      "to": "Dashboard",
+      "type": "SOLID"
+    },
+    {
+      "from": "Dashboard",
+      "id": "12",
+      "message": "Record access",
+      "to": "Logs",
+      "type": "SOLID"
+    },
+    {
+      "from": "Logs",
+      "id": "13",
+      "message": "Audit trail",
+      "to": "Admin",
+      "type": "SOLID"
+    }
+  ]
+}

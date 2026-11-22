@@ -1,0 +1,22 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/10-should-render-a-simple-class-diagram-with-clickable-callback-3.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/dagre/dagre-10-should-render-a-simple-class-diagram-with-clickable-callback.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/handdrawn/hd-10-should-render-a-simple-class-diagram-with-clickable-callback.mmd (frontmatter removed)"
+  ],
+  "description": "Classes with generic type parameters (`~T~`) linked by inheritance and composition, plus a `callback Class01 \"functionCall\" \"A Tooltip\"` statement to verify clickable-callback bindings render.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/10-should-render-a-simple-class-diagram-with-clickable-callback-2.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

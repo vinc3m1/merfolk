@@ -1,0 +1,74 @@
+{
+  "actors": [
+    {
+      "description": "End User",
+      "id": "U",
+      "name": "U",
+      "type": "actor"
+    },
+    {
+      "description": "API Gateway",
+      "id": "A",
+      "name": "A",
+      "type": "boundary"
+    },
+    {
+      "description": "Service Layer",
+      "id": "S",
+      "name": "S",
+      "type": "control"
+    },
+    {
+      "description": "Data Store",
+      "id": "D",
+      "name": "D",
+      "type": "database"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "U",
+      "id": "0",
+      "message": "Send request",
+      "to": "A",
+      "type": "SOLID"
+    },
+    {
+      "from": "A",
+      "id": "1",
+      "message": "Process",
+      "to": "S",
+      "type": "SOLID"
+    },
+    {
+      "from": "S",
+      "id": "2",
+      "message": "Persist",
+      "to": "D",
+      "type": "SOLID"
+    },
+    {
+      "from": "D",
+      "id": "3",
+      "message": "Success",
+      "to": "S",
+      "type": "DOTTED"
+    },
+    {
+      "from": "S",
+      "id": "4",
+      "message": "Response",
+      "to": "A",
+      "type": "DOTTED"
+    },
+    {
+      "from": "A",
+      "id": "5",
+      "message": "Result",
+      "to": "U",
+      "type": "DOTTED"
+    }
+  ]
+}

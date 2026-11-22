@@ -1,0 +1,17 @@
+{
+  "description": "Three many-to-many relationships (BOOK-AUTHOR, BOOK-GENRE, AUTHOR-GENRE) whose labels are an empty string, a single space, and two spaces respectively, checking that blank or whitespace-only relationship labels don't break layout or rendering.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/nightly-check/should-render-an-er-diagram-with-blank-or-empty-labels.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

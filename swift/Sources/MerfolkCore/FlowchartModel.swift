@@ -1,9 +1,38 @@
 // The semantic model: preview tier. Port changes line by line to FlowchartModel.kt.
 
-/// A parsed diagram of any family. Only flowcharts exist so far.
+/// A parsed diagram of any family. Only the flowchart parser makes a model so far; the other
+/// families' models are stubs until each family lands.
 @_spi(Preview)
 public enum DiagramModel: Hashable, Sendable {
     case flowchart(FlowchartModel)
+    case sequence(SequenceModel)
+    case state(StateModel)
+    case classDiagram(ClassModel)
+    case er(ErModel)
+
+    /// The direction the diagram is drawn in (its header's or `direction` statement's), or nil for a
+    /// family that has none (sequence diagrams). Views key their scene cache on it, and the streaming
+    /// session holds the first one until the final update.
+    public var direction: FlowDirection? {
+        switch self {
+        case .flowchart(let m): m.direction
+        case .sequence(let m): m.direction
+        case .state(let m): m.direction
+        case .classDiagram(let m): m.direction
+        case .er(let m): m.direction
+        }
+    }
+
+    /// True when there is nothing to draw yet (a flowchart with no nodes): views show their placeholder.
+    public var isEmpty: Bool {
+        switch self {
+        case .flowchart(let m): m.nodes.isEmpty
+        case .sequence(let m): m.isEmpty
+        case .state(let m): m.isEmpty
+        case .classDiagram(let m): m.isEmpty
+        case .er(let m): m.isEmpty
+        }
+    }
 }
 
 /// Layout direction from the header. `TD` is stored as `tb`, as Mermaid does.

@@ -1,11 +1,13 @@
-// Records what mermaid@12.2.0 does with a flowchart source: mermaid.parse's verdict and a
-// projection of its flowchart database. See README.md for the JSON shape.
+// Records what mermaid@12.2.0 does with a source: mermaid.parse's verdict and, for a diagram type the
+// oracle knows (families.mjs: flowchart, sequence, state, class, ER), a projection of its database.
+// See README.md for the JSON shapes.
 //
 // mermaid and jsdom are not installed here: pass the directory that holds their node_modules
 // (the scratch install described in README.md).
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { FAMILIES, familyOfType } from './families.mjs';
 
 export const MERMAID_VERSION = '12.2.0';
 
@@ -18,7 +20,7 @@ export async function setup(modulesDir) {
   const { JSDOM } = require('jsdom');
   const dom = new JSDOM('<!doctype html><html><body></body></html>', { pretendToBeVisual: true });
   // DOMPurify and the renderers need a window; Node 21+ already has navigator.
-  for (const key of ['window', 'document', 'DOMParser', 'Element', 'HTMLElement', 'SVGElement', 'Node', 'MutationObserver', 'CSSStyleSheet']) {
+  for (const key of ['window', 'document', 'DOMParser', 'Element', 'HTMLElement', 'SVGElement', 'Node', 'MutationObserver', 'CSSStyleSheet', 'Option']) {
     if (!(key in globalThis) || key === 'window' || key === 'document') {
       Object.defineProperty(globalThis, key, { value: key === 'window' ? dom.window : dom.window[key], configurable: true, writable: true });
     }
@@ -29,6 +31,19 @@ export async function setup(modulesDir) {
     const text = this.textContent ?? '';
     return { x: 0, y: 0, width: 8 * text.length, height: 16 };
   };
+  // Browsers have CSS.supports, which the sequence diagram's box colours use; jsdom has not, and
+  // Mermaid's fallback (`style.color` equal to the text as written) turns away `Aqua`, which jsdom
+  // writes back as `aqua`. So the oracle answers as a browser would: whether jsdom's CSS parser reads
+  // the value for the property.
+  if (!dom.window.CSS) {
+    dom.window.CSS = {
+      supports: (property, value) => {
+        const style = new dom.window.Option().style;
+        style.setProperty(property, value);
+        return style.getPropertyValue(property) !== '';
+      },
+    };
+  }
   dom.window.SVGElement.prototype.getBBox = box;
   dom.window.SVGElement.prototype.getComputedTextLength = function () {
     return 8 * (this.textContent ?? '').length;
@@ -135,22 +150,26 @@ export function projectFlowDb(db, diagramType) {
   };
 }
 
-/** Mermaid's verdict on `source` and, for an accepted flowchart, its database projection. */
+/**
+ * Mermaid's verdict on `source` and, for an accepted diagram of a family the oracle knows, its
+ * database projection (`family` names it; null for other diagram types, which have no projection).
+ */
 export async function record(source, { maxEdges = 500 } = {}) {
   mermaid.initialize({ startOnLoad: false, maxEdges });
   let diagramType;
   try {
     ({ diagramType } = await mermaid.parse(source));
   } catch (e) {
-    return { verdict: 'reject', diagramType: null, error: firstLine(e), db: null };
+    return { verdict: 'reject', diagramType: null, family: null, error: firstLine(e), db: null };
   }
   let db = null;
-  if (diagramType === 'flowchart' || diagramType === 'flowchart-v2' || diagramType === 'flowchart-elk') {
+  const family = familyOfType(diagramType);
+  if (family) {
     mermaid.initialize({ startOnLoad: false, maxEdges });
     const diagram = await mermaid.mermaidAPI.getDiagramFromText(source);
-    db = projectFlowDb(diagram.db, diagramType);
+    db = FAMILIES[family].project(diagram.db, diagramType);
   }
-  return { verdict: 'accept', diagramType, error: null, db };
+  return { verdict: 'accept', diagramType, family, error: null, db };
 }
 
 /** Renders `source` to an SVG string, for looking at only (never stored in the repo). */
@@ -175,12 +194,19 @@ function firstLine(e) {
   return text.split('\n')[0].slice(0, 200);
 }
 
-/**
- * The projection with default values left out (README.md): vertices keep id, label, labelType and shape;
- * edges keep id, start, end, type, stroke, length, label and labelType; subgraphs keep id, title,
- * labelType, nodes and dir; anything else appears only when it is not null, false or empty.
- */
+/** The projection with default values left out (`mermaid-db.json`), for any family: by its `diagramType`. */
 export function compactProjection(db) {
+  const family = familyOfType(db.diagramType);
+  if (!family) throw new Error(`no projection for diagram type ${db.diagramType}`);
+  return FAMILIES[family].compact(db);
+}
+
+/**
+ * The flowchart projection with default values left out (README.md): vertices keep id, label, labelType
+ * and shape; edges keep id, start, end, type, stroke, length, label and labelType; subgraphs keep id,
+ * title, labelType, nodes and dir; anything else appears only when it is not null, false or empty.
+ */
+export function compactFlowProjection(db) {
   const keep = {
     vertex: ['id', 'label', 'labelType', 'shape'],
     edge: ['id', 'start', 'end', 'type', 'stroke', 'length', 'label', 'labelType'],

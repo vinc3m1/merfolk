@@ -253,7 +253,9 @@ enum PipelineCheck {
         _ source: String, _ merfolk: Merfolk, _ model: DiagramModel, _ out: inout RunOutput, _ viewport: Viewport = .unbounded,
         _ policy: LayoutPolicy = .asAuthored, _ prior: AdaptationDecision? = nil
     ) throws -> Scene? {
-        guard case .flowchart(let flowchart) = model else { return nil }
+        // The flowchart's own checks below need its model; every family gets the rest.
+        var flow: FlowchartModel?
+        if case .flowchart(let f) = model { flow = f }
         let result = merfolk.scene(model, TestTextMeasurer(), viewport: viewport, policy: policy, prior: prior)
         for d in result.diagnostics where d.code == .internalError {
             throw finding("scene: internal error: \(d.message)", source)
@@ -269,7 +271,7 @@ enum PipelineCheck {
             out.sceneDiagnostics.append(d)
             return nil
         }
-        let walk = Walk(source: source, invisible: Set(flowchart.edges.filter { $0.stroke == .invisible }.map(\.elementId)))
+        let walk = Walk(source: source, invisible: Set((flow?.edges ?? []).filter { $0.stroke == .invisible }.map(\.elementId)))
         try walk.scene(scene)
         out.scenes.append(scene)
 
@@ -277,18 +279,20 @@ enum PipelineCheck {
         for el in scene.elements where !ids.insert(el.id).inserted {
             throw finding("scene: duplicate element id \(el.id)", source)
         }
-        // One element per node, edge and cluster, in that order. Element ids are compared by UTF-16
-        // code units, as Kotlin compares them.
-        var expectedIds: [[UInt16]] = []
-        for n in flowchart.nodes { expectedIds.append(Array(n.elementId.utf16)) }
-        // An invisible link without a label has no element (scene choice 12).
-        for e in flowchart.edges where e.stroke != .invisible || e.label != nil { expectedIds.append(Array(e.elementId.utf16)) }
-        for c in flowchart.clusters { expectedIds.append(Array(c.elementId.utf16)) }
-        if scene.elements.map({ Array($0.id.utf16) }) != expectedIds {
-            throw finding(
-                "scene: elements \(scene.elements.count) for \(flowchart.nodes.count) nodes, \(flowchart.edges.count) edges and \(flowchart.clusters.count) clusters",
-                source
-            )
+        // A flowchart: one element per node, edge and cluster, in that order. Element ids are compared
+        // by UTF-16 code units, as Kotlin compares them.
+        if let flowchart = flow {
+            var expectedIds: [[UInt16]] = []
+            for n in flowchart.nodes { expectedIds.append(Array(n.elementId.utf16)) }
+            // An invisible link without a label has no element (scene choice 12).
+            for e in flowchart.edges where e.stroke != .invisible || e.label != nil { expectedIds.append(Array(e.elementId.utf16)) }
+            for c in flowchart.clusters { expectedIds.append(Array(c.elementId.utf16)) }
+            if scene.elements.map({ Array($0.id.utf16) }) != expectedIds {
+                throw finding(
+                    "scene: elements \(scene.elements.count) for \(flowchart.nodes.count) nodes, \(flowchart.edges.count) edges and \(flowchart.clusters.count) clusters",
+                    source
+                )
+            }
         }
         // Reading positions are 0 until the table's size, each once.
         if scene.elements.map(\.accessibilityOrder).sorted() != Array(scene.elements.indices) {
@@ -313,12 +317,12 @@ enum PipelineCheck {
             if !ids.contains(group.elementId) { throw finding("scene: group for unknown element \(group.elementId)", source) }
         }
 
-        // Hit testing: fixed points, each node's centre (which must hit that node: nodes do not
-        // overlap), and points that are not numbers.
+        // Hit testing: fixed points, each flowchart node's centre (which must hit that node: nodes do
+        // not overlap), and points that are not numbers.
         for x in points {
             for y in points { out.hits.append(scene.hitTest(x * scene.width / 100.0, y * scene.height / 100.0, 4.0)) }
         }
-        for el in scene.elements where el.kind == .node {
+        for el in scene.elements where flow != nil && el.kind == .node {
             let cx = el.bounds.x + el.bounds.width / 2.0
             let cy = el.bounds.y + el.bounds.height / 2.0
             let hit = scene.hitTest(cx, cy, 0.0)

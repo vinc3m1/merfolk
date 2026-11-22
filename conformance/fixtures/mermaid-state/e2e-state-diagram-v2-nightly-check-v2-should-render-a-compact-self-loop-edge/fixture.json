@@ -1,0 +1,17 @@
+{
+  "description": "A single state (Node) with a self-transition labeled \"Self Edge\", testing compact rendering of a self-loop edge.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/v2-should-render-a-compact-self-loop-edge.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

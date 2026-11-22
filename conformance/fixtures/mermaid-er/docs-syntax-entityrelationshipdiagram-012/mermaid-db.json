@@ -1,0 +1,146 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "keys": [
+            "PK"
+          ],
+          "name": "registrationNumber",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "make",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "model",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "parts",
+          "type": "string[]"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "CAR",
+      "labelType": "markdown",
+      "name": "CAR"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "keys": [
+            "PK",
+            "FK"
+          ],
+          "name": "carRegistrationNumber",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "keys": [
+            "PK",
+            "FK"
+          ],
+          "name": "driverLicence",
+          "type": "string"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "NAMED-DRIVER",
+      "labelType": "markdown",
+      "name": "NAMED-DRIVER"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "The license #",
+          "keys": [
+            "PK"
+          ],
+          "name": "driversLicense",
+          "type": "string"
+        },
+        {
+          "comment": "Only 99 characters are allowed",
+          "name": "firstName",
+          "type": "string(99)"
+        },
+        {
+          "comment": "",
+          "name": "lastName",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "keys": [
+            "UK"
+          ],
+          "name": "phone",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "age",
+          "type": "int"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "PERSON",
+      "labelType": "markdown",
+      "name": "PERSON"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "MANUFACTURER",
+      "labelType": "markdown",
+      "name": "MANUFACTURER"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ZERO_OR_MORE",
+      "cardB": "ONLY_ONE",
+      "entityA": "CAR",
+      "entityB": "NAMED-DRIVER",
+      "relType": "IDENTIFYING",
+      "roleA": "allows"
+    },
+    {
+      "cardA": "ZERO_OR_MORE",
+      "cardB": "ONLY_ONE",
+      "entityA": "PERSON",
+      "entityB": "NAMED-DRIVER",
+      "relType": "IDENTIFYING",
+      "roleA": "is"
+    },
+    {
+      "cardA": "ZERO_OR_MORE",
+      "cardB": "ONLY_ONE",
+      "entityA": "MANUFACTURER",
+      "entityB": "CAR",
+      "relType": "IDENTIFYING",
+      "roleA": "makes"
+    }
+  ]
+}

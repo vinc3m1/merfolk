@@ -1,0 +1,88 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "NewValueSelection",
+      "id": "edge0",
+      "label": "",
+      "start": "Configuring_start"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "NewValuePreview",
+      "id": "edge1",
+      "label": "EvNewValue",
+      "start": "NewValueSelection"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "NewValueSelection",
+      "id": "edge2",
+      "label": "EvNewValueRejected",
+      "start": "NewValuePreview"
+    },
+    {
+      "arrowTypeEnd": "arrow_barb",
+      "classes": [
+        "transition"
+      ],
+      "end": "NewValueSelection",
+      "id": "edge3",
+      "label": "EvNewValueSaved1",
+      "start": "NewValuePreview"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state",
+        "statediagram-cluster"
+      ],
+      "dir": "TB",
+      "id": "Configuring",
+      "isGroup": true,
+      "label": "Configuring",
+      "shape": "roundedWithTitle",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "Configuring_start",
+      "label": "Configuring_start",
+      "parentId": "Configuring",
+      "shape": "stateStart"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "NewValueSelection",
+      "label": "NewValueSelection",
+      "parentId": "Configuring",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "NewValuePreview",
+      "label": "NewValuePreview",
+      "parentId": "Configuring",
+      "shape": "rect"
+    }
+  ]
+}

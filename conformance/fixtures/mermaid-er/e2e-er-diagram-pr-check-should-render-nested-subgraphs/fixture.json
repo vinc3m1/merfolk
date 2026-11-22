@@ -1,0 +1,17 @@
+{
+  "description": "A subgraph (\"domain\") nested inside another subgraph, with CUSTOMER at the outer level and ORDER inside the inner \"details\" subgraph, testing multi-level subgraph nesting without any cross-subgraph relationships.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/pr-check/should-render-nested-subgraphs.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

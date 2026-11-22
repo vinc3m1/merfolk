@@ -1,0 +1,34 @@
+{
+  "actors": [
+    {
+      "description": "Public API",
+      "id": "Alice",
+      "name": "Alice",
+      "type": "boundary"
+    },
+    {
+      "description": "Controller",
+      "id": "Bob",
+      "name": "Bob",
+      "type": "control"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Alice",
+      "id": "0",
+      "message": "Request",
+      "to": "Bob",
+      "type": "SOLID"
+    },
+    {
+      "from": "Bob",
+      "id": "1",
+      "message": "Response",
+      "to": "Alice",
+      "type": "DOTTED"
+    }
+  ]
+}

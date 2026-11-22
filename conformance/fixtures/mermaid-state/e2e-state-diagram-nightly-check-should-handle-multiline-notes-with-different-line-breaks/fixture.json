@@ -1,0 +1,17 @@
+{
+  "description": "Legacy v1 state diagram note whose text uses five different HTML line-break variants (<br>, <br/>, <br />, and a tab-spaced <br />) on consecutive lines, exercising note line-break parsing robustness.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram/nightly-check/should-handle-multiline-notes-with-different-line-breaks.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

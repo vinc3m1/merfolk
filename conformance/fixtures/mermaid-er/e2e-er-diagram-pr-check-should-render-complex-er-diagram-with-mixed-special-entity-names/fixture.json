@@ -1,0 +1,17 @@
+{
+  "description": "Mixes numeric-looking entity identifiers (CUSTOMER, 1, u, a standalone 1.5, and 2.5 with typed attributes) in one diagram alongside relationships and attribute blocks, checking that numeric or bare entity names don't collide with cardinality-number parsing.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/pr-check/should-render-complex-er-diagram-with-mixed-special-entity-names.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

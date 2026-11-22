@@ -1,0 +1,17 @@
+{
+  "description": "Declares numeric-named entities (1.5, 1) and a single-letter entity (u) standalone with no relationships, alongside one normal PRODUCT-ORDER-ITEM relationship, verifying bare numeric or short identifiers can be declared without any connecting edge.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/nightly-check/should-render-er-diagram-with-standalone-numeric-entities.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

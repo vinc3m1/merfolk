@@ -1,0 +1,74 @@
+{
+  "classDefs": [],
+  "diagramType": "stateDiagram",
+  "direction": "TB",
+  "edges": [
+    {
+      "arrowTypeEnd": "",
+      "classes": [
+        "transition",
+        "note-edge"
+      ],
+      "end": "MyState",
+      "id": "MyState----note-0-MyState",
+      "label": null,
+      "pattern": "dashed",
+      "start": "MyState----note-0"
+    },
+    {
+      "arrowTypeEnd": "",
+      "classes": [
+        "transition",
+        "note-edge"
+      ],
+      "end": "MyState----note-1",
+      "id": "MyState-MyState----note-1",
+      "label": null,
+      "pattern": "dashed",
+      "start": "MyState"
+    }
+  ],
+  "nodes": [
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "MyState",
+      "label": "MyState",
+      "shape": "rect"
+    },
+    {
+      "cssClasses": [
+        "statediagram-state"
+      ],
+      "id": "MyState----parent",
+      "isGroup": true,
+      "label": "I am a righty",
+      "position": "right of",
+      "shape": "noteGroup",
+      "type": "group"
+    },
+    {
+      "cssClasses": [
+        "statediagram-note"
+      ],
+      "id": "MyState----note-0",
+      "label": "I am a lefty",
+      "parentId": "MyState----parent",
+      "position": "left of",
+      "shape": "note",
+      "type": "node"
+    },
+    {
+      "cssClasses": [
+        "statediagram-note"
+      ],
+      "id": "MyState----note-1",
+      "label": "I am a righty",
+      "parentId": "MyState----parent",
+      "position": "right of",
+      "shape": "note",
+      "type": "node"
+    }
+  ]
+}

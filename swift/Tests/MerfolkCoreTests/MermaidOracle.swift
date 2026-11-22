@@ -9,8 +9,18 @@ enum MermaidOracle {
     static let stage = "mermaidDb"
     static let agree = "agree"
 
-    /// The harvested corpus: its categories make the summary table, and the regenerators manage its markers.
+    /// The harvested flowchart corpus.
     static let family = "mermaid-flowchart"
+
+    /// The harvested corpora, one folder per family (tools/oracle/): their categories make the summary
+    /// tables, and the regenerators manage their markers. A family adds its folder here.
+    static let families = [family, "mermaid-sequence", "mermaid-state", "mermaid-class", "mermaid-er"]
+
+    /// The harvested corpus fixture `name` is in, or nil for a fixture in no oracle folder.
+    static func familyOf(_ name: String) -> String? {
+        for f in families where name.hasPrefix(f + "/") { return f }
+        return nil
+    }
 
     /// Strict mode disagrees with Mermaid on purpose (`mermaidException`).
     static let exception = "exception"
@@ -34,6 +44,7 @@ enum MermaidOracle {
         "unsupported-directive",
         "unsupported-elk",
         "unsupported-syntax",
+        "unsupported-family",
         "html-label",
         "limit",
         "bug-rejects-valid",
@@ -69,15 +80,20 @@ enum MermaidOracle {
                 detail: detail
             )
         }
+        // Both reject, but merfolk only because one of its families is still a stub: not agreement
+        // (the family's fixtures stay pending until it lands).
+        if !accepts && stubFamily(source) && rejectCategory(source, parsed.strict.diagnostics) == unsupportedFamilyCategory {
+            return Check(category: unsupportedFamilyCategory, problems: ["merfolk does not parse this diagram type yet"], detail: detail)
+        }
         if !accepts { return Check(category: agree, problems: [], detail: detail) }
-        guard case .flowchart(let model) = parsed.strict.model else {
-            return Check(category: "bug-model-differs", problems: ["strict mode has no flowchart model"], detail: "")
+        guard let model = parsed.strict.model else {
+            return Check(category: "bug-model-differs", problems: ["strict mode has no model"], detail: "")
         }
         guard case .object(let db) = try Json.parse(Fixtures.readText(fixture.dir.appendingPathComponent("mermaid-db.json"))) else {
             throw JsonError("mermaid-db.json is not an object")
         }
         var c = Comparison()
-        try compareModel(db, model, &c)
+        try FamilyConformanceHooks.of(model).compareDb(db, model, &c)
         let category: String
         if c.problems.isEmpty {
             category = agree
@@ -89,9 +105,29 @@ enum MermaidOracle {
         return Check(category: category, problems: c.problems, detail: c.problems.first ?? "")
     }
 
+    /// A diagram type merfolk does not parse yet: `MF1001` for a source Mermaid detects as one.
+    static let unsupportedFamilyCategory = "unsupported-family"
+
+    /// Whether `source` is a diagram type merfolk does not parse yet: Mermaid detects a type, and it is
+    /// not a family merfolk has, or its family is still a stub.
+    static func unsupportedFamily(_ source: String) -> Bool {
+        let src = MermaidSource(Array(source.utf16))
+        guard let detected = DiagramDetector.detect(src.detectionText, src.text) else { return false }
+        guard let family = detected.family else { return true }
+        return !Families.isSupported(family)
+    }
+
+    /// Whether Mermaid detects `source` as one of merfolk's families that is still a stub.
+    static func stubFamily(_ source: String) -> Bool {
+        let src = MermaidSource(Array(source.utf16))
+        guard let family = DiagramDetector.detect(src.detectionText, src.text)?.family else { return false }
+        return !Families.isSupported(family)
+    }
+
     /// Why strict mode rejects a source Mermaid accepts, from its first error.
     static func rejectCategory(_ source: String, _ diagnostics: [Diagnostic]) -> String {
         guard let d = diagnostics.first(where: { $0.severity == .error }) else { return "bug-rejects-valid" }
+        if d.code.code == "MF1001" && unsupportedFamily(source) { return unsupportedFamilyCategory }
         let units = Array(source.utf16)
         let start = d.range.start
         func at(_ prefix: String) -> Bool {
@@ -615,7 +651,9 @@ enum MermaidOracle {
     }
 
     /// The summary table: fixtures with a `mermaidDb` stage by category, agreement first, then by count.
-    static func summary(_ categories: [String]) -> String {
+    /// The summary table of one corpus: its fixtures by category, agreement first, then by count. The
+    /// flowchart corpus's first line reads as it did before families: `mermaid oracle (swift): …`.
+    static func summary(_ categories: [String], family corpus: String = family) -> String {
         var counts: [String: Int] = [:]
         for c in categories { counts[c, default: 0] += 1 }
         let rows = counts.sorted { a, b in
@@ -625,7 +663,8 @@ enum MermaidOracle {
             if a.value != b.value { return a.value > b.value }
             return a.key.utf16.lexicographicallyPrecedes(b.key.utf16)
         }
-        var out = "mermaid oracle (\(Fixtures.language)): \(categories.count) fixtures, \(counts[agree] ?? 0) agree"
+        let which = corpus == family ? "" : ", " + corpus.replacingOccurrences(of: "mermaid-", with: "")
+        var out = "mermaid oracle\(which) (\(Fixtures.language)): \(categories.count) fixtures, \(counts[agree] ?? 0) agree"
         for row in rows {
             out += "\n  " + padEnd(row.key, 28) + padStart(String(row.value), 5)
         }

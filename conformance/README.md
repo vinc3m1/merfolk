@@ -21,6 +21,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-21T20:05-08:00 (the Pele layout and cluster drawing ported to Swift; nothing in the corpus is pending)
 - **Revised**: 2026-11-21T20:05-08:00 (theme colours: tokens converted as CSS reads them, CSS names khroma lacks; theme fixtures re-recorded; Kotlin first, then Swift)
 - **Revised**: 2026-11-21T20:25-08:00 (Mermaid oracle merged with both languages' subgraphs: Swift compares clusters too, and both agree with Mermaid on the same 536 `mermaid-flowchart` fixtures)
+- **Revised**: 2026-11-21T22:10-08:00 (every Mermaid edge kind: cross and circle ends, marks at both ends, invisible links, edge ids, edge data, node lists; new edge keys in `model.json`, the `mermaidDb` stage compares edge types, ids and data, parser choices 15 to 20, scene choices 10, 12 and 13; Kotlin first, then Swift; both agree with Mermaid on the same 848 `mermaid-flowchart` fixtures)
 
 ## Running
 
@@ -122,7 +123,7 @@ A `range` is `start` and `end` (UTF-16 offsets into the original source, end exc
 
 - `model` is `null`, or `{"type": "flowchart", "direction", "nodes", "edges"}`, plus `"clusters"` when the model has any. `direction` is `TB`, `BT`, `LR` or `RL` (`TD` is stored as `TB`, as Mermaid does).
 - Each node: `id` (as written), `elementId` (`node:` + id), `label`, `shape` (`rectangle`, `round`, `stadium`, `diamond`, `circle`) and `range`; in a model with clusters also `parent` (the id of the innermost cluster it is in, or `null`). Nodes are in order of first mention. A model without clusters is written exactly as before clusters existed, so older fixtures did not change.
-- Each edge: `elementId` (`edge:A->B#n`), `from`, `to`, `stroke` (`solid`, `dotted`, `thick`), `head` (`arrow`, `none`), `length` (Mermaid's link length, 1 to 10), `label` (a string or `null`) and `range`. `from` and `to` are node ids or cluster ids; a node and a cluster never share an id.
+- Each edge: `elementId` (`edge:A->B#n`), `from`, `to`, `stroke` (`solid`, `dotted`, `thick`, `invisible`), `head` (the mark at `to`: `arrow`, `none`, `cross`, `circle`), `length` (Mermaid's link length, 1 to 10), `label` (a string or `null`) and `range`. `from` and `to` are node ids or cluster ids; a node and a cluster never share an id. Only when set: `startHead` (the mark at `from`, when not `none`), `id` (the id the source gave the edge, `e1@-->`), `animate` (`true`), `animation` and `curve` (edge data, strings). An edge without them is written as before they existed, so older fixtures did not change.
 - Each cluster: `id`, `elementId` (`cluster:` + id), `title`, `parent` (a cluster id or `null`), `direction` (`TB`, `BT`, `LR`, `RL` or `null`), `children` (element ids, `node:…` and `cluster:…`) and `range`. Clusters are in the order their `end` closes them (Mermaid's `getSubGraphs` order).
 - Each statement: `kind` (`header`, `graph`, `subgraph`, `end`, `direction`, `skipped`), `complete` and `range`. Blank lines, extra `;` and comments are not statements.
 
@@ -191,7 +192,7 @@ Current exceptions:
 | Fixture | Mermaid | Strict mode | Why |
 |---|---|---|---|
 | `not-a-flowchart` | accept | reject | a valid sequence diagram; merfolk parses only flowcharts so far |
-| `unsupported-statements`, `unsupported-shapes`, `unsupported-edges`, `unsupported-node-syntax`, `unsupported-frontmatter-directive` | accept | reject | syntax merfolk does not support yet (`MF2xxx`) |
+| `unsupported-statements`, `unsupported-shapes`, `unsupported-edges`, `unsupported-node-syntax`, `unsupported-frontmatter-directive`, `edge-data-unsupported` | accept | reject | syntax merfolk does not support yet (`MF2xxx`) |
 | `limit-nodes` | accept | reject | Mermaid has no node limit |
 | `limit-source-length` | accept | reject | `mermaid.parse` does not check `maxTextSize`; only `render` does |
 | `flowchart-subgraph/limit-depth`, `limit-depth-by-id`, `limit-count` | accept | reject | Mermaid has no subgraph nesting or count limit |
@@ -206,12 +207,12 @@ The `mermaidDb` stage parses `source.mmd` in strict mode. The verdict is checked
 |---|---|---|
 | `direction` | `direction` | equal; `null` counts as `TB` |
 | nodes, in order | `vertices`, in order, leaving out any whose `id` is a subgraph's (Mermaid adds one when an edge names a subgraph, and draws only the cluster) | same count; `id` equal (UTF-16); `label` equal after Mermaid's `<br>`, `<br/>`, `<br />` become `\n`; `shape` `rectangle` is `square` or `null`, the other four by name; `labelType` not `markdown` |
-| edges, in order | `edges`, in order | same count; `from`/`to` are `start`/`end`; `head` `arrow` is `arrow_point`, `none` is `arrow_open`; `stroke` `solid`/`dotted`/`thick` is `normal`/`dotted`/`thick`; `length` equal; `label` `null` is `""`, otherwise as for nodes |
+| edges, in order | `edges`, in order | same count; `from`/`to` are `start`/`end`; `type` is `head` as `arrow_point`, `arrow_cross`, `arrow_circle` or (`none`) `arrow_open`, with `double_` in front when `startHead` is not `none`; `stroke` `solid`/`dotted`/`thick`/`invisible` is `normal`/`dotted`/`thick`/`invisible`; `length` equal; `label` `null` is `""`, otherwise as for nodes; `id` is the model's `id` when it has one, with `isUserDefinedId` true, and otherwise Mermaid's own, `L_` + `start` + `_` + `end` + `_` + a counter that is 0 for the first edge between the two and then 2, 3, … (Mermaid's counter skips 1), with no `isUserDefinedId`; `animate` (missing is false) as JavaScript reads it true or false, against `animate`; `animation` and `interpolate`, when JavaScript reads them as true, the same text as `animation` and `curve`, else both missing |
 | clusters, in order | `subgraphs`, in order (both inner before outer) | same count; `id` equal; `title` as a label; `direction` equal to `dir` (`TD` counts as `TB`, `null` as none); `labelType` not `markdown`; children (without the `node:`/`cluster:` prefix) the same ids as `nodes`, in any order, since Mermaid's order follows its grammar (`a1 --> a2` lists `a2` first). A model with no clusters gets one difference, `merfolk models none`: this is all the Swift runner compares until Swift's model has clusters |
 | nothing | `classDefs` | must be empty |
 | nothing | any other key (`classes`, `styles`, `link`, `tooltip`, `style`, `interpolate`, `accTitle`, …) | must be absent |
 
-Mermaid's edge ids (`L_A_B_0`) and `diagramType` are not compared. A comparison that needs a field merfolk does not have yet is a difference until the model and this stage grow it.
+`diagramType` is not compared. A comparison that needs a field merfolk does not have yet is a difference until the model and this stage grow it.
 
 ### Categories
 
@@ -237,39 +238,41 @@ A fixture that fails is marked `pendingIn` with a `pendingReason` for that langu
 
 ### Agreement on 2026-11-21
 
-1,500 fixtures; Mermaid accepts 1,473 and rejects 27. Strict mode rejects all 27 too. Both languages now have subgraphs and give every fixture the same category:
+1,500 fixtures; Mermaid accepts 1,473 and rejects 27. Strict mode rejects all 27 too. Both languages give every fixture the same category. Before the edge kinds and node lists (second column), and after (third):
 
-| | Kotlin and Swift |
-|---|---|
-| strict mode accepts | 512 |
-| models match exactly | 509 |
-| verdicts agree | 539 (35.9%) |
+| | Kotlin and Swift, before | after |
+|---|---|---|
+| strict mode accepts | 512 | 824 |
+| models match exactly | 509 | 821 |
+| verdicts agree | 539 (35.9%) | 851 (56.7%) |
 
-| Category | Kotlin and Swift |
-|---|---|
-| `agree` | 536 |
-| `unsupported-edge` | 290 |
-| `unsupported-shape` | 268 |
-| `unsupported-shape-data` | 163 |
-| `unsupported-directive` | 44 |
-| `unsupported-node-list` | 44 |
-| `unsupported-click` | 38 |
-| `unsupported-classDef` | 28 |
-| `unsupported-linkStyle` | 18 |
-| `unsupported-style` | 18 |
-| `unsupported-frontmatter` | 17 |
-| `unsupported-class` | 12 |
-| `unsupported-markdown` | 10 |
-| `unsupported-accessibility` | 6 |
-| `unsupported-elk` | 4 |
-| `html-label` | 3 |
-| `bug-rejects-valid` | 1 |
+| Category | Kotlin and Swift, before | after |
+|---|---|---|
+| `agree` | 536 | 848 |
+| `unsupported-edge` | 290 | 0 |
+| `unsupported-shape` | 268 | 270 |
+| `unsupported-shape-data` | 163 | 172 |
+| `unsupported-directive` | 44 | 44 |
+| `unsupported-node-list` | 44 | 0 |
+| `unsupported-click` | 38 | 41 |
+| `unsupported-classDef` | 28 | 32 |
+| `unsupported-linkStyle` | 18 | 20 |
+| `unsupported-style` | 18 | 20 |
+| `unsupported-frontmatter` | 17 | 17 |
+| `unsupported-class` | 12 | 12 |
+| `unsupported-markdown` | 10 | 10 |
+| `unsupported-accessibility` | 6 | 6 |
+| `unsupported-elk` | 4 | 4 |
+| `html-label` | 3 | 3 |
+| `bug-rejects-valid` | 1 | 1 |
+
+Of the 334 fixtures that stopped at an edge or a node list, 312 now agree; the other 22 stop at a later construct (9 node shape data, 4 `classDef`, 3 `click`, 2 each `style`, `linkStyle` and shapes). Nothing gives `unsupported-node-list` any more; the category stays for older markers.
 
 `html-label`: `spec-flow-013` (`A(<)`, Mermaid `&lt;`), `platform-xss22-001` (DOMPurify rewrote attribute quotes) and `docs-community-e2e-tests-001` (DOMPurify dropped `<diagram-type>` from a subgraph title). `bug-rejects-valid`: `e2e-flowchart-visual-check-4023-…`, `<img src="…">` inside `[ ]`, which Mermaid's attribute-quote rewriting makes legal; not ported, parser choice 2.
 
-By origin (fixtures, of which `agree`): Mermaid's parser tests 921 (349), the flowchart e2e folders 228 (77), other e2e 93 (42), docs 140 (42), demo pages 63 (16), platform pages 55 (10).
+By origin (fixtures, of which `agree`): Mermaid's parser tests 921 (621), the flowchart e2e folders 228 (90), other e2e 93 (58), docs 140 (52), demo pages 63 (16), platform pages 55 (11).
 
-No source merfolk claims to support disagrees: every verdict difference but the last row stops at an `MF2xxx` construct, and all 107 subgraph sources strict mode accepts match Mermaid's subgraphs (`docs-community-e2e-tests-001` up to its HTML title).
+No source merfolk claims to support disagrees: every verdict difference but the last row stops at an `MF2xxx` construct, all 107 subgraph sources strict mode accepts match Mermaid's subgraphs (`docs-community-e2e-tests-001` up to its HTML title), and every accepted source with edge marks, invisible links, edge ids, edge data or node lists matches Mermaid's edges, ids included.
 
 There is no CI job for the oracle: the recorded verdicts and databases are in the corpus, so CI checks merfolk against them on every run, and re-recording needs Node and Mermaid (`tools/oracle/README.md`; `verify.mjs` re-records and fails on any change).
 
@@ -361,7 +364,7 @@ The normative rules are section 4.1 of the native architecture doc: integer adva
 
 ## The flowchart parser
 
-The parser is a hand-written port of the lexer and grammar in Mermaid 12.2.0's `flow.jison` and `flowDb.ts`, for the milestone 1 subset (header, the five shapes, solid, dotted and thick links with or without a head, edge labels in both forms, chains, `;`, comments) and, from milestone 2, subgraphs and `direction`. The implementations are `FlowSource.kt`, `FlowLexer.kt` and `FlowParser.kt`, and `FlowSource.swift`, `FlowLexer.swift` and `FlowParser.swift`, which follow them line by line.
+The parser is a hand-written port of the lexer and grammar in Mermaid 12.2.0's `flow.jison` and `flowDb.ts`, for the milestone 1 subset (header, the five shapes, solid, dotted and thick links with or without a head, edge labels in both forms, chains, `;`, comments) and, from milestone 2, subgraphs and `direction`; from milestone 3, every edge kind (cross and circle ends, marks at both ends, invisible links, edge ids and edge data) and node lists. The implementations are `FlowSource.kt`, `FlowLexer.kt`, `FlowParser.kt` and `EdgeData.kt`, and `FlowSource.swift`, `FlowLexer.swift`, `FlowParser.swift` and `EdgeData.swift`, which follow them line by line.
 
 ### Choices made where the docs were open
 
@@ -379,6 +382,12 @@ The parser is a hand-written port of the lexer and grammar in Mermaid 12.2.0's `
 12. **Ids are compared by UTF-16 code units**, as JavaScript and Kotlin compare strings. Swift's `String ==` treats canonically equivalent strings as equal (U+F900 and U+8C48, or a Hangul syllable and its jamo, are all letters Mermaid accepts in ids), so the Swift parser keys nodes and edges by `[UInt16]`.
 13. **No traps in Swift.** Swift cannot catch an out-of-range index, so the Swift lexer and parser read every input-derived index through checked access. An index that would make Kotlin throw sets a fault flag instead, and `Merfolk.parse` reports it as `MF9001`, as Kotlin's entry point does for an exception.
 14. **`.` in dotted and `=` in thick edge labels.** flow.jison writes the label text rules as `[^=]|=(?!=)` and `[^\.]|\.(?!-)`, but Mermaid 12.2.0's compiled lexer has `=(?!)` and `\.(?!)`, which never match: any `.` in an unquoted dotted label and any `=` in an unquoted thick one is a lexical error there. Strict mode follows the compiled rules (`MF1004` at that character). Lenient mode, which the views use, follows the rules as written, so `A -. v1.2 .-> B` draws with the label `v1.2`, and warns with `MF2005`. A quoted label is fine in both.
+15. **Edge marks.** Mermaid's `destructLink` gives each link a type; merfolk keeps the mark at each end: `--x` and `--o` a cross or a circle at `to`, `x--x`, `o--o` and `<-->` (and their dotted and thick forms, and `x-- text --x` and the like) the same mark at both ends. A mark at only the start (`x-->`, `<---`, `o--x`) is not one: only a matching mark at both ends changes the type, so these are plain links of length 2, as in Mermaid (choice 6). An invisible link (`~~~`, length = tildes − 2, capped at 10) has no marks, as Mermaid's `getData` gives it none. An edge label whose two ends do not match (`x-- a -->`, `<-- a ---`) is `MF2003`: Mermaid stores the type `INVALID` and draws a plain arrow, by accident of its code.
+16. **Node lists.** `A & B --> C & D` follows Mermaid's grammar (`node spaceList AMP spaceList styledVertex`): spaces on both sides of `&` (`A &B` and a line break after `&` are `MF1003`, as Mermaid rejects them; `A&B` is one id, since `&` is an id character). Each link joins every node of the list before it to every node of the list after it, sources outer and targets inner, in Mermaid's order; a node list can stand on either side of each link of a chain. Each edge's `range` runs from its own source node to its own target node, and its `elementId` counts as any other edge's. The edge limit counts the edges a statement would make without making them, and names the first edge past it. A link with an `MF2005` label warns once, not once per edge.
+17. **Edge ids.** `A e1@--> B` (Mermaid's `LINK_ID`: any text up to the last `@` before a link, so `a@b@-->` gives `ab@` once Mermaid's `replace('@', '')` removes the first `@`) sets the edge's `id`, as Mermaid's `addSingleLink` does: only when no earlier edge has that id (Mermaid's own `L_A_B_0` ids included), and in a node list only on the edge from the last source to the first target, both compared by id. `elementId` stays `edge:A->B#n`, so element ids never depend on the order ids are given in. An edge id not followed by a link is `MF1003`.
+18. **Edge data.** A statement that is a single id with shape data (`e1@{ animate: true }`), where the id is an edge's (as the source gave it, or Mermaid's `L_A_B_0`), gives that edge Mermaid's edge data and makes no node: `animate` (JavaScript's truthiness of the value), `animation` and `curve` (the value's text when truthy, else none); later data wins key by key, other keys are ignored, as in Mermaid. Mermaid reads the text with js-yaml; `EdgeData` reads `key: value` entries on one line or one per line with the same indentation, values that are plain words, whole numbers or quoted strings without escapes; anything else is `MF2004` (strict mode never accepts what js-yaml might reject), a key given twice is `MF1003` (js-yaml rejects it), an unclosed `@{` is `MF1005`. Shape data on a node, or anywhere else in a statement, is still `MF2004`. Nothing animates yet; `curve` reaches the scene (layout choice 10).
+19. **Ids that an edge has.** Mermaid's `addVertex` makes no node for an id an edge already has (`A --> B` then `L_A_B_0` alone adds nothing). merfolk follows that, but an edge to or from such an id, which Mermaid keeps with no node at its end, is `MF2003`, as is edge data followed by a link. A vertex Mermaid makes no node for is not listed in its subgraph either (Mermaid lists it), and still counts towards the node limit.
+20. **Lenient recovery and node lists.** The memo of failed statements (the quadratic guard of choice 7) is not used for a statement's first vertex, since what may follow it (edge data) depends on its being first; a later vertex parses the same way whatever came before it.
 
 ### Subgraphs
 
@@ -424,10 +433,10 @@ Flowcharts are laid out with the Pele port (`layout/pele/`, Pele 3a2f075; see `d
 | `bkgColorArray[0]` … `[11]` | Tailwind 50s | `#1e1a2eff` each | `#FDF4FF`, `#F0FDFA`, `#FFF7ED`, `#ECFEFF`, `#F0FDF4`, `#F5F3FF`, `#FEF2F2`, `#FEFCE8`, `#EEF2FF`, `#F7FEE7`, `#F0F9FF`, `#FFF1F2` / none |
 
 9. **Cluster colours.** Mermaid 12.2.0 colours each subgraph from the palette (`redux-color` is a colour theme, so `clusters.js` stamps `data-color-id`, and the flowchart styles paint slot k's outline `borderColorArray[k]` and its fill `bkgColorArray[k]`), with k the cluster's declaration index mod 12: a pre-order walk of the cluster tree, top-level clusters and each cluster's children in model order (Mermaid's `flowDb.getData`). `redux-dark-color` has no `bkgColorArray`, so its clusters keep `clusterBkg` (`#1E1A2E`), which the dark palette's fill slots hold so that one token works in both schemes. Mermaid's plain `clusterBkg` and `clusterBorder` are therefore not drawn and not in the palettes.
-10. **Geometry.** Stroke 2, thick edges 3.5 (`.edge-thickness-thick`), dotted edges dash 2 gap 2 from the start of the line. Cluster outlines are 1 (Mermaid's `.cluster rect`) with square corners (Mermaid sets no `rx` on clusters) and the same shadow as nodes (neo's drop shadow applies to `.cluster rect` too). Arrowheads are filled triangles 10.5 long and 12.8 wide (neo's `pointEnd-margin` marker, 11.5 × 14 drawn 10.5 long; 12.78 rounded) with the tip on the outline, pointing along the curve's end; the line stops 4 before the tip (neo's `arrow_point` offset). Edges are Pele's curves: `routePath` with the curved style turns each route into lines and cubic curves, trimmed 4 at an arrowhead end; every edge on one side of a node starts to turn as far from it as the largest arrowhead there needs (10.5 + 6, Pele's `sideReach`). The shadow is a fill of the outline offset by (4, 4), drawn just before the shape; edges get none. The corner radius is read by the layout (route ends meet rounded corners) and the arrowhead length too (`headRoom`), so changing either re-runs layout.
+10. **Geometry.** Stroke 2, thick edges 3.5 (`.edge-thickness-thick`), dotted edges dash 2 gap 2 from the start of the line. Cluster outlines are 1 (Mermaid's `.cluster rect`) with square corners (Mermaid sets no `rx` on clusters) and the same shadow as nodes (neo's drop shadow applies to `.cluster rect` too). Marks are neo's `-margin` markers (Mermaid 12.2.0's `markers.js`), drawn as scene ops in the edge's line group after the line, start mark first, each placed from the route's end on the outline and the way the route runs into the node there: an arrowhead at the end is a filled triangle 10.5 long and 12.8 wide (`pointEnd-margin`, 11.5 × 14 drawn 10.5 long; 12.78 rounded) with the tip on the outline, pointing along the curve's end, the line stopping 4 before the tip (neo's `arrow_point` offset); at the start, 11.5 long and 14 wide (`pointStart-margin`, drawn at scale 1), tip on the outline, line from 4; a circle is a filled ellipse of radius 7 (`circleEnd-margin`, radius 5 at 1.4), its centre 10.15 from the end (9.8 at the start), the line stopping 12.5 short (neo's `arrow_circle` offset); a cross is two strokes 2 wide (2.5 at 0.8) reaching 5.2 along and 5.2 across from a centre 8.16 from the end (8.8 at the start), the line stopping 12.5 short. Mermaid moves an arrowhead's path end 4 off the node (its `markerOffsets`) and circles and crosses not at all; merfolk keeps arrowheads' tips on the outline as before and circles and crosses where Mermaid draws them. All in the light or dark `lineColor`. Edges are Pele's curves: `routePath` turns each route into lines and cubic curves (in the edge's `curve` from edge data: `linear` and the stepped curves as Pele draws them, any other name Pele's curve), trimmed at each end by its mark's inset; every edge on one side of a node starts to turn as far from it as the largest mark there reaches plus 6 (Pele's `sideReach`: 10.5 for an arrowhead at the end, 11.5 at the start, 17.15 and 16.8 for circles, 13.36 and 14 for crosses). A self-loop with a start mark leaves room for it, which Pele does not: its start moves the inset towards the curve's first control point, and the mark points back along that line. An invisible link is laid out like any other edge but takes no part in `sideReach` and draws nothing but its label (Mermaid's `edge-thickness-invisible` has no stroke; its label is drawn). The shadow is a fill of the outline offset by (4, 4), drawn just before the shape; edges get none. The corner radius is read by the layout (route ends meet rounded corners) and the arrowhead length too (`headRoom`), so changing either re-runs layout.
 11. **Scene.** Draw order: clusters (by depth, outer first, then last closed first), all edge lines, the titles drawn over edges (choice 6), all edge labels, then all nodes. An edge owns up to two groups (line and label), a cluster up to two (box and an over-the-edges title). An edge label is an `edgeLabelBackground` rectangle 8 wider than the measured label and as tall, centred on Pele's label position, then its text. Text lines are centred in the measured box, which is centred on its place. Weight is 400. A text op carries the spans and direction its label was measured with and each line's `rtl`; renderers draw styled runs with the platform fonts and right-to-left lines in that direction, at the measured positions, and never re-wrap. Label spans come from `LabelStyles` (by node and edge index) until the parser reads Markdown labels; cluster titles are plain.
-12. **Element table.** Nodes, then edges, then clusters, in model order. A node's or cluster's `parent` is the element id of the cluster it is directly in. Reading order (`accessibilityOrder`): each cluster is read before what it holds; what is directly in the diagram or a cluster is read in rows along its flow (items whose extents along the flow overlap share a row, which for nodes is a rank), rows first to last in the flow's direction, and within a row left to right (top to bottom when the flow runs across), ties in model order with nodes before clusters; then all edges in model order. Mermaid's SVG gives no reading order of its own (clusters, then edges, then nodes, in DOM order), so this follows the drawing instead. Accessibility labels: a node's label with line breaks as spaces; a cluster's title the same way; an edge's `"<from> to <to>"` (a node's label or a cluster's title), plus `": <label>"` when it has one (English; hosts can build their own from the ids). No click actions yet (the parser does not support `click`).
-13. **Hit testing** (`HitTest.hitTest`, also `Scene.hitTest`): a point and a tolerance in diagram points. Nodes first, then edge label boxes, then edge lines (within half the stroke width of the curve, flattened into 8 straight pieces per curve and reaching the arrow tip), then clusters, each of the first three taking the nearest within tolerance (inside is nearer than on the outline), ties to the earlier element. Among clusters, one the point is inside beats one it is only near; of those inside the smallest wins (the innermost, since clusters only overlap by nesting), of those near the nearest. Distances are exact for boxes, rounded boxes, circles and polygons; an ellipse that is not a circle uses a scaled estimate (none exist in v1).
+12. **Element table.** Nodes, then edges, then clusters, in model order. A node's or cluster's `parent` is the element id of the cluster it is directly in. Reading order (`accessibilityOrder`): each cluster is read before what it holds; what is directly in the diagram or a cluster is read in rows along its flow (items whose extents along the flow overlap share a row, which for nodes is a rank), rows first to last in the flow's direction, and within a row left to right (top to bottom when the flow runs across), ties in model order with nodes before clusters; then all edges in model order. Mermaid's SVG gives no reading order of its own (clusters, then edges, then nodes, in DOM order), so this follows the drawing instead. Accessibility labels: a node's label with line breaks as spaces; a cluster's title the same way; an edge's `"<from> to <to>"` (a node's label or a cluster's title), then what its marks say (`", both ways"` for an arrowhead at each end, `", crosses at both ends"`, `", circles at both ends"`, `", ending in a cross"`, `", ending in a circle"`, `", invisible link"`; nothing for an arrowhead at the end or no mark), plus `": <label>"` when it has one (English; hosts can build their own from the ids and the model). No click actions yet (the parser does not support `click`).
+13. **Hit testing** (`HitTest.hitTest`, also `Scene.hitTest`): a point and a tolerance in diagram points. Nodes first, then edge label boxes, then edge lines (within half the stroke width of the curve, flattened into 8 straight pieces per curve and reaching the route's end at each end with a mark; an invisible link's line is empty and never hit, its label box is), then clusters, each of the first three taking the nearest within tolerance (inside is nearer than on the outline), ties to the earlier element. Among clusters, one the point is inside beats one it is only near; of those inside the smallest wins (the innermost, since clusters only overlap by nesting), of those near the nearest. Distances are exact for boxes, rounded boxes, circles and polygons; an ellipse that is not a circle uses a scaled estimate (none exist in v1).
 14. **Swift specifics.** Label requests, node ids and cluster ids are compared by UTF-16 code units (and request sizes by bit pattern), as Kotlin's `equals` does, never by Swift's `String ==`. Ranges that may be empty use `stride` (Swift's `a..<b` traps when `a > b`). A Swift `TextMeasurer` cannot throw, so only a wrong count or a bad size triggers the measurer fallback there.
 
 ## Theme colours

@@ -53,10 +53,10 @@ public class DiagnosticCode private constructor(
         /** A node shape merfolk does not support yet, such as `[[ ]]`. */
         public val UNSUPPORTED_SHAPE: DiagnosticCode = DiagnosticCode("MF2002")
 
-        /** An edge merfolk does not support yet, such as `--x`, `<-->` or `~~~`. */
+        /** An edge merfolk does not support yet: an edge label whose ends do not match (`x-- a -->`), or an edge to an id only an edge has. */
         public val UNSUPPORTED_EDGE: DiagnosticCode = DiagnosticCode("MF2003")
 
-        /** Other syntax merfolk does not support yet, such as `&`, `:::` or frontmatter. */
+        /** Other syntax merfolk does not support yet, such as `:::`, shape data or frontmatter. */
         public val UNSUPPORTED_SYNTAX: DiagnosticCode = DiagnosticCode("MF2004")
 
         /**

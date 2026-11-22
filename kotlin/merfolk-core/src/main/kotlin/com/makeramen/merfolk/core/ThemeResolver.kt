@@ -54,8 +54,8 @@ public class ResolvedColors(public val entries: List<PaletteEntry>, public val d
      * [palette] for a scene's own palette ([Scene.light] or [Scene.dark], as [dark] says), and the
      * colours a family derives from others in it derived again from this table: a sequence diagram's
      * participant and activation fills and its `rect` fill, a pie chart's slice fills and outline at
-     * its opacity. So host colours reach them, and a view that
-     * drops the source's `themeVariables` drops them there too. A palette without them is [palette]'s.
+     * its opacity. So host colours reach them, and a view that drops the source's `themeVariables`
+     * drops them there too. A palette without them is [palette]'s.
      */
     public fun scenePalette(base: Palette, dark: Boolean): Palette {
         val p = palette(base)

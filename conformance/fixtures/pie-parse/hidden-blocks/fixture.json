@@ -2,12 +2,6 @@
   "description": "Mermaid's hidden YAML and directive rules: a `---` block and a `%%{` … `}%%` block that is not a directive hide what is inside.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

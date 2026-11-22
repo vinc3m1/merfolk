@@ -2,12 +2,6 @@
   "description": "A three-slice budget pie (Food/Entertainment/Rent) with pie.highlightSlice set to a specific slice name (\"Food\") — that slice is expected to render visually highlighted.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/pie/nightly-check/highlights-specific-slice.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

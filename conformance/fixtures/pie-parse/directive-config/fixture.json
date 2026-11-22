@@ -2,12 +2,6 @@
   "description": "An init directive's `pie` settings; a `legendPosition` Mermaid does not know is ignored (it draws the default).",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

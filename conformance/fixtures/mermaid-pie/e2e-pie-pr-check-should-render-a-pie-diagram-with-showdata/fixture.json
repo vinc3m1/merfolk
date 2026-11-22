@@ -2,12 +2,6 @@
   "description": "Pie diagram using the `showData` keyword on the `pie` statement to display each slice's numeric value alongside its legend label, with a minimal two-slice Dogs/Cats dataset.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/pie/pr-check/should-render-a-pie-diagram-with-showdata.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

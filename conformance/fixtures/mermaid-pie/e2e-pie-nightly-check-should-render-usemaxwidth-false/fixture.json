@@ -7,12 +7,6 @@
   "description": "The same baseline pie diagram as should-render-a-simple-pie-diagram.mmd (Sports in Sweden: Bandy/Ice-Hockey/Football), rendered with pie.useMaxWidth explicitly set to false — renders at its natural fixed pixel width instead of scaling responsively to 100%.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/pie/nightly-check/should-render-usemaxwidth-false.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

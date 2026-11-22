@@ -2,9 +2,6 @@
   "description": "Frontmatter, a directive and a comment come before the header; the diagram type is still found: a pie chart, with the frontmatter title and pie settings.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

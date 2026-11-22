@@ -2,9 +2,6 @@
   "description": "A donut (`donutHole: 0.4`): each slice an annular sector.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

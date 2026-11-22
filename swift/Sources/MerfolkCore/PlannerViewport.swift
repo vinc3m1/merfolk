@@ -138,4 +138,8 @@ package enum Adaptations {
     /// A sequence diagram drawn without the participants' bottom row (Mermaid's `mirrorActors`): the
     /// view keeps the top row in sight instead (``Scene/stickyHeader``).
     package static let hideFooter = "hideFooter"
+
+    /// A pie chart's legend drawn below the pie (Mermaid's `legendPosition: bottom`) where it was
+    /// authored beside it, so the chart is about as wide as the pie alone.
+    package static let legendBelow = "legendBelow"
 }

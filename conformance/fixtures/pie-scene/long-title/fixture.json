@@ -2,9 +2,6 @@
   "description": "A title wider than the chart: the scene widens to hold it, as Mermaid's view box does.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

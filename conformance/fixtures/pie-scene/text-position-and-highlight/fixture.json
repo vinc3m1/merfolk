@@ -2,9 +2,6 @@
   "description": "Percentages at half the radius (`textPosition: 0.5`) and a highlighted slice (`highlightSlice`): 1.05 times as large, not faded.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

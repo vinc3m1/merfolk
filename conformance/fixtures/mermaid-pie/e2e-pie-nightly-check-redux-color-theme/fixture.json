@@ -7,12 +7,6 @@
   "description": "Twelve-slice pie chart under the \"redux-color\" redux colour theme, exercising the full categorical palette scale (including wrap-around past the base colour count) rather than just the first few slices.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/pie/nightly-check/redux-color-theme.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

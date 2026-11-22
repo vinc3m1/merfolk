@@ -2,9 +2,6 @@
   "description": "The legend below the pie (`legendPosition: bottom`).",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

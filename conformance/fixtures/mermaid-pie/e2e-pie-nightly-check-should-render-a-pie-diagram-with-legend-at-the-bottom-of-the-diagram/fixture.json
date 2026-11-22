@@ -2,12 +2,6 @@
   "description": "Pie diagram configured with `pie.legendPosition: bottom` to place the legend below the chart instead of the default side placement, using a four-slice Football Team Member Position dataset.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/pie/nightly-check/should-render-a-pie-diagram-with-legend-at-the-bottom-of-the-diagram.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

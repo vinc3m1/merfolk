@@ -1,9 +1,6 @@
 {
   "description": "Every prefix of a line that ends with `accDescr`: Mermaid's `accDescr\\s*{` reaches over the line break, so the line is held while nothing but white space follows it.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "stream",

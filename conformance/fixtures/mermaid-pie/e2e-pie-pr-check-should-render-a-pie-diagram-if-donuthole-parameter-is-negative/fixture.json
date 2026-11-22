@@ -2,12 +2,6 @@
   "description": "Pie diagram with an out-of-range negative `pie.donutHole: -0.3` config value, verifying the renderer handles an invalid negative donut hole size gracefully instead of a normal donut render.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/pie/pr-check/should-render-a-pie-diagram-if-donuthole-parameter-is-negative.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

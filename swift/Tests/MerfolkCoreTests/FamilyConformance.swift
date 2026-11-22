@@ -8,7 +8,7 @@
 
 /// One family's conformance hooks.
 protocol FamilyConformance {
-    /// The family's `model` object in `model.json` (its `type` first: `sequence`, `state`, `class`, `er`).
+    /// The family's `model` object in `model.json` (its `type` first: `sequence`, `state`, `class`, `er`, `pie`).
     func modelJson(_ model: DiagramModel) -> JsonValue
 
     /// The model's element ids in `stream.json`, in the scene's element-table order.
@@ -29,6 +29,7 @@ enum FamilyConformanceHooks {
         case .state: StateConformance.hooks
         case .classDiagram: ClassConformance.hooks
         case .er: ErConformance.hooks
+        case .pie: PieConformance.hooks
         }
     }
 }

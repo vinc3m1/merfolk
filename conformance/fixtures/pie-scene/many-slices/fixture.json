@@ -2,9 +2,6 @@
   "description": "Twenty-four sections: the colours repeat after twelve, and the legend, taller than the chart, is drawn whole where Mermaid's view box cuts it.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

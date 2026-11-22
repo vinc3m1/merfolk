@@ -2,12 +2,6 @@
   "description": "Labels in double or single quotes with Langium's escapes, across a line break, empty, and given twice (the first value is kept).",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

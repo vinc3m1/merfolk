@@ -2,9 +2,6 @@
   "description": "The legend over the middle of the pie (`legendPosition: center`), as in a donut.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

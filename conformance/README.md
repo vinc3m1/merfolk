@@ -11,6 +11,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-16T04:08-08:00 (streaming session, size estimate and `Control` ported to Swift)
 - **Revised**: 2026-11-16T05:32-08:00 (`sceneDiagnostics` stage, for a diagram too large to lay out; Kotlin first, then Swift)
 - **Revised**: 2026-11-16T05:55-08:00 (parser choice 14: `.` in dotted and `=` in thick edge labels; Kotlin first, then Swift)
+- **Revised**: 2026-11-21T19:06-08:00 (test measurer: spans, weight, direction and break widths; `styles.json` for layout and scene; both languages)
 
 ## Running
 
@@ -31,7 +32,7 @@ conformance/
 └── fixtures/
     └── <family>/<name>/
         ├── fixture.json          # metadata: stages checked, provenance, licence, pendingIn
-        ├── <inputs>              # source.mmd for diagram fixtures (plus steps.json for streams); request.json for test-measurer fixtures
+        ├── <inputs>              # source.mmd for diagram fixtures (plus steps.json for streams, styles.json for label spans); request.json for test-measurer fixtures
         └── <stage>.json          # one expected file per checked stage
 ```
 
@@ -90,7 +91,9 @@ A fixture may stop at any stage. A runner that meets a stage it does not support
 }
 ```
 
-`maxWidth` is `null` for no wrapping (+∞). The expected `measure.json` is a `TextMeasurement`: `width`, `height`, `overflowed`, and `lines`, each line with `start` and `end` (UTF-16 offsets, integers), `width`, `ascent`, `descent` and `baseline`.
+`maxWidth` is `null` for no wrapping (+∞). Optional keys, with their defaults: `weight` (400), `spans` (`[]`), `direction` (`"auto"`, `"ltr"` or `"rtl"`) and `breaks` (`false`, ask for break widths). A span is `{"start", "end"}` in UTF-16 units plus optional `weight` (400), `italic` (false) and `role` (`"body"` or `"monospace"`). Other keys fail the fixture.
+
+The expected `measure.json` is a `TextMeasurement`: `width`, `height`, `overflowed`, and `lines`, each line with `start` and `end` (UTF-16 offsets, integers), `width`, `ascent`, `descent` and `baseline`, plus `"rtl": true` on a right-to-left line (left out when false). When the request asked for them, `breaks` lists each `{offset, widthBefore, trailingSpace, forced}`. Leaving out the defaults keeps files from before these existed unchanged.
 
 #### `source.mmd`, `diagnostics.json` and `model.json`
 
@@ -113,7 +116,9 @@ The runner also checks one rule that is not in the files: strict mode has no mod
 
 #### `layout.json` and `scene.json`
 
-Both start from the lenient model of `source.mmd` (the fixture fails if there is none), measured with the test measurer and laid out with the neo-lite theme: `Planner(Theme.NEO_LITE).run(model, TestTextMeasurer())`, then `SceneBuilder.build`. All geometry is in diagram points with the origin at the top left.
+Both start from the lenient model of `source.mmd` (the fixture fails if there is none), measured with the test measurer and laid out with the neo-lite theme: `Planner(Theme.NEO_LITE).run(model, TestTextMeasurer(), styles = ...)`, then `SceneBuilder.build`. All geometry is in diagram points with the origin at the top left.
+
+`styles.json` (optional) gives label spans, since the parser makes none yet: `{"nodes": [[span, ...], ...], "edges": [...]}`, one list per node or edge in model order, spans as in `request.json`; a missing list is plain text.
 
 `layout.json` is `{"width", "height", "nodes", "edges"}`:
 
@@ -123,7 +128,7 @@ Both start from the lenient model of `source.mmd` (the fixture fails if there is
 `scene.json` is `{"width", "height", "palettes", "ops", "elements", "report"}`:
 
 - `palettes`: `{"light": {token: "#rrggbbaa"}, "dark": {...}}`.
-- `ops`: groups in draw order (all edge lines, then all edge labels, then all nodes), each `{"op": "group", "element", "ops"}`. Inside: `path` (`commands`: `{"cmd": "M"|"L", x, y}` or `{"cmd": "Z"}`), `rect` (`x`, `y`, `width`, `height`, `cornerRadius`), `ellipse` (`centerX`, `centerY`, `radiusX`, `radiusY`), each with `fill` and `stroke`; and `text` (`text`, `size`, `weight`, `color`, `box`, `lines`, each line `start`, `end` in UTF-16, `x` of its left edge, `baseline`, `width`). A colour is `{"token": name}` or `{"literal": "#rrggbbaa"}`; a stroke is `{color, width, dash}` (`dash` empty for solid); `null` means not drawn.
+- `ops`: groups in draw order (all edge lines, then all edge labels, then all nodes), each `{"op": "group", "element", "ops"}`. Inside: `path` (`commands`: `{"cmd": "M"|"L", x, y}` or `{"cmd": "Z"}`), `rect` (`x`, `y`, `width`, `height`, `cornerRadius`), `ellipse` (`centerX`, `centerY`, `radiusX`, `radiusY`), each with `fill` and `stroke`; and `text` (`text`, `size`, `weight`, `color`, `box`, `lines`, each line `start`, `end` in UTF-16, `x` of its left edge, `baseline`, `width` and `"rtl": true` when right to left; `spans`, each with all five keys, when there are some; `direction` when not `auto`). A colour is `{"token": name}` or `{"literal": "#rrggbbaa"}`; a stroke is `{color, width, dash}` (`dash` empty for solid); `null` means not drawn.
 - `elements`: nodes then edges, in model order: `id`, `kind` (`node`, `edge`), `bounds`, `hitShape` (`roundedRect` with `box` and `cornerRadius`, `ellipse`, `polygon` with `points`, `polyline` with `points` and `halfWidth`), `labelBounds` (edges with a label, else `null`), `accessibilityLabel`, `accessibilityOrder`, `parent` (`null` until clusters) and `sourceRange`.
 - `report`: `{"adaptations": [], "measurerFallback": false}`.
 
@@ -229,7 +234,7 @@ The normative rules are section 4.1 of the native architecture doc: integer adva
 
 ### Choices made where section 4.1 was open
 
-1. **Request fields.** For now a request is only `text`, `size` and `maxWidth`, and is measured as regular weight, body font. The bold and monospace advance rules are implemented and unit-tested in the advance function but no request can select them yet; they become reachable when `TextStyle` is added. `rtl`, `Break` widths, spans, direction and alignment are not implemented yet. (`rtl` needs a rule for "first strong character", which needs bidi classes; that is decided when it is added.)
+1. **Request fields.** A request is `text`, `size`, `maxWidth`, a base `weight`, `spans`, a base `direction` and `reportBreaks`. Section 4 of the doc puts the size in `TextStyle` and the text in the spans; here the size stays on the request (labels have one size) and spans are ranges over the request's text, which maps straight onto Android's `Spannable` and iOS's attributed strings. Alignment is not implemented (the scene centres every line).
 2. **Bold and monospace together.** Monospace replaces the class first, then bold scales: bold monospace is 660 per scalar, bold monospace space 660.
 3. **Which scalars are "1000-unit" for breaking.** The wide class by range (U+1100–U+115F and the others), decided before bold or monospace changes the number.
 4. **Spaces** means U+0020 only. Tabs, no-break spaces and other spaces are ordinary 600-unit scalars and give no break.
@@ -241,6 +246,14 @@ The normative rules are section 4.1 of the native architecture doc: integer adva
 10. **Box size.** `width` is the widest line. `height = Double(lineCount) * 1.25 * size` and `baseline = Double(lineIndex) * 1.25 * size + 0.8 * size`, evaluated left to right exactly as written.
 11. **Integer width.** Unit sums are 64-bit integers in both languages, so long text cannot overflow differently.
 12. **Lone surrogates** (possible only in Kotlin strings) count as one 600-unit scalar of one UTF-16 unit. Fixtures must not contain them.
+13. **Spans.** A span sets the whole style (weight, italic, role) of its UTF-16 range; text outside every span is the request's weight, upright, body. Where spans overlap the later one wins; offsets are clamped to the text; a span whose start is not before its end does nothing; a scalar takes the style at its first UTF-16 unit. `TextSpan.styleRuns` resolves this into plain runs that cover the text, and platform measurers and renderers use those runs, so all four agree on which character has which style.
+14. **Weight** is the request's or the span's; `>= 600` is bold (rule 2 of section 4.1). Italic changes nothing.
+15. **Direction.** Each paragraph (text between `\n`s) has one direction, and every line of it carries it as `rtl`. `ltr` and `rtl` requests set it; `auto` takes the paragraph's first strong character, left to right when there is none. Without the Unicode bidi data, "strong" comes from two small tables, checked in this order:
+    - *neutral* (skipped): U+0000–U+0040, U+005B–U+0060, U+007B–U+00A9, U+00AB–U+00B4, U+00B6–U+00B9, U+00BB–U+00BF, U+00D7, U+00F7, U+0300–U+036F, U+0660–U+0669, U+06F0–U+06F9, U+2000–U+200D, U+2010–U+2BFF, U+3000–U+303F, U+FE00–U+FE6F, U+FEFF, U+FF00–U+FF20, U+FF3B–U+FF40, U+FF5B–U+FF65, U+1F000–U+1FAFF (ASCII and Latin-1 punctuation, digits and symbols, combining marks, Arabic digits, general punctuation and symbols, CJK punctuation, variation selectors, fullwidth punctuation and digits, emoji);
+    - *strong right to left*: U+0590–U+08FF (Hebrew, Arabic, Syriac, Thaana, NKo, Samaritan, Mandaic, the Arabic extensions; section 4.1's range), U+200F (RLM), U+FB1D–U+FDFF and U+FE70–U+FEFE (Hebrew and Arabic presentation forms), U+10800–U+10FFF and U+1E800–U+1EFFF (the right-to-left blocks of plane 1, Adlam among them);
+    - everything else is strong left to right (U+200E, LRM, included). Nothing is reordered, and a line's box and `x` are the same either way. Platform measurers use the platform's own bidi rules, which can differ on rare characters.
+16. **Break widths** (`reportBreaks`). One `Break` per segment end (choice 6), in order, widths from the start of the paragraph in integer units until the one multiply and divide: `widthBefore` without the trailing spaces, `trailingSpace` their width. Spaces never start a line, so a segment of only spaces moves the break before it to its own end (only leading spaces of a paragraph keep a break of their own, width 0). The paragraph's last break is `forced`, at the `\n` or the end of the text; an empty paragraph has just that one, all zero. A line from break `a` (or the paragraph start) to break `b` is `b.widthBefore − (a.widthBefore + a.trailingSpace)` wide, so the same greedy fill over the breaks gives the measurer's lines exactly at size 1000 (a unit test in each language checks this on 300 random texts); at other sizes the arithmetic may differ in the last bit, so the planner re-measures the width it picks.
+17. **Fingerprint** stays `merfolk-test-1`: every request without the new fields measures exactly as before.
 
 ## The flowchart parser
 
@@ -290,7 +303,7 @@ The milestone 1 layout is `LayeredLayout.kt` behind the internal `LayoutEngine` 
 | `shadowColor` | `#0000000f` | `#0000003d` | flood-opacity 0.06 black / merfolk's choice |
 
 10. **Geometry.** Stroke 2, thick edges 3.5 (`.edge-thickness-thick`), dotted edges dash 2 gap 2 from the start of the line. Arrowheads are filled triangles 10.5 long and 12.8 wide (neo's `pointEnd-margin` marker, 11.5 × 14 drawn 10.5 long; 12.78 rounded) with the tip on the outline; the line stops 4 before the tip (neo's `arrow_point` offset). The shadow is a fill of the node's outline offset by (4, 4), drawn just before the node; edges get none. The corner radius is the one geometry token the layout reads (it clips edge ends to rounded corners), so changing it re-runs layout.
-11. **Scene.** Draw order is all edge lines, then all edge labels, then all nodes, as in Mermaid's SVG; an edge owns two groups (line and label). An edge label is an `edgeLabelBackground` rectangle of exactly the measured box, then its text. Text lines are centred in the measured box, which is centred on the node or label. Weight is 400.
+11. **Scene.** Draw order is all edge lines, then all edge labels, then all nodes, as in Mermaid's SVG; an edge owns two groups (line and label). An edge label is an `edgeLabelBackground` rectangle of exactly the measured box, then its text. Text lines are centred in the measured box, which is centred on the node or label. Weight is 400. A text op carries the spans and direction its label was measured with and each line's `rtl`; renderers draw styled runs with the platform fonts and right-to-left lines in that direction, at the measured positions, and never re-wrap. Label spans come from `LabelStyles` (by node and edge index) until the parser reads Markdown labels.
 12. **Element table.** Nodes, then edges, in model order. Reading order (`accessibilityOrder`): nodes by (rank, order, model index), then edges in model order. Accessibility labels: a node's label with line breaks as spaces; an edge's `"<from label> to <to label>"`, plus `": <label>"` when it has one (English; hosts can build their own from the ids). No click actions yet (the parser does not support `click`).
 13. **Hit testing** (`HitTest.hitTest`, also `Scene.hitTest`): a point and a tolerance in diagram points. Nodes first, then edge label boxes, then edge lines (within half the stroke width), each class taking the nearest within tolerance (inside is nearer than on the outline), ties to the earlier element. Distances are exact for boxes, rounded boxes, circles and polygons; an ellipse that is not a circle uses a scaled estimate (none exist in v1).
 14. **Swift specifics.** Label requests and node ids are compared by UTF-16 code units (and request sizes by bit pattern), as Kotlin's `equals` does, never by Swift's `String ==`. The Swift layout needs no fault flag: the planner validates the layout graph before the layout runs, every later index is built from that graph, and ranges that may be empty use `stride` (Swift's `a..<b` traps when `a > b`). A Swift `TextMeasurer` cannot throw, so only a wrong count or a bad size triggers the measurer fallback there.

@@ -81,6 +81,16 @@
 "accTitle:"
 "accDescr"
 
+# Subgraphs
+"subgraph A\x0a"
+"subgraph A [T]\x0a"
+"subgraph \"t t\"\x0a"
+"\x0aend\x0a"
+"end "
+"direction LR\x0a"
+"direction TD"
+"subGraph0"
+
 # Unicode: emoji, ZWJ, flag, variation selector, combining mark, RTL, bidi controls, CJK, zero width
 "\xf0\x9f\x98\x80"
 "\xe2\x80\x8d"

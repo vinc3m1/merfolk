@@ -14,10 +14,13 @@
 #
 # Usage: tools/check-float-ops.sh (from anywhere). Run by CI.
 set -eu
+# The names below are patterns for find, not for the shell: without this, `for name in $names` would
+# expand them against the current directory when run from somewhere other than the repo root.
+set -f
 root=$(cd "$(dirname "$0")/.." && pwd)
 
 # The files that hold layout, scene, hit-testing and size-estimate code, by base name, in both languages.
-names='Layout* Layered* Planner* Scene* HitTest* Theme* EstimatedSize*'
+names='Layout* Layered* Planner* Scene* HitTest* Theme* EstimatedSize* Pele*'
 kotlin_dir="$root/kotlin/merfolk-core/src/main"
 swift_dir="$root/swift/Sources/MerfolkCore"
 

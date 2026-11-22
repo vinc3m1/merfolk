@@ -1,0 +1,13 @@
+{
+  "description": "A later subgraph that lists an earlier top-level subgraph by id moves it inside; a chain of such lists nests them.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

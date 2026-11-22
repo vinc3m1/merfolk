@@ -1,0 +1,214 @@
+{
+  "model": {
+    "clusters": [
+      {
+        "children": [
+          "node:n"
+        ],
+        "direction": null,
+        "elementId": "cluster:ok",
+        "id": "ok",
+        "parent": null,
+        "range": {
+          "end": 156,
+          "endColumn": 6,
+          "endLine": 14,
+          "start": 133,
+          "startColumn": 3,
+          "startLine": 12
+        },
+        "title": "ok"
+      }
+    ],
+    "direction": "TB",
+    "edges": [],
+    "nodes": [
+      {
+        "elementId": "node:n",
+        "id": "n",
+        "label": "n",
+        "parent": "ok",
+        "range": {
+          "end": 150,
+          "endColumn": 6,
+          "endLine": 13,
+          "start": 149,
+          "startColumn": 5,
+          "startLine": 13
+        },
+        "shape": "rectangle"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 28,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 34,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 30,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 53,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 36,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 59,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 55,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 76,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 61,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 82,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 78,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 101,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 84,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 107,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 103,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 125,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 109,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 131,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 127,
+        "startColumn": 3,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 145,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 133,
+        "startColumn": 3,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 151,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 149,
+        "startColumn": 5,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 157,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 153,
+        "startColumn": 3,
+        "startLine": 14
+      }
+    }
+  ]
+}

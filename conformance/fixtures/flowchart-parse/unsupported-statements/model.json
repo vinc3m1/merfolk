@@ -1,5 +1,26 @@
 {
   "model": {
+    "clusters": [
+      {
+        "children": [
+          "node:A",
+          "node:B"
+        ],
+        "direction": null,
+        "elementId": "cluster:Group",
+        "id": "Group",
+        "parent": null,
+        "range": {
+          "end": 47,
+          "endColumn": 6,
+          "endLine": 4,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "title": "Group"
+      }
+    ],
     "direction": "TB",
     "edges": [
       {
@@ -25,6 +46,7 @@
         "elementId": "node:A",
         "id": "A",
         "label": "A",
+        "parent": "Group",
         "range": {
           "end": 35,
           "endColumn": 6,
@@ -39,6 +61,7 @@
         "elementId": "node:B",
         "id": "B",
         "label": "B",
+        "parent": "Group",
         "range": {
           "end": 41,
           "endColumn": 12,
@@ -67,7 +90,7 @@
     },
     {
       "complete": true,
-      "kind": "skipped",
+      "kind": "subgraph",
       "range": {
         "end": 30,
         "endColumn": 1,
@@ -90,8 +113,8 @@
       }
     },
     {
-      "complete": false,
-      "kind": "skipped",
+      "complete": true,
+      "kind": "end",
       "range": {
         "end": 48,
         "endColumn": 1,

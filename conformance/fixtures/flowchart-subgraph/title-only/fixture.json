@@ -1,0 +1,13 @@
+{
+  "description": "A title with white space and no brackets gets a made-up id, subGraph plus the number of subgraphs closed before it; a quoted title without spaces is the id.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

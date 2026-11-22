@@ -132,19 +132,24 @@ internal object Fixtures {
         return reasons
     }
 
-    /** `"limits": {"maxSourceLength": 20, "maxNodes": 3, "maxEdges": 3}`, each optional. */
+    private val LIMIT_KEYS = listOf("maxSourceLength", "maxNodes", "maxEdges", "maxSubgraphDepth", "maxSubgraphs")
+
+    /** `"limits": {"maxSourceLength": 20, "maxNodes": 3, "maxEdges": 3, "maxSubgraphDepth": 2, "maxSubgraphs": 2}`, each optional. */
     private fun readLimits(value: JsonValue?): Limits {
         val defaults = Limits()
         if (value == null) return defaults
         val obj = value as? JsonObject ?: throw JsonException("limits must be an object")
         for (key in obj.members.keys) {
-            if (key != "maxSourceLength" && key != "maxNodes" && key != "maxEdges") throw JsonException("unknown key in limits: $key")
+            if (key !in LIMIT_KEYS) throw JsonException("unknown key in limits: $key")
         }
         fun int(key: String, default: Int): Int {
             val v = obj.members[key] ?: return default
             return (v as? JsonNumber)?.token?.toIntOrNull() ?: throw JsonException("limits.$key must be an integer")
         }
-        return Limits(int("maxSourceLength", defaults.maxSourceLength), int("maxNodes", defaults.maxNodes), int("maxEdges", defaults.maxEdges))
+        return Limits(
+            int("maxSourceLength", defaults.maxSourceLength), int("maxNodes", defaults.maxNodes), int("maxEdges", defaults.maxEdges),
+            int("maxSubgraphDepth", defaults.maxSubgraphDepth), int("maxSubgraphs", defaults.maxSubgraphs),
+        )
     }
 
     /** Parses `source.mmd` in both modes. */
@@ -336,6 +341,7 @@ internal object Fixtures {
         if (model != null) {
             for (node in model.nodes) ids.add(JsonString(node.elementId))
             for (edge in model.edges) ids.add(JsonString(edge.elementId))
+            for (cluster in model.clusters) ids.add(JsonString(cluster.elementId))
         }
         return JsonObject(
             mapOf(
@@ -396,62 +402,80 @@ internal object Fixtures {
         },
     )
 
-    /** `model.json`: the lenient model (or null) and the statements. */
+    /**
+     * `model.json`: the lenient model (or null) and the statements. A model with clusters also has
+     * `clusters`, and a `parent` on every node; one without is written as before clusters existed.
+     */
     fun parseJson(result: ParseResult): JsonValue {
         val model = result.model
         val modelJson: JsonValue = if (model is FlowchartModel) {
-            JsonObject(
-                mapOf(
-                    "type" to JsonString("flowchart"),
-                    "direction" to JsonString(model.direction.name),
-                    "nodes" to JsonArray(
-                        model.nodes.map { node ->
-                            val shape = when (node.shape) {
-                                NodeShape.RECTANGLE -> "rectangle"
-                                NodeShape.ROUND -> "round"
-                                NodeShape.STADIUM -> "stadium"
-                                NodeShape.DIAMOND -> "diamond"
-                                NodeShape.CIRCLE -> "circle"
-                            }
-                            JsonObject(
-                                mapOf(
-                                    "id" to JsonString(node.id),
-                                    "elementId" to JsonString(node.elementId),
-                                    "label" to JsonString(node.label),
-                                    "shape" to JsonString(shape),
-                                    "range" to rangeJson(node.range),
-                                ),
-                            )
-                        },
-                    ),
-                    "edges" to JsonArray(
-                        model.edges.map { edge ->
-                            val stroke = when (edge.stroke) {
-                                EdgeStroke.SOLID -> "solid"
-                                EdgeStroke.DOTTED -> "dotted"
-                                EdgeStroke.THICK -> "thick"
-                            }
-                            val head = when (edge.head) {
-                                EdgeHead.ARROW -> "arrow"
-                                EdgeHead.NONE -> "none"
-                            }
-                            val label = edge.label
-                            JsonObject(
-                                mapOf(
-                                    "elementId" to JsonString(edge.elementId),
-                                    "from" to JsonString(edge.from),
-                                    "to" to JsonString(edge.to),
-                                    "stroke" to JsonString(stroke),
-                                    "head" to JsonString(head),
-                                    "length" to Json.integer(edge.length),
-                                    "label" to (if (label == null) JsonNull else JsonString(label)),
-                                    "range" to rangeJson(edge.range),
-                                ),
-                            )
-                        },
-                    ),
-                ),
+            val hasClusters = model.clusters.isNotEmpty()
+            val members = LinkedHashMap<String, JsonValue>()
+            members["type"] = JsonString("flowchart")
+            members["direction"] = JsonString(model.direction.name)
+            members["nodes"] = JsonArray(
+                model.nodes.map { node ->
+                    val shape = when (node.shape) {
+                        NodeShape.RECTANGLE -> "rectangle"
+                        NodeShape.ROUND -> "round"
+                        NodeShape.STADIUM -> "stadium"
+                        NodeShape.DIAMOND -> "diamond"
+                        NodeShape.CIRCLE -> "circle"
+                    }
+                    val n = LinkedHashMap<String, JsonValue>()
+                    n["id"] = JsonString(node.id)
+                    n["elementId"] = JsonString(node.elementId)
+                    n["label"] = JsonString(node.label)
+                    n["shape"] = JsonString(shape)
+                    n["range"] = rangeJson(node.range)
+                    if (hasClusters) n["parent"] = node.parent?.let { JsonString(it) } ?: JsonNull
+                    JsonObject(n)
+                },
             )
+            members["edges"] = JsonArray(
+                model.edges.map { edge ->
+                    val stroke = when (edge.stroke) {
+                        EdgeStroke.SOLID -> "solid"
+                        EdgeStroke.DOTTED -> "dotted"
+                        EdgeStroke.THICK -> "thick"
+                    }
+                    val head = when (edge.head) {
+                        EdgeHead.ARROW -> "arrow"
+                        EdgeHead.NONE -> "none"
+                    }
+                    val label = edge.label
+                    JsonObject(
+                        mapOf(
+                            "elementId" to JsonString(edge.elementId),
+                            "from" to JsonString(edge.from),
+                            "to" to JsonString(edge.to),
+                            "stroke" to JsonString(stroke),
+                            "head" to JsonString(head),
+                            "length" to Json.integer(edge.length),
+                            "label" to (if (label == null) JsonNull else JsonString(label)),
+                            "range" to rangeJson(edge.range),
+                        ),
+                    )
+                },
+            )
+            if (hasClusters) {
+                members["clusters"] = JsonArray(
+                    model.clusters.map { c ->
+                        JsonObject(
+                            mapOf(
+                                "id" to JsonString(c.id),
+                                "elementId" to JsonString(c.elementId),
+                                "title" to JsonString(c.title),
+                                "parent" to (c.parent?.let { JsonString(it) } ?: JsonNull),
+                                "direction" to (c.direction?.let { JsonString(it.name) } ?: JsonNull),
+                                "children" to JsonArray(c.children.map { JsonString(it) }),
+                                "range" to rangeJson(c.range),
+                            ),
+                        )
+                    },
+                )
+            }
+            JsonObject(members)
         } else {
             JsonNull
         }
@@ -460,6 +484,9 @@ internal object Fixtures {
                 val kind = when (s.kind) {
                     StatementKind.HEADER -> "header"
                     StatementKind.GRAPH -> "graph"
+                    StatementKind.SUBGRAPH -> "subgraph"
+                    StatementKind.END -> "end"
+                    StatementKind.DIRECTION -> "direction"
                     StatementKind.SKIPPED -> "skipped"
                 }
                 JsonObject(mapOf("kind" to JsonString(kind), "complete" to JsonBool(s.complete), "range" to rangeJson(s.range)))

@@ -154,12 +154,12 @@ class FlowParserTest {
 
     @Test
     fun unsupportedSyntaxIsAnErrorInStrictAndAWarningInLenient() {
-        val source = "graph TD\nsubgraph S\nA --> B\nend\nclassDef c fill:#f00\nC[[sub]]\nD --x E\nF & G\nH:::c"
+        val source = "graph TD\nstyle A fill:#f00\nA --> B\nclassDef c fill:#f00\nC[[sub]]\nD --x E\nF & G\nH:::c"
         val s = strict(source)
         assertEquals(listOf("MF2001"), codes(s))
         assertNull(s.model)
         val l = lenient(source)
-        assertEquals(listOf("MF2001", "MF2001", "MF2001", "MF2002", "MF2003", "MF2004", "MF2004"), codes(l))
+        assertEquals(listOf("MF2001", "MF2001", "MF2002", "MF2003", "MF2004", "MF2004"), codes(l))
         assertTrue(l.diagnostics.all { it.severity == Severity.WARNING })
         assertEquals(listOf("A", "B"), model(l).nodes.map { it.id })
     }
@@ -253,9 +253,13 @@ class FlowParserTest {
             assertEquals("maxNodes must not be negative, was $limit", nodes.message)
             val edges = assertFailsWith<IllegalArgumentException> { Limits(maxEdges = limit) }
             assertEquals("maxEdges must not be negative, was $limit", edges.message)
+            val depth = assertFailsWith<IllegalArgumentException> { Limits(maxSubgraphDepth = limit) }
+            assertEquals("maxSubgraphDepth must not be negative, was $limit", depth.message)
+            val subgraphs = assertFailsWith<IllegalArgumentException> { Limits(maxSubgraphs = limit) }
+            assertEquals("maxSubgraphs must not be negative, was $limit", subgraphs.message)
         }
-        val zero = Limits(maxSourceLength = 0, maxNodes = 0, maxEdges = 0)
-        assertEquals("Limits(maxSourceLength=0, maxNodes=0, maxEdges=0)", zero.toString())
+        val zero = Limits(maxSourceLength = 0, maxNodes = 0, maxEdges = 0, maxSubgraphDepth = 0, maxSubgraphs = 0)
+        assertEquals("Limits(maxSourceLength=0, maxNodes=0, maxEdges=0, maxSubgraphDepth=0, maxSubgraphs=0)", zero.toString())
     }
 
     @Test

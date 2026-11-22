@@ -53,6 +53,16 @@ internal object FlowchartGenerator {
         "(", ")", "{", "}", "((", "))", "\"", "`", "@", "@{", "&", ":::", "#", "%%", "end", "<br>", "中", "👋", "\uD83D", "<", ">", "\\",
     )
 
+    private val subgraphHeaders = listOf(
+        "subgraph X", "subgraph A", "subgraph B", "subgraph X [Title]", "subgraph A[\"Quoted title\"]", "subgraph \"two words\"",
+        "subgraph \"q\"", "subgraph A ", "subgraph  B", "subgraph A B[T]", "subgraph x[a<br>b]", "subgraph 1", "subgraph end",
+        "subgraph style", "subgraph a-b:c", "subgraph", "subgraph ", "subgraph a,b", "subgraph default", "subgraph A-->B",
+        "subgraph A [T] x", "subgraph A[]", "subgraph \"`md`\"", "subgraph \"open", "subgraph X[open", "subgraph subGraph0",
+        "subgraph 中", "subgraph \uD83D",
+    )
+    private val subgraphEnds = listOf("end", "end", "end", "end ", "  end", "end;", "end A --> B", "end-->x", "endx", "")
+    private val directionStatements = listOf("direction LR", "direction TB", "direction TD", "direction BT", "direction RL", "  direction LR", "A --> B direction LR", "direction XY", "direction")
+
     private val smallRepeatCounts = listOf(2, 3, 5, 10, 30, 100)
     private val bigRepeatCounts = listOf(499, 500, 501, 700, 1_999, 2_000, 2_001, 3_000)
 
@@ -74,7 +84,8 @@ internal object FlowchartGenerator {
     }
 
     private fun statement(c: Choices, sb: StringBuilder) {
-        when (c.int(12)) {
+        when (c.int(14)) {
+            12, 13 -> subgraph(c, sb, 0)
             0, 1, 2, 3 -> chain(c, sb)
             4 -> node(c, sb)
             5 -> sb.append("%%").append(text(c))
@@ -99,6 +110,25 @@ internal object FlowchartGenerator {
         }
     }
 
+    /**
+     * A `subgraph` block: a header, statements (nested blocks up to a small depth), and usually an
+     * `end`. Ids repeat the node ids so subgraph and node ids collide, and blocks list each other.
+     */
+    private fun subgraph(c: Choices, sb: StringBuilder, depth: Int) {
+        sb.append(c.pick(subgraphHeaders)).append(c.pick(separators))
+        for (k in 0 until c.int(6)) {
+            when (c.int(6)) {
+                0 -> if (depth < 3) subgraph(c, sb, depth + 1) else node(c, sb)
+                1 -> sb.append(c.pick(directionStatements))
+                2 -> node(c, sb)
+                3 -> sb.append(c.pick(listOf("X", "A", "B", "subGraph0", "subGraph1")))
+                else -> chain(c, sb)
+            }
+            sb.append(c.pick(separators))
+        }
+        sb.append(c.pick(subgraphEnds))
+    }
+
     private fun chain(c: Choices, sb: StringBuilder) {
         node(c, sb)
         for (k in 0 until 1 + c.int(4)) {
@@ -111,6 +141,18 @@ internal object FlowchartGenerator {
     private fun repeated(c: Choices, sb: StringBuilder) {
         // Mostly small; one in eight reaches a limit, since those inputs are slow.
         val n = if (c.int(8) == 0) c.pick(bigRepeatCounts) else c.pick(smallRepeatCounts)
+        // Deep or many subgraphs, to reach the nesting and count limits.
+        when (c.int(6)) {
+            0 -> {
+                for (i in 0 until n) sb.append("subgraph s").append(i).append('\n')
+                if (c.bool()) for (i in 0 until n) sb.append("end\n")
+                return
+            }
+            1 -> {
+                for (i in 0 until n) sb.append("subgraph s").append(i).append(";s").append(i + 1).append(";end\n")
+                return
+            }
+        }
         val edges = c.bool()
         val separator = c.pick(listOf("\n", ";", " "))
         val link = c.pick(links)

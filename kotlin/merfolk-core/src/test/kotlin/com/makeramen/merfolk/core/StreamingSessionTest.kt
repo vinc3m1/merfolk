@@ -22,13 +22,47 @@ class StreamingSessionTest {
         "flowchart RL\n  é1 --> 字 --> 😀\n",
         "flowchart TD\r  A --> B\r  B --> C\r",
         "flowchart TD\r\n  A --> B\r  B --> C\r\n",
+        "flowchart TD\n  subgraph one [One]\n    a --> b\n    subgraph two\n      c\n    end\n  end b --> c\n  subgraph \"x y\"\n  direction LR\n  d\n  end\n",
+        "flowchart LR;subgraph A;x;end;subgraph B;y;end;A-->B;subgraph \"p q\";z;end",
+        "flowchart TD\n  subgraph S\n    endpoint --> end2\n  end\n  end\n  subgraph T\n    t\n",
     )
 
     private fun render(step: StreamStep): StreamRequest = (step as? StreamStep.Render)?.request ?: fail("expected a render, got $step")
 
     private fun ids(request: StreamRequest): List<String> {
         val model = request.model as? FlowchartModel ?: return emptyList()
-        return model.nodes.map { it.elementId } + model.edges.map { it.elementId }
+        return model.nodes.map { it.elementId } + model.edges.map { it.elementId } + model.clusters.map { it.elementId }
+    }
+
+    @Test
+    fun aClusterAppearsWhenItsEndCompletes() {
+        val source = "flowchart TD\nsubgraph S\na --> b\nend\nc\n"
+        val session = StreamingSession()
+        val renders = ArrayList<StreamRequest>()
+        for ((text, final) in prefixes(source)) {
+            val step = session.update(text, final)
+            if (step is StreamStep.Render) renders.add(step.request)
+        }
+        // The empty cut; the header; the subgraph line (nothing new to draw, but a new cut); the edge
+        // inside, with no cluster yet; `end` once the newline after it arrives; c; the final update.
+        assertEquals(
+            listOf("", "flowchart TD\n", "flowchart TD\nsubgraph S\n", "flowchart TD\nsubgraph S\na --> b\n", "flowchart TD\nsubgraph S\na --> b\nend\n", source, source),
+            renders.map { it.source },
+        )
+        assertEquals(listOf("node:a", "node:b", "edge:a->b#0"), ids(renders[3]))
+        assertEquals(listOf("MF1005"), renders[3].heldBack.map { it.code.code })
+        assertEquals(listOf("node:a", "node:b", "edge:a->b#0", "cluster:S"), ids(renders[4]))
+        assertEquals("S", (renders[4].model as FlowchartModel).nodes[0].parent)
+        assertEquals(emptyList(), renders[6].diagnostics)
+    }
+
+    @Test
+    fun aNodeWhoseIdASubgraphTakesBecomesTheCluster() {
+        val session = StreamingSession()
+        val first = render(session.update("flowchart TD\nS --> x\nsubgraph S\na\n", false))
+        assertEquals(listOf("node:S", "node:x", "node:a", "edge:S->x#0"), ids(first))
+        val second = render(session.update("flowchart TD\nS --> x\nsubgraph S\na\nend\n", false))
+        assertEquals(listOf("node:x", "node:a", "edge:S->x#0", "cluster:S"), ids(second))
     }
 
     /** Every prefix that does not split a surrogate pair, then the whole source as final. */

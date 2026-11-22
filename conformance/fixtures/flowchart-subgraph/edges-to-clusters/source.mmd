@@ -1,0 +1,11 @@
+flowchart LR
+  subgraph A
+    a1
+  end
+  subgraph B
+    b1
+  end
+  start --> A
+  A --> B
+  B -.-> stop
+  a1 --> b1

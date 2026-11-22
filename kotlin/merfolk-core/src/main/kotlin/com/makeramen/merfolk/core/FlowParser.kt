@@ -8,7 +8,16 @@ package com.makeramen.merfolk.core
  * Supported: the `flowchart` / `graph` header with a direction; node ids; rectangle `[ ]`, round
  * `( )`, stadium `([ ])`, diamond `{ }` and circle `(( ))` nodes with plain or quoted labels; solid,
  * dotted and thick links with or without an arrow head, any length, with `|label|` or `-- label -->`
- * labels; chains; `;` and newlines; `%%` comments. Anything else is reported with an `MF2xxx` code.
+ * labels; chains; `;` and newlines; `%%` comments; `subgraph` … `end` blocks, nested, and `direction`
+ * statements. Anything else is reported with an `MF2xxx` code.
+ *
+ * Subgraphs follow Mermaid's FlowDB.addSubGraph. The `subgraph` line, each statement inside and the
+ * `end` are statements of their own here (Mermaid's grammar makes the whole block one statement), so
+ * lenient mode skips a bad line inside a block alone. A block collects the ids its own statements
+ * mention, and a nested block's id; at its `end` it claims those not claimed by a cluster before
+ * (so an inner block, which closes first, wins, and a node listed in two separate blocks stays in the
+ * first) and becomes a cluster, or adds to the cluster with the same id. An id that a cluster claims
+ * and that is (or later becomes) a cluster puts that cluster inside it.
  *
  * Port changes line by line to `FlowParser.swift`.
  */
@@ -52,6 +61,40 @@ internal class FlowParser(
     /** A node of a failed statement: its id token, lexed with an empty lexer stack. */
     private class FailedNode(val statement: FailedStatement, val type: Tok, val end: Int)
 
+    /**
+     * An open `subgraph` block. [explicitId] is null when Mermaid makes the id up (`subGraph` + n, known
+     * only at `end`). [name] is the id or title, for messages. A [skipped] block (its `subgraph` line
+     * was bad, lenient mode) makes no cluster: at its `end` its ids go to the enclosing block.
+     */
+    private class Block(
+        val explicitId: String?,
+        val title: String,
+        val name: String,
+        val start: Int,
+        val headerEnd: Int,
+        val skipped: Boolean,
+    ) {
+        /** The ids its statements mention and its nested blocks' ids, in order, each once. */
+        val members = ArrayList<String>()
+        private val memberSet = HashSet<String>() // lookup only, never iterated
+        var direction: FlowDirection? = null
+
+        fun add(id: String) {
+            if (memberSet.add(id)) members.add(id)
+        }
+    }
+
+    /**
+     * A cluster: [members] are the ids it claimed, in order. [parent] is an index into `clusters` or -1;
+     * [height] is how many levels its subtree has (1 with no child clusters). [start] to [end] is its
+     * first block, `subgraph` to the end of `end`.
+     */
+    private class ClusterEntry(val id: String, val title: String, val direction: FlowDirection?, val start: Int, val end: Int) {
+        val members = ArrayList<String>()
+        var parent = -1
+        var height = 1
+    }
+
     private val diagnostics = ArrayList<Diagnostic>()
     private val statements = ArrayList<StatementSpan>()
     private var src: FlowSource? = null
@@ -70,6 +113,16 @@ internal class FlowParser(
     private val edges = ArrayList<FlowEdge>()
     private val edgeCounts = HashMap<String, Int>()
 
+    // Subgraphs: the open blocks (innermost last), how many of them are not skipped, the clusters in
+    // the order they closed, and which cluster claimed each id. subCount is Mermaid's: every closed
+    // block counts, so `subGraph` + subCount is the next made-up id.
+    private val blocks = ArrayList<Block>()
+    private var openDepth = 0
+    private val clusters = ArrayList<ClusterEntry>()
+    private val clusterIndex = HashMap<String, Int>() // lookup only, never iterated
+    private val owner = HashMap<String, Int>() // lookup only, never iterated
+    private var subCount = 0
+
     /** Parsing has ended: a strict-mode error, a limit, or a fatal error. */
     private var stopped = false
 
@@ -81,6 +134,15 @@ internal class FlowParser(
     private val refs = ArrayList<VertexRef>()
     private val pendingEdges = ArrayList<EdgeRef>()
     private var failure: Failure? = null
+    private var pendingKind = StatementKind.GRAPH
+
+    // A `subgraph` line being parsed: its id (null for a made-up one), title, and where its header ends.
+    private var pendingId: String? = null
+    private var pendingTitle = ""
+    private var pendingHeaderEnd = 0
+
+    // A `direction` statement being parsed.
+    private var pendingDirection = FlowDirection.TB
 
     // Lenient recovery cuts a failed statement at its first line end and parses the next line. A
     // statement can run on over many lines (a link takes the line break after it), so a long chain
@@ -128,14 +190,50 @@ internal class FlowParser(
             }
             parseStatement()
         }
+        if (!stopped) reportUnclosedBlocks()
 
         var model: DiagramModel? = null
-        if (!rejected) {
-            val list = ArrayList<FlowNode>(nodes.size)
-            for (e in nodes) list.add(FlowNode(e.id, "node:" + e.id, e.label, e.shape, range(e.start, e.end)))
-            model = FlowchartModel(direction, list, ArrayList(edges))
-        }
+        if (!rejected) model = buildModel()
         return ParseResult(model, diagnostics, statements)
+    }
+
+    /**
+     * The model. A node whose id is a cluster's is left out: Mermaid draws the cluster in its place, and
+     * edges to that id go to the cluster. A cluster's children are the ids it claimed that are nodes, or
+     * clusters whose parent it is (a link left out by [SUBGRAPH_CYCLE][DiagnosticCode.SUBGRAPH_CYCLE] is not).
+     */
+    private fun buildModel(): FlowchartModel {
+        val list = ArrayList<FlowNode>(nodes.size)
+        for (e in nodes) {
+            if (clusterIndex.containsKey(e.id)) continue
+            val o = owner[e.id]
+            list.add(FlowNode(e.id, "node:" + e.id, e.label, e.shape, range(e.start, e.end), if (o == null) null else clusters[o].id))
+        }
+        val clusterList = ArrayList<FlowCluster>(clusters.size)
+        for (i in clusters.indices) {
+            val c = clusters[i]
+            val children = ArrayList<String>(c.members.size)
+            for (m in c.members) {
+                val mi = clusterIndex[m]
+                if (mi == null) {
+                    children.add("node:$m")
+                } else if (clusters[mi].parent == i) {
+                    children.add("cluster:$m")
+                }
+            }
+            val parent = if (c.parent < 0) null else clusters[c.parent].id
+            clusterList.add(FlowCluster(c.id, "cluster:" + c.id, c.title, parent, c.direction, children, range(c.start, c.end)))
+        }
+        return FlowchartModel(direction, list, ArrayList(edges), clusterList)
+    }
+
+    /** The input ended inside blocks: one problem for each (outermost first) whose `subgraph` line was good. */
+    private fun reportUnclosedBlocks() {
+        for (b in blocks) {
+            if (b.skipped) continue
+            problem(DiagnosticCode.UNTERMINATED, "Subgraph '${quote(b.name)}' is not closed with 'end' before the end of the input", b.start, text.length)
+            if (stopped) return
+        }
     }
 
     // ---- Tokens ----
@@ -222,6 +320,14 @@ internal class FlowParser(
             e = if (t.end > t.start) t.start + 1 else t.end
         }
         return intArrayOf(s, e)
+    }
+
+    /** [s] cut at 24 UTF-16 units (not inside a surrogate pair), with `…` when cut, for messages. */
+    private fun quote(s: String): String {
+        if (s.length <= 24) return s
+        var end = 24
+        if (Character.isHighSurrogate(s[end - 1]) && Character.isLowSurrogate(s[end])) end--
+        return s.substring(0, end) + "…"
     }
 
     private fun describe(t: Token): String = when (t.type) {
@@ -357,6 +463,15 @@ internal class FlowParser(
         pendingEdges.clear()
         nodeStarts.clear()
         val sep = parseStatementBody()
+        if (sep == null && pendingKind == StatementKind.END) {
+            // A stray `end`: its token took the white space after it, newlines too, so the usual
+            // recovery would think it runs past its line. Skip just the `end`.
+            val f = failure ?: return
+            failure = null
+            problem(f.code, f.message, f.start, f.end)
+            if (!stopped) addStatement(statementStart, endSpanEnd(statementStart), StatementKind.SKIPPED, statementStart + 3 < virtualNewline)
+            return
+        }
         if (sep == null) {
             val f = failure
             if (f != null) {
@@ -364,14 +479,53 @@ internal class FlowParser(
                 for (t in nodeStarts) failedNodes[t.start] = FailedNode(failed, t.type, t.end)
             }
             recover()
+            // A bad `subgraph` line still opens a block, so its `end` closes it and not an outer one.
+            if (pendingKind == StatementKind.SUBGRAPH && !stopped) {
+                blocks.add(Block(null, "", "", statementStart, statementStart + 8, true))
+            }
             return
         }
-        commit(sep)
+        when (pendingKind) {
+            StatementKind.SUBGRAPH -> commitSubgraph(sep)
+            StatementKind.END -> commitEnd(sep)
+            StatementKind.DIRECTION -> commitDirection(sep)
+            else -> commit(sep)
+        }
     }
 
-    /** Parses one statement and returns its separator, or null with [failure] set. */
+    /**
+     * Parses one statement and sets [pendingKind]. Returns its separator (for `end` and `direction`,
+     * which need none, the statement's token), or null with [failure] set.
+     */
     private fun parseStatementBody(): Token? {
         val t = peek()
+        when (t.type) {
+            Tok.SUBGRAPH -> {
+                pendingKind = StatementKind.SUBGRAPH
+                return parseSubgraphHeader()
+            }
+            Tok.END -> {
+                pendingKind = StatementKind.END
+                consume()
+                if (blocks.isEmpty()) {
+                    failToken(DiagnosticCode.UNEXPECTED_TOKEN, "'end' has no subgraph to close", t)
+                    return null
+                }
+                return t
+            }
+            Tok.DIRECTION -> {
+                pendingKind = StatementKind.DIRECTION
+                // Rules 56–60 are TB, BT, RL, LR, TD; TD is stored as TB.
+                pendingDirection = when (lexer.directionRule) {
+                    1 -> FlowDirection.BT
+                    2 -> FlowDirection.RL
+                    3 -> FlowDirection.LR
+                    else -> FlowDirection.TB
+                }
+                return consume()
+            }
+            else -> pendingKind = StatementKind.GRAPH
+        }
         val unsupported = unsupportedStatement(t.type)
         if (unsupported != null) {
             failToken(DiagnosticCode.UNSUPPORTED_STATEMENT, "$unsupported not supported yet", t)
@@ -381,15 +535,95 @@ internal class FlowParser(
         return consume()
     }
 
+    /** Mermaid's textNoTagsToken: what a subgraph id or title without brackets is made of. */
+    private fun isTextNoTagsToken(type: Tok): Boolean = when (type) {
+        Tok.NUM, Tok.NODE_STRING, Tok.SPACE, Tok.MINUS, Tok.AMP, Tok.UNICODE_TEXT, Tok.COLON, Tok.MULT, Tok.BRKT,
+        Tok.STYLE, Tok.LINKSTYLE, Tok.CLASSDEF, Tok.CLASS, Tok.CLICK, Tok.GRAPH, Tok.DIR, Tok.SUBGRAPH, Tok.END,
+        Tok.DOWN, Tok.UP, Tok.START_LINK -> true
+        else -> false
+    }
+
+    /**
+     * `subgraph SPACE textNoTags separator` or `subgraph SPACE textNoTags SQS text SQE separator`. Sets
+     * [pendingId], [pendingTitle] and [pendingHeaderEnd]; returns the separator (consumed).
+     *
+     * As in FlowDB.addSubGraph: with brackets, the id is the text before them, trimmed, and the title the
+     * text inside. Without, the text is the title, and the id too unless it holds white space (a
+     * trailing space counts), when Mermaid makes one up. `textNoTags` is one or more of its tokens, or
+     * a string followed by any of them.
+     */
+    private fun parseSubgraphHeader(): Token? {
+        val keyword = consume()
+        val space = peek()
+        if (space.type != Tok.SPACE) {
+            if (isSeparator(space.type)) {
+                failToken(DiagnosticCode.UNEXPECTED_TOKEN, "Expected a subgraph id or title after 'subgraph', found ${describe(space)}", space)
+            } else {
+                failUnexpected(space, "a space and a subgraph id or title after 'subgraph'")
+            }
+            return null
+        }
+        consume()
+        val first = peek()
+        val raw = StringBuilder()
+        var headerEnd = keyword.end
+        if (first.type == Tok.STR) {
+            consume()
+            raw.append(text, first.start, first.end)
+            headerEnd = minOf(first.end + 1, text.length)
+        } else if (isTextNoTagsToken(first.type)) {
+            // The loop below takes it.
+        } else {
+            if (isSeparator(first.type) && first.type != Tok.EOF) {
+                failToken(DiagnosticCode.UNEXPECTED_TOKEN, "Expected a subgraph id or title after 'subgraph', found ${describe(first)}", first)
+            } else {
+                failUnexpected(first, "a subgraph id or title")
+            }
+            return null
+        }
+        while (isTextNoTagsToken(peek().type)) {
+            val t = consume()
+            raw.append(text, t.start, t.end)
+            if (t.type != Tok.SPACE) headerEnd = t.end
+        }
+        val written = raw.toString()
+        val next = peek()
+        if (next.type == Tok.SQS) {
+            consume()
+            pendingTitle = parseLabel() ?: return null
+            headerEnd = expect(Tok.SQE, next, "']'") ?: return null
+            pendingId = jsTrim(written)
+            val sep = peek()
+            if (!isSeparator(sep.type)) {
+                failUnexpected(sep, "a line break or ';' after the subgraph title")
+                return null
+            }
+        } else if (isSeparator(next.type)) {
+            if (next.type == Tok.EOF && lexer.state() != LexState.INITIAL) {
+                failUnterminated(statementStart)
+                return null
+            }
+            var hasSpace = false
+            for (c in written) {
+                if (CharClasses.isJsSpace(c)) hasSpace = true
+            }
+            pendingId = if (hasSpace) null else written
+            pendingTitle = cleanLabel(written)
+        } else {
+            failUnexpected(next, "a line break, ';' or '[' after the subgraph id")
+            return null
+        }
+        pendingHeaderEnd = headerEnd
+        return consume()
+    }
+
     private fun unsupportedStatement(type: Tok): String? = when (type) {
-        Tok.SUBGRAPH, Tok.END -> "Subgraphs are"
         Tok.STYLE -> "'style' statements are"
         Tok.LINKSTYLE -> "'linkStyle' statements are"
         Tok.CLASSDEF -> "'classDef' statements are"
         Tok.CLASS -> "'class' statements are"
         Tok.CLICK, Tok.CALLBACK -> "'click' statements are"
         Tok.ACC_TITLE, Tok.ACC_DESCR, Tok.ACC_DESCR_MULTILINE -> "Accessibility titles and descriptions are"
-        Tok.DIRECTION -> "'direction' statements are"
         else -> null
     }
 
@@ -453,7 +687,8 @@ internal class FlowParser(
                 // Mermaid lexes any run of text up to an '@' as an edge id, which cannot start a node.
                 failToken(DiagnosticCode.UNEXPECTED_TOKEN, "Expected a node id, found ${describe(t)}; '@' outside quotes marks an edge id", t)
             } else if (unsupportedStatement(t.type) != null || t.type == Tok.GRAPH || t.type == Tok.LINK_TARGET ||
-                t.type == Tok.HREF || t.type == Tok.INTERPOLATE
+                t.type == Tok.HREF || t.type == Tok.INTERPOLATE || t.type == Tok.SUBGRAPH || t.type == Tok.END ||
+                t.type == Tok.DIRECTION
             ) {
                 failToken(DiagnosticCode.UNEXPECTED_TOKEN, "${describe(t)} is a keyword and cannot be a node id", t)
             } else {
@@ -769,6 +1004,11 @@ internal class FlowParser(
             val label = if (e.link.labelStart < 0) e.link.label else cleanLabel(slice(e.link.labelStart, e.link.labelEnd)).ifEmpty { null }
             edges.add(FlowEdge(id, e.from.id, e.to.id, e.link.stroke, e.link.head, e.link.length, label, range(e.from.start, e.to.end)))
         }
+        // Mermaid's vertex statement value: every node it mentions, for the enclosing subgraph.
+        val block = if (blocks.isEmpty()) null else blocks[blocks.size - 1]
+        if (block != null) {
+            for (r in refs) block.add(r.id)
+        }
         val end = if (sep.type == Tok.EOF) sep.start else sep.start + 1
         val complete = sep.type != Tok.EOF && sep.start < virtualNewline
         addStatement(statementStart, end, StatementKind.GRAPH, complete)
@@ -791,6 +1031,173 @@ internal class FlowParser(
             diagnostics.add(Diagnostic(DiagnosticCode.REJECTED_BY_MERMAID, Severity.WARNING, message, range(i, i + 1)))
             return
         }
+    }
+
+    // ---- Subgraphs ----
+
+    /** A `subgraph` line: opens a block, unless that would nest one deeper than the limit. */
+    private fun commitSubgraph(sep: Token) {
+        val name = pendingId ?: pendingTitle
+        if (openDepth + 1 > limits.maxSubgraphDepth) {
+            val message = "Subgraph '${quote(name)}' would be nested more than ${limits.maxSubgraphDepth} deep"
+            fatal(DiagnosticCode.SUBGRAPHS_TOO_DEEP, message, statementStart, pendingHeaderEnd, mode == ParseMode.STRICT)
+            return
+        }
+        blocks.add(Block(pendingId, pendingTitle, name, statementStart, pendingHeaderEnd, false))
+        openDepth++
+        val end = if (sep.type == Tok.EOF) sep.start else sep.start + 1
+        addStatement(statementStart, end, StatementKind.SUBGRAPH, sep.type != Tok.EOF && sep.start < virtualNewline)
+    }
+
+    /**
+     * `end` ([t]): closes the innermost block. Mermaid's addSubGraph: the id is the block's or
+     * `subGraph` + subCount; the block claims each id it lists that no cluster claimed before (but not
+     * its own id), and becomes a new cluster or adds them to the cluster with that id (whose title and
+     * direction stay). Then the parent links: each claimed id that is a cluster goes inside this one,
+     * in order; then a new cluster goes inside the cluster that claimed its id before, if any. A link
+     * that would close a loop is left out with a warning. Limits first: the `end` is applied whole or not
+     * at all.
+     */
+    private fun commitEnd(t: Token) {
+        val after = t.start + 3
+        val complete = after < virtualNewline
+        val spanEnd = endSpanEnd(t.start)
+        val b = blocks[blocks.size - 1]
+        if (b.skipped) {
+            blocks.removeAt(blocks.size - 1)
+            val enclosing = if (blocks.isEmpty()) null else blocks[blocks.size - 1]
+            if (enclosing != null) {
+                for (m in b.members) enclosing.add(m)
+            }
+            addStatement(t.start, spanEnd, StatementKind.END, complete)
+            return
+        }
+        val strict = mode == ParseMode.STRICT
+        val id = b.explicitId ?: ("subGraph$subCount")
+        val existing = clusterIndex[id]
+        if (existing == null && clusters.size >= limits.maxSubgraphs) {
+            fatal(DiagnosticCode.TOO_MANY_SUBGRAPHS, "More than ${limits.maxSubgraphs} subgraphs", b.start, b.headerEnd, strict)
+            return
+        }
+        val index = existing ?: clusters.size
+        val claimed = ArrayList<String>()
+        for (m in b.members) {
+            if (m != id && !owner.containsKey(m)) claimed.add(m)
+        }
+        // Child links. A new cluster has no ancestors yet; for an existing one, a claimed cluster that
+        // is one of its ancestors would close a loop.
+        val kept = ArrayList<Int>()
+        val dropped = ArrayList<Int>()
+        var height = if (existing == null) 1 else clusters[existing].height
+        for (m in claimed) {
+            val mi = clusterIndex[m] ?: continue
+            if (existing != null && isAncestorOrSelf(mi, existing)) {
+                dropped.add(mi)
+            } else {
+                kept.add(mi)
+                if (clusters[mi].height + 1 > height) height = clusters[mi].height + 1
+            }
+        }
+        // The new cluster's own link, unless the cluster that claimed its id is now inside it.
+        var parent = if (existing == null) -1 else clusters[existing].parent
+        var ownDropped = -1
+        if (existing == null) {
+            val o = owner[id]
+            if (o != null) {
+                var p: Int = o
+                var inside = false
+                while (p >= 0 && !inside) {
+                    for (k in kept) {
+                        if (k == p) inside = true
+                    }
+                    p = clusters[p].parent
+                }
+                if (inside) ownDropped = o else parent = o
+            }
+        }
+        val depth = if (parent >= 0) depthOf(parent) + 1 else if (existing != null) depthOf(existing) else 1
+        if (depth + height - 1 > limits.maxSubgraphDepth) {
+            val message = "Subgraph '${quote(id)}' would be nested more than ${limits.maxSubgraphDepth} deep"
+            fatal(DiagnosticCode.SUBGRAPHS_TOO_DEEP, message, b.start, b.headerEnd, strict)
+            return
+        }
+
+        blocks.removeAt(blocks.size - 1)
+        openDepth--
+        subCount++
+        val entry = if (existing == null) {
+            val created = ClusterEntry(id, b.title, b.direction, b.start, after)
+            clusters.add(created)
+            clusterIndex[id] = index
+            created
+        } else {
+            clusters[existing]
+        }
+        for (m in claimed) {
+            entry.members.add(m)
+            owner[m] = index
+        }
+        for (k in kept) clusters[k].parent = index
+        entry.parent = parent
+        entry.height = height
+        var child = index
+        var p = entry.parent
+        while (p >= 0 && clusters[p].height < clusters[child].height + 1) {
+            clusters[p].height = clusters[child].height + 1
+            child = p
+            p = clusters[p].parent
+        }
+        for (d in dropped) cycleWarning(id, clusters[d].id, b)
+        if (ownDropped >= 0) cycleWarning(clusters[ownDropped].id, id, b)
+        // Mermaid's subgraph statement value: its id, for the enclosing subgraph.
+        val enclosing = if (blocks.isEmpty()) null else blocks[blocks.size - 1]
+        enclosing?.add(id)
+        addStatement(t.start, spanEnd, StatementKind.END, complete)
+    }
+
+    /**
+     * Where the span of an `end` at [start] ends: after one separator character (white space or `;`), as
+     * other statements' spans do, or right after `end` when something else follows. `end` needs no
+     * separator: it is complete once any character after it is in the source.
+     */
+    private fun endSpanEnd(start: Int): Int {
+        val after = start + 3
+        if (after < virtualNewline && (text[after] == ';' || CharClasses.isJsSpace(text[after]))) return after + 1
+        return after
+    }
+
+    private fun cycleWarning(parent: String, child: String, b: Block) {
+        val message = "Subgraph '${quote(parent)}' lists '${quote(child)}', which contains it; '${quote(child)}' is not put inside '${quote(parent)}'"
+        diagnostics.add(Diagnostic(DiagnosticCode.SUBGRAPH_CYCLE, Severity.WARNING, message, range(b.start, b.headerEnd)))
+    }
+
+    /** True if cluster [a] is [x] or one of its ancestors. At most the depth limit steps. */
+    private fun isAncestorOrSelf(a: Int, x: Int): Boolean {
+        var p = x
+        while (p >= 0) {
+            if (p == a) return true
+            p = clusters[p].parent
+        }
+        return false
+    }
+
+    /** Cluster [x]'s depth: 1 at the top level. At most the depth limit steps. */
+    private fun depthOf(x: Int): Int {
+        var d = 0
+        var p = x
+        while (p >= 0) {
+            d++
+            p = clusters[p].parent
+        }
+        return d
+    }
+
+    /** `direction`: sets the innermost block's direction (the last one wins); outside a block it does nothing, as in Mermaid. */
+    private fun commitDirection(t: Token) {
+        val block = if (blocks.isEmpty()) null else blocks[blocks.size - 1]
+        if (block != null) block.direction = pendingDirection
+        // The token runs to the line end; the span takes the newline.
+        addStatement(statementStart, t.end + 1, StatementKind.DIRECTION, t.end < virtualNewline)
     }
 
     // ---- Lenient recovery ----

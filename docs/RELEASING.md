@@ -3,6 +3,7 @@
 How to cut a release later. Nothing has been released yet.
 
 - **Date**: 2026-11-21T19:10-08:00 (first version: publishing set up, no release)
+- **Revised**: 2026-11-21T20:08-08:00 (Dokka for merfolk-core's javadoc jar; Kotlin 2.1 floor)
 
 One version number covers both languages: the Maven version of the Kotlin modules and the git tag that SwiftPM reads are the same.
 
@@ -13,7 +14,9 @@ One version number covers both languages: the Maven version of the Kotlin module
 | Maven Central | `com.makeramen:merfolk-core` (jar), `merfolk-android` and `merfolk-compose` (AARs), each with sources and javadoc jars, a POM and Gradle module metadata, signed | `kotlin/build-logic/src/main/kotlin/merfolk.publishing.gradle.kts` |
 | SwiftPM | products `MerfolkCore`, `MerfolkUIKit`, `MerfolkSwiftUI` | a git tag on this repository; `Package.swift` is at the root |
 
-The version is set once, in `kotlin/gradle.properties` (`version=`). `merfolk-core`'s javadoc jar is empty for now (Kotlin sources only; Maven Central only needs the jar to exist); the AARs' javadoc jars hold Dokka HTML from the Android Gradle plugin.
+The version is set once, in `kotlin/gradle.properties` (`version=`). Every javadoc jar holds Dokka HTML: `merfolk-core`'s from the Dokka Gradle plugin (`./gradlew :merfolk-core:dokkaGeneratePublicationHtml` writes the same pages to `kotlin/merfolk-core/build/dokka/html` to read locally), the AARs' from the Android Gradle plugin.
+
+The published modules compile at Kotlin language and API version 2.1 and depend on that standard library (`kotlin-floor` in `kotlin/gradle/libs.versions.toml`), so apps on Kotlin 2.1 or newer can use them; the build itself uses the newest Kotlin. Raise the floor only on purpose, and note it in the CHANGELOG.
 
 ## One-time setup
 

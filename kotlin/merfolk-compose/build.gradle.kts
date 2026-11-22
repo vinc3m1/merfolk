@@ -34,6 +34,8 @@ android {
 
 kotlin {
     explicitApi()
+    // Apps on Kotlin 2.1 or newer can use the published modules (gradle/libs.versions.toml, kotlin-floor).
+    coreLibrariesVersion = libs.versions.kotlin.floor.get()
     // The public API listing in api/, checked by `check`; `./gradlew updateKotlinAbi` rewrites it.
     @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
     abiValidation {
@@ -41,6 +43,12 @@ kotlin {
         referenceDumpDir.set(layout.projectDirectory.dir("api"))
         // Compose compiler output, named by hash: not API.
         filters { exclude { byNames.add("com.makeramen.merfolk.compose.ComposableSingletons**") } }
+    }
+    compilerOptions {
+        languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_1)
+        apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_1)
+        // Kotlin warns that 2.1 is deprecated; it is the floor on purpose (kotlin-floor).
+        freeCompilerArgs.add("-Xsuppress-version-warnings")
     }
 }
 

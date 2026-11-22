@@ -41,7 +41,11 @@ enum DemoSettings {
     static var streamSample: String? { UserDefaults.standard.string(forKey: "streamSample") }
 
     static var adaptation: MermaidAdaptation {
-        UserDefaults.standard.string(forKey: "adaptation") == "asAuthored" ? .asAuthored : .adaptive
+        switch UserDefaults.standard.string(forKey: "adaptation") {
+        case "asAuthored": .asAuthored
+        case "transcript": .transcript
+        default: .adaptive
+        }
     }
 }
 
@@ -172,6 +176,7 @@ final class DemoModel: ObservableObject {
         case .wrapLabels: "narrower labels"
         case .narrowNodes: "narrower nodes"
         case .flipDirection: "runs down"
+        case .hideFooter: "participants pinned on top"
         }
     }
 

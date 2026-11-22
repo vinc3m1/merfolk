@@ -147,7 +147,7 @@ internal object SequenceScene {
             val lifeTop = sy(a.starty + a.height)
             val lifeBottom = sy(a.lifelineEnd)
             if (lifeBottom > lifeTop) {
-                ops.add(DrawOp.Path(listOf(PathCommand.MoveTo(center, lifeTop), PathCommand.LineTo(center, lifeBottom)), null, Stroke(tok(ACTOR_LINE), 1.0, emptyList())))
+                ops.add(DrawOp.Path(listOf(PathCommand.MoveTo(center, lifeTop), PathCommand.LineTo(center, lifeBottom)), null, Stroke(tok(ACTOR_LINE), 2.0, emptyList())))
             }
             val top = participant(p, a, g, sx(a.x), sy(a.starty), false, k, shadow)
             ops.addAll(top)
@@ -362,7 +362,10 @@ internal object SequenceScene {
         val w = a.width
         val h = a.height
         val fill = tok(actorFill(k))
-        val stroke = Stroke(tok(Tokens.clusterBorder(k)), 1.0, emptyList())
+        // Mermaid's `.actor` outline is the theme's strokeWidth (2 in redux-color).
+        val stroke = Stroke(tok(Tokens.clusterBorder(k)), 2.0, emptyList())
+        // The `.actor-man circle, line` rule fills the actor, boundary and control circles with actorBkg.
+        val manFill = tok(Tokens.MAIN_BKG)
         val center = x + w / 2.0
         val textH = a.label?.height ?: 0.0
         // The band model (actorBands.ts): header bands from the row's datum, footer bands down from its top.
@@ -390,7 +393,7 @@ internal object SequenceScene {
                 ops.add(line(gx(-18.0), gy(60.0), center, gy(45.0), s))
                 ops.add(line(center, gy(45.0), gx(16.0), gy(60.0), s))
                 val r = 15.0 * scale
-                ops.add(DrawOp.Ellipse(center, gy(10.0), r, r, fill, s))
+                ops.add(DrawOp.Ellipse(center, gy(10.0), r, r, manFill, s))
             }
             "boundary" -> {
                 boxLabel = false
@@ -399,14 +402,14 @@ internal object SequenceScene {
                 ops.add(DrawOp.Ellipse(center + sx, cy + sx, r, r, shadow, null))
                 ops.add(line(center - r * 2.5, cy, center - 15.0, cy, stroke))
                 ops.add(line(center - r * 2.5, cy - 10.0, center - r * 2.5, cy + 10.0, stroke))
-                ops.add(DrawOp.Ellipse(center, cy, r, r, fill, stroke))
+                ops.add(DrawOp.Ellipse(center, cy, r, r, manFill, stroke))
             }
             "control" -> {
                 boxLabel = false
                 val r = 22.0
                 val cy = glyphBottom - r
                 ops.add(DrawOp.Ellipse(center + sx, cy + sx, r, r, shadow, null))
-                ops.add(DrawOp.Ellipse(center, cy, r, r, fill, stroke))
+                ops.add(DrawOp.Ellipse(center, cy, r, r, manFill, stroke))
                 // The arrowhead on the circle's top, pointing left.
                 ops.add(
                     DrawOp.Path(
@@ -414,7 +417,7 @@ internal object SequenceScene {
                             PathCommand.MoveTo(center - 4.0, cy - r), PathCommand.LineTo(center + 3.0, cy - r - 5.0),
                             PathCommand.LineTo(center + 1.5, cy - r), PathCommand.LineTo(center + 3.0, cy - r + 5.0), PathCommand.Close,
                         ),
-                        tok(Tokens.clusterBorder(k)), stroke,
+                        fill, Stroke(tok(Tokens.clusterBorder(k)), 1.2, emptyList()),
                     ),
                 )
             }
@@ -623,7 +626,8 @@ internal object SequenceScene {
             }
             val label = JsNumber.string(m.sequenceIndex)
             val size = numberSize(label)
-            ops.add(DrawOp.Ellipse(sx(ax), y, 6.0, 6.0, signal, null))
+            // The marker's circle (radius 6) scales with the line's stroke, 2 by the `.actor-man circle, line` rule.
+            ops.add(DrawOp.Ellipse(sx(ax), y, 12.0, 12.0, signal, null))
             val nm = g.numbers[label]
             if (nm != null) ops.add(SceneText.centered(TextRequest(label, size), nm, sx(ax), y, tok(SEQUENCE_NUMBER)))
         }

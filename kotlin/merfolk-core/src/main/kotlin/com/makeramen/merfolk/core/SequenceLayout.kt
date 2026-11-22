@@ -138,9 +138,11 @@ internal class SequenceLayout(
     /** The phone fit's wrap: every message, note and participant name wraps, as Mermaid's `wrap: true` does. */
     private val forceWrap: Boolean = false,
 ) {
-    private val actorFont = baseFontSize
-    private val noteFont = baseFontSize
+    // Mermaid's setConf copies the top-level fontSize (16, here 8/7 of neo-lite's 14) onto the
+    // participant, note and message fonts alike.
     private val messageFont = baseFontSize * 8.0 / 7.0
+    private val actorFont = messageFont
+    private val noteFont = messageFont
 
     private fun wraps(e: SequenceEvent): Boolean = e.wrap || forceWrap
 
@@ -148,8 +150,16 @@ internal class SequenceLayout(
 
     private val cache = HashMap<TextRequest, TextMeasurement>() // lookup only, never iterated
 
-    private fun request(text: String, size: Double, maxWidth: Double): TextRequest =
-        TextRequest(MermaidLexing.breakLines(text), size, maxWidth)
+    /**
+     * A label as Mermaid's `wrapLabel` wraps it to [maxWidth]: a word too wide for a line is broken
+     * with hyphens, and a label with a line break of its own is not wrapped at all. The phone fit's
+     * wrap never splits a word: a line is as wide as its widest word instead.
+     */
+    private fun request(text: String, size: Double, maxWidth: Double): TextRequest {
+        val lines = MermaidLexing.breakLines(text)
+        if (maxWidth == Double.POSITIVE_INFINITY || lines.indexOf('\n') >= 0) return TextRequest(lines, size)
+        return TextRequest(lines, size, maxWidth, breakWords = !forceWrap)
+    }
 
     private fun measure(r: TextRequest): TextMeasurement {
         val hit = cache[r]
@@ -585,6 +595,24 @@ internal class SequenceLayout(
         var width = 0.0
     }
 
+    /**
+     * A block's running label width after one more message or note [extent] wide. Mermaid's
+     * `max(width, extent) - labelBoxWidth` takes the label box off again at every message, so a
+     * block's label wraps narrower the more the block holds; the phone fit's wrap takes it off each
+     * extent once.
+     */
+    private fun loopWidth(width: Double, extent: Double): Double =
+        if (forceWrap) max(width, extent - conf0.labelBoxWidth) else max(width, extent) - conf0.labelBoxWidth
+
+    /**
+     * The wrap width of a block's label (Mermaid's `loopWidth - 2 * wrapPadding`). The phone fit's
+     * wrap gives it at least a participant's width, as it gives every message.
+     */
+    private fun blockLabelWidth(loopWidth: Double): Double {
+        val w = if (forceWrap) max(loopWidth, conf0.width) else loopWidth
+        return max(w - 2.0 * conf0.wrapPadding, 1.0)
+    }
+
     private fun calculateLoopBounds(): HashMap<Int, LoopWidth> {
         val conf = conf0
         val loops = HashMap<Int, LoopWidth>() // lookup only, never iterated
@@ -629,7 +657,7 @@ internal class SequenceLayout(
                 for ((_, current) in stack) {
                     current.from = min(current.from, note.startx)
                     current.to = max(current.to, note.startx + note.width)
-                    current.width = max(current.width, abs(current.from - current.to)) - conf.labelBoxWidth
+                    current.width = loopWidth(current.width, abs(current.from - current.to))
                 }
             } else if (e.kind.isMessage) {
                 val m = buildMessageModel(index, e) ?: continue
@@ -641,11 +669,11 @@ internal class SequenceLayout(
                             val to = actor(e.to) ?: continue
                             current.from = min(min(from.x - m.width / 2.0, from.x - from.width / 2.0), current.from)
                             current.to = max(max(to.x + m.width / 2.0, to.x + from.width / 2.0), current.to)
-                            current.width = max(current.width, abs(current.to - current.from)) - conf.labelBoxWidth
+                            current.width = loopWidth(current.width, abs(current.to - current.from))
                         } else {
                             current.from = min(m.startx, current.from)
                             current.to = max(m.stopx, current.to)
-                            current.width = max(current.width, m.width) - conf.labelBoxWidth
+                            current.width = loopWidth(current.width, m.width)
                         }
                     }
                 }
@@ -843,7 +871,7 @@ internal class SequenceLayout(
         val text = e.text ?: ""
         if (text.isNotEmpty() && w != null && loop.kind != SequenceEventKind.RECT_START) {
             // Mermaid wraps the label, in brackets, to the block's width.
-            val r = request("[$text]", messageFont, max(w.width - 2.0 * conf0.wrapPadding, 1.0))
+            val r = request("[$text]", messageFont, blockLabelWidth(w.width))
             loop.titleRequest = r
             val m = measure(r)
             loop.title = m
@@ -865,7 +893,7 @@ internal class SequenceLayout(
         var r: TextRequest? = null
         var m: TextMeasurement? = null
         if (text.isNotEmpty() && w != null) {
-            r = request("[$text]", messageFont, max(w.width - 2.0 * conf0.wrapPadding, 1.0))
+            r = request("[$text]", messageFont, blockLabelWidth(w.width))
             m = measure(r)
             heightAdjust = post + max(m.height, conf0.labelBoxHeight)
         } else if (text.isNotEmpty()) {

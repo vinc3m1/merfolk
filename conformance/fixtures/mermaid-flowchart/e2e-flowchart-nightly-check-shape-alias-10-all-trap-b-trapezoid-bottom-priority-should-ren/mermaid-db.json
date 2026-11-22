@@ -1,0 +1,27 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "n0",
+      "label": "trap-b",
+      "labelType": "markdown",
+      "shape": "trap-b"
+    },
+    {
+      "id": "n1",
+      "label": "trapezoid-bottom",
+      "labelType": "markdown",
+      "shape": "trapezoid-bottom"
+    },
+    {
+      "id": "n2",
+      "label": "priority",
+      "labelType": "markdown",
+      "shape": "priority"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "n0",
+      "label": "collate",
+      "labelType": "markdown",
+      "shape": "collate"
+    },
+    {
+      "id": "n1",
+      "label": "hourglass",
+      "labelType": "markdown",
+      "shape": "hourglass"
+    }
+  ]
+}

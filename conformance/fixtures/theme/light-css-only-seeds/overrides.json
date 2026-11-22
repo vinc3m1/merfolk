@@ -1,0 +1,9 @@
+{
+  "host": {},
+  "scheme": "light",
+  "source": {
+    "edgeLabelBackground": "cyan",
+    "mainBkg": "steelblue",
+    "primaryColor": "tomato"
+  }
+}

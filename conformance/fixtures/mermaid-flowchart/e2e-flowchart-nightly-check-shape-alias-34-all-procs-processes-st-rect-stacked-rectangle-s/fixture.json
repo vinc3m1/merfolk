@@ -1,0 +1,17 @@
+{
+  "description": "Verifies that the `procs`, `processes`, `st-rect`, and `stacked-rectangle` names all render the same stacked-rectangle multi-process shape.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-shape-data",
+    "swift": "unsupported-shape-data"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/shape-alias/34-all-procs-processes-st-rect-stacked-rectangle-should-render-same-shape.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

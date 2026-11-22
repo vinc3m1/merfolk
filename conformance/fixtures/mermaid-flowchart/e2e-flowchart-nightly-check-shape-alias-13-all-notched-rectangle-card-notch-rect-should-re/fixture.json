@@ -1,0 +1,17 @@
+{
+  "description": "Verifies that the `notched-rectangle`, `card`, and `notch-rect` names all render the same notched-rectangle card shape.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-shape-data",
+    "swift": "unsupported-shape-data"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/shape-alias/13-all-notched-rectangle-card-notch-rect-should-render-same-shape.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

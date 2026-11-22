@@ -1,0 +1,32 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A_classDef_node_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A_classDef_node",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A_classDef_node",
+      "label": "A_classDef_node",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "B",
+      "label": "This node has a classDef as text",
+      "labelType": "text",
+      "shape": "odd"
+    }
+  ]
+}

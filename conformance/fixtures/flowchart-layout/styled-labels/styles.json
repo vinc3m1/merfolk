@@ -1,0 +1,33 @@
+{
+  "edges": [
+    [
+      {
+        "end": 8,
+        "italic": true,
+        "start": 5
+      }
+    ]
+  ],
+  "nodes": [
+    [
+      {
+        "end": 15,
+        "role": "monospace",
+        "start": 4
+      }
+    ],
+    [],
+    [
+      {
+        "end": 4,
+        "start": 0,
+        "weight": 700
+      },
+      {
+        "end": 13,
+        "role": "monospace",
+        "start": 9
+      }
+    ]
+  ]
+}

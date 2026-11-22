@@ -37,13 +37,16 @@ package struct TextLine: Hashable, Sendable {
     package let baseline: Double
     /// Width without trailing spaces, as measured.
     package let width: Double
+    /// The line's paragraph runs right to left, as measured: draw it in that direction from `x`.
+    package let rtl: Bool
 
-    package init(_ start: Int, _ end: Int, _ x: Double, _ baseline: Double, _ width: Double) {
+    package init(_ start: Int, _ end: Int, _ x: Double, _ baseline: Double, _ width: Double, _ rtl: Bool = false) {
         self.start = start
         self.end = end
         self.x = x
         self.baseline = baseline
         self.width = width
+        self.rtl = rtl
     }
 }
 
@@ -120,7 +123,8 @@ package enum DrawOp: Hashable, Sendable {
     }
 
     /// Measured text. `box` is the measured box; `lines` carry their own positions. `size` is the
-    /// design size the measurer was given; the measurer applied any font scaling.
+    /// design size the measurer was given; the measurer applied any font scaling. `weight`, `spans`
+    /// and `direction` are the request's: renderers style runs with ``TextSpan/styleRuns(_:weight:spans:)``.
     package struct Text: Hashable, Sendable {
         package let text: String
         package let size: Double
@@ -128,14 +132,21 @@ package enum DrawOp: Hashable, Sendable {
         package let color: ColorRef
         package let box: Box
         package let lines: [TextLine]
+        package let spans: [TextSpan]
+        package let direction: TextDirection
 
-        package init(_ text: String, _ size: Double, _ weight: Int, _ color: ColorRef, _ box: Box, _ lines: [TextLine]) {
+        package init(
+            _ text: String, _ size: Double, _ weight: Int, _ color: ColorRef, _ box: Box, _ lines: [TextLine],
+            _ spans: [TextSpan] = [], _ direction: TextDirection = .auto
+        ) {
             self.text = text
             self.size = size
             self.weight = weight
             self.color = color
             self.box = box
             self.lines = lines
+            self.spans = spans
+            self.direction = direction
         }
     }
 }

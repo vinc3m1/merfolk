@@ -1,0 +1,17 @@
+{
+  "description": "Verifies that a classDef's font-weight:bold property, assigned to a node via the `:::className` shorthand, makes the node's label text render in bold.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-classDef",
+    "swift": "unsupported-classDef"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/65-2-bold-text-from-classes.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

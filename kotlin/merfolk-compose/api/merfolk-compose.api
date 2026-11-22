@@ -1,0 +1,8 @@
+public final class com/makeramen/merfolk/compose/MermaidKt {
+	public static final fun Mermaid-eHTjO5g (Lcom/makeramen/merfolk/android/MermaidState;Landroidx/compose/ui/Modifier;Lcom/makeramen/merfolk/android/MermaidStyle;Lcom/makeramen/merfolk/android/MermaidZoom;Lkotlin/jvm/functions/Function1;FLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Mermaid-f8-ukHw (Ljava/lang/String;Landroidx/compose/ui/Modifier;ZLcom/makeramen/merfolk/android/MermaidStyle;Lcom/makeramen/merfolk/android/MermaidZoom;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;FLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun MermaidColor--OWjLjI (JJ)Lcom/makeramen/merfolk/android/MermaidColor;
+	public static synthetic fun MermaidColor--OWjLjI$default (JJILjava/lang/Object;)Lcom/makeramen/merfolk/android/MermaidColor;
+	public static final fun rememberMermaidState (Ljava/lang/String;ZLcom/makeramen/merfolk/android/MermaidStyle;Landroidx/compose/runtime/Composer;II)Lcom/makeramen/merfolk/android/MermaidState;
+}
+

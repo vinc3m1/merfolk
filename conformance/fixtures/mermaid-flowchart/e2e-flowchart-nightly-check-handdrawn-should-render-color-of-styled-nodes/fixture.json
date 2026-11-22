@@ -1,0 +1,20 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/13-should-render-color-of-styled-nodes.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies that combining a classDef with a direct style override correctly sets a node's fill, stroke, and text color, under the hand-drawn look.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-classDef",
+    "swift": "unsupported-classDef"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/should-render-color-of-styled-nodes.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

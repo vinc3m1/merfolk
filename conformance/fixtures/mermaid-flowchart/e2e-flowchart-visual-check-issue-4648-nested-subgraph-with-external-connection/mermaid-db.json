@@ -1,0 +1,85 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "D2",
+      "id": "L_D1_D2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "D1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D3",
+      "id": "L_D2_D3_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "D2",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "E1",
+      "id": "L_D3_E1_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "D3",
+      "stroke": "normal",
+      "type": "arrow_open"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "Inner",
+      "labelType": "text",
+      "nodes": [
+        "D2",
+        "D1",
+        "D3"
+      ],
+      "title": "Inner"
+    },
+    {
+      "dir": "LR",
+      "id": "Wrapper",
+      "labelType": "text",
+      "nodes": [
+        "Inner"
+      ],
+      "title": "Wrapper"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "D1",
+      "label": "D1",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "D2",
+      "label": "D2",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "D3",
+      "label": "D3",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "E1",
+      "label": "E1",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

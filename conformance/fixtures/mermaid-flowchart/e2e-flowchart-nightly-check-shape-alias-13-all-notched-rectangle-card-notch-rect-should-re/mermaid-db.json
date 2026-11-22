@@ -1,0 +1,27 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "n0",
+      "label": "notched-rectangle",
+      "labelType": "markdown",
+      "shape": "notched-rectangle"
+    },
+    {
+      "id": "n1",
+      "label": "card",
+      "labelType": "markdown",
+      "shape": "card"
+    },
+    {
+      "id": "n2",
+      "label": "notch-rect",
+      "labelType": "markdown",
+      "shape": "notch-rect"
+    }
+  ]
+}

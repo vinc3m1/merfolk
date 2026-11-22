@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/61-fontawesome-icons-in-edge-labels-2.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies that FontAwesome icons render correctly both inside a node label and inside an edge label, under the hand-drawn look.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/fontawesome-icons-in-edge-labels.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

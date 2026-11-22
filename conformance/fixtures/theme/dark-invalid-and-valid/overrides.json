@@ -1,0 +1,9 @@
+{
+  "host": {},
+  "scheme": "dark",
+  "source": {
+    "lineColor": "aqua",
+    "mainBkg": "rgb(1e-3, 0, 0)",
+    "nodeBorder": "cyan"
+  }
+}

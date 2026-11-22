@@ -1,0 +1,9 @@
+{
+  "description": "Flowchart end-to-end test, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/platform/dev-diagrams/layout-tests/edge-to-node-in-subgraph.mmd",
+  "stages": [
+    "mermaidDb"
+  ]
+}

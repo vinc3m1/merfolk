@@ -102,16 +102,18 @@ interface TextMeasurer {                       // must be callable from any back
     val fingerprint: String                    // font set, OS version, text-size setting, locale
     fun measure(batch: List<TextRequest>): List<TextMeasurement>   // same order as batch
 }
-class TextRequest(val spans: List<TextSpan>, val maxWidth: Double /* +∞ = no wrap */,
-                  val direction: TextDirection /* Ltr, Rtl, Auto */, val align: TextAlign)
-class TextSpan(val text: String, val style: TextStyle)   // styled runs: bold, italic, code
-class TextStyle(val size: Double /* design points, before font scaling */, val weight: Int,
-                val italic: Boolean, val role: FontRole /* Body, Monospace */)
+class TextRequest(val text: String, val size: Double /* design points, before font scaling */,
+                  val maxWidth: Double /* +∞ = no wrap */, val weight: Int = 400,
+                  val spans: List<TextSpan> = emptyList(), val direction: TextDirection /* AUTO, LTR, RTL */,
+                  val reportBreaks: Boolean = false)
+class TextSpan(val start: Int, val end: Int /* UTF-16 range of text */, val style: TextStyle)  // bold, italic, code
+class TextStyle(val weight: Int, val italic: Boolean, val role: FontRole /* BODY, MONOSPACE */)
 class TextMeasurement(val width: Double, val height: Double, val lines: List<Line>,
-                      val breaks: List<Break>, val overflowed: Boolean, val handle: Any? /* renderer may reuse */)
+                      val overflowed: Boolean, val breaks: List<Break>? /* when asked for */)
 class Line(val start: Int, val end: Int /* UTF-16 */, val width: Double, val ascent: Double,
            val descent: Double, val baseline: Double, val rtl: Boolean)
-class Break(val offset: Int, val widthBefore: Double, val trailingSpace: Double)
+class Break(val offset: Int, val widthBefore: Double, val trailingSpace: Double, val forced: Boolean)
+// Not built yet: TextRequest.align, and TextMeasurement.handle (a layout object the renderer may reuse).
 ```
 
 ```swift
@@ -148,7 +150,7 @@ Used by the corpus and by host snapshot tests. It must give **bit-identical** nu
 3. Width of a piece of text = `Double(sum) * size / 1000.0`, one multiply then one divide, where `sum` is the integer total of its scalars.
 4. **Breaks** come after each run of spaces, after `-`, and before and after every 1000-unit scalar. `\n` forces a break (the parser has already turned `<br>` into `\n`). Greedy fill: take whole segments while the width, without trailing spaces, is ≤ `maxWidth`. A segment wider than `maxWidth` gets its own line and sets `overflowed`.
 5. Per line: `ascent = 0.8 * size`, `descent = 0.2 * size`, line height `1.25 * size`, `baseline = lineIndex * 1.25 * size + 0.8 * size`. Height = `lines * 1.25 * size`.
-6. `rtl` is true when the first strong character is in U+0590–U+08FF; nothing is reordered.
+6. `rtl` is per paragraph: the request's direction, or for `Auto` true when the first strong character is right to left (U+0590–U+08FF and the few more ranges in `conformance/README.md`, which also lists the neutral characters skipped); nothing is reordered.
 7. Fingerprint: `merfolk-test-1`.
 
 ## 5. Adaptive layout placement
@@ -306,7 +308,7 @@ view.onStateChange = { state -> … }
 | Concern | Rule |
 |---|---|
 | Style (v1) | `MermaidStyle`: colour scheme (automatic, light, dark), font family (system by default), base font size. Source `theme:` and `look:` give an info diagnostic and are ignored in v1; source `themeVariables` and element styles (`classDef`, `style`) are honoured as the theming doc sets out. |
-| Sizing | The diagram's own size, scaled down to fit the width, never up past 1×. Scaling is a view transform, not a re-layout. Height follows from width. |
+| Sizing | The diagram's own size, scaled down to fit the width, never up past 1×, and by default never below 11 sp body text (the readable fit): a wider diagram pans sideways and the view grows taller. Pinch, double tap, drag and fling zoom and pan. Scaling, zoom and pan are a view transform, not a re-layout. Height follows from width. Rules: `kotlin/merfolk-android/README.md`, "Pan and zoom". |
 | Before layout | A **sync cache peek** draws a cached diagram on the first frame. Otherwise the view reports `merfolk.estimatedSize(source, width)` (a cheap guess from statement count) so list rows do not jump. The real size is applied once, without animation unless the host asks. |
 | States | placeholder (no source, header only, or first render pending), ready (maybe partial), failed (with the last good diagram, if any). Never blank and never a crash. The default error UI shows the source with the error line marked. |
 | Taps | `MermaidTapEvent` with element id, kind, label, click action and source range. Click actions are data. merfolk never opens a URL. |
@@ -387,4 +389,6 @@ All efforts are rough estimates for one experienced engineer, both languages tog
 - 2026-11-16T03:58-08:00 — Streaming, cancellation and the size estimate settled in Kotlin (Swift next), details in `conformance/README.md`: the session's `StreamRequest` carries the cut text's parse, so the view does not parse again; a link that swallows the newline before it makes the session hold its last render rather than draw less; a trailing `\r` is not a boundary yet; while streaming every diagnostic of the cut is held back; the direction of a stream's first render holds until the final update (in milestone 1 only a rewritten header can change it). `Control` is stable tier: a cancellation check plus a work budget in deterministic units charged at loop level in parse, plan, layout and scene; a stop is a new `MF3004` (budget) or `MF3005` (cancelled) error and is never cached. `estimatedSize` uses node and edge counts and the direction only, fitted to a width like a diagram. The corpus stage is `stream.json` with its inputs in `steps.json`, plus `estimate.json`.
 - 2026-11-16T04:28-08:00 — Streaming, cancellation and the size estimate ported to Swift; all 15 streaming fixtures pass in both languages, and work units and estimates match Kotlin to the bit on every corpus source. `Control(isCancelled:)` takes a `@Sendable` closure (views pass `{ Task.isCancelled }`). The iOS views follow the Android ones: `setSource(_:isComplete:)` and the SwiftUI `MermaidView(source, isComplete:)` go through a `MermaidStream`, one render in flight with the newest request next, a scene cache keyed by cut source, drawn direction, measurer and font size, placeholders from `estimatedSize`, and `isPartial` on the diagram. Edge label boxes are `labelFrame` on `MermaidElement` and `MermaidTapEvent` (Android: `labelBounds`), next to the existing `frame`.
 - 2026-11-19T23:36-08:00 — Owner: milestone 1 may finish on the iOS Simulator and Android emulator. The real-device check (GPU drawing, mid-range Android timing, VoiceOver and TalkBack by ear) moves to milestone 3.
+- 2026-11-21T19:06-08:00 — Text measurement gains what milestone 1 skipped, in both cores and both platform measurers: spans as UTF-16 ranges over the request's text (weight, italic, body or monospace), a base weight, a base direction with an `rtl` flag per line, and break widths on request (`reportBreaks`, with a `forced` break ending each paragraph). The size stays on the request and alignment is left out. Scene text ops carry the spans, the direction and each line's `rtl`. Label spans come from `LabelStyles` until Markdown labels are parsed. Details and the strong-character tables in `conformance/README.md`.
 - 2026-11-21T19:17-08:00 — Pele's layout core is ported to Kotlin and to Swift (milestone 2, step 2), line by line from Pele `3a2f075`, bit-identical to it on all 1,276 bake-off inputs, 15 seeds and 6,450 variants in both languages, with the same work units. Not yet used by the planner. Notes: [Kotlin](../research/2026-11-21-pele-kotlin-port.md), [Swift](../research/2026-11-21-pele-swift-port.md).
+- 2026-11-21T19:45-08:00 — Pan and zoom on Android (`MermaidZoom`, `DiagramViewport`): the readable fit is the default, so a wide chart keeps 11 sp text and pans; pinch, double tap, drag, fling, and vertical drags handed to a scrolling parent. The rules, written for the iOS views too, are in `kotlin/merfolk-android/README.md`.

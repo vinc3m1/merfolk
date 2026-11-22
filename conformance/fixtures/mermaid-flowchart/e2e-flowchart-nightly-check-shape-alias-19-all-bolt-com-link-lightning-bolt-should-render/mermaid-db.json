@@ -1,0 +1,27 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "n0",
+      "label": "bolt",
+      "labelType": "markdown",
+      "shape": "bolt"
+    },
+    {
+      "id": "n1",
+      "label": "com-link",
+      "labelType": "markdown",
+      "shape": "com-link"
+    },
+    {
+      "id": "n2",
+      "label": "lightning-bolt",
+      "labelType": "markdown",
+      "shape": "lightning-bolt"
+    }
+  ]
+}

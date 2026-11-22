@@ -1,0 +1,21 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/should-render-styled-subgraphs.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/11-should-render-styled-subgraphs.mmd (frontmatter removed)"
+  ],
+  "description": "Checks rendering of multiple subgraphs with several interconnecting edges, including edges that cross between subgraphs, plus custom fill and stroke styling on each subgraph, under the hand-drawn look.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-style",
+    "swift": "unsupported-style"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/fontawesome-icons-in-edge-labels-3.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

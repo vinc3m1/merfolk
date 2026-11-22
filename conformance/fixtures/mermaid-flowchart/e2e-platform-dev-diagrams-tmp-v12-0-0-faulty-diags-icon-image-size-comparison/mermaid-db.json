@@ -1,0 +1,676 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "case_square_48",
+      "id": "L_case_plain_48_case_square_48_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "case_plain_48",
+      "stroke": "invisible",
+      "type": "arrow_open"
+    },
+    {
+      "end": "case_circle_48",
+      "id": "L_case_square_48_case_circle_48_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "case_square_48",
+      "stroke": "invisible",
+      "type": "arrow_open"
+    },
+    {
+      "end": "case_rounded_48",
+      "id": "L_case_circle_48_case_rounded_48_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "case_circle_48",
+      "stroke": "invisible",
+      "type": "arrow_open"
+    },
+    {
+      "end": "case_image_off_48",
+      "id": "L_case_rounded_48_case_image_off_48_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "case_rounded_48",
+      "stroke": "invisible",
+      "type": "arrow_open"
+    },
+    {
+      "end": "case_image_on_48",
+      "id": "L_case_image_off_48_case_image_on_48_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "case_image_off_48",
+      "stroke": "invisible",
+      "type": "arrow_open"
+    },
+    {
+      "end": "case_square_120",
+      "id": "L_case_plain_120_case_square_120_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "case_plain_120",
+      "stroke": "invisible",
+      "type": "arrow_open"
+    },
+    {
+      "end": "case_circle_120",
+      "id": "L_case_square_120_case_circle_120_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "case_square_120",
+      "stroke": "invisible",
+      "type": "arrow_open"
+    },
+    {
+      "end": "case_rounded_120",
+      "id": "L_case_circle_120_case_rounded_120_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "case_circle_120",
+      "stroke": "invisible",
+      "type": "arrow_open"
+    },
+    {
+      "end": "case_image_off_120",
+      "id": "L_case_rounded_120_case_image_off_120_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "case_rounded_120",
+      "stroke": "invisible",
+      "type": "arrow_open"
+    },
+    {
+      "end": "case_image_on_120",
+      "id": "L_case_image_off_120_case_image_on_120_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "case_image_off_120",
+      "stroke": "invisible",
+      "type": "arrow_open"
+    },
+    {
+      "end": "case_square_240",
+      "id": "L_case_plain_240_case_square_240_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "case_plain_240",
+      "stroke": "invisible",
+      "type": "arrow_open"
+    },
+    {
+      "end": "case_circle_240",
+      "id": "L_case_square_240_case_circle_240_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "case_square_240",
+      "stroke": "invisible",
+      "type": "arrow_open"
+    },
+    {
+      "end": "case_rounded_240",
+      "id": "L_case_circle_240_case_rounded_240_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "case_circle_240",
+      "stroke": "invisible",
+      "type": "arrow_open"
+    },
+    {
+      "end": "case_image_off_240",
+      "id": "L_case_rounded_240_case_image_off_240_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "case_rounded_240",
+      "stroke": "invisible",
+      "type": "arrow_open"
+    },
+    {
+      "end": "case_image_on_240",
+      "id": "L_case_image_off_240_case_image_on_240_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "case_image_off_240",
+      "stroke": "invisible",
+      "type": "arrow_open"
+    },
+    {
+      "end": "size_120",
+      "id": "L_size_48_size_120_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "size_48",
+      "stroke": "invisible",
+      "type": "arrow_open"
+    },
+    {
+      "end": "size_240",
+      "id": "L_size_120_size_240_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "size_120",
+      "stroke": "invisible",
+      "type": "arrow_open"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "case_plain_48",
+      "labelType": "string",
+      "nodes": [
+        "plain_48"
+      ],
+      "title": "Plain icon"
+    },
+    {
+      "dir": null,
+      "id": "case_square_48",
+      "labelType": "string",
+      "nodes": [
+        "square_48"
+      ],
+      "title": "Square icon"
+    },
+    {
+      "dir": null,
+      "id": "case_circle_48",
+      "labelType": "string",
+      "nodes": [
+        "circle_48"
+      ],
+      "title": "Circle icon"
+    },
+    {
+      "dir": null,
+      "id": "case_rounded_48",
+      "labelType": "string",
+      "nodes": [
+        "rounded_48"
+      ],
+      "title": "Rounded icon"
+    },
+    {
+      "dir": null,
+      "id": "case_image_off_48",
+      "labelType": "string",
+      "nodes": [
+        "image_off_48"
+      ],
+      "title": "Image — constraint off"
+    },
+    {
+      "dir": null,
+      "id": "case_image_on_48",
+      "labelType": "string",
+      "nodes": [
+        "image_on_48"
+      ],
+      "title": "Image — constraint on"
+    },
+    {
+      "dir": "LR",
+      "id": "size_48",
+      "labelType": "string",
+      "nodes": [
+        "case_plain_48",
+        "case_square_48",
+        "case_circle_48",
+        "case_rounded_48",
+        "case_image_off_48",
+        "case_image_on_48"
+      ],
+      "title": "Requested asset size: 48 px — wrappingWidth: 120"
+    },
+    {
+      "dir": null,
+      "id": "case_plain_120",
+      "labelType": "string",
+      "nodes": [
+        "plain_120"
+      ],
+      "title": "Plain icon"
+    },
+    {
+      "dir": null,
+      "id": "case_square_120",
+      "labelType": "string",
+      "nodes": [
+        "square_120"
+      ],
+      "title": "Square icon"
+    },
+    {
+      "dir": null,
+      "id": "case_circle_120",
+      "labelType": "string",
+      "nodes": [
+        "circle_120"
+      ],
+      "title": "Circle icon"
+    },
+    {
+      "dir": null,
+      "id": "case_rounded_120",
+      "labelType": "string",
+      "nodes": [
+        "rounded_120"
+      ],
+      "title": "Rounded icon"
+    },
+    {
+      "dir": null,
+      "id": "case_image_off_120",
+      "labelType": "string",
+      "nodes": [
+        "image_off_120"
+      ],
+      "title": "Image — constraint off"
+    },
+    {
+      "dir": null,
+      "id": "case_image_on_120",
+      "labelType": "string",
+      "nodes": [
+        "image_on_120"
+      ],
+      "title": "Image — constraint on"
+    },
+    {
+      "dir": "LR",
+      "id": "size_120",
+      "labelType": "string",
+      "nodes": [
+        "case_plain_120",
+        "case_square_120",
+        "case_circle_120",
+        "case_rounded_120",
+        "case_image_off_120",
+        "case_image_on_120"
+      ],
+      "title": "Requested asset size: 120 px — wrappingWidth: 120"
+    },
+    {
+      "dir": null,
+      "id": "case_plain_240",
+      "labelType": "string",
+      "nodes": [
+        "plain_240"
+      ],
+      "title": "Plain icon"
+    },
+    {
+      "dir": null,
+      "id": "case_square_240",
+      "labelType": "string",
+      "nodes": [
+        "square_240"
+      ],
+      "title": "Square icon"
+    },
+    {
+      "dir": null,
+      "id": "case_circle_240",
+      "labelType": "string",
+      "nodes": [
+        "circle_240"
+      ],
+      "title": "Circle icon"
+    },
+    {
+      "dir": null,
+      "id": "case_rounded_240",
+      "labelType": "string",
+      "nodes": [
+        "rounded_240"
+      ],
+      "title": "Rounded icon"
+    },
+    {
+      "dir": null,
+      "id": "case_image_off_240",
+      "labelType": "string",
+      "nodes": [
+        "image_off_240"
+      ],
+      "title": "Image — constraint off"
+    },
+    {
+      "dir": null,
+      "id": "case_image_on_240",
+      "labelType": "string",
+      "nodes": [
+        "image_on_240"
+      ],
+      "title": "Image — constraint on"
+    },
+    {
+      "dir": "LR",
+      "id": "size_240",
+      "labelType": "string",
+      "nodes": [
+        "case_plain_240",
+        "case_square_240",
+        "case_circle_240",
+        "case_rounded_240",
+        "case_image_off_240",
+        "case_image_on_240"
+      ],
+      "title": "Requested asset size: 240 px — wrappingWidth: 120"
+    }
+  ],
+  "vertices": [
+    {
+      "assetHeight": 48,
+      "icon": "fa:cloud",
+      "id": "plain_48",
+      "label": "Let me think...<br/>Do I want something for work,<br/>something to spend every free second with,<br/>or something to get around?",
+      "labelType": "markdown",
+      "shape": null
+    },
+    {
+      "assetHeight": 48,
+      "form": "square",
+      "icon": "fa:cloud",
+      "id": "square_48",
+      "label": "Let me think...<br/>Do I want something for work,<br/>something to spend every free second with,<br/>or something to get around?",
+      "labelType": "markdown",
+      "shape": null
+    },
+    {
+      "assetHeight": 48,
+      "form": "circle",
+      "icon": "fa:cloud",
+      "id": "circle_48",
+      "label": "Let me think...<br/>Do I want something for work,<br/>something to spend every free second with,<br/>or something to get around?",
+      "labelType": "markdown",
+      "shape": null
+    },
+    {
+      "assetHeight": 48,
+      "form": "rounded",
+      "icon": "fa:cloud",
+      "id": "rounded_48",
+      "label": "Let me think...<br/>Do I want something for work,<br/>something to spend every free second with,<br/>or something to get around?",
+      "labelType": "markdown",
+      "shape": null
+    },
+    {
+      "assetHeight": 48,
+      "assetWidth": 48,
+      "constraint": "off",
+      "id": "image_off_48",
+      "img": "/dev-diagrams/tmp-v12.0.0-faulty-diags/wrapping-audit-image.svg",
+      "label": "Let me think...<br/>Do I want something for work,<br/>something to spend every free second with,<br/>or something to get around?",
+      "labelType": "markdown",
+      "shape": null
+    },
+    {
+      "assetHeight": 48,
+      "assetWidth": 48,
+      "constraint": "on",
+      "id": "image_on_48",
+      "img": "/dev-diagrams/tmp-v12.0.0-faulty-diags/wrapping-audit-image.svg",
+      "label": "Let me think...<br/>Do I want something for work,<br/>something to spend every free second with,<br/>or something to get around?",
+      "labelType": "markdown",
+      "shape": null
+    },
+    {
+      "id": "case_plain_48",
+      "label": "case_plain_48",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "case_square_48",
+      "label": "case_square_48",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "case_circle_48",
+      "label": "case_circle_48",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "case_rounded_48",
+      "label": "case_rounded_48",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "case_image_off_48",
+      "label": "case_image_off_48",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "case_image_on_48",
+      "label": "case_image_on_48",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "assetHeight": 120,
+      "icon": "fa:cloud",
+      "id": "plain_120",
+      "label": "Let me think...<br/>Do I want something for work,<br/>something to spend every free second with,<br/>or something to get around?",
+      "labelType": "markdown",
+      "shape": null
+    },
+    {
+      "assetHeight": 120,
+      "form": "square",
+      "icon": "fa:cloud",
+      "id": "square_120",
+      "label": "Let me think...<br/>Do I want something for work,<br/>something to spend every free second with,<br/>or something to get around?",
+      "labelType": "markdown",
+      "shape": null
+    },
+    {
+      "assetHeight": 120,
+      "form": "circle",
+      "icon": "fa:cloud",
+      "id": "circle_120",
+      "label": "Let me think...<br/>Do I want something for work,<br/>something to spend every free second with,<br/>or something to get around?",
+      "labelType": "markdown",
+      "shape": null
+    },
+    {
+      "assetHeight": 120,
+      "form": "rounded",
+      "icon": "fa:cloud",
+      "id": "rounded_120",
+      "label": "Let me think...<br/>Do I want something for work,<br/>something to spend every free second with,<br/>or something to get around?",
+      "labelType": "markdown",
+      "shape": null
+    },
+    {
+      "assetHeight": 120,
+      "assetWidth": 120,
+      "constraint": "off",
+      "id": "image_off_120",
+      "img": "/dev-diagrams/tmp-v12.0.0-faulty-diags/wrapping-audit-image.svg",
+      "label": "Let me think...<br/>Do I want something for work,<br/>something to spend every free second with,<br/>or something to get around?",
+      "labelType": "markdown",
+      "shape": null
+    },
+    {
+      "assetHeight": 120,
+      "assetWidth": 120,
+      "constraint": "on",
+      "id": "image_on_120",
+      "img": "/dev-diagrams/tmp-v12.0.0-faulty-diags/wrapping-audit-image.svg",
+      "label": "Let me think...<br/>Do I want something for work,<br/>something to spend every free second with,<br/>or something to get around?",
+      "labelType": "markdown",
+      "shape": null
+    },
+    {
+      "id": "case_plain_120",
+      "label": "case_plain_120",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "case_square_120",
+      "label": "case_square_120",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "case_circle_120",
+      "label": "case_circle_120",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "case_rounded_120",
+      "label": "case_rounded_120",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "case_image_off_120",
+      "label": "case_image_off_120",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "case_image_on_120",
+      "label": "case_image_on_120",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "assetHeight": 240,
+      "icon": "fa:cloud",
+      "id": "plain_240",
+      "label": "Let me think...<br/>Do I want something for work,<br/>something to spend every free second with,<br/>or something to get around?",
+      "labelType": "markdown",
+      "shape": null
+    },
+    {
+      "assetHeight": 240,
+      "form": "square",
+      "icon": "fa:cloud",
+      "id": "square_240",
+      "label": "Let me think...<br/>Do I want something for work,<br/>something to spend every free second with,<br/>or something to get around?",
+      "labelType": "markdown",
+      "shape": null
+    },
+    {
+      "assetHeight": 240,
+      "form": "circle",
+      "icon": "fa:cloud",
+      "id": "circle_240",
+      "label": "Let me think...<br/>Do I want something for work,<br/>something to spend every free second with,<br/>or something to get around?",
+      "labelType": "markdown",
+      "shape": null
+    },
+    {
+      "assetHeight": 240,
+      "form": "rounded",
+      "icon": "fa:cloud",
+      "id": "rounded_240",
+      "label": "Let me think...<br/>Do I want something for work,<br/>something to spend every free second with,<br/>or something to get around?",
+      "labelType": "markdown",
+      "shape": null
+    },
+    {
+      "assetHeight": 240,
+      "assetWidth": 240,
+      "constraint": "off",
+      "id": "image_off_240",
+      "img": "/dev-diagrams/tmp-v12.0.0-faulty-diags/wrapping-audit-image.svg",
+      "label": "Let me think...<br/>Do I want something for work,<br/>something to spend every free second with,<br/>or something to get around?",
+      "labelType": "markdown",
+      "shape": null
+    },
+    {
+      "assetHeight": 240,
+      "assetWidth": 240,
+      "constraint": "on",
+      "id": "image_on_240",
+      "img": "/dev-diagrams/tmp-v12.0.0-faulty-diags/wrapping-audit-image.svg",
+      "label": "Let me think...<br/>Do I want something for work,<br/>something to spend every free second with,<br/>or something to get around?",
+      "labelType": "markdown",
+      "shape": null
+    },
+    {
+      "id": "case_plain_240",
+      "label": "case_plain_240",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "case_square_240",
+      "label": "case_square_240",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "case_circle_240",
+      "label": "case_circle_240",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "case_rounded_240",
+      "label": "case_rounded_240",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "case_image_off_240",
+      "label": "case_image_off_240",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "case_image_on_240",
+      "label": "case_image_on_240",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "size_48",
+      "label": "size_48",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "size_120",
+      "label": "size_120",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "size_240",
+      "label": "size_240",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

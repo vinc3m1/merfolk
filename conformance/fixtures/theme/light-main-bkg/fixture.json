@@ -1,0 +1,8 @@
+{
+  "description": "mainBkg is the node fill, and seeds the surface colours (hue 180, saturation -15).",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk; theme.json tokens recorded from Mermaid 12.2.0 (redux-color / redux-dark-color), colours as CSS reads them",
+  "stages": [
+    "theme"
+  ]
+}

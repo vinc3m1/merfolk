@@ -1,0 +1,199 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "c1",
+      "id": "L_ct_c1_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "ct",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "c2",
+      "id": "L_c1_c2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "c1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "c3",
+      "id": "L_c2_c3_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "c2",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "cb",
+      "id": "L_c3_cb_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "c3",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "d1",
+      "id": "L_dt_d1_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "dt",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "d2",
+      "id": "L_d1_d2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "d1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "d3",
+      "id": "L_d2_d3_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "d2",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "db",
+      "id": "L_d3_db_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "d3",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "doubles",
+      "id": "L_circles_doubles_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "circles",
+      "stroke": "invisible",
+      "type": "arrow_open"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": "TB",
+      "id": "circles",
+      "labelType": "string",
+      "nodes": [
+        "cb",
+        "c3",
+        "c2",
+        "c1",
+        "ct"
+      ],
+      "title": "circle"
+    },
+    {
+      "dir": "TB",
+      "id": "doubles",
+      "labelType": "string",
+      "nodes": [
+        "db",
+        "d3",
+        "d2",
+        "d1",
+        "dt"
+      ],
+      "title": "dbl-circ"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "ct",
+      "label": "Start",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "c1",
+      "label": "a",
+      "labelType": "text",
+      "shape": "circle"
+    },
+    {
+      "id": "c2",
+      "label": "Circle",
+      "labelType": "text",
+      "shape": "circle"
+    },
+    {
+      "id": "c3",
+      "label": "A considerably longer circle label that wraps",
+      "labelType": "text",
+      "shape": "circle"
+    },
+    {
+      "id": "cb",
+      "label": "End",
+      "labelType": "text",
+      "shape": "round"
+    },
+    {
+      "id": "dt",
+      "label": "Start",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "d1",
+      "label": "a",
+      "labelType": "text",
+      "shape": "doublecircle"
+    },
+    {
+      "id": "d2",
+      "label": "Circle",
+      "labelType": "text",
+      "shape": "doublecircle"
+    },
+    {
+      "id": "d3",
+      "label": "A considerably longer circle label that wraps",
+      "labelType": "text",
+      "shape": "doublecircle"
+    },
+    {
+      "id": "db",
+      "label": "End",
+      "labelType": "text",
+      "shape": "round"
+    },
+    {
+      "id": "circles",
+      "label": "circles",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "doubles",
+      "label": "doubles",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

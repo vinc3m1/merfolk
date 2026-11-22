@@ -1,0 +1,11 @@
+{
+  "host": {},
+  "scheme": "light",
+  "source": {
+    "edgeLabelBackground": "hsl(10, 20, 30)",
+    "lineColor": "#12345",
+    "mainBkg": "rgb(1, 2)",
+    "nodeBorder": "",
+    "primaryColor": "notacolor"
+  }
+}

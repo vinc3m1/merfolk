@@ -1,0 +1,196 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "n11",
+      "id": "L_n00_n11_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n00",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n22",
+      "id": "L_n00_n22_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n00",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n33",
+      "id": "L_n00_n33_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n00",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n44",
+      "id": "L_n00_n44_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n00",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n55",
+      "id": "L_n00_n55_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n00",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n22",
+      "id": "L_n11_n22_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n11",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n33",
+      "id": "L_n11_n33_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n11",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n44",
+      "id": "L_n11_n44_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n11",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n55",
+      "id": "L_n11_n55_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n11",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n33",
+      "id": "L_n22_n33_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n22",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n44",
+      "id": "L_n22_n44_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n22",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n55",
+      "id": "L_n22_n55_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n22",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n44",
+      "id": "L_n33_n44_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n33",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n55",
+      "id": "L_n33_n55_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n33",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n55",
+      "id": "L_n44_n55_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n44",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "n00",
+      "label": "This is a label for lined-document shape",
+      "labelType": "markdown",
+      "shape": "lined-document"
+    },
+    {
+      "id": "n11",
+      "label": "This is a label for tagged-document shape",
+      "labelType": "markdown",
+      "shape": "tagged-document"
+    },
+    {
+      "id": "n22",
+      "label": "This is a label for brace-l shape",
+      "labelType": "markdown",
+      "shape": "brace-l"
+    },
+    {
+      "id": "n33",
+      "label": "This is a label for comment shape",
+      "labelType": "markdown",
+      "shape": "comment"
+    },
+    {
+      "id": "n44",
+      "label": "This is a label for braces shape",
+      "labelType": "markdown",
+      "shape": "braces"
+    },
+    {
+      "id": "n55",
+      "label": "This is a label for brace-r shape",
+      "labelType": "markdown",
+      "shape": "brace-r"
+    }
+  ]
+}

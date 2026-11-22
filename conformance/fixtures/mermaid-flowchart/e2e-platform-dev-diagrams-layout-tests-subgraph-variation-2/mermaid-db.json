@@ -1,0 +1,79 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "two",
+      "id": "L_three_two_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "three",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "c2",
+      "id": "L_two_c2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "two",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "two",
+      "labelType": "text",
+      "nodes": [
+        "b1"
+      ],
+      "title": "two"
+    },
+    {
+      "dir": null,
+      "id": "three",
+      "labelType": "text",
+      "nodes": [
+        "c2"
+      ],
+      "title": "three"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "b1",
+      "label": "b1",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "c2",
+      "label": "c2",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "three",
+      "label": "three",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "two",
+      "label": "two",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "note",
+      "label": "There are two links in this diagram",
+      "labelType": "text",
+      "shape": "square"
+    }
+  ]
+}

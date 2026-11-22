@@ -1,0 +1,109 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "D",
+      "id": "L_C_D_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "F",
+      "id": "L_D_F_0",
+      "label": "Yes",
+      "labelType": "text",
+      "length": 1,
+      "start": "D",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "I",
+      "id": "L_F_I_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "F",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "J",
+      "id": "L_I_J_0",
+      "label": "No",
+      "labelType": "text",
+      "length": 1,
+      "start": "I",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "K",
+      "id": "L_I_K_0",
+      "label": "Yes",
+      "labelType": "text",
+      "length": 1,
+      "start": "I",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "subGraph0",
+      "labelType": "text",
+      "nodes": [
+        "I",
+        "F",
+        "J",
+        "K"
+      ],
+      "title": "Deploy Pipeline"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "C",
+      "label": "C",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "D",
+      "label": "Tests Passed?",
+      "labelType": "text",
+      "shape": "diamond"
+    },
+    {
+      "id": "F",
+      "label": "Build Docker Image",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "I",
+      "label": "I",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "J",
+      "label": "Rollback & Alert",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "K",
+      "label": "Deploy to Production",
+      "labelType": "text",
+      "shape": "square"
+    }
+  ]
+}

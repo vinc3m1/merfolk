@@ -1,0 +1,18 @@
+{
+  "host": {},
+  "scheme": "light",
+  "source": {
+    "background": "#fcfcfd",
+    "clusterBkg": "#f8fafc",
+    "clusterBorder": "#cbd5e1",
+    "edgeLabelBackground": "#ffffff",
+    "lineColor": "#64748b",
+    "mainBkg": "#eef2ff",
+    "nodeBorder": "#4338ca",
+    "primaryBorderColor": "#3730a3",
+    "primaryColor": "#4f46e5",
+    "primaryTextColor": "#ffffff",
+    "secondaryColor": "#e0e7ff",
+    "tertiaryColor": "#f1f5f9"
+  }
+}

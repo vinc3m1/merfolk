@@ -1,0 +1,122 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "USCompany",
+      "id": "L_Customer_USCompany_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "Customer",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "HongKongCompany",
+      "id": "L_USCompany_HongKongCompany_0",
+      "label": "fdhdfjkfdkjdjd",
+      "labelType": "text",
+      "length": 1,
+      "start": "USCompany",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "Expenses",
+      "id": "L_USCompany_Expenses_0",
+      "label": "&",
+      "labelType": "text",
+      "length": 1,
+      "start": "USCompany",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "USCompany",
+      "id": "L_HongKongCompany_USCompany_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "HongKongCompany",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "ExpensesHK",
+      "id": "L_HongKongCompany_ExpensesHK_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "HongKongCompany",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "Wages",
+      "id": "L_HongKongCompany_Wages_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "HongKongCompany",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "Incomehk",
+      "id": "L_HongKongCompany_Incomehk_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "HongKongCompany",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "Customer",
+      "label": "Customer",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "USCompany",
+      "label": "USCompany",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "HongKongCompany",
+      "label": "HongKongCompany",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "Expenses",
+      "label": "Expenses",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "ExpensesHK",
+      "label": "ExpensesHK",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "Wages",
+      "label": "HK",
+      "labelType": "text",
+      "shape": "round"
+    },
+    {
+      "id": "Incomehk",
+      "label": "Incomehk",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

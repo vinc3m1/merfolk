@@ -1,0 +1,9 @@
+{
+  "description": "A request of weight 600 or more is bold: each scalar's units times 11, integer-divided by 10.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "measure"
+  ]
+}

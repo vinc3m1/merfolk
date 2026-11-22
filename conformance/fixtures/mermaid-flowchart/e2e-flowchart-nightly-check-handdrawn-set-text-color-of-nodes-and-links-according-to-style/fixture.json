@@ -1,0 +1,22 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/set-text-color-of-nodes-and-links-according-to-styles-when-html-labels-are-enabled.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/26-set-text-color-of-nodes-and-links-according-to-styles-when-html-labels-are-enabled.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/27-set-text-color-of-nodes-and-links-according-to-styles-when-html-labels-are-disabled.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies that per-node and per-link color styling set via style and linkStyle directives is applied correctly to node text and edges across several node shapes, with HTML labels disabled, under the hand-drawn look.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-shape",
+    "swift": "unsupported-shape"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/set-text-color-of-nodes-and-links-according-to-styles-when-html-labels-are-disabled.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

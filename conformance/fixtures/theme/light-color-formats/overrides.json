@@ -1,0 +1,18 @@
+{
+  "host": {},
+  "scheme": "light",
+  "source": {
+    "background": "hsl(200grad, 50%, 50%)",
+    "cScale0": "RebeccaPurple",
+    "cScale1": "rgb(50%, 25%, 100%)",
+    "cScale2": "  #abc  ",
+    "cScale3": "rgba(255, 0, 0, 50%)",
+    "cScale4": "hsla(120, 100%, 25%, 25%)",
+    "cScale5": "rgb(+1, 2, 3)",
+    "cScale6": "rgba(12.5, 300, -4, 1.5)",
+    "noteBkgColor": "#ABCD",
+    "primaryColor": "hsl(0.5turn, 50%, 50%)",
+    "secondaryColor": "HSL(120DEG 50% 50% / 0.5)",
+    "tertiaryColor": "hsl(3.14rad, 60%, 40%)"
+  }
+}

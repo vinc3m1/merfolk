@@ -1,0 +1,32 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "A",
+      "id": "L_constructor_A_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "constructor",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "constructor",
+      "label": "constructor",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "A",
+      "label": "A",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/with-styling-and-classes.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies the ':::className' inline class-shorthand syntax combined with a markdown-formatted node label, alongside classDef and per-node style directives, with htmlLabels enabled.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-directive",
+    "swift": "unsupported-directive"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/with-styling-and-classes.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

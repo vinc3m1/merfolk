@@ -1,0 +1,33 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "n0",
+      "label": "docs",
+      "labelType": "markdown",
+      "shape": "docs"
+    },
+    {
+      "id": "n1",
+      "label": "documents",
+      "labelType": "markdown",
+      "shape": "documents"
+    },
+    {
+      "id": "n2",
+      "label": "st-doc",
+      "labelType": "markdown",
+      "shape": "st-doc"
+    },
+    {
+      "id": "n3",
+      "label": "stacked-document",
+      "labelType": "markdown",
+      "shape": "stacked-document"
+    }
+  ]
+}

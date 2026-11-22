@@ -4,6 +4,8 @@ import com.makeramen.merfolk.core.Diagnostic
 import com.makeramen.merfolk.core.EdgeHead
 import com.makeramen.merfolk.core.EdgeStroke
 import com.makeramen.merfolk.core.FlowchartModel
+import com.makeramen.merfolk.core.FontRole
+import com.makeramen.merfolk.core.LabelStyles
 import com.makeramen.merfolk.core.Limits
 import com.makeramen.merfolk.core.Merfolk
 import com.makeramen.merfolk.core.NodeShape
@@ -20,8 +22,13 @@ import com.makeramen.merfolk.core.StreamStep
 import com.makeramen.merfolk.core.StreamingSession
 import com.makeramen.merfolk.core.TestTextMeasurer
 import com.makeramen.merfolk.core.TextMeasurement
+import com.makeramen.merfolk.core.TextDirection
 import com.makeramen.merfolk.core.TextRequest
+import com.makeramen.merfolk.core.TextSpan
+import com.makeramen.merfolk.core.TextStyle
 import com.makeramen.merfolk.core.Theme
+import com.makeramen.merfolk.core.ThemeOverride
+import com.makeramen.merfolk.core.ThemeResolver
 import java.io.File
 import kotlin.math.abs
 
@@ -46,11 +53,13 @@ internal object Fixtures {
         "sceneDiagnostics" to 0L,
         "stream" to 0L,
         "estimate" to GEOMETRY_TOLERANCE,
+        "theme" to 0L,
     )
 
     /**
      * [mermaid] is Mermaid 12.2.0's verdict on `source.mmd` ("accept" or "reject"); [mermaidException]
-     * explains why strict mode disagrees with it on purpose.
+     * explains why strict mode disagrees with it on purpose. [pendingReason] is, per language in
+     * [pendingIn], why a pending `mermaidDb` fixture fails there (one of [MermaidOracle.CATEGORIES]).
      */
     class Fixture(
         val name: String,
@@ -60,6 +69,7 @@ internal object Fixtures {
         val mermaid: String?,
         val mermaidException: String?,
         val limits: Limits,
+        val pendingReason: Map<String, String>,
     )
 
     enum class Outcome { PASSED, FAILED, PENDING, PENDING_BUT_PASSED }
@@ -97,12 +107,37 @@ internal object Fixtures {
         if (mermaid != null && mermaid != "accept" && mermaid != "reject") throw JsonException("mermaid must be \"accept\" or \"reject\"")
         if (mermaid == null && "diagnostics" in stages) throw JsonException("fixtures with a diagnostics stage need \"mermaid\"")
         val mermaidException = optionalString(meta, "mermaidException")
-        return Fixture(name, dir, stages, pendingIn, mermaid, mermaidException, readLimits(meta.members["limits"]))
+        if (mermaid == null && MermaidOracle.STAGE in stages) throw JsonException("fixtures with a ${MermaidOracle.STAGE} stage need \"mermaid\"")
+        val pendingReason = readPendingReason(meta.members["pendingReason"], pendingIn)
+        if (MermaidOracle.STAGE in stages) {
+            for (language in pendingIn) {
+                if (language !in pendingReason) throw JsonException("pendingIn $language without pendingReason.$language")
+            }
+        }
+        return Fixture(name, dir, stages, pendingIn, mermaid, mermaidException, readLimits(meta.members["limits"]), pendingReason)
     }
 
     private fun optionalString(meta: JsonObject, key: String): String? {
         val value = meta.members[key] ?: return null
         return (value as? JsonString)?.value ?: throw JsonException("$key must be a string")
+    }
+
+    /** `"pendingReason": {"kotlin": "unsupported-edge"}`: a category for some of the languages in [pendingIn]. */
+    private fun readPendingReason(value: JsonValue?, pendingIn: List<String>): Map<String, String> {
+        if (value == null) return emptyMap()
+        val obj = value as? JsonObject ?: throw JsonException("pendingReason must be an object")
+        for (key in obj.members.keys) {
+            if (key !in LANGUAGES) throw JsonException("unknown language in pendingReason: $key")
+        }
+        val reasons = LinkedHashMap<String, String>()
+        for (language in LANGUAGES) {
+            val v = obj.members[language] ?: continue
+            val reason = (v as? JsonString)?.value ?: throw JsonException("pendingReason.$language must be a string")
+            if (reason !in MermaidOracle.CATEGORIES) throw JsonException("unknown pendingReason.$language: $reason")
+            if (language !in pendingIn) throw JsonException("pendingReason.$language without pendingIn $language")
+            reasons[language] = reason
+        }
+        return reasons
     }
 
     private val LIMIT_KEYS = listOf("maxSourceLength", "maxNodes", "maxEdges", "maxSubgraphDepth", "maxSubgraphs")
@@ -161,6 +196,14 @@ internal object Fixtures {
 
     /** Runs [stage] and compares it with `<stage>.json`. `maxDiff[0]` keeps the largest decimal difference seen. */
     fun runStage(fixture: Fixture, stage: String, maxDiff: LongArray): StageResult {
+        // Compared with Mermaid's recorded database, not with an expected file of its own: never regenerated.
+        if (stage == MermaidOracle.STAGE) {
+            return try {
+                StageResult(null, MermaidOracle.evaluate(fixture).problems)
+            } catch (e: Exception) {
+                StageResult(null, listOf("stage '$stage' threw: $e"))
+            }
+        }
         val tolerance = STAGE_TOLERANCE[stage] ?: return StageResult(null, listOf("stage '$stage' is not supported in $LANGUAGE yet"))
         val actual = try {
             produce(fixture, stage)
@@ -200,6 +243,7 @@ internal object Fixtures {
         "sceneDiagnostics" -> sceneDiagnosticsJson(fixture)
         "stream" -> streamJson(fixture)
         "estimate" -> estimateJson(fixture)
+        "theme" -> themeJson(fixture)
         else -> throw IllegalStateException("unsupported stage $stage")
     }
 
@@ -231,6 +275,40 @@ internal object Fixtures {
                 )
             },
         )
+    }
+
+    /**
+     * `theme.json`: `ThemeResolver.resolve` of `overrides.json` (`{"scheme": "light"|"dark", "host":
+     * {name: colour}, "source": {name: colour}}`, the objects optional), each object's names in
+     * UTF-16 order: every resolved token as `#rrggbbaa`, and the diagnostics.
+     */
+    private fun themeJson(fixture: Fixture): JsonValue {
+        val json = Json.parse(File(fixture.dir, "overrides.json").readText(Charsets.UTF_8)) as? JsonObject
+            ?: throw JsonException("overrides.json is not an object")
+        for (key in json.members.keys) {
+            if (key != "scheme" && key != "host" && key != "source") throw JsonException("overrides.json: unknown key $key")
+        }
+        val dark = when ((json.members["scheme"] as? JsonString)?.value) {
+            "light" -> false
+            "dark" -> true
+            else -> throw JsonException("overrides.json: scheme must be \"light\" or \"dark\"")
+        }
+        val resolved = ThemeResolver.resolve(dark, themeOverrides(json, "host"), themeOverrides(json, "source"))
+        val tokens = LinkedHashMap<String, JsonValue>()
+        for (entry in resolved.entries) {
+            if (tokens.containsKey(entry.name)) throw IllegalStateException("token ${entry.name} resolved twice")
+            tokens[entry.name] = JsonString(entry.color.hex())
+        }
+        return JsonObject(mapOf("tokens" to JsonObject(tokens), "diagnostics" to diagnosticsJson(resolved.diagnostics)))
+    }
+
+    private fun themeOverrides(json: JsonObject, key: String): List<ThemeOverride> {
+        val value = json.members[key] ?: return emptyList()
+        val obj = value as? JsonObject ?: throw JsonException("overrides.json: $key must be an object")
+        return obj.members.keys.sorted().map { name ->
+            val colour = (obj.members[name] as? JsonString)?.value ?: throw JsonException("overrides.json: $key.$name must be a string")
+            ThemeOverride(name, colour)
+        }
     }
 
     /** One `update(source, isFinal)` call of a stream fixture. */
@@ -334,8 +412,24 @@ internal object Fixtures {
     fun plan(fixture: Fixture): PlannedLayout {
         val model = parseSource(fixture).lenient.model as? FlowchartModel
             ?: throw IllegalStateException("source.mmd has no flowchart model")
-        val outcome = Planner(Theme.NEO_LITE).run(model, TestTextMeasurer())
+        val outcome = Planner(Theme.NEO_LITE).run(model, TestTextMeasurer(), styles = readStyles(fixture))
         return outcome.planned ?: throw IllegalStateException("layout failed: ${outcome.error}")
+    }
+
+    /** `styles.json`, if the fixture has one: `{"nodes": [[span, ...], ...], "edges": [...]}`, by model index. */
+    private fun readStyles(fixture: Fixture): LabelStyles {
+        val file = File(fixture.dir, "styles.json")
+        if (!file.isFile) return LabelStyles.NONE
+        val json = Json.parse(file.readText(Charsets.UTF_8)) as? JsonObject ?: throw JsonException("styles.json is not an object")
+        for (key in json.members.keys) {
+            if (key != "nodes" && key != "edges") throw JsonException("styles.json: unknown key $key")
+        }
+        fun lists(key: String): List<List<TextSpan>> {
+            val value = json.members[key] ?: return emptyList()
+            val array = value as? JsonArray ?: throw JsonException("styles.json: $key must be an array")
+            return array.items.map { readSpans(it, "styles.json $key") }
+        }
+        return LabelStyles(lists("nodes"), lists("edges"))
     }
 
     fun rangeJson(r: SourceRange): JsonValue = JsonObject(
@@ -462,6 +556,9 @@ internal object Fixtures {
 
     private fun readRequest(file: File): TextRequest {
         val json = Json.parse(file.readText(Charsets.UTF_8)) as? JsonObject ?: throw JsonException("request.json is not an object")
+        for (key in json.members.keys) {
+            if (key !in REQUEST_KEYS) throw JsonException("request.json: unknown key $key")
+        }
         val text = (json.members["text"] as? JsonString)?.value ?: throw JsonException("request.json: text must be a string")
         val size = (json.members["size"] as? JsonNumber)?.token?.toDouble() ?: throw JsonException("request.json: size must be a number")
         val maxWidth = when (val value = json.members["maxWidth"]) {
@@ -469,30 +566,95 @@ internal object Fixtures {
             is JsonNumber -> value.token.toDouble()
             else -> throw JsonException("request.json: maxWidth must be a number or null")
         }
-        return TextRequest(text, size, maxWidth)
+        val weight = optionalInt(json, "weight", 400, "request.json")
+        val spans = readSpans(json.members["spans"], "request.json")
+        val direction = when (val value = json.members["direction"]) {
+            null, JsonString("auto") -> TextDirection.AUTO
+            JsonString("ltr") -> TextDirection.LTR
+            JsonString("rtl") -> TextDirection.RTL
+            else -> throw JsonException("request.json: direction must be \"auto\", \"ltr\" or \"rtl\"")
+        }
+        val breaks = when (val value = json.members["breaks"]) {
+            null -> false
+            is JsonBool -> value.value
+            else -> throw JsonException("request.json: breaks must be a boolean")
+        }
+        return TextRequest(text, size, maxWidth, weight, spans, direction, breaks)
     }
 
-    fun measurementJson(m: TextMeasurement): JsonValue = JsonObject(
-        mapOf(
-            "width" to Json.decimal(m.width),
-            "height" to Json.decimal(m.height),
-            "overflowed" to JsonBool(m.overflowed),
-            "lines" to JsonArray(
-                m.lines.map { line ->
+    private val REQUEST_KEYS = setOf("text", "size", "maxWidth", "weight", "spans", "direction", "breaks")
+    private val SPAN_KEYS = setOf("start", "end", "weight", "italic", "role")
+
+    /** A list of spans, each `{"start", "end", "weight", "italic", "role"}`; the last three default to 400, false and "body". */
+    fun readSpans(value: JsonValue?, where: String): List<TextSpan> {
+        if (value == null) return emptyList()
+        val array = value as? JsonArray ?: throw JsonException("$where: spans must be an array")
+        return array.items.map { item ->
+            val obj = item as? JsonObject ?: throw JsonException("$where: a span must be an object")
+            for (key in obj.members.keys) {
+                if (key !in SPAN_KEYS) throw JsonException("$where: unknown span key $key")
+            }
+            val start = (obj.members["start"] as? JsonNumber)?.token?.toIntOrNull() ?: throw JsonException("$where: span start must be an integer")
+            val end = (obj.members["end"] as? JsonNumber)?.token?.toIntOrNull() ?: throw JsonException("$where: span end must be an integer")
+            val weight = optionalInt(obj, "weight", 400, where)
+            val italic = when (val v = obj.members["italic"]) {
+                null -> false
+                is JsonBool -> v.value
+                else -> throw JsonException("$where: span italic must be a boolean")
+            }
+            val role = when (obj.members["role"]) {
+                null, JsonString("body") -> FontRole.BODY
+                JsonString("monospace") -> FontRole.MONOSPACE
+                else -> throw JsonException("$where: span role must be \"body\" or \"monospace\"")
+            }
+            TextSpan(start, end, TextStyle(weight, italic, role))
+        }
+    }
+
+    private fun optionalInt(obj: JsonObject, key: String, default: Int, where: String): Int {
+        val v = obj.members[key] ?: return default
+        return (v as? JsonNumber)?.token?.toIntOrNull() ?: throw JsonException("$where: $key must be an integer")
+    }
+
+    /**
+     * A measurement. A line's `rtl` is written only when true, and `breaks` only when the request
+     * asked for them, so files from before these existed stay as they were.
+     */
+    fun measurementJson(m: TextMeasurement): JsonValue {
+        val members = LinkedHashMap<String, JsonValue>()
+        members["width"] = Json.decimal(m.width)
+        members["height"] = Json.decimal(m.height)
+        members["overflowed"] = JsonBool(m.overflowed)
+        members["lines"] = JsonArray(
+            m.lines.map { line ->
+                val l = LinkedHashMap<String, JsonValue>()
+                l["start"] = Json.integer(line.start)
+                l["end"] = Json.integer(line.end)
+                l["width"] = Json.decimal(line.width)
+                l["ascent"] = Json.decimal(line.ascent)
+                l["descent"] = Json.decimal(line.descent)
+                l["baseline"] = Json.decimal(line.baseline)
+                if (line.rtl) l["rtl"] = JsonBool(true)
+                JsonObject(l)
+            },
+        )
+        val breaks = m.breaks
+        if (breaks != null) {
+            members["breaks"] = JsonArray(
+                breaks.map { b ->
                     JsonObject(
                         mapOf(
-                            "start" to Json.integer(line.start),
-                            "end" to Json.integer(line.end),
-                            "width" to Json.decimal(line.width),
-                            "ascent" to Json.decimal(line.ascent),
-                            "descent" to Json.decimal(line.descent),
-                            "baseline" to Json.decimal(line.baseline),
+                            "offset" to Json.integer(b.offset),
+                            "widthBefore" to Json.decimal(b.widthBefore),
+                            "trailingSpace" to Json.decimal(b.trailingSpace),
+                            "forced" to JsonBool(b.forced),
                         ),
                     )
                 },
-            ),
-        ),
-    )
+            )
+        }
+        return JsonObject(members)
+    }
 
     /**
      * Compares [expected] with [actual]. Integers (no `.` or exponent) must match exactly; decimals must

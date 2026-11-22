@@ -1,0 +1,27 @@
+{
+  "classDefs": [
+    {
+      "id": "exClass",
+      "styles": [
+        "background:#bbb",
+        "border:1px solid red"
+      ],
+      "textStyles": []
+    }
+  ],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "classes": [
+        "exClass"
+      ],
+      "id": "b",
+      "label": "test",
+      "labelType": "text",
+      "shape": "square"
+    }
+  ]
+}

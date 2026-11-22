@@ -1,0 +1,112 @@
+{
+  "classDefs": [
+    {
+      "id": "Test",
+      "styles": [
+        "fill:#F84E68",
+        "stroke:#333",
+        "color:white"
+      ],
+      "textStyles": [
+        "color:white"
+      ]
+    },
+    {
+      "id": "TestSub",
+      "styles": [
+        "fill:green"
+      ],
+      "textStyles": []
+    }
+  ],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "D",
+      "id": "L_A_D_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "thick",
+      "style": [
+        "color:orange",
+        " stroke: orange",
+        "fill:none"
+      ],
+      "type": "arrow_point"
+    },
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "Get money",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "style": [
+        "color:orange",
+        " stroke: orange",
+        "fill:none"
+      ],
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_A_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "thick",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "classes": [
+        "Test",
+        "TestSub"
+      ],
+      "dir": null,
+      "id": "T",
+      "labelType": "string",
+      "nodes": [
+        "A",
+        "B",
+        "C"
+      ],
+      "title": "Test"
+    }
+  ],
+  "vertices": [
+    {
+      "classes": [
+        "Test"
+      ],
+      "id": "A",
+      "label": "Christmas",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "D",
+      "label": "D",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "B",
+      "label": "Go shopping",
+      "labelType": "text",
+      "shape": "round"
+    },
+    {
+      "id": "C",
+      "label": "C",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

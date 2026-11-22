@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/57-x-handle-nested-subgraphs-with-outgoing-links-5.mmd (frontmatter removed)"
+  ],
+  "description": "Documents a known dagre layout quirk (flagged by an inline source comment): reordering the labeled edge that crosses into another subgraph relative to its sibling edges changes the resulting layout, illustrating edge-order sensitivity for nested subgraph connections.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/57-x-handle-nested-subgraphs-with-outgoing-links-5.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

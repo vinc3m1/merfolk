@@ -1,0 +1,101 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "Process_D",
+      "id": "L_process_C_Process_D_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "process_C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "process_B",
+      "id": "L_process_A_process_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "process_A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "process_C",
+      "id": "L_process_A_process_C_0",
+      "label": "messages",
+      "labelType": "text",
+      "length": 1,
+      "start": "process_A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "container_Beta",
+      "id": "L_process_B_container_Beta_0",
+      "label": "via_AWSBatch",
+      "labelType": "text",
+      "length": 1,
+      "start": "process_B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "container_Beta",
+      "labelType": "text",
+      "nodes": [
+        "Process_D",
+        "process_C"
+      ],
+      "title": "container_Beta"
+    },
+    {
+      "dir": null,
+      "id": "container_Alpha",
+      "labelType": "text",
+      "nodes": [
+        "process_B",
+        "process_A"
+      ],
+      "title": "container_Alpha"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "process_C",
+      "label": "process_C",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "Process_D",
+      "label": "Process_D",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "process_A",
+      "label": "process_A",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "process_B",
+      "label": "process_B",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "container_Beta",
+      "label": "container_Beta",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

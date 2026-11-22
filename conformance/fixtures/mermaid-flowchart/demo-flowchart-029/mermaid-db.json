@@ -1,0 +1,142 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "A",
+      "id": "L_TITLE_A_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "TITLE",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "B",
+      "id": "L_TITLE_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "TITLE",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_TITLE_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "TITLE",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "L_TITLE_D_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "TITLE",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "E",
+      "id": "L_TITLE_E_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "TITLE",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "F",
+      "id": "L_TITLE_F_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "TITLE",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "TITLE",
+      "label": "Link Click Events<br>(click the nodes below)",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "A",
+      "label": "link test (open in same tab)",
+      "labelType": "string",
+      "link": "https://mermaid-js.github.io/mermaid/#/",
+      "shape": "square",
+      "tooltip": "link test (open in same tab)"
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "B",
+      "label": "link test (open in new tab)",
+      "labelType": "string",
+      "link": "https://mermaid-js.github.io/mermaid/#/",
+      "linkTarget": "_blank",
+      "shape": "square",
+      "tooltip": "link test (open in new tab)"
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "C",
+      "label": "anchor test",
+      "labelType": "text",
+      "link": "#link-clicked",
+      "shape": "square"
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "D",
+      "label": "mailto test",
+      "labelType": "text",
+      "link": "mailto:user@user.user",
+      "shape": "square",
+      "tooltip": "mailto test"
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "E",
+      "label": "other protocol test",
+      "labelType": "text",
+      "link": "notes://do-your-thing/id",
+      "shape": "square",
+      "tooltip": "other protocol test"
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "F",
+      "label": "script test",
+      "labelType": "text",
+      "link": "about:blank",
+      "shape": "square",
+      "tooltip": "script test"
+    }
+  ]
+}

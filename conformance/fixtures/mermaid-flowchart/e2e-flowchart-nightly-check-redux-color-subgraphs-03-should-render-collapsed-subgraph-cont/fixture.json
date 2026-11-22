@@ -1,0 +1,22 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/redux-color-subgraphs/07-should-render-collapsed-subgraph-containers.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/redux-color-subgraphs/11-should-render-collapsed-subgraph-containers.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/redux-color-subgraphs/15-should-render-collapsed-subgraph-containers.mmd (frontmatter removed)"
+  ],
+  "description": "Renders three sibling subgraphs (First, Second, Third) under the plain redux theme where the middle one is marked with the @{ view: collapsed } shape data, checking that a collapsed subgraph still receives themed container coloring alongside its expanded neighbors.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-shape-data",
+    "swift": "unsupported-shape-data"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/redux-color-subgraphs/03-should-render-collapsed-subgraph-containers.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

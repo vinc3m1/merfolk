@@ -1,0 +1,96 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-elk",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "b",
+      "id": "L_a_b_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "a",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "c",
+      "id": "L_b_c_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "b",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "one",
+      "id": "L_c_one_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "c",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "two",
+      "id": "L_c_two_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "c",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "three",
+      "id": "L_c_three_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "c",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "a",
+      "label": "hello",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "b",
+      "label": "world",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "c",
+      "label": "test",
+      "labelType": "text",
+      "shape": "diamond"
+    },
+    {
+      "id": "one",
+      "label": "one",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "two",
+      "label": "two",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "three",
+      "label": "three",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

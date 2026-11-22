@@ -1,0 +1,9 @@
+{
+  "description": "A left-to-right request makes every paragraph left to right.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "measure"
+  ]
+}

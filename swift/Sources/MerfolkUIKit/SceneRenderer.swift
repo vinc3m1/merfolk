@@ -11,8 +11,11 @@ import UIKit
 /// The context must be in diagram points with UIKit's orientation (origin top left, y down), as in
 /// `UIView.draw(_:)` or `UIGraphicsImageRenderer`; the caller applies any fit-to-width scale.
 /// Text is drawn line by line with `CTLine`s at the measured baselines, built from the stored line
-/// ranges with the measurer's fonts, and is never re-wrapped. Colours are looked up in the light or
-/// dark palette on every draw, so a scheme switch is a repaint; paths and lines are built once per
+/// ranges with the measurer's fonts, and is never re-wrapped. Styled runs and right-to-left
+/// paragraphs come from the same attributed string the measurer used, and a `CTLine` is placed by
+/// its left edge in either direction. Colours are looked up in the light or dark palette (with the
+/// style's host colours) on every draw, so a scheme or colour change is a repaint; paths and lines
+/// are built once per
 /// diagram and reused. Rounded rectangles use iOS's continuous corners (theming doc, section 2).
 ///
 /// Not thread-safe (it caches CoreText layout objects, which stay on the thread that made them):
@@ -20,10 +23,17 @@ import UIKit
 public final class SceneRenderer {
     public let measurer: CoreTextMeasurer
     private var prepared: PreparedScene?
-    private var lightColors: [ColorRef: CGColor] = [:]
-    private var darkColors: [ColorRef: CGColor] = [:]
+    // Resolved colours for the last two palettes drawn with (light and dark, usually).
+    private var paletteA: Palette?
+    private var colorsA: [ColorRef: CGColor] = [:]
+    private var paletteB: Palette?
+    private var colorsB: [ColorRef: CGColor] = [:]
+    // The last style colours resolved, and their palettes.
+    private var resolvedColors: [MermaidToken: MermaidColor] = [:]
+    private var resolvedLight = Theme.neoLite.light
+    private var resolvedDark = Theme.neoLite.dark
 
-    /// Times ``draw(_:in:dark:)`` ran, for tests.
+    /// Times a `draw` method ran, for tests.
     public private(set) var drawCount = 0
 
     /// Times this renderer built paths and lines for a new diagram, for tests.
@@ -33,12 +43,33 @@ public final class SceneRenderer {
         self.measurer = measurer
     }
 
-    /// Draws `diagram` with the dark palette when `dark`, else the light one.
+    /// Draws `diagram` with the scene's dark palette when `dark`, else its light one.
     public func draw(_ diagram: MermaidDiagram, in context: CGContext, dark: Bool) {
+        draw(diagram, in: context, palette: dark ? diagram.scene.dark : diagram.scene.light)
+    }
+
+    /// Draws `diagram` with `style`'s colours for the light or `dark` scheme: neo-lite's, with
+    /// `MermaidStyle.colors` applied. A colour change is a repaint: the scene and its paths are reused.
+    public func draw(_ diagram: MermaidDiagram, in context: CGContext, style: MermaidStyle, dark: Bool) {
+        draw(diagram, in: context, palette: palette(style, dark: dark))
+    }
+
+    /// `style`'s palette, resolved again only when its colours change.
+    package func palette(_ style: MermaidStyle, dark: Bool) -> Palette {
+        if style.colors != resolvedColors {
+            resolvedColors = style.colors
+            resolvedLight = style.palette(dark: false)
+            resolvedDark = style.palette(dark: true)
+        }
+        return dark ? resolvedDark : resolvedLight
+    }
+
+    /// Draws `diagram` with `palette`'s colours.
+    package func draw(_ diagram: MermaidDiagram, in context: CGContext, palette: Palette) {
         drawCount += 1
         MermaidDebug.counters.withLock { $0.draws += 1 }
         let p = prepare(diagram)
-        let palette = dark ? diagram.scene.dark : diagram.scene.light
+        let slotB = useSlotB(palette)
         context.saveGState()
         defer { context.restoreGState() }
         context.setLineJoin(.miter)
@@ -47,12 +78,12 @@ public final class SceneRenderer {
         for op in p.ops {
             switch op {
             case .shape(let shape):
-                if let fill = shape.fill, let color = color(fill, palette, dark), color.alpha > 0 {
+                if let fill = shape.fill, let color = color(fill, palette, slotB), color.alpha > 0 {
                     context.setFillColor(color)
                     context.addPath(shape.path)
                     context.fillPath()
                 }
-                if let stroke = shape.stroke, stroke.width > 0, let color = color(stroke.color, palette, dark), color.alpha > 0 {
+                if let stroke = shape.stroke, stroke.width > 0, let color = color(stroke.color, palette, slotB), color.alpha > 0 {
                     context.setStrokeColor(color)
                     context.setLineWidth(CGFloat(stroke.width))
                     context.setLineDash(phase: 0, lengths: shape.dash)
@@ -60,7 +91,7 @@ public final class SceneRenderer {
                     context.strokePath()
                 }
             case .text(let label):
-                guard let color = color(label.color, palette, dark), color.alpha > 0 else { continue }
+                guard let color = color(label.color, palette, slotB), color.alpha > 0 else { continue }
                 context.setFillColor(color)
                 // UIKit contexts are flipped; CoreText draws upright with a flipped text matrix.
                 context.textMatrix = CGAffineTransform(scaleX: 1, y: -1)
@@ -78,9 +109,23 @@ public final class SceneRenderer {
         return palette.color(Tokens.background).map(Self.cgColor)
     }
 
+    /// `style`'s `background` colour for the light or `dark` scheme.
+    public func backgroundColor(_ style: MermaidStyle, dark: Bool) -> CGColor? {
+        palette(style, dark: dark).color(Tokens.background).map(Self.cgColor)
+    }
+
     /// Fills `rect` with the background colour.
     public func drawBackground(_ diagram: MermaidDiagram, in context: CGContext, dark: Bool, rect: CGRect) {
-        guard let color = backgroundColor(for: diagram, dark: dark), color.alpha > 0 else { return }
+        fillBackground(backgroundColor(for: diagram, dark: dark), context, rect)
+    }
+
+    /// Fills `rect` with `style`'s background colour for the light or `dark` scheme.
+    public func drawBackground(_ style: MermaidStyle, in context: CGContext, dark: Bool, rect: CGRect) {
+        fillBackground(backgroundColor(style, dark: dark), context, rect)
+    }
+
+    private func fillBackground(_ color: CGColor?, _ context: CGContext, _ rect: CGRect) {
+        guard let color, color.alpha > 0 else { return }
         context.saveGState()
         context.setFillColor(color)
         context.fill(rect)
@@ -92,24 +137,33 @@ public final class SceneRenderer {
         CGColor(srgbRed: CGFloat(c.red) / 255.0, green: CGFloat(c.green) / 255.0, blue: CGFloat(c.blue) / 255.0, alpha: CGFloat(c.alpha) / 255.0)
     }
 
-    private func color(_ ref: ColorRef, _ palette: Palette, _ dark: Bool) -> CGColor? {
-        if let cached = dark ? darkColors[ref] : lightColors[ref] { return cached }
+    /// Picks the colour cache slot for `palette` (true: slot B), keeping the last two palettes.
+    private func useSlotB(_ palette: Palette) -> Bool {
+        if paletteA == palette { return false }
+        if paletteB == palette { return true }
+        // Replace the older slot: B moves to A, the new palette takes B.
+        paletteA = paletteB
+        colorsA = colorsB
+        paletteB = palette
+        colorsB.removeAll()
+        return true
+    }
+
+    private func color(_ ref: ColorRef, _ palette: Palette, _ slotB: Bool) -> CGColor? {
+        if let cached = slotB ? colorsB[ref] : colorsA[ref] { return cached }
         let resolved: CGColor?
         switch ref {
         case .literal(let rgba): resolved = Self.cgColor(rgba)
         case .token(let name): resolved = palette.color(name).map(Self.cgColor)
         }
         guard let resolved else { return nil }
-        if dark { darkColors[ref] = resolved } else { lightColors[ref] = resolved }
+        if slotB { colorsB[ref] = resolved } else { colorsA[ref] = resolved }
         return resolved
     }
 
     private func prepare(_ diagram: MermaidDiagram) -> PreparedScene {
         if let current = prepared, current.diagram === diagram { return current }
         prepareCount += 1
-        // Palettes belong to the scene, so cached colours do too.
-        lightColors.removeAll()
-        darkColors.removeAll()
         var ops: [PreparedOp] = []
         var fonts: [FontKey: CTFont] = [:]
         flatten(diagram.scene.ops, &ops, &fonts)
@@ -159,7 +213,15 @@ public final class SceneRenderer {
             font = measurer.ctFont(size: text.size, weight: text.weight)
             fonts[fontKey] = font
         }
-        let typesetter = CTTypesetterCreateWithAttributedString(measurer.attributedString(text.text, font: font))
+        // The same attributed string the measurer typeset: styled runs, and the paragraph direction
+        // (natural for `auto`), so each line keeps its paragraph context and draws as measured.
+        let string: CFAttributedString
+        if text.spans.isEmpty && text.direction == .auto {
+            string = measurer.attributedString(text.text, font: font)
+        } else {
+            string = measurer.attributedString(text.text, size: text.size, weight: text.weight, spans: text.spans, direction: text.direction)
+        }
+        let typesetter = CTTypesetterCreateWithAttributedString(string)
         let units = Array(text.text.utf16)
         var lines: [PreparedLine] = []
         lines.reserveCapacity(text.lines.count)

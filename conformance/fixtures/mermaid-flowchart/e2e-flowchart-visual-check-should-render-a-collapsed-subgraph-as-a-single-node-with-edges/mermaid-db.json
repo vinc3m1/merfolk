@@ -1,0 +1,98 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "one",
+      "id": "L_Start_one_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "Start",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_B_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "End",
+      "id": "L_one_End_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "one",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "one",
+      "labelType": "text",
+      "nodes": [
+        "B",
+        "A",
+        "C"
+      ],
+      "title": "My Group"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "Start",
+      "label": "Start",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "one",
+      "label": "one",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "A",
+      "label": "A",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "B",
+      "label": "B",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "C",
+      "label": "C",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "End",
+      "label": "End",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

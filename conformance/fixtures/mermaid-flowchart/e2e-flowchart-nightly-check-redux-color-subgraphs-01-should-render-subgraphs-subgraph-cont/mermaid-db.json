@@ -1,0 +1,177 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "L_C_D_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "G",
+      "id": "L_F_G_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "F",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_B_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "E",
+      "id": "L_D_E_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "D",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "F",
+      "id": "L_E_F_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "E",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "H",
+      "id": "L_F_H_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "F",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "Ingest",
+      "labelType": "text",
+      "nodes": [
+        "B",
+        "A"
+      ],
+      "title": "Ingest"
+    },
+    {
+      "dir": null,
+      "id": "Transform",
+      "labelType": "text",
+      "nodes": [
+        "D",
+        "C"
+      ],
+      "title": "Transform"
+    },
+    {
+      "dir": null,
+      "id": "Store",
+      "labelType": "text",
+      "nodes": [
+        "E"
+      ],
+      "title": "Store"
+    },
+    {
+      "dir": null,
+      "id": "Serve",
+      "labelType": "text",
+      "nodes": [
+        "G",
+        "F"
+      ],
+      "title": "Serve"
+    },
+    {
+      "dir": null,
+      "id": "Observe",
+      "labelType": "text",
+      "nodes": [
+        "H"
+      ],
+      "title": "Observe"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "Fetch",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "B",
+      "label": "Validate",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "C",
+      "label": "Normalise",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "D",
+      "label": "Enrich",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "E",
+      "label": "Warehouse",
+      "labelType": "text",
+      "shape": "cylinder"
+    },
+    {
+      "id": "F",
+      "label": "API",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "G",
+      "label": "Cache",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "H",
+      "label": "Metrics",
+      "labelType": "text",
+      "shape": "square"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "description": "Complex flowchart stress-testing KaTeX rendering across node labels and edge labels: a Fourier transform integral, a nested quadratic-formula expression with scaled brackets, a continued fraction, an overbrace with annotation, a phase notation, a piecewise (cases) function, and a matrix equation, all combined in one diagram.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/katex/pr-check/1-should-render-a-complex-katex-flowchart-no-htmllabels.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

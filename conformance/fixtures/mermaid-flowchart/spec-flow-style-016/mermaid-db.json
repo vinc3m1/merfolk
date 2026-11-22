@@ -1,0 +1,44 @@
+{
+  "classDefs": [
+    {
+      "id": "exClass",
+      "styles": [
+        "background:#bbb",
+        "border:1px solid red"
+      ],
+      "textStyles": []
+    }
+  ],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "b",
+      "id": "L_a_b_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "a",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "a",
+      "label": "a",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "classes": [
+        "exClass"
+      ],
+      "id": "b",
+      "label": "1 a a text!.",
+      "labelType": "text",
+      "shape": "square"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/57-handle-nested-subgraphs-with-outgoing-links-2.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies dagre layout of three sibling subgraphs connected both via subgraph-to-subgraph edges and via edges that cross directly into internal nodes of other subgraphs.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/57-dagre-handle-nested-subgraphs-with-outgoing-links-2.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

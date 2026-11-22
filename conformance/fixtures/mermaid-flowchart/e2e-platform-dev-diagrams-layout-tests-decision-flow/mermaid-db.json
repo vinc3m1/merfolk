@@ -1,0 +1,138 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "Prep",
+      "id": "L_Start_Prep_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "Start",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "Split",
+      "id": "L_Prep_Split_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "Prep",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "T1",
+      "id": "L_Split_T1_0",
+      "label": "Yes",
+      "labelType": "text",
+      "length": 1,
+      "start": "Split",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "T2",
+      "id": "L_Split_T2_0",
+      "label": "Yes",
+      "labelType": "text",
+      "length": 1,
+      "start": "Split",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "Merge",
+      "id": "L_T1_Merge_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "T1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "Merge",
+      "id": "L_T2_Merge_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "T2",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "Finalize",
+      "id": "L_Merge_Finalize_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "Merge",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "End",
+      "id": "L_Finalize_End_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "Finalize",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "Start",
+      "label": "Start",
+      "labelType": "text",
+      "shape": "stadium"
+    },
+    {
+      "id": "Prep",
+      "label": "Preparation Step",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "Split",
+      "label": "Ready to Process?",
+      "labelType": "text",
+      "shape": "diamond"
+    },
+    {
+      "id": "T1",
+      "label": "Task A",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "T2",
+      "label": "Task B",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "Merge",
+      "label": "Join Results",
+      "labelType": "text",
+      "shape": "circle"
+    },
+    {
+      "id": "Finalize",
+      "label": "Finalize Process",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "End",
+      "label": "End",
+      "labelType": "text",
+      "shape": "stadium"
+    }
+  ]
+}

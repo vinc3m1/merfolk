@@ -1,0 +1,392 @@
+public final class com/makeramen/merfolk/android/DiagramFit {
+	public static final field Companion Lcom/makeramen/merfolk/android/DiagramFit$Companion;
+	public fun <init> (FFFF)V
+	public final fun accessibilityBox (Lcom/makeramen/merfolk/android/MermaidElement;FII)[I
+	public static final fun desiredSize (DDFLjava/lang/Integer;)[I
+	public static final fun desiredSize (DDFLjava/lang/Integer;D)[I
+	public final fun getOffsetX ()F
+	public final fun getOffsetY ()F
+	public final fun getScale ()F
+	public final fun getZoom ()F
+	public final fun hitTest (Lcom/makeramen/merfolk/android/MermaidDiagram;FFF)Lcom/makeramen/merfolk/android/MermaidElement;
+	public static final fun of (DDFII)Lcom/makeramen/merfolk/android/DiagramFit;
+	public final fun toDiagramX (F)D
+	public final fun toDiagramY (F)D
+	public final fun toViewX (D)F
+	public final fun toViewY (D)F
+	public final fun viewBounds (Lcom/makeramen/merfolk/android/MermaidElement;F)[F
+}
+
+public final class com/makeramen/merfolk/android/DiagramFit$Companion {
+	public final fun desiredSize (DDFLjava/lang/Integer;)[I
+	public final fun desiredSize (DDFLjava/lang/Integer;D)[I
+	public static synthetic fun desiredSize$default (Lcom/makeramen/merfolk/android/DiagramFit$Companion;DDFLjava/lang/Integer;DILjava/lang/Object;)[I
+	public final fun of (DDFII)Lcom/makeramen/merfolk/android/DiagramFit;
+}
+
+public final class com/makeramen/merfolk/android/DiagramViewport {
+	public fun <init> ()V
+	public final fun canPanHorizontally (I)Z
+	public final fun canPanVertically (I)Z
+	public final fun doubleTapLevels ()[D
+	public final fun doubleTapZoom ()D
+	public final fun dragOwner (DDD)Lcom/makeramen/merfolk/android/DiagramViewport$Drag;
+	public final fun fit ()Lcom/makeramen/merfolk/android/DiagramFit;
+	public final fun getBaseZoom ()D
+	public final fun getFitZoom ()D
+	public final fun getMaxScrollX ()D
+	public final fun getMaxScrollY ()D
+	public final fun getMaxZoom ()D
+	public final fun getMinZoom ()D
+	public final fun getOverflowsHorizontally ()Z
+	public final fun getOverflowsVertically ()Z
+	public final fun getPanX ()D
+	public final fun getPanY ()D
+	public final fun getReadableZoom ()D
+	public final fun getScale ()D
+	public final fun getScaledHeight ()D
+	public final fun getScaledWidth ()D
+	public final fun getScrollX ()D
+	public final fun getScrollY ()D
+	public final fun getZoom ()D
+	public final fun isUserTransformed ()Z
+	public final fun panBy (DD)[D
+	public final fun panTo (DD)Z
+	public final fun reset ()V
+	public final fun reveal (DDDD)Z
+	public fun toString ()Ljava/lang/String;
+	public final fun update (DDFIIDLcom/makeramen/merfolk/android/MermaidZoom;DD)Z
+	public final fun update (Lcom/makeramen/merfolk/android/MermaidDiagram;FIIDLcom/makeramen/merfolk/android/MermaidZoom;)Z
+	public final fun zoomBy (DDD)Z
+	public final fun zoomTo (DDD)Z
+}
+
+public final class com/makeramen/merfolk/android/DiagramViewport$Drag : java/lang/Enum {
+	public static final field Horizontal Lcom/makeramen/merfolk/android/DiagramViewport$Drag;
+	public static final field Parent Lcom/makeramen/merfolk/android/DiagramViewport$Drag;
+	public static final field Undecided Lcom/makeramen/merfolk/android/DiagramViewport$Drag;
+	public static final field Vertical Lcom/makeramen/merfolk/android/DiagramViewport$Drag;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/android/DiagramViewport$Drag;
+	public static fun values ()[Lcom/makeramen/merfolk/android/DiagramViewport$Drag;
+}
+
+public final class com/makeramen/merfolk/android/MermaidBounds {
+	public fun <init> (DDDD)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHeight ()D
+	public final fun getLeft ()D
+	public final fun getTop ()D
+	public final fun getWidth ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/android/MermaidColor {
+	public fun <init> (I)V
+	public fun <init> (II)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun copy (II)Lcom/makeramen/merfolk/android/MermaidColor;
+	public static synthetic fun copy$default (Lcom/makeramen/merfolk/android/MermaidColor;IIILjava/lang/Object;)Lcom/makeramen/merfolk/android/MermaidColor;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDark ()I
+	public final fun getLight ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/android/MermaidColorScheme : java/lang/Enum {
+	public static final field Automatic Lcom/makeramen/merfolk/android/MermaidColorScheme;
+	public static final field Dark Lcom/makeramen/merfolk/android/MermaidColorScheme;
+	public static final field Light Lcom/makeramen/merfolk/android/MermaidColorScheme;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/android/MermaidColorScheme;
+	public static fun values ()[Lcom/makeramen/merfolk/android/MermaidColorScheme;
+}
+
+public final class com/makeramen/merfolk/android/MermaidDebug {
+	public static final field INSTANCE Lcom/makeramen/merfolk/android/MermaidDebug;
+	public final fun getCacheHits ()I
+	public final fun getCancelledRenders ()I
+	public final fun getLastRenderNanos ()J
+	public final fun getSceneBuilds ()I
+}
+
+public final class com/makeramen/merfolk/android/MermaidDiagram {
+	public final fun getDiagnostics ()Ljava/util/List;
+	public final fun getElements ()Ljava/util/List;
+	public final fun getHeight ()D
+	public final fun getScene ()Lcom/makeramen/merfolk/core/Scene;
+	public final fun getSummary ()Ljava/lang/String;
+	public final fun getWidth ()D
+	public final fun hitTest (DDD)Lcom/makeramen/merfolk/android/MermaidElement;
+	public final fun isPartial ()Z
+}
+
+public final class com/makeramen/merfolk/android/MermaidElement {
+	public final fun getHeight ()D
+	public final fun getId ()Ljava/lang/String;
+	public final fun getKind ()Lcom/makeramen/merfolk/android/MermaidElementKind;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getLabelBounds ()Lcom/makeramen/merfolk/android/MermaidBounds;
+	public final fun getLeft ()D
+	public final fun getOrder ()I
+	public final fun getSourceRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getTop ()D
+	public final fun getWidth ()D
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/android/MermaidElementKind : java/lang/Enum {
+	public static final field Cluster Lcom/makeramen/merfolk/android/MermaidElementKind;
+	public static final field Edge Lcom/makeramen/merfolk/android/MermaidElementKind;
+	public static final field Node Lcom/makeramen/merfolk/android/MermaidElementKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/android/MermaidElementKind;
+	public static fun values ()[Lcom/makeramen/merfolk/android/MermaidElementKind;
+}
+
+public final class com/makeramen/merfolk/android/MermaidFit : java/lang/Enum {
+	public static final field Readable Lcom/makeramen/merfolk/android/MermaidFit;
+	public static final field Width Lcom/makeramen/merfolk/android/MermaidFit;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/android/MermaidFit;
+	public static fun values ()[Lcom/makeramen/merfolk/android/MermaidFit;
+}
+
+public abstract class com/makeramen/merfolk/android/MermaidFont {
+	public abstract fun getKey ()Ljava/lang/String;
+	public abstract fun getTypeface ()Landroid/graphics/Typeface;
+}
+
+public final class com/makeramen/merfolk/android/MermaidFont$Named : com/makeramen/merfolk/android/MermaidFont {
+	public fun <init> (Ljava/lang/String;Landroid/graphics/Typeface;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKey ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public fun getTypeface ()Landroid/graphics/Typeface;
+	public fun hashCode ()I
+}
+
+public final class com/makeramen/merfolk/android/MermaidFont$System : com/makeramen/merfolk/android/MermaidFont {
+	public static final field INSTANCE Lcom/makeramen/merfolk/android/MermaidFont$System;
+	public fun getKey ()Ljava/lang/String;
+	public fun getTypeface ()Landroid/graphics/Typeface;
+}
+
+public final class com/makeramen/merfolk/android/MermaidRendering {
+	public static final field INSTANCE Lcom/makeramen/merfolk/android/MermaidRendering;
+	public static final fun peek (Lcom/makeramen/merfolk/android/MermaidRequest;Lcom/makeramen/merfolk/android/StaticLayoutTextMeasurer;Lcom/makeramen/merfolk/android/MermaidStyle;Lcom/makeramen/merfolk/android/MermaidState;)Lcom/makeramen/merfolk/android/MermaidState;
+	public static final fun pending (Lcom/makeramen/merfolk/android/MermaidRequest;Lcom/makeramen/merfolk/android/MermaidState;)Lcom/makeramen/merfolk/android/MermaidState;
+	public final fun render (Lcom/makeramen/merfolk/android/MermaidRequest;Lcom/makeramen/merfolk/android/StaticLayoutTextMeasurer;Lcom/makeramen/merfolk/android/MermaidStyle;Lcom/makeramen/merfolk/android/MermaidState;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/makeramen/merfolk/android/MermaidRequest {
+	public final fun getSource ()Ljava/lang/String;
+	public final fun isComplete ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract class com/makeramen/merfolk/android/MermaidState {
+}
+
+public final class com/makeramen/merfolk/android/MermaidState$Failed : com/makeramen/merfolk/android/MermaidState {
+	public fun <init> (Ljava/util/List;Lcom/makeramen/merfolk/android/MermaidDiagram;)V
+	public final fun getDiagnostics ()Ljava/util/List;
+	public final fun getLastGood ()Lcom/makeramen/merfolk/android/MermaidDiagram;
+	public final fun getMessage ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/android/MermaidState$Placeholder : com/makeramen/merfolk/android/MermaidState {
+	public fun <init> ()V
+	public fun <init> (Lcom/makeramen/merfolk/core/EstimatedSize;)V
+	public synthetic fun <init> (Lcom/makeramen/merfolk/core/EstimatedSize;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun estimatedHeight (D)D
+	public final fun getEstimate ()Lcom/makeramen/merfolk/core/EstimatedSize;
+	public final fun getEstimatedHeight ()D
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/android/MermaidState$Ready : com/makeramen/merfolk/android/MermaidState {
+	public fun <init> (Lcom/makeramen/merfolk/android/MermaidDiagram;)V
+	public final fun getDiagram ()Lcom/makeramen/merfolk/android/MermaidDiagram;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/android/MermaidStream {
+	public fun <init> ()V
+	public final fun getCurrent ()Lcom/makeramen/merfolk/android/MermaidRequest;
+	public final fun update (Ljava/lang/String;Z)Lcom/makeramen/merfolk/android/MermaidRequest;
+}
+
+public final class com/makeramen/merfolk/android/MermaidStyle {
+	public fun <init> ()V
+	public fun <init> (Lcom/makeramen/merfolk/android/MermaidColorScheme;Lcom/makeramen/merfolk/android/MermaidFont;DZLjava/util/Map;)V
+	public synthetic fun <init> (Lcom/makeramen/merfolk/android/MermaidColorScheme;Lcom/makeramen/merfolk/android/MermaidFont;DZLjava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/makeramen/merfolk/android/MermaidColorScheme;
+	public final fun component2 ()Lcom/makeramen/merfolk/android/MermaidFont;
+	public final fun component3 ()D
+	public final fun component4 ()Z
+	public final fun component5 ()Ljava/util/Map;
+	public final fun copy (Lcom/makeramen/merfolk/android/MermaidColorScheme;Lcom/makeramen/merfolk/android/MermaidFont;DZLjava/util/Map;)Lcom/makeramen/merfolk/android/MermaidStyle;
+	public static synthetic fun copy$default (Lcom/makeramen/merfolk/android/MermaidStyle;Lcom/makeramen/merfolk/android/MermaidColorScheme;Lcom/makeramen/merfolk/android/MermaidFont;DZLjava/util/Map;ILjava/lang/Object;)Lcom/makeramen/merfolk/android/MermaidStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColorScheme ()Lcom/makeramen/merfolk/android/MermaidColorScheme;
+	public final fun getColors ()Ljava/util/Map;
+	public final fun getDrawBackground ()Z
+	public final fun getFont ()Lcom/makeramen/merfolk/android/MermaidFont;
+	public final fun getFontSize ()D
+	public fun hashCode ()I
+	public final fun isDark (Landroid/content/res/Configuration;)Z
+	public final fun palette (Z)Lcom/makeramen/merfolk/core/Palette;
+	public final fun theme ()Lcom/makeramen/merfolk/core/Theme;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/android/MermaidTapEvent {
+	public fun <init> (Ljava/lang/String;Lcom/makeramen/merfolk/android/MermaidElementKind;Ljava/lang/String;Lcom/makeramen/merfolk/core/SourceRange;Lcom/makeramen/merfolk/android/MermaidBounds;Lcom/makeramen/merfolk/android/MermaidBounds;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/makeramen/merfolk/android/MermaidElementKind;Ljava/lang/String;Lcom/makeramen/merfolk/core/SourceRange;Lcom/makeramen/merfolk/android/MermaidBounds;Lcom/makeramen/merfolk/android/MermaidBounds;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getBounds ()Lcom/makeramen/merfolk/android/MermaidBounds;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getKind ()Lcom/makeramen/merfolk/android/MermaidElementKind;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getLabelBounds ()Lcom/makeramen/merfolk/android/MermaidBounds;
+	public final fun getSourceRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/android/MermaidToken {
+	public static final field Companion Lcom/makeramen/merfolk/android/MermaidToken$Companion;
+	public static final synthetic fun box-impl (Ljava/lang/String;)Lcom/makeramen/merfolk/android/MermaidToken;
+	public static fun constructor-impl (Ljava/lang/String;)Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (Ljava/lang/String;Ljava/lang/Object;)Z
+	public static final fun equals-impl0 (Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public static fun hashCode-impl (Ljava/lang/String;)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (Ljava/lang/String;)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/android/MermaidToken$Companion {
+	public final fun borderColor-m0UUiC4 (I)Ljava/lang/String;
+	public final fun clusterFill-m0UUiC4 (I)Ljava/lang/String;
+	public final fun getBackground-bOZCMG8 ()Ljava/lang/String;
+	public final fun getClusterBkg-bOZCMG8 ()Ljava/lang/String;
+	public final fun getClusterBorder-bOZCMG8 ()Ljava/lang/String;
+	public final fun getEdgeLabelBackground-bOZCMG8 ()Ljava/lang/String;
+	public final fun getLineColor-bOZCMG8 ()Ljava/lang/String;
+	public final fun getMainBkg-bOZCMG8 ()Ljava/lang/String;
+	public final fun getNodeBorder-bOZCMG8 ()Ljava/lang/String;
+	public final fun getNodeTextColor-bOZCMG8 ()Ljava/lang/String;
+	public final fun getPrimaryBorderColor-bOZCMG8 ()Ljava/lang/String;
+	public final fun getPrimaryColor-bOZCMG8 ()Ljava/lang/String;
+	public final fun getPrimaryTextColor-bOZCMG8 ()Ljava/lang/String;
+	public final fun getSecondaryColor-bOZCMG8 ()Ljava/lang/String;
+	public final fun getShadowColor-bOZCMG8 ()Ljava/lang/String;
+	public final fun getTertiaryColor-bOZCMG8 ()Ljava/lang/String;
+	public final fun getTitleColor-bOZCMG8 ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/android/MermaidView : android/view/View {
+	public fun <init> (Landroid/content/Context;)V
+	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
+	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;I)V
+	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun canScrollHorizontally (I)Z
+	public fun canScrollVertically (I)Z
+	public fun computeScroll ()V
+	public final fun diagramFit ()Lcom/makeramen/merfolk/android/DiagramFit;
+	public fun dispatchKeyEvent (Landroid/view/KeyEvent;)Z
+	public fun draw (Landroid/graphics/Canvas;)V
+	public final fun getDiagram ()Lcom/makeramen/merfolk/android/MermaidDiagram;
+	public final fun getDrawCount ()I
+	public final fun getOnStateChange ()Lkotlin/jvm/functions/Function1;
+	public final fun getOnTap ()Lkotlin/jvm/functions/Function1;
+	public final fun getRenderCount ()I
+	public final fun getSource ()Ljava/lang/String;
+	public final fun getState ()Lcom/makeramen/merfolk/android/MermaidState;
+	public final fun getStyle ()Lcom/makeramen/merfolk/android/MermaidStyle;
+	public final fun getTapToleranceDp ()F
+	public final fun getZoom ()Lcom/makeramen/merfolk/android/MermaidZoom;
+	public final fun getZoomLevel ()D
+	public final fun isComplete ()Z
+	public fun onTouchEvent (Landroid/view/MotionEvent;)Z
+	public fun performAccessibilityAction (ILandroid/os/Bundle;)Z
+	public fun performClick ()Z
+	public final fun resetZoom ()V
+	public final fun setOnStateChange (Lkotlin/jvm/functions/Function1;)V
+	public final fun setOnTap (Lkotlin/jvm/functions/Function1;)V
+	public final fun setSource (Ljava/lang/String;)V
+	public final fun setSource (Ljava/lang/String;Z)V
+	public static synthetic fun setSource$default (Lcom/makeramen/merfolk/android/MermaidView;Ljava/lang/String;ZILjava/lang/Object;)V
+	public final fun setStyle (Lcom/makeramen/merfolk/android/MermaidStyle;)V
+	public final fun setTapToleranceDp (F)V
+	public final fun setZoom (Lcom/makeramen/merfolk/android/MermaidZoom;)V
+}
+
+public final class com/makeramen/merfolk/android/MermaidZoom {
+	public static final field Companion Lcom/makeramen/merfolk/android/MermaidZoom$Companion;
+	public static final field Fixed Lcom/makeramen/merfolk/android/MermaidZoom;
+	public fun <init> ()V
+	public fun <init> (Lcom/makeramen/merfolk/android/MermaidFit;DDZ)V
+	public synthetic fun <init> (Lcom/makeramen/merfolk/android/MermaidFit;DDZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/makeramen/merfolk/android/MermaidFit;
+	public final fun component2 ()D
+	public final fun component3 ()D
+	public final fun component4 ()Z
+	public final fun copy (Lcom/makeramen/merfolk/android/MermaidFit;DDZ)Lcom/makeramen/merfolk/android/MermaidZoom;
+	public static synthetic fun copy$default (Lcom/makeramen/merfolk/android/MermaidZoom;Lcom/makeramen/merfolk/android/MermaidFit;DDZILjava/lang/Object;)Lcom/makeramen/merfolk/android/MermaidZoom;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFit ()Lcom/makeramen/merfolk/android/MermaidFit;
+	public final fun getGestures ()Z
+	public final fun getMaxZoom ()D
+	public final fun getMinTextSize ()D
+	public fun hashCode ()I
+	public final fun initialFloor (D)D
+	public final fun readableZoom (D)D
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/android/MermaidZoom$Companion {
+}
+
+public final class com/makeramen/merfolk/android/SceneRenderer {
+	public fun <init> (Lcom/makeramen/merfolk/android/StaticLayoutTextMeasurer;)V
+	public final fun backgroundColor (Lcom/makeramen/merfolk/android/MermaidDiagram;Z)I
+	public final fun backgroundColor (Lcom/makeramen/merfolk/android/MermaidStyle;Z)I
+	public final fun backgroundColor (Lcom/makeramen/merfolk/core/Palette;)I
+	public final fun draw (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/android/MermaidDiagram;Lcom/makeramen/merfolk/android/MermaidStyle;Z)V
+	public final fun draw (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/android/MermaidDiagram;Lcom/makeramen/merfolk/core/Palette;)V
+	public final fun draw (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/android/MermaidDiagram;Z)V
+	public final fun drawBackground (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/android/MermaidDiagram;ZFF)V
+	public final fun drawBackground (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/android/MermaidStyle;ZFF)V
+	public final fun drawBackground (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/core/Palette;FF)V
+	public final fun getDrawCount ()I
+	public final fun getPrepareCount ()I
+}
+
+public final class com/makeramen/merfolk/android/StaticLayoutTextMeasurer : com/makeramen/merfolk/core/TextMeasurer {
+	public static final field Companion Lcom/makeramen/merfolk/android/StaticLayoutTextMeasurer$Companion;
+	public fun <init> (Landroid/graphics/Typeface;Ljava/lang/String;FFLjava/util/Locale;Lkotlin/jvm/functions/Function1;)V
+	public static final fun create (Landroid/content/Context;)Lcom/makeramen/merfolk/android/StaticLayoutTextMeasurer;
+	public static final fun create (Landroid/content/Context;Lcom/makeramen/merfolk/android/MermaidFont;)Lcom/makeramen/merfolk/android/StaticLayoutTextMeasurer;
+	public final fun getDensity ()F
+	public fun getFingerprint ()Ljava/lang/String;
+	public final fun lineLayout (Ljava/lang/CharSequence;IILandroid/text/TextPaint;Z)Landroid/text/StaticLayout;
+	public fun measure (Ljava/util/List;)Ljava/util/List;
+	public final fun styledText (Ljava/lang/String;ILjava/util/List;)Ljava/lang/CharSequence;
+	public final fun textPaint (DI)Landroid/text/TextPaint;
+	public final fun typeface (Lcom/makeramen/merfolk/core/TextStyle;)Landroid/graphics/Typeface;
+}
+
+public final class com/makeramen/merfolk/android/StaticLayoutTextMeasurer$Companion {
+	public final fun create (Landroid/content/Context;)Lcom/makeramen/merfolk/android/StaticLayoutTextMeasurer;
+	public final fun create (Landroid/content/Context;Lcom/makeramen/merfolk/android/MermaidFont;)Lcom/makeramen/merfolk/android/StaticLayoutTextMeasurer;
+	public static synthetic fun create$default (Lcom/makeramen/merfolk/android/StaticLayoutTextMeasurer$Companion;Landroid/content/Context;Lcom/makeramen/merfolk/android/MermaidFont;ILjava/lang/Object;)Lcom/makeramen/merfolk/android/StaticLayoutTextMeasurer;
+}
+

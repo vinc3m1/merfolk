@@ -25,6 +25,8 @@ class ConformanceTest {
         var passed = 0
         var pendingCount = 0
         var regenerated = 0
+        val oracleCategories = ArrayList<String>()
+        val oracleReport = StringBuilder()
         for (name in names) {
             val fixture = try {
                 Fixtures.load(conformanceDir, name)
@@ -45,7 +47,31 @@ class ConformanceTest {
                 for (problem in result.problems) problems.add("$stage: $problem")
             }
             problems.addAll(Fixtures.oracleProblems(fixture))
-            when (Fixtures.outcome(problems.isEmpty(), pending)) {
+            var marked = pending
+            var stale: String? = null
+            if (MermaidOracle.STAGE in fixture.stages) {
+                val check = try {
+                    MermaidOracle.evaluate(fixture)
+                } catch (e: Exception) {
+                    MermaidOracle.Check("bug-internal-error", emptyList(), e.toString())
+                }
+                val category = check.category
+                oracleCategories.add(category)
+                oracleReport.append(name).append('\t').append(category).append('\t').append(check.detail.replace('\n', ' ')).append('\n')
+                // Regenerating keeps this family's pendingIn markers in step with what fails.
+                if (regen) {
+                    if (MermaidOracle.updateMarkers(fixture, problems.isNotEmpty(), category)) regenerated++
+                    marked = problems.isNotEmpty()
+                } else if (problems.isNotEmpty()) {
+                    // A pending fixture's recorded reason must still be its category.
+                    stale = MermaidOracle.staleReason(fixture, category)
+                }
+            }
+            if (stale != null) {
+                failures.add("$name: $stale")
+                continue
+            }
+            when (Fixtures.outcome(problems.isEmpty(), marked)) {
                 Fixtures.Outcome.PASSED -> passed++
                 Fixtures.Outcome.PENDING -> pendingCount++
                 Fixtures.Outcome.FAILED -> failures.add("$name:\n    " + problems.joinToString("\n    "))
@@ -59,6 +85,9 @@ class ConformanceTest {
                 "${failures.size} failed; largest decimal difference ${Json.formatDecimal(maxDiff[0].toDouble() / 1000.0)}" +
                 if (regen) "; regenerated $regenerated files" else "",
         )
+        if (oracleCategories.isNotEmpty()) println(MermaidOracle.summary(oracleCategories))
+        // MERFOLK_ORACLE_REPORT=<file>: one line per mermaidDb fixture, `name<TAB>category<TAB>detail`.
+        System.getenv("MERFOLK_ORACLE_REPORT")?.let { File(it).writeText(oracleReport.toString(), Charsets.UTF_8) }
         if (failures.isNotEmpty()) fail("${failures.size} conformance fixture(s) failed:\n" + failures.joinToString("\n"))
     }
 }

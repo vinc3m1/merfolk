@@ -1,0 +1,9 @@
+{
+  "description": "Regression test for multiple parallel edges (including one labeled) between two rhombus/diamond-shaped decision nodes where the source node is nested two levels deep inside subgraphs, checking dagre computes correct diamond-boundary intersection points for each parallel edge.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/6088-1-should-handle-diamond-shape-intersections.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

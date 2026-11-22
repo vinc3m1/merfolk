@@ -12,9 +12,15 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-16T05:32-08:00 (`sceneDiagnostics` stage, for a diagram too large to lay out; Kotlin first, then Swift)
 - **Revised**: 2026-11-16T05:55-08:00 (parser choice 14: `.` in dotted and `=` in thick edge labels; Kotlin first, then Swift)
 - **Revised**: 2026-11-21T19:04-08:00 (subgraphs: clusters in `model.json`, the `flowchart-subgraph` family, subgraph choices for the parser, the streaming session and the scene; Kotlin first, Swift pending)
+- **Revised**: 2026-11-21T19:05-08:00 (the Mermaid oracle: `mermaid-flowchart` family, `mermaidDb` stage, `pendingReason`; both languages)
+- **Revised**: 2026-11-21T19:06-08:00 (test measurer: spans, weight, direction and break widths; `styles.json` for layout and scene; both languages)
+- **Revised**: 2026-11-21T19:09-08:00 (theme colours: the `theme` stage, khroma and the redux theme derivation ported; Kotlin first, then Swift)
 - **Revised**: 2026-11-21T19:26-08:00 (subgraphs ported to Swift: parser and streaming session)
+- **Revised**: 2026-11-21T19:30-08:00 (Mermaid oracle: `pendingReason` per language and checked on every run; subgraphs compared with clusters)
 - **Revised**: 2026-11-21T19:43-08:00 (the Pele layout and cluster drawing: new `layout.json` and `scene.json` shapes, layout and scene stages on the subgraph fixtures, every layout, scene and estimate expectation regenerated; Kotlin first, Swift pending)
 - **Revised**: 2026-11-21T20:05-08:00 (the Pele layout and cluster drawing ported to Swift; nothing in the corpus is pending)
+- **Revised**: 2026-11-21T20:05-08:00 (theme colours: tokens converted as CSS reads them, CSS names khroma lacks; theme fixtures re-recorded; Kotlin first, then Swift)
+- **Revised**: 2026-11-21T20:25-08:00 (Mermaid oracle merged with both languages' subgraphs: Swift compares clusters too, and both agree with Mermaid on the same 536 `mermaid-flowchart` fixtures)
 
 ## Running
 
@@ -35,7 +41,7 @@ conformance/
 └── fixtures/
     └── <family>/<name>/
         ├── fixture.json          # metadata: stages checked, provenance, licence, pendingIn
-        ├── <inputs>              # source.mmd for diagram fixtures (plus steps.json for streams); request.json for test-measurer fixtures
+        ├── <inputs>              # source.mmd for diagram fixtures (plus steps.json for streams, styles.json for label spans); request.json for test-measurer fixtures; overrides.json for theme fixtures
         └── <stage>.json          # one expected file per checked stage
 ```
 
@@ -62,8 +68,10 @@ A fixture is any directory under `fixtures/` that holds a `fixture.json`. Its na
 | `description` | yes | One sentence: what the fixture pins down. |
 | `provenance` | yes | Where it came from: `hand-written for merfolk`, or the Mermaid end-to-end test file and case it was taken from. |
 | `licence` | yes | The licence of the source text, for example `MIT` for fixtures taken from Mermaid. |
-| `mermaid` | with a `diagnostics` stage | `"accept"` or `"reject"`: what `mermaid.parse` in Mermaid 12.2.0 does with `source.mmd` (see [the Mermaid verdict](#the-mermaid-verdict)). |
+| `mermaid` | with a `diagnostics` or `mermaidDb` stage | `"accept"` or `"reject"`: what `mermaid.parse` in Mermaid 12.2.0 does with `source.mmd` (see [the Mermaid verdict](#the-mermaid-verdict)). |
 | `mermaidException` | no | Why strict mode disagrees with `mermaid` on purpose, in one phrase. |
+| `pendingReason` | no | Per language, why a pending fixture fails there: `{"kotlin": "unsupported-edge", "swift": "unsupported-edge"}`, each one of [the oracle categories](#categories). Only for languages in `pendingIn`; a `mermaidDb` fixture needs one for each. |
+| `mermaidError`, `alsoFrom` | no | Written by `tools/oracle/`: the first line of Mermaid's error, and the other places the same source was found. Runners ignore them. |
 | `limits` | no | Parser limits for this fixture: any of `maxSourceLength`, `maxNodes`, `maxEdges`, `maxSubgraphDepth`, `maxSubgraphs` (integers); the rest keep their defaults. |
 
 Later fixtures add keys for the viewport and the planner policy (section 6.1 of the doc); runners ignore keys they do not use. There is no parse-mode key: every source is parsed in both modes.
@@ -81,6 +89,8 @@ Later fixtures add keys for the viewport and the planner policy (section 6.1 of 
 | `hits.json` | `source.mmd` | points and the element each should hit (optional) | not yet |
 | `stream.json` | `source.mmd`, `steps.json` | `StreamingSession.update(source, isFinal)` for each step: render or not, the cut, ids, held-back diagnostics | both languages |
 | `estimate.json` | `source.mmd` | `Merfolk.estimatedSize(source, width)` at two widths | both languages |
+| `mermaidDb` (no `mermaidDb.json`) | `source.mmd`, `mermaid-db.json` | the strict model against Mermaid's recorded database (see [the Mermaid oracle](#the-mermaid-oracle)); never regenerated | both languages |
+| `theme.json` | `overrides.json` | `ThemeResolver.resolve(dark, host, source)`: every resolved colour token, and the diagnostics | both languages |
 
 A fixture may stop at any stage. A runner that meets a stage it does not support fails that fixture, so a language that is behind marks it with `pendingIn`.
 
@@ -94,7 +104,9 @@ A fixture may stop at any stage. A runner that meets a stage it does not support
 }
 ```
 
-`maxWidth` is `null` for no wrapping (+∞). The expected `measure.json` is a `TextMeasurement`: `width`, `height`, `overflowed`, and `lines`, each line with `start` and `end` (UTF-16 offsets, integers), `width`, `ascent`, `descent` and `baseline`.
+`maxWidth` is `null` for no wrapping (+∞). Optional keys, with their defaults: `weight` (400), `spans` (`[]`), `direction` (`"auto"`, `"ltr"` or `"rtl"`) and `breaks` (`false`, ask for break widths). A span is `{"start", "end"}` in UTF-16 units plus optional `weight` (400), `italic` (false) and `role` (`"body"` or `"monospace"`). Other keys fail the fixture.
+
+The expected `measure.json` is a `TextMeasurement`: `width`, `height`, `overflowed`, and `lines`, each line with `start` and `end` (UTF-16 offsets, integers), `width`, `ascent`, `descent` and `baseline`, plus `"rtl": true` on a right-to-left line (left out when false). When the request asked for them, `breaks` lists each `{offset, widthBefore, trailingSpace, forced}`. Leaving out the defaults keeps files from before these existed unchanged.
 
 #### `source.mmd`, `diagnostics.json` and `model.json`
 
@@ -118,7 +130,9 @@ The runner also checks one rule that is not in the files: strict mode has no mod
 
 #### `layout.json` and `scene.json`
 
-Both start from the lenient model of `source.mmd` (the fixture fails if there is none), measured with the test measurer and laid out with the neo-lite theme: `Planner(Theme.NEO_LITE).run(model, TestTextMeasurer())`, then `SceneBuilder.build`. All geometry is in diagram points with the origin at the top left.
+Both start from the lenient model of `source.mmd` (the fixture fails if there is none), measured with the test measurer and laid out with the neo-lite theme: `Planner(Theme.NEO_LITE).run(model, TestTextMeasurer(), styles = ...)`, then `SceneBuilder.build`. All geometry is in diagram points with the origin at the top left.
+
+`styles.json` (optional) gives label spans, since the parser makes none yet: `{"nodes": [[span, ...], ...], "edges": [...]}`, one list per node or edge in model order, spans as in `request.json`; a missing list is plain text.
 
 `layout.json` is `{"width", "height", "nodes", "clusters", "edges"}`:
 
@@ -129,7 +143,7 @@ Both start from the lenient model of `source.mmd` (the fixture fails if there is
 `scene.json` is `{"width", "height", "palettes", "ops", "elements", "report"}`:
 
 - `palettes`: `{"light": {token: "#rrggbbaa"}, "dark": {...}}`.
-- `ops`: groups in draw order (all clusters, outer before inner, then all edge lines, then cluster titles that an edge runs through, then all edge labels, then all nodes), each `{"op": "group", "element", "ops"}`. Inside: `path` (`commands`: `{"cmd": "M"|"L", x, y}`, `{"cmd": "C", x1, y1, x2, y2, x, y}` for a cubic curve, or `{"cmd": "Z"}`), `rect` (`x`, `y`, `width`, `height`, `cornerRadius`), `ellipse` (`centerX`, `centerY`, `radiusX`, `radiusY`), each with `fill` and `stroke`; and `text` (`text`, `size`, `weight`, `color`, `box`, `lines`, each line `start`, `end` in UTF-16, `x` of its left edge, `baseline`, `width`). A colour is `{"token": name}` or `{"literal": "#rrggbbaa"}`; a stroke is `{color, width, dash}` (`dash` empty for solid); `null` means not drawn.
+- `ops`: groups in draw order (all clusters, outer before inner, then all edge lines, then cluster titles that an edge runs through, then all edge labels, then all nodes), each `{"op": "group", "element", "ops"}`. Inside: `path` (`commands`: `{"cmd": "M"|"L", x, y}`, `{"cmd": "C", x1, y1, x2, y2, x, y}` for a cubic curve, or `{"cmd": "Z"}`), `rect` (`x`, `y`, `width`, `height`, `cornerRadius`), `ellipse` (`centerX`, `centerY`, `radiusX`, `radiusY`), each with `fill` and `stroke`; and `text` (`text`, `size`, `weight`, `color`, `box`, `lines`, each line `start`, `end` in UTF-16, `x` of its left edge, `baseline`, `width` and `"rtl": true` when right to left; `spans`, each with all five keys, when there are some; `direction` when not `auto`). A colour is `{"token": name}` or `{"literal": "#rrggbbaa"}`; a stroke is `{color, width, dash}` (`dash` empty for solid); `null` means not drawn.
 - `elements`: nodes, then edges, then clusters, each in model order: `id`, `kind` (`node`, `edge`, `cluster`), `bounds`, `hitShape` (`roundedRect` with `box` and `cornerRadius`, `ellipse`, `polygon` with `points`, `polyline` with `points` and `halfWidth`), `labelBounds` (edges with a label, else `null`), `accessibilityLabel`, `accessibilityOrder`, `parent` (the element id of the cluster a node or cluster is directly in, else `null`) and `sourceRange`.
 - `report`: `{"adaptations": [], "measurerFallback": false}`.
 
@@ -160,11 +174,17 @@ Each step may add `"isFinal": true` (the default is false). No other keys are al
 
 `[{"width": null, "estimated": {"width", "height"}}, {"width": 320, "estimated": {...}}]`: `Merfolk(limits).estimatedSize(source, width)` with no width limit (`null`, +∞) and at 320 points. Decimals follow the geometry tolerance.
 
+#### `overrides.json` and `theme.json`
+
+`overrides.json` is `{"scheme": "light" | "dark", "host": {name: colour}, "source": {name: colour}}` (`host` and `source` optional). The runner passes each object's members to `ThemeResolver.resolve` as `ThemeOverride`s, names in UTF-16 order, host first. `theme.json` is `{"tokens": {name: "#rrggbbaa"}, "diagnostics": [...]}`: every token of the resolved table, and the diagnostics in the form of `diagnostics.json`. Exact.
+
+The expected `tokens` were recorded from Mermaid 12.2.0's own theme code, not written by the regenerators (which must leave them unchanged): `mermaid.initialize({theme: "redux-color" or "redux-dark-color", themeVariables})` and `mermaidAPI.getConfig().themeVariables` under jsdom, with host and source merged (source wins), invalid colours and the names in `ThemeResolver.NON_COLOR_NAMES` left out, `name[i]` passed as the theme's array with that slot replaced and `a.b` as a nested object; then every string value khroma can parse, converted as khroma's `toHex` does (see below), plus merfolk's `shadowColor` when not overridden. The recording script is not in the repo yet (a `tools/oracle/` script will automate it, section 9.1 of the 2026-11-01 architecture doc). On 2026-11-21 the Kotlin resolver also matched Mermaid on 3,000 random override sets (two seeds, every colour syntax, both schemes, host and source), run once and not kept.
+
 ## The Mermaid verdict
 
 Strict mode is meant to accept and reject exactly what Mermaid 12.2.0 does. Every fixture with a `diagnostics` stage records Mermaid's verdict in `mermaid`, and the runner fails the fixture when strict mode (no error diagnostics means accept) disagrees, unless `mermaidException` says why. A `mermaidException` on a fixture where the two agree also fails, so exceptions cannot go stale.
 
-How the verdicts were recorded (2026-11-16; the `flowchart-subgraph` family on 2026-11-21 the same way): `npm install --ignore-scripts mermaid@12.2.0 jsdom@25.0.1` in a scratch directory outside the repo; then, for each fixture, `mermaid.initialize({maxEdges})` with the fixture's `maxEdges` (default 500) and `await mermaid.parse(source)` in Node with a jsdom `window` (DOMPurify needs one). A thrown error is `reject`. Mermaid's flowchart database (`getVertices()`, `getEdges()`, `getDirection()`) was also compared with `model.json` by hand-run script for every accepted fixture without an exception: ids, order, shapes, labels (after `<br>` → `\n`), edge ends, heads, strokes, lengths and labels all matched. For `flowchart-subgraph` the script also compared `getSubGraphs()`: cluster ids and order, titles (after `<br>` → `\n`), directions (`TD` as `TB`), each subgraph's `nodes` as a set against `children`, and every node's and cluster's parent (the subgraph whose `nodes` lists it, as Mermaid's `getData` works it out) with `parent`. All 24 accepted fixtures without an exception matched, except `cycle` and `cycle-through-the-parent`, where merfolk leaves out the link that closes the loop on purpose (subgraph choice 9). Mermaid is not vendored; a script under `tools/oracle/` will automate this later (section 9.1 of the 2026-11-01 architecture doc).
+How the verdicts were recorded (2026-11-16; the `flowchart-subgraph` family on 2026-11-21 the same way): `npm install --ignore-scripts mermaid@12.2.0 jsdom@25.0.1` in a scratch directory outside the repo; then, for each fixture, `mermaid.initialize({maxEdges})` with the fixture's `maxEdges` (default 500) and `await mermaid.parse(source)` in Node with a jsdom `window` (DOMPurify needs one). A thrown error is `reject`. Mermaid's flowchart database (`getVertices()`, `getEdges()`, `getDirection()`) was also compared with `model.json` by hand-run script for every accepted fixture without an exception: ids, order, shapes, labels (after `<br>` → `\n`), edge ends, heads, strokes, lengths and labels all matched. For `flowchart-subgraph` the script also compared `getSubGraphs()`: cluster ids and order, titles (after `<br>` → `\n`), directions (`TD` as `TB`), each subgraph's `nodes` as a set against `children`, and every node's and cluster's parent (the subgraph whose `nodes` lists it, as Mermaid's `getData` works it out) with `parent`. All 24 accepted fixtures without an exception matched, except `cycle` and `cycle-through-the-parent`, where merfolk leaves out the link that closes the loop on purpose (subgraph choice 9). Mermaid is not vendored. Since 2026-11-21 `node tools/oracle/verify.mjs` re-records every verdict in the corpus (see [tools/oracle/README.md](../tools/oracle/README.md)).
 
 Current exceptions:
 
@@ -176,13 +196,94 @@ Current exceptions:
 | `limit-source-length` | accept | reject | `mermaid.parse` does not check `maxTextSize`; only `render` does |
 | `flowchart-subgraph/limit-depth`, `limit-depth-by-id`, `limit-count` | accept | reject | Mermaid has no subgraph nesting or count limit |
 
+## The Mermaid oracle
+
+`fixtures/mermaid-flowchart/` holds 1,500 flowchart sources taken from Mermaid's own repository at `mermaid@12.2.0`: its end-to-end `.mmd` fixtures, documentation examples, demo pages and parser unit tests. `tools/oracle/` harvests them, de-duplicates them and records Mermaid's behaviour; [its README](../tools/oracle/README.md) says how, and gives the shape of `mermaid-db.json`. Each fixture has `source.mmd`, `fixture.json` (the `mermaid` verdict, `provenance` naming the repository, path and block, `licence` `MIT`, `stages: ["mermaidDb"]`) and, when Mermaid accepts it, `mermaid-db.json`, a projection of Mermaid's flowchart database. These fixtures measure milestone 3's goal, "accept and reject agree with Mermaid 12.2.0 on all flowchart fixtures except listed exceptions".
+
+The `mermaidDb` stage parses `source.mmd` in strict mode. The verdict is checked as for every fixture with `mermaid` (above). When both accept, the strict model is compared with `mermaid-db.json`, field by field, for what merfolk models:
+
+| merfolk | Mermaid | Rule |
+|---|---|---|
+| `direction` | `direction` | equal; `null` counts as `TB` |
+| nodes, in order | `vertices`, in order, leaving out any whose `id` is a subgraph's (Mermaid adds one when an edge names a subgraph, and draws only the cluster) | same count; `id` equal (UTF-16); `label` equal after Mermaid's `<br>`, `<br/>`, `<br />` become `\n`; `shape` `rectangle` is `square` or `null`, the other four by name; `labelType` not `markdown` |
+| edges, in order | `edges`, in order | same count; `from`/`to` are `start`/`end`; `head` `arrow` is `arrow_point`, `none` is `arrow_open`; `stroke` `solid`/`dotted`/`thick` is `normal`/`dotted`/`thick`; `length` equal; `label` `null` is `""`, otherwise as for nodes |
+| clusters, in order | `subgraphs`, in order (both inner before outer) | same count; `id` equal; `title` as a label; `direction` equal to `dir` (`TD` counts as `TB`, `null` as none); `labelType` not `markdown`; children (without the `node:`/`cluster:` prefix) the same ids as `nodes`, in any order, since Mermaid's order follows its grammar (`a1 --> a2` lists `a2` first). A model with no clusters gets one difference, `merfolk models none`: this is all the Swift runner compares until Swift's model has clusters |
+| nothing | `classDefs` | must be empty |
+| nothing | any other key (`classes`, `styles`, `link`, `tooltip`, `style`, `interpolate`, `accTitle`, …) | must be absent |
+
+Mermaid's edge ids (`L_A_B_0`) and `diagramType` are not compared. A comparison that needs a field merfolk does not have yet is a difference until the model and this stage grow it.
+
+### Categories
+
+Every `mermaidDb` fixture gets one category per language. While the two parsers support the same syntax it is the same in both:
+
+| Category | Meaning |
+|---|---|
+| `agree` | the verdicts agree and, when both accept, the models match |
+| `exception` | the verdicts differ and `mermaidException` says why |
+| `unsupported-<what>` | strict mode rejects with `MF2xxx` (syntax merfolk does not support yet) where Mermaid accepts. `<what>` comes from the first error and the source at its range: `subgraph` (also `end`, `direction`), `classDef`, `class` (also `:::`), `style`, `linkStyle`, `click`, `accessibility`, `statement`, `shape` (`MF2002`), `edge` (`MF2003`), `node-list` (`&`), `shape-data` (`@{`), `markdown`, `frontmatter`, `directive`, `elk`, `syntax` |
+| `html-label` | the models differ only in labels where either side holds `<`, `>` or `&`: Mermaid's labels went through DOMPurify (`<` becomes `&lt;`, attribute quotes change), which merfolk does not port (parser choice 3) |
+| `limit` | strict mode stops at a limit (`MF3001` to `MF3003`) |
+| `bug-rejects-valid` | strict mode rejects with a syntax error (`MF1xxx`) a source Mermaid accepts |
+| `bug-accepts-invalid` | strict mode accepts a source Mermaid rejects |
+| `bug-model-differs` | both accept but the models differ beyond labels with HTML |
+| `bug-internal-error` | `MF9001`, or the stage could not run |
+
+Each runner prints a table after its summary line, for example `mermaid oracle (kotlin): 1500 fixtures, 536 agree` and one line per category. With `MERFOLK_ORACLE_REPORT=<file>` in the environment it also writes one line per fixture: `name`, category and a detail (strict mode's first error, or the first model difference), separated by tabs. For Kotlin run `MERFOLK_ORACLE_REPORT=/tmp/r.tsv ./gradlew :merfolk-core:test --tests '*ConformanceTest' --rerun`.
+
+### Pending markers in this family
+
+A fixture that fails is marked `pendingIn` with a `pendingReason` for that language, so CI passes while merfolk catches up, and a fixture that starts to pass fails the build until its marker goes. A normal run also fails a pending fixture whose recorded reason for the language is not the category it gets now: a fixture that moves on, to a later construct or to a `bug-*` category, cannot hide behind an old reason. The regenerators manage these markers here (they do not in other families): `./gradlew :merfolk-core:regenFixtures` sets `"kotlin"` in `pendingIn` exactly when the fixture fails in Kotlin, and `pendingReason.kotlin` to Kotlin's category while it does; the Swift regenerator does the same for `"swift"` and leaves Kotlin's entry alone, and the other way round. Each key goes once no language is left in it. So after a parser change, run both regenerators and review the `fixture.json` diff: markers that disappear are new agreement, a changed `pendingReason` is a fixture that now stops at a later construct. A `bug-*` reason is a real disagreement to fix or to turn into a `mermaidException`. Milestone 3 is done when no marker here is left.
+
+### Agreement on 2026-11-21
+
+1,500 fixtures; Mermaid accepts 1,473 and rejects 27. Strict mode rejects all 27 too. Both languages now have subgraphs and give every fixture the same category:
+
+| | Kotlin and Swift |
+|---|---|
+| strict mode accepts | 512 |
+| models match exactly | 509 |
+| verdicts agree | 539 (35.9%) |
+
+| Category | Kotlin and Swift |
+|---|---|
+| `agree` | 536 |
+| `unsupported-edge` | 290 |
+| `unsupported-shape` | 268 |
+| `unsupported-shape-data` | 163 |
+| `unsupported-directive` | 44 |
+| `unsupported-node-list` | 44 |
+| `unsupported-click` | 38 |
+| `unsupported-classDef` | 28 |
+| `unsupported-linkStyle` | 18 |
+| `unsupported-style` | 18 |
+| `unsupported-frontmatter` | 17 |
+| `unsupported-class` | 12 |
+| `unsupported-markdown` | 10 |
+| `unsupported-accessibility` | 6 |
+| `unsupported-elk` | 4 |
+| `html-label` | 3 |
+| `bug-rejects-valid` | 1 |
+
+`html-label`: `spec-flow-013` (`A(<)`, Mermaid `&lt;`), `platform-xss22-001` (DOMPurify rewrote attribute quotes) and `docs-community-e2e-tests-001` (DOMPurify dropped `<diagram-type>` from a subgraph title). `bug-rejects-valid`: `e2e-flowchart-visual-check-4023-…`, `<img src="…">` inside `[ ]`, which Mermaid's attribute-quote rewriting makes legal; not ported, parser choice 2.
+
+By origin (fixtures, of which `agree`): Mermaid's parser tests 921 (349), the flowchart e2e folders 228 (77), other e2e 93 (42), docs 140 (42), demo pages 63 (16), platform pages 55 (10).
+
+No source merfolk claims to support disagrees: every verdict difference but the last row stops at an `MF2xxx` construct, and all 107 subgraph sources strict mode accepts match Mermaid's subgraphs (`docs-community-e2e-tests-001` up to its HTML title).
+
+There is no CI job for the oracle: the recorded verdicts and databases are in the corpus, so CI checks merfolk against them on every run, and re-recording needs Node and Mermaid (`tools/oracle/README.md`; `verify.mjs` re-records and fails on any change).
+
+### Attribution
+
+The sources in `fixtures/mermaid-flowchart/` are taken from [mermaid-js/mermaid](https://github.com/mermaid-js/mermaid) at tag `mermaid@12.2.0` (commit `1fb7869`), MIT licence, Copyright (c) 2014 - 2022 Knut Sveidqvist. Pele's docs corpus ([obsidianmd/pele](https://github.com/obsidianmd/pele) at `3a2f075`, MIT licence, Copyright (c) 2026 kepano) was also harvested, but every entry is a copy of a Mermaid docs example, so none appears under its own name. `mermaid-db.json` files are Mermaid's output on those sources.
+
 ## Comparison rules
 
 | File | Rule |
 |---|---|
 | `diagnostics`, `model`, ids, element order | exact |
 | `measure`, `layout`, `scene` geometry | every decimal within **0.002** (two steps of the three-decimal rounding); everything else exact |
-| `hits`, `stream`, `sceneDiagnostics` | exact |
+| `hits`, `stream`, `sceneDiagnostics`, `theme` | exact |
 
 How the runners apply this:
 
@@ -201,6 +302,7 @@ A feature lands in both languages in the same milestone, but either may go first
 - A fixture pending in the *other* language is run normally and must pass.
 - Unknown language names in `pendingIn` fail the build.
 - A milestone is not done while any marker remains.
+- In `mermaid-flowchart/` the markers say how far merfolk is from Mermaid, carry a `pendingReason`, and are set by the regenerators (see [pending markers in this family](#pending-markers-in-this-family)).
 
 ## Serialisation
 
@@ -222,7 +324,7 @@ Input files (`fixture.json`, `request.json`) are ordinary JSON and need not be c
 | Kotlin | `cd kotlin && ./gradlew :merfolk-core:regenFixtures` |
 | Swift | `MERFOLK_REGEN_FIXTURES=1 swift test --filter ConformanceTests` |
 
-Each rewrites `<stage>.json` for every fixture not pending in that language and every stage it supports, including missing expected files of new fixtures. Review the diff like code. Running both regenerators in turn must leave the tree unchanged.
+Each rewrites `<stage>.json` for every fixture not pending in that language and every stage it supports, including missing expected files of new fixtures, and the `pendingIn` and `pendingReason` of `mermaid-flowchart/` fixtures. Review the diff like code. Running both regenerators in turn must leave the tree unchanged.
 
 ## Adding a fixture
 
@@ -236,7 +338,7 @@ The normative rules are section 4.1 of the native architecture doc: integer adva
 
 ### Choices made where section 4.1 was open
 
-1. **Request fields.** For now a request is only `text`, `size` and `maxWidth`, and is measured as regular weight, body font. The bold and monospace advance rules are implemented and unit-tested in the advance function but no request can select them yet; they become reachable when `TextStyle` is added. `rtl`, `Break` widths, spans, direction and alignment are not implemented yet. (`rtl` needs a rule for "first strong character", which needs bidi classes; that is decided when it is added.)
+1. **Request fields.** A request is `text`, `size`, `maxWidth`, a base `weight`, `spans`, a base `direction` and `reportBreaks`. Section 4 of the doc puts the size in `TextStyle` and the text in the spans; here the size stays on the request (labels have one size) and spans are ranges over the request's text, which maps straight onto Android's `Spannable` and iOS's attributed strings. Alignment is not implemented (the scene centres every line).
 2. **Bold and monospace together.** Monospace replaces the class first, then bold scales: bold monospace is 660 per scalar, bold monospace space 660.
 3. **Which scalars are "1000-unit" for breaking.** The wide class by range (U+1100–U+115F and the others), decided before bold or monospace changes the number.
 4. **Spaces** means U+0020 only. Tabs, no-break spaces and other spaces are ordinary 600-unit scalars and give no break.
@@ -248,6 +350,14 @@ The normative rules are section 4.1 of the native architecture doc: integer adva
 10. **Box size.** `width` is the widest line. `height = Double(lineCount) * 1.25 * size` and `baseline = Double(lineIndex) * 1.25 * size + 0.8 * size`, evaluated left to right exactly as written.
 11. **Integer width.** Unit sums are 64-bit integers in both languages, so long text cannot overflow differently.
 12. **Lone surrogates** (possible only in Kotlin strings) count as one 600-unit scalar of one UTF-16 unit. Fixtures must not contain them.
+13. **Spans.** A span sets the whole style (weight, italic, role) of its UTF-16 range; text outside every span is the request's weight, upright, body. Where spans overlap the later one wins; offsets are clamped to the text; a span whose start is not before its end does nothing; a scalar takes the style at its first UTF-16 unit. `TextSpan.styleRuns` resolves this into plain runs that cover the text, and platform measurers and renderers use those runs, so all four agree on which character has which style. It applies spans last first and sets each unit once (a skip list over set units), so its cost is close to the text length plus the span count, however many spans overlap.
+14. **Weight** is the request's or the span's; `>= 600` is bold (rule 2 of section 4.1). Italic changes nothing. Both cores clamp every weight to 1–1000 when a `TextStyle` or `TextRequest` is made, so every platform accepts it (Android's `Typeface.create` throws outside 0–1000); clamping never moves a weight across 600.
+15. **Direction.** Each paragraph (text between `\n`s) has one direction, and every line of it carries it as `rtl`. `ltr` and `rtl` requests set it; `auto` takes the paragraph's first strong character, left to right when there is none. Without the Unicode bidi data, "strong" comes from two small tables, checked in this order:
+    - *neutral* (skipped): U+0000–U+0040, U+005B–U+0060, U+007B–U+00A9, U+00AB–U+00B4, U+00B6–U+00B9, U+00BB–U+00BF, U+00D7, U+00F7, U+0300–U+036F, U+0660–U+0669, U+06F0–U+06F9, U+2000–U+200D, U+2010–U+2BFF, U+3000–U+303F, U+FE00–U+FE6F, U+FEFF, U+FF00–U+FF20, U+FF3B–U+FF40, U+FF5B–U+FF65, U+1F000–U+1FAFF (ASCII and Latin-1 punctuation, digits and symbols, combining marks, Arabic digits, general punctuation and symbols, CJK punctuation, variation selectors, fullwidth punctuation and digits, emoji);
+    - *strong right to left*: U+0590–U+08FF (Hebrew, Arabic, Syriac, Thaana, NKo, Samaritan, Mandaic, the Arabic extensions; section 4.1's range), U+200F (RLM), U+FB1D–U+FDFF and U+FE70–U+FEFE (Hebrew and Arabic presentation forms), U+10800–U+10FFF and U+1E800–U+1EFFF (the right-to-left blocks of plane 1, Adlam among them);
+    - everything else is strong left to right (U+200E, LRM, included). Nothing is reordered, and a line's box and `x` are the same either way. Platform measurers use the platform's own bidi rules, which can differ on rare characters.
+16. **Break widths** (`reportBreaks`). One `Break` per segment end (choice 6), in order, widths from the start of the paragraph in integer units until the one multiply and divide: `widthBefore` without the trailing spaces, `trailingSpace` their width. Spaces never start a line, so a segment of only spaces moves the break before it to its own end (only leading spaces of a paragraph keep a break of their own, width 0). The paragraph's last break is `forced`, at the `\n` or the end of the text; an empty paragraph has just that one, all zero. A line from break `a` (or the paragraph start) to break `b` is `b.widthBefore − (a.widthBefore + a.trailingSpace)` wide, so the same greedy fill over the breaks gives the measurer's lines exactly at size 1000 (a unit test in each language checks this on 300 random texts); at other sizes the arithmetic may differ in the last bit, so the planner re-measures the width it picks.
+17. **Fingerprint** stays `merfolk-test-1`: every request without the new fields measures exactly as before.
 
 ## The flowchart parser
 
@@ -298,7 +408,7 @@ Flowcharts are laid out with the Pele port (`layout/pele/`, Pele 3a2f075; see `d
 5. **Route ends** are moved from a node's layout box onto its outline straight in from the side they touch (Pele's `insetRoute`, with merfolk's outlines in `Outline.inset`: the rounded corners, the diamond's edges, the circle), so a route keeps its direction into the node. A route end on no side, which only an edge between a cluster and something inside it has (Pele draws those centre to centre), is clipped along the ray from the centre (`Outline.clip`); its label goes halfway along what shows, where Pele puts it halfway between the centres. A route end on a cluster's side stays where the route meets the box.
 6. **Cluster titles** sit 8 below the cluster's top, at its left (14 in from the edge), unless an edge comes in through the top there: then in the middle or at the right, whichever first keeps 6 clear of every such edge (Pele's `clusterTitleX`). If none does, the title is drawn over the edges on a patch of its cluster's fill, 2 wider than the text on each side (Pele draws a halo around the letters instead).
 7. **Layout bounds**: Pele's size plus `diagramPadding` (8) on every side, rounded up to whole points (Pele's `Math.ceil`). The shadow (4) fits inside the padding. Above 100,000 nodes, clusters and edges together the layout fails with `MF3006` from `Merfolk.scene`, checked before measuring; only raised parser limits allow that many. Pele has no other size cap: past 20,000 bend points in one layout it draws the longest edges straight instead.
-8. **Theme.** neo-lite's colours are Mermaid 12.2.0's resolved `themeVariables` for `redux-color` and `redux-dark-color` with no overrides, recorded 2026-11-16 with `mermaid.initialize({theme})` and `mermaidAPI.getConfig().themeVariables` under jsdom, colours converted with khroma's `toHex`. The flowchart uses `mainBkg` (node fill), `nodeBorder`, `nodeTextColor` (node and edge label text, from Mermaid's `.label text, span` rule), `lineColor` (edges and arrowheads), `edgeLabelBackground`, `titleColor` (cluster titles, Mermaid's `.cluster-label` rule) and the cluster palette; `background` is in the palette for views but not drawn. `shadowColor` is merfolk's: black at 6% (Mermaid's) in light, black at 24% in dark. Porting khroma and the theme derivation, and honouring source `themeVariables`, is a later step.
+8. **Theme.** neo-lite's colours are Mermaid 12.2.0's resolved `themeVariables` for `redux-color` and `redux-dark-color` with no overrides, recorded 2026-11-16 with `mermaid.initialize({theme})` and `mermaidAPI.getConfig().themeVariables` under jsdom, colours converted with khroma's `toHex` (for these values the same as the CSS reading the resolver now uses). The flowchart uses `mainBkg` (node fill), `nodeBorder`, `nodeTextColor` (node and edge label text, from Mermaid's `.label text, span` rule), `lineColor` (edges and arrowheads), `edgeLabelBackground`, `titleColor` (cluster titles, Mermaid's `.cluster-label` rule) and the cluster palette (choice 9); `background` is in the palette for views but not drawn. `shadowColor` is merfolk's: black at 6% (Mermaid's) in light, black at 24% in dark. These constant tables stay as a regression check: the theme resolver with no overrides must give them exactly (see "Theme colours" below).
 
 | Token | Light | Dark | Mermaid's value (light / dark) |
 |---|---|---|---|
@@ -315,10 +425,29 @@ Flowcharts are laid out with the Pele port (`layout/pele/`, Pele 3a2f075; see `d
 
 9. **Cluster colours.** Mermaid 12.2.0 colours each subgraph from the palette (`redux-color` is a colour theme, so `clusters.js` stamps `data-color-id`, and the flowchart styles paint slot k's outline `borderColorArray[k]` and its fill `bkgColorArray[k]`), with k the cluster's declaration index mod 12: a pre-order walk of the cluster tree, top-level clusters and each cluster's children in model order (Mermaid's `flowDb.getData`). `redux-dark-color` has no `bkgColorArray`, so its clusters keep `clusterBkg` (`#1E1A2E`), which the dark palette's fill slots hold so that one token works in both schemes. Mermaid's plain `clusterBkg` and `clusterBorder` are therefore not drawn and not in the palettes.
 10. **Geometry.** Stroke 2, thick edges 3.5 (`.edge-thickness-thick`), dotted edges dash 2 gap 2 from the start of the line. Cluster outlines are 1 (Mermaid's `.cluster rect`) with square corners (Mermaid sets no `rx` on clusters) and the same shadow as nodes (neo's drop shadow applies to `.cluster rect` too). Arrowheads are filled triangles 10.5 long and 12.8 wide (neo's `pointEnd-margin` marker, 11.5 × 14 drawn 10.5 long; 12.78 rounded) with the tip on the outline, pointing along the curve's end; the line stops 4 before the tip (neo's `arrow_point` offset). Edges are Pele's curves: `routePath` with the curved style turns each route into lines and cubic curves, trimmed 4 at an arrowhead end; every edge on one side of a node starts to turn as far from it as the largest arrowhead there needs (10.5 + 6, Pele's `sideReach`). The shadow is a fill of the outline offset by (4, 4), drawn just before the shape; edges get none. The corner radius is read by the layout (route ends meet rounded corners) and the arrowhead length too (`headRoom`), so changing either re-runs layout.
-11. **Scene.** Draw order: clusters (by depth, outer first, then last closed first), all edge lines, the titles drawn over edges (choice 6), all edge labels, then all nodes. An edge owns up to two groups (line and label), a cluster up to two (box and an over-the-edges title). An edge label is an `edgeLabelBackground` rectangle 8 wider than the measured label and as tall, centred on Pele's label position, then its text. Text lines are centred in the measured box, which is centred on its place. Weight is 400.
+11. **Scene.** Draw order: clusters (by depth, outer first, then last closed first), all edge lines, the titles drawn over edges (choice 6), all edge labels, then all nodes. An edge owns up to two groups (line and label), a cluster up to two (box and an over-the-edges title). An edge label is an `edgeLabelBackground` rectangle 8 wider than the measured label and as tall, centred on Pele's label position, then its text. Text lines are centred in the measured box, which is centred on its place. Weight is 400. A text op carries the spans and direction its label was measured with and each line's `rtl`; renderers draw styled runs with the platform fonts and right-to-left lines in that direction, at the measured positions, and never re-wrap. Label spans come from `LabelStyles` (by node and edge index) until the parser reads Markdown labels; cluster titles are plain.
 12. **Element table.** Nodes, then edges, then clusters, in model order. A node's or cluster's `parent` is the element id of the cluster it is directly in. Reading order (`accessibilityOrder`): each cluster is read before what it holds; what is directly in the diagram or a cluster is read in rows along its flow (items whose extents along the flow overlap share a row, which for nodes is a rank), rows first to last in the flow's direction, and within a row left to right (top to bottom when the flow runs across), ties in model order with nodes before clusters; then all edges in model order. Mermaid's SVG gives no reading order of its own (clusters, then edges, then nodes, in DOM order), so this follows the drawing instead. Accessibility labels: a node's label with line breaks as spaces; a cluster's title the same way; an edge's `"<from> to <to>"` (a node's label or a cluster's title), plus `": <label>"` when it has one (English; hosts can build their own from the ids). No click actions yet (the parser does not support `click`).
 13. **Hit testing** (`HitTest.hitTest`, also `Scene.hitTest`): a point and a tolerance in diagram points. Nodes first, then edge label boxes, then edge lines (within half the stroke width of the curve, flattened into 8 straight pieces per curve and reaching the arrow tip), then clusters, each of the first three taking the nearest within tolerance (inside is nearer than on the outline), ties to the earlier element. Among clusters, one the point is inside beats one it is only near; of those inside the smallest wins (the innermost, since clusters only overlap by nesting), of those near the nearest. Distances are exact for boxes, rounded boxes, circles and polygons; an ellipse that is not a circle uses a scaled estimate (none exist in v1).
 14. **Swift specifics.** Label requests, node ids and cluster ids are compared by UTF-16 code units (and request sizes by bit pattern), as Kotlin's `equals` does, never by Swift's `String ==`. Ranges that may be empty use `stride` (Swift's `a..<b` traps when `a > b`). A Swift `TextMeasurer` cannot throw, so only a wrong count or a bad size triggers the measurer fallback there.
+
+## Theme colours
+
+The resolver is `ThemeResolver.kt` (internal tier); the khroma port is `ThemeColor.kt`; the two theme classes are `ThemeDerivation.kt`. The Swift files of the same names follow them line by line. They are under `tools/check-float-ops.sh` (`Theme*`).
+
+### Choices made where the docs were open
+
+1. **What is ported.** From khroma 2.1.0 (MIT): its parser (hex, `rgb()`, `hsl()`, keywords), `adjust`, `change`, `lighten`, `darken`, `transparentize`, `rgba`, `mix`, `invert` and `isDark` (its `toHex` is replaced by the CSS reading of choice 4); from Mermaid 12.2.0: `mkBorder` and every colour line of `theme-redux-color.js` and `theme-redux-dark-color.js`, in their order, bugs included. Not ported: `contrast` and `luminance` as numbers (nothing in the redux themes uses them), and the other Mermaid themes.
+2. **Strings.** Each khroma method returns a string the next one parses again. The port keeps the parse of that string instead: HSL channels rounded to 10 decimals (`round(x * 1e10) / 1e10` with JavaScript's rounding, halves toward +∞), RGB channels the same, hex as whole channels, alpha as printed. JavaScript prints numbers so that they parse back exactly, so this is the same value.
+3. **Rounding.** JavaScript's `Math.round(x)` is `floor(x)`, plus 1 when `x - floor(x) ≥ 0.5` (exact for every double), and -0 is taken as 0 (it prints as `0`).
+4. **Two readings of a colour.** Mermaid computes with khroma, which re-parses every string it gets, but it hands each variable's final string to the browser's CSS. So inside the derivation a colour is khroma's reading, and a token's `#rrggbbaa` is how CSS Color 4 reads the token's string: `hsl()` by the spec's sample `hslToRgb`, which takes the hue into 0–360 first (khroma's `hsl2rgb` goes wrong below −240°: `hsl(-250, 50%, 50%)` is `#55bf2b` in khroma and `#55bf40` in CSS); hue units in any case (`100GRAD` is 90°, where khroma reads 100°); `rgb()` percentages as `p × 255 / 100` (khroma's `p × 2.55` makes 50% 127.49999999999999); each channel then rounded as above and clamped to 0–255, alpha as `round(a × 255)`. Browsers round in their own ways: jsdom's CSS engine rounds to 8 decimals first and Skia works in single precision, so they can differ from merfolk by one step on a value within about 10⁻⁸ of a half (the fixture recorder compares every token with jsdom's engine: 16 distinct values differ by one step, none by more).
+5. **CSS names khroma lacks.** khroma's keyword table has 147 of CSS's 148 names: no `cyan` (it lists `cyanaqua`), `steelblue` or `tomato`. merfolk accepts these three as overrides. Where Mermaid computes with the value, khroma throws: in the derivation (any khroma method on it; which variables those are depends on what else is overridden, so merfolk tracks it as the derivation runs) or in the flowchart's styles (`edgeLabelBackground`, faded with `khroma.channel`, the one such variable in `flowchart/styles.ts`). There merfolk drops the override with `MF4001` and derives again, as many times as needed, so the warnings come in the order Mermaid would throw. Elsewhere (`nodeBorder`, `clusterBkg`, `clusterBorder`, `nodeTextColor`, …) Mermaid only passes the string to CSS, and merfolk draws it. Other CSS syntax khroma does not read (`hwb()`, `lab()`, `rgb(1e-3, 0, 0)`, space-separated numbers without `%` in `hsl()`) is not supported and gives `MF4001`.
+6. **`isDark`.** khroma's luminance needs `x^2.4` (`Math.pow`), which the float-ops rule bans. merfolk computes `x² × (x²)^(1/5)`, the fifth root by 48 Newton steps from 1, with `+ - * /` only. Only the threshold matters (luminance rounded to 10 decimals ≥ 0.5). Checked against V8 on 2026-11-21: the same answer for all 16,777,216 8-bit colours (none is closer than 4.3 × 10⁻⁸ to the threshold; the two ways differ by under 5 × 10⁻¹⁶) and for 3,000,000 random fractional ones.
+7. **Parsing.** khroma's regular expressions are written out by hand, matching JavaScript exactly: `\s` is JavaScript's white space, `$` is the end of the text, units and `rgb`/`hsl` are case-insensitive, but the hue unit switch is not (`100GRAD` is 100 degrees), and `toLowerCase` turns the Kelvin sign into `k`. Numbers are parsed with the platform's correctly rounded decimal parser. Where merfolk differs: it trims white space first (browsers do; khroma would throw), and a hue khroma turns into NaN (such as `1e400`) is not a colour.
+8. **Invalid colours.** An override that is not a colour in khroma's syntax, nor one of the CSS names in choice 5, is ignored with an `MF4001` warning, so the default stays. Names in `ThemeResolver.NON_COLOR_NAMES` (`fontSize`, `fontFamily`, `darkMode` and the other non-colour variables of the redux themes) are skipped without a diagnostic: they are the source hook's to handle. Neither theme sets `darkMode`, and merfolk ignores it, so both derive as Mermaid's light branch (dark-mode `git` colours are darkened, as in Mermaid).
+9. **Names.** Arrays are `name[i]` (`borderColorArray[3]`), the `xyChart` object `xyChart.key`. An override of a name the theme does not know is in the table, as Mermaid copies every override. `quadrantPointFill` has no colour unless overridden: Mermaid's operator precedence gives it `hsl(…, NaN%)`. `xyChart.plotColorPalette` is a list, not a colour.
+10. **Precedence** (theming doc, section 4): host overrides, then source overrides (source wins), are copied into the theme's seeds; the theme derives the rest; the overrides are applied again. `shadowColor` is merfolk's, black at 6% in light and 24% in dark, unless overridden.
+11. **The source hook.** The parser does not read `themeVariables` yet. When it does, it passes them as `ThemeOverride`s with their source ranges as `source`; a host with `sourceTheme = .ignore` passes none.
+12. **Views** resolve the host's colours per scheme when the style changes and draw with them; a scene keeps neo-lite's palettes, so a colour change is a repaint, never a new layout.
 
 ## Streaming session and size estimate
 

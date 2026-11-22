@@ -1,10 +1,20 @@
 package com.makeramen.merfolk.android
 
 import android.graphics.Typeface
+import android.text.Layout
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.TextPaint
+import android.text.style.MetricAffectingSpan
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.makeramen.merfolk.core.Break
+import com.makeramen.merfolk.core.FontRole
+import com.makeramen.merfolk.core.TextDirection
 import com.makeramen.merfolk.core.TextMeasurement
 import com.makeramen.merfolk.core.TextRequest
+import com.makeramen.merfolk.core.TextSpan
+import com.makeramen.merfolk.core.TextStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -83,6 +93,113 @@ class StaticLayoutTextMeasurerTest {
         assertNotEquals(normal.fingerprint, scaled.fingerprint)
         val german = StaticLayoutTextMeasurer(Typeface.DEFAULT, "system", measurer.density, 1f, Locale.GERMANY) { it * measurer.density }
         assertNotEquals(normal.fingerprint, german.fingerprint)
+    }
+
+    private fun width(request: TextRequest): Double = measurer.measure(listOf(request))[0].width
+
+    /** [text]'s width in dp with [style]'s font on its [start] until [end] and [base] elsewhere, measured directly. */
+    private fun expected(text: String, base: TextStyle, start: Int = 0, end: Int = 0, style: TextStyle = base): Double {
+        val paint = measurer.textPaint(14.0, base.weight)
+        paint.typeface = measurer.typeface(base)
+        val spanned = SpannableString(text)
+        if (end > start) {
+            val face = measurer.typeface(style)
+            spanned.setSpan(
+                object : MetricAffectingSpan() {
+                    override fun updateMeasureState(p: TextPaint) { p.typeface = face }
+
+                    override fun updateDrawState(p: TextPaint) { p.typeface = face }
+                },
+                start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+            )
+        }
+        return Layout.getDesiredWidth(spanned, 0, text.length, paint).toDouble() / measurer.density.toDouble()
+    }
+
+    @Test
+    fun weightAndSpansUseTheirFonts() {
+        // Bold need not be wider in every system font, so compare with the fonts measured directly.
+        val text = "Bold and code"
+        val regular = TextStyle()
+        val bold = TextStyle(700)
+        val code = TextStyle(400, false, FontRole.MONOSPACE)
+        assertEquals(expected(text, regular), width(TextRequest(text, 14.0)), 0.01)
+        assertEquals(expected(text, bold), width(TextRequest(text, 14.0, weight = 700)), 0.01)
+        assertEquals(expected(text, regular, 0, 4, bold), width(TextRequest(text, 14.0, spans = listOf(TextSpan(0, 4, bold)))), 0.01)
+        assertEquals(expected(text, regular, 9, 13, code), width(TextRequest(text, 14.0, spans = listOf(TextSpan(9, 13, code)))), 0.01)
+        // A weight-400 span inside a bold request is regular again.
+        assertEquals(expected(text, regular), width(TextRequest(text, 14.0, weight = 700, spans = listOf(TextSpan(0, 13, regular)))), 0.01)
+        // Monospace: narrow letters get a full cell.
+        assertTrue(width(TextRequest("iiii", 14.0, spans = listOf(TextSpan(0, 4, code)))) > width(TextRequest("iiii", 14.0)) * 1.3)
+    }
+
+    @Test
+    fun styledSpansWrapByTheirOwnWidths() {
+        val text = "iiii iiii iiii"
+        val fits = one(text).width + 1.0
+        assertEquals(1, measurer.measure(listOf(TextRequest(text, 14.0, fits)))[0].lines.size)
+        val code = TextStyle(400, false, FontRole.MONOSPACE)
+        val m = measurer.measure(listOf(TextRequest(text, 14.0, fits, spans = listOf(TextSpan(5, 14, code)))))[0]
+        assertTrue("${m.lines.size} lines", m.lines.size > 1)
+    }
+
+    @Test
+    fun linesReportTheirParagraphDirection() {
+        fun rtl(text: String, direction: TextDirection = TextDirection.AUTO, maxWidth: Double = Double.POSITIVE_INFINITY) =
+            measurer.measure(listOf(TextRequest(text, 14.0, maxWidth, direction = direction)))[0].lines.map { it.rtl }
+
+        assertEquals(listOf(true), rtl("שלום עולם"))
+        assertEquals(listOf(true), rtl("123 مرحبا"))
+        assertEquals(listOf(false), rtl("abc שלום"))
+        assertEquals(listOf(false, true), rtl("abc\nשלום"))
+        assertEquals(listOf(true), rtl("abc", TextDirection.RTL))
+        assertEquals(listOf(false), rtl("שלום", TextDirection.LTR))
+        val wrapped = rtl("שלום עולם abc def ghi", maxWidth = 50.0)
+        assertTrue("$wrapped", wrapped.size > 1 && wrapped.all { it })
+        // A line's width does not depend on its direction.
+        val ltr = measurer.measure(listOf(TextRequest("abc def", 14.0, direction = TextDirection.LTR)))[0].width
+        assertEquals(ltr, measurer.measure(listOf(TextRequest("abc def", 14.0, direction = TextDirection.RTL)))[0].width, 0.5)
+    }
+
+    @Test
+    fun breakWidthsWhenAsked() {
+        assertEquals(null, one("Start the process").breaks)
+        val m = measurer.measure(listOf(TextRequest("Start the process", 14.0, reportBreaks = true)))[0]
+        val breaks = m.breaks!!
+        assertEquals(listOf(6, 10, 17), breaks.map { it.offset })
+        assertEquals(listOf(false, false, true), breaks.map { it.forced })
+        assertTrue(breaks[0].trailingSpace > 0.0 && breaks[1].trailingSpace > 0.0)
+        assertEquals(0.0, breaks[2].trailingSpace, 0.01)
+        assertTrue(breaks[0].widthBefore < breaks[1].widthBefore && breaks[1].widthBefore < breaks[2].widthBefore)
+        assertEquals(m.width, breaks[2].widthBefore, 0.01)
+
+        val paragraphs = measurer.measure(listOf(TextRequest("ab\n\ncd", 14.0, reportBreaks = true)))[0].breaks!!
+        assertEquals(listOf(2, 3, 6), paragraphs.map { it.offset })
+        assertEquals(listOf(true, true, true), paragraphs.map { it.forced })
+        assertEquals(0.0, paragraphs[1].widthBefore, 0.0)
+        assertEquals(paragraphs[0].widthBefore, paragraphs[2].widthBefore, 1.0)
+    }
+
+    @Test
+    fun breakWidthsRewrapLikeTheLayout() {
+        val text = "A node label that is long enough to wrap onto more lines"
+        for (maxWidth in listOf(60.0, 90.0, 120.0, 200.0)) {
+            val m = measurer.measure(listOf(TextRequest(text, 14.0, maxWidth, reportBreaks = true)))[0]
+            // Greedy fill over the breaks, the first segment of a line always taken.
+            val ends = ArrayList<Int>()
+            var lineStartWidth = 0.0
+            var current: Break? = null
+            for (b in m.breaks!!) {
+                val c = current
+                if (c != null && b.widthBefore - lineStartWidth > maxWidth + 0.01) {
+                    ends.add(c.offset)
+                    lineStartWidth = c.widthBefore + c.trailingSpace
+                }
+                current = b
+            }
+            ends.add(text.length)
+            assertEquals("at $maxWidth", m.lines.map { it.end }, ends)
+        }
     }
 
     @Test

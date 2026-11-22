@@ -1,0 +1,51 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "Route53",
+      "id": "L_Cloudwatch_Route53_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "Cloudwatch",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "EKS",
+      "id": "L_Route53_EKS_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "Route53",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "icon": "aws:arch-amazon-cloudwatch",
+      "id": "Cloudwatch",
+      "label": "CloudWatch",
+      "labelType": "markdown",
+      "shape": null
+    },
+    {
+      "icon": "aws:arch-amazon-route-53",
+      "id": "Route53",
+      "label": "Route 53",
+      "labelType": "markdown",
+      "shape": null
+    },
+    {
+      "icon": "aws:arch-amazon-eks-cloud",
+      "id": "EKS",
+      "label": "EKS Cloud",
+      "labelType": "markdown",
+      "shape": null
+    }
+  ]
+}

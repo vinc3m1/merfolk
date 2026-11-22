@@ -1,0 +1,20 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/with-formatting-in-a-node.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies a markdown-formatted (bold) diamond decision node with several numbered inbound and outbound edge labels and converging edges into a shared node, with htmlLabels enabled.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-directive",
+    "swift": "unsupported-directive"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/with-formatting-in-a-node.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

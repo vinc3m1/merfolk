@@ -1,0 +1,10 @@
+{
+  "host": {},
+  "scheme": "dark",
+  "source": {
+    "actorBorder": "#00ff00",
+    "cScale2": "#ff00ff",
+    "git3": "hsl(30, 50%, 50%)",
+    "secondBkg": "#222244"
+  }
+}

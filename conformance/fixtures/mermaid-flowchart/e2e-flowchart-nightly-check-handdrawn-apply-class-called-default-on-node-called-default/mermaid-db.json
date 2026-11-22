@@ -1,0 +1,45 @@
+{
+  "classDefs": [
+    {
+      "id": "default",
+      "styles": [
+        "fill:#a34",
+        "stroke:#000",
+        "stroke-width:4px",
+        "color:#fff"
+      ],
+      "textStyles": [
+        "color:#fff"
+      ]
+    }
+  ],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "default",
+      "id": "L_hello_default_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "hello",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "hello",
+      "label": "hello",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "default",
+      "label": "default",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

@@ -49,16 +49,28 @@ struct RenderPipelineTests {
     }
 
     @Test func aSecondRenderOfTheSameInputsIsACacheHitWithNoLayout() throws {
+        // A cache of this test's own: other tests render (and the timing test empties its caches) in
+        // parallel, and the counters are process-wide, so neither the shared cache nor the counters
+        // can show that this render was a hit.
+        let cache = SceneCache(capacity: 4)
         let source = "flowchart TD\n  cacheA --> cacheB\n"
-        let first = try #require(ready(source))
-        // The counters are process-wide and other tests render in parallel: check the cache directly.
+        guard case .ready(let first) = RenderPipeline.renderComplete(source, measurer, MermaidStyle(), cache: cache) else {
+            Issue.record("not ready")
+            return
+        }
         let r = try request(source).core
-        guard case .ready(let hit) = RenderPipeline.quick(r, MermaidRendering.key(r, measurer, MermaidStyle())) else {
+        guard case .ready(let hit) = RenderPipeline.quick(r, MermaidRendering.key(r, measurer, MermaidStyle()), cache: cache) else {
             Issue.record("not a cache hit")
             return
         }
         #expect(hit.scene == first.scene)
-        let second = try #require(ready(source))
+        // A render that cannot lay out (its control is cancelled) still answers from the cache.
+        let control = Control()
+        control.cancel()
+        guard case .ready(let second) = RenderPipeline.renderComplete(source, measurer, MermaidStyle(), control, cache: cache) else {
+            Issue.record("the second render laid out again")
+            return
+        }
         #expect(first.scene == second.scene)
     }
 
@@ -191,14 +203,15 @@ struct RenderPipelineTests {
         control.cancel()
         let r = try request("flowchart TD\n  cancelA --> cancelB\n").core
         let key = MermaidRendering.key(r, measurer, MermaidStyle())
+        let cache = SceneCache(capacity: 4)
         let cancelled = MermaidDebug.cancelledRenders
-        guard case .cancelled = RenderPipeline.render(r, key, measurer, MermaidStyle().theme(), control) else {
+        guard case .cancelled = RenderPipeline.render(r, key, measurer, MermaidStyle().theme(), control, cache: cache) else {
             Issue.record("not cancelled")
             return
         }
         // The counters are process-wide and other tests cancel renders in parallel.
         #expect(MermaidDebug.cancelledRenders >= cancelled + 1)
-        #expect(RenderPipeline.quick(r, key) == nil)
+        #expect(RenderPipeline.quick(r, key, cache: cache) == nil)
         let current = MermaidState.placeholder(estimate: .zero)
         #expect(MermaidRendering.next(.cancelled, isComplete: true, current: current) == current)
     }
@@ -220,15 +233,16 @@ struct RenderPipelineTests {
         }
         let huge = Huge()
         let source = "flowchart TD\n  huge1 --> huge2\n"
-        guard case .failed(let diagnostics) = TestSupport.render(source, huge) else {
+        let cache = SceneCache(capacity: 4)
+        guard case .failed(let diagnostics) = RenderPipeline.renderComplete(source, huge, MermaidStyle(), cache: cache) else {
             Issue.record("not failed")
             return
         }
         #expect(diagnostics.map(\.code) == [.internalError])
-        // The counters are process-wide and other tests render in parallel: check the cache directly.
+        // A cache of this test's own: the counters are process-wide and other tests render in parallel.
         let r = try request(source).core
-        #expect(RenderPipeline.quick(r, MermaidRendering.key(r, huge, MermaidStyle())) == nil)
-        guard case .failed = TestSupport.render(source, huge) else {
+        #expect(RenderPipeline.quick(r, MermaidRendering.key(r, huge, MermaidStyle()), cache: cache) == nil)
+        guard case .failed = RenderPipeline.renderComplete(source, huge, MermaidStyle(), cache: cache) else {
             Issue.record("not failed the second time")
             return
         }
@@ -256,6 +270,13 @@ struct RenderPipelineTests {
 
             func measure(_ batch: [TextRequest]) -> [TextMeasurement] {
                 task?.cancel()
+                // The cancellation reaches the render's own (detached) task through a cancellation
+                // handler, on another thread: wait for it, or the render could finish first.
+                var waited = 0
+                while !Task.isCancelled && waited < 2_000 {
+                    usleep(1_000)
+                    waited += 1
+                }
                 return TestTextMeasurer().measure(batch)
             }
         }
@@ -320,10 +341,13 @@ struct RenderPipelineTests {
         // Two passes: the first includes loading fonts and warming CoreText's caches.
         for pass in ["cold", "warm"] {
             for sample in TestSupport.samples {
-                // A fresh measurer fingerprint per run would also bypass the cache; clearing it is simpler.
-                RenderPipeline.cache.removeAll()
+                // An empty cache of its own each run: clearing the shared one would race other tests.
                 let started = DispatchTime.now().uptimeNanoseconds
-                let d = try #require(TestSupport.diagram(sample.source))
+                let result = RenderPipeline.renderComplete(sample.source, TestSupport.measurer, MermaidStyle(), cache: SceneCache(capacity: 1))
+                guard case .ready(let d) = result else {
+                    Issue.record("\(sample.id) is not ready")
+                    continue
+                }
                 let elapsed = Double(DispatchTime.now().uptimeNanoseconds - started) / 1e6
                 // Then the first draw (prepare paths and lines) at @3x.
                 let drawStarted = DispatchTime.now().uptimeNanoseconds

@@ -1,0 +1,65 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "A",
+      "id": "L___proto___A_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "__proto__",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "L_C_D_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "__proto__",
+      "labelType": "text",
+      "nodes": [
+        "D",
+        "C"
+      ],
+      "title": "__proto__"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "__proto__",
+      "label": "__proto__",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "A",
+      "label": "A",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "C",
+      "label": "C",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "D",
+      "label": "D",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

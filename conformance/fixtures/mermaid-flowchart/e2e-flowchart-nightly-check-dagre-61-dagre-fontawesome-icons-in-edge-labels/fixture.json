@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/61-fontawesome-icons-in-edge-labels.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies that a FontAwesome icon shorthand (fa:fa-car) renders correctly both inside a node label and inside an edge label on the same diagram.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/61-dagre-fontawesome-icons-in-edge-labels.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

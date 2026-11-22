@@ -1,0 +1,20 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/03-fdh49-should-add-edge-animation.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies that edges can be annotated with @{ animation: slow|fast } metadata to render animated dashed-line edges, alongside independent node styling via style directives.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-edge",
+    "swift": "unsupported-edge"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/classic/03-40-should-add-edge-animation.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

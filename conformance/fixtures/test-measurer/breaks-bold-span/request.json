@@ -1,0 +1,13 @@
+{
+  "breaks": true,
+  "maxWidth": null,
+  "size": 10,
+  "spans": [
+    {
+      "end": 5,
+      "start": 3,
+      "weight": 700
+    }
+  ],
+  "text": "aa bb cc"
+}

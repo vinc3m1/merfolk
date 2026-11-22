@@ -6,15 +6,19 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PathEffect
 import android.graphics.RectF
+import android.text.StaticLayout
 import android.text.TextPaint
 import androidx.core.graphics.withScale
+import androidx.core.graphics.withTranslation
 import com.makeramen.merfolk.core.ColorRef
 import com.makeramen.merfolk.core.DrawOp
+import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.Palette
 import com.makeramen.merfolk.core.PathCommand
 import com.makeramen.merfolk.core.Rgba
 import com.makeramen.merfolk.core.Scene
 import com.makeramen.merfolk.core.Stroke
+import com.makeramen.merfolk.core.TextDirection
 import com.makeramen.merfolk.core.TextLine
 import com.makeramen.merfolk.core.Tokens
 
@@ -24,8 +28,13 @@ import com.makeramen.merfolk.core.Tokens
  *
  * The canvas must be in diagram points: the caller scales it by density times any fit-to-width
  * zoom. Text is drawn at the measurer's pixel size, line by line at the measured baselines, and is
- * never re-wrapped. Colours are looked up in the light or dark palette on every draw, so a scheme
- * switch is a repaint; paths are built once per scene and reused.
+ * never re-wrapped. Plain left-to-right labels are drawn with `drawText`. A label with styled spans,
+ * a direction, a right-to-left line or any right-to-left or explicit bidi character draws each line
+ * as a one-line [StaticLayout] of the measurer's styled text, in the line's measured direction, with
+ * its left edge at the line's `x`. (`drawText` would take a direction from the line's own text, so a
+ * wrapped left-to-right line that starts with a Hebrew word would come out reordered.) Colours are
+ * looked up in the light or dark palette on every draw, so a scheme switch is a repaint; paths are
+ * built once per scene and reused.
  *
  * Main thread only (it reuses its paints). One renderer per view.
  */
@@ -39,8 +48,12 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
         strokeMiter = 4f // SVG's default miter limit
     }
     private val textPaints = HashMap<Long, TextPaint>()
-    private val lightColors = HashMap<ColorRef, Int>()
-    private val darkColors = HashMap<ColorRef, Int>()
+
+    // Resolved colours for the last two palettes drawn with (light and dark, usually).
+    private var paletteA: Palette? = null
+    private val colorsA = HashMap<ColorRef, Int>()
+    private var paletteB: Palette? = null
+    private val colorsB = HashMap<ColorRef, Int>()
 
     /** Times [draw] ran, for tests. */
     public var drawCount: Int = 0
@@ -50,13 +63,26 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
     public var prepareCount: Int = 0
         private set
 
-    /** Draws [diagram] with the dark palette when [dark], else the light one. */
+    /** Draws [diagram] with the scene's dark palette when [dark], else its light one. */
     public fun draw(canvas: Canvas, diagram: MermaidDiagram, dark: Boolean) {
+        draw(canvas, diagram, if (dark) diagram.scene.dark else diagram.scene.light)
+    }
+
+    /**
+     * Draws [diagram] with [style]'s colours for the light or [dark] scheme: neo-lite's, with
+     * [MermaidStyle.colors] applied. A colour change is a repaint: the scene and its paths are reused.
+     */
+    public fun draw(canvas: Canvas, diagram: MermaidDiagram, style: MermaidStyle, dark: Boolean) {
+        draw(canvas, diagram, style.palette(dark))
+    }
+
+    /** Draws [diagram] with [palette]'s colours. */
+    @MerfolkInternal
+    public fun draw(canvas: Canvas, diagram: MermaidDiagram, palette: Palette) {
         drawCount++
         val scene = diagram.scene
         val p = prepare(scene)
-        val palette = if (dark) scene.dark else scene.light
-        val colors = if (dark) darkColors else lightColors
+        val colors = colorsFor(palette)
         val density = measurer.density
         for (op in p.ops) {
             when (op) {
@@ -85,26 +111,46 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
                     paint.color = c
                     // Draw at the pixel size the measurer used, so advances match the measured widths.
                     canvas.withScale(1f / density, 1f / density) {
-                        for (line in op.text.lines) drawLine(this, op.text.text, line, density, paint)
+                        if (!op.styled) {
+                            for (line in op.text.lines) drawLine(this, op.text.text, line, density, paint)
+                        } else {
+                            val layouts = op.layouts ?: lineLayouts(op.text, paint).also { op.layouts = it }
+                            for (i in op.text.lines.indices) drawLayout(this, layouts[i], op.text.lines[i], density)
+                        }
                     }
                 }
             }
         }
     }
 
-    /** The colour for the view background: the palette's `background` token. */
-    public fun backgroundColor(diagram: MermaidDiagram, dark: Boolean): Int {
-        val scene = diagram.scene
-        val palette = if (dark) scene.dark else scene.light
-        return palette.color(Tokens.BACKGROUND)?.let { argb(it) } ?: 0
-    }
+    /** The colour for the view background: the scene palette's `background` token. */
+    public fun backgroundColor(diagram: MermaidDiagram, dark: Boolean): Int =
+        backgroundColor(if (dark) diagram.scene.dark else diagram.scene.light)
+
+    /** [style]'s `background` colour for the light or [dark] scheme. */
+    public fun backgroundColor(style: MermaidStyle, dark: Boolean): Int = backgroundColor(style.palette(dark))
+
+    /** [palette]'s `background` token. */
+    @MerfolkInternal
+    public fun backgroundColor(palette: Palette): Int = palette.color(Tokens.BACKGROUND)?.let { argb(it) } ?: 0
 
     /**
      * Fills a [width] x [height] box at the canvas origin with the background colour. Not
      * `drawColor`: inside Compose the canvas is not clipped to the view, so that would fill the window.
      */
     public fun drawBackground(canvas: Canvas, diagram: MermaidDiagram, dark: Boolean, width: Float, height: Float) {
-        val c = backgroundColor(diagram, dark)
+        drawBackground(canvas, if (dark) diagram.scene.dark else diagram.scene.light, width, height)
+    }
+
+    /** As the other [drawBackground], with [style]'s `background` for the light or [dark] scheme. */
+    public fun drawBackground(canvas: Canvas, style: MermaidStyle, dark: Boolean, width: Float, height: Float) {
+        drawBackground(canvas, style.palette(dark), width, height)
+    }
+
+    /** As the other [drawBackground], with [palette]'s `background`. */
+    @MerfolkInternal
+    public fun drawBackground(canvas: Canvas, palette: Palette, width: Float, height: Float) {
+        val c = backgroundColor(palette)
         if (alpha(c) == 0) return
         fill.color = c
         canvas.drawRect(0f, 0f, width, height, fill)
@@ -115,6 +161,23 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
         val end = StaticLayoutTextMeasurer.visibleEnd(text, line.start, line.end)
         if (end <= line.start) return
         canvas.drawText(text, line.start, end, (line.x * density).toFloat(), (line.baseline * density).toFloat(), paint)
+    }
+
+    /** A label's lines as one-line layouts of its styled text, built on first draw (null for an empty line). */
+    private fun lineLayouts(text: DrawOp.Text, paint: TextPaint): List<StaticLayout?> {
+        val styled = measurer.styledText(text.text, text.weight, text.spans)
+        return text.lines.map { line ->
+            val start = line.start.coerceIn(0, styled.length)
+            val end = StaticLayoutTextMeasurer.visibleEnd(styled, start, line.end.coerceIn(start, styled.length))
+            if (end <= start) null else measurer.lineLayout(styled, start, end, paint, line.rtl)
+        }
+    }
+
+    private fun drawLayout(canvas: Canvas, layout: StaticLayout?, line: TextLine, density: Float) {
+        if (layout == null) return
+        val dx = (line.x * density).toFloat() - layout.getLineLeft(0)
+        val dy = (line.baseline * density).toFloat() - layout.getLineBaseline(0).toFloat()
+        canvas.withTranslation(dx, dy) { layout.draw(this) }
     }
 
     private fun drawShape(canvas: Canvas, op: Prepared.Shape, paint: Paint) {
@@ -138,14 +201,24 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
         val current = prepared
         if (current != null && current.scene === scene) return current
         prepareCount++
-        // Palettes belong to the scene, so cached colours do too.
-        lightColors.clear()
-        darkColors.clear()
         val ops = ArrayList<Prepared>()
         flatten(scene.ops, ops)
         val p = PreparedScene(scene, ops)
         prepared = p
         return p
+    }
+
+    /** The colour cache for [palette], kept for the last two palettes (by identity). */
+    private fun colorsFor(palette: Palette): HashMap<ColorRef, Int> {
+        if (paletteA === palette) return colorsA
+        if (paletteB === palette) return colorsB
+        // Replace the older slot: B moves to A, the new palette takes B.
+        paletteA = paletteB
+        colorsA.clear()
+        colorsA.putAll(colorsB)
+        paletteB = palette
+        colorsB.clear()
+        return colorsB
     }
 
     private fun flatten(ops: List<DrawOp>, out: MutableList<Prepared>) {
@@ -186,7 +259,15 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
             }
         }
 
-        class Label(val text: DrawOp.Text) : Prepared()
+        class Label(val text: DrawOp.Text) : Prepared() {
+            /** Spans, a direction or bidi text: drawn through [StaticLayout]s, not `drawText`. */
+            val styled: Boolean =
+                text.spans.isNotEmpty() || text.direction != TextDirection.AUTO || text.lines.any { it.rtl } ||
+                    hasBidi(text.text)
+
+            /** Built on first draw, for the paint of that draw (the colour is read at draw time). */
+            var layouts: List<StaticLayout?>? = null
+        }
     }
 
     private class PreparedScene(val scene: Scene, val ops: List<Prepared>)
@@ -227,5 +308,29 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
         fun argb(c: Rgba): Int = (c.alpha shl 24) or (c.red shl 16) or (c.green shl 8) or c.blue
 
         fun alpha(color: Int): Int = (color ushr 24) and 0xff
+
+        /**
+         * Whether [text] has a right-to-left character or a bidi control (embedding, override,
+         * isolate), the only text whose lines `drawText` may order differently from the measurer.
+         */
+        fun hasBidi(text: String): Boolean {
+            var i = 0
+            while (i < text.length) {
+                val c = text.codePointAt(i)
+                if (c >= 0x0590) {
+                    when (Character.getDirectionality(c)) {
+                        Character.DIRECTIONALITY_RIGHT_TO_LEFT, Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC,
+                        Character.DIRECTIONALITY_RIGHT_TO_LEFT_EMBEDDING, Character.DIRECTIONALITY_RIGHT_TO_LEFT_OVERRIDE,
+                        Character.DIRECTIONALITY_LEFT_TO_RIGHT_EMBEDDING, Character.DIRECTIONALITY_LEFT_TO_RIGHT_OVERRIDE,
+                        Character.DIRECTIONALITY_POP_DIRECTIONAL_FORMAT,
+                        -> return true
+                    }
+                    // The isolates (LRI, RLI, FSI, PDI), whose classes are newer than API 24's constants.
+                    if (c in 0x2066..0x2069) return true
+                }
+                i += Character.charCount(c)
+            }
+            return false
+        }
     }
 }

@@ -93,7 +93,8 @@ public object SceneBuilder {
             )
             val title = planned.clusterTitles[j]
             if (title != null) {
-                val text = text(cluster.title, title, placed.titleX, placed.titleY, theme, ColorRef.Token(Tokens.TITLE_COLOR))
+                val request = planned.labels.requests[planned.labels.clusterRequest[j]]
+                val text = text(cluster.title, title, placed.titleX, placed.titleY, theme, ColorRef.Token(Tokens.TITLE_COLOR), request)
                 if (placed.titleOverEdges) {
                     // An edge runs through the title wherever it goes: draw it over the edges, on a
                     // patch of the cluster's fill, so the line stops short of the letters.
@@ -179,7 +180,8 @@ public object SceneBuilder {
             if (label != null && measured != null && edge.label != null) {
                 val labelGroup = ArrayList<DrawOp>(2)
                 labelGroup.add(DrawOp.Rect(label.x, label.y, label.width, label.height, 0.0, ColorRef.Token(Tokens.EDGE_LABEL_BACKGROUND), null))
-                labelGroup.add(text(edge.label, measured, label.x + label.width / 2.0, label.y + label.height / 2.0, theme, textColor))
+                val request = planned.labels.requests[planned.labels.edgeRequest[e]]
+                labelGroup.add(text(edge.label, measured, label.x + label.width / 2.0, label.y + label.height / 2.0, theme, textColor, request))
                 labelOps.add(DrawOp.Group(edge.elementId, labelGroup))
                 boundsPoints.add(Point(label.x, label.y))
                 boundsPoints.add(Point(label.x + label.width, label.y + label.height))
@@ -229,7 +231,8 @@ public object SceneBuilder {
                     hit = HitShape.RoundedRect(Box(x, y, placed.width, placed.height), r)
                 }
             }
-            ops.add(text(node.label, planned.nodeLabels[i], placed.centerX, placed.centerY, theme, textColor))
+            val request = planned.labels.requests[planned.labels.nodeRequest[i]]
+            ops.add(text(node.label, planned.nodeLabels[i], placed.centerX, placed.centerY, theme, textColor, request))
             nodeOps.add(DrawOp.Group(node.elementId, ops))
             nodeElements.add(
                 SceneElement(
@@ -512,14 +515,28 @@ public object SceneBuilder {
         return position
     }
 
-    /** Text centred on ([centerX], [centerY]); each line centred in the measured box. */
-    private fun text(value: String, measured: TextMeasurement, centerX: Double, centerY: Double, theme: Theme, color: ColorRef): DrawOp.Text {
+    /**
+     * Text centred on ([centerX], [centerY]); each line centred in the measured box, right-to-left
+     * lines included. Spans and direction come from the [request] it was measured with, if any.
+     */
+    private fun text(
+        value: String,
+        measured: TextMeasurement,
+        centerX: Double,
+        centerY: Double,
+        theme: Theme,
+        color: ColorRef,
+        request: TextRequest? = null,
+    ): DrawOp.Text {
         val box = Box(centerX - measured.width / 2.0, centerY - measured.height / 2.0, measured.width, measured.height)
         val lines = ArrayList<TextLine>(measured.lines.size)
         for (line in measured.lines) {
-            lines.add(TextLine(line.start, line.end, box.x + (box.width - line.width) / 2.0, box.y + line.baseline, line.width))
+            lines.add(TextLine(line.start, line.end, box.x + (box.width - line.width) / 2.0, box.y + line.baseline, line.width, line.rtl))
         }
-        return DrawOp.Text(value, theme.metrics.fontSize, LABEL_WEIGHT, color, box, lines)
+        val spans = request?.spans ?: emptyList()
+        val direction = request?.direction ?: TextDirection.AUTO
+        val weight = request?.weight ?: LABEL_WEIGHT
+        return DrawOp.Text(value, theme.metrics.fontSize, weight, color, box, lines, spans, direction)
     }
 
     private fun polygon(points: List<Point>, fill: ColorRef?, stroke: Stroke?): DrawOp.Path {

@@ -1,0 +1,20 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/platform/flow2.html block 3"
+  ],
+  "description": "Flowchart end-to-end test, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-class",
+    "swift": "unsupported-class"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/platform/flow.html block 3",
+  "stages": [
+    "mermaidDb"
+  ]
+}

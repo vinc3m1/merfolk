@@ -1,6 +1,9 @@
 package com.makeramen.merfolk.demo
 
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
@@ -8,11 +11,13 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.makeramen.merfolk.android.MermaidColor
 import com.makeramen.merfolk.android.MermaidDebug
 import com.makeramen.merfolk.android.MermaidElement
 import com.makeramen.merfolk.android.MermaidElementKind
 import com.makeramen.merfolk.android.MermaidState
 import com.makeramen.merfolk.android.MermaidTapEvent
+import com.makeramen.merfolk.android.MermaidToken
 import com.makeramen.merfolk.android.MermaidView
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -24,7 +29,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 // The demo's MermaidView variant on a real device: every sample renders, taps hit elements,
-// accessibility lists the element table, and a dark-mode switch is a repaint with no re-layout.
+// accessibility lists the element table, and a dark-mode switch or a host colour change is a
+// repaint with no re-layout.
 @RunWith(AndroidJUnit4::class)
 class MermaidViewDemoTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -105,12 +111,17 @@ class MermaidViewDemoTest {
             var tapped: MermaidTapEvent? = null
             onMain { v.onTap = { tapped = it } }
             val (x, y) = centreOf(v, a).let { it[0] to it[1] }
+            // Node A is on screen at the initial fit: the readable fit opens on the first element.
+            assertTrue(sample.id, onMain { x >= 0f && x <= v.width && y >= 0f && y <= v.height })
             tapDirectly(v, x, y)
+            // A tap fires once the double-tap timeout has passed.
+            waitFor("tap on ${sample.id}") { tapped != null }
             assertEquals(sample.id, "node:A", tapped?.id)
             // Far outside every element: no tap.
             tapped = null
             tapDirectly(v, 1f, 1f)
-            assertNull(sample.id, tapped)
+            Thread.sleep(DOUBLE_TAP_WAIT_MS)
+            assertNull(sample.id, onMain { tapped })
         }
     }
 
@@ -133,7 +144,11 @@ class MermaidViewDemoTest {
             val fit = v.diagramFit()!!
             (v.paddingLeft + fit.toViewX(checkout.left + 4)) to (v.paddingTop + fit.toViewY(checkout.top + checkout.height - 4))
         }
+        // The corner is on screen at the initial fit.
+        assertTrue(onMain { x >= 0f && x <= v.width && y >= 0f && y <= v.height })
         tapDirectly(v, x, y)
+        // A tap fires once the double-tap timeout has passed.
+        waitFor("tap on the subgraph") { tapped != null }
         assertEquals("cluster:checkout", tapped?.id)
     }
 
@@ -168,6 +183,7 @@ class MermaidViewDemoTest {
         onMain { v.onTap = { tapped = it } }
         val p = centreOf(v, edge)
         tapDirectly(v, p[0], p[1])
+        waitFor("tap") { tapped != null }
         assertEquals("edge:D->E#0", tapped?.id)
         assertEquals("Diamond to Circle: yes", tapped?.label)
     }
@@ -225,6 +241,41 @@ class MermaidViewDemoTest {
     }
 
     @Test
+    fun aHostColourChangeRepaintsWithZeroRelayouts() {
+        val s = launch(Variant.View, dark = false)
+        val views = readyViews(s)
+        val first = views.first()
+        val a = onMain { first.diagram!!.elements.first { it.id == "node:A" } }
+        // Inside node A, away from its label: the node fill.
+        fun fillPixel(): Int = onMain {
+            val fit = first.diagramFit()!!
+            val x = (first.paddingLeft + fit.toViewX(a.left + 4.0)).toInt()
+            val y = (first.paddingTop + fit.toViewY(a.top + 4.0)).toInt()
+            val bitmap = Bitmap.createBitmap(first.width, first.height, Bitmap.Config.ARGB_8888)
+            first.draw(Canvas(bitmap))
+            bitmap.getPixel(x, y)
+        }
+        assertNear(Color.WHITE, fillPixel())
+        val builds = MermaidDebug.sceneBuilds
+        val renders = onMain { views.map { it.renderCount } }
+        val draws = onMain { first.drawCount }
+        val red = Color.rgb(0xd0, 0x20, 0x20)
+        onMain { first.style = first.style.copy(colors = mapOf(MermaidToken.MainBkg to MermaidColor(red))) }
+        waitFor("repaint with the host colour") { first.drawCount > draws }
+        assertNear(red, fillPixel())
+        instrumentation.waitForIdleSync()
+        assertEquals("scene builds (re-layouts)", builds, MermaidDebug.sceneBuilds)
+        assertEquals(renders, onMain { views.map { it.renderCount } })
+    }
+
+    private fun assertNear(expected: Int, actual: Int, tolerance: Int = 8) {
+        val ok = Math.abs(Color.red(expected) - Color.red(actual)) <= tolerance &&
+            Math.abs(Color.green(expected) - Color.green(actual)) <= tolerance &&
+            Math.abs(Color.blue(expected) - Color.blue(actual)) <= tolerance
+        assertTrue("expected #%06x, got #%06x".format(expected and 0xffffff, actual and 0xffffff), ok)
+    }
+
+    @Test
     fun aSystemNightModeSwitchRepaintsWithZeroRelayouts() {
         val s = launch(Variant.Both, dark = null)
         val views = readyViews(s)
@@ -240,6 +291,11 @@ class MermaidViewDemoTest {
         } finally {
             shell("cmd uimode night no")
         }
+    }
+
+    private companion object {
+        /** Longer than the double-tap timeout (300 ms), after which a single tap is confirmed. */
+        const val DOUBLE_TAP_WAIT_MS = 600L
     }
 
     private fun shell(command: String) {

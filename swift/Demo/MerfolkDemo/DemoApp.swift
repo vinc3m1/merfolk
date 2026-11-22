@@ -15,8 +15,11 @@ struct DemoApp: App {
 
 /// Launch arguments, for UI tests and screenshots: `-variant uikit|swiftui`, `-dark YES|NO`,
 /// `-sample <id>` (show one sample only; `stream` shows none but the streaming one),
-/// `-streamDelayMs <n>` (default 30), `-streamSample broken` (stream a source that is not a flowchart).
+/// `-streamDelayMs <n>` (default 30), `-streamSample broken` (stream a source that is not a flowchart),
+/// `-screen list` (the long list of 30 diagrams instead of the samples).
 enum DemoSettings {
+    static var showsList: Bool { UserDefaults.standard.string(forKey: "screen") == "list" }
+
     static var variant: Variant {
         UserDefaults.standard.string(forKey: "variant").flatMap(Variant.init(rawValue:)) ?? .uikit
     }
@@ -57,6 +60,11 @@ final class DemoModel: ObservableObject {
     /// The dark-mode toggle; nil follows the system.
     @Published var dark: Bool? = DemoSettings.dark
     @Published var variant: Variant = DemoSettings.variant
+    /// The long list of 30 diagrams instead of the samples.
+    @Published var showsList = DemoSettings.showsList
+    /// Per diagram (`uikit:wide`), where it settled after the last pan or zoom (see `describe`);
+    /// `last` is the most recent of any.
+    @Published var viewports: [String: String] = [:]
     /// The last tap, shown at the top.
     @Published var lastTap = "Tap a node or an edge"
     /// Per diagram (`uikit:shapes`): its state, and how long it took to become ready.
@@ -128,6 +136,17 @@ final class DemoModel: ObservableObject {
 
     func tapped(_ variant: Variant, _ event: MermaidTapEvent) {
         lastTap = "\(variant.title): \(event.id) (\(event.label))"
+    }
+
+    func viewportChanged(_ key: String, _ viewport: MermaidViewport) {
+        viewports[key] = Self.describe(viewport)
+        viewports["last"] = "\(key) · " + Self.describe(viewport)
+    }
+
+    /// "scale 0.79 · x 120 · y 0 · rest no": the UI tests read it.
+    static func describe(_ v: MermaidViewport) -> String {
+        let scale = String(format: "%.2f", Double(v.scale))
+        return "scale \(scale) · x \(Int(v.visibleRect.minX.rounded())) · y \(Int(v.visibleRect.minY.rounded())) · rest \(v.isAtRest ? "yes" : "no")"
     }
 }
 

@@ -1,0 +1,9 @@
+{
+  "description": "Checks that subgraph titles which look like list headings (beginning with a number and a period, such as '1.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/69-should-render-subgraphs-with-adhoc-list-headings.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

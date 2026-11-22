@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/67-more-nested-subgraph-cases-rl.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies dagre layout, in the right-to-left (RL) direction, of two sibling subgraphs connected by both a subgraph-to-subgraph edge and a subgraph-to-nested-node edge that together form a cycle between the subgraphs.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/67-dagre-more-nested-subgraph-cases-rl.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

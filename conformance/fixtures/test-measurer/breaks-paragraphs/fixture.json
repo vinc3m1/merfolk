@@ -1,0 +1,9 @@
+{
+  "description": "Widths restart at each paragraph; each paragraph ends with a forced break, an empty one included.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "measure"
+  ]
+}

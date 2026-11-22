@@ -1,0 +1,32 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "a",
+      "id": "L_V_a_0",
+      "label": "test string()",
+      "labelType": "string",
+      "length": 1,
+      "start": "V",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "V",
+      "label": "V",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "a",
+      "label": "v",
+      "labelType": "text",
+      "shape": "square"
+    }
+  ]
+}

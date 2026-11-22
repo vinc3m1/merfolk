@@ -1,0 +1,20 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/58-handle-styling-with-style-expressions-2.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies that node-level style directives (fill, stroke, stroke-width, and stroke-dasharray) apply correctly to individual nodes, under the hand-drawn look.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-style",
+    "swift": "unsupported-style"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/handle-styling-with-style-expressions.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

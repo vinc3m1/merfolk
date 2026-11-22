@@ -1,0 +1,37 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "82072290_1ec3_e711_8c5a_005056ad0002",
+      "id": "L_9e122290_82072290_1ec3_e711_8c5a_005056ad0002_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "9e122290",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "9e122290",
+      "label": "9e122290",
+      "labelType": "text",
+      "shape": null,
+      "styles": [
+        "fill:#F99",
+        "stroke-width:2px",
+        "stroke:#F0F"
+      ]
+    },
+    {
+      "id": "82072290_1ec3_e711_8c5a_005056ad0002",
+      "label": "82072290_1ec3_e711_8c5a_005056ad0002",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "D",
+      "id": "L_C_D_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "C",
+      "label": "Text block",
+      "labelType": "string",
+      "shape": "text"
+    },
+    {
+      "id": "D",
+      "label": "Lined rectangle",
+      "labelType": "string",
+      "shape": "fork"
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "n11",
+      "id": "L_n00_n11_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n00",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n22",
+      "id": "L_n00_n22_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n00",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n33",
+      "id": "L_n00_n33_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n00",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n44",
+      "id": "L_n00_n44_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n00",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n22",
+      "id": "L_n11_n22_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n11",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n33",
+      "id": "L_n11_n33_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n11",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n44",
+      "id": "L_n11_n44_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n11",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n33",
+      "id": "L_n22_n33_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n22",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n44",
+      "id": "L_n22_n44_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n22",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "n44",
+      "id": "L_n33_n44_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "n33",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "n00",
+      "label": "This is a label for document shape",
+      "labelType": "markdown",
+      "shape": "document"
+    },
+    {
+      "id": "n11",
+      "label": "This is a label for notched-pentagon shape",
+      "labelType": "markdown",
+      "shape": "notched-pentagon"
+    },
+    {
+      "id": "n22",
+      "label": "This is a label for lined-cylinder shape",
+      "labelType": "markdown",
+      "shape": "lined-cylinder"
+    },
+    {
+      "id": "n33",
+      "label": "This is a label for stacked-document shape",
+      "labelType": "markdown",
+      "shape": "stacked-document"
+    },
+    {
+      "id": "n44",
+      "label": "This is a label for half-rounded-rectangle shape",
+      "labelType": "markdown",
+      "shape": "half-rounded-rectangle"
+    }
+  ]
+}

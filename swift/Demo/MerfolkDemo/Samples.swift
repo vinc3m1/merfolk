@@ -78,6 +78,26 @@ enum Samples {
         ),
     ]
 
+    /// A long left-to-right pipeline, far wider than a phone: it rests at a readable size and pans
+    /// sideways. Not in `all` (the Android demo's list); shown after it.
+    static let wide = Sample(
+        id: "wide", title: "Wide left to right: pans sideways",
+        source: """
+            flowchart LR
+              A[Write the code] --> B[Open a pull request] --> C{Review passes?}
+              C -->|yes| D[Merge to main] --> E([Build the release]) --> F[Ship to the store]
+              C -->|no| G(Fix the comments) --> B
+              F --> H((Done))
+            """
+    )
+
+    /// The long list screen: 30 diagrams, every sample in turn, each one a distinct source.
+    static let list: [Sample] = (0..<30).map { i in
+        let pool = all + [wide]
+        let base = pool[i % pool.count]
+        return Sample(id: "row\(i)", title: "\(i + 1). \(base.title)", source: base.source + "\n%% row \(i)")
+    }
+
     /// Typed out character by character by the demo's Stream button (the Android demo's too).
     static let streaming = Sample(
         id: "stream", title: "Streaming: typed out as a chat reply would arrive",
@@ -103,7 +123,7 @@ enum Samples {
 
     /// Every sample the demo shows, or only `-sample <id>` when the app is launched with it.
     static var shown: [Sample] {
-        let everything = all + [broken]
+        let everything = all + [wide, broken]
         guard let only = DemoSettings.onlySample else { return everything }
         return everything.filter { $0.id == only }
     }

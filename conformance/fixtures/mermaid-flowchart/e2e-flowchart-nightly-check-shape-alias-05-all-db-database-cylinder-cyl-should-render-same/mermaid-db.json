@@ -1,0 +1,33 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "n0",
+      "label": "db",
+      "labelType": "markdown",
+      "shape": "db"
+    },
+    {
+      "id": "n1",
+      "label": "database",
+      "labelType": "markdown",
+      "shape": "database"
+    },
+    {
+      "id": "n2",
+      "label": "cylinder",
+      "labelType": "markdown",
+      "shape": "cylinder"
+    },
+    {
+      "id": "n3",
+      "label": "cyl",
+      "labelType": "markdown",
+      "shape": "cyl"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "classDefs": [
+    {
+      "id": "myClass",
+      "styles": [
+        "fill:#bbf",
+        "stroke:#f66",
+        "stroke-width:2px",
+        "color:white",
+        "stroke-dasharray: 5 5"
+      ],
+      "textStyles": [
+        "color:white"
+      ]
+    }
+  ],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "classes": [
+        "myClass"
+      ],
+      "end": "id2",
+      "id": "link",
+      "isUserDefinedId": true,
+      "label": "Label",
+      "labelType": "string",
+      "length": 1,
+      "start": "id1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "id1",
+      "label": "Start",
+      "labelType": "text",
+      "shape": "round",
+      "styles": [
+        "fill:#f9f",
+        "stroke:#333",
+        "stroke-width:4px"
+      ]
+    },
+    {
+      "classes": [
+        "myClass"
+      ],
+      "id": "id2",
+      "label": "Stop",
+      "labelType": "text",
+      "shape": "round"
+    }
+  ]
+}

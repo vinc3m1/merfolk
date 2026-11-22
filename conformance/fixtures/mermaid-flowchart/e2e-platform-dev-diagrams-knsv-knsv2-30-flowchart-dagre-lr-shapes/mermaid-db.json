@@ -1,0 +1,114 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "Some text",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_B_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "L_C_D_0",
+      "label": "One",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "E",
+      "id": "L_C_E_0",
+      "label": "Two",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "F",
+      "id": "L_C_F_0",
+      "label": "Three",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "n2",
+      "label": "n2",
+      "labelType": "text",
+      "shape": "rect"
+    },
+    {
+      "id": "n3",
+      "label": "n3",
+      "labelType": "text",
+      "shape": "rect"
+    },
+    {
+      "id": "n4",
+      "label": "n4",
+      "labelType": "text",
+      "shape": "rect"
+    },
+    {
+      "id": "A",
+      "label": "Start",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "B",
+      "label": "Continue",
+      "labelType": "string",
+      "shape": "round"
+    },
+    {
+      "id": "C",
+      "label": "Evaluate",
+      "labelType": "string",
+      "shape": "diamond"
+    },
+    {
+      "id": "D",
+      "label": "Option 1",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "E",
+      "label": "Option 2",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "F",
+      "label": "fa:fa-car Option 3",
+      "labelType": "string",
+      "shape": "square"
+    }
+  ]
+}

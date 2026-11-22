@@ -1,0 +1,27 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "n0",
+      "label": "win-pane",
+      "labelType": "markdown",
+      "shape": "win-pane"
+    },
+    {
+      "id": "n1",
+      "label": "internal-storage",
+      "labelType": "markdown",
+      "shape": "internal-storage"
+    },
+    {
+      "id": "n2",
+      "label": "window-pane",
+      "labelType": "markdown",
+      "shape": "window-pane"
+    }
+  ]
+}

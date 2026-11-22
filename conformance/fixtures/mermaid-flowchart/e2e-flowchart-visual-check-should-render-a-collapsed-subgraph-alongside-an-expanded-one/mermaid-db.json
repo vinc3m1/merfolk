@@ -1,0 +1,97 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "A2",
+      "id": "L_A1_A2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "B2",
+      "id": "L_B1_B2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "g2",
+      "id": "L_g1_g2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "g1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "g1",
+      "labelType": "text",
+      "nodes": [
+        "A2",
+        "A1"
+      ],
+      "title": "Collapsed"
+    },
+    {
+      "dir": null,
+      "id": "g2",
+      "labelType": "text",
+      "nodes": [
+        "B2",
+        "B1"
+      ],
+      "title": "Expanded"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "A1",
+      "label": "A1",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "A2",
+      "label": "A2",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "B1",
+      "label": "B1",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "B2",
+      "label": "B2",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "g1",
+      "label": "g1",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "g2",
+      "label": "g2",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

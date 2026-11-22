@@ -3,16 +3,49 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 // Pure Kotlin/JVM: no android.* imports and no runtime dependencies beyond the Kotlin stdlib.
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.dokka)
+    id("merfolk.publishing")
 }
+
+description = "merfolk's pure Kotlin/JVM core: Mermaid parser, layout and scene, no dependencies beyond the Kotlin stdlib."
 
 java {
     sourceCompatibility = JavaVersion.VERSION_11
     targetCompatibility = JavaVersion.VERSION_11
+    // Published next to the jar. The javadoc jar holds Dokka's HTML (below), as the AARs' jars do.
+    withSourcesJar()
+    withJavadocJar()
+}
+
+// API docs: `./gradlew :merfolk-core:dokkaGeneratePublicationHtml` writes them to build/dokka/html.
+dokka {
+    moduleName.set("merfolk-core")
+    dokkaSourceSets.configureEach {
+        sourceLink {
+            localDirectory.set(file("src/main/kotlin"))
+            remoteUrl("https://github.com/vinc3m1/merfolk/tree/main/kotlin/merfolk-core/src/main/kotlin")
+        }
+    }
+}
+
+tasks.named<Jar>("javadocJar") {
+    from(tasks.named("dokkaGeneratePublicationHtml"))
 }
 
 kotlin {
     explicitApi()
+    // Apps on Kotlin 2.1 or newer can use the published modules (gradle/libs.versions.toml, kotlin-floor).
+    coreLibrariesVersion = libs.versions.kotlin.floor.get()
+    // The public API listing in api/, checked by `check`; `./gradlew updateKotlinAbi` rewrites it.
+    @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
+    abiValidation {
+        binariesSource.set(org.jetbrains.kotlin.gradle.dsl.abi.BinariesSource.MAIN_COMPILATION)
+    }
     compilerOptions {
+        languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_1)
+        apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_1)
+        // Kotlin warns that 2.1 is deprecated; it is the floor on purpose (kotlin-floor).
+        freeCompilerArgs.add("-Xsuppress-version-warnings")
         jvmTarget.set(JvmTarget.JVM_11)
         // The core's own code and tests use its preview and internal tiers freely.
         optIn.add("com.makeramen.merfolk.core.MerfolkPreview")

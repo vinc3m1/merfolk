@@ -1,0 +1,9 @@
+{
+  "description": "Verifies that a self-loop edge (a node pointing back to itself) can carry a text label such as |retry| or |again|, and that the loop and its label render correctly with htmlLabels disabled.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/should-render-labeled-self-loops.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

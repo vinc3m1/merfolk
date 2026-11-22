@@ -37,6 +37,35 @@ struct SceneRendererTests {
         }
     }
 
+    @Test func hostColoursAreDrawnWithoutPreparingTheSceneAgain() throws {
+        let d = try #require(TestSupport.diagram("flowchart TD\n  A[x]\n"))
+        let a = try #require(d.elements.first)
+        let renderer = SceneRenderer(measurer: TestSupport.measurer)
+        let red = (0xd0, 0x20, 0x20)
+        let blue = (0x20, 0x40, 0xd0)
+        let styled = MermaidStyle(colors: [.mainBkg: MermaidColor(lightARGB: 0xffd0_2020, darkARGB: 0xff20_40d0)])
+        for dark in [false, true, false] {
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            format.opaque = true
+            let size = CGSize(width: (d.width + 1).rounded(.up), height: (d.height + 1).rounded(.up))
+            let image = UIGraphicsImageRenderer(size: size, format: format).image { ctx in
+                renderer.drawBackground(styled, in: ctx.cgContext, dark: dark, rect: CGRect(origin: .zero, size: size))
+                renderer.draw(d, in: ctx.cgContext, style: styled, dark: dark)
+            }
+            let pixels = try #require(Pixels(image))
+            let left = Int(a.frame.minX)
+            let top = Int(a.frame.minY)
+            #expect(near(dark ? blue : red, pixels.at(left + 6, top + 6)), "fill dark=\(dark): \(pixels.at(left + 6, top + 6))")
+            // The outline keeps neo-lite's colour.
+            let palette = dark ? Theme.neoLite.dark : Theme.neoLite.light
+            #expect(near(rgb(palette.color(Tokens.nodeBorder)), pixels.at(left + 10, top)), "outline dark=\(dark)")
+        }
+        // Default colours again: still the same prepared scene.
+        _ = TestSupport.draw(d, dark: false, renderer: renderer)
+        #expect(renderer.prepareCount == 1)
+    }
+
     @Test func aSchemeSwitchReusesThePreparedPaths() throws {
         let d = try #require(TestSupport.diagram("flowchart LR\n  A --> B\n  B -.-> C\n"))
         let renderer = SceneRenderer(measurer: TestSupport.measurer)
@@ -142,6 +171,121 @@ struct SceneRendererTests {
             if pixels.at(x, y).0 < 128 { ink += 1 } else { gaps += 1 }
         }
         #expect(ink > 4 && gaps > 4, "ink \(ink), gaps \(gaps)")
+    }
+
+    /// One text op measured by the platform measurer, its box at (10, 10), in nodeTextColor.
+    private func textDiagram(_ request: TextRequest) -> (MermaidDiagram, Box) {
+        let m = TestSupport.measurer.measure([request])[0]
+        let box = Box(10, 10, m.width, m.height)
+        let lines = m.lines.map { TextLine($0.start, $0.end, box.x + (box.width - $0.width) / 2.0, box.y + $0.baseline, $0.width, $0.rtl) }
+        let op = DrawOp.Text(
+            request.text, request.size, request.weight, .token(Tokens.nodeTextColor), box, lines, request.spans, request.direction
+        )
+        let scene = Scene(
+            m.width + 20, m.height + 20, Theme.neoLite.light, Theme.neoLite.dark, [.group(DrawOp.Group("node:A", [.text(op)]))], [],
+            AdaptationReport([], false)
+        )
+        return (MermaidDiagram(scene, []), box)
+    }
+
+    /// The ink's left and right edge in points, and how many pixels have ink, drawn at 3 px per point.
+    private func ink(_ d: MermaidDiagram, dark: Bool = false) throws -> (left: Double, right: Double, count: Int) {
+        let pixels = try #require(Pixels(TestSupport.draw(d, dark: dark, scale: 3)))
+        let background = rgb((dark ? Theme.neoLite.dark : Theme.neoLite.light).color(Tokens.background))
+        var left = Int.max
+        var right = -1
+        var count = 0
+        for y in 0..<pixels.height {
+            for x in 0..<pixels.width where !near(background, pixels.at(x, y), 60) {
+                count += 1
+                left = min(left, x)
+                right = max(right, x)
+            }
+        }
+        return (Double(left) / 3, Double(right + 1) / 3, count)
+    }
+
+    @Test func styledAndRightToLeftLinesDrawAtTheirMeasuredPositions() throws {
+        let bold = TextStyle(weight: 700)
+        let code = TextStyle(weight: 400, italic: false, role: .monospace)
+        let requests = [
+            TextRequest("Hello world", size: 14),
+            TextRequest("Bold and code", size: 14, spans: [TextSpan(0, 4, bold), TextSpan(9, 13, code)]),
+            TextRequest("שלום עולם", size: 14),
+            TextRequest("שלום abc", size: 14),
+            TextRequest("abc def", size: 14, direction: .rtl),
+            TextRequest("مرحبا بالعالم", size: 14, weight: 700),
+        ]
+        for request in requests {
+            let (d, box) = textDiagram(request)
+            let ink = try ink(d)
+            let where_ = "\(request.text): ink \(ink.left)..\(ink.right), box \(box.x)..\(box.x + box.width)"
+            #expect(ink.count > 30, "\(where_)")
+            // Glyphs may overhang their advance by a little; a line drawn from the wrong edge would be off by its width.
+            #expect(ink.left >= box.x - 2 && ink.right <= box.x + box.width + 2, "\(where_)")
+            #expect(ink.right - ink.left >= box.width * 0.8, "\(where_)")
+        }
+    }
+
+    @Test func boldSpansDrawMoreInk() throws {
+        let plain = try ink(textDiagram(TextRequest("Bold and more", size: 14)).0).count
+        let bold = try ink(textDiagram(TextRequest("Bold and more", size: 14, spans: [TextSpan(0, 13, TextStyle(weight: 800))])).0).count
+        #expect(Double(bold) > Double(plain) * 1.15, "\(bold) > \(plain)")
+    }
+
+    /// Ink per pixel column from `from` to `to` points, at 3 px per point, all rows summed.
+    private func columns(_ d: MermaidDiagram, _ from: Double, _ to: Double) throws -> [Int] {
+        let pixels = try #require(Pixels(TestSupport.draw(d, dark: false, scale: 3)))
+        let background = rgb(Theme.neoLite.light.color(Tokens.background))
+        var result: [Int] = []
+        for x in Int(from * 3)..<Int(to * 3) {
+            var n = 0
+            if x < pixels.width {
+                for y in 0..<pixels.height where !near(background, pixels.at(x, y), 60) { n += 1 }
+            }
+            result.append(n)
+        }
+        return result
+    }
+
+    private func difference(_ a: [Int], _ b: [Int]) -> Int { zip(a, b).reduce(0) { $0 + abs($1.0 - $1.1) } }
+
+    @Test func aRightToLeftLineDrawsItsRunsInVisualOrder() throws {
+        // In a right-to-left paragraph "abc" after the Hebrew word is drawn on the left, where "abc"
+        // alone would be; forced left to right, the Hebrew is there instead.
+        let latin = TestSupport.measurer.measure([TextRequest("abc", size: 20)])[0].width
+        let alone = try columns(textDiagram(TextRequest("abc", size: 20)).0, 10, 10 + latin)
+        let rtl = try columns(textDiagram(TextRequest("שלום abc", size: 20)).0, 10, 10 + latin)
+        let ltr = try columns(textDiagram(TextRequest("שלום abc", size: 20, direction: .ltr)).0, 10, 10 + latin)
+        #expect(TestSupport.measurer.measure([TextRequest("שלום abc", size: 20)])[0].lines[0].rtl)
+        #expect(difference(rtl, alone) * 4 < difference(ltr, alone), "rtl \(difference(rtl, alone)), ltr \(difference(ltr, alone))")
+    }
+
+    @Test func aStyledSceneEndToEnd() throws {
+        // Spans from LabelStyles, measured by CoreText, built into a scene and drawn.
+        guard case .flowchart(let model) = Merfolk().parse("flowchart TD\n  A[Bold and code] --> B[שלום עולם]").model else {
+            Issue.record("no model")
+            return
+        }
+        let styles = LabelStyles(nodeSpans: [[TextSpan(0, 4, TextStyle(weight: 700)), TextSpan(9, 13, TextStyle(weight: 400, italic: false, role: .monospace))]])
+        let planned = try #require(Planner(Theme.neoLite).run(model, TestSupport.measurer, styles: styles).planned)
+        #expect(!planned.report.measurerFallback)
+        let scene = SceneBuilder.build(planned, Theme.neoLite)
+        var texts: [String: DrawOp.Text] = [:]
+        for case .group(let g) in scene.ops {
+            for case .text(let t) in g.ops { texts[t.text] = t }
+        }
+        #expect(texts["Bold and code"]?.spans.count == 2)
+        #expect(texts["שלום עולם"]?.lines.allSatisfy { $0.rtl } == true)
+        let d = MermaidDiagram(scene, [])
+        let pixels = try #require(Pixels(TestSupport.draw(d, dark: false)))
+        for element in d.elements {
+            var dark = 0
+            for x in Int(element.frame.minX + 4)..<Int(element.frame.maxX - 4) {
+                for y in Int(element.frame.minY + 4)..<Int(element.frame.maxY - 4) where pixels.at(x, y).0 < 128 { dark += 1 }
+            }
+            #expect(dark > 20, "\(element.id): \(dark) text pixels")
+        }
     }
 }
 #endif

@@ -2,9 +2,9 @@ package com.makeramen.merfolk.core
 
 // The v1 theme, "neo-lite": internal tier. Port changes line by line to Theme.swift.
 //
-// v1 holds resolved constant tables. Porting Mermaid's colour derivation (khroma) and source
-// `themeVariables` is a later step (theming doc, section 5); then these tables become the resolver's
-// output for "no overrides" and are checked against recorded Mermaid output.
+// The palettes below are constant tables recorded from Mermaid; ThemeResolver.kt derives the same
+// colours (khroma and the redux themes, ported) and must give exactly these with no overrides, so
+// they stay as a regression check (ThemeResolverTest, conformance/README.md "Theme colours").
 
 /** An sRGB colour, each channel 0–255. */
 @MerfolkInternal

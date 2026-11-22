@@ -1,0 +1,128 @@
+{
+  "classDefs": [
+    {
+      "id": "redBg",
+      "styles": [
+        "fill:#622"
+      ],
+      "textStyles": []
+    },
+    {
+      "id": "whiteTxt",
+      "styles": [
+        "color: white"
+      ],
+      "textStyles": [
+        "color: white"
+      ]
+    }
+  ],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_B_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "L_C_D_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "id1",
+      "labelType": "text",
+      "nodes": [
+        "B",
+        "A"
+      ],
+      "title": "title is set"
+    },
+    {
+      "classes": [
+        "redBg"
+      ],
+      "dir": null,
+      "id": "id2",
+      "labelType": "text",
+      "nodes": [
+        "E"
+      ],
+      "title": "title"
+    },
+    {
+      "classes": [
+        "redBg",
+        "whiteTxt"
+      ],
+      "dir": null,
+      "id": "id3",
+      "labelType": "text",
+      "nodes": [
+        "D",
+        "C"
+      ],
+      "title": "id3"
+    }
+  ],
+  "vertices": [
+    {
+      "classes": [
+        "redBg",
+        "whiteTxt"
+      ],
+      "id": "A",
+      "label": "A",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "B",
+      "label": "B",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "E",
+      "label": "E",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "C",
+      "label": "C",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "D",
+      "label": "D",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

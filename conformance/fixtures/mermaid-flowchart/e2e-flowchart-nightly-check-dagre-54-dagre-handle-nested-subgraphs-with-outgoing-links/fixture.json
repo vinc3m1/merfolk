@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/54-handle-nested-subgraphs-with-outgoing-links.mmd (frontmatter removed)"
+  ],
+  "description": "Verifies that a node first introduced via an edge inside a subgraph (rather than inside a nested child subgraph) is treated as a sibling member of that outer subgraph, with dagre correctly laying out an edge from a deeply nested child to that sibling.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/54-dagre-handle-nested-subgraphs-with-outgoing-links.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

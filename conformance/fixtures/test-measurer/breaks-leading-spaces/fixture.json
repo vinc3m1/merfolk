@@ -1,0 +1,9 @@
+{
+  "description": "Leading spaces of a paragraph are a segment of their own, of width 0 before its trailing space.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "measure"
+  ]
+}

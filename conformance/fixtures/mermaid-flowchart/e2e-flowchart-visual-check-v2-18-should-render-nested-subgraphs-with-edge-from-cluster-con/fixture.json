@@ -1,0 +1,9 @@
+{
+  "description": "Verifies that an edge originating from a subgraph/cluster (bsub-->a) still routes correctly when that cluster contains several levels of nested descendant subgraphs (bsub > csub > dsub, and bsub > esub > fsub > gsub), exercising cluster-edge routing amid deep, multi-branch subgraph nesting.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/v2-18-should-render-nested-subgraphs-with-edge-from-cluster-containing-extractable-subgraph.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

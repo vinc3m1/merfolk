@@ -1,0 +1,496 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edgeDefaults": {
+    "interpolate": null,
+    "style": [
+      "color:Sienna"
+    ]
+  },
+  "edges": [
+    {
+      "end": "A2",
+      "id": "L_A1_A2_0",
+      "label": "default style",
+      "labelType": "text",
+      "length": 1,
+      "start": "A1",
+      "stroke": "normal",
+      "type": "double_arrow_point"
+    },
+    {
+      "end": "B2",
+      "id": "L_B1_B2_0",
+      "label": "default style",
+      "labelType": "text",
+      "length": 1,
+      "start": "B1",
+      "stroke": "normal",
+      "type": "double_arrow_point"
+    },
+    {
+      "end": "C2",
+      "id": "L_C1_C2_0",
+      "label": "default style",
+      "labelType": "text",
+      "length": 1,
+      "start": "C1",
+      "stroke": "normal",
+      "type": "double_arrow_point"
+    },
+    {
+      "end": "D2",
+      "id": "L_D1_D2_0",
+      "label": "default style",
+      "labelType": "text",
+      "length": 1,
+      "start": "D1",
+      "stroke": "normal",
+      "type": "double_arrow_point"
+    },
+    {
+      "end": "E2",
+      "id": "L_E1_E2_0",
+      "label": "default style",
+      "labelType": "text",
+      "length": 1,
+      "start": "E1",
+      "stroke": "normal",
+      "type": "double_arrow_point"
+    },
+    {
+      "end": "F2",
+      "id": "L_F1_F2_0",
+      "label": "default style",
+      "labelType": "text",
+      "length": 1,
+      "start": "F1",
+      "stroke": "normal",
+      "type": "double_arrow_point"
+    },
+    {
+      "end": "G2",
+      "id": "L_G1_G2_0",
+      "label": "default style",
+      "labelType": "text",
+      "length": 1,
+      "start": "G1",
+      "stroke": "normal",
+      "type": "double_arrow_point"
+    },
+    {
+      "end": "H2",
+      "id": "L_H1_H2_0",
+      "label": "default style",
+      "labelType": "text",
+      "length": 1,
+      "start": "H1",
+      "stroke": "normal",
+      "type": "double_arrow_point"
+    },
+    {
+      "end": "I2",
+      "id": "L_I1_I2_0",
+      "label": "default style",
+      "labelType": "text",
+      "length": 1,
+      "start": "I1",
+      "stroke": "normal",
+      "type": "double_arrow_point"
+    },
+    {
+      "end": "J2",
+      "id": "L_J1_J2_0",
+      "label": "default style",
+      "labelType": "text",
+      "length": 1,
+      "start": "J1",
+      "stroke": "normal",
+      "type": "double_arrow_point"
+    },
+    {
+      "end": "K2",
+      "id": "L_K1_K2_0",
+      "label": "default style",
+      "labelType": "text",
+      "length": 1,
+      "start": "K1",
+      "stroke": "normal",
+      "type": "double_arrow_point"
+    },
+    {
+      "end": "L2",
+      "id": "L_L1_L2_0",
+      "label": "default style",
+      "labelType": "text",
+      "length": 1,
+      "start": "L1",
+      "stroke": "normal",
+      "type": "double_arrow_point"
+    },
+    {
+      "end": "M2",
+      "id": "L_M1_M2_0",
+      "label": "default style",
+      "labelType": "text",
+      "length": 1,
+      "start": "M1",
+      "stroke": "normal",
+      "type": "double_arrow_point"
+    },
+    {
+      "end": "N2",
+      "id": "L_N1_N2_0",
+      "label": "default style",
+      "labelType": "text",
+      "length": 1,
+      "start": "N1",
+      "stroke": "normal",
+      "type": "double_arrow_point"
+    },
+    {
+      "end": "O2",
+      "id": "L_O1_O2_0",
+      "label": "default style",
+      "labelType": "text",
+      "length": 1,
+      "start": "O1",
+      "stroke": "normal",
+      "type": "double_arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A1",
+      "label": "red text",
+      "labelType": "text",
+      "shape": "square",
+      "styles": [
+        "stroke:#ff0000",
+        "fill:#ffcccc",
+        "color:#ff0000"
+      ]
+    },
+    {
+      "id": "A2",
+      "label": "blue text",
+      "labelType": "text",
+      "shape": "square",
+      "styles": [
+        "stroke:#0000ff",
+        "fill:#ccccff",
+        "color:#0000ff"
+      ]
+    },
+    {
+      "id": "B1",
+      "label": "red text",
+      "labelType": "text",
+      "shape": "round",
+      "styles": [
+        "stroke:#ff0000",
+        "fill:#ffcccc",
+        "color:#ff0000"
+      ]
+    },
+    {
+      "id": "B2",
+      "label": "blue text",
+      "labelType": "text",
+      "shape": "round",
+      "styles": [
+        "stroke:#0000ff",
+        "fill:#ccccff",
+        "color:#0000ff"
+      ]
+    },
+    {
+      "id": "C1",
+      "label": "red text",
+      "labelType": "text",
+      "shape": "stadium",
+      "styles": [
+        "stroke:#ff0000",
+        "fill:#ffcccc",
+        "color:#ff0000"
+      ]
+    },
+    {
+      "id": "C2",
+      "label": "blue text",
+      "labelType": "text",
+      "shape": "stadium",
+      "styles": [
+        "stroke:#0000ff",
+        "fill:#ccccff",
+        "color:#0000ff"
+      ]
+    },
+    {
+      "id": "D1",
+      "label": "red text",
+      "labelType": "text",
+      "shape": "subroutine",
+      "styles": [
+        "stroke:#ff0000",
+        "fill:#ffcccc",
+        "color:#ff0000"
+      ]
+    },
+    {
+      "id": "D2",
+      "label": "blue text",
+      "labelType": "text",
+      "shape": "subroutine",
+      "styles": [
+        "stroke:#0000ff",
+        "fill:#ccccff",
+        "color:#0000ff"
+      ]
+    },
+    {
+      "id": "E1",
+      "label": "red text",
+      "labelType": "text",
+      "shape": "cylinder",
+      "styles": [
+        "stroke:#ff0000",
+        "fill:#ffcccc",
+        "color:#ff0000"
+      ]
+    },
+    {
+      "id": "E2",
+      "label": "blue text",
+      "labelType": "text",
+      "shape": "cylinder",
+      "styles": [
+        "stroke:#0000ff",
+        "fill:#ccccff",
+        "color:#0000ff"
+      ]
+    },
+    {
+      "id": "F1",
+      "label": "red text",
+      "labelType": "text",
+      "shape": "circle",
+      "styles": [
+        "stroke:#ff0000",
+        "fill:#ffcccc",
+        "color:#ff0000"
+      ]
+    },
+    {
+      "id": "F2",
+      "label": "blue text",
+      "labelType": "text",
+      "shape": "circle",
+      "styles": [
+        "stroke:#0000ff",
+        "fill:#ccccff",
+        "color:#0000ff"
+      ]
+    },
+    {
+      "id": "G1",
+      "label": "red text",
+      "labelType": "text",
+      "shape": "odd",
+      "styles": [
+        "stroke:#ff0000",
+        "fill:#ffcccc",
+        "color:#ff0000"
+      ]
+    },
+    {
+      "id": "G2",
+      "label": "blue text",
+      "labelType": "text",
+      "shape": "odd",
+      "styles": [
+        "stroke:#0000ff",
+        "fill:#ccccff",
+        "color:#0000ff"
+      ]
+    },
+    {
+      "id": "H1",
+      "label": "red text",
+      "labelType": "text",
+      "shape": "diamond",
+      "styles": [
+        "stroke:#ff0000",
+        "fill:#ffcccc",
+        "color:#ff0000"
+      ]
+    },
+    {
+      "id": "H2",
+      "label": "blue text",
+      "labelType": "text",
+      "shape": "diamond",
+      "styles": [
+        "stroke:#0000ff",
+        "fill:#ccccff",
+        "color:#0000ff"
+      ]
+    },
+    {
+      "id": "I1",
+      "label": "red text",
+      "labelType": "text",
+      "shape": "hexagon",
+      "styles": [
+        "stroke:#ff0000",
+        "fill:#ffcccc",
+        "color:#ff0000"
+      ]
+    },
+    {
+      "id": "I2",
+      "label": "blue text",
+      "labelType": "text",
+      "shape": "hexagon",
+      "styles": [
+        "stroke:#0000ff",
+        "fill:#ccccff",
+        "color:#0000ff"
+      ]
+    },
+    {
+      "id": "J1",
+      "label": "red text",
+      "labelType": "text",
+      "shape": "lean_right",
+      "styles": [
+        "stroke:#ff0000",
+        "fill:#ffcccc",
+        "color:#ff0000"
+      ]
+    },
+    {
+      "id": "J2",
+      "label": "blue text",
+      "labelType": "text",
+      "shape": "lean_right",
+      "styles": [
+        "stroke:#0000ff",
+        "fill:#ccccff",
+        "color:#0000ff"
+      ]
+    },
+    {
+      "id": "K1",
+      "label": "red text",
+      "labelType": "text",
+      "shape": "lean_left",
+      "styles": [
+        "stroke:#ff0000",
+        "fill:#ffcccc",
+        "color:#ff0000"
+      ]
+    },
+    {
+      "id": "K2",
+      "label": "blue text",
+      "labelType": "text",
+      "shape": "lean_left",
+      "styles": [
+        "stroke:#0000ff",
+        "fill:#ccccff",
+        "color:#0000ff"
+      ]
+    },
+    {
+      "id": "L1",
+      "label": "red text",
+      "labelType": "text",
+      "shape": "trapezoid",
+      "styles": [
+        "stroke:#ff0000",
+        "fill:#ffcccc",
+        "color:#ff0000"
+      ]
+    },
+    {
+      "id": "L2",
+      "label": "blue text",
+      "labelType": "text",
+      "shape": "trapezoid",
+      "styles": [
+        "stroke:#0000ff",
+        "fill:#ccccff",
+        "color:#0000ff"
+      ]
+    },
+    {
+      "id": "M1",
+      "label": "red text",
+      "labelType": "text",
+      "shape": "inv_trapezoid",
+      "styles": [
+        "stroke:#ff0000",
+        "fill:#ffcccc",
+        "color:#ff0000"
+      ]
+    },
+    {
+      "id": "M2",
+      "label": "blue text",
+      "labelType": "text",
+      "shape": "inv_trapezoid",
+      "styles": [
+        "stroke:#0000ff",
+        "fill:#ccccff",
+        "color:#0000ff"
+      ]
+    },
+    {
+      "id": "N1",
+      "label": "red text",
+      "labelType": "text",
+      "shape": "square",
+      "styles": [
+        "stroke:#ff0000",
+        "fill:#ffcccc",
+        "color:#ff0000"
+      ]
+    },
+    {
+      "id": "N2",
+      "label": "blue text",
+      "labelType": "text",
+      "shape": "square",
+      "styles": [
+        "stroke:#0000ff",
+        "fill:#ccccff",
+        "color:#0000ff"
+      ]
+    },
+    {
+      "id": "O1",
+      "label": "red text",
+      "labelType": "text",
+      "shape": "doublecircle",
+      "styles": [
+        "stroke:#ff0000",
+        "fill:#ffcccc",
+        "color:#ff0000"
+      ]
+    },
+    {
+      "id": "O2",
+      "label": "blue text",
+      "labelType": "text",
+      "shape": "doublecircle",
+      "styles": [
+        "stroke:#0000ff",
+        "fill:#ccccff",
+        "color:#0000ff"
+      ]
+    }
+  ]
+}

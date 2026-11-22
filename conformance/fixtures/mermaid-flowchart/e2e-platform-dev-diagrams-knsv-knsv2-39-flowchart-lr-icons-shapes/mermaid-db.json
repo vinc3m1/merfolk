@@ -1,0 +1,34 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "A",
+      "id": "L_nA_A_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "nA",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "nA",
+      "label": "Class",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "form": "square",
+      "icon": "logos:aws",
+      "id": "A",
+      "label": "",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

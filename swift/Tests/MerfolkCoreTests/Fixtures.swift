@@ -22,10 +22,12 @@ enum Fixtures {
         "sceneDiagnostics": 0,
         "stream": 0,
         "estimate": geometryTolerance,
+        "theme": 0,
     ]
 
     /// `mermaid` is Mermaid 12.2.0's verdict on `source.mmd` ("accept" or "reject"); `mermaidException`
-    /// explains why strict mode disagrees with it on purpose.
+    /// explains why strict mode disagrees with it on purpose. `pendingReason` is, per language in
+    /// `pendingIn`, why a pending `mermaidDb` fixture fails there (one of `MermaidOracle.categories`).
     struct Fixture {
         let name: String
         let dir: URL
@@ -34,6 +36,7 @@ enum Fixtures {
         let mermaid: String?
         let mermaidException: String?
         let limits: Limits
+        let pendingReason: [String: String]
     }
 
     enum Outcome { case passed, failed, pending, pendingButPassed }
@@ -78,9 +81,16 @@ enum Fixtures {
         if let mermaid, mermaid != "accept" && mermaid != "reject" { throw JsonError("mermaid must be \"accept\" or \"reject\"") }
         if mermaid == nil && stages.contains("diagnostics") { throw JsonError("fixtures with a diagnostics stage need \"mermaid\"") }
         let mermaidException = try optionalString(meta, "mermaidException")
+        if mermaid == nil && stages.contains(MermaidOracle.stage) { throw JsonError("fixtures with a \(MermaidOracle.stage) stage need \"mermaid\"") }
+        let pendingReason = try readPendingReason(meta["pendingReason"], pendingIn)
+        if stages.contains(MermaidOracle.stage) {
+            for language in pendingIn where pendingReason[language] == nil {
+                throw JsonError("pendingIn \(language) without pendingReason.\(language)")
+            }
+        }
         return Fixture(
             name: name, dir: dir, stages: stages, pendingIn: pendingIn, mermaid: mermaid,
-            mermaidException: mermaidException, limits: try readLimits(meta["limits"])
+            mermaidException: mermaidException, limits: try readLimits(meta["limits"]), pendingReason: pendingReason
         )
     }
 
@@ -88,6 +98,24 @@ enum Fixtures {
         guard let value = meta[key] else { return nil }
         guard case .string(let s) = value else { throw JsonError("\(key) must be a string") }
         return s
+    }
+
+    /// `"pendingReason": {"kotlin": "unsupported-edge"}`: a category for some of the languages in `pendingIn`.
+    private static func readPendingReason(_ value: JsonValue?, _ pendingIn: [String]) throws -> [String: String] {
+        guard let value else { return [:] }
+        guard case .object(let obj) = value else { throw JsonError("pendingReason must be an object") }
+        for key in Json.sortedKeys(obj) where !languages.contains(key) {
+            throw JsonError("unknown language in pendingReason: \(key)")
+        }
+        var reasons: [String: String] = [:]
+        for language in languages {
+            guard let v = obj[language] else { continue }
+            guard case .string(let reason) = v else { throw JsonError("pendingReason.\(language) must be a string") }
+            if !MermaidOracle.categories.contains(reason) { throw JsonError("unknown pendingReason.\(language): \(reason)") }
+            if !pendingIn.contains(language) { throw JsonError("pendingReason.\(language) without pendingIn \(language)") }
+            reasons[language] = reason
+        }
+        return reasons
     }
 
     private static let limitKeys = ["maxSourceLength", "maxNodes", "maxEdges", "maxSubgraphDepth", "maxSubgraphs"]
@@ -163,6 +191,14 @@ enum Fixtures {
 
     /// Runs `stage` and compares it with `<stage>.json`. `maxDiff` keeps the largest decimal difference seen.
     static func runStage(_ fixture: Fixture, _ stage: String, maxDiff: inout Int64) -> StageResult {
+        // Compared with Mermaid's recorded database, not with an expected file of its own: never regenerated.
+        if stage == MermaidOracle.stage {
+            do {
+                return StageResult(actual: nil, problems: try MermaidOracle.evaluate(fixture).problems)
+            } catch {
+                return StageResult(actual: nil, problems: ["stage '\(stage)' threw: \(error)"])
+            }
+        }
         guard let tolerance = stageTolerance[stage] else {
             return StageResult(actual: nil, problems: ["stage '\(stage)' is not supported in \(language) yet"])
         }
@@ -214,6 +250,8 @@ enum Fixtures {
             return try streamJson(fixture)
         case "estimate":
             return try estimateJson(fixture)
+        case "theme":
+            return try themeJson(fixture)
         default:
             throw JsonError("unsupported stage \(stage)")
         }
@@ -241,6 +279,40 @@ enum Fixtures {
                 "estimated": .object(["width": try Json.decimal(size.width), "height": try Json.decimal(size.height)]),
             ])
         })
+    }
+
+    /// `theme.json`: `ThemeResolver.resolve` of `overrides.json` (`{"scheme": "light"|"dark", "host":
+    /// {name: colour}, "source": {name: colour}}`, the objects optional), each object's names in
+    /// UTF-16 order: every resolved token as `#rrggbbaa`, and the diagnostics.
+    private static func themeJson(_ fixture: Fixture) throws -> JsonValue {
+        guard case .object(let json) = try Json.parse(readText(fixture.dir.appendingPathComponent("overrides.json"))) else {
+            throw JsonError("overrides.json is not an object")
+        }
+        for key in Json.sortedKeys(json) where key != "scheme" && key != "host" && key != "source" {
+            throw JsonError("overrides.json: unknown key \(key)")
+        }
+        let dark: Bool
+        switch json["scheme"] {
+        case .string("light"): dark = false
+        case .string("dark"): dark = true
+        default: throw JsonError("overrides.json: scheme must be \"light\" or \"dark\"")
+        }
+        let resolved = ThemeResolver.resolve(dark, try themeOverrides(json, "host"), try themeOverrides(json, "source"))
+        var tokens: [String: JsonValue] = [:]
+        for entry in resolved.entries {
+            if tokens[entry.name] != nil { throw JsonError("token \(entry.name) resolved twice") }
+            tokens[entry.name] = .string(entry.color.hex())
+        }
+        return .object(["tokens": .object(tokens), "diagnostics": diagnosticsJson(resolved.diagnostics)])
+    }
+
+    private static func themeOverrides(_ json: [String: JsonValue], _ key: String) throws -> [ThemeOverride] {
+        guard let value = json[key] else { return [] }
+        guard case .object(let obj) = value else { throw JsonError("overrides.json: \(key) must be an object") }
+        return try Json.sortedKeys(obj).map { name in
+            guard case .string(let colour) = obj[name] else { throw JsonError("overrides.json: \(key).\(name) must be a string") }
+            return ThemeOverride(name, colour)
+        }
     }
 
     /// One `update(source, isFinal)` call of a stream fixture.
@@ -351,9 +423,23 @@ enum Fixtures {
         guard case .flowchart(let model) = try parseSource(fixture).lenient.model else {
             throw JsonError("source.mmd has no flowchart model")
         }
-        let outcome = Planner(Theme.neoLite).run(model, TestTextMeasurer())
+        let outcome = Planner(Theme.neoLite).run(model, TestTextMeasurer(), styles: try readStyles(fixture))
         guard let planned = outcome.planned else { throw JsonError("layout failed: \(outcome.error ?? "nil")") }
         return planned
+    }
+
+    /// `styles.json`, if the fixture has one: `{"nodes": [[span, ...], ...], "edges": [...]}`, by model index.
+    private static func readStyles(_ fixture: Fixture) throws -> LabelStyles {
+        let url = fixture.dir.appendingPathComponent("styles.json")
+        guard FileManager.default.fileExists(atPath: url.path) else { return .none }
+        guard case .object(let json) = try Json.parse(readText(url)) else { throw JsonError("styles.json is not an object") }
+        for key in json.keys where key != "nodes" && key != "edges" { throw JsonError("styles.json: unknown key \(key)") }
+        func lists(_ key: String) throws -> [[TextSpan]] {
+            guard let value = json[key] else { return [] }
+            guard case .array(let items) = value else { throw JsonError("styles.json: \(key) must be an array") }
+            return try items.map { try readSpans($0, "styles.json \(key)") }
+        }
+        return LabelStyles(nodeSpans: try lists("nodes"), edgeSpans: try lists("edges"))
     }
 
     static func rangeJson(_ r: SourceRange) -> JsonValue {
@@ -470,6 +556,7 @@ enum Fixtures {
 
     private static func readRequest(_ url: URL) throws -> TextRequest {
         guard case .object(let json) = try Json.parse(readText(url)) else { throw JsonError("request.json is not an object") }
+        for key in json.keys where !requestKeys.contains(key) { throw JsonError("request.json: unknown key \(key)") }
         guard case .string(let text) = json["text"] else { throw JsonError("request.json: text must be a string") }
         guard case .number(let sizeToken) = json["size"], let size = Double(sizeToken) else {
             throw JsonError("request.json: size must be a number")
@@ -482,25 +569,92 @@ enum Fixtures {
             maxWidth = value
         default: throw JsonError("request.json: maxWidth must be a number or null")
         }
-        return TextRequest(text, size: size, maxWidth: maxWidth)
+        let weight = try optionalInt(json, "weight", 400, "request.json")
+        let spans = try readSpans(json["spans"], "request.json")
+        let direction: TextDirection
+        switch json["direction"] {
+        case nil, .string("auto"): direction = .auto
+        case .string("ltr"): direction = .ltr
+        case .string("rtl"): direction = .rtl
+        default: throw JsonError("request.json: direction must be \"auto\", \"ltr\" or \"rtl\"")
+        }
+        let breaks: Bool
+        switch json["breaks"] {
+        case nil: breaks = false
+        case .bool(let value): breaks = value
+        default: throw JsonError("request.json: breaks must be a boolean")
+        }
+        return TextRequest(text, size: size, maxWidth: maxWidth, weight: weight, spans: spans, direction: direction, reportBreaks: breaks)
     }
 
+    private static let requestKeys: Set<String> = ["text", "size", "maxWidth", "weight", "spans", "direction", "breaks"]
+    private static let spanKeys: Set<String> = ["start", "end", "weight", "italic", "role"]
+
+    /// A list of spans, each `{"start", "end", "weight", "italic", "role"}`; the last three default to 400, false and "body".
+    static func readSpans(_ value: JsonValue?, _ location: String) throws -> [TextSpan] {
+        guard let value else { return [] }
+        guard case .array(let items) = value else { throw JsonError("\(location): spans must be an array") }
+        return try items.map { item in
+            guard case .object(let obj) = item else { throw JsonError("\(location): a span must be an object") }
+            for key in obj.keys where !spanKeys.contains(key) { throw JsonError("\(location): unknown span key \(key)") }
+            guard case .number(let startToken) = obj["start"], let start = Int(startToken) else {
+                throw JsonError("\(location): span start must be an integer")
+            }
+            guard case .number(let endToken) = obj["end"], let end = Int(endToken) else {
+                throw JsonError("\(location): span end must be an integer")
+            }
+            let weight = try optionalInt(obj, "weight", 400, location)
+            let italic: Bool
+            switch obj["italic"] {
+            case nil: italic = false
+            case .bool(let v): italic = v
+            default: throw JsonError("\(location): span italic must be a boolean")
+            }
+            let role: FontRole
+            switch obj["role"] {
+            case nil, .string("body"): role = .body
+            case .string("monospace"): role = .monospace
+            default: throw JsonError("\(location): span role must be \"body\" or \"monospace\"")
+            }
+            return TextSpan(start, end, TextStyle(weight: weight, italic: italic, role: role))
+        }
+    }
+
+    private static func optionalInt(_ obj: [String: JsonValue], _ key: String, _ defaultValue: Int, _ location: String) throws -> Int {
+        guard let v = obj[key] else { return defaultValue }
+        guard case .number(let token) = v, let n = Int(token) else { throw JsonError("\(location): \(key) must be an integer") }
+        return n
+    }
+
+    /// A measurement. A line's `rtl` is written only when true, and `breaks` only when the request
+    /// asked for them, so files from before these existed stay as they were.
     static func measurementJson(_ m: TextMeasurement) throws -> JsonValue {
-        .object([
-            "width": try Json.decimal(m.width),
-            "height": try Json.decimal(m.height),
-            "overflowed": .bool(m.overflowed),
-            "lines": .array(try m.lines.map { line in
+        var members: [String: JsonValue] = [:]
+        members["width"] = try Json.decimal(m.width)
+        members["height"] = try Json.decimal(m.height)
+        members["overflowed"] = .bool(m.overflowed)
+        members["lines"] = .array(try m.lines.map { line in
+            var l: [String: JsonValue] = [:]
+            l["start"] = Json.integer(line.start)
+            l["end"] = Json.integer(line.end)
+            l["width"] = try Json.decimal(line.width)
+            l["ascent"] = try Json.decimal(line.ascent)
+            l["descent"] = try Json.decimal(line.descent)
+            l["baseline"] = try Json.decimal(line.baseline)
+            if line.rtl { l["rtl"] = .bool(true) }
+            return .object(l)
+        })
+        if let breaks = m.breaks {
+            members["breaks"] = .array(try breaks.map { b in
                 .object([
-                    "start": Json.integer(line.start),
-                    "end": Json.integer(line.end),
-                    "width": try Json.decimal(line.width),
-                    "ascent": try Json.decimal(line.ascent),
-                    "descent": try Json.decimal(line.descent),
-                    "baseline": try Json.decimal(line.baseline),
+                    "offset": Json.integer(b.offset),
+                    "widthBefore": try Json.decimal(b.widthBefore),
+                    "trailingSpace": try Json.decimal(b.trailingSpace),
+                    "forced": .bool(b.forced),
                 ])
-            }),
-        ])
+            })
+        }
+        return .object(members)
     }
 
     /// Compares `expected` with `actual`. Integers (no `.` or exponent) must match exactly; decimals must

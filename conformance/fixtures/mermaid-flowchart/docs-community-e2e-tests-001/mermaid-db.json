@@ -1,0 +1,91 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "runner",
+      "id": "L_diagrams_runner_0",
+      "label": "discovered & rendered by",
+      "labelType": "text",
+      "length": 1,
+      "start": "diagrams",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": "LR",
+      "id": "diagrams",
+      "labelType": "string",
+      "nodes": [
+        "d_pr",
+        "d_nightly",
+        "d_visual"
+      ],
+      "title": "e2e/diagrams//"
+    },
+    {
+      "dir": "LR",
+      "id": "rendering",
+      "labelType": "string",
+      "nodes": [
+        "r_pr",
+        "r_nightly",
+        "r_visual"
+      ],
+      "title": "e2e/rendering//"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "d_pr",
+      "label": "pr-check/<br>*.mmd fixtures",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "d_nightly",
+      "label": "nightly-check/<br>*.mmd fixtures",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "d_visual",
+      "label": "visual-check/<br>*.mmd fixtures",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "r_pr",
+      "label": "pr-check/<br>*.spec.ts",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "r_nightly",
+      "label": "nightly-check/<br>*.spec.ts",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "r_visual",
+      "label": "visual-check/<br>*.spec.ts",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "runner",
+      "label": "e2e/rendering/mmd-snapshots.spec.ts<br>(global fixture runner)",
+      "labelType": "string",
+      "shape": "square"
+    },
+    {
+      "id": "diagrams",
+      "label": "diagrams",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

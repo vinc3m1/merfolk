@@ -8,9 +8,11 @@
 
 /* Begin PBXBuildFile section */
 		37AD463A673B75B18EAFE04D /* DemoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20371BB7D0082992055343D5 /* DemoApp.swift */; };
+		47B2D281D945601718DC013C /* MerfolkDemoZoomUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A3C656CD9E0E2E04B93F882 /* MerfolkDemoZoomUITests.swift */; };
 		4B99929BFDAFAB39C315CB2C /* MerfolkDemoUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0A16E95BFC5A23F2EA549F9 /* MerfolkDemoUITests.swift */; };
 		79E2541B785E2AD716788E46 /* Samples.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2FABEF04AA6CA37C75E1840 /* Samples.swift */; };
 		9AE4C7FA9C57672D01B8E403 /* MerfolkUIKit in Frameworks */ = {isa = PBXBuildFile; productRef = EFEBFF0BE94BCA1BAC0A9588 /* MerfolkUIKit */; };
+		AEC5CC25A06B01E126CE2316 /* DiagramList.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7DF3DB528582A5B45655F69 /* DiagramList.swift */; };
 		BF9601BE4290C3031B193CB6 /* UIKitSamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20DD0B684E63DB2932BD1E28 /* UIKitSamples.swift */; };
 		CC98A8C4A7779A0EA5C40DC4 /* DemoScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = F03F058073C6F2EDE72D6F0E /* DemoScreen.swift */; };
 		D2FA1424D5666C7D62ECFE80 /* MerfolkSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = C62367E4A488A4C8EBCB9831 /* MerfolkSwiftUI */; };
@@ -29,10 +31,12 @@
 /* Begin PBXFileReference section */
 		20371BB7D0082992055343D5 /* DemoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoApp.swift; sourceTree = "<group>"; };
 		20DD0B684E63DB2932BD1E28 /* UIKitSamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIKitSamples.swift; sourceTree = "<group>"; };
+		2A3C656CD9E0E2E04B93F882 /* MerfolkDemoZoomUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MerfolkDemoZoomUITests.swift; sourceTree = "<group>"; };
 		851AFA7E86B58DE6E37040E0 /* MerfolkDemoUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MerfolkDemoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B0A16E95BFC5A23F2EA549F9 /* MerfolkDemoUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MerfolkDemoUITests.swift; sourceTree = "<group>"; };
 		B2FABEF04AA6CA37C75E1840 /* Samples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Samples.swift; sourceTree = "<group>"; };
-		CB18194E165F8B0617E8F66A /* agent-a3a2f04a645861b3f */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "agent-a3a2f04a645861b3f"; path = ../..; sourceTree = SOURCE_ROOT; };
+		C73DBD311AAFDFFAC71232D7 /* wf_c3e06807-b37-5 */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "wf_c3e06807-b37-5"; path = ../..; sourceTree = SOURCE_ROOT; };
+		D7DF3DB528582A5B45655F69 /* DiagramList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagramList.swift; sourceTree = "<group>"; };
 		EE0AE029F542C24B74846B44 /* MerfolkDemo.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MerfolkDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F03F058073C6F2EDE72D6F0E /* DemoScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoScreen.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -64,6 +68,7 @@
 			children = (
 				20371BB7D0082992055343D5 /* DemoApp.swift */,
 				F03F058073C6F2EDE72D6F0E /* DemoScreen.swift */,
+				D7DF3DB528582A5B45655F69 /* DiagramList.swift */,
 				B2FABEF04AA6CA37C75E1840 /* Samples.swift */,
 				20DD0B684E63DB2932BD1E28 /* UIKitSamples.swift */,
 			);
@@ -74,6 +79,7 @@
 			isa = PBXGroup;
 			children = (
 				B0A16E95BFC5A23F2EA549F9 /* MerfolkDemoUITests.swift */,
+				2A3C656CD9E0E2E04B93F882 /* MerfolkDemoZoomUITests.swift */,
 			);
 			path = MerfolkDemoUITests;
 			sourceTree = "<group>";
@@ -81,7 +87,7 @@
 		EB272B96094A53749FF866E6 /* Packages */ = {
 			isa = PBXGroup;
 			children = (
-				CB18194E165F8B0617E8F66A /* agent-a3a2f04a645861b3f */,
+				C73DBD311AAFDFFAC71232D7 /* wf_c3e06807-b37-5 */,
 			);
 			name = Packages;
 			sourceTree = "<group>";
@@ -184,6 +190,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				4B99929BFDAFAB39C315CB2C /* MerfolkDemoUITests.swift in Sources */,
+				47B2D281D945601718DC013C /* MerfolkDemoZoomUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -193,6 +200,7 @@
 			files = (
 				37AD463A673B75B18EAFE04D /* DemoApp.swift in Sources */,
 				CC98A8C4A7779A0EA5C40DC4 /* DemoScreen.swift in Sources */,
+				AEC5CC25A06B01E126CE2316 /* DiagramList.swift in Sources */,
 				79E2541B785E2AD716788E46 /* Samples.swift in Sources */,
 				BF9601BE4290C3031B193CB6 /* UIKitSamples.swift in Sources */,
 			);

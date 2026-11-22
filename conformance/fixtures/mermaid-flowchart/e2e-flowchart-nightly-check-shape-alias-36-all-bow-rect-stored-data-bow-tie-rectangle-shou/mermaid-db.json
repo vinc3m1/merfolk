@@ -1,0 +1,27 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "n0",
+      "label": "bow-rect",
+      "labelType": "markdown",
+      "shape": "bow-rect"
+    },
+    {
+      "id": "n1",
+      "label": "stored-data",
+      "labelType": "markdown",
+      "shape": "stored-data"
+    },
+    {
+      "id": "n2",
+      "label": "bow-tie-rectangle",
+      "labelType": "markdown",
+      "shape": "bow-tie-rectangle"
+    }
+  ]
+}

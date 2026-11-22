@@ -1,0 +1,12 @@
+{
+  "maxWidth": null,
+  "size": 10,
+  "spans": [
+    {
+      "end": 2,
+      "start": 1,
+      "weight": 700
+    }
+  ],
+  "text": "a😀b"
+}

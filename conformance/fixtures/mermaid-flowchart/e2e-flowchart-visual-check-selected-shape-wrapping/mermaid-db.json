@@ -1,0 +1,244 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "S",
+      "id": "L_R_S_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "R",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_R_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "R",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "L_R_D_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "R",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "B",
+      "id": "L_S_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "S",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "Q",
+      "id": "L_C_Q_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A",
+      "id": "L_D_A_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "D",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "T",
+      "id": "L_B_T_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "T",
+      "id": "L_Q_T_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "Q",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "T",
+      "id": "L_A_T_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "DC",
+      "id": "L_R_DC_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "R",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "DP",
+      "id": "L_R_DP_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "R",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "DL",
+      "id": "L_R_DL_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "R",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "DCB",
+      "id": "L_DC_DCB_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "DC",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "DPB",
+      "id": "L_DP_DPB_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "DP",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "DLB",
+      "id": "L_DL_DLB_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "DL",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "R",
+      "label": "Choose how to continue from here",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "S",
+      "label": "Choose how to continue from here",
+      "labelType": "text",
+      "shape": "stadium"
+    },
+    {
+      "id": "C",
+      "label": "Choose how to continue from here",
+      "labelType": "text",
+      "shape": "circle"
+    },
+    {
+      "id": "D",
+      "label": "Choose how to continue from here",
+      "labelType": "text",
+      "shape": "diamond"
+    },
+    {
+      "id": "B",
+      "label": "First chosen line<br>Second chosen line",
+      "labelType": "text",
+      "shape": "stadium"
+    },
+    {
+      "id": "Q",
+      "label": "First chosen line<br>Second chosen line",
+      "labelType": "text",
+      "shape": "circle"
+    },
+    {
+      "id": "A",
+      "label": "First chosen line<br/>Second chosen line",
+      "labelType": "markdown",
+      "shape": "diamond"
+    },
+    {
+      "id": "T",
+      "label": "Choose how to continue from here",
+      "labelType": "text",
+      "shape": "round"
+    },
+    {
+      "id": "DC",
+      "label": "Choose how to continue from here",
+      "labelType": "text",
+      "shape": "doublecircle"
+    },
+    {
+      "id": "DP",
+      "label": "Choose how to continue from here",
+      "labelType": "markdown",
+      "shape": "display"
+    },
+    {
+      "id": "DL",
+      "label": "Choose how to continue from here",
+      "labelType": "markdown",
+      "shape": "delay"
+    },
+    {
+      "id": "DCB",
+      "label": "First chosen line<br/>Second chosen line",
+      "labelType": "markdown",
+      "shape": "dbl-circ"
+    },
+    {
+      "id": "DPB",
+      "label": "First chosen line<br/>Second chosen line",
+      "labelType": "markdown",
+      "shape": "curv-trap"
+    },
+    {
+      "id": "DLB",
+      "label": "First chosen line<br/>Second chosen line",
+      "labelType": "markdown",
+      "shape": "half-rounded-rectangle"
+    }
+  ]
+}

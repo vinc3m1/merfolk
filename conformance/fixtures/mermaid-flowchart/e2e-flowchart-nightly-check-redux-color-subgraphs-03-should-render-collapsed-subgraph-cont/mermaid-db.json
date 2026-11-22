@@ -1,0 +1,99 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_B_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "L_C_D_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "first",
+      "labelType": "text",
+      "nodes": [
+        "B",
+        "A"
+      ],
+      "title": "First"
+    },
+    {
+      "dir": null,
+      "id": "second",
+      "labelType": "text",
+      "nodes": [
+        "C"
+      ],
+      "title": "Second"
+    },
+    {
+      "dir": null,
+      "id": "third",
+      "labelType": "text",
+      "nodes": [
+        "D"
+      ],
+      "title": "Third"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "a",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "B",
+      "label": "b",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "C",
+      "label": "c",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "second",
+      "label": "second",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "D",
+      "label": "d",
+      "labelType": "text",
+      "shape": "square"
+    }
+  ]
+}

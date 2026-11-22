@@ -1,0 +1,178 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "A2",
+      "id": "L_A1_A2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "A3",
+      "id": "L_A2_A3_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A2",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "B2",
+      "id": "L_B1_B2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "B3",
+      "id": "L_B2_B3_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B2",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C2",
+      "id": "L_C1_C2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "C1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C3",
+      "id": "L_C2_C3_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "C2",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "B1",
+      "id": "L_A3_B1_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A3",
+      "stroke": "normal",
+      "type": "arrow_open"
+    },
+    {
+      "end": "C1",
+      "id": "L_B3_C1_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B3",
+      "stroke": "normal",
+      "type": "arrow_open"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": "TB",
+      "id": "Group1",
+      "labelType": "text",
+      "nodes": [
+        "A2",
+        "A1",
+        "A3"
+      ],
+      "title": "Group1"
+    },
+    {
+      "dir": "LR",
+      "id": "Group2",
+      "labelType": "text",
+      "nodes": [
+        "B2",
+        "B1",
+        "B3"
+      ],
+      "title": "Group2"
+    },
+    {
+      "dir": "LR",
+      "id": "Group3",
+      "labelType": "text",
+      "nodes": [
+        "C2",
+        "C1",
+        "C3"
+      ],
+      "title": "Group3"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "A1",
+      "label": "A1",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "A2",
+      "label": "A2",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "A3",
+      "label": "A3",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "B1",
+      "label": "B1",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "B2",
+      "label": "B2",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "B3",
+      "label": "B3",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "C1",
+      "label": "C1",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "C2",
+      "label": "C2",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "C3",
+      "label": "C3",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

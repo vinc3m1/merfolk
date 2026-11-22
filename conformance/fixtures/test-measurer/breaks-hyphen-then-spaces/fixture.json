@@ -1,0 +1,9 @@
+{
+  "description": "Spaces never start a line, so the break after a hyphen moves past the spaces that follow it.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "measure"
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "classDefs": [
+    {
+      "id": "someclass",
+      "styles": [
+        "fill:#f96"
+      ],
+      "textStyles": []
+    }
+  ],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "Get money",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_B_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "L_C_D_0",
+      "label": "One",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "E",
+      "id": "L_C_E_0",
+      "label": "Two",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "F",
+      "id": "L_C_F_0",
+      "label": "Three",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "classes": [
+        "clickable",
+        "someclass"
+      ],
+      "id": "A",
+      "label": "stadium shape test",
+      "labelType": "text",
+      "link": "flowchart.html#link-clicked",
+      "shape": "stadium",
+      "tooltip": "link test"
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "B",
+      "label": "Go shopping",
+      "labelType": "text",
+      "shape": "stadium",
+      "tooltip": "click test"
+    },
+    {
+      "classes": [
+        "someclass"
+      ],
+      "id": "C",
+      "label": "Let me think...<br>Do I want something for work,<br>something to spend every free second with,<br>or something to get around?",
+      "labelType": "text",
+      "shape": "stadium"
+    },
+    {
+      "id": "D",
+      "label": "Laptop",
+      "labelType": "text",
+      "shape": "stadium"
+    },
+    {
+      "id": "E",
+      "label": "iPhone",
+      "labelType": "text",
+      "shape": "stadium"
+    },
+    {
+      "id": "F",
+      "label": "Car<br>wroom wroom",
+      "labelType": "text",
+      "shape": "stadium"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A__self_node_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A__self_node",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A__self_node",
+      "label": "A__self_node",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "B",
+      "label": "This node has a _self as text",
+      "labelType": "text",
+      "shape": "inv_trapezoid"
+    }
+  ]
+}

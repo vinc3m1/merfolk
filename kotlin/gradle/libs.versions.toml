@@ -1,11 +1,22 @@
 [versions]
 agp = "9.5.1"
 kotlin = "2.4.21"
+# The oldest Kotlin an app can build with: the published modules compile at this language and API
+# version and depend on this standard library (docs/RELEASING.md).
+kotlin-floor = "2.1.21"
+# API docs for merfolk-core (its javadoc jar). The AARs get theirs from the Android Gradle plugin.
+dokka = "2.2.0"
 junit = "5.14.4"
-androidx-core = "1.19.1"
+# androidx.core and the Compose BOM are the newest that apps on compileSdk 35 and Android Gradle
+# plugin 8.6 can use (their AAR metadata: core 1.17 needs compileSdk 36, Compose 1.12 needs 37 and
+# AGP 9.1). Raise them only on purpose: it raises the floor for every app (docs/RELEASING.md).
+androidx-core = "1.16.0"
 androidx-customview = "1.2.0"
 androidx-activity = "1.13.0"
-compose-bom = "2026.09.00"
+# Demo only: the long-list screen. Never a dependency of a library module.
+androidx-recyclerview = "1.4.0"
+# Compose 1.11.4.
+compose-bom = "2026.06.01"
 kotlinx-coroutines = "1.11.0"
 junit4 = "4.13.2"
 androidx-test-core = "1.7.0"
@@ -18,9 +29,11 @@ androidx-test-espresso = "3.7.0"
 jazzer = "0.30.0"
 
 [libraries]
-androidx-core = { module = "androidx.core:core", version.ref = "androidx-core" }
+# core-ktx: before 1.17 the Kotlin extensions (withTranslation, withClip, ...) are a separate artifact.
+androidx-core = { module = "androidx.core:core-ktx", version.ref = "androidx-core" }
 androidx-customview = { module = "androidx.customview:customview", version.ref = "androidx-customview" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
+androidx-recyclerview = { module = "androidx.recyclerview:recyclerview", version.ref = "androidx-recyclerview" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
 compose-ui = { module = "androidx.compose.ui:ui" }
 compose-foundation = { module = "androidx.compose.foundation:foundation" }
@@ -47,3 +60,4 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }

@@ -1,0 +1,80 @@
+{
+  "classDefs": [
+    {
+      "id": "someclass",
+      "styles": [
+        "fill:#f96"
+      ],
+      "textStyles": []
+    }
+  ],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "id2",
+      "id": "L_id1_id2_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "id1",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "classes": [
+        "someclass"
+      ],
+      "id": "A",
+      "label": "A",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "classes": [
+        "someclass"
+      ],
+      "id": "B",
+      "label": "The **cat** in the hat",
+      "labelType": "markdown",
+      "shape": "square"
+    },
+    {
+      "id": "id1",
+      "label": "Start",
+      "labelType": "text",
+      "shape": "round",
+      "styles": [
+        "fill:#f9f",
+        "stroke:#333",
+        "stroke-width:4px"
+      ]
+    },
+    {
+      "id": "id2",
+      "label": "Stop",
+      "labelType": "text",
+      "shape": "round",
+      "styles": [
+        "fill:#bbf",
+        "stroke:#f66",
+        "stroke-width:2px",
+        "color:#fff",
+        "stroke-dasharray: 5 5"
+      ]
+    }
+  ]
+}

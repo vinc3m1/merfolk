@@ -1,0 +1,22 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/redux-color-subgraphs/08-should-render-user-styled-subgraph-containers.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/redux-color-subgraphs/12-should-render-user-styled-subgraph-containers.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/redux-color-subgraphs/16-should-render-user-styled-subgraph-containers.mmd (frontmatter removed)"
+  ],
+  "description": "Renders two sibling subgraphs (One, Two) under the plain redux theme where a classDef recolors a node inside One and an inline style directive recolors the Two container itself, checking that explicit user styling overrides the theme's automatic subgraph coloring.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-classDef",
+    "swift": "unsupported-classDef"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/redux-color-subgraphs/04-should-render-user-styled-subgraph-containers.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

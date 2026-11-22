@@ -1,0 +1,75 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "b",
+      "id": "L_a_b_0",
+      "label": "1o",
+      "labelType": "string",
+      "length": 1,
+      "start": "a",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "d",
+      "id": "L_c_d_0",
+      "label": "1o **ipa**",
+      "labelType": "markdown",
+      "length": 1,
+      "start": "c",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "One",
+      "labelType": "text",
+      "nodes": [
+        "b",
+        "a"
+      ],
+      "title": "One"
+    },
+    {
+      "dir": null,
+      "id": "**Two**",
+      "labelType": "markdown",
+      "nodes": [
+        "d",
+        "c"
+      ],
+      "title": "**Two**"
+    }
+  ],
+  "vertices": [
+    {
+      "id": "a",
+      "label": "The **cat**\n  in the hat",
+      "labelType": "markdown",
+      "shape": "round"
+    },
+    {
+      "id": "b",
+      "label": "The **dog** in the hog",
+      "labelType": "markdown",
+      "shape": "hexagon"
+    },
+    {
+      "id": "c",
+      "label": "The **cat**\n  in the hat",
+      "labelType": "markdown",
+      "shape": "round"
+    },
+    {
+      "id": "d",
+      "label": "The dog in the hog",
+      "labelType": "string",
+      "shape": "round"
+    }
+  ]
+}

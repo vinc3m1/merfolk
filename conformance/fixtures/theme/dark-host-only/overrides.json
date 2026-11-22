@@ -1,0 +1,10 @@
+{
+  "host": {
+    "mainBkg": "#0f172a",
+    "nodeBorder": "#38bdf8",
+    "nodeTextColor": "#e2e8f0",
+    "primaryColor": "#1e293b"
+  },
+  "scheme": "dark",
+  "source": {}
+}

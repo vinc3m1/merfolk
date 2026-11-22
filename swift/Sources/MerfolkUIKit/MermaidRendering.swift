@@ -115,7 +115,9 @@ enum RenderPipeline {
     static let cache = SceneCache(capacity: 64)
 
     /// The answer when no layout is needed: nothing to draw, an error, or a cached scene. Nil otherwise.
-    static func quick(_ request: StreamRequest, _ key: RenderKey) -> RenderResult? {
+    /// `cache` is the shared one except in tests, which pass their own so that tests running in
+    /// parallel cannot evict or clear what another test checks.
+    static func quick(_ request: StreamRequest, _ key: RenderKey, cache: SceneCache = cache) -> RenderResult? {
         // No source at all is a placeholder, never an error.
         if isBlank(request.source) { return .empty(.zero) }
         // A final source with an error left over (not a flowchart, a limit) is not drawn: the model
@@ -130,8 +132,10 @@ enum RenderPipeline {
         return .ready(diagram(hit, request))
     }
 
-    static func render(_ request: StreamRequest, _ key: RenderKey, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control) -> RenderResult {
-        if let known = quick(request, key) { return known }
+    static func render(
+        _ request: StreamRequest, _ key: RenderKey, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, cache: SceneCache = cache
+    ) -> RenderResult {
+        if let known = quick(request, key, cache: cache) { return known }
         guard let model = request.model else { return .empty(.zero) }
         let started = DispatchTime.now().uptimeNanoseconds
         MermaidDebug.counters.withLock { $0.sceneBuilds += 1 }
@@ -154,9 +158,11 @@ enum RenderPipeline {
     }
 
     /// Renders a complete `source` now, on this thread. For tests.
-    static func renderComplete(_ source: String, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ control: Control = Control()) -> RenderResult {
+    static func renderComplete(
+        _ source: String, _ measurer: any TextMeasurer, _ style: MermaidStyle, _ control: Control = Control(), cache: SceneCache = cache
+    ) -> RenderResult {
         guard case .render(let request) = StreamingSession(merfolk: merfolk).update(source, isFinal: true) else { return .empty(.zero) }
-        return render(request, MermaidRendering.key(request, measurer, style), measurer, style.theme(), control)
+        return render(request, MermaidRendering.key(request, measurer, style), measurer, style.theme(), control, cache: cache)
     }
 
     private static func isEmpty(_ model: DiagramModel) -> Bool {

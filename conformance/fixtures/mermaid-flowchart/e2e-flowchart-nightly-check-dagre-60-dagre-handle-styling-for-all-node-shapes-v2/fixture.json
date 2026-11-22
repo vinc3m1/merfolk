@@ -1,0 +1,20 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/60-handle-styling-for-all-node-shapes-v2.mmd (frontmatter removed)"
+  ],
+  "description": "Comprehensive styling test covering nearly every classic flowchart node shape (rectangle, stadium, subroutine, cylinder, circle, tag, rhombus, hexagon, parallelogram/trapezoid variants, double circle), each paired with a style directive and a linkStyle default edge color override, under dagre layout.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-shape",
+    "swift": "unsupported-shape"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/60-dagre-handle-styling-for-all-node-shapes-v2.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "icon": "aws:arch-amazon-cloudwatch",
+      "id": "Cloudwatch",
+      "label": "",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

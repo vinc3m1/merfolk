@@ -1,0 +1,33 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "n0",
+      "label": "process",
+      "labelType": "markdown",
+      "shape": "process"
+    },
+    {
+      "id": "n1",
+      "label": "rect",
+      "labelType": "markdown",
+      "shape": "rect"
+    },
+    {
+      "id": "n2",
+      "label": "proc",
+      "labelType": "markdown",
+      "shape": "proc"
+    },
+    {
+      "id": "n3",
+      "label": "rectangle",
+      "labelType": "markdown",
+      "shape": "rectangle"
+    }
+  ]
+}

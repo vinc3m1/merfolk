@@ -116,11 +116,10 @@ struct MermaidOracleTests {
     @Test func rejectCategories() {
         #expect(category("graph TD\nclassDef c fill:#f00\n") == "unsupported-classDef")
         #expect(category("graph TD\nA\nstyle A fill:#f00\n") == "unsupported-style")
-        #expect(category("graph TD\nA[[x]]\n") == "unsupported-shape")
         #expect(category("graph TD\nA --x B\n") == "unsupported-edge")
         #expect(category("graph TD\nA & B --> C\n") == "unsupported-node-list")
         #expect(category("graph TD\nA:::c\n") == "unsupported-class")
-        #expect(category("graph TD\nA@{ shape: rect }\n") == "unsupported-shape-data")
+        #expect(category("graph TD\nA@{ label: [x] }\n") == "unsupported-shape-data")
         #expect(category("---\ntitle: t\n---\ngraph TD\nA\n") == "unsupported-frontmatter")
         #expect(category("%%{init: {}}%%\ngraph TD\nA\n") == "unsupported-directive")
         #expect(category("graph TD\nA[]\n") == "bug-rejects-valid")

@@ -212,6 +212,23 @@ package enum SceneBuilder {
             var ops: [DrawOp] = []
             ops.reserveCapacity(3)
             let hit: HitShape
+            if let geometry = input.geometry {
+                let hitShape = shapeOps(geometry, input, placed, theme, &ops)
+                if geometry.showLabel && !node.label.isEmpty {
+                    let request = labelRequest(planned.labels, planned.labels.nodeRequest, i)
+                    ops.append(.text(text(
+                        node.label, planned.nodeLabels[i], placed.centerX + geometry.labelX, placed.centerY + geometry.labelY, theme,
+                        textColor, request)))
+                }
+                nodeOps.append(.group(DrawOp.Group(node.elementId, ops)))
+                nodeElements.append(
+                    SceneElement(
+                        node.elementId, .node, Box(x, y, placed.width, placed.height), hitShape, nil,
+                        speakable(node.label), reading[i], parentId(model, node.parent, clusterIndex), node.range
+                    )
+                )
+                continue
+            }
             switch node.shape {
             case .diamond:
                 let points = diamond(placed.centerX, placed.centerY, placed.width / 2.0, placed.height / 2.0)
@@ -269,6 +286,50 @@ package enum SceneBuilder {
         elements.append(contentsOf: edgeElements)
         elements.append(contentsOf: clusterElements)
         return Scene(layout.width, layout.height, theme.light, theme.dark, ops, elements, planned.report)
+    }
+
+    /// A shape from `NodeShapes` at its place: the shadows of the parts that cast one (the outline offset
+    /// by the theme's shadow offset), then the parts. Returns its hit shape: the outline, or the exact
+    /// box, ellipse or diamond its boundary says.
+    private static func shapeOps(
+        _ geometry: NodeGeometry, _ input: LayoutNodeInput, _ placed: PositionedNode, _ theme: Theme, _ ops: inout [DrawOp]
+    ) -> HitShape {
+        let g = theme.geometry
+        let cx = placed.centerX
+        let cy = placed.centerY
+        let shadow = ColorRef.token(Tokens.shadowColor)
+        for part in geometry.parts where part.paint.shadow {
+            ops.append(partOp(part, cx + g.shadowOffsetX, cy + g.shadowOffsetY, shadow, nil))
+        }
+        for part in geometry.parts {
+            let fill = part.paint.fill.map { ColorRef.token($0) }
+            let stroke = part.paint.stroke.map { Stroke(ColorRef.token($0), g.strokeWidth, []) }
+            ops.append(partOp(part, cx, cy, fill, stroke))
+        }
+        let hw = placed.width / 2.0
+        let hh = placed.height / 2.0
+        switch input.boundary {
+        case .polygon:
+            var points: [Point] = []
+            points.reserveCapacity(geometry.outline.count)
+            for p in geometry.outline { points.append(Point(p.x + cx, p.y + cy)) }
+            return .polygon(HitShape.Polygon(points))
+        case .ellipse:
+            return .ellipse(HitShape.Ellipse(cx, cy, hw, hh))
+        case .diamond:
+            return .polygon(HitShape.Polygon(diamond(cx, cy, hw, hh)))
+        case .box:
+            return .roundedRect(HitShape.RoundedRect(Box(cx - hw, cy - hh, placed.width, placed.height), Outline.clampRadius(input.cornerRadius, hw, hh)))
+        }
+    }
+
+    /// One part of a shape, its coordinates relative to (`cx`, `cy`).
+    private static func partOp(_ part: ShapePart, _ cx: Double, _ cy: Double, _ fill: ColorRef?, _ stroke: Stroke?) -> DrawOp {
+        switch part {
+        case .path(let p): return .path(DrawOp.Path(NodeShapes.shiftCommands(p.commands, cx, cy), fill, stroke))
+        case .ellipse(let e): return .ellipse(DrawOp.Ellipse(e.centerX + cx, e.centerY + cy, e.radiusX, e.radiusY, fill, stroke))
+        case .rect(let r): return .rect(DrawOp.Rect(r.x + cx, r.y + cy, r.width, r.height, r.cornerRadius, fill, stroke))
+        }
     }
 
     /// A self-loop's path (`loopPath`) on the node or cluster at `end`, with `trim` left for its arrowhead.

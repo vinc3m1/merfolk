@@ -139,22 +139,14 @@ enum MermaidOracle {
     }
 
     private static let topKeys = ["classDefs", "diagramType", "direction", "edges", "subgraphs", "vertices"]
-    private static let vertexKeys = ["id", "label", "labelType", "shape"]
+    private static let vertexKeys = [
+        "id", "label", "labelType", "shape", "icon", "img", "form", "pos", "constraint", "assetWidth", "assetHeight",
+    ]
     private static let edgeKeys = ["end", "id", "label", "labelType", "length", "start", "stroke", "type"]
     private static let subgraphKeys = ["dir", "id", "labelType", "nodes", "title"]
 
     /// UTF-16 equality, as Kotlin's `==` (conformance/README.md, parser choice 12).
     private static func same(_ a: String, _ b: String) -> Bool { Array(a.utf16) == Array(b.utf16) }
-
-    private static func name(_ shape: NodeShape) -> String {
-        switch shape {
-        case .rectangle: return "rectangle"
-        case .round: return "round"
-        case .stadium: return "stadium"
-        case .diamond: return "diamond"
-        case .circle: return "circle"
-        }
-    }
 
     private static func name(_ head: EdgeHead) -> String {
         switch head {
@@ -218,17 +210,21 @@ enum MermaidOracle {
             let id = try string(v, "id")
             if !same(id, node.id) { c.bug("\(path).id: Mermaid \(quote(id)), merfolk \(quote(node.id))") }
             compareLabel("\(path).label", try string(v, "label"), node.label, &c)
-            if try optionalString(v, "labelType") == "markdown" { c.bug("\(path).labelType: markdown, not modelled by merfolk") }
-            let shape = try optionalString(v, "shape")
-            let expected: Bool
-            switch node.shape {
-            case .rectangle: expected = shape == nil || shape == "square"
-            case .round: expected = shape == "round"
-            case .stadium: expected = shape == "stadium"
-            case .diamond: expected = shape == "diamond"
-            case .circle: expected = shape == "circle"
+            let labelType = try optionalString(v, "labelType")
+            let markdown = labelType == "markdown"
+            if markdown != node.markdown {
+                c.bug("\(path).labelType: Mermaid \(labelType ?? "null"), merfolk \(node.markdown ? "markdown" : "not markdown")")
             }
-            if !expected { c.bug("\(path).shape: Mermaid \(shape ?? "null"), merfolk \(name(node.shape))") }
+            let shape = try optionalString(v, "shape")
+            if NodeShape.forMermaidType(shape) != node.shape { c.bug("\(path).shape: Mermaid \(shape ?? "null"), merfolk \(node.shape.modelName)") }
+            let asset = node.asset
+            compareText("\(path).icon", try optionalString(v, "icon"), asset?.icon, &c)
+            compareText("\(path).img", try optionalString(v, "img"), asset?.image, &c)
+            compareText("\(path).form", try optionalString(v, "form"), asset?.form, &c)
+            compareText("\(path).pos", try optionalString(v, "pos"), asset?.pos, &c)
+            compareText("\(path).constraint", try optionalString(v, "constraint"), asset?.constraint, &c)
+            try compareNumber("\(path).assetWidth", v["assetWidth"], asset?.width, &c)
+            try compareNumber("\(path).assetHeight", v["assetHeight"], asset?.height, &c)
         }
 
         let edges = try array(db, "edges")
@@ -371,6 +367,24 @@ enum MermaidOracle {
             i += 1
         }
         return String(decoding: out, as: UTF16.self)
+    }
+
+    /// An icon or image field: Mermaid's value (left out when not set) and merfolk's, exactly.
+    private static func compareText(_ field: String, _ mermaid: String?, _ ours: String?, _ c: inout Comparison) {
+        let equal: Bool
+        if let mermaid, let ours { equal = same(mermaid, ours) } else { equal = mermaid == nil && ours == nil }
+        if !equal { c.bug("\(field): Mermaid \(mermaid.map { quote($0) } ?? "none"), merfolk \(ours.map { quote($0) } ?? "none")") }
+    }
+
+    /// `assetWidth` or `assetHeight`: Mermaid's number (left out when not set) and merfolk's, as numbers.
+    private static func compareNumber(_ field: String, _ mermaid: JsonValue?, _ ours: Double?, _ c: inout Comparison) throws {
+        let value: Double?
+        switch mermaid {
+        case nil, .null?: value = nil
+        case .number(let token)?: value = Double(token)
+        default: throw JsonError("\(field) must be a number or null")
+        }
+        if value != ours { c.bug("\(field): Mermaid \(value.map { "\($0)" } ?? "none"), merfolk \(ours.map { "\($0)" } ?? "none")") }
     }
 
     private static func quote(_ s: String) -> String {

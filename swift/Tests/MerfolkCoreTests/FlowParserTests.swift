@@ -141,12 +141,12 @@ struct FlowParserTests {
     }
 
     @Test func unsupportedSyntaxIsAnErrorInStrictAndAWarningInLenient() throws {
-        let source = "graph TD\nstyle A fill:#f00\nA --> B\nclassDef c fill:#f00\nC[[sub]]\nD --x E\nF & G\nH:::c"
+        let source = "graph TD\nstyle A fill:#f00\nA --> B\nclassDef c fill:#f00\nC@{a: [1]}\nD --x E\nF & G\nH:::c"
         let s = strict(source)
         #expect(codes(s) == ["MF2001"])
         #expect(s.model == nil)
         let l = lenient(source)
-        #expect(codes(l) == ["MF2001", "MF2001", "MF2002", "MF2003", "MF2004", "MF2004"])
+        #expect(codes(l) == ["MF2001", "MF2001", "MF2004", "MF2003", "MF2004", "MF2004"])
         #expect(l.diagnostics.allSatisfy { $0.severity == .warning })
         #expect(try model(l).nodes.map(\.id) == ["A", "B"])
     }

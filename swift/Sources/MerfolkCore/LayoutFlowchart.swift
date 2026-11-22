@@ -130,7 +130,12 @@ package enum LayoutFlowchart {
         for j in 0..<nc { cnodes[clusterAt[j]].span = Double.infinity }
         for i in 0..<nn {
             let s = shapes[i]
-            cnodes[nodeAt + i].span = span(model.nodes[i].shape, s.width, s.height, flowsSideways(nodeAt + i))
+            let sideways = flowsSideways(nodeAt + i)
+            if let g = s.geometry {
+                cnodes[nodeAt + i].span = sideways ? g.spanAcross : g.spanDown
+            } else {
+                cnodes[nodeAt + i].span = span(model.nodes[i].shape, s.width, s.height, sideways)
+            }
         }
 
         var cedges: [CEdge] = []
@@ -323,14 +328,15 @@ package enum LayoutFlowchart {
         let shape = shapes[i - nodeAt]
         let hw = shape.width / 2
         let hh = shape.height / 2
+        let polygon = shape.geometry?.outline
         if side == 0 || side == 2 {
-            let amount = Outline.inset(shape.boundary, shape.cornerRadius, hw, hh, side, route[at] - c.x) + (c.h - shape.height) / 2
+            let amount = Outline.inset(shape.boundary, shape.cornerRadius, hw, hh, side, route[at] - c.x, polygon) + (c.h - shape.height) / 2
             route[at + 1] += side == 0 ? amount : -amount
         } else if side >= 0 {
-            let amount = Outline.inset(shape.boundary, shape.cornerRadius, hw, hh, side, route[at + 1] - c.y) + (c.w - shape.width) / 2
+            let amount = Outline.inset(shape.boundary, shape.cornerRadius, hw, hh, side, route[at + 1] - c.y, polygon) + (c.w - shape.width) / 2
             route[at] += side == 3 ? amount : -amount
         } else {
-            let p = Outline.clip(shape.boundary, shape.cornerRadius, c.x, c.y, hw, hh, route[toward], route[toward + 1])
+            let p = Outline.clip(shape.boundary, shape.cornerRadius, c.x, c.y, hw, hh, route[toward], route[toward + 1], polygon)
             route[at] = p.x
             route[at + 1] = p.y
         }
@@ -346,6 +352,8 @@ package enum LayoutFlowchart {
         case .rectangle, .round: s = side - 2 * corner
         case .stadium: s = sideways ? h * 0.6 : w - h
         case .diamond, .circle: s = side * 0.6
+        // The other shapes carry their own spans (NodeGeometry).
+        default: s = side - 2 * corner
         }
         return s > 0.0 ? s : 0.0
     }

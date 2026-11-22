@@ -157,8 +157,12 @@ package struct Planner: Sendable {
         }
         var shapes: [LayoutNodeInput] = []
         shapes.reserveCapacity(model.nodes.count)
+        let sideways = model.direction == .lr || model.direction == .rl
         for i in model.nodes.indices {
-            shapes.append(Self.nodeInput(model.nodes[i].shape, nodeLabels[i].width, nodeLabels[i].height, theme))
+            let node = model.nodes[i]
+            let w = nodeLabels[i].width
+            let h = nodeLabels[i].height
+            shapes.append(NodeShapes.input(node, w, h, theme, sideways) ?? Self.nodeInput(node.shape, w, h, theme))
         }
         let outcome = LayoutFlowchart.layout(model, shapes, edgeLabels, titles, theme, control)
         guard let layout = outcome.layout else { return PlanOutcome(nil, outcome.error ?? "layout failed") }
@@ -274,6 +278,9 @@ package struct Planner: Sendable {
         case .circle:
             let r = (labelWidth * labelWidth + labelHeight * labelHeight).squareRoot() / 2.0 + m.circlePadding
             return LayoutNodeInput(r * 2.0, r * 2.0, .ellipse, 0.0)
+        // The other shapes are NodeShapes.input's; a rectangle stands in here.
+        default:
+            return LayoutNodeInput(boxWidth + m.rectPaddingX * 2.0, labelHeight + m.rectPaddingY * 2.0, .box, 0.0)
         }
     }
 }

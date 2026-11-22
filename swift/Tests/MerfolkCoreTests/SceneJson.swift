@@ -98,6 +98,11 @@ enum SceneJson {
                 "measurerFallback": .bool(scene.report.measurerFallback),
             ]),
         ]
+        if let sticky = scene.stickyHeader {
+            members["stickyHeader"] = .object([
+                "top": try Json.decimal(sticky.top), "bottom": try Json.decimal(sticky.bottom), "ops": .array(try sticky.ops.map { try op($0) }),
+            ])
+        }
         if scene.accessibilityTitle != nil || scene.accessibilityDescription != nil {
             members["accessibility"] = .object([
                 "title": scene.accessibilityTitle.map { .string($0) } ?? .null,

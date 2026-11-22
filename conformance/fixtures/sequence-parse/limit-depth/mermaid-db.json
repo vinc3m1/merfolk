@@ -1,0 +1,57 @@
+{
+  "actors": [
+    {
+      "description": "A",
+      "id": "A",
+      "name": "A",
+      "type": "participant"
+    },
+    {
+      "description": "B",
+      "id": "B",
+      "name": "B",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "id": "0",
+      "message": "a",
+      "type": "LOOP_START"
+    },
+    {
+      "id": "1",
+      "message": "b",
+      "type": "LOOP_START"
+    },
+    {
+      "id": "2",
+      "message": "c",
+      "type": "LOOP_START"
+    },
+    {
+      "from": "A",
+      "id": "3",
+      "message": "deep",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "id": "4",
+      "message": "",
+      "type": "LOOP_END"
+    },
+    {
+      "id": "5",
+      "message": "",
+      "type": "LOOP_END"
+    },
+    {
+      "id": "6",
+      "message": "",
+      "type": "LOOP_END"
+    }
+  ]
+}

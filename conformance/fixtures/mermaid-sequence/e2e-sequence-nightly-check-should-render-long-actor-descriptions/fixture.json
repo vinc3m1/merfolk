@@ -2,14 +2,6 @@
   "description": "Sequence diagram with `logLevel: 0` where a participant is given a very long `as`-aliased display name, regression-testing that an extremely long actor label no longer overflows the actor box.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-long-actor-descriptions.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

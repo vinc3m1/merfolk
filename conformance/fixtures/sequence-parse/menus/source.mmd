@@ -1,0 +1,10 @@
+sequenceDiagram
+  participant A
+  participant B
+  link A: Dashboard @ https://dashboard.example.com/a
+  link A: Wiki @ https://wiki.example.com/a
+  links B: {"Repo": "https://git.example.com/b", "2": "https://example.com/two", "1": "https://example.com/one"}
+  links B: not json
+  properties A: {"class": "internal", "n": 1.5, "list": [1, true, null]}
+  details A: actor-details
+  A->>B: hi

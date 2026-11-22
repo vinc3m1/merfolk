@@ -1,0 +1,139 @@
+{
+  "model": {
+    "boxes": [
+      {
+        "fill": "transparent",
+        "name": "One",
+        "participants": [
+          "A"
+        ],
+        "range": {
+          "end": 25,
+          "endColumn": 10,
+          "endLine": 2,
+          "start": 18,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      },
+      {
+        "fill": "transparent",
+        "name": "Two",
+        "participants": [],
+        "range": {
+          "end": 59,
+          "endColumn": 10,
+          "endLine": 5,
+          "start": 52,
+          "startColumn": 3,
+          "startLine": 5
+        }
+      }
+    ],
+    "events": [],
+    "participants": [
+      {
+        "box": 0,
+        "elementId": "participant:A",
+        "id": "A",
+        "label": "A",
+        "range": {
+          "end": 44,
+          "endColumn": 1,
+          "endLine": 4,
+          "start": 30,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "type": "participant"
+      }
+    ],
+    "type": "sequence"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 26,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 18,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 44,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 30,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 50,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 46,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 60,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 52,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 78,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 64,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 84,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 80,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    }
+  ]
+}

@@ -2,14 +2,6 @@
   "description": "Two box-grouped layers (Authentication, Order Processing) covering all seven typed participant kinds (actor, boundary, control, database, entity, queue, collections) combined with alt/else, a nested par block, and a loop in one interaction flow.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/pr-check/should-handle-complex-interactions-between-different-participant-types.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

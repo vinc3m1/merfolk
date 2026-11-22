@@ -2,14 +2,6 @@
   "description": "A rect block with no explicit background color, relying on the theme-aware default background, rendered under the base theme.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/pr-check/should-render-sequence-rect-with-theme-aware-default-background-base-theme.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

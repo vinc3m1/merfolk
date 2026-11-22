@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF3007",
+      "message": "More than 2 nested blocks",
+      "range": {
+        "end": 48,
+        "endColumn": 13,
+        "endLine": 4,
+        "start": 42,
+        "startColumn": 7,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF3007",
+      "message": "More than 2 nested blocks",
+      "range": {
+        "end": 48,
+        "endColumn": 13,
+        "endLine": 4,
+        "start": 42,
+        "startColumn": 7,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ]
+}

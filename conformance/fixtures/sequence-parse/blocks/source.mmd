@@ -1,0 +1,35 @@
+sequenceDiagram
+  loop Every minute
+    A->>B: ping
+    alt is up
+      B->>A: pong
+    else is down
+      A->>A: wait
+    else
+      A->>B: retry
+    end
+  end
+  opt Extra
+    A->>B: more
+  end
+  par A to B
+    A->>B: one
+  and A to C
+    A->>C: two
+  end
+  par_over overlapping
+    A->>B: x
+  and
+    B->>C: y
+  end
+  critical Connect
+    A->>B: connect
+  option Timeout
+    A->>A: log
+  end
+  break when failing
+    A->>B: stop
+  end
+  rect rgba(0, 0, 255, .1)
+    A->>B: inside
+  end

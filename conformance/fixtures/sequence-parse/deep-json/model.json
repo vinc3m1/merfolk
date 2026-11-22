@@ -1,0 +1,281 @@
+{
+  "model": {
+    "events": [
+      {
+        "elementId": "message:0",
+        "from": "A",
+        "index": 0,
+        "kind": "SOLID",
+        "range": {
+          "end": 6436,
+          "endColumn": 1,
+          "endLine": 9,
+          "start": 6426,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "text": "hi",
+        "to": "A"
+      }
+    ],
+    "participants": [
+      {
+        "elementId": "participant:A",
+        "id": "A",
+        "label": "A",
+        "links": [
+          {
+            "key": "Edge",
+            "value": [
+              [
+                [
+                  [
+                    [
+                      [
+                        [
+                          [
+                            [
+                              [
+                                [
+                                  [
+                                    [
+                                      [
+                                        [
+                                          [
+                                            [
+                                              [
+                                                [
+                                                  [
+                                                    [
+                                                      [
+                                                        [
+                                                          [
+                                                            [
+                                                              [
+                                                                [
+                                                                  [
+                                                                    [
+                                                                      [
+                                                                        [
+                                                                          [
+                                                                            [
+                                                                              [
+                                                                                [
+                                                                                  [
+                                                                                    [
+                                                                                      [
+                                                                                        [
+                                                                                          [
+                                                                                            [
+                                                                                              [
+                                                                                                [
+                                                                                                  [
+                                                                                                    [
+                                                                                                      [
+                                                                                                        [
+                                                                                                          [
+                                                                                                            [
+                                                                                                              [
+                                                                                                                [
+                                                                                                                  [
+                                                                                                                    [
+                                                                                                                      [
+                                                                                                                        [
+                                                                                                                          [
+                                                                                                                            [
+                                                                                                                              [
+                                                                                                                                [
+                                                                                                                                  [
+                                                                                                                                    [
+                                                                                                                                      [
+                                                                                                                                        []
+                                                                                                                                      ]
+                                                                                                                                    ]
+                                                                                                                                  ]
+                                                                                                                                ]
+                                                                                                                              ]
+                                                                                                                            ]
+                                                                                                                          ]
+                                                                                                                        ]
+                                                                                                                      ]
+                                                                                                                    ]
+                                                                                                                  ]
+                                                                                                                ]
+                                                                                                              ]
+                                                                                                            ]
+                                                                                                          ]
+                                                                                                        ]
+                                                                                                      ]
+                                                                                                    ]
+                                                                                                  ]
+                                                                                                ]
+                                                                                              ]
+                                                                                            ]
+                                                                                          ]
+                                                                                        ]
+                                                                                      ]
+                                                                                    ]
+                                                                                  ]
+                                                                                ]
+                                                                              ]
+                                                                            ]
+                                                                          ]
+                                                                        ]
+                                                                      ]
+                                                                    ]
+                                                                  ]
+                                                                ]
+                                                              ]
+                                                            ]
+                                                          ]
+                                                        ]
+                                                      ]
+                                                    ]
+                                                  ]
+                                                ]
+                                              ]
+                                            ]
+                                          ]
+                                        ]
+                                      ]
+                                    ]
+                                  ]
+                                ]
+                              ]
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          },
+          {
+            "key": "Docs",
+            "value": "https://example.com/d"
+          }
+        ],
+        "properties": [
+          {
+            "key": "kept",
+            "value": [
+              [
+                "1"
+              ]
+            ]
+          }
+        ],
+        "range": {
+          "end": 32,
+          "endColumn": 1,
+          "endLine": 3,
+          "start": 18,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "type": "participant"
+      }
+    ],
+    "type": "sequence"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 32,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 18,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 64,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 34,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 6081,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 66,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 6229,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 6083,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 6379,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 6231,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 6424,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 6381,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 6436,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 6426,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    }
+  ]
+}

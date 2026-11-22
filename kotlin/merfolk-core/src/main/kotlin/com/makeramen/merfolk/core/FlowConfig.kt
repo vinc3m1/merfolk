@@ -1248,6 +1248,19 @@ internal abstract class ConfigSection {
 
     /** A null for the whole object, in the only init directive: clears what the frontmatter set. */
     abstract fun clear()
+
+    /**
+     * A top-level config key other than the shared ones and the family objects, such as the sequence
+     * diagram's `wrap`. True when the family reads it; otherwise the reader reports it as ignored
+     * (`MF2008`). A null value is never passed.
+     */
+    open fun readTopLevel(key: String, value: ConfigValue, reader: ConfigReader): Boolean = false
+
+    /**
+     * A directive that is not `init` or `initialize`, such as `%%{wrap}%%`, in source order, with its
+     * original range. True when the family reads it; otherwise the reader reports it as ignored (`MF2008`).
+     */
+    open fun readDirective(type: String, start: Int, end: Int, reader: ConfigReader): Boolean = false
 }
 
 /** A family that reads none of its own settings yet: each key is an `MF2008` info, as merfolk does not use it. */
@@ -1447,6 +1460,7 @@ internal class ConfigReader(private val source: String, private val src: Mermaid
             while (p < argsEnd && CharClasses.isJsSpace(source[p])) p++
             while (argsEnd > p && CharClasses.isJsSpace(source[argsEnd - 1])) argsEnd--
             if (!isInit(type)) {
+                if (section.readDirective(type, start, end, this)) continue
                 problems.add(Problem(DiagnosticCode.IGNORED_CONFIG, Severity.INFO, "The '%%{$type}%%' directive is ignored", start, end))
                 continue
             }
@@ -1587,6 +1601,7 @@ internal class ConfigReader(private val source: String, private val src: Mermaid
             }
             // Other diagram types' settings (`sequence`, `gantt`, …) do not apply to this one.
             if (v.kind == ConfigValue.MAP && key != "elk") continue
+            if (section.readTopLevel(key, v, this)) continue
             problems.add(Problem(DiagnosticCode.IGNORED_CONFIG, Severity.INFO, ignoredMessage(key), ks, ke))
         }
     }

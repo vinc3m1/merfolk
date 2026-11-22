@@ -51,6 +51,10 @@ struct DemoScreen: View {
                     .fixedSize()
                     .accessibilityIdentifier("adaptation-switch")
             }
+            // A sequence diagram as a list of messages; other diagrams draw adapted.
+            Toggle("Transcript", isOn: transcriptBinding)
+                .fixedSize()
+                .accessibilityIdentifier("transcript-switch")
             Text(model.lastTap)
                 .font(.footnote)
                 .accessibilityIdentifier("last-tap")
@@ -70,7 +74,11 @@ struct DemoScreen: View {
     }
 
     private var adaptationBinding: Binding<Bool> {
-        Binding(get: { model.adaptation == .adaptive }, set: { model.adaptation = $0 ? .adaptive : .asAuthored })
+        Binding(get: { model.adaptation != .asAuthored }, set: { model.adaptation = $0 ? .adaptive : .asAuthored })
+    }
+
+    private var transcriptBinding: Binding<Bool> {
+        Binding(get: { model.adaptation == .transcript }, set: { model.adaptation = $0 ? .transcript : .adaptive })
     }
 
     private var darkBinding: Binding<Bool> {

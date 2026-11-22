@@ -2,14 +2,6 @@
   "description": "Per-note `wrap:` prefix on a long `Note left of` annotation attached to a control-shaped participant, alongside a short message exchange with an actor.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-wrapped-long-notes-left-of-control.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

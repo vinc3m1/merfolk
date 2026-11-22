@@ -2,14 +2,6 @@
   "description": "The `par_over` block (parallel section whose background spans the full width like rect), exercised with plain messages, with notes only, and with a mix of a message and a note in the same section.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-a-sequence-diagram-with-par-over.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

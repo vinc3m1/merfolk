@@ -1,0 +1,10 @@
+{
+  "description": "Spaces after autonumber take the newline with them (Mermaid's \\s+ rule), so the next line is in the statement: rejected.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

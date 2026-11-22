@@ -250,6 +250,22 @@ package struct SceneElement: Hashable, Sendable {
 /// Everything a renderer and a view need. Colours are tokens looked up in `light` or `dark`, so a
 /// scheme switch is a repaint; element styles (`classDef`, `style`, `linkStyle`) are literals, the same
 /// in both.
+/// The part of a scene a view pins to the top of what it shows once the scene's own copy has scrolled
+/// out of sight: the ops between `top` and `bottom` (diagram points), drawn again over a band of the
+/// `background` colour that spans the scene's width, moved down by how far the scene has scrolled past
+/// `top` (and sideways with it). The ops are the same as those in `Scene.ops`.
+package struct StickyHeader: Hashable, Sendable {
+    package let top: Double
+    package let bottom: Double
+    package let ops: [DrawOp]
+
+    package init(_ top: Double, _ bottom: Double, _ ops: [DrawOp]) {
+        self.top = top
+        self.bottom = bottom
+        self.ops = ops
+    }
+}
+
 package struct Scene: Hashable, Sendable {
     package let width: Double
     package let height: Double
@@ -257,7 +273,8 @@ package struct Scene: Hashable, Sendable {
     package let light: Palette
     package let dark: Palette
     /// Groups in draw order: clusters (outer before inner), then edge lines, then cluster titles that
-    /// an edge runs through, then edge labels, then nodes.
+    /// an edge runs through, then edge labels, then nodes. Each group is an element's; a sequence
+    /// diagram's title is a text op outside any group.
     package let ops: [DrawOp]
     /// Nodes in model order, then edges in model order, then clusters in model order.
     package let elements: [SceneElement]
@@ -269,12 +286,16 @@ package struct Scene: Hashable, Sendable {
     /// The source's `themeVariables` (theming doc, precedence level 3), for a view to resolve again above
     /// its host colours, or to leave out when the host ignores the source theme.
     package let sourceTheme: [ThemeOverride]
+    /// A band at the top that a view keeps in sight while the diagram scrolls up (a sequence diagram's
+    /// participant row), or nil. Layout strategy doc, section 4.4.
+    package let stickyHeader: StickyHeader?
 
     package init(
         _ width: Double, _ height: Double, _ light: Palette, _ dark: Palette, _ ops: [DrawOp], _ elements: [SceneElement],
         _ report: AdaptationReport, accessibilityTitle: String? = nil, accessibilityDescription: String? = nil,
-        sourceTheme: [ThemeOverride] = []
+        sourceTheme: [ThemeOverride] = [], stickyHeader: StickyHeader? = nil
     ) {
+        self.stickyHeader = stickyHeader
         self.width = width
         self.height = height
         self.light = light

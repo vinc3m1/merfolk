@@ -1,0 +1,217 @@
+{
+  "model": {
+    "events": [
+      {
+        "index": 0,
+        "kind": "AUTONUMBER",
+        "range": {
+          "end": 42,
+          "endColumn": 1,
+          "endLine": 3,
+          "start": 18,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "start": 12345678.500,
+        "step": 1.000,
+        "visible": true
+      },
+      {
+        "elementId": "message:1",
+        "from": "A",
+        "index": 1,
+        "kind": "SOLID",
+        "range": {
+          "end": 53,
+          "endColumn": 1,
+          "endLine": 4,
+          "start": 44,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "text": "a",
+        "to": "B"
+      },
+      {
+        "elementId": "message:2",
+        "from": "A",
+        "index": 2,
+        "kind": "SOLID",
+        "range": {
+          "end": 64,
+          "endColumn": 1,
+          "endLine": 5,
+          "start": 55,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "text": "b",
+        "to": "B"
+      },
+      {
+        "index": 3,
+        "kind": "AUTONUMBER",
+        "range": {
+          "end": 97,
+          "endColumn": 1,
+          "endLine": 6,
+          "start": 66,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "start": 999999999999998.976,
+        "step": 0.500,
+        "visible": true
+      },
+      {
+        "elementId": "message:4",
+        "from": "B",
+        "index": 4,
+        "kind": "SOLID",
+        "range": {
+          "end": 108,
+          "endColumn": 1,
+          "endLine": 7,
+          "start": 99,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "text": "c",
+        "to": "A"
+      },
+      {
+        "elementId": "message:5",
+        "from": "B",
+        "index": 5,
+        "kind": "SOLID",
+        "range": {
+          "end": 119,
+          "endColumn": 1,
+          "endLine": 8,
+          "start": 110,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "text": "d",
+        "to": "A"
+      }
+    ],
+    "participants": [
+      {
+        "elementId": "participant:A",
+        "id": "A",
+        "label": "A",
+        "range": {
+          "end": 53,
+          "endColumn": 1,
+          "endLine": 4,
+          "start": 44,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "type": "participant"
+      },
+      {
+        "elementId": "participant:B",
+        "id": "B",
+        "label": "B",
+        "range": {
+          "end": 53,
+          "endColumn": 1,
+          "endLine": 4,
+          "start": 44,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "type": "participant"
+      }
+    ],
+    "type": "sequence"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 42,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 18,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 53,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 44,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 64,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 55,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 97,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 66,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 108,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 99,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 119,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 110,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    }
+  ]
+}

@@ -2,14 +2,6 @@
   "description": "Same forward-position central connection (circle at destination only) on the \"normal\" arrow family as the \"-left-to-right\" sibling, but with Bob/Charlie as senders so messages flow right-to-left.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-central-connection-with-normal-arrows-right-to-left.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -40,13 +40,20 @@ public enum MermaidDebug {
 public enum MermaidAdaptation: Hashable, Sendable {
     /// Fits the view's width at readable size, and only as far as needed: Pele's tighter spacing,
     /// long labels wrapped narrower, and a left-to-right (or right-to-left) flowchart drawn top to
-    /// bottom (or bottom to top) when that is what makes it fit. Node and edge sets, labels, shapes,
-    /// subgraphs and the directions written inside them never change. The default.
+    /// bottom (or bottom to top) when that is what makes it fit; a sequence diagram without its
+    /// bottom row of participants (the top row stays in sight while it scrolls), wrapped and packed
+    /// closer. Node and edge sets, labels, shapes, subgraphs and the directions written inside them
+    /// never change. The default.
     case adaptive
 
     /// As the source asks, at any width: a wide diagram pans (``MermaidFit/readable``) or shrinks
     /// (``MermaidFit/width``).
     case asAuthored
+
+    /// A sequence diagram as a transcript: its participants, then one row per message (`Alice → Bob:
+    /// Hello`), notes in place and blocks as indented sections, wrapped to the view's width. Other
+    /// diagrams are drawn as with ``adaptive``.
+    case transcript
 }
 
 /// One change the adaptive layout made to fit a view's width, in ``MermaidDiagram/adaptations``.
@@ -61,6 +68,8 @@ public enum MermaidAdaptationKind: String, Hashable, Sendable, CaseIterable {
     case narrowNodes
     /// A left-to-right flowchart drawn top to bottom, or right-to-left bottom to top.
     case flipDirection
+    /// A sequence diagram without its bottom row of participants: the top row stays in sight instead.
+    case hideFooter
 }
 
 /// What a view's width asks of the layout: its width class, the adaptation and the readable fit's
@@ -70,24 +79,27 @@ public struct MermaidLayoutTarget: Hashable, Sendable, CustomStringConvertible {
     let widthClass: WidthClass
     let adaptive: Bool
     let minimumTextSize: Double
+    let transcript: Bool
 
-    private init(_ widthClass: WidthClass, _ adaptive: Bool, _ minimumTextSize: Double) {
+    private init(_ widthClass: WidthClass, _ adaptive: Bool, _ minimumTextSize: Double, _ transcript: Bool = false) {
         self.widthClass = widthClass
         self.adaptive = adaptive
         self.minimumTextSize = minimumTextSize
+        self.transcript = transcript
     }
 
     /// The width class planned for, such as `w320`, or `unbounded` (as authored).
     public var widthClassName: String { widthClass.name }
 
     /// The core's policy.
-    var policy: LayoutPolicy { adaptive ? .adaptive : .asAuthored }
+    var policy: LayoutPolicy { transcript ? .transcript : adaptive ? .adaptive : .asAuthored }
 
     /// The core's viewport; `streaming` holds a flip until the source is complete.
     func viewport(streaming: Bool) -> Viewport { Viewport(widthClass, minTextSize: minimumTextSize, streaming: streaming) }
 
     public var description: String {
-        adaptive ? "MermaidLayoutTarget(\(widthClassName), minimumTextSize=\(minimumTextSize))" : "MermaidLayoutTarget(asAuthored)"
+        if transcript { return "MermaidLayoutTarget(transcript, \(widthClassName))" }
+        return adaptive ? "MermaidLayoutTarget(\(widthClassName), minimumTextSize=\(minimumTextSize))" : "MermaidLayoutTarget(asAuthored)"
     }
 
     /// No width to fit: the layout the source asks for.
@@ -96,10 +108,15 @@ public struct MermaidLayoutTarget: Hashable, Sendable, CustomStringConvertible {
     /// For a view `width` points wide (infinite when it can grow sideways), laid out per
     /// `adaptation`, readable when body text is at least `minimumTextSize` (``MermaidUIView/minimumTextSize``).
     /// ``asAuthored`` when nothing could adapt: the adaptation is off, the width unbounded, or any
-    /// text size is readable.
+    /// text size is readable. A transcript is laid out for the width class, or for a phone's width when
+    /// the width is unbounded.
     public static func of(width: Double, adaptation: MermaidAdaptation, minimumTextSize: Double = 11.0) -> MermaidLayoutTarget {
         if adaptation == .asAuthored { return asAuthored }
         let widthClass = WidthClass.of(width)
+        if adaptation == .transcript {
+            let readable = minimumTextSize > 0.0 ? minimumTextSize : 11.0
+            return MermaidLayoutTarget(widthClass, widthClass.isBounded, readable, true)
+        }
         if !widthClass.isBounded || !(minimumTextSize > 0.0) { return asAuthored }
         return MermaidLayoutTarget(widthClass, true, minimumTextSize)
     }

@@ -3,6 +3,7 @@ package com.makeramen.merfolk.core.conformance
 import com.makeramen.merfolk.core.AdaptationDecision
 import com.makeramen.merfolk.core.AdaptationReport
 import com.makeramen.merfolk.core.Diagnostic
+import com.makeramen.merfolk.core.DiagramModel
 import com.makeramen.merfolk.core.EdgeHead
 import com.makeramen.merfolk.core.LayoutPolicy
 import com.makeramen.merfolk.core.Viewport
@@ -512,6 +513,7 @@ internal object Fixtures {
             val policy = when (obj.members["policy"]) {
                 null, JsonString("adaptive") -> LayoutPolicy.ADAPTIVE
                 JsonString("asAuthored") -> LayoutPolicy.AS_AUTHORED
+                JsonString("transcript") -> LayoutPolicy.TRANSCRIPT
                 else -> throw JsonException("viewports.json: policy must be \"adaptive\" or \"asAuthored\"")
             }
             val prior = when (val p = obj.members["prior"]) {
@@ -535,8 +537,9 @@ internal object Fixtures {
      * report, the layout (as in `layout.json`) and the scene's reading order.
      */
     private fun adaptJson(fixture: Fixture): JsonValue {
-        val parsed = parseSource(fixture).lenient.model as? FlowchartModel
-            ?: throw IllegalStateException("source.mmd has no flowchart model")
+        val any = parseSource(fixture).lenient.model ?: throw IllegalStateException("source.mmd has no model")
+        if (any !is FlowchartModel) return adaptFamilyJson(fixture, any)
+        val parsed = any
         val model = withStyles(parsed, fixture)
         return JsonArray(
             readViewports(fixture).map { case ->
@@ -559,9 +562,35 @@ internal object Fixtures {
         )
     }
 
+    /**
+     * `adapt.json` for another family's model: for each case, `Merfolk(limits).scene` with the case's
+     * viewport, policy and prior and the test measurer: the case, the report, the scene's size, whether
+     * it has a sticky header, and its reading order.
+     */
+    private fun adaptFamilyJson(fixture: Fixture, model: DiagramModel): JsonValue = JsonArray(
+        readViewports(fixture).map { case ->
+            val result = Merfolk(fixture.limits).scene(model, TestTextMeasurer(), viewport = case.viewport, policy = case.policy, prior = case.prior)
+            val scene = result.scene ?: throw IllegalStateException("no scene: ${result.diagnostics}")
+            JsonObject(
+                mapOf(
+                    "widthClass" to JsonString(case.viewport.widthClass.name),
+                    "minTextSize" to Json.decimal(case.viewport.minTextSize),
+                    "streaming" to JsonBool(case.viewport.streaming),
+                    "policy" to JsonString(policyName(case.policy)),
+                    "prior" to decisionJson(case.prior),
+                    "report" to reportJson(scene.report),
+                    "size" to JsonObject(mapOf("width" to Json.decimal(scene.width), "height" to Json.decimal(scene.height))),
+                    "stickyHeader" to JsonBool(scene.stickyHeader != null),
+                    "reading" to JsonArray(scene.accessibilityOrder().map { JsonString(it.accessibilityLabel) }),
+                ),
+            )
+        },
+    )
+
     private fun policyName(policy: LayoutPolicy): String = when (policy) {
         LayoutPolicy.ADAPTIVE -> "adaptive"
         LayoutPolicy.AS_AUTHORED -> "asAuthored"
+        LayoutPolicy.TRANSCRIPT -> "transcript"
     }
 
     private fun decisionJson(d: AdaptationDecision?): JsonValue =

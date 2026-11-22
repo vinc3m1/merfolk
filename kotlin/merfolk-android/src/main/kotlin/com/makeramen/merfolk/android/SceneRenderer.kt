@@ -82,9 +82,49 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
         drawCount++
         val scene = diagram.scene
         val p = prepare(scene)
+        drawPrepared(canvas, p.ops, palette)
+    }
+
+    /**
+     * Draws [diagram]'s pinned header (a sequence diagram's participant row) when [fit] has moved it
+     * above [visibleTop]: drawn again at [visibleTop] over a band of the background colour as wide as
+     * the content box ([width]), moving sideways with the diagram, until the diagram's bottom comes up
+     * to it. The canvas is at the content box's top-left corner; [visibleTop] and [width] are
+     * content-box pixels ([visibleTop] is 0, or more once a scrolling parent has moved part of the view
+     * out of sight). Nothing for a diagram without one ([MermaidDiagram.hasStickyHeader]).
+     */
+    public fun drawStickyHeader(canvas: Canvas, diagram: MermaidDiagram, style: MermaidStyle, dark: Boolean, fit: DiagramFit, visibleTop: Float, width: Float) {
+        val sticky = diagram.scene.stickyHeader ?: return
+        val dy = StickyHeaderPin.shift(sticky.top, sticky.bottom, diagram.scene.height, fit.offsetY, fit.scale, visibleTop)
+        if (dy <= 0f) return
+        val left = -fit.offsetX / fit.scale
+        val right = (width - fit.offsetX) / fit.scale
+        canvas.withTranslation(fit.offsetX, fit.offsetY) {
+            scale(fit.scale, fit.scale)
+            translate(0f, dy)
+            drawStickyHeader(this, diagram, style.palette(dark, diagram), left, right)
+        }
+    }
+
+    private fun drawStickyHeader(canvas: Canvas, diagram: MermaidDiagram, palette: Palette, left: Float, right: Float) {
+        val sticky = diagram.scene.stickyHeader ?: return
+        val p = prepare(diagram.scene)
+        val ops = p.sticky ?: ArrayList<Prepared>().also {
+            flatten(sticky.ops, it)
+            p.sticky = it
+        }
+        val c = backgroundColor(palette)
+        if (alpha(c) != 0) {
+            fill.color = c
+            canvas.drawRect(left, sticky.top.toFloat(), right, sticky.bottom.toFloat(), fill)
+        }
+        drawPrepared(canvas, ops, palette)
+    }
+
+    private fun drawPrepared(canvas: Canvas, ops: List<Prepared>, palette: Palette) {
         val colors = colorsFor(palette)
         val density = measurer.density
-        for (op in p.ops) {
+        for (op in ops) {
             when (op) {
                 is Prepared.Shape -> {
                     if (op.fill != null) {
@@ -275,7 +315,10 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
         }
     }
 
-    private class PreparedScene(val scene: Scene, val ops: List<Prepared>)
+    private class PreparedScene(val scene: Scene, val ops: List<Prepared>) {
+        /** The sticky header's ops, prepared on first use. */
+        var sticky: List<Prepared>? = null
+    }
 
     internal companion object {
         private val EMPTY_RECT = RectF()

@@ -4,7 +4,7 @@ import XCTest
 /// reports the element id (a subgraph's too), a dark-mode switch repaints with zero re-layouts, and
 /// the Stream button draws a chart as it is typed out.
 final class MerfolkDemoUITests: XCTestCase {
-    static let sampleIds = ["shapes", "lr", "bt", "rl", "labels", "subgraphs"]
+    static let sampleIds = ["shapes", "lr", "bt", "rl", "labels", "subgraphs", "sequence", "sequence-types"]
 
     override func setUp() {
         continueAfterFailure = false

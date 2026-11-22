@@ -2,14 +2,6 @@
   "description": "Classic Alice/Bob/John demo diagram (solid, dotted, and cross messages, an alt/else block, and a par block) with the actor font overridden to `courier` via config, checking the custom actor font family is applied.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-a-simple-sequence-diagram.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

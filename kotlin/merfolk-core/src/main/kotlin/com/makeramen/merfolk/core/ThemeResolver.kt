@@ -50,6 +50,29 @@ public class ResolvedColors(public val entries: List<PaletteEntry>, public val d
         return Palette(out)
     }
 
+    /**
+     * [palette] for a scene's own palette ([Scene.light] or [Scene.dark], as [dark] says), and the
+     * colours a family derives from others in it derived again from this table: a sequence diagram's
+     * participant and activation fills and its `rect` fill. So host colours reach them, and a view that
+     * drops the source's `themeVariables` drops them there too. A palette without them is [palette]'s.
+     */
+    public fun scenePalette(base: Palette, dark: Boolean): Palette {
+        val p = palette(base)
+        val derived = SequenceScene.derived(this, dark)
+        val out = ArrayList<PaletteEntry>(p.entries.size)
+        for (entry in p.entries) {
+            var c = entry.color
+            for (d in derived) {
+                if (d.name == entry.name) {
+                    c = d.color
+                    break
+                }
+            }
+            out.add(PaletteEntry(entry.name, c))
+        }
+        return Palette(out)
+    }
+
     private companion object {
         const val CLUSTER_FILL_PREFIX = "bkgColorArray["
     }

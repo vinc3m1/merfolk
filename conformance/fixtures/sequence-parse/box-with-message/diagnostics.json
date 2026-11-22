@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Only participants can be declared inside a box; found 'A'",
+      "range": {
+        "end": 50,
+        "endColumn": 6,
+        "endLine": 4,
+        "start": 49,
+        "startColumn": 5,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Only participants can be declared inside a box; found 'A'",
+      "range": {
+        "end": 50,
+        "endColumn": 6,
+        "endLine": 4,
+        "start": 49,
+        "startColumn": 5,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ]
+}

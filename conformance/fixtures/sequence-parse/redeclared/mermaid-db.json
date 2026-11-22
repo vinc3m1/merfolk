@@ -1,0 +1,27 @@
+{
+  "actors": [
+    {
+      "description": "Again",
+      "id": "A",
+      "name": "A",
+      "type": "participant"
+    },
+    {
+      "description": "B",
+      "id": "B",
+      "name": "B",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "A",
+      "id": "0",
+      "message": "hi",
+      "to": "B",
+      "type": "SOLID"
+    }
+  ]
+}

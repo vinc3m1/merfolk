@@ -1,0 +1,13 @@
+{
+  "description": "Four participants on a phone: the adaptive layout leaves out the bottom row (a sticky header instead), wraps, then packs closer; the transcript lists the messages.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "adapt",
+    "estimate"
+  ]
+}

@@ -1,0 +1,967 @@
+{
+  "model": {
+    "events": [
+      {
+        "elementId": "block:0",
+        "index": 0,
+        "kind": "LOOP_START",
+        "range": {
+          "end": 35,
+          "endColumn": 20,
+          "endLine": 2,
+          "start": 18,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "text": "Every minute"
+      },
+      {
+        "elementId": "message:1",
+        "from": "A",
+        "index": 1,
+        "kind": "SOLID",
+        "range": {
+          "end": 52,
+          "endColumn": 1,
+          "endLine": 4,
+          "start": 40,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "text": "ping",
+        "to": "B"
+      },
+      {
+        "elementId": "block:2",
+        "index": 2,
+        "kind": "ALT_START",
+        "range": {
+          "end": 65,
+          "endColumn": 14,
+          "endLine": 4,
+          "start": 56,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "text": "is up"
+      },
+      {
+        "elementId": "message:3",
+        "from": "B",
+        "index": 3,
+        "kind": "SOLID",
+        "range": {
+          "end": 84,
+          "endColumn": 1,
+          "endLine": 6,
+          "start": 72,
+          "startColumn": 7,
+          "startLine": 5
+        },
+        "text": "pong",
+        "to": "A"
+      },
+      {
+        "elementId": "block:4",
+        "index": 4,
+        "kind": "ALT_ELSE",
+        "range": {
+          "end": 100,
+          "endColumn": 17,
+          "endLine": 6,
+          "start": 88,
+          "startColumn": 5,
+          "startLine": 6
+        },
+        "text": "is down"
+      },
+      {
+        "elementId": "message:5",
+        "from": "A",
+        "index": 5,
+        "kind": "SOLID",
+        "range": {
+          "end": 119,
+          "endColumn": 1,
+          "endLine": 8,
+          "start": 107,
+          "startColumn": 7,
+          "startLine": 7
+        },
+        "text": "wait",
+        "to": "A"
+      },
+      {
+        "elementId": "block:6",
+        "index": 6,
+        "kind": "ALT_ELSE",
+        "range": {
+          "end": 127,
+          "endColumn": 9,
+          "endLine": 8,
+          "start": 123,
+          "startColumn": 5,
+          "startLine": 8
+        },
+        "text": ""
+      },
+      {
+        "elementId": "message:7",
+        "from": "A",
+        "index": 7,
+        "kind": "SOLID",
+        "range": {
+          "end": 147,
+          "endColumn": 1,
+          "endLine": 10,
+          "start": 134,
+          "startColumn": 7,
+          "startLine": 9
+        },
+        "text": "retry",
+        "to": "B"
+      },
+      {
+        "index": 8,
+        "kind": "ALT_END",
+        "range": {
+          "end": 154,
+          "endColumn": 8,
+          "endLine": 10,
+          "start": 151,
+          "startColumn": 5,
+          "startLine": 10
+        },
+        "text": ""
+      },
+      {
+        "index": 9,
+        "kind": "LOOP_END",
+        "range": {
+          "end": 160,
+          "endColumn": 6,
+          "endLine": 11,
+          "start": 157,
+          "startColumn": 3,
+          "startLine": 11
+        },
+        "text": ""
+      },
+      {
+        "elementId": "block:10",
+        "index": 10,
+        "kind": "OPT_START",
+        "range": {
+          "end": 172,
+          "endColumn": 12,
+          "endLine": 12,
+          "start": 163,
+          "startColumn": 3,
+          "startLine": 12
+        },
+        "text": "Extra"
+      },
+      {
+        "elementId": "message:11",
+        "from": "A",
+        "index": 11,
+        "kind": "SOLID",
+        "range": {
+          "end": 189,
+          "endColumn": 1,
+          "endLine": 14,
+          "start": 177,
+          "startColumn": 5,
+          "startLine": 13
+        },
+        "text": "more",
+        "to": "B"
+      },
+      {
+        "index": 12,
+        "kind": "OPT_END",
+        "range": {
+          "end": 194,
+          "endColumn": 6,
+          "endLine": 14,
+          "start": 191,
+          "startColumn": 3,
+          "startLine": 14
+        },
+        "text": ""
+      },
+      {
+        "elementId": "block:13",
+        "index": 13,
+        "kind": "PAR_START",
+        "range": {
+          "end": 207,
+          "endColumn": 13,
+          "endLine": 15,
+          "start": 197,
+          "startColumn": 3,
+          "startLine": 15
+        },
+        "text": "A to B"
+      },
+      {
+        "elementId": "message:14",
+        "from": "A",
+        "index": 14,
+        "kind": "SOLID",
+        "range": {
+          "end": 223,
+          "endColumn": 1,
+          "endLine": 17,
+          "start": 212,
+          "startColumn": 5,
+          "startLine": 16
+        },
+        "text": "one",
+        "to": "B"
+      },
+      {
+        "elementId": "block:15",
+        "index": 15,
+        "kind": "PAR_AND",
+        "range": {
+          "end": 235,
+          "endColumn": 13,
+          "endLine": 17,
+          "start": 225,
+          "startColumn": 3,
+          "startLine": 17
+        },
+        "text": "A to C"
+      },
+      {
+        "elementId": "message:16",
+        "from": "A",
+        "index": 16,
+        "kind": "SOLID",
+        "range": {
+          "end": 251,
+          "endColumn": 1,
+          "endLine": 19,
+          "start": 240,
+          "startColumn": 5,
+          "startLine": 18
+        },
+        "text": "two",
+        "to": "C"
+      },
+      {
+        "index": 17,
+        "kind": "PAR_END",
+        "range": {
+          "end": 256,
+          "endColumn": 6,
+          "endLine": 19,
+          "start": 253,
+          "startColumn": 3,
+          "startLine": 19
+        },
+        "text": ""
+      },
+      {
+        "elementId": "block:18",
+        "index": 18,
+        "kind": "PAR_OVER_START",
+        "range": {
+          "end": 279,
+          "endColumn": 23,
+          "endLine": 20,
+          "start": 259,
+          "startColumn": 3,
+          "startLine": 20
+        },
+        "text": "overlapping"
+      },
+      {
+        "elementId": "message:19",
+        "from": "A",
+        "index": 19,
+        "kind": "SOLID",
+        "range": {
+          "end": 293,
+          "endColumn": 1,
+          "endLine": 22,
+          "start": 284,
+          "startColumn": 5,
+          "startLine": 21
+        },
+        "text": "x",
+        "to": "B"
+      },
+      {
+        "elementId": "block:20",
+        "index": 20,
+        "kind": "PAR_AND",
+        "range": {
+          "end": 298,
+          "endColumn": 6,
+          "endLine": 22,
+          "start": 295,
+          "startColumn": 3,
+          "startLine": 22
+        },
+        "text": ""
+      },
+      {
+        "elementId": "message:21",
+        "from": "B",
+        "index": 21,
+        "kind": "SOLID",
+        "range": {
+          "end": 312,
+          "endColumn": 1,
+          "endLine": 24,
+          "start": 303,
+          "startColumn": 5,
+          "startLine": 23
+        },
+        "text": "y",
+        "to": "C"
+      },
+      {
+        "index": 22,
+        "kind": "PAR_END",
+        "range": {
+          "end": 317,
+          "endColumn": 6,
+          "endLine": 24,
+          "start": 314,
+          "startColumn": 3,
+          "startLine": 24
+        },
+        "text": ""
+      },
+      {
+        "elementId": "block:23",
+        "index": 23,
+        "kind": "CRITICAL_START",
+        "range": {
+          "end": 336,
+          "endColumn": 19,
+          "endLine": 25,
+          "start": 320,
+          "startColumn": 3,
+          "startLine": 25
+        },
+        "text": "Connect"
+      },
+      {
+        "elementId": "message:24",
+        "from": "A",
+        "index": 24,
+        "kind": "SOLID",
+        "range": {
+          "end": 356,
+          "endColumn": 1,
+          "endLine": 27,
+          "start": 341,
+          "startColumn": 5,
+          "startLine": 26
+        },
+        "text": "connect",
+        "to": "B"
+      },
+      {
+        "elementId": "block:25",
+        "index": 25,
+        "kind": "CRITICAL_OPTION",
+        "range": {
+          "end": 372,
+          "endColumn": 17,
+          "endLine": 27,
+          "start": 358,
+          "startColumn": 3,
+          "startLine": 27
+        },
+        "text": "Timeout"
+      },
+      {
+        "elementId": "message:26",
+        "from": "A",
+        "index": 26,
+        "kind": "SOLID",
+        "range": {
+          "end": 388,
+          "endColumn": 1,
+          "endLine": 29,
+          "start": 377,
+          "startColumn": 5,
+          "startLine": 28
+        },
+        "text": "log",
+        "to": "A"
+      },
+      {
+        "index": 27,
+        "kind": "CRITICAL_END",
+        "range": {
+          "end": 393,
+          "endColumn": 6,
+          "endLine": 29,
+          "start": 390,
+          "startColumn": 3,
+          "startLine": 29
+        },
+        "text": ""
+      },
+      {
+        "elementId": "block:28",
+        "index": 28,
+        "kind": "BREAK_START",
+        "range": {
+          "end": 414,
+          "endColumn": 21,
+          "endLine": 30,
+          "start": 396,
+          "startColumn": 3,
+          "startLine": 30
+        },
+        "text": "when failing"
+      },
+      {
+        "elementId": "message:29",
+        "from": "A",
+        "index": 29,
+        "kind": "SOLID",
+        "range": {
+          "end": 431,
+          "endColumn": 1,
+          "endLine": 32,
+          "start": 419,
+          "startColumn": 5,
+          "startLine": 31
+        },
+        "text": "stop",
+        "to": "B"
+      },
+      {
+        "index": 30,
+        "kind": "BREAK_END",
+        "range": {
+          "end": 436,
+          "endColumn": 6,
+          "endLine": 32,
+          "start": 433,
+          "startColumn": 3,
+          "startLine": 32
+        },
+        "text": ""
+      },
+      {
+        "elementId": "block:31",
+        "index": 31,
+        "kind": "RECT_START",
+        "range": {
+          "end": 463,
+          "endColumn": 27,
+          "endLine": 33,
+          "start": 439,
+          "startColumn": 3,
+          "startLine": 33
+        },
+        "text": "rgba(0, 0, 255, .1)"
+      },
+      {
+        "elementId": "message:32",
+        "from": "A",
+        "index": 32,
+        "kind": "SOLID",
+        "range": {
+          "end": 482,
+          "endColumn": 1,
+          "endLine": 35,
+          "start": 468,
+          "startColumn": 5,
+          "startLine": 34
+        },
+        "text": "inside",
+        "to": "B"
+      },
+      {
+        "index": 33,
+        "kind": "RECT_END",
+        "range": {
+          "end": 487,
+          "endColumn": 6,
+          "endLine": 35,
+          "start": 484,
+          "startColumn": 3,
+          "startLine": 35
+        },
+        "text": ""
+      }
+    ],
+    "participants": [
+      {
+        "elementId": "participant:A",
+        "id": "A",
+        "label": "A",
+        "range": {
+          "end": 52,
+          "endColumn": 1,
+          "endLine": 4,
+          "start": 40,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "type": "participant"
+      },
+      {
+        "elementId": "participant:B",
+        "id": "B",
+        "label": "B",
+        "range": {
+          "end": 52,
+          "endColumn": 1,
+          "endLine": 4,
+          "start": 40,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "type": "participant"
+      },
+      {
+        "elementId": "participant:C",
+        "id": "C",
+        "label": "C",
+        "range": {
+          "end": 251,
+          "endColumn": 1,
+          "endLine": 19,
+          "start": 240,
+          "startColumn": 5,
+          "startLine": 18
+        },
+        "type": "participant"
+      }
+    ],
+    "type": "sequence"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 36,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 18,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 52,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 40,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 66,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 56,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 84,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 72,
+        "startColumn": 7,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 101,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 88,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 119,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 107,
+        "startColumn": 7,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 128,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 123,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 147,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 134,
+        "startColumn": 7,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 155,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 151,
+        "startColumn": 5,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 161,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 157,
+        "startColumn": 3,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 173,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 163,
+        "startColumn": 3,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 189,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 177,
+        "startColumn": 5,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 195,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 191,
+        "startColumn": 3,
+        "startLine": 14
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 208,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 197,
+        "startColumn": 3,
+        "startLine": 15
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 223,
+        "endColumn": 1,
+        "endLine": 17,
+        "start": 212,
+        "startColumn": 5,
+        "startLine": 16
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 236,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 225,
+        "startColumn": 3,
+        "startLine": 17
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 251,
+        "endColumn": 1,
+        "endLine": 19,
+        "start": 240,
+        "startColumn": 5,
+        "startLine": 18
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 257,
+        "endColumn": 1,
+        "endLine": 20,
+        "start": 253,
+        "startColumn": 3,
+        "startLine": 19
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 280,
+        "endColumn": 1,
+        "endLine": 21,
+        "start": 259,
+        "startColumn": 3,
+        "startLine": 20
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 293,
+        "endColumn": 1,
+        "endLine": 22,
+        "start": 284,
+        "startColumn": 5,
+        "startLine": 21
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 299,
+        "endColumn": 1,
+        "endLine": 23,
+        "start": 295,
+        "startColumn": 3,
+        "startLine": 22
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 312,
+        "endColumn": 1,
+        "endLine": 24,
+        "start": 303,
+        "startColumn": 5,
+        "startLine": 23
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 318,
+        "endColumn": 1,
+        "endLine": 25,
+        "start": 314,
+        "startColumn": 3,
+        "startLine": 24
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 337,
+        "endColumn": 1,
+        "endLine": 26,
+        "start": 320,
+        "startColumn": 3,
+        "startLine": 25
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 356,
+        "endColumn": 1,
+        "endLine": 27,
+        "start": 341,
+        "startColumn": 5,
+        "startLine": 26
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 373,
+        "endColumn": 1,
+        "endLine": 28,
+        "start": 358,
+        "startColumn": 3,
+        "startLine": 27
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 388,
+        "endColumn": 1,
+        "endLine": 29,
+        "start": 377,
+        "startColumn": 5,
+        "startLine": 28
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 394,
+        "endColumn": 1,
+        "endLine": 30,
+        "start": 390,
+        "startColumn": 3,
+        "startLine": 29
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 415,
+        "endColumn": 1,
+        "endLine": 31,
+        "start": 396,
+        "startColumn": 3,
+        "startLine": 30
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 431,
+        "endColumn": 1,
+        "endLine": 32,
+        "start": 419,
+        "startColumn": 5,
+        "startLine": 31
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 437,
+        "endColumn": 1,
+        "endLine": 33,
+        "start": 433,
+        "startColumn": 3,
+        "startLine": 32
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 464,
+        "endColumn": 1,
+        "endLine": 34,
+        "start": 439,
+        "startColumn": 3,
+        "startLine": 33
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 482,
+        "endColumn": 1,
+        "endLine": 35,
+        "start": 468,
+        "startColumn": 5,
+        "startLine": 34
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 488,
+        "endColumn": 1,
+        "endLine": 36,
+        "start": 484,
+        "startColumn": 3,
+        "startLine": 35
+      }
+    }
+  ]
+}

@@ -2,14 +2,6 @@
   "description": "Solid half-arrowhead in the bottom half with the head reversed onto the source (`\\|-`), solid line, from Alice to John.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-solid-half-arrow-bottom-reverse.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

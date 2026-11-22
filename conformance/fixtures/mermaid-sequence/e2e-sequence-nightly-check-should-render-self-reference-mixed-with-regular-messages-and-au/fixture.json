@@ -2,14 +2,6 @@
   "description": "Interleaves regular actor-to-actor messages with a solid self-reference and a bidirectional self-reference, autonumber enabled, to confirm the numbering sequence stays correct when self-loops are mixed in among ordinary messages.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-self-reference-mixed-with-regular-messages-and-autonumber.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

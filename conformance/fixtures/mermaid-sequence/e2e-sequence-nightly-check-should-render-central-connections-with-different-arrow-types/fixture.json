@@ -2,14 +2,6 @@
   "description": "Classic-look sequence diagram exercising the central-connection marker (`()`) across the different arrow head/line styles: solid open, dotted open, solid cross, dotted cross, and a plain solid arrow.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-central-connections-with-different-arrow-types.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

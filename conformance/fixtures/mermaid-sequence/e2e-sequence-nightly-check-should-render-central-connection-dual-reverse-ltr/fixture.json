@@ -2,14 +2,6 @@
   "description": "Dual central-connection circles (circle at both ends) applied to the reverse half-arrow family (`/|-`, `\\|-`, `//-`, `\\\\-` and their dotted forms), with Bob as sender labeled LTR -- part of a matched LTR/RTL pair and the reverse-arrow counterpart of the \"-dual-normal-ltr\" variant.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-central-connection-dual-reverse-ltr.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

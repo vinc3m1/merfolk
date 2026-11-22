@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1105",
+      "message": "Mermaid cannot read this participant data: the key 'type' is given twice",
+      "range": {
+        "end": 63,
+        "endColumn": 48,
+        "endLine": 2,
+        "start": 31,
+        "startColumn": 16,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1105",
+      "message": "Mermaid cannot read this participant data: the key 'type' is given twice",
+      "range": {
+        "end": 63,
+        "endColumn": 48,
+        "endLine": 2,
+        "start": 31,
+        "startColumn": 16,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

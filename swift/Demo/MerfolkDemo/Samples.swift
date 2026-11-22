@@ -159,15 +159,68 @@ enum Samples {
 
     /// What the Stream button types out: `streaming`, or `broken` with `-streamSample broken`.
     static var streamed: Sample {
-        DemoSettings.streamSample == "broken" ? Sample(id: "stream", title: "Streaming: not a flowchart", source: broken.source + "\n") : streaming
+        DemoSettings.streamSample == "broken" ? Sample(id: "stream", title: "Streaming: not a diagram merfolk draws", source: broken.source + "\n") : streaming
     }
 
+    /// Sequence diagrams, as in the Android demo: a conversation with every kind of statement, taller
+    /// than a phone's screen so the participant row stays pinned while it scrolls (the Transcript switch
+    /// lists the messages instead), and the participant types in boxes.
+    static let sequence: [Sample] = [
+        Sample(
+            id: "sequence", title: "Sequence: a checkout, with blocks, notes and activations",
+            source: """
+                sequenceDiagram
+                  autonumber
+                  actor C as Customer
+                  participant W as Web shop
+                  participant P as Payments
+                  participant S as Warehouse
+                  C->>+W: Check out the basket
+                  W->>+P: Authorise the card
+                  P-->>-W: Authorised
+                  Note over W,P: The card is charged only when the order ships
+                  alt everything in stock
+                    W->>S: Reserve the items
+                    S-->>W: Reserved
+                    W-->>C: Order confirmed
+                  else something is missing
+                    W-->>C: Sorry, one item is out of stock
+                  end
+                  loop until delivered
+                    S->>S: Track the parcel
+                  end
+                  S-)C: Delivered
+                  W-->>-C: Receipt
+                """
+        ),
+        Sample(
+            id: "sequence-types", title: "Sequence: participant types in boxes",
+            source: """
+                sequenceDiagram
+                  box Aqua Front end
+                    actor U as User
+                    participant App@{ "type": "boundary" }
+                  end
+                  box rgb(255, 240, 220) Back end
+                    participant API@{ "type": "control" }
+                    participant DB@{ "type": "database" }
+                    participant Q@{ "type": "queue" }
+                  end
+                  U->>App: Tap "Save"
+                  App->>API: PUT /notes/42
+                  API->>DB: UPDATE notes
+                  API--)Q: note.saved
+                  API-->>App: 200 OK
+                """
+        ),
+    ]
+
     /// A source with an error, for the failed state.
-    static let broken = Sample(id: "broken", title: "Failed state: not a flowchart", source: "sequenceDiagram\n  Alice->>Bob: Hi")
+    static let broken = Sample(id: "broken", title: "Failed state: not a diagram merfolk draws", source: "pie title Pets\n  \"Dogs\" : 386\n  \"Cats\" : 85")
 
     /// Every sample the demo shows, or only `-sample <id>` when the app is launched with it.
     static var shown: [Sample] {
-        let everything = all + styled + [wide, broken]
+        let everything = all + styled + sequence + [wide, broken]
         guard let only = DemoSettings.onlySample else { return everything }
         return everything.filter { $0.id == only }
     }

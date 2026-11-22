@@ -1,0 +1,10 @@
+{
+  "description": "links and properties nested past 64 levels (64 are kept): Mermaid's JSON.parse keeps them; merfolk warns (MF2103) and ignores the statement's value, so freeing or comparing the model never walks thousands of levels.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

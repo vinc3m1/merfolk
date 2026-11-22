@@ -2,14 +2,6 @@
   "description": "Sequence diagram with `sequence.wrap: true` enabled, combining the typed participant kinds (`boundary`, `control`, `entity`, `database`, `collections`, `queue`) with long message texts that mix explicit `<br/>` line breaks and text meant to auto-wrap, checking that automatic wrapping and manual breaks both work across the different participant shapes.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-different-participant-types-with-wrapping-text.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

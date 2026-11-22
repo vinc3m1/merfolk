@@ -2,14 +2,6 @@
   "description": "Message text ending in a trailing `<br/>` and text containing a doubled `<br/><br/>`, checking that empty lines produced by line-break tags at the end or middle of a message render without error.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-handle-empty-lines.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

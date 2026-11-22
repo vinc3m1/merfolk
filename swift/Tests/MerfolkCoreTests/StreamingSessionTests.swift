@@ -224,10 +224,10 @@ struct StreamingSessionTests {
 
     @Test func anotherDiagramTypeFailsOnlyWhenFinal() throws {
         let session = StreamingSession()
-        let r = try render(session.update("sequenceDiagram\n  A->>B: hi\n", isFinal: false))
+        let r = try render(session.update("pie\n  \"a\": 1\n", isFinal: false))
         #expect(r.model == nil)
         #expect(r.diagnostics.isEmpty && r.heldBack.isEmpty)
-        let final = try render(session.update("sequenceDiagram\n  A->>B: hi\n", isFinal: true))
+        let final = try render(session.update("pie\n  \"a\": 1\n", isFinal: true))
         #expect(final.model == nil)
         #expect(final.diagnostics.map(\.code) == [.notAFlowchart])
     }

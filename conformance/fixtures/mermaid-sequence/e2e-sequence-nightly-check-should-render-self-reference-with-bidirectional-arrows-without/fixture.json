@@ -2,14 +2,6 @@
   "description": "Same plain bidirectional self-reference arrows (`<<->>` solid and `<<-->>` dotted, no circle markers) as the with-autonumber sibling, but with autonumber disabled to isolate whether numbering affects self-loop layout.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-self-reference-with-bidirectional-arrows-without-autonumber.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

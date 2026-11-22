@@ -7,14 +7,6 @@
   "description": "Sequence diagram covering every participant type (participant/actor/boundary/control/entity/database/collections/queue) chained in sequence, rendered under the \"neo\" look with the \"redux-color\" theme.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/redux-neo-all-participant-types-redux-color-theme.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

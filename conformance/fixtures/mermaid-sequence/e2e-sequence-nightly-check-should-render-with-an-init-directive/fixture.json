@@ -2,14 +2,6 @@
   "description": "Dark theme and a custom font set via an `%%{init}%%` directive (not YAML frontmatter) with `wrap: true`, applied to a long Alice-to-Bob message that must wrap onto multiple lines, plus a note.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-with-an-init-directive.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

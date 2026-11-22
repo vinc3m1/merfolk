@@ -2,14 +2,6 @@
   "description": "Every participant type chained in sequence, rendered under the classic look with custom diagram margins.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/v2-classic-all-participant-types.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

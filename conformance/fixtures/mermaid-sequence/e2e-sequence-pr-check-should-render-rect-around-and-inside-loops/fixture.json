@@ -2,14 +2,6 @@
   "description": "Nesting order between rect background blocks and loop blocks in both directions: a rect wrapping a loop, and separately a loop containing a rect.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/pr-check/should-render-rect-around-and-inside-loops.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -209,6 +209,95 @@ internal object FlowchartGenerator {
         "",
     )
 
+    // A sequence diagram's own statements, more of them than in familyStatements: every participant
+    // type, create and destroy, the half arrows, notes, activations, autonumber, links, properties
+    // (with deep and large JSON), details, wrap directives, entity codes and blocks nested a few deep
+    // (with ends missing).
+    private val sequenceStatements = listOf(
+        "participant Alice as Alice<br/>Smith",
+        "participant E@{ \"type\": \"entity\", \"alias\": \"Ent\" }",
+        "participant Q@{ \"type\": \"queue\" }",
+        "participant L@{ \"type\": \"collections\" }",
+        "participant Bd@{ \"type\": \"boundary\" }",
+        "participant Ct@{ \"type\": \"control\" }",
+        "participant Y@{ \"type\": \"nope\" }",
+        "participant Z@{ \"type\": ",
+        "participant W@{ type: database }",
+        "actor A as Alice",
+        "participant A",
+        "participant B as Bob",
+        "create actor N",
+        "create participant M as Mx",
+        "A->>N: make",
+        "A->>M: make",
+        "destroy N",
+        "N-xA: bye",
+        "destroy A",
+        "A-|\\B: half",
+        "A--|/B: half",
+        "A-\\\\B: half",
+        "A--//B: half",
+        "A/|-B: half",
+        "A\\|--B: half",
+        "A//-B: half",
+        "A\\\\--B: half",
+        "A<<-->>B: both",
+        "A-->B: dotted",
+        "A--)B: async",
+        "A->>A: self",
+        "A->>+A: self on",
+        "A->>-B: off",
+        "A->>B: ",
+        "A->>B",
+        "A->>B: line<br/>break",
+        "A->>B: #9829; and #amp;",
+        "A->>B:text;C->>D: two",
+        "A->>B: wrap:a long message that will be wrapped onto more lines on a phone",
+        "A->>B: nowrap:no",
+        "Note left of A: left",
+        "Note right of B: right<br/>two",
+        "Note over A: over",
+        "note over A,B: wide note that spans",
+        "Note over A,Nobody: new",
+        "Note right of A",
+        "activate B",
+        "deactivate B",
+        "deactivate Nobody",
+        "autonumber off",
+        "autonumber 1",
+        "autonumber 5 10",
+        "link A: Mail @ mailto:a@example.com",
+        "link A: Bad @ javascript:alert(1)",
+        "links B: {\"Repo\": \"https://example.com/r\", \"Docs\": \"https://example.com/d\"}",
+        "links B: {bad json",
+        "properties A: {\"class\": \"x\"}",
+        // Deep, wide and long JSON: nesting past JsJson.MAX_DEPTH, and many keys for one statement.
+        "properties A: " + "[".repeat(2500) + "]".repeat(2500),
+        "links B: {\"a\": " + "[".repeat(70) + "]".repeat(70) + "}",
+        "properties A: [" + "1,".repeat(4000) + "1]",
+        "properties A: \"" + "x".repeat(8000) + "\"",
+        "details A: {\"x\": 1}",
+        "box",
+        "box transparent Team",
+        "box rgb(255, 0, 0) Red",
+        "end",
+        "else",
+        "and",
+        "option",
+        "wrap",
+        "%%{wrap}%%",
+        "%%{init: {\"sequence\": {\"mirrorActors\": false}}}%%",
+        "%%{init: {\"sequence\": {\"showSequenceNumbers\": true, \"wrap\": true}}}%%",
+        "title: Colon title",
+        "Alice->>John: Hello John, how are you?",
+        "John-->>Alice: Great!",
+    )
+    private val sequenceBlockOpeners = listOf(
+        "loop", "loop every second", "alt ok", "alt", "opt maybe", "par one", "par_over both", "critical c",
+        "break b", "rect rgb(0, 0, 255, 0.1)", "rect", "box Aqua G", "box", "loop%%c",
+    )
+    private val sequenceBlockMiddles = listOf("else", "else no", "and", "and more", "option o", "option", "")
+
     fun generate(c: Choices): String {
         val sb = StringBuilder()
         sb.append(c.pick(preludes))
@@ -234,7 +323,9 @@ internal object FlowchartGenerator {
 
     /** A source of another family: its header, then its statements, its blocks, flowchart tokens and garbage. */
     private fun family(c: Choices, sb: StringBuilder) {
-        sb.append(c.pick(familyHeaders))
+        val header = c.pick(familyHeaders)
+        sb.append(header)
+        val sequence = header == "sequenceDiagram"
         if (c.int(4) == 0) sb.append(' ').append(c.pick(directions))
         sb.append(c.pick(separators))
         val count = c.int(40)
@@ -247,10 +338,25 @@ internal object FlowchartGenerator {
                     val line = c.pick(familyStatements)
                     for (k in 0 until c.pick(smallRepeatCounts)) sb.append(line).append(k).append('\n')
                 }
-                else -> sb.append(c.pick(familyStatements))
+                3 -> if (sequence) sequenceBlock(c, sb, 0) else sb.append(c.pick(familyStatements))
+                else -> sb.append(if (sequence && c.bool()) c.pick(sequenceStatements) else c.pick(familyStatements))
             }
             sb.append(c.pick(separators))
         }
+    }
+
+    /** A sequence diagram's block: an opener, statements, middles and nested blocks, and usually an `end`. */
+    private fun sequenceBlock(c: Choices, sb: StringBuilder, depth: Int) {
+        sb.append(c.pick(sequenceBlockOpeners)).append('\n')
+        for (i in 0 until c.int(6)) {
+            when (c.int(4)) {
+                0 -> if (depth < 4) sequenceBlock(c, sb, depth + 1) else sb.append(c.pick(sequenceStatements))
+                1 -> sb.append(c.pick(sequenceBlockMiddles))
+                else -> sb.append(c.pick(sequenceStatements))
+            }
+            sb.append('\n')
+        }
+        if (c.int(6) != 0) sb.append("end")
     }
 
     private fun statement(c: Choices, sb: StringBuilder) {

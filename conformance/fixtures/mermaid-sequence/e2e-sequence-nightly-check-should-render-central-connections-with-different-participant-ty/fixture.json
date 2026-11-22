@@ -2,14 +2,6 @@
   "description": "Classic-look sequence diagram combining central-connection arrows with the different participant kinds (`actor`, plain `participant`, and the typed `boundary`/`control`/`entity` participants declared via `@{\"type\":...}`), routing a message between each pair.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-central-connections-with-different-participant-types.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -192,11 +192,16 @@ public struct MermaidStyle: Hashable, Sendable {
     /// `themeVariables` unless `sourceTheme` drops them. Resolves on every call; `SceneRenderer` keeps
     /// the last result.
     package func palette(dark: Bool, diagram: MermaidDiagram?) -> Palette {
-        guard let diagram, !diagram.scene.sourceTheme.isEmpty, sourceTheme == .honor else { return palette(dark: dark) }
+        guard let diagram else { return palette(dark: dark) }
+        let scene = diagram.scene
+        let ignore = sourceTheme != .honor && !scene.sourceTheme.isEmpty
         // With no host colours the scene's own palettes already hold the source's.
-        if colors.isEmpty { return dark ? diagram.scene.dark : diagram.scene.light }
-        let base = dark ? Theme.neoLite.dark : Theme.neoLite.light
-        return ThemeResolver.resolve(dark, hostOverrides(dark), diagram.scene.sourceTheme).palette(base)
+        if colors.isEmpty && !ignore { return dark ? scene.dark : scene.light }
+        // The scene's palettes name the tokens its family draws with (a sequence diagram has more
+        // than neo-lite's); the host's colours, and the source's unless ignored, resolve onto them,
+        // and the colours the family derives from those are derived again.
+        let base = dark ? scene.dark : scene.light
+        return ThemeResolver.resolve(dark, hostOverrides(dark), ignore ? [] : scene.sourceTheme).scenePalette(base, dark: dark)
     }
 
     private func hostOverrides(_ dark: Bool) -> [ThemeOverride] {

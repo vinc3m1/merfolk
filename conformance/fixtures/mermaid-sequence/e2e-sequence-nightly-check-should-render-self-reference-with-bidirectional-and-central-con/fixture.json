@@ -2,14 +2,6 @@
   "description": "Bidirectional self-reference arrows combined with circle markers - at both ends, at the destination only, and at the source only - for solid and dotted bidirectional lines, autonumber enabled.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-self-reference-with-bidirectional-and-central-connections-with-autonumber.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

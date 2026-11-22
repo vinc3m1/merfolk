@@ -2,14 +2,6 @@
   "description": "Forward-position central connection (circle at the destination only, `->>()`) applied to the \"normal\" arrow family (solid, dotted, open, cross, close), with Alice as sender (left-to-right) -- part of a matched LTR/RTL pair.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-central-connection-with-normal-arrows-left-to-right.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -1,0 +1,41 @@
+package com.makeramen.merfolk.core
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// JavaScript's String() of a number. Same cases, in the same order, as
+// swift/Tests/MerfolkCoreTests/JsNumberTests.swift. The expected strings are V8's (Node 24); the
+// port was also checked against V8 on 49,000 doubles of every kind.
+class JsNumberTest {
+    private val cases = listOf(
+        0x0000000000000001L to "5e-324",
+        0x444b1ae4d6e2ef50L to "1e+21",
+        0x3e7ad7f29abcaf48L to "1e-7",
+        0x3eb0c6f7a0b5ed8dL to "0.000001",
+        0x3fd3333333333334L to "0.30000000000000004",
+        0x41678c29d0000000L to "12345678.5",
+        0x7fefffffffffffffL to "1.7976931348623157e+308",
+        0x0010000000000000L to "2.2250738585072014e-308",
+        0x0020000000000000L to "4.450147717014403e-308",
+        0x0008000000000000L to "1.1125369292536007e-308",
+        0x43b0000000000000L to "1152921504606847000",
+        0x44f0000000000000L to "1.2089258196146292e+24",
+        0x4415af1d78b58c40L to "100000000000000000000",
+        0x3c36b082c2148b8eL to "1.23e-18",
+        0xc004000000000000UL.toLong() to "-2.5",
+        0x430c6bf526340004L to "1000000000000000.5",
+        0x4011666666666666L to "4.35",
+        0x4340000000000000L to "9007199254740992",
+        0x44b52d02c7e14af6L to "1e+23",
+        0x447c7e83209e90b2L to "8.41e+21",
+    )
+
+    @Test
+    fun writesWhatJavaScriptWrites() {
+        for ((bits, want) in cases) assertEquals(want, JsNumber.string(Double.fromBits(bits)))
+        assertEquals("0", JsNumber.string(-0.0))
+        assertEquals("-7", JsNumber.string(-7.0))
+        assertEquals("NaN", JsNumber.string(Double.NaN))
+        assertEquals("-Infinity", JsNumber.string(Double.NEGATIVE_INFINITY))
+    }
+}

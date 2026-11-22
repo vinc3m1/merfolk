@@ -2,14 +2,6 @@
   "description": "No-frontmatter sequence diagram with no config overrides.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-different-participant-types-with-alternative-flows.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

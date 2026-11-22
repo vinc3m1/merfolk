@@ -518,6 +518,7 @@ enum Fixtures {
             switch obj["policy"] {
             case nil, .string("adaptive"): policy = .adaptive
             case .string("asAuthored"): policy = .asAuthored
+            case .string("transcript"): policy = .transcript
             default: throw JsonError("viewports.json: policy must be \"adaptive\" or \"asAuthored\"")
             }
             let prior: AdaptationDecision?
@@ -539,9 +540,8 @@ enum Fixtures {
     /// model with the test measurer: the case as planned (its width class first), the adaptation
     /// report, the layout (as in `layout.json`) and the scene's reading order.
     private static func adaptJson(_ fixture: Fixture) throws -> JsonValue {
-        guard case .flowchart(let parsed) = try parseSource(fixture).lenient.model else {
-            throw JsonError("source.mmd has no flowchart model")
-        }
+        guard let any = try parseSource(fixture).lenient.model else { throw JsonError("source.mmd has no model") }
+        guard case .flowchart(let parsed) = any else { return try adaptFamilyJson(fixture, any) }
         let model = try withStyles(parsed, fixture)
         return .array(try readViewports(fixture).map { c in
             let outcome = Planner(Theme.neoLite).run(model, TestTextMeasurer(), viewport: c.viewport, policy: c.policy, prior: c.prior)
@@ -560,10 +560,32 @@ enum Fixtures {
         })
     }
 
+    /// `adapt.json` for another family's model: for each case, `Merfolk(limits).scene` with the case's
+    /// viewport, policy and prior and the test measurer: the case, the report, the scene's size, whether
+    /// it has a sticky header, and its reading order.
+    private static func adaptFamilyJson(_ fixture: Fixture, _ model: DiagramModel) throws -> JsonValue {
+        .array(try readViewports(fixture).map { c in
+            let result = Merfolk(limits: fixture.limits).scene(model, TestTextMeasurer(), viewport: c.viewport, policy: c.policy, prior: c.prior)
+            guard let scene = result.scene else { throw JsonError("no scene: \(result.diagnostics)") }
+            return .object([
+                "widthClass": .string(c.viewport.widthClass.name),
+                "minTextSize": try Json.decimal(c.viewport.minTextSize),
+                "streaming": .bool(c.viewport.streaming),
+                "policy": .string(policyName(c.policy)),
+                "prior": decisionJson(c.prior),
+                "report": try reportJson(scene.report),
+                "size": .object(["width": try Json.decimal(scene.width), "height": try Json.decimal(scene.height)]),
+                "stickyHeader": .bool(scene.stickyHeader != nil),
+                "reading": .array(scene.accessibilityOrder().map { .string($0.accessibilityLabel) }),
+            ])
+        })
+    }
+
     private static func policyName(_ policy: LayoutPolicy) -> String {
         switch policy {
         case .adaptive: return "adaptive"
         case .asAuthored: return "asAuthored"
+        case .transcript: return "transcript"
         }
     }
 

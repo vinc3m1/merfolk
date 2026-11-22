@@ -1,0 +1,19 @@
+sequenceDiagram
+  participant A
+  participant B
+  participant C
+  rect rgb(240, 240, 255)
+  alt success
+    A->>+B: request
+    B->>+C: query
+    C-->>-B: rows
+    B-->>-A: response
+  else failure
+    Note over A,B: retry later
+  end
+  end
+  par ask
+    A->>B: one
+  and tell
+    A->>C: two
+  end

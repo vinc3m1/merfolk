@@ -1,0 +1,14 @@
+sequenceDiagram
+  participant C as Customer
+  participant W as Web shop
+  participant P as Payment provider
+  participant S as Warehouse
+  C->>W: Put a long list of things in the basket
+  W->>P: Authorise the payment for the basket
+  P-->>W: Authorised
+  alt in stock
+    W->>S: Reserve and ship every item
+  else out of stock
+    W-->>C: Sorry, later
+  end
+  S-->>C: Delivered

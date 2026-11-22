@@ -1,0 +1,11 @@
+{
+  "description": "Autonumbers as JavaScript writes them where Kotlin or Swift write them otherwise: 12345678.5 (Kotlin: 1.23456785E7), 999999999999999.5 (Kotlin: 9.999999999999995E14) and 1000000000000000 (Kotlin: 1.0E15), in the circles, their widths and the accessibility labels.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

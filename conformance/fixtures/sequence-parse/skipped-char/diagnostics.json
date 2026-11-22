@@ -1,0 +1,58 @@
+{
+  "lenient": [
+    {
+      "code": "MF2101",
+      "message": "Mermaid skips '<' here",
+      "range": {
+        "end": 19,
+        "endColumn": 4,
+        "endLine": 2,
+        "start": 18,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2101",
+      "message": "Mermaid skips '>' here",
+      "range": {
+        "end": 33,
+        "endColumn": 4,
+        "endLine": 3,
+        "start": 32,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2101",
+      "message": "Mermaid skips '<' here",
+      "range": {
+        "end": 19,
+        "endColumn": 4,
+        "endLine": 2,
+        "start": 18,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2101",
+      "message": "Mermaid skips '>' here",
+      "range": {
+        "end": 33,
+        "endColumn": 4,
+        "endLine": 3,
+        "start": 32,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ]
+}

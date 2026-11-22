@@ -1,0 +1,12 @@
+{
+  "description": "Three participants, messages both ways and a self message: Mermaid's spacing from the message widths, the bottom row mirrored.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

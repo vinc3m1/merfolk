@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF2102",
+      "message": "'details' reads its menu from the web page, so merfolk ignores it",
+      "range": {
+        "end": 379,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 354,
+        "startColumn": 3,
+        "startLine": 9
+      },
+      "severity": "info"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2102",
+      "message": "'details' reads its menu from the web page, so merfolk ignores it",
+      "range": {
+        "end": 379,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 354,
+        "startColumn": 3,
+        "startLine": 9
+      },
+      "severity": "info"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "actors": [
+    {
+      "description": "A",
+      "id": "A",
+      "name": "A",
+      "type": "participant"
+    },
+    {
+      "description": "B",
+      "id": "B",
+      "name": "B",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "A",
+      "id": "0",
+      "message": "left",
+      "placement": "LEFTOF",
+      "to": "A",
+      "type": "NOTE"
+    },
+    {
+      "from": "B",
+      "id": "1",
+      "message": "right",
+      "placement": "RIGHTOF",
+      "to": "B",
+      "type": "NOTE"
+    },
+    {
+      "from": "A",
+      "id": "2",
+      "message": "over one",
+      "placement": "OVER",
+      "to": "A",
+      "type": "NOTE"
+    },
+    {
+      "from": "A",
+      "id": "3",
+      "message": "over two, and long enough to wrap at Mermaid's width",
+      "placement": "OVER",
+      "to": "B",
+      "type": "NOTE",
+      "wrap": true
+    },
+    {
+      "from": "B",
+      "id": "4",
+      "message": "reversed",
+      "placement": "OVER",
+      "to": "A",
+      "type": "NOTE"
+    }
+  ]
+}

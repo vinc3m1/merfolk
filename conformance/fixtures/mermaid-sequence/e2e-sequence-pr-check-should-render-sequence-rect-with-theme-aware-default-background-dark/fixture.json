@@ -2,14 +2,6 @@
   "description": "Same rect-with-no-explicit-color scenario as the base-theme variant, but rendered under the dark theme to verify the theme-aware default background adapts correctly.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/pr-check/should-render-sequence-rect-with-theme-aware-default-background-dark-theme.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

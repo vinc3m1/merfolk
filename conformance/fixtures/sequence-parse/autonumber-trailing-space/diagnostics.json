@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected a number, 'off' or the end of the line after 'autonumber'; found 'A'",
+      "range": {
+        "end": 34,
+        "endColumn": 4,
+        "endLine": 3,
+        "start": 33,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected a number, 'off' or the end of the line after 'autonumber'; found 'A'",
+      "range": {
+        "end": 34,
+        "endColumn": 4,
+        "endLine": 3,
+        "start": 33,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

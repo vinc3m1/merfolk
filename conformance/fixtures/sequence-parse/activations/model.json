@@ -1,0 +1,301 @@
+{
+  "model": {
+    "events": [
+      {
+        "activate": true,
+        "elementId": "message:0",
+        "from": "Alice",
+        "index": 0,
+        "kind": "SOLID",
+        "range": {
+          "end": 39,
+          "endColumn": 1,
+          "endLine": 3,
+          "start": 18,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "text": "Hello",
+        "to": "John"
+      },
+      {
+        "from": "John",
+        "index": 1,
+        "kind": "ACTIVE_START",
+        "range": {
+          "end": 39,
+          "endColumn": 1,
+          "endLine": 3,
+          "start": 18,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "text": ""
+      },
+      {
+        "activate": true,
+        "elementId": "message:2",
+        "from": "Alice",
+        "index": 2,
+        "kind": "SOLID",
+        "range": {
+          "end": 73,
+          "endColumn": 1,
+          "endLine": 4,
+          "start": 41,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "text": "Can you hear me?",
+        "to": "John"
+      },
+      {
+        "from": "John",
+        "index": 3,
+        "kind": "ACTIVE_START",
+        "range": {
+          "end": 73,
+          "endColumn": 1,
+          "endLine": 4,
+          "start": 41,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "text": ""
+      },
+      {
+        "elementId": "message:4",
+        "from": "John",
+        "index": 4,
+        "kind": "DOTTED",
+        "range": {
+          "end": 94,
+          "endColumn": 1,
+          "endLine": 5,
+          "start": 75,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "text": "Hi",
+        "to": "Alice"
+      },
+      {
+        "from": "John",
+        "index": 5,
+        "kind": "ACTIVE_END",
+        "range": {
+          "end": 94,
+          "endColumn": 1,
+          "endLine": 5,
+          "start": 75,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "text": ""
+      },
+      {
+        "elementId": "message:6",
+        "from": "John",
+        "index": 6,
+        "kind": "DOTTED",
+        "range": {
+          "end": 123,
+          "endColumn": 1,
+          "endLine": 6,
+          "start": 96,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "text": "I hear you",
+        "to": "Alice"
+      },
+      {
+        "from": "John",
+        "index": 7,
+        "kind": "ACTIVE_END",
+        "range": {
+          "end": 123,
+          "endColumn": 1,
+          "endLine": 6,
+          "start": 96,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "text": ""
+      },
+      {
+        "from": "Alice",
+        "index": 8,
+        "kind": "ACTIVE_START",
+        "range": {
+          "end": 140,
+          "endColumn": 1,
+          "endLine": 7,
+          "start": 125,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "text": ""
+      },
+      {
+        "elementId": "message:9",
+        "from": "Alice",
+        "index": 9,
+        "kind": "SOLID",
+        "range": {
+          "end": 159,
+          "endColumn": 1,
+          "endLine": 8,
+          "start": 142,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "text": "Ok",
+        "to": "John"
+      },
+      {
+        "from": "Alice",
+        "index": 10,
+        "kind": "ACTIVE_END",
+        "range": {
+          "end": 178,
+          "endColumn": 1,
+          "endLine": 9,
+          "start": 161,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "text": ""
+      }
+    ],
+    "participants": [
+      {
+        "elementId": "participant:Alice",
+        "id": "Alice",
+        "label": "Alice",
+        "range": {
+          "end": 39,
+          "endColumn": 1,
+          "endLine": 3,
+          "start": 18,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "type": "participant"
+      },
+      {
+        "elementId": "participant:John",
+        "id": "John",
+        "label": "John",
+        "range": {
+          "end": 39,
+          "endColumn": 1,
+          "endLine": 3,
+          "start": 18,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "type": "participant"
+      }
+    ],
+    "type": "sequence"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 39,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 18,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 73,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 41,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 94,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 75,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 123,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 96,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "activation",
+      "range": {
+        "end": 140,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 125,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 159,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 142,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "activation",
+      "range": {
+        "end": 178,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 161,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    }
+  ]
+}

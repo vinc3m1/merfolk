@@ -126,6 +126,12 @@ internal object SceneJson {
                 "measurerFallback" to JsonBool(scene.report.measurerFallback),
             ),
         )
+        val sticky = scene.stickyHeader
+        if (sticky != null) {
+            members["stickyHeader"] = JsonObject(
+                mapOf("top" to Json.decimal(sticky.top), "bottom" to Json.decimal(sticky.bottom), "ops" to JsonArray(sticky.ops.map { op(it) })),
+            )
+        }
         val title = scene.accessibilityTitle
         val description = scene.accessibilityDescription
         if (title != null || description != null) {

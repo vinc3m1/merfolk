@@ -1,0 +1,208 @@
+[
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "Customer",
+      "Web shop",
+      "Payment provider",
+      "Warehouse",
+      "Customer to Web shop: Put a long list of things in the basket",
+      "Web shop to Payment provider: Authorise the payment for the basket",
+      "Payment provider to Web shop: Authorised",
+      "alt: in stock",
+      "Web shop to Warehouse: Reserve and ship every item",
+      "else: out of stock",
+      "Web shop to Customer: Sorry, later",
+      "Warehouse to Customer: Delivered"
+    ],
+    "report": {
+      "adaptations": [
+        "compactSpacing",
+        "wrapLabels",
+        "hideFooter"
+      ],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 9.582,
+      "fits": false,
+      "layouts": 3,
+      "measureRounds": 1,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "size": {
+      "height": 621.000,
+      "width": 526.000
+    },
+    "stickyHeader": true,
+    "streaming": false,
+    "widthClass": "w360"
+  },
+  {
+    "minTextSize": 11.000,
+    "policy": "asAuthored",
+    "prior": null,
+    "reading": [
+      "Customer",
+      "Web shop",
+      "Payment provider",
+      "Warehouse",
+      "Customer to Web shop: Put a long list of things in the basket",
+      "Web shop to Payment provider: Authorise the payment for the basket",
+      "Payment provider to Web shop: Authorised",
+      "alt: in stock",
+      "Web shop to Warehouse: Reserve and ship every item",
+      "else: out of stock",
+      "Web shop to Customer: Sorry, later",
+      "Warehouse to Customer: Delivered"
+    ],
+    "report": {
+      "adaptations": [],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 4.039,
+      "fits": false,
+      "layouts": 1,
+      "measureRounds": 1,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "size": {
+      "height": 618.000,
+      "width": 1247.700
+    },
+    "stickyHeader": true,
+    "streaming": false,
+    "widthClass": "w360"
+  },
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "Customer",
+      "Web shop",
+      "Payment provider",
+      "Warehouse",
+      "Customer to Web shop: Put a long list of things in the basket",
+      "Web shop to Payment provider: Authorise the payment for the basket",
+      "Payment provider to Web shop: Authorised",
+      "alt: in stock",
+      "Web shop to Warehouse: Reserve and ship every item",
+      "else: out of stock",
+      "Web shop to Customer: Sorry, later",
+      "Warehouse to Customer: Delivered"
+    ],
+    "report": {
+      "adaptations": [
+        "hideFooter"
+      ],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 12.567,
+      "fits": true,
+      "layouts": 1,
+      "measureRounds": 1,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "size": {
+      "height": 523.500,
+      "width": 1247.700
+    },
+    "stickyHeader": true,
+    "streaming": false,
+    "widthClass": "w1120"
+  },
+  {
+    "minTextSize": 11.000,
+    "policy": "transcript",
+    "prior": null,
+    "reading": [
+      "Customer",
+      "Web shop",
+      "Payment provider",
+      "Warehouse",
+      "Customer to Web shop: Put a long list of things in the basket",
+      "Web shop to Payment provider: Authorise the payment for the basket",
+      "Payment provider to Web shop: Authorised",
+      "alt: in stock",
+      "Web shop to Warehouse: Reserve and ship every item",
+      "else: out of stock",
+      "Web shop to Customer: Sorry, later",
+      "Warehouse to Customer: Delivered"
+    ],
+    "report": {
+      "adaptations": [],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 14.000,
+      "fits": true,
+      "layouts": 1,
+      "measureRounds": 1,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "size": {
+      "height": 355.500,
+      "width": 360.000
+    },
+    "stickyHeader": false,
+    "streaming": false,
+    "widthClass": "w360"
+  },
+  {
+    "minTextSize": 11.000,
+    "policy": "transcript",
+    "prior": null,
+    "reading": [
+      "Customer",
+      "Web shop",
+      "Payment provider",
+      "Warehouse",
+      "Customer to Web shop: Put a long list of things in the basket",
+      "Web shop to Payment provider: Authorise the payment for the basket",
+      "Payment provider to Web shop: Authorised",
+      "alt: in stock",
+      "Web shop to Warehouse: Reserve and ship every item",
+      "else: out of stock",
+      "Web shop to Customer: Sorry, later",
+      "Warehouse to Customer: Delivered"
+    ],
+    "report": {
+      "adaptations": [],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 14.000,
+      "fits": true,
+      "layouts": 1,
+      "measureRounds": 1,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "size": {
+      "height": 265.500,
+      "width": 600.000
+    },
+    "stickyHeader": false,
+    "streaming": false,
+    "widthClass": "w600"
+  }
+]

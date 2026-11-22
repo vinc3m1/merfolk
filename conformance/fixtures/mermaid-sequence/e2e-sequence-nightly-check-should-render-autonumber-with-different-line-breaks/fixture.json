@@ -2,14 +2,6 @@
   "description": "Autonumbering combined with messages using different `<br>` line-break tag variants (`<br>`, `<br/>`, `<br />`), checking sequence numbers render correctly alongside multiline message text.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-autonumber-with-different-line-breaks.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

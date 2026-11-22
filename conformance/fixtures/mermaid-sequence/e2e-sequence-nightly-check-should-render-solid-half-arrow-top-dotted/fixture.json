@@ -2,14 +2,6 @@
   "description": "Solid half-arrowhead pointing into the top half only (`--|\\`), dotted line, from Alice to John.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-solid-half-arrow-top-dotted.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

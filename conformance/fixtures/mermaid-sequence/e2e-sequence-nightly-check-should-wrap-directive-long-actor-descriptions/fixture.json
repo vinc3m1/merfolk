@@ -2,14 +2,6 @@
   "description": "Global `wrap: true` directive applied to a participant whose aliased display name (`as ...`) is itself an extremely long string, to confirm actor-box labels wrap rather than overflow.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-wrap-directive-long-actor-descriptions.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

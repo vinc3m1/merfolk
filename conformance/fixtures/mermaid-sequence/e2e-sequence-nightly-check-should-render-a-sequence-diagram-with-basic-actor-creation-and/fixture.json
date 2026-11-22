@@ -2,14 +2,6 @@
   "description": "Basic `create participant`/`create actor` and `destroy` lifecycle, including two separately created participants that share the same displayed alias (\"Ola\") and a participant that destroys itself (`destroy Alice`).",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-a-sequence-diagram-with-basic-actor-creation-and-destruction.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

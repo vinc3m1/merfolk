@@ -2,14 +2,6 @@
   "description": "No-frontmatter sequence diagram between two plain actors with a very long `Note right of` text, checking that long note content wraps/sizes correctly for the default actor shape.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-long-notes-right-of-actor.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

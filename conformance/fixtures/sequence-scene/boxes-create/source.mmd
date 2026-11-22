@@ -1,0 +1,14 @@
+sequenceDiagram
+  box Aqua Clients
+    actor U as User
+    participant App
+  end
+  box rgb(255, 240, 220) Servers
+    participant API
+  end
+  U->>App: open
+  create participant Cache
+  App->>Cache: warm up
+  App->>API: fetch
+  destroy Cache
+  API-xCache: evict

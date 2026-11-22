@@ -145,8 +145,63 @@ object Samples {
         """.trimIndent() + "\n",
     )
 
+    /**
+     * Sequence diagrams, as in the iOS demo: a conversation with every kind of statement, taller than a
+     * phone's screen so the participant row stays pinned while it scrolls (the Transcript chip lists
+     * the messages instead), and the participant types in boxes. Not in [all], which the tests index.
+     */
+    val sequence: List<Sample> = listOf(
+        Sample(
+            "sequence", "Sequence: a checkout, with blocks, notes and activations",
+            """
+            sequenceDiagram
+              autonumber
+              actor C as Customer
+              participant W as Web shop
+              participant P as Payments
+              participant S as Warehouse
+              C->>+W: Check out the basket
+              W->>+P: Authorise the card
+              P-->>-W: Authorised
+              Note over W,P: The card is charged only when the order ships
+              alt everything in stock
+                W->>S: Reserve the items
+                S-->>W: Reserved
+                W-->>C: Order confirmed
+              else something is missing
+                W-->>C: Sorry, one item is out of stock
+              end
+              loop until delivered
+                S->>S: Track the parcel
+              end
+              S-)C: Delivered
+              W-->>-C: Receipt
+            """.trimIndent(),
+        ),
+        Sample(
+            "sequence-types", "Sequence: participant types in boxes",
+            """
+            sequenceDiagram
+              box Aqua Front end
+                actor U as User
+                participant App@{ "type": "boundary" }
+              end
+              box rgb(255, 240, 220) Back end
+                participant API@{ "type": "control" }
+                participant DB@{ "type": "database" }
+                participant Q@{ "type": "queue" }
+              end
+              U->>App: Tap "Save"
+              App->>API: PUT /notes/42
+              API->>DB: UPDATE notes
+              API--)Q: note.saved
+              API-->>App: 200 OK
+            """.trimIndent(),
+        ),
+    )
+
     /** A source with an error, for the failed state. */
-    val broken: Sample = Sample("broken", "Failed state: not a flowchart", "sequenceDiagram\n  Alice->>Bob: Hi")
+    val broken: Sample = Sample("broken", "Failed state: not a diagram merfolk draws", "pie title Pets\n  \"Dogs\" : 386\n  \"Cats\" : 85")
 
     /** The long-list screen's rows: the samples above in turn, each with a row number node so no two are alike. */
     val list: List<Sample> = (1..30).map { i ->

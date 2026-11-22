@@ -2,14 +2,6 @@
   "description": "The most exhaustive arrow-type catalog in the suite: solid, dotted, bidirectional, reverse half-arrows, dotted reverse half-arrows, plain central connections, reverse-source central connections, dual central connections, bidirectional-with-central-connections, self-references (including reverse and bidirectional self-refs), and a final mixed scenario combining many of the above -- each category delimited with a `Note over` banner.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-all-message-types-and-arrow-types-in-a-single-comprehensive-test.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -1,0 +1,11 @@
+{
+  "description": "The old `title:` form, and a title that runs onto the next line as Mermaid's rule allows.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

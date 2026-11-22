@@ -2,14 +2,6 @@
   "description": "Comprehensive, autonumbered smoke test of every sequence arrow type (solid, dotted, open, cross, async, bidirectional, all eight half-arrow reverse/stick variants, and central-connection forms), with messages mixed across four participants (Alice, Bob, Charlie, Dave) and both left-to-right and right-to-left directions -- contrast with the \"-left-to-right-only\" sibling which uses just Alice/Bob in one direction.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sequence/nightly-check/should-render-all-arrow-types-with-autonumbering.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

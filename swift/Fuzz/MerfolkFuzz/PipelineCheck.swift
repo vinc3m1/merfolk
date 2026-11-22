@@ -312,7 +312,10 @@ enum PipelineCheck {
                 throw finding("scene: \(el.id) is outside its cluster \(parent)", source)
             }
         }
+        // Every top-level op is an element's group; outside flowcharts a text may stand alone (a sequence
+        // diagram's title, which is decoration with no element).
         for op in scene.ops {
+            if flow == nil, case .text = op { continue }
             guard case .group(let group) = op else { throw finding("scene: top-level op is not a group", source) }
             if !ids.contains(group.elementId) { throw finding("scene: group for unknown element \(group.elementId)", source) }
         }

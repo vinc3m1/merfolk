@@ -204,7 +204,7 @@ enum Samples {
                     team[Team]
                     dept ||--o{ team : has
                   end
-                  classDef warm fill:#fff7ed,stroke:#ea580c
+                  classDef warm fill:#fff7ed,stroke:#ea580c,color:#7c2d12
                   class dept warm
                 """
         ),

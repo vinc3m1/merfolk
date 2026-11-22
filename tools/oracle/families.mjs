@@ -294,6 +294,80 @@ function projectEr(db, diagramType) {
   return { ...common(db), classDefs, diagramType, direction: str(db.getDirection()), entities, relationships, subgraphs };
 }
 
+// ---- Gantt ----
+
+/**
+ * The clock a gantt projection runs under: 2024-05-16T12:34:56.789 in UTC, a Thursday. Mermaid's gantt
+ * code reads the current time (`new Date()`) for `after` and `until` ids it cannot find, for date
+ * fields a `dateFormat` leaves out, and for its today line; record.mjs runs gantt sources in a child
+ * process with `TZ=UTC` and `Date` fixed at this time (oracle.mjs, `isolated`). The conformance runners
+ * pass merfolk the same time.
+ */
+export const GANTT_NOW = Date.UTC(2024, 4, 16, 12, 34, 56, 789);
+
+/** A gantt time as the projection writes it: milliseconds since 1970 (UTC), `"Invalid Date"`, or null. */
+const ganttTime = (v) => {
+  if (v === undefined || v === null) return null;
+  if (v instanceof Date || (typeof v === 'object' && typeof v.getTime === 'function')) {
+    const t = v.getTime();
+    return Number.isFinite(t) ? t : 'Invalid Date';
+  }
+  return plain(v);
+};
+
+/**
+ * The gantt database: the settings (`dateFormat`, `axisFormat`, `tickInterval`, `todayMarker`,
+ * `includes`, `excludes`, `inclusiveEndDates`, `weekday`), the sections, the links (`setLink`, after
+ * Mermaid's `sanitizeUrl`), and the tasks as `getTasks()` schedules them for the renderer: `id`, `task`
+ * (the label), `section`, `startTime`, `endTime`, `renderEndTime` (milliseconds), `manualEndTime`,
+ * `processed`, the tags (`active`, `done`, `crit`, `milestone`, `vert`), `order` and `classes`. When
+ * `getTasks()` throws (an invalid date, the first task with no start, excluded days without end), its
+ * message is `tasksError` and there are no tasks.
+ */
+function projectGantt(db, diagramType) {
+  let tasks = [];
+  let tasksError = null;
+  try {
+    tasks = db.getTasks().map((t) => ({
+      active: bool(t.active),
+      classes: strList(t.classes),
+      crit: bool(t.crit),
+      done: bool(t.done),
+      endTime: ganttTime(t.endTime),
+      id: str(t.id),
+      manualEndTime: bool(t.manualEndTime),
+      milestone: bool(t.milestone),
+      order: num(t.order),
+      processed: bool(t.processed),
+      renderEndTime: ganttTime(t.renderEndTime),
+      section: str(t.section),
+      startTime: ganttTime(t.startTime),
+      task: str(t.task),
+      vert: bool(t.vert),
+    }));
+  } catch (e) {
+    tasksError = String(e?.message ?? e).split('\n')[0];
+  }
+  const links = [];
+  for (const [id, url] of db.getLinks?.() ?? new Map()) links.push({ id: str(id), url: str(url) });
+  return {
+    ...common(db),
+    axisFormat: str(db.getAxisFormat()),
+    dateFormat: str(db.getDateFormat()),
+    diagramType,
+    excludes: strList(db.getExcludes()),
+    inclusiveEndDates: bool(db.endDatesAreInclusive()),
+    includes: strList(db.getIncludes()),
+    links,
+    sections: strList(db.getSections()),
+    tasks,
+    tasksError,
+    tickInterval: str(db.getTickInterval() ?? null),
+    todayMarker: str(db.getTodayMarker()),
+    weekday: str(db.getWeekday()),
+  };
+}
+
 const keep = (extra) => ['diagramType', ...extra];
 
 export const FAMILIES = {
@@ -332,6 +406,18 @@ export const FAMILIES = {
     project: projectEr,
     compact: (p) => strip(p, keep(['entities', 'relationships', 'direction', 'name', 'label', 'entityA', 'entityB', 'cardA', 'cardB', 'relType', 'roleA'])),
     specs: ['packages/mermaid/src/diagrams/er'],
+  },
+  gantt: {
+    diagramTypes: ['gantt'],
+    detectorIds: ['gantt'],
+    project: projectGantt,
+    // Every task keeps its id, label, section and times; the settings stay even when empty.
+    compact: (p) =>
+      strip(p, keep(['tasks', 'sections', 'dateFormat', 'axisFormat', 'todayMarker', 'weekday', 'id', 'task', 'section', 'startTime', 'endTime', 'order'])),
+    specs: ['packages/mermaid/src/diagrams/gantt'],
+    // Mermaid's ganttDb keeps its task index (`taskDb`) across diagrams and reads the clock, so each
+    // source is recorded in a fresh process with TZ=UTC and the clock fixed at GANTT_NOW (oracle.mjs).
+    isolated: true,
   },
 };
 

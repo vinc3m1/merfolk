@@ -4,18 +4,21 @@
 //
 // mermaid and jsdom are not installed here: pass the directory that holds their node_modules
 // (the scratch install described in README.md).
+import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { FAMILIES, familyOfType } from './families.mjs';
 
 export const MERMAID_VERSION = '12.2.0';
 
 let mermaid = null;
+let modules = null;
 
 /** Loads jsdom and mermaid from `<modulesDir>/node_modules` and installs a jsdom window. */
 export async function setup(modulesDir) {
   if (mermaid) return mermaid;
+  modules = path.resolve(modulesDir);
   const require = createRequire(path.join(path.resolve(modulesDir), 'package.json'));
   const { JSDOM } = require('jsdom');
   const dom = new JSDOM('<!doctype html><html><body></body></html>', { pretendToBeVisual: true });
@@ -164,12 +167,33 @@ export async function record(source, { maxEdges = 500 } = {}) {
   }
   let db = null;
   const family = familyOfType(diagramType);
-  if (family) {
-    mermaid.initialize({ startOnLoad: false, maxEdges });
-    const diagram = await mermaid.mermaidAPI.getDiagramFromText(source);
-    db = FAMILIES[family].project(diagram.db, diagramType);
+  if (family && FAMILIES[family].isolated) {
+    db = recordIsolated(source, maxEdges);
+  } else if (family) {
+    db = await project(source, maxEdges, family, diagramType);
   }
   return { verdict: 'accept', diagramType, family, error: null, db };
+}
+
+/** The family's projection of `source`'s database, in this process. */
+export async function project(source, maxEdges, family, diagramType) {
+  mermaid.initialize({ startOnLoad: false, maxEdges });
+  const diagram = await mermaid.mermaidAPI.getDiagramFromText(source);
+  return FAMILIES[family].project(diagram.db, diagramType);
+}
+
+/**
+ * The projection of a family whose database keeps state across diagrams or reads the clock (gantt):
+ * recorded by isolated.mjs in a fresh Node process, with TZ=UTC and the clock fixed.
+ */
+function recordIsolated(source, maxEdges) {
+  const child = path.join(path.dirname(fileURLToPath(import.meta.url)), 'isolated.mjs');
+  const out = execFileSync(process.execPath, [child, modules, String(maxEdges)], {
+    input: source,
+    env: { ...process.env, TZ: 'UTC' },
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  return JSON.parse(out.toString('utf8'));
 }
 
 /** Renders `source` to an SVG string, for looking at only (never stored in the repo). */

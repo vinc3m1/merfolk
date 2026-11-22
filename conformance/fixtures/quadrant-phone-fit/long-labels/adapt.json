@@ -323,38 +323,31 @@
             },
             {
               "box": {
-                "height": 80.000,
+                "height": 60.000,
                 "width": 67.200,
                 "x": 96.400,
-                "y": 235.000
+                "y": 245.000
               },
               "color": {
                 "token": "quadrant2TextFill"
               },
               "lines": [
                 {
-                  "baseline": 247.800,
+                  "baseline": 257.800,
                   "end": 8,
                   "start": 0,
                   "width": 67.200,
                   "x": 96.400
                 },
                 {
-                  "baseline": 267.800,
-                  "end": 13,
-                  "start": 8,
-                  "width": 33.600,
-                  "x": 113.200
-                },
-                {
-                  "baseline": 287.800,
+                  "baseline": 277.800,
                   "end": 17,
-                  "start": 13,
-                  "width": 28.800,
-                  "x": 115.600
+                  "start": 8,
+                  "width": 67.200,
+                  "x": 96.400
                 },
                 {
-                  "baseline": 307.800,
+                  "baseline": 297.800,
                   "end": 21,
                   "start": 17,
                   "width": 38.400,
@@ -752,7 +745,11 @@
                 }
               ],
               "op": "text",
-              "rotation": -90.000,
+              "rotation": {
+                "degrees": -90.000,
+                "x": 15.000,
+                "y": 405.000
+              },
               "size": 16.000,
               "text": "Low",
               "weight": 400
@@ -798,7 +795,11 @@
                 }
               ],
               "op": "text",
-              "rotation": -90.000,
+              "rotation": {
+                "degrees": -90.000,
+                "x": 45.000,
+                "y": 275.000
+              },
               "size": 16.000,
               "text": "High interest over a long label",
               "weight": 400
@@ -1658,7 +1659,11 @@
                 }
               ],
               "op": "text",
-              "rotation": -90.000,
+              "rotation": {
+                "degrees": -90.000,
+                "x": 15.000,
+                "y": 328.000
+              },
               "size": 16.000,
               "text": "Low",
               "weight": 400
@@ -1697,7 +1702,11 @@
                 }
               ],
               "op": "text",
-              "rotation": -90.000,
+              "rotation": {
+                "degrees": -90.000,
+                "x": 35.000,
+                "y": 206.000
+              },
               "size": 16.000,
               "text": "High interest over a long label",
               "weight": 400
@@ -2536,7 +2545,11 @@
                 }
               ],
               "op": "text",
-              "rotation": -90.000,
+              "rotation": {
+                "degrees": -90.000,
+                "x": 15.000,
+                "y": 358.000
+              },
               "size": 16.000,
               "text": "Low",
               "weight": 400
@@ -2575,7 +2588,11 @@
                 }
               ],
               "op": "text",
-              "rotation": -90.000,
+              "rotation": {
+                "degrees": -90.000,
+                "x": 35.000,
+                "y": 216.000
+              },
               "size": 16.000,
               "text": "High interest over a long label",
               "weight": 400

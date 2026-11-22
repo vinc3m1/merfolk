@@ -583,7 +583,11 @@
             }
           ],
           "op": "text",
-          "rotation": -90.000,
+          "rotation": {
+            "degrees": -90.000,
+            "x": 15.000,
+            "y": 389.000
+          },
           "size": 16.000,
           "text": "Low Engagement",
           "weight": 400
@@ -608,7 +612,11 @@
             }
           ],
           "op": "text",
-          "rotation": -90.000,
+          "rotation": {
+            "degrees": -90.000,
+            "x": 15.000,
+            "y": 177.000
+          },
           "size": 16.000,
           "text": "High Engagement",
           "weight": 400

@@ -532,7 +532,11 @@
             }
           ],
           "op": "text",
-          "rotation": -90.000,
+          "rotation": {
+            "degrees": -90.000,
+            "x": 15.000,
+            "y": 418.600
+          },
           "size": 16.000,
           "text": "Only bottom",
           "weight": 400

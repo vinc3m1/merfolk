@@ -18,11 +18,25 @@ export async function setup(modulesDir) {
   const { JSDOM } = require('jsdom');
   const dom = new JSDOM('<!doctype html><html><body></body></html>', { pretendToBeVisual: true });
   // DOMPurify and the renderers need a window; Node 21+ already has navigator.
-  for (const key of ['window', 'document', 'DOMParser', 'Element', 'HTMLElement', 'SVGElement', 'Node', 'MutationObserver']) {
+  for (const key of ['window', 'document', 'DOMParser', 'Element', 'HTMLElement', 'SVGElement', 'Node', 'MutationObserver', 'CSSStyleSheet']) {
     if (!(key in globalThis) || key === 'window' || key === 'document') {
       Object.defineProperty(globalThis, key, { value: key === 'window' ? dom.window : dom.window[key], configurable: true, writable: true });
     }
   }
+  // jsdom has no layout. For the optional SVG only: text is 8 units per character and 16 high, so a
+  // render shows structure, not Mermaid's real sizes. Parsing never calls these.
+  const box = function () {
+    const text = this.textContent ?? '';
+    return { x: 0, y: 0, width: 8 * text.length, height: 16 };
+  };
+  dom.window.SVGElement.prototype.getBBox = box;
+  dom.window.SVGElement.prototype.getComputedTextLength = function () {
+    return 8 * (this.textContent ?? '').length;
+  };
+  dom.window.HTMLElement.prototype.getBoundingClientRect = function () {
+    const b = box.call(this);
+    return { ...b, top: 0, left: 0, right: b.width, bottom: b.height };
+  };
   const pkg = require('mermaid/package.json');
   if (pkg.version !== MERMAID_VERSION) throw new Error(`mermaid ${pkg.version} is installed; the oracle needs ${MERMAID_VERSION}`);
   const entry = path.join(path.dirname(require.resolve('mermaid/package.json')), 'dist', 'mermaid.core.mjs');
@@ -129,10 +143,20 @@ export async function record(source, { maxEdges = 500 } = {}) {
 }
 
 /** Renders `source` to an SVG string, for looking at only (never stored in the repo). */
-export async function renderSvg(source, id) {
+export async function renderSvg(source, id, timeoutMs = 10000) {
   mermaid.initialize({ startOnLoad: false, deterministicIds: true });
-  const { svg } = await mermaid.render(id, source);
-  return svg;
+  // mermaidAPI.render, not mermaid.render: the latter queues, so one render that never settles under
+  // jsdom would block every later parse and render.
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`render did not finish in ${timeoutMs} ms`)), timeoutMs);
+  });
+  try {
+    const { svg } = await Promise.race([mermaid.mermaidAPI.render(id, source), timeout]);
+    return svg;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function firstLine(e) {

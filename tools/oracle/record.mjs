@@ -27,7 +27,10 @@ for (const [i, file] of files.entries()) {
   if (svgDir && result.verdict === 'accept') {
     try {
       const svg = await renderSvg(source, 'oracle' + i);
-      fs.writeFileSync(path.join(svgDir, path.basename(path.dirname(file)) + '-' + path.basename(file, '.mmd') + '.svg'), svg);
+      // A fixture's source.mmd is named after its directory.
+      const base = path.basename(file, '.mmd');
+      const name = base === 'source' ? path.basename(path.dirname(path.resolve(file))) : base;
+      fs.writeFileSync(path.join(svgDir, name + '.svg'), svg);
     } catch (e) {
       result.svgError = String(e?.message ?? e).split('\n')[0];
     }

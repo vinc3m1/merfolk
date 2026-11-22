@@ -16,7 +16,7 @@ mkdir -p $SCRATCH && cp tools/oracle/package.json tools/oracle/package-lock.json
 
 | Script | What it does |
 |---|---|
-| `node record.mjs --modules $SCRATCH [--max-edges n] [--svg <dir>] a.mmd ...` | One JSON line per file: `{file, verdict, diagramType, error, db}` with the full projection. `--svg` also renders each accepted source to `<dir>`, for looking at only (keep it out of the repo). |
+| `node record.mjs --modules $SCRATCH [--max-edges n] [--svg <dir>] a.mmd ...` | One JSON line per file: `{file, verdict, diagramType, error, db}` with the full projection. `--svg` also renders each accepted source to `<dir>/<name>.svg` (a fixture's `source.mmd` takes its directory's name), for looking at only: keep it out of the repo. |
 | `node harvest.mjs --mermaid <checkout> [--pele <flowchart-docs.json>] --work <scratch> --out harvest.json` | Collects and de-duplicates flowchart sources (below). |
 | `node write-corpus.mjs --modules $SCRATCH --harvest harvest.json --corpus conformance` | Writes `fixtures/mermaid-flowchart/<name>/` (`source.mmd`, `fixture.json`, `mermaid-db.json`), keeps the `pendingIn`, `pendingReason` and `mermaidException` already there, and removes fixtures no longer harvested. |
 | `node verify.mjs --modules $SCRATCH --corpus conformance` | Re-records every fixture that has a `mermaid` verdict (all families, with the fixture's `maxEdges`) and fails if a verdict or a `mermaid-db.json` changed. |
@@ -25,7 +25,9 @@ After `write-corpus.mjs`, run both regenerators (`cd kotlin && ./gradlew :merfol
 
 ## How Mermaid is run
 
-Node 24, a jsdom window installed as `globalThis.window` and `document` (DOMPurify needs one), then the `mermaid.core.mjs` build. For each source: `mermaid.initialize({startOnLoad: false, maxEdges})` (default 500) and `await mermaid.parse(source)`; a thrown error is `reject`. For an accepted flowchart, `mermaid.mermaidAPI.getDiagramFromText(source)` gives the diagram, and its `db` is projected. `getDiagramFromText` preprocesses as `parse` does (frontmatter, directives, comments, entity encoding) but does not apply frontmatter config; no corpus source has config that changes the database.
+Node 24, a jsdom window installed as `globalThis.window` and `document` (DOMPurify needs one), then the `mermaid.core.mjs` build. For each source: `mermaid.initialize({startOnLoad: false, maxEdges})` (default 500) and `await mermaid.parse(source)`; a thrown error is `reject`. For an accepted flowchart, `mermaid.mermaidAPI.getDiagramFromText(source)` gives the diagram, and its `db` is projected. `getDiagramFromText` preprocesses as `parse` does (frontmatter, directives, comments, entity encoding), and the config `parse` set from the source's frontmatter or directives is still in effect (checked with `flowchart.inheritDir`, which changes subgraph `dir`); the next source's `parse` resets it.
+
+`--svg` renders with `mermaid.render` in the same jsdom window, which has no layout: `getBBox` and friends are stubbed with 8 units per character and 16 high, so the SVG shows structure, not Mermaid's real sizes. For a faithful picture use a browser.
 
 ## `mermaid-db.json`
 

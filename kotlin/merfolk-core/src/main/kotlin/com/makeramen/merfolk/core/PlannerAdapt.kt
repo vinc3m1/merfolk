@@ -344,7 +344,8 @@ internal class PlannerAdapt(
         if (!(lines.width < m.width)) return null
         val pitch = m.height / m.lines.size.toDouble()
         val estimate = TextMeasurement(lines.width, lines.count.toDouble() * pitch, emptyList(), lines.overflowed)
-        return Rewrapped(TextRequest(request.text, request.size, wrapAt, request.weight, request.spans, request.direction), estimate)
+        val rewrapped = TextRequest(request.text, request.size, wrapAt, request.weight, request.spans, request.direction, breakWords = request.breakWords)
+        return Rewrapped(rewrapped, estimate)
     }
 
     /**

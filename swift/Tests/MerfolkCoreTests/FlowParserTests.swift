@@ -141,12 +141,12 @@ struct FlowParserTests {
     }
 
     @Test func unsupportedSyntaxIsAnErrorInStrictAndAWarningInLenient() throws {
-        let source = "graph TD\nsubgraph S\nA --> B\nend\nclassDef c fill:#f00\nC[[sub]]\nD --x E\nF & G\nH:::c"
+        let source = "graph TD\nstyle A fill:#f00\nA --> B\nclassDef c fill:#f00\nC[[sub]]\nD --x E\nF & G\nH:::c"
         let s = strict(source)
         #expect(codes(s) == ["MF2001"])
         #expect(s.model == nil)
         let l = lenient(source)
-        #expect(codes(l) == ["MF2001", "MF2001", "MF2001", "MF2002", "MF2003", "MF2004", "MF2004"])
+        #expect(codes(l) == ["MF2001", "MF2001", "MF2002", "MF2003", "MF2004", "MF2004"])
         #expect(l.diagnostics.allSatisfy { $0.severity == .warning })
         #expect(try model(l).nodes.map(\.id) == ["A", "B"])
     }
@@ -229,9 +229,11 @@ struct FlowParserTests {
             #expect(throws: InvalidLimits("maxSourceLength must not be negative, was \(limit)")) { try Limits(maxSourceLength: limit) }
             #expect(throws: InvalidLimits("maxNodes must not be negative, was \(limit)")) { try Limits(maxNodes: limit) }
             #expect(throws: InvalidLimits("maxEdges must not be negative, was \(limit)")) { try Limits(maxEdges: limit) }
+            #expect(throws: InvalidLimits("maxSubgraphDepth must not be negative, was \(limit)")) { try Limits(maxSubgraphDepth: limit) }
+            #expect(throws: InvalidLimits("maxSubgraphs must not be negative, was \(limit)")) { try Limits(maxSubgraphs: limit) }
         }
-        let zero = try Limits(maxSourceLength: 0, maxNodes: 0, maxEdges: 0)
-        #expect("\(zero)" == "Limits(maxSourceLength=0, maxNodes=0, maxEdges=0)")
+        let zero = try Limits(maxSourceLength: 0, maxNodes: 0, maxEdges: 0, maxSubgraphDepth: 0, maxSubgraphs: 0)
+        #expect("\(zero)" == "Limits(maxSourceLength=0, maxNodes=0, maxEdges=0, maxSubgraphDepth=0, maxSubgraphs=0)")
     }
 
     @Test func strictModelEqualsLenientModelWhenThereAreNoErrors() {

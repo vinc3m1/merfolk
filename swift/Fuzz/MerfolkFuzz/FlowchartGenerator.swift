@@ -68,6 +68,19 @@ enum FlowchartGenerator {
         "graph", "flowchart", " TD", "\n", "\r\n", ";", " ", "A", "B1", "-", "--", "-->", "---", "-.", ".->", "==>", "~~~", "|", "[", "]",
         "(", ")", "{", "}", "((", "))", "\"", "`", "@", "@{", "&", ":::", "#", "%%", "end", "<br>", "中", "👋", "\u{1F44B}\u{1F3FD}", "<", ">", "\\",
     ]
+    private static let subgraphHeaders = [
+        "subgraph X", "subgraph A", "subgraph B", "subgraph X [Title]", "subgraph A[\"Quoted title\"]", "subgraph \"two words\"",
+        "subgraph \"q\"", "subgraph A ", "subgraph  B", "subgraph A B[T]", "subgraph x[a<br>b]", "subgraph 1", "subgraph end",
+        "subgraph style", "subgraph a-b:c", "subgraph", "subgraph ", "subgraph a,b", "subgraph default", "subgraph A-->B",
+        "subgraph A [T] x", "subgraph A[]", "subgraph \"`md`\"", "subgraph \"open", "subgraph X[open", "subgraph subGraph0",
+        "subgraph 中", "subgraph \u{FFFD}",
+    ]
+    private static let subgraphEnds = ["end", "end", "end", "end ", "  end", "end;", "end A --> B", "end-->x", "endx", ""]
+    private static let directionStatements = [
+        "direction LR", "direction TB", "direction TD", "direction BT", "direction RL", "  direction LR", "A --> B direction LR",
+        "direction XY", "direction",
+    ]
+    private static let subgraphMembers = ["X", "A", "B", "subGraph0", "subGraph1"]
     private static let smallRepeatCounts = [2, 3, 5, 10, 30, 100]
     private static let bigRepeatCounts = [499, 500, 501, 700, 1_999, 2_000, 2_001, 3_000]
     private static let repeatSeparators = ["\n", ";", " "]
@@ -94,7 +107,8 @@ enum FlowchartGenerator {
     }
 
     private static func statement(_ c: inout ByteChoices, _ sb: inout String) {
-        switch c.int(12) {
+        switch c.int(14) {
+        case 12, 13: subgraph(&c, &sb, 0)
         case 0, 1, 2, 3: chain(&c, &sb)
         case 4: node(&c, &sb)
         case 5: sb += "%%" + text(&c)
@@ -117,6 +131,23 @@ enum FlowchartGenerator {
         }
     }
 
+    /// A `subgraph` block: a header, statements (nested blocks up to a small depth), and usually an
+    /// `end`. Ids repeat the node ids so subgraph and node ids collide, and blocks list each other.
+    private static func subgraph(_ c: inout ByteChoices, _ sb: inout String, _ depth: Int) {
+        sb += c.pick(subgraphHeaders) + c.pick(separators)
+        for _ in 0..<c.int(6) {
+            switch c.int(6) {
+            case 0: if depth < 3 { subgraph(&c, &sb, depth + 1) } else { node(&c, &sb) }
+            case 1: sb += c.pick(directionStatements)
+            case 2: node(&c, &sb)
+            case 3: sb += c.pick(subgraphMembers)
+            default: chain(&c, &sb)
+            }
+            sb += c.pick(separators)
+        }
+        sb += c.pick(subgraphEnds)
+    }
+
     private static func chain(_ c: inout ByteChoices, _ sb: inout String) {
         node(&c, &sb)
         for _ in 0..<(1 + c.int(4)) {
@@ -129,6 +160,18 @@ enum FlowchartGenerator {
     private static func repeated(_ c: inout ByteChoices, _ sb: inout String) {
         // Mostly small; one in eight reaches a limit, since those inputs are slow.
         let n = c.int(8) == 0 ? c.pick(bigRepeatCounts) : c.pick(smallRepeatCounts)
+        // Deep or many subgraphs, to reach the nesting and count limits.
+        switch c.int(6) {
+        case 0:
+            for i in 0..<n { sb += "subgraph s\(i)\n" }
+            if c.bool() { for _ in 0..<n { sb += "end\n" } }
+            return
+        case 1:
+            for i in 0..<n { sb += "subgraph s\(i);s\(i + 1);end\n" }
+            return
+        default:
+            break
+        }
         let edges = c.bool()
         let separator = c.pick(repeatSeparators)
         let link = c.pick(links)

@@ -12,6 +12,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-16T05:32-08:00 (`sceneDiagnostics` stage, for a diagram too large to lay out; Kotlin first, then Swift)
 - **Revised**: 2026-11-16T05:55-08:00 (parser choice 14: `.` in dotted and `=` in thick edge labels; Kotlin first, then Swift)
 - **Revised**: 2026-11-21T19:04-08:00 (subgraphs: clusters in `model.json`, the `flowchart-subgraph` family, subgraph choices for the parser, the streaming session and the scene; Kotlin first, Swift pending)
+- **Revised**: 2026-11-21T19:26-08:00 (subgraphs ported to Swift: parser and streaming session)
 - **Revised**: 2026-11-21T19:43-08:00 (the Pele layout and cluster drawing: new `layout.json` and `scene.json` shapes, layout and scene stages on the subgraph fixtures, every layout, scene and estimate expectation regenerated; Kotlin first, Swift pending)
 
 ## Running
@@ -62,7 +63,7 @@ A fixture is any directory under `fixtures/` that holds a `fixture.json`. Its na
 | `licence` | yes | The licence of the source text, for example `MIT` for fixtures taken from Mermaid. |
 | `mermaid` | with a `diagnostics` stage | `"accept"` or `"reject"`: what `mermaid.parse` in Mermaid 12.2.0 does with `source.mmd` (see [the Mermaid verdict](#the-mermaid-verdict)). |
 | `mermaidException` | no | Why strict mode disagrees with `mermaid` on purpose, in one phrase. |
-| `limits` | no | Parser limits for this fixture: any of `maxSourceLength`, `maxNodes`, `maxEdges`, `maxSubgraphDepth`, `maxSubgraphs` (integers); the rest keep their defaults. The Swift runner reads the two subgraph keys once Swift has subgraphs; until then no fixture uses them, since an unknown key fails a fixture before `pendingIn` applies. |
+| `limits` | no | Parser limits for this fixture: any of `maxSourceLength`, `maxNodes`, `maxEdges`, `maxSubgraphDepth`, `maxSubgraphs` (integers); the rest keep their defaults. |
 
 Later fixtures add keys for the viewport and the planner policy (section 6.1 of the doc); runners ignore keys they do not use. There is no parse-mode key: every source is parsed in both modes.
 
@@ -249,7 +250,7 @@ The normative rules are section 4.1 of the native architecture doc: integer adva
 
 ## The flowchart parser
 
-The parser is a hand-written port of the lexer and grammar in Mermaid 12.2.0's `flow.jison` and `flowDb.ts`, for the milestone 1 subset (header, the five shapes, solid, dotted and thick links with or without a head, edge labels in both forms, chains, `;`, comments) and, from milestone 2, subgraphs and `direction` (Swift pending). The implementations are `FlowSource.kt`, `FlowLexer.kt` and `FlowParser.kt`, and `FlowSource.swift`, `FlowLexer.swift` and `FlowParser.swift`, which follow them line by line.
+The parser is a hand-written port of the lexer and grammar in Mermaid 12.2.0's `flow.jison` and `flowDb.ts`, for the milestone 1 subset (header, the five shapes, solid, dotted and thick links with or without a head, edge labels in both forms, chains, `;`, comments) and, from milestone 2, subgraphs and `direction`. The implementations are `FlowSource.kt`, `FlowLexer.kt` and `FlowParser.kt`, and `FlowSource.swift`, `FlowLexer.swift` and `FlowParser.swift`, which follow them line by line.
 
 ### Choices made where the docs were open
 

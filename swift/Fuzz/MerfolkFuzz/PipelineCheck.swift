@@ -37,10 +37,12 @@ enum PipelineCheck {
 
     private static let defaultMerfolk = Merfolk()
 
-    /// Small limits, so the node, edge and length limits are reached by small inputs too.
+    /// Small limits, so the node, edge, length and subgraph limits are reached by small inputs too.
     private static let tightMerfolk: Merfolk = {
         // The literal limits are valid, so this cannot throw; fall back to the defaults anyway.
-        guard let limits = try? Limits(maxSourceLength: 400, maxNodes: 6, maxEdges: 4) else { return Merfolk() }
+        guard let limits = try? Limits(maxSourceLength: 400, maxNodes: 6, maxEdges: 4, maxSubgraphDepth: 2, maxSubgraphs: 3) else {
+            return Merfolk()
+        }
         return Merfolk(limits: limits)
     }()
 
@@ -86,8 +88,8 @@ enum PipelineCheck {
         let length = source.utf16.count
         let strict = defaultMerfolk.parse(source, mode: .strict)
         let lenient = defaultMerfolk.parse(source, mode: .lenient)
-        try checkParse(source, length, strict, "strict", &out)
-        try checkParse(source, length, lenient, "lenient", &out)
+        try checkParse(source, length, strict, "strict", &out, defaultMerfolk.limits)
+        try checkParse(source, length, lenient, "lenient", &out, defaultMerfolk.limits)
         if strict.hasErrors != (strict.model == nil) {
             throw finding("strict mode: hasErrors=\(strict.hasErrors) but model \(strict.model == nil ? "nil" : "present")", source)
         }
@@ -97,7 +99,7 @@ enum PipelineCheck {
         if let model = lenient.model { try scene(source, defaultMerfolk, model, &out) }
 
         let tight = tightMerfolk.parse(source, mode: .lenient)
-        try checkParse(source, length, tight, "tight", &out)
+        try checkParse(source, length, tight, "tight", &out, tightMerfolk.limits)
         if let model = tight.model {
             if case .flowchart(let f) = model {
                 if f.nodes.count > tightMerfolk.limits.maxNodes { throw finding("tight: \(f.nodes.count) nodes over the limit", source) }
@@ -108,7 +110,9 @@ enum PipelineCheck {
         return out
     }
 
-    private static func checkParse(_ source: String, _ length: Int, _ result: ParseResult, _ what: String, _ out: inout RunOutput) throws {
+    private static func checkParse(
+        _ source: String, _ length: Int, _ result: ParseResult, _ what: String, _ out: inout RunOutput, _ limits: Limits
+    ) throws {
         for d in result.diagnostics {
             if d.code == .internalError { throw finding("\(what): internal error: \(d.message)", source) }
             try checkRange(source, length, d.range, "\(what): diagnostic \(d.code)")
@@ -125,8 +129,74 @@ enum PipelineCheck {
                 if e.length < 1 || e.length > 10 { throw finding("\(what): edge \(e.elementId) has length \(e.length)", source) }
                 try checkRange(source, length, e.range, "\(what): edge \(e.elementId)")
             }
+            try checkClusters(source, length, model, what, limits)
         }
         out.parses.append(ParseOutput(model: result.model, diagnostics: result.diagnostics, statements: result.statements))
+    }
+
+    /// The cluster invariants the layout relies on: unique ids, no node with a cluster's id, edge ends
+    /// that exist, parents that exist and agree with `children` both ways, parent chains no deeper than
+    /// the limit (so no cycle), and no more clusters than the limit. Ids are compared by UTF-16 code units.
+    private static func checkClusters(_ source: String, _ length: Int, _ model: FlowchartModel, _ what: String, _ limits: Limits) throws {
+        var clusters: [[UInt16]: FlowCluster] = [:]
+        for c in model.clusters {
+            let key = Array(c.id.utf16)
+            if clusters[key] != nil { throw finding("\(what): duplicate cluster \(c.id)", source) }
+            clusters[key] = c
+            if !c.elementId.utf16.elementsEqual(("cluster:" + c.id).utf16) {
+                throw finding("\(what): cluster \(c.id) has element id \(c.elementId)", source)
+            }
+            try checkRange(source, length, c.range, "\(what): cluster \(c.id)")
+        }
+        if model.clusters.count > limits.maxSubgraphs { throw finding("\(what): \(model.clusters.count) clusters over the limit", source) }
+        func listed(_ children: [String]?, _ elementId: String) -> Bool {
+            children?.contains { $0.utf16.elementsEqual(elementId.utf16) } == true
+        }
+        func sameId(_ a: String?, _ b: String) -> Bool { a.map { $0.utf16.elementsEqual(b.utf16) } ?? false }
+        var nodes: [[UInt16]: FlowNode] = [:]
+        for n in model.nodes {
+            let key = Array(n.id.utf16)
+            nodes[key] = n
+            if clusters[key] != nil { throw finding("\(what): node and cluster share the id \(n.id)", source) }
+            if let p = n.parent, !listed(clusters[Array(p.utf16)]?.children, n.elementId) {
+                throw finding("\(what): node \(n.id) is not among its parent's children", source)
+            }
+        }
+        for e in model.edges {
+            if nodes[Array(e.from.utf16)] == nil && clusters[Array(e.from.utf16)] == nil {
+                throw finding("\(what): edge \(e.elementId) starts nowhere", source)
+            }
+            if nodes[Array(e.to.utf16)] == nil && clusters[Array(e.to.utf16)] == nil {
+                throw finding("\(what): edge \(e.elementId) ends nowhere", source)
+            }
+        }
+        for c in model.clusters {
+            var depth = 1
+            var p = c.parent
+            while let id = p {
+                depth += 1
+                if depth > limits.maxSubgraphDepth {
+                    throw finding("\(what): cluster \(c.id) is nested deeper than \(limits.maxSubgraphDepth)", source)
+                }
+                guard let parent = clusters[Array(id.utf16)] else {
+                    throw finding("\(what): cluster \(c.id) has an unknown parent \(id)", source)
+                }
+                p = parent.parent
+            }
+            if let p0 = c.parent, !listed(clusters[Array(p0.utf16)]?.children, c.elementId) {
+                throw finding("\(what): cluster \(c.id) is not among its parent's children", source)
+            }
+            for child in c.children {
+                let units = Array(child.utf16)
+                let parent: String?
+                if child.hasPrefix("node:") {
+                    parent = nodes[Array(units.dropFirst("node:".utf16.count))]?.parent
+                } else {
+                    parent = clusters[Array(units.dropFirst("cluster:".utf16.count))]?.parent
+                }
+                if !sameId(parent, c.id) { throw finding("\(what): child \(child) of \(c.id) has parent \(parent ?? "nil")", source) }
+            }
+        }
     }
 
     private static func checkRange(_ source: String, _ length: Int, _ r: SourceRange, _ what: String) throws {
@@ -139,6 +209,10 @@ enum PipelineCheck {
         let result = merfolk.scene(model, TestTextMeasurer())
         for d in result.diagnostics where d.code == .internalError {
             throw finding("scene: internal error: \(d.message)", source)
+        }
+        if result.scene != nil {
+            if !result.diagnostics.isEmpty { throw finding("scene: diagnostics \(result.diagnostics) with a scene", source) }
+            for d in result.diagnostics { try checkRange(source, source.utf16.count, d.range, "scene: diagnostic \(d.code)") }
         }
         guard let scene = result.scene else {
             // A diagram too large to lay out is an MF3006 error, not a finding.
@@ -157,8 +231,15 @@ enum PipelineCheck {
         for el in scene.elements where !ids.insert(el.id).inserted {
             throw finding("scene: duplicate element id \(el.id)", source)
         }
-        if scene.elements.count != flowchart.nodes.count + flowchart.edges.count {
-            throw finding("scene: \(scene.elements.count) elements for \(flowchart.nodes.count) nodes and \(flowchart.edges.count) edges", source)
+        // Edges to or from a cluster are not drawn yet.
+        var clusterIds = Set<[UInt16]>()
+        for c in flowchart.clusters { clusterIds.insert(Array(c.id.utf16)) }
+        var drawnEdges = 0
+        for e in flowchart.edges where !clusterIds.contains(Array(e.from.utf16)) && !clusterIds.contains(Array(e.to.utf16)) {
+            drawnEdges += 1
+        }
+        if scene.elements.count != flowchart.nodes.count + drawnEdges {
+            throw finding("scene: \(scene.elements.count) elements for \(flowchart.nodes.count) nodes and \(drawnEdges) edges between nodes", source)
         }
         for op in scene.ops {
             guard case .group(let group) = op else { throw finding("scene: top-level op is not a group", source) }

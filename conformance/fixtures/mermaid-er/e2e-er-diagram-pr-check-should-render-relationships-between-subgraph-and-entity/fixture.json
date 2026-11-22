@@ -2,12 +2,6 @@
   "description": "Two sibling subgraphs (\"customers\" containing CUSTOMER, \"orders\" containing ORDER) plus a relationship drawn from the individual entity CUSTOMER directly to the subgraph id \"orders\", testing that an edge can target a subgraph as a whole rather than only its member entities.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/pr-check/should-render-relationships-between-subgraph-and-entity.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

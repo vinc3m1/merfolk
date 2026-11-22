@@ -7,12 +7,6 @@
   "description": "Sets er.useMaxWidth to false and includes standalone entities with no relationships (DEAD_PARROT, HERMIT) alongside a self-referencing many-to-many SOCIALITE relationship and a RECLUSE-SOCIALITE edge, checking that unconnected entities still render correctly when max-width scaling is disabled.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/pr-check/should-render-entities-that-have-no-relationships-usemaxwidth-false.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

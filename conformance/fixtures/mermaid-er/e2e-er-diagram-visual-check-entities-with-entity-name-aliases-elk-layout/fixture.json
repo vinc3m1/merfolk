@@ -5,12 +5,6 @@
   "description": "Entity name aliases: a bare identifier alias (p[Person]) and a quoted-string alias (c[\"Customer Account\"]) under the elk layout.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/entities-with-entity-name-aliases-elk-layout.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

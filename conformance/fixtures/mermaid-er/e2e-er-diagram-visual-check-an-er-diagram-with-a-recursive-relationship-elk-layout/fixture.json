@@ -5,12 +5,6 @@
   "description": "An entity (CUSTOMER) with a self-referential relationship under the elk layout.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/an-er-diagram-with-a-recursive-relationship-elk-layout.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

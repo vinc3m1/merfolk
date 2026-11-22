@@ -2,12 +2,6 @@
   "description": "Two aliased entities - p[Person] using bracket syntax and c[\"Customer Account\"] using a quoted multi-word bracket alias - connected by a one-to-zero-or-one relationship, verifying entity display-name aliasing works for both single-word and quoted multi-word labels.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/nightly-check/should-render-entities-with-entity-name-aliases.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

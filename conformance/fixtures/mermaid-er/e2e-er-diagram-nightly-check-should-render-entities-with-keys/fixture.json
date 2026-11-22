@@ -9,12 +9,6 @@
   "description": "Primary key (PK) and foreign key (FK) attribute annotations without any accompanying comments, the baseline key-marker test distinct from the sibling \"keys-and-comments\" fixture which adds comment strings to the same keys.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/nightly-check/should-render-entities-with-keys.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

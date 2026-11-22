@@ -5,12 +5,6 @@
   "description": "A three-entity relationship cycle (A→B→C→A) under the elk layout.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/a-cyclical-er-diagram-elk-layout.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

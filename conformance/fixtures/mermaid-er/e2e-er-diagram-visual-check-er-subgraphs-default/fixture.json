@@ -6,12 +6,6 @@
   "description": "Two entities grouped inside a `subgraph` block.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/er-subgraphs-default.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -381,21 +381,15 @@ internal object SceneEr {
      * Whether the self-relationships of entity [i] loop out of its bottom: the flow it is laid out in
      * (its nearest subgraph's own direction, else [direction]) runs across.
      */
-    fun loopsBelow(drawn: Drawn, i: Int, direction: FlowDirection): Boolean {
+    fun loopsBelow(drawn: Drawn, i: Int, direction: FlowDirection, clusterIndex: Map<String, Int>): Boolean {
         val flow = drawn.flow
         var d: FlowDirection? = null
         var p = flow.nodes[i].parent
         var hops = 0
         while (p != null && d == null && hops <= flow.clusters.size) {
-            var next: String? = null
-            for (c in flow.clusters) {
-                if (c.id == p) {
-                    d = c.direction
-                    next = c.parent
-                    break
-                }
-            }
-            p = next
+            val j = clusterIndex[p] ?: break
+            d = flow.clusters[j].direction
+            p = flow.clusters[j].parent
             hops++
         }
         val flowDir = d ?: direction
@@ -430,6 +424,10 @@ internal object SceneEr {
             measured = TestTextMeasurer().measure(req.requests)
         }
         // The room each entity's self-relationships take along its side: a band each.
+        val clusterIndex = HashMap<String, Int>() // lookup only, never iterated
+        for (j in drawn.flow.clusters.indices) clusterIndex[drawn.flow.clusters[j].id] = j
+        val belowOf = BooleanArray(drawn.entities.size)
+        for (i in drawn.entities.indices) belowOf[i] = loopsBelow(drawn, i, model.direction, clusterIndex)
         val loopRoom = DoubleArray(drawn.entities.size)
         val entityAt = HashMap<String, Int>() // lookup only, never iterated
         for (i in drawn.entities.indices) entityAt[drawn.entities[i].name] = i
@@ -438,7 +436,7 @@ internal object SceneEr {
             if (edge.from != edge.to) continue
             val i = entityAt[edge.from] ?: continue
             val at = req.edgeAt[k]
-            val below = loopsBelow(drawn, i, model.direction)
+            val below = belowOf[i]
             var band = if (at < 0) 0.0 else if (below) measured[at].width + 12.0 else measured[at].height + 6.0
             if (band < LOOP_BAND) band = LOOP_BAND
             loopRoom[i] += band
@@ -452,7 +450,7 @@ internal object SceneEr {
                 val at = req.cellAt[req.cellStart[i] + k]
                 cells.add(if (at < 0) null else measured[at])
             }
-            val b = box(e, measured[req.nodeAt[i]], cells, loopRoom[i], loopsBelow(drawn, i, model.direction))
+            val b = box(e, measured[req.nodeAt[i]], cells, loopRoom[i], belowOf[i])
             boxes.add(b)
             shapes.add(LayoutNodeInput(b.width, b.height, Boundary.BOX, 0.0))
         }

@@ -2,12 +2,6 @@
   "description": "Sets an outer diagram direction (direction LR) with a nested subgraph (\"domain\") overriding it with its own direction TB, plus a relationship from a standalone PRODUCT entity to the subgraph itself and an internal CUSTOMER-ORDER relationship, verifying per-subgraph direction overrides layout independently of the parent direction.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/nightly-check/should-render-subgraphs-with-direction-override.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

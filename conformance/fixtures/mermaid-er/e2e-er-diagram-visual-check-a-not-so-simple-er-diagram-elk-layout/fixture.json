@@ -14,12 +14,6 @@
   "description": "Larger 8-entity order/delivery/product model exercising several relationship cardinalities together under the elk layout.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/a-not-so-simple-er-diagram-elk-layout.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

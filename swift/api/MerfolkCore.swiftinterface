@@ -125,11 +125,102 @@ public struct Diagnostic : Swift::Hashable, Swift::Sendable, Swift::CustomString
     get
   }
 }
-@_spi(Preview) public struct ErModel : Swift::Hashable, Swift::Sendable {
-  @_spi(Preview) public var direction: MerfolkCore::FlowDirection? {
+@_spi(Preview) public enum ErCardinality : Swift::String, Swift::Hashable, Swift::Sendable {
+  @_spi(Preview) case zeroOrOne
+  @_spi(Preview) case zeroOrMore
+  @_spi(Preview) case oneOrMore
+  @_spi(Preview) case onlyOne
+  @_spi(Preview) case mdParent
+  @_spi(Preview) public init?(rawValue: Swift::String)
+  @_spi(Preview) public typealias RawValue = Swift::String
+  @_spi(Preview) public var rawValue: Swift::String {
     @_spi(Preview) get
   }
+}
+@_spi(Preview) public struct ErAttribute : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let type: Swift::String
+  @_spi(Preview) public let name: Swift::String
+  @_spi(Preview) public let keys: [Swift::String]
+  @_spi(Preview) public let comment: Swift::String
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::ErAttribute, b: MerfolkCore::ErAttribute) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct ErEntity : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let name: Swift::String
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let alias: Swift::String?
+  @_spi(Preview) public let attributes: [MerfolkCore::ErAttribute]
+  @_spi(Preview) public let classes: [Swift::String]
+  @_spi(Preview) public let styles: [Swift::String]
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public var label: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::ErEntity, b: MerfolkCore::ErEntity) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct ErRelationship : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let entityA: Swift::String
+  @_spi(Preview) public let entityB: Swift::String
+  @_spi(Preview) public let role: Swift::String
+  @_spi(Preview) public let cardA: MerfolkCore::ErCardinality
+  @_spi(Preview) public let cardB: MerfolkCore::ErCardinality
+  @_spi(Preview) public let identifying: Swift::Bool
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::ErRelationship, b: MerfolkCore::ErRelationship) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct ErSubgraph : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let id: Swift::String
+  @_spi(Preview) public let elementId: Swift::String
+  @_spi(Preview) public let title: Swift::String
+  @_spi(Preview) public let members: [Swift::String]
+  @_spi(Preview) public let direction: MerfolkCore::FlowDirection?
+  @_spi(Preview) public let classes: [Swift::String]
+  @_spi(Preview) public let styles: [Swift::String]
+  @_spi(Preview) public let range: MerfolkCore::SourceRange
+  @_spi(Preview) public var description: Swift::String {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public static func == (a: MerfolkCore::ErSubgraph, b: MerfolkCore::ErSubgraph) -> Swift::Bool
+  @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
+  @_spi(Preview) public var hashValue: Swift::Int {
+    @_spi(Preview) get
+  }
+}
+@_spi(Preview) public struct ErModel : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  @_spi(Preview) public let direction: MerfolkCore::FlowDirection
+  @_spi(Preview) public let entities: [MerfolkCore::ErEntity]
+  @_spi(Preview) public let relationships: [MerfolkCore::ErRelationship]
+  @_spi(Preview) public let subgraphs: [MerfolkCore::ErSubgraph]
+  @_spi(Preview) public let classDefs: [MerfolkCore::FlowClassDef]
+  @_spi(Preview) public let accTitle: Swift::String?
+  @_spi(Preview) public let accDescr: Swift::String?
+  @_spi(Preview) public let title: Swift::String?
+  @_spi(Preview) public let themeVariables: [MerfolkCore::ThemeVariable]
   @_spi(Preview) public var isEmpty: Swift::Bool {
+    @_spi(Preview) get
+  }
+  @_spi(Preview) public var description: Swift::String {
     @_spi(Preview) get
   }
   @_spi(Preview) public static func == (a: MerfolkCore::ErModel, b: MerfolkCore::ErModel) -> Swift::Bool
@@ -717,5 +808,6 @@ public struct ParseResult : Swift::Sendable, Swift::CustomStringConvertible {
     @_spi(Preview) get
   }
 }
+@_spi(Preview) extension MerfolkCore::ErCardinality : Swift::RawRepresentable {}
 @_spi(Preview) extension MerfolkCore::FlowDirection : Swift::RawRepresentable {}
 @_spi(Preview) extension MerfolkCore::NodeShape : Swift::RawRepresentable {}

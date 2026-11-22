@@ -170,7 +170,8 @@ extension View {
     }
 
     /// Called on the main thread when a Mermaid view inside this view settles at a new zoom scale or
-    /// scroll position.
+    /// scroll position. Delivered on the next turn of the run loop, after the view update and layout
+    /// that caused it, so the action may change `@State` or published properties.
     public func onMermaidViewportChange(_ action: @escaping @MainActor (MermaidViewport) -> Void) -> some View {
         environment(\.mermaidViewportAction, MermaidViewportAction(action))
     }
@@ -301,6 +302,7 @@ private struct MermaidRepresentable: UIViewRepresentable {
         view.isZoomEnabled = zoom.isEnabled
         view.maximumZoom = zoom.maximumScale
         if let onViewportChange {
+            // MermaidUIView reports on the next turn of the run loop, never inside this update.
             let action = onViewportChange.action
             view.onViewportChange = { viewport in action(viewport) }
         } else {

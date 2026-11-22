@@ -118,7 +118,7 @@ final class DiagramCell: UICollectionViewCell {
         diagram.accessibilityIdentifier = "diagram:\(key)"
         diagram.onTap = { [weak model] event in model?.tapped(.uikit, event) }
         diagram.onViewportChange = { [weak model] viewport in
-            Task { @MainActor in model?.viewportChanged(key, viewport) }
+            model?.viewportChanged(key, viewport)
         }
         diagram.setSource(sample.source)
         setNeedsLayout()

@@ -3,7 +3,7 @@
 #if canImport(UIKit)
 import UIKit
 
-/// Where a diagram is on screen now, reported by ``MermaidUIView/onViewportChange`` when it settles.
+/// Where a diagram is on screen now, reported by ``MermaidUIView/onViewportChange`` after it settles.
 public struct MermaidViewport: Hashable, Sendable, CustomStringConvertible {
     /// View points per diagram point.
     public let scale: CGFloat
@@ -89,6 +89,8 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     var resetsOffset = true
     private var configuring = false
     private var lastReported: MermaidViewport?
+    /// A viewport report is scheduled for the next turn of the main run loop.
+    private var reportScheduled = false
 
     init(owner: MermaidUIView) {
         self.owner = owner
@@ -265,8 +267,16 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
         return MermaidViewport(scale: scrollView.zoomScale, visibleRect: visible.isNull ? .zero : visible, levels: lv)
     }
 
-    /// Tells the owner where the diagram rests, if that changed.
+    /// Tells the owner where the diagram rests, if that changed, on the next turn of the main run
+    /// loop: never from inside layout or a SwiftUI view update. Settles in one turn report once.
     private func settle() {
+        guard let v = viewport, v != lastReported, !reportScheduled else { return }
+        reportScheduled = true
+        Task { @MainActor [weak self] in self?.report() }
+    }
+
+    private func report() {
+        reportScheduled = false
         guard let v = viewport, v != lastReported else { return }
         lastReported = v
         owner.viewportDidSettle(v)

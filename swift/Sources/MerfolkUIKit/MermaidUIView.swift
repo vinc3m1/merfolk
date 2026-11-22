@@ -82,7 +82,9 @@ public final class MermaidUIView: UIView {
     }
 
     /// Called on the main thread when the diagram settles at a new scale or scroll position: after a
-    /// pinch, double-tap, pan or a new diagram.
+    /// pinch, double-tap, pan or a new diagram. It is delivered on the next turn of the main run
+    /// loop, never from inside layout or a SwiftUI view update, so it may change state; several
+    /// settles in one turn report once, with the latest viewport.
     public var onViewportChange: ((MermaidViewport) -> Void)?
 
     /// Where the diagram is now, or nil before one is on screen.

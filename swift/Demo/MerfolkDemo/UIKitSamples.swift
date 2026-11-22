@@ -90,7 +90,7 @@ final class SamplesViewController: UIViewController {
                 Task { @MainActor in self?.model.stateChanged(key, state) }
             }
             diagram.onViewportChange = { [weak self] viewport in
-                Task { @MainActor in self?.model.viewportChanged(key, viewport) }
+                self?.model.viewportChanged(key, viewport)
             }
             model.renderStarted(key)
             diagram.setSource(sample.source)

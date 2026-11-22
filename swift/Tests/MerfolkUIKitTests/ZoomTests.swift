@@ -260,7 +260,8 @@ struct ZoomViewTests {
         let children = try #require(view.accessibilityElements as? [UIAccessibilityElement])
         let child = try #require(children.first { $0.accessibilityIdentifier == "node:C" })
         #expect(abs(child.accessibilityFrameInContainerSpace.width - c.frame.width * 2) < 0.5, "accessibility frames follow the zoom")
-        #expect(viewports.last.map { abs($0.scale - 2) < 0.001 } == true)
+        #expect(viewports.isEmpty, "reported on the next turn of the run loop, not inside the zoom")
+        #expect(await waitUntil { viewports.last.map { abs($0.scale - 2) < 0.001 } == true })
 
         view.resetZoom(animated: false)
         window.layoutIfNeeded()
@@ -306,6 +307,22 @@ struct ZoomViewTests {
         #expect(await waitUntil { view.diagram?.elements.contains { $0.id == "node:zX" } == true })
         window.layoutIfNeeded()
         #expect(view.viewport?.isAtRest == true, "a new diagram starts at rest")
+        window.isHidden = true
+    }
+
+    @Test func viewportReportsAreDeferredAndCoalesced() async throws {
+        let (view, window) = try await ready(Self.wide)
+        var viewports: [MermaidViewport] = []
+        view.onViewportChange = { viewports.append($0) }
+        view.setZoomScale(1.2, animated: false)
+        view.setZoomScale(1.6, animated: false)
+        view.maximumZoom = 2.5
+        view.setZoomScale(2, animated: false)
+        #expect(viewports.isEmpty, "never called from inside the change")
+        #expect(await waitUntil { !viewports.isEmpty })
+        try? await Task.sleep(nanoseconds: 50_000_000)
+        #expect(viewports.count == 1, "one report for one turn: \(viewports)")
+        #expect(abs((viewports.last?.scale ?? 0) - 2) < 0.001, "the latest viewport")
         window.isHidden = true
     }
 

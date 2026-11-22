@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1006",
+      "message": "No such shape: kanbanItem. Shape names should be lowercase.",
+      "range": {
+        "end": 38,
+        "endColumn": 28,
+        "endLine": 3,
+        "start": 16,
+        "startColumn": 6,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1006",
+      "message": "No such shape: kanbanItem. Shape names should be lowercase.",
+      "range": {
+        "end": 38,
+        "endColumn": 28,
+        "endLine": 3,
+        "start": 16,
+        "startColumn": 6,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

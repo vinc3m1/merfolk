@@ -1,0 +1,30 @@
+{
+  "config": {
+    "sectionWidth": 300,
+    "ticketBaseUrl": "https://example.com/browse/#TICKET#"
+  },
+  "diagramType": "kanban",
+  "nodes": [
+    {
+      "id": "a",
+      "isGroup": true,
+      "label": "a",
+      "level": 2
+    },
+    {
+      "id": "b",
+      "isGroup": false,
+      "label": "b",
+      "level": 4,
+      "parentId": "a",
+      "ticket": "MC-1"
+    }
+  ],
+  "sections": [
+    {
+      "id": "a",
+      "label": "a",
+      "level": 2
+    }
+  ]
+}

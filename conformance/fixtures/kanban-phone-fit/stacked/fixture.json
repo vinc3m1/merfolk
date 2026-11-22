@@ -1,0 +1,13 @@
+{
+  "description": "On a phone the columns run down the width, one full-width column after another (stackColumns); at 600 the row fits at readable size and stays; as authored and wide, Mermaid's row.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

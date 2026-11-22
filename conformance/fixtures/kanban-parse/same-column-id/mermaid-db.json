@@ -1,0 +1,61 @@
+{
+  "config": {
+    "sectionWidth": 200,
+    "ticketBaseUrl": ""
+  },
+  "diagramType": "kanban",
+  "nodes": [
+    {
+      "id": "col",
+      "isGroup": true,
+      "label": "One",
+      "level": 2
+    },
+    {
+      "id": "a",
+      "isGroup": false,
+      "label": "a",
+      "level": 4,
+      "parentId": "col"
+    },
+    {
+      "id": "b",
+      "isGroup": false,
+      "label": "b",
+      "level": 4,
+      "parentId": "col"
+    },
+    {
+      "id": "col",
+      "isGroup": true,
+      "label": "Two",
+      "level": 2
+    },
+    {
+      "id": "a",
+      "isGroup": false,
+      "label": "a",
+      "level": 4,
+      "parentId": "col"
+    },
+    {
+      "id": "b",
+      "isGroup": false,
+      "label": "b",
+      "level": 4,
+      "parentId": "col"
+    }
+  ],
+  "sections": [
+    {
+      "id": "col",
+      "label": "One",
+      "level": 2
+    },
+    {
+      "id": "col",
+      "label": "Two",
+      "level": 2
+    }
+  ]
+}

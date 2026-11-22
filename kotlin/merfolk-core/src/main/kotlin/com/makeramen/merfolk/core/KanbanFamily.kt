@@ -1,0 +1,126 @@
+package com.makeramen.merfolk.core
+
+// The kanban board family's entry points: internal. Port changes line by line to KanbanFamily.swift.
+//
+// The lexer is MindmapLexer's kanban mode (MindmapParser.kt), the parser KanbanParser.kt (Mermaid
+// 12.2.0's kanban.jison and kanban database), the model KanbanModel.kt, the layout and scene
+// KanbanScene.kt (Mermaid's kanban renderer and its kanbanSection and kanbanItem shapes). [Families]
+// and [DiagramModel] call only what is below.
+
+internal object KanbanFamily {
+    // Getters, not fields: DiagnosticCode.ALL reads CODES while it initializes, which may be during this
+    // object's own initialization.
+
+    /**
+     * `MF1641`: a node after a card indented less than the first column (Mermaid's database: "Items
+     * without section detected").
+     */
+    val CARD_WITHOUT_COLUMN: DiagnosticCode get() = DiagnosticCode.family("MF1641")
+
+    /** `MF1642`: `::icon(…)` or `:::class` before any node, which is a TypeError in Mermaid's database. */
+    val DECORATION_WITHOUT_NODE: DiagnosticCode get() = DiagnosticCode.family("MF1642")
+
+    const val SUPPORTED: Boolean = true
+
+    /**
+     * The family's own diagnostic codes, in registry order: they join [DiagnosticCode.ALL]. Its range
+     * in conformance/diagnostics.md is MF1640-MF1659, MF2640-MF2659, MF3640-MF3659, MF4640-MF4659.
+     */
+    val CODES: List<DiagnosticCode> get() = listOf(CARD_WITHOUT_COLUMN, DECORATION_WITHOUT_NODE)
+
+    /** The family's settings: the `kanban:` object of the frontmatter `config:` and of directives. */
+    fun configSection(): ConfigSection = KanbanConfigSection()
+
+    /**
+     * Parses [context]'s source, which Mermaid detects as a kanban board. Strict mode accepts and
+     * rejects as Mermaid 12.2.0 does; lenient mode skips bad statements with a warning.
+     */
+    fun parse(context: ParseContext): ParseResult = KanbanParser(context).parse()
+
+    /**
+     * [Merfolk.scene] for [model]. Under [LayoutPolicy.ADAPTIVE], a board whose row of columns does not
+     * fit [viewport] at readable size is folded into rows of columns as wide as the width class allows.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    fun scene(
+        model: KanbanModel,
+        measurer: TextMeasurer,
+        theme: Theme,
+        control: Control,
+        viewport: Viewport,
+        policy: LayoutPolicy,
+        prior: AdaptationDecision?,
+    ): SceneResult = KanbanScene.scene(model, measurer, theme, control, viewport, policy)
+
+    /** [EstimatedSize.of] for [model], before it is fitted to a width: counts only, no text measured. */
+    fun estimate(model: KanbanModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize =
+        KanbanScene.estimate(model, viewport, policy)
+
+    /** The element ids of [model]'s scene, in its element-table order: each column, then its cards. */
+    fun elementIds(model: KanbanModel): List<String> {
+        val ids = ArrayList<String>()
+        for (c in model.columns) {
+            ids.add(c.item.elementId)
+            for (card in c.cards) ids.add(card.elementId)
+        }
+        return ids
+    }
+
+    /** A kanban board has no direction; never called. */
+    @Suppress("UNUSED_PARAMETER")
+    fun withDirection(model: KanbanModel, direction: FlowDirection): KanbanModel = model
+
+    /** [s] on one line, for messages: each line break as a space. */
+    fun oneLine(s: String): String = s.replace('\n', ' ')
+}
+
+/**
+ * The `kanban:` settings merfolk draws with: `sectionWidth` (a column's width) and `ticketBaseUrl` (a
+ * card's ticket link). The others (`padding`, `useMaxWidth`) are reported as ignored.
+ */
+internal class KanbanConfigSection : ConfigSection() {
+    override val key: String get() = "kanban"
+    override val directiveConfigKey: String get() = "kanban"
+
+    var sectionWidth: Double? = null
+    var ticketBaseUrl: String? = null
+
+    override fun clear() {
+        sectionWidth = null
+        ticketBaseUrl = null
+    }
+
+    override fun read(map: ConfigValue, clearOnNull: Boolean, reader: ConfigReader) {
+        for (i in map.keys.indices) {
+            val key = map.keys[i]
+            val v = map.values[i]
+            if (v.kind == ConfigValue.NULL) {
+                if (!clearOnNull) continue
+                when (key) {
+                    "sectionWidth" -> sectionWidth = null
+                    "ticketBaseUrl" -> ticketBaseUrl = null
+                }
+                continue
+            }
+            when (key) {
+                "sectionWidth" -> {
+                    // Mermaid's renderer takes `sectionWidth || 200`; merfolk draws a number from 80 to 2000.
+                    val d = ConfigReader.number(v)
+                    if (d != null && d > 0.0) {
+                        sectionWidth = if (d < 80.0) 80.0 else if (d > 2000.0) 2000.0 else d
+                    } else {
+                        reader.ignored("kanban.$key", map.keyStarts[i], map.keyEnds[i])
+                    }
+                }
+                "ticketBaseUrl" -> {
+                    if (v.kind == ConfigValue.STRING) {
+                        ticketBaseUrl = v.text
+                    } else {
+                        reader.ignored("kanban.$key", map.keyStarts[i], map.keyEnds[i])
+                    }
+                }
+                else -> reader.ignored("kanban.$key", map.keyStarts[i], map.keyEnds[i])
+            }
+        }
+    }
+}

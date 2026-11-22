@@ -202,4 +202,7 @@ public object Adaptations {
 
     /** A quadrant chart drawn as wide as the width class instead of Mermaid's 500 points, its text sizes kept. */
     public const val FIT_CHART: String = "fitChart"
+
+    /** A kanban board's columns folded into rows of as many as fit the width, each as wide as its row allows, instead of Mermaid's one row. */
+    public const val STACK_COLUMNS: String = "stackColumns"
 }

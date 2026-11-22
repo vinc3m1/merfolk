@@ -29,6 +29,7 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-11-22T10:30-08:00 (git graphs: the range `MFx580` to `MFx599`, new `MF1581` and `MF2581` (written `MFx5xx`, `MF1501` and `MF2501` on the branch); Kotlin first, then Swift)
 - **Revised**: 2026-11-22T09:34-08:00 (git graphs: an `MF2008` for a `mainBranchName` or `mainBranchOrder` value says the value is ignored, not the key; a numeric `mainBranchOrder` string, a boolean and an infinite number are now used; no new codes; both languages)
 - **Revised**: 2026-11-22T09:40-08:00 (user journeys and quadrant charts: their sections below, ranges `MFx620` to `MFx639` (journey) and `MFx600` to `MFx619` (quadrant; `MFx5xx` and `MFx6xx` on the branch); new `MF1601` for a point style Mermaid's quadrant database throws on; Kotlin first, then Swift)
+- **Revised**: 2026-11-22T12:55-08:00 (kanban boards: range `MFx640` to `MFx659`, new `MF1641` and `MF1642`; the shape data codes `MF1006`, `MF1007` and `MF2004` for a card's metadata; Kotlin first, then Swift)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Diagnostics.swift`, with the same constants in lower camel case (`NOT_A_FLOWCHART` is `.notAFlowchart`).
 
 ## Severity by mode
@@ -107,6 +108,7 @@ The codes above are shared by every family: a sequence, state, class or ER parse
 | git graph | `MF1580` to `MF1599` | `MF2580` to `MF2599` | `MF3580` to `MF3599` | `MF4580` to `MF4599` |
 | quadrant chart | `MF1600` to `MF1619` | `MF2600` to `MF2619` | `MF3600` to `MF3619` | `MF4600` to `MF4619` |
 | user journey | `MF1620` to `MF1639` | `MF2620` to `MF2639` | `MF3620` to `MF3639` | `MF4620` to `MF4639` |
+| kanban board | `MF1640` to `MF1659` | `MF2640` to `MF2659` | `MF3640` to `MF3659` | `MF4640` to `MF4659` |
 
 The severities by mode follow the shared rows: a family's `MF1xxx` and `MF2001`-like codes are strict-mode errors and lenient warnings, and so on; a family code with other rules says so in its row.
 
@@ -235,3 +237,12 @@ The quadrant parser (`QuadrantLexer.kt`, `QuadrantParser.kt` and the Swift files
 | Code | Constant | Meaning | Range |
 |---|---|---|---|
 | `MF1601` | `QuadrantFamily.INVALID_POINT_STYLE` | A point's or a `classDef`'s style that Mermaid's quadrant database throws on while parsing: `radius` that is not digits, `color` or `stroke-color` that is not a hex colour (`#` optional), `stroke-width` that is not digits and `px`, or any other style name. Messages are Mermaid's: `value for radius x is invalid, please use a valid number`, `style named fill is not supported.`. Lenient mode skips the statement. | the statement |
+
+### Kanban boards
+
+The kanban parser (`KanbanParser.kt`, `KanbanParser.swift`, on Mermaid 12.2.0's `kanban.jison` and its kanban database; the tokens are the mindmap lexer's kanban mode) reports the shared codes for the grammar as the mindmap parser does: `MF1003` for a token the grammar does not allow (`Expected a line break after the shape data, found …`, `Mermaid does not allow a blank line right after 'kanban'`, a header that is not `kanban`), `MF1004` for a character Mermaid's lexer has no rule for (a `@` that starts no `@{`, a `^` in shape data outside quotes), `MF1005` when the input ends inside brackets, a string, an icon or shape data; for a card's shape data the flowchart's codes: `MF1006` for a `shape` that is not all lower case without `_` (`No such shape: kanbanItem. Shape names should be lowercase.`), `MF1007` for YAML js-yaml rejects (and block shape data with nothing in it, whose null Mermaid's database reads), `MF2004` for YAML merfolk's reader does not read and values it cannot write as JavaScript does (`0x10`); `MF2008` for `kanban:` settings merfolk does not use (all but `sectionWidth` and `ticketBaseUrl`) and values it cannot use (a `sectionWidth` that is not a positive number); `MF3002` for nodes past `maxNodes`. Lenient mode skips the line with the problem and goes on.
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF1641` | `KanbanFamily.CARD_WITHOUT_COLUMN` | A node after a card indented less than the first column: Mermaid's database makes such a card one of the last column's, then throws on every node after it (`Items without section detected, found section ("<text>")`). Lenient mode warns once, at the first node after it, and goes on. Message: `'<text>' is indented less than the first column, so Mermaid rejects the nodes after it`. | the node after it |
+| `MF1642` | `KanbanFamily.DECORATION_WITHOUT_NODE` | `::icon(…)` or `:::class` before any node: Mermaid's decorateNode reads the missing last node and throws a TypeError. Lenient mode leaves it out. Message: `An icon needs a node before it` (or `A class …`). | the decoration |

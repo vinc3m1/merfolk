@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF2004",
+      "message": "Shape data with a 'label' that merfolk cannot read is not supported yet",
+      "range": {
+        "end": 32,
+        "endColumn": 22,
+        "endLine": 3,
+        "start": 16,
+        "startColumn": 6,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2004",
+      "message": "Shape data with a 'label' that merfolk cannot read is not supported yet",
+      "range": {
+        "end": 32,
+        "endColumn": 22,
+        "endLine": 3,
+        "start": 16,
+        "startColumn": 6,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

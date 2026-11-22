@@ -1,0 +1,58 @@
+{
+  "config": {
+    "sectionWidth": 200,
+    "ticketBaseUrl": ""
+  },
+  "diagramType": "kanban",
+  "nodes": [
+    {
+      "id": "todo",
+      "isGroup": true,
+      "label": "Todo",
+      "level": 2
+    },
+    {
+      "assigned": "knsv",
+      "id": "a",
+      "isGroup": false,
+      "label": "Write",
+      "level": 4,
+      "parentId": "todo",
+      "priority": "High",
+      "ticket": "MC-2037"
+    },
+    {
+      "id": "b",
+      "isGroup": false,
+      "label": "Two<br>lines",
+      "level": 4,
+      "parentId": "todo",
+      "priority": "Very Low"
+    },
+    {
+      "assigned": "true",
+      "id": "c",
+      "isGroup": false,
+      "label": "Numbers",
+      "level": 4,
+      "parentId": "todo",
+      "priority": 1,
+      "ticket": "12"
+    },
+    {
+      "assigned": "K.Sveidqvist",
+      "id": "d",
+      "isGroup": false,
+      "label": "Block",
+      "level": 4,
+      "parentId": "todo"
+    }
+  ],
+  "sections": [
+    {
+      "id": "todo",
+      "label": "Todo",
+      "level": 2
+    }
+  ]
+}

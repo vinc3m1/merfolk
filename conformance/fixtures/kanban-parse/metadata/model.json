@@ -1,0 +1,162 @@
+{
+  "model": {
+    "columns": [
+      {
+        "cards": [
+          {
+            "assigned": "knsv",
+            "elementId": "card:a",
+            "id": "a",
+            "label": "Write",
+            "level": 4,
+            "priority": "High",
+            "range": {
+              "end": 32,
+              "endColumn": 13,
+              "endLine": 3,
+              "start": 24,
+              "startColumn": 5,
+              "startLine": 3
+            },
+            "ticket": "MC-2037"
+          },
+          {
+            "elementId": "card:b",
+            "id": "b",
+            "label": "Two<br/>lines",
+            "level": 4,
+            "priority": "Very Low",
+            "range": {
+              "end": 92,
+              "endColumn": 6,
+              "endLine": 4,
+              "start": 91,
+              "startColumn": 5,
+              "startLine": 4
+            },
+            "text": "Two\nlines"
+          },
+          {
+            "assigned": "true",
+            "elementId": "card:c",
+            "id": "c",
+            "label": "Numbers",
+            "level": 4,
+            "priority": "1",
+            "range": {
+              "end": 156,
+              "endColumn": 15,
+              "endLine": 6,
+              "start": 146,
+              "startColumn": 5,
+              "startLine": 6
+            },
+            "ticket": "12"
+          },
+          {
+            "assigned": "K.Sveidqvist",
+            "elementId": "card:d",
+            "id": "d",
+            "label": "Block",
+            "level": 4,
+            "range": {
+              "end": 213,
+              "endColumn": 13,
+              "endLine": 7,
+              "start": 205,
+              "startColumn": 5,
+              "startLine": 7
+            }
+          }
+        ],
+        "elementId": "column:todo",
+        "id": "todo",
+        "label": "Todo",
+        "level": 2,
+        "range": {
+          "end": 19,
+          "endColumn": 13,
+          "endLine": 2,
+          "start": 9,
+          "startColumn": 3,
+          "startLine": 2
+        }
+      }
+    ],
+    "type": "kanban"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 7,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 20,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 7,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 87,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 20,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 142,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 87,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 201,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 142,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 271,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 201,
+        "startColumn": 1,
+        "startLine": 7
+      }
+    }
+  ]
+}

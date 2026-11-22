@@ -38,6 +38,7 @@ public final class com/makeramen/merfolk/core/Adaptations {
 	public static final field LEGEND_BELOW Ljava/lang/String;
 	public static final field NARROW_NODES Ljava/lang/String;
 	public static final field PINNED_COLUMN Ljava/lang/String;
+	public static final field STACK_COLUMNS Ljava/lang/String;
 	public static final field STACK_TASKS Ljava/lang/String;
 	public static final field WRAP_LABELS Ljava/lang/String;
 }
@@ -695,6 +696,46 @@ public final class com/makeramen/merfolk/core/JourneyTask {
 	public final fun getScore ()D
 	public final fun getSection ()Ljava/lang/String;
 	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/KanbanColumn {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCards ()Ljava/util/List;
+	public final fun getItem ()Lcom/makeramen/merfolk/core/KanbanItem;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/KanbanItem {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAssigned ()Ljava/lang/String;
+	public final fun getCssClass ()Ljava/lang/String;
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getIcon ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getLevel ()I
+	public final fun getPriority ()Ljava/lang/String;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getSpans ()Ljava/util/List;
+	public final fun getText ()Ljava/lang/String;
+	public final fun getTicket ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/KanbanModel : com/makeramen/merfolk/core/DiagramModel {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColumns ()Ljava/util/List;
+	public fun getDirection ()Lcom/makeramen/merfolk/core/FlowDirection;
+	public final fun getSectionWidth ()D
+	public final fun getThemeVariables ()Ljava/util/List;
+	public final fun getTicketBaseUrl ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun isEmpty ()Z
+	public final fun ticketLink (Lcom/makeramen/merfolk/core/KanbanItem;)Ljava/lang/String;
 	public fun toString ()Ljava/lang/String;
 }
 

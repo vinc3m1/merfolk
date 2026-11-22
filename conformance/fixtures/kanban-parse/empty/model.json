@@ -1,0 +1,20 @@
+{
+  "model": {
+    "columns": [],
+    "type": "kanban"
+  },
+  "statements": [
+    {
+      "complete": false,
+      "kind": "header",
+      "range": {
+        "end": 6,
+        "endColumn": 7,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "lenient": [
+    {
+      "code": "MF2004",
+      "message": "Shape data with a value that is not plain text or a string is not supported yet",
+      "range": {
+        "end": 43,
+        "endColumn": 33,
+        "endLine": 3,
+        "start": 16,
+        "startColumn": 6,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2004",
+      "message": "Shape data with a value over more than one line is not supported yet",
+      "range": {
+        "end": 76,
+        "endColumn": 16,
+        "endLine": 5,
+        "start": 49,
+        "startColumn": 6,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2004",
+      "message": "Shape data with a value that is not plain text or a string is not supported yet",
+      "range": {
+        "end": 43,
+        "endColumn": 33,
+        "endLine": 3,
+        "start": 16,
+        "startColumn": 6,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

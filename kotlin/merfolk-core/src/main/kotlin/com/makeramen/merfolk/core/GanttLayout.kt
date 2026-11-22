@@ -757,6 +757,19 @@ internal object GanttLayout {
         for (e in vertEnds) width = maxOf(width, e + PAD)
         for (t in tickList) t.label?.let { width = maxOf(width, it.left + it.measured.width + PAD) }
         title?.let { width = maxOf(width, it.left + it.measured.width + PAD) }
+        // The bars reach this far, and a milestone's diamond half its diagonal past its date.
+        for (k in 0 until n) {
+            if (tasks[k].vert) continue
+            val s = scale.at(starts[k])
+            val e = scale.at(ends[k])
+            val re = scale.at(if (renderEnds[k].isNaN()) ends[k] else renderEnds[k])
+            val right = if (tasks[k].milestone) {
+                x0 + s + 0.5 * (e - s) - 0.5 * m.barHeight + m.barHeight / 2.0 + 0.8 * m.barHeight * kotlin.math.sqrt(0.5)
+            } else {
+                x0 + s + (re - s)
+            }
+            if (!right.isNaN()) width = maxOf(width, right + PAD)
+        }
         val width0 = width
 
         // The rows: a section's name on a row of its own, then its tasks, in source order.

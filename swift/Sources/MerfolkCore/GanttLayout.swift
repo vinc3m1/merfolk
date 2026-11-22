@@ -834,6 +834,19 @@ enum GanttLayout {
         for e in vertEnds { width = max(width, e + pad) }
         for t in tickList { if let l = t.label { width = max(width, l.left + l.measured.width + pad) } }
         if let title { width = max(width, title.left + title.measured.width + pad) }
+        // The bars reach this far, and a milestone's diamond half its diagonal past its date.
+        for k in 0..<n where !tasks[k].vert {
+            let s = scale.at(starts[k])
+            let e = scale.at(ends[k])
+            let re = scale.at(renderEnds[k].isNaN ? ends[k] : renderEnds[k])
+            let right: Double
+            if tasks[k].milestone {
+                right = x0 + s + 0.5 * (e - s) - 0.5 * m.barHeight + m.barHeight / 2.0 + 0.8 * m.barHeight * (0.5).squareRoot()
+            } else {
+                right = x0 + s + (re - s)
+            }
+            if !right.isNaN { width = max(width, right + pad) }
+        }
         let width0 = width
 
         // The rows: a section's name on a row of its own, then its tasks, in source order.

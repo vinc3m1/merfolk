@@ -44,7 +44,10 @@ internal object Families {
         policy: LayoutPolicy,
         prior: AdaptationDecision?,
     ): SceneResult = when (model) {
-        is FlowchartModel -> flowchartScene(model, measurer, theme, control, viewport, policy, prior)
+        // Flowcharts have no transcript: they draw adaptive.
+        is FlowchartModel -> flowchartScene(
+            model, measurer, theme, control, viewport, if (policy == LayoutPolicy.TRANSCRIPT) LayoutPolicy.ADAPTIVE else policy, prior,
+        )
         is SequenceModel -> SequenceFamily.scene(model, measurer, theme, control, viewport, policy, prior)
         is StateModel -> StateFamily.scene(model, measurer, theme, control, viewport, policy, prior)
         is ClassModel -> ClassFamily.scene(model, measurer, theme, control, viewport, policy, prior)

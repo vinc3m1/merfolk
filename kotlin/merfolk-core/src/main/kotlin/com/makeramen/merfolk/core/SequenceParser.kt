@@ -18,6 +18,7 @@ internal class SequenceParser(private val ctx: ParseContext) {
     private val section = SequenceConfigSection()
     private var config = SequenceConfig.DEFAULT
     private var frontmatterTitle: String? = null
+    private val sourceTheme = ArrayList<ThemeOverride>()
 
     // ---- Mermaid's SequenceDB ----
 
@@ -89,6 +90,7 @@ internal class SequenceParser(private val ctx: ParseContext) {
         if (reader != null) {
             config = section.config()
             frontmatterTitle = reader.title
+            for (v in reader.themeVariables()) sourceTheme.add(ThemeOverride(v.name, v.value, v.range))
         }
         if (!header()) return ctx.result(null)
         statements()
@@ -949,7 +951,7 @@ internal class SequenceParser(private val ctx: ParseContext) {
                 ),
             )
         }
-        return SequenceModel(participants, boxList, list, title, accTitle, accDescr, frontmatterTitle, config)
+        return SequenceModel(participants, boxList, list, title, accTitle, accDescr, frontmatterTitle, config, sourceTheme)
     }
 
     companion object {

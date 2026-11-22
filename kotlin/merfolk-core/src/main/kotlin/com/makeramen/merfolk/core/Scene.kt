@@ -131,6 +131,16 @@ public class SceneElement(
 )
 
 /**
+ * The part of a scene a view pins to the top of what it shows once the scene's own copy has scrolled
+ * out of sight: the ops between [top] and [bottom] (diagram points), drawn again over a band of the
+ * `background` colour that spans the scene's width, moved down by how far the scene has scrolled past
+ * [top] (and sideways with it). The ops are the same as those in [Scene.ops], so the band looks like
+ * the row it repeats.
+ */
+@MerfolkInternal
+public class StickyHeader(public val top: Double, public val bottom: Double, public val ops: List<DrawOp>)
+
+/**
  * Everything a renderer and a view need. Colours are tokens looked up in [light] or [dark], so a
  * scheme switch is a repaint; element styles (`classDef`, `style`, `linkStyle`) are literals, the same
  * in both.
@@ -159,6 +169,11 @@ public class Scene(
      * its host colours, or to leave out when the host ignores the source theme.
      */
     public val sourceTheme: List<ThemeOverride> = emptyList(),
+    /**
+     * A band at the top that a view keeps in sight while the diagram scrolls up (a sequence diagram's
+     * participant row), or null. Layout strategy doc, section 4.4.
+     */
+    public val stickyHeader: StickyHeader? = null,
 ) {
     /** The element at ([x], [y]), within [tolerance] diagram points; see [HitTest]. */
     public fun hitTest(x: Double, y: Double, tolerance: Double): String? = HitTest.hitTest(elements, x, y, tolerance)

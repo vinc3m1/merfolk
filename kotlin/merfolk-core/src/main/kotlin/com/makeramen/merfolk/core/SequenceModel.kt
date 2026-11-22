@@ -77,6 +77,14 @@ public class SequenceParticipant internal constructor(
     public val elementId: String
         get() = "participant:$id"
 
+    override fun equals(other: Any?): Boolean =
+        other is SequenceParticipant && id == other.id && label == other.label && type == other.type && wrap == other.wrap &&
+            links == other.links && box == other.box && createdAt == other.createdAt && destroyedAt == other.destroyedAt &&
+            range == other.range && linkValues == other.linkValues && properties == other.properties &&
+            prevActor == other.prevActor && nextActor == other.nextActor
+
+    override fun hashCode(): Int = (id.hashCode() * 31 + label.hashCode()) * 31 + range.hashCode()
+
     override fun toString(): String = "SequenceParticipant($id, $type)"
 }
 
@@ -106,6 +114,12 @@ public class SequenceBox internal constructor(
     public val participants: List<String>,
     public val range: SourceRange,
 ) {
+    override fun equals(other: Any?): Boolean =
+        other is SequenceBox && name == other.name && fill == other.fill && wrap == other.wrap && participants == other.participants &&
+            range == other.range
+
+    override fun hashCode(): Int = (fill.hashCode() * 31 + participants.hashCode()) * 31 + range.hashCode()
+
     override fun toString(): String = "SequenceBox($name, $fill, $participants)"
 }
 
@@ -154,6 +168,15 @@ public class SequenceEvent internal constructor(
             else -> null
         }
 
+    override fun equals(other: Any?): Boolean =
+        other is SequenceEvent && index == other.index && kind == other.kind && from == other.from && to == other.to &&
+            text == other.text && wrap == other.wrap && activate == other.activate && placement == other.placement &&
+            centralConnection == other.centralConnection && autonumberStart == other.autonumberStart &&
+            autonumberStep == other.autonumberStep && autonumberVisible == other.autonumberVisible && range == other.range &&
+            implicit == other.implicit
+
+    override fun hashCode(): Int = (index * 31 + kind.hashCode()) * 31 + range.hashCode()
+
     override fun toString(): String = "SequenceEvent($index, $kind, $from, $to, $text)"
 }
 
@@ -174,6 +197,8 @@ public class SequenceModel internal constructor(
     /** The frontmatter `title`, for accessibility only (Mermaid's sequence renderer draws the `title` statement). */
     public val frontmatterTitle: String?,
     internal val config: SequenceConfig,
+    /** The source's `themeVariables`, for the scene's palettes and the views. */
+    internal val sourceTheme: List<ThemeOverride> = emptyList(),
 ) : DiagramModel {
     override val direction: FlowDirection?
         get() = null
@@ -188,6 +213,21 @@ public class SequenceModel internal constructor(
         }
         return null
     }
+
+    override fun equals(other: Any?): Boolean {
+        if (other !is SequenceModel) return false
+        if (participants != other.participants || boxes != other.boxes || events != other.events) return false
+        if (title != other.title || accTitle != other.accTitle || accDescr != other.accDescr || frontmatterTitle != other.frontmatterTitle) return false
+        if (config != other.config || sourceTheme.size != other.sourceTheme.size) return false
+        for (i in sourceTheme.indices) {
+            val a = sourceTheme[i]
+            val b = other.sourceTheme[i]
+            if (a.name != b.name || a.value != b.value || a.range != b.range) return false
+        }
+        return true
+    }
+
+    override fun hashCode(): Int = (participants.hashCode() * 31 + events.hashCode()) * 31 + boxes.hashCode()
 
     override fun toString(): String = "SequenceModel(${participants.size} participants, ${events.size} events)"
 }
@@ -316,15 +356,35 @@ internal object SequenceKinds {
 internal sealed class JsValue {
     object Null : JsValue()
 
-    class Bool(val value: Boolean) : JsValue()
+    class Bool(val value: Boolean) : JsValue() {
+        override fun equals(other: Any?): Boolean = other is Bool && value == other.value
 
-    class Num(val value: Double) : JsValue()
+        override fun hashCode(): Int = value.hashCode()
+    }
 
-    class Str(val value: String) : JsValue()
+    class Num(val value: Double) : JsValue() {
+        override fun equals(other: Any?): Boolean = other is Num && value == other.value
 
-    class Arr(val items: List<JsValue>) : JsValue()
+        override fun hashCode(): Int = value.hashCode()
+    }
 
-    class Obj(val value: JsObject) : JsValue()
+    class Str(val value: String) : JsValue() {
+        override fun equals(other: Any?): Boolean = other is Str && value == other.value
+
+        override fun hashCode(): Int = value.hashCode()
+    }
+
+    class Arr(val items: List<JsValue>) : JsValue() {
+        override fun equals(other: Any?): Boolean = other is Arr && items == other.items
+
+        override fun hashCode(): Int = items.hashCode()
+    }
+
+    class Obj(val value: JsObject) : JsValue() {
+        override fun equals(other: Any?): Boolean = other is Obj && value == other.value
+
+        override fun hashCode(): Int = value.hashCode()
+    }
 }
 
 /** A JavaScript object's own properties, in JavaScript's order ([JsValue]). */
@@ -370,6 +430,10 @@ internal class JsObject {
         names.add(key)
         values.add(value)
     }
+
+    override fun equals(other: Any?): Boolean = other is JsObject && names == other.names && values == other.values
+
+    override fun hashCode(): Int = names.hashCode()
 
     fun copy(): JsObject {
         val c = JsObject()

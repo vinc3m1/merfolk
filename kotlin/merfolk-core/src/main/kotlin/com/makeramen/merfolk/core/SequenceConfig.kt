@@ -31,6 +31,18 @@ internal class SequenceConfig(
     val labelBoxWidth: Double = 50.0,
     val labelBoxHeight: Double = 20.0,
 ) {
+    override fun equals(other: Any?): Boolean =
+        other is SequenceConfig && mirrorActors == other.mirrorActors && wrap == other.wrap &&
+            showSequenceNumbers == other.showSequenceNumbers && rightAngles == other.rightAngles &&
+            hideUnusedParticipants == other.hideUnusedParticipants && activationWidth == other.activationWidth &&
+            diagramMarginX == other.diagramMarginX && diagramMarginY == other.diagramMarginY && actorMargin == other.actorMargin &&
+            width == other.width && height == other.height && boxMargin == other.boxMargin && boxTextMargin == other.boxTextMargin &&
+            noteMargin == other.noteMargin && messageMargin == other.messageMargin && messageAlign == other.messageAlign &&
+            noteAlign == other.noteAlign && bottomMarginAdj == other.bottomMarginAdj && wrapPadding == other.wrapPadding &&
+            labelBoxWidth == other.labelBoxWidth && labelBoxHeight == other.labelBoxHeight
+
+    override fun hashCode(): Int = changed().hashCode()
+
     /** The values that are not the defaults, for `model.json`, as (name, value) pairs in a fixed order. */
     fun changed(): List<Pair<String, Any>> {
         val d = DEFAULT
@@ -65,6 +77,18 @@ internal class SequenceConfig(
         diagramMarginY, actorMargin, width, height, boxMargin, boxTextMargin, noteMargin, messageMargin, messageAlign,
         noteAlign, bottomMarginAdj, wrapPadding, labelBoxWidth, labelBoxHeight,
     )
+
+    /**
+     * The phone fit's compact spacing: participants 100 wide (Mermaid's 150) and 20 apart (50), so a
+     * wrapped diagram is about two thirds as wide.
+     */
+    fun compact(): SequenceConfig = SequenceConfig(
+        mirrorActors, wrap, showSequenceNumbers, rightAngles, hideUnusedParticipants, activationWidth, diagramMarginX / 2.0,
+        diagramMarginY, min(actorMargin, 20.0), min(width, 100.0), height, boxMargin, boxTextMargin, noteMargin, messageMargin,
+        messageAlign, noteAlign, bottomMarginAdj, wrapPadding, labelBoxWidth, labelBoxHeight,
+    )
+
+    private fun min(a: Double, b: Double): Double = if (a < b) a else b
 
     companion object {
         val DEFAULT = SequenceConfig()

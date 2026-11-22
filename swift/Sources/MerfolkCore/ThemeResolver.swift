@@ -65,6 +65,7 @@ package struct ResolvedColors: Hashable, Sendable {
         let p = palette(base)
         let derived = SequenceScene.derived(self, dark) + PieScene.derived(self, base) + GanttScene.derived(self)
             + TimelineScene.derived(self, dark) + GitGraphScene.derived(self, dark) + QuadrantScene.derived(self)
+            + RadarScene.derived(self, base)
         var out: [PaletteEntry] = []
         out.reserveCapacity(p.entries.count)
         for entry in p.entries {
@@ -112,6 +113,8 @@ package enum ThemeResolver {
         "useGradient", "dropShadow", "nodeShadow", "noteFontWeight", "archEdgeWidth", "archGroupBorderWidth",
         "pieTitleTextSize", "pieSectionTextSize", "pieLegendTextSize", "pieStrokeWidth", "pieOuterStrokeWidth",
         "pieOpacity", "requirementBorderSize", "tagLabelFontSize", "commitLabelFontSize", "xyChart.plotColorPalette",
+        "radar.axisStrokeWidth", "radar.axisLabelFontSize", "radar.curveOpacity", "radar.curveStrokeWidth", "radar.graticuleOpacity",
+        "radar.graticuleStrokeWidth", "radar.legendBoxSize", "radar.legendFontSize",
     ]
 
     /// Variables the flowchart's styles read with khroma (Mermaid's `flowchart/styles.ts` fades

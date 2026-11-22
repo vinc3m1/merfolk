@@ -1,0 +1,29 @@
+{
+  "classDefs": [],
+  "diagramType": "requirement",
+  "direction": "TB",
+  "elements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "",
+      "name": "empty_entity",
+      "type": ""
+    }
+  ],
+  "relations": [],
+  "requirements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "empty_req",
+      "requirementId": "",
+      "risk": "",
+      "text": "",
+      "type": "Requirement",
+      "verifyMethod": ""
+    }
+  ]
+}

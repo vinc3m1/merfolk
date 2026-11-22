@@ -1,0 +1,17 @@
+{
+  "description": "Two-section kanban board where the second section's title is a single line over 100 characters, verifying the section-title wrapping and height logic for long text.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/kanban/pr-check/3-should-render-a-kanban-with-a-single-wrapping-node.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

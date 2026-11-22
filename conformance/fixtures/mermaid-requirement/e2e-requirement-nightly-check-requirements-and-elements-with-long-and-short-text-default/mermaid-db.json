@@ -1,0 +1,29 @@
+{
+  "classDefs": [],
+  "diagramType": "requirement",
+  "direction": "TB",
+  "elements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "",
+      "name": "test_entity_name_that_is_extra_long",
+      "type": ""
+    }
+  ],
+  "relations": [],
+  "requirements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "test_req",
+      "requirementId": "1",
+      "risk": "High",
+      "text": "the test text that is long and takes up a lot of space.",
+      "type": "Requirement",
+      "verifyMethod": "Test"
+    }
+  ]
+}

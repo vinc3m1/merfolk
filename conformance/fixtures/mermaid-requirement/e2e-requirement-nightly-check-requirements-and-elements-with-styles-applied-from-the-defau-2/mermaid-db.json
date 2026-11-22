@@ -1,0 +1,63 @@
+{
+  "classDefs": [
+    {
+      "id": "blue",
+      "styles": [
+        "stroke:lightblue",
+        "color:blue"
+      ],
+      "textStyles": [
+        "color:blue"
+      ]
+    },
+    {
+      "id": "default",
+      "styles": [
+        "fill:pink"
+      ],
+      "textStyles": []
+    }
+  ],
+  "diagramType": "requirement",
+  "direction": "TB",
+  "elements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "cssStyles": [
+        "fill:pink",
+        "color:green"
+      ],
+      "docRef": "",
+      "name": "test_entity",
+      "type": "simulation"
+    }
+  ],
+  "relations": [
+    {
+      "dst": "test_req",
+      "src": "test_entity",
+      "type": "satisfies"
+    }
+  ],
+  "requirements": [
+    {
+      "classes": [
+        "default",
+        "blue"
+      ],
+      "cssStyles": [
+        "stroke:lightblue",
+        "color:blue",
+        "fill:pink"
+      ],
+      "name": "test_req",
+      "requirementId": "1",
+      "risk": "High",
+      "text": "the test text.",
+      "type": "Requirement",
+      "verifyMethod": "Test"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "config": {
+    "sectionWidth": 200,
+    "ticketBaseUrl": ""
+  },
+  "diagramType": "kanban",
+  "nodes": [
+    {
+      "id": "id2",
+      "isGroup": true,
+      "label": "In progress",
+      "level": 2
+    },
+    {
+      "assigned": "knsv",
+      "id": "docs",
+      "isGroup": false,
+      "label": "Create Blog about the new diagram",
+      "level": 4,
+      "parentId": "id2",
+      "priority": "Very Low",
+      "ticket": "MC-2037"
+    }
+  ],
+  "sections": [
+    {
+      "id": "id2",
+      "label": "In progress",
+      "level": 2
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/requirements-with-quoted-names-containing-spaces-neo-look-neo-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/requirements-with-quoted-names-containing-spaces-neo-look-redux-color-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/requirements-with-quoted-names-containing-spaces-neo-look-redux-dark-color-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/requirements-with-quoted-names-containing-spaces-neo-look-redux-dark-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/requirements-with-quoted-names-containing-spaces-neo-look-redux-theme.mmd (frontmatter removed)"
+  ],
+  "description": "Requirement diagram covering a requirement, element, and relationship all referencing quoted names containing spaces, rendered under the \"neo\" look with the \"neo-dark\" theme.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/requirements-with-quoted-names-containing-spaces-neo-look-neo-dark-theme.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

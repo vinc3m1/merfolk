@@ -1,0 +1,21 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/a-requirement-diagram-with-empty-information-elk-layout.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/a-requirement-diagram-with-empty-information-handdrawn-look.mmd (frontmatter removed)"
+  ],
+  "description": "A requirement and an element that both have empty bodies (no id/text/risk/type fields at all).",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/a-requirement-diagram-with-empty-information-default.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

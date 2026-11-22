@@ -1,0 +1,21 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/requirements-and-elements-with-styles-applied-from-class-statement-elk-layout.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/requirements-and-elements-with-styles-applied-from-class-statement-handdrawn-look.mmd (frontmatter removed)"
+  ],
+  "description": "A requirement and an element styled via classDef + `class` statement (the element gets one class, the requirement gets two).",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/requirements-and-elements-with-styles-applied-from-class-statement-default.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

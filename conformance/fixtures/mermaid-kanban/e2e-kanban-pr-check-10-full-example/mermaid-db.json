@@ -1,0 +1,179 @@
+{
+  "config": {
+    "sectionWidth": 200,
+    "ticketBaseUrl": ""
+  },
+  "diagramType": "kanban",
+  "nodes": [
+    {
+      "id": "id1",
+      "isGroup": true,
+      "label": "Todo",
+      "level": 2
+    },
+    {
+      "id": "docs",
+      "isGroup": true,
+      "label": "Create Documentation",
+      "level": 2
+    },
+    {
+      "id": "docs",
+      "isGroup": true,
+      "label": "Create Blog about the new diagram",
+      "level": 2
+    },
+    {
+      "id": "id7",
+      "isGroup": true,
+      "label": "In progress",
+      "level": 2
+    },
+    {
+      "id": "id6",
+      "isGroup": true,
+      "label": "Create renderer so that it works in all cases. We also add some extra text here for testing purposes. And some more just for the extra flare.",
+      "level": 2
+    },
+    {
+      "id": "id8",
+      "isGroup": true,
+      "label": "Design grammar",
+      "level": 2
+    },
+    {
+      "id": "id9",
+      "isGroup": true,
+      "label": "Ready for deploy",
+      "level": 2
+    },
+    {
+      "id": "id10",
+      "isGroup": true,
+      "label": "Ready for test",
+      "level": 2
+    },
+    {
+      "id": "id11",
+      "isGroup": true,
+      "label": "Done",
+      "level": 2
+    },
+    {
+      "id": "id5",
+      "isGroup": true,
+      "label": "define getData",
+      "level": 2
+    },
+    {
+      "id": "id2",
+      "isGroup": true,
+      "label": "Title of diagram is more than 100 chars when user duplicates diagram with 100 char",
+      "level": 2,
+      "ticket": "MC-2036"
+    },
+    {
+      "id": "id3",
+      "isGroup": true,
+      "label": "Update DB function",
+      "level": 2,
+      "ticket": "MC-2037"
+    },
+    {
+      "id": "id4",
+      "isGroup": true,
+      "label": "Create parsing tests",
+      "level": 2,
+      "ticket": "MC-2038"
+    },
+    {
+      "id": "id66",
+      "isGroup": true,
+      "label": "last item",
+      "level": 2
+    },
+    {
+      "id": "id12",
+      "isGroup": true,
+      "label": "Can't reproduce",
+      "level": 2
+    }
+  ],
+  "sections": [
+    {
+      "id": "id1",
+      "label": "Todo",
+      "level": 2
+    },
+    {
+      "id": "docs",
+      "label": "Create Documentation",
+      "level": 2
+    },
+    {
+      "id": "docs",
+      "label": "Create Blog about the new diagram",
+      "level": 2
+    },
+    {
+      "id": "id7",
+      "label": "In progress",
+      "level": 2
+    },
+    {
+      "id": "id6",
+      "label": "Create renderer so that it works in all cases. We also add some extra text here for testing purposes. And some more just for the extra flare.",
+      "level": 2
+    },
+    {
+      "id": "id8",
+      "label": "Design grammar",
+      "level": 2
+    },
+    {
+      "id": "id9",
+      "label": "Ready for deploy",
+      "level": 2
+    },
+    {
+      "id": "id10",
+      "label": "Ready for test",
+      "level": 2
+    },
+    {
+      "id": "id11",
+      "label": "Done",
+      "level": 2
+    },
+    {
+      "id": "id5",
+      "label": "define getData",
+      "level": 2
+    },
+    {
+      "id": "id2",
+      "label": "Title of diagram is more than 100 chars when user duplicates diagram with 100 char",
+      "level": 2
+    },
+    {
+      "id": "id3",
+      "label": "Update DB function",
+      "level": 2
+    },
+    {
+      "id": "id4",
+      "label": "Create parsing tests",
+      "level": 2
+    },
+    {
+      "id": "id66",
+      "label": "last item",
+      "level": 2
+    },
+    {
+      "id": "id12",
+      "label": "Can't reproduce",
+      "level": 2
+    }
+  ]
+}

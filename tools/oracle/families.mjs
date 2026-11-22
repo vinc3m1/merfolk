@@ -595,6 +595,73 @@ function projectQuadrant(db, diagramType) {
   };
 }
 
+// ---- Kanban ----
+
+/**
+ * The kanban DB: what getData() hands the renderer, node by node: each column (`isGroup`) followed by
+ * the cards whose `parentId` is its id (so a column id given twice lists the cards of both under each),
+ * with `id`, `label` (after sanitizeText, twice), `level` (the indentation), `parentId`, and the card
+ * metadata `ticket`, `priority` (as the YAML gave it: a number stays a number), `assigned` and `icon`.
+ * `sections` are getSections(): the columns as the parser added them, with their own `icon` and
+ * `cssClasses` (getData() leaves both out). `config` is the `kanban:` settings the renderer reads.
+ */
+function projectKanban(db, diagramType) {
+  const data = db.getData();
+  const nodes = data.nodes.map((n) => ({
+    assigned: str(n.assigned),
+    icon: str(n.icon),
+    id: str(n.id),
+    isGroup: bool(n.isGroup),
+    label: str(n.label),
+    level: num(n.level),
+    parentId: str(n.parentId),
+    priority: plain(n.priority),
+    ticket: str(n.ticket),
+  }));
+  const sections = db.getSections().map((s) => ({
+    cssClasses: str(s.cssClasses),
+    icon: str(s.icon),
+    id: str(s.id),
+    label: str(s.label),
+    level: num(s.level),
+  }));
+  const k = data.config?.kanban ?? {};
+  const config = { sectionWidth: plain(k.sectionWidth), ticketBaseUrl: plain(k.ticketBaseUrl) };
+  return { config, diagramType, nodes, sections };
+}
+
+// ---- Requirement diagram ----
+
+/**
+ * The requirement DB: requirements and elements in insertion order (a name given again keeps the
+ * first), each with its fields as written (`requirementId`, `text`, `risk` and `verifyMethod` as the
+ * DB's names, `Low`, `Test`, …; an element's `type` and `docRef`), `classes` (always starting with
+ * `default`) and `cssStyles`; relationships (`type`, `src`, `dst`) in order; the classDefs (getClasses():
+ * `id`, `styles`, `textStyles`); and the direction.
+ */
+function projectRequirement(db, diagramType) {
+  const requirements = [...db.getRequirements().values()].map((r) => ({
+    classes: strList(r.classes),
+    cssStyles: strList(r.cssStyles),
+    name: str(r.name),
+    requirementId: str(r.requirementId),
+    risk: str(r.risk),
+    text: str(r.text),
+    type: str(r.type),
+    verifyMethod: str(r.verifyMethod),
+  }));
+  const elements = [...db.getElements().values()].map((e) => ({
+    classes: strList(e.classes),
+    cssStyles: strList(e.cssStyles),
+    docRef: str(e.docRef),
+    name: str(e.name),
+    type: str(e.type),
+  }));
+  const relations = db.getRelationships().map((r) => ({ dst: str(r.dst), src: str(r.src), type: str(r.type) }));
+  const classDefs = [...db.getClasses().values()].map((c) => ({ id: str(c.id), styles: strList(c.styles), textStyles: strList(c.textStyles) }));
+  return { ...common(db), classDefs, diagramType, direction: str(db.getDirection()), elements, relations, requirements };
+}
+
 const keep = (extra) => ['diagramType', ...extra];
 
 export const FAMILIES = {
@@ -696,6 +763,23 @@ export const FAMILIES = {
     compact: (p) =>
       strip(p, keep(['points', 'quadrants', 'xAxisLeft', 'xAxisRight', 'yAxisBottom', 'yAxisTop', 'text', 'x', 'y', 'name'])),
     specs: ['packages/mermaid/src/diagrams/quadrant-chart'],
+  },
+  kanban: {
+    diagramTypes: ['kanban'],
+    detectorIds: ['kanban'],
+    project: projectKanban,
+    // Every node keeps its id, label, level and isGroup; the settings stay.
+    compact: (p) => strip(p, keep(['nodes', 'sections', 'config', 'id', 'label', 'level', 'isGroup'])),
+    specs: ['packages/mermaid/src/diagrams/kanban'],
+  },
+  requirement: {
+    diagramTypes: ['requirement'],
+    detectorIds: ['requirement'],
+    project: projectRequirement,
+    // Every requirement and element keeps all of its fields; a relationship its three.
+    compact: (p) =>
+      strip(p, keep(['requirements', 'elements', 'relations', 'classDefs', 'direction', 'name', 'type', 'requirementId', 'text', 'risk', 'verifyMethod', 'docRef', 'classes', 'src', 'dst', 'id', 'styles', 'textStyles'])),
+    specs: ['packages/mermaid/src/diagrams/requirement'],
   },
 };
 

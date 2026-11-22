@@ -1,0 +1,141 @@
+{
+  "classDefs": [],
+  "diagramType": "requirement",
+  "direction": "TB",
+  "elements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "",
+      "name": "test_entity",
+      "type": "simulation"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "reqs/test_entity",
+      "name": "test_entity2",
+      "type": "word doc"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "github.com/all_the_tests",
+      "name": "test_entity3",
+      "type": "test suite"
+    }
+  ],
+  "relations": [
+    {
+      "dst": "test_req2",
+      "src": "test_entity",
+      "type": "satisfies"
+    },
+    {
+      "dst": "test_req2",
+      "src": "test_req",
+      "type": "traces"
+    },
+    {
+      "dst": "test_req3",
+      "src": "test_req",
+      "type": "contains"
+    },
+    {
+      "dst": "test_req4",
+      "src": "test_req3",
+      "type": "contains"
+    },
+    {
+      "dst": "test_req5",
+      "src": "test_req4",
+      "type": "derives"
+    },
+    {
+      "dst": "test_req6",
+      "src": "test_req5",
+      "type": "refines"
+    },
+    {
+      "dst": "test_req5",
+      "src": "test_entity3",
+      "type": "verifies"
+    },
+    {
+      "dst": "test_req",
+      "src": "test_entity2",
+      "type": "copies"
+    }
+  ],
+  "requirements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "test_req",
+      "requirementId": "1",
+      "risk": "High",
+      "text": "the test text.",
+      "type": "Requirement",
+      "verifyMethod": "Test"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "test_req2",
+      "requirementId": "1.1",
+      "risk": "Low",
+      "text": "the second test text.",
+      "type": "Functional Requirement",
+      "verifyMethod": "Inspection"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "test_req3",
+      "requirementId": "1.2",
+      "risk": "Medium",
+      "text": "the third test text.",
+      "type": "Performance Requirement",
+      "verifyMethod": "Demonstration"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "test_req4",
+      "requirementId": "1.2.1",
+      "risk": "Medium",
+      "text": "the fourth test text.",
+      "type": "Interface Requirement",
+      "verifyMethod": "Analysis"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "test_req5",
+      "requirementId": "1.2.2",
+      "risk": "Medium",
+      "text": "the fifth test text.",
+      "type": "Physical Requirement",
+      "verifyMethod": "Analysis"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "test_req6",
+      "requirementId": "1.2.3",
+      "risk": "Medium",
+      "text": "the sixth test text.",
+      "type": "Design Constraint",
+      "verifyMethod": "Analysis"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "config": {
+    "sectionWidth": 200,
+    "ticketBaseUrl": ""
+  },
+  "diagramType": "kanban",
+  "nodes": [
+    {
+      "id": "id2",
+      "isGroup": true,
+      "label": "In progress",
+      "level": 2
+    },
+    {
+      "id": "vh",
+      "isGroup": true,
+      "label": "Very High",
+      "level": 2
+    },
+    {
+      "id": "h",
+      "isGroup": true,
+      "label": "High",
+      "level": 2
+    },
+    {
+      "id": "m",
+      "isGroup": true,
+      "label": "Default priority",
+      "level": 2
+    },
+    {
+      "id": "l",
+      "isGroup": true,
+      "label": "Low",
+      "level": 2
+    },
+    {
+      "id": "vl",
+      "isGroup": true,
+      "label": "Very Low",
+      "level": 2
+    }
+  ],
+  "sections": [
+    {
+      "id": "id2",
+      "label": "In progress",
+      "level": 2
+    },
+    {
+      "id": "vh",
+      "label": "Very High",
+      "level": 2
+    },
+    {
+      "id": "h",
+      "label": "High",
+      "level": 2
+    },
+    {
+      "id": "m",
+      "label": "Default priority",
+      "level": 2
+    },
+    {
+      "id": "l",
+      "label": "Low",
+      "level": 2
+    },
+    {
+      "id": "vl",
+      "label": "Very Low",
+      "level": 2
+    }
+  ]
+}

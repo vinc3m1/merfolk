@@ -1,0 +1,18 @@
+{
+  "description": "Requirement diagram demo page example, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "reject",
+  "mermaidError": "Lexical error on line 70. Unrecognized text.",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 demos/requirements.html block 1",
+  "stages": [
+    "mermaidDb"
+  ]
+}

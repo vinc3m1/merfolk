@@ -1,0 +1,17 @@
+{
+  "description": "Large \"kitchen sink\" kanban fixture combining many items in one diagram: a long wrapping text label, and the assigned/ticket/priority metadata keys (@{...}) in various combinations across several items.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/kanban/pr-check/10-full-example.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

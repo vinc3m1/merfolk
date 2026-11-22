@@ -1,0 +1,35 @@
+{
+  "classDefs": [],
+  "diagramType": "requirement",
+  "direction": "TB",
+  "elements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "docRef": "docs/test_harness.md",
+      "name": "test harness component",
+      "type": "test suite"
+    }
+  ],
+  "relations": [
+    {
+      "dst": "system performance requirement",
+      "src": "test harness component",
+      "type": "verifies"
+    }
+  ],
+  "requirements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "system performance requirement",
+      "requirementId": "1",
+      "risk": "Medium",
+      "text": "the system shall meet performance targets.",
+      "type": "Requirement",
+      "verifyMethod": "Test"
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "classDefs": [
+    {
+      "id": "bold",
+      "styles": [
+        "font-weight:bold"
+      ],
+      "textStyles": []
+    },
+    {
+      "id": "blue",
+      "styles": [
+        "stroke:lightblue",
+        "color:#0000ff"
+      ],
+      "textStyles": [
+        "color:#0000ff"
+      ]
+    },
+    {
+      "id": "default",
+      "styles": [
+        "fill:pink"
+      ],
+      "textStyles": []
+    }
+  ],
+  "diagramType": "requirement",
+  "direction": "TB",
+  "elements": [
+    {
+      "classes": [
+        "default",
+        "bold"
+      ],
+      "cssStyles": [
+        "font-weight:bold",
+        "fill:pink"
+      ],
+      "docRef": "UX_LOGIN",
+      "name": "ui_form",
+      "type": "login_form"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "cssStyles": [
+        "fill:pink",
+        "color:green",
+        "stroke:#16a34a"
+      ],
+      "docRef": "AUTH_SVC",
+      "name": "auth_service",
+      "type": "backend_service"
+    }
+  ],
+  "relations": [
+    {
+      "dst": "req_login",
+      "src": "ui_form",
+      "type": "satisfies"
+    },
+    {
+      "dst": "req_login",
+      "src": "auth_service",
+      "type": "traces"
+    }
+  ],
+  "requirements": [
+    {
+      "classes": [
+        "default",
+        "blue"
+      ],
+      "cssStyles": [
+        "stroke:lightblue",
+        "color:#0000ff",
+        "fill:pink"
+      ],
+      "name": "req_login",
+      "requirementId": "REQ_LOGIN_001",
+      "risk": "Medium",
+      "text": "The user can sign in with a registered account and see a useful validation error.",
+      "type": "Functional Requirement",
+      "verifyMethod": "Test"
+    }
+  ]
+}

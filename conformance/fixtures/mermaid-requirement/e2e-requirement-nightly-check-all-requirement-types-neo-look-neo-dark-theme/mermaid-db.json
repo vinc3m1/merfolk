@@ -1,0 +1,75 @@
+{
+  "classDefs": [],
+  "diagramType": "requirement",
+  "direction": "TB",
+  "elements": [],
+  "relations": [],
+  "requirements": [
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "req1",
+      "requirementId": "1",
+      "risk": "Low",
+      "text": "basic requirement.",
+      "type": "Requirement",
+      "verifyMethod": "Analysis"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "req2",
+      "requirementId": "2",
+      "risk": "Medium",
+      "text": "functional requirement.",
+      "type": "Functional Requirement",
+      "verifyMethod": "Demonstration"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "req3",
+      "requirementId": "3",
+      "risk": "High",
+      "text": "interface requirement.",
+      "type": "Interface Requirement",
+      "verifyMethod": "Inspection"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "req4",
+      "requirementId": "4",
+      "risk": "Medium",
+      "text": "performance requirement.",
+      "type": "Performance Requirement",
+      "verifyMethod": "Test"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "req5",
+      "requirementId": "5",
+      "risk": "Low",
+      "text": "physical requirement.",
+      "type": "Physical Requirement",
+      "verifyMethod": "Analysis"
+    },
+    {
+      "classes": [
+        "default"
+      ],
+      "name": "req6",
+      "requirementId": "6",
+      "risk": "High",
+      "text": "design constraint.",
+      "type": "Design Constraint",
+      "verifyMethod": "Test"
+    }
+  ]
+}

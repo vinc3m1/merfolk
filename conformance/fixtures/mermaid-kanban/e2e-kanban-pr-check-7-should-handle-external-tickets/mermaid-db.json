@@ -1,0 +1,56 @@
+{
+  "config": {
+    "sectionWidth": 200,
+    "ticketBaseUrl": ""
+  },
+  "diagramType": "kanban",
+  "nodes": [
+    {
+      "id": "id1",
+      "isGroup": true,
+      "label": "Todo",
+      "level": 2
+    },
+    {
+      "id": "docs",
+      "isGroup": true,
+      "label": "Create Documentation",
+      "level": 2
+    },
+    {
+      "id": "id2",
+      "isGroup": true,
+      "label": "In progress",
+      "level": 2
+    },
+    {
+      "id": "docs",
+      "isGroup": true,
+      "label": "Create Blog about the new diagram",
+      "level": 2,
+      "ticket": "MC-2037"
+    }
+  ],
+  "sections": [
+    {
+      "id": "id1",
+      "label": "Todo",
+      "level": 2
+    },
+    {
+      "id": "docs",
+      "label": "Create Documentation",
+      "level": 2
+    },
+    {
+      "id": "id2",
+      "label": "In progress",
+      "level": 2
+    },
+    {
+      "id": "docs",
+      "label": "Create Blog about the new diagram",
+      "level": 2
+    }
+  ]
+}

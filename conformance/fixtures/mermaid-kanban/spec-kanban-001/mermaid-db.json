@@ -1,0 +1,22 @@
+{
+  "config": {
+    "sectionWidth": 200,
+    "ticketBaseUrl": ""
+  },
+  "diagramType": "kanban",
+  "nodes": [
+    {
+      "id": "root",
+      "isGroup": true,
+      "label": "root",
+      "level": 4
+    }
+  ],
+  "sections": [
+    {
+      "id": "root",
+      "label": "root",
+      "level": 4
+    }
+  ]
+}

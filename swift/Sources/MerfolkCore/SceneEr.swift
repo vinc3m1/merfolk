@@ -6,7 +6,8 @@
 //   keys and comment, each as wide as its widest cell plus `er.diagramPadding` (20); the keys and
 //   comment columns only when some row has one; spare header width shared between the columns.
 //   Rows and the header are their text plus `er.entityPadding` (15) high. A box without attributes is
-//   its name padded 20 across and 30 down, at least `er.minEntityWidth` (100) wide. The colours are the
+//   its name (wrapped at the node label width, 120, as drawRect's label wraps at
+//   `flowchart.wrappingWidth`) padded 20 across and 30 down, at least `er.minEntityWidth` (100) wide. The colours are the
 //   redux-color theme's for entities: each entity takes the palette slot of its index (Mermaid's
 //   `data-color-id`), its outline `borderColorArray[i]` and its fill `bkgColorArray[i]`. Subgraphs
 //   take no slot (Mermaid's ER styles: `clusterBkg` fill, `nodeBorder` outline under neo), and
@@ -309,7 +310,11 @@ enum SceneEr {
             let size = style.fontSize ?? m.fontSize
             let weight = style.fontWeight ?? SceneBuilder.labelWeight
             nodeAt[i] = requests.count
-            requests.append(request(display(e.label, !e.attributes.isEmpty), size, .infinity, weight))
+            // erBox draws a name without attributes with drawRect's label, which wraps at
+            // `flowchart.wrappingWidth` (120 in 12.2.0); a header over attributes gets its own width
+            // plus 100, so it never wraps.
+            let nameWrap = e.attributes.isEmpty ? m.nodeLabelMaxWidth : Double.infinity
+            requests.append(request(display(e.label, !e.attributes.isEmpty), size, nameWrap, weight))
             cellStart[i] = cells.count
             for a in e.attributes {
                 let texts = [display(a.type, true), display(a.name, true), display(a.keys.joined(separator: ","), true), display(a.comment, true)]

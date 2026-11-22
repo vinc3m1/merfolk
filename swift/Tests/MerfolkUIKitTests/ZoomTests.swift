@@ -299,13 +299,15 @@ struct ZoomViewTests {
     @Test func highZoomDrawsTheVisiblePartSharp() async throws {
         let (view, window) = try await ready(Self.wide)
         let d = try #require(view.diagram)
-        view.setZoomScale(4, animated: false)
+        view.setZoomScale(10, animated: false)
         view.displayNow()
+        let z = view.zoomScale
+        #expect(abs(z - 3) < 0.001, "clamped to the default largest zoom")
         let screen = window.screen.scale
         let pixels = d.width * view.backingScale * d.height * view.backingScale
         #expect(pixels <= DiagramViewport.maxBackingPixels + 1, "the zoomed view stays in its pixel budget")
-        if d.width * 4 * screen * d.height * 4 * screen > DiagramViewport.maxBackingPixels {
-            #expect(view.backingScale < 4 * screen)
+        if d.width * z * screen * d.height * z * screen > DiagramViewport.maxBackingPixels {
+            #expect(view.backingScale < z * screen)
             #expect(view.showsDetail, "the detail view draws what is on screen at full resolution")
         }
         view.resetZoom(animated: false)
@@ -332,6 +334,20 @@ struct ZoomViewTests {
         #expect(await waitUntil { view.diagram?.elements.contains { $0.id == "node:zX" } == true })
         window.layoutIfNeeded()
         #expect(view.viewport?.isAtRest == true, "a new diagram starts at rest")
+        window.isHidden = true
+    }
+
+    @Test func aRightToLeftChartOpensAtItsRightEnd() async throws {
+        let rl = Self.wide.replacingOccurrences(of: "flowchart LR", with: "flowchart RL")
+        let (view, window) = try await ready(rl)
+        let d = try #require(view.diagram)
+        let v = try #require(view.viewport)
+        #expect(abs(v.visibleRect.maxX - d.width) < 0.5, "the first node is at the right end, and so is the view")
+        #expect(view.accessibilityPerformEscape() == false, "the initial fit is rest for the escape gesture")
+        // Panned to the left end and escaped: back to the right end.
+        try scroll(view).setContentOffset(.zero, animated: false)
+        #expect(view.accessibilityPerformEscape())
+        #expect(abs((view.viewport?.visibleRect.maxX ?? 0) - d.width) < 0.5)
         window.isHidden = true
     }
 
@@ -370,7 +386,10 @@ struct ZoomViewTests {
 
     @Test func zoomCanBeTurnedOff() async throws {
         let (view, window) = try await ready(Self.wide)
+        #expect(view.maximumZoom == 3, "the default, as on Android")
+        view.setZoomScale(2, animated: false)
         view.isZoomEnabled = false
+        #expect(abs(view.zoomScale - 11.0 / 14.0) < 0.001, "turning zoom off returns to the initial fit")
         view.setZoomScale(3, animated: false)
         #expect(abs(view.zoomScale - 11.0 / 14.0) < 0.001)
         // Still pans sideways.

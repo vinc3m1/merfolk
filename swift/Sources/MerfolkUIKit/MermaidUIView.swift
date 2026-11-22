@@ -20,12 +20,13 @@ import UIKit
 /// Type change measures and lays out again.
 ///
 /// Pan and zoom: the diagram sits in a scroll view inside this view. A diagram wider than the view
-/// at its rest scale pans sideways, with deceleration; pinch zooms (from the whole diagram in view up
-/// to ``maximumZoom``) and double-tap steps through fit, readable and a close-up. A drag the inner
-/// scroll view cannot scroll, such as a vertical drag while the diagram fits the view's height,
-/// goes to an enclosing scroll view, so the view sits in a list with no gesture fights. Zoom and pan
-/// are view transforms: they never measure, lay out or rebuild the scene. Taps and VoiceOver follow
-/// the transform.
+/// at its rest scale pans sideways, with deceleration, and opens centred on its first element;
+/// pinch zooms (from the whole diagram in view up to ``maximumZoom``) and double-tap steps through
+/// fit, readable and a close-up. A vertical drag the diagram cannot follow (always at the rest
+/// scale, and at the top or bottom edge of a zoomed diagram) goes to an enclosing scroll view, so
+/// the view sits in a list with no gesture fights. Zoom and pan are view transforms: they never
+/// measure, lay out or rebuild the scene. Taps and VoiceOver follow the transform. The rules are
+/// shared with the Android views: `docs/design/2026-11-21-pan-and-zoom.md`.
 @MainActor
 public final class MermaidUIView: UIView {
     /// The look. Changing `font` or `fontSize` re-renders; anything else repaints.
@@ -57,7 +58,7 @@ public final class MermaidUIView: UIView {
     public var fit: MermaidFit = .readable {
         didSet {
             guard fit != oldValue else { return }
-            zoom.followsRest = true
+            zoom.isUserTransformed = false
             zoomOptionsChanged()
         }
     }
@@ -70,14 +71,19 @@ public final class MermaidUIView: UIView {
         didSet { if minimumTextSize != oldValue { zoomOptionsChanged() } }
     }
 
-    /// Pinch and double-tap zoom. Panning a diagram wider than the view works either way. Default true.
+    /// Pinch and double-tap zoom. Panning a diagram wider than the
+    /// view works either way. Turning it off returns to the initial fit. Default true.
     public var isZoomEnabled = true {
-        didSet { if isZoomEnabled != oldValue { zoomOptionsChanged() } }
+        didSet {
+            guard isZoomEnabled != oldValue else { return }
+            if !isZoomEnabled { zoom.isUserTransformed = false }
+            zoomOptionsChanged()
+        }
     }
 
-    /// The largest pinch zoom, in view points per diagram point (1 is the diagram's natural size).
-    /// Default 4.
-    public var maximumZoom: CGFloat = 4 {
+    /// The largest pinch or double-tap zoom, in view points per diagram point (1 is the diagram's
+    /// natural size). Default 3, as on Android.
+    public var maximumZoom: CGFloat = MermaidZoomLevels.defaultMaximumZoom {
         didSet { if maximumZoom != oldValue { zoomOptionsChanged() } }
     }
 
@@ -191,10 +197,7 @@ public final class MermaidUIView: UIView {
     /// with the last good diagram on screen (section 7). Call it with the whole text so far each time.
     public func setSource(_ source: String, isComplete: Bool = true) {
         // Text that does not continue the last (not a stream growing) is a new diagram: start at rest.
-        if !source.utf16.starts(with: self.source.utf16) {
-            zoom.followsRest = true
-            zoom.resetsOffset = true
-        }
+        if !source.utf16.starts(with: self.source.utf16) { zoom.isUserTransformed = false }
         self.source = source
         self.isComplete = isComplete
         guard let next = stream.update(source, isComplete: isComplete) else { return }
@@ -215,7 +218,9 @@ public final class MermaidUIView: UIView {
         zoom.setZoom(scale, animated: animated)
     }
 
-    /// Back to the rest scale (``fit``), scrolled to the diagram's top leading corner.
+    /// Back to the initial fit: the rest scale (``fit``), centred on the diagram's first element in
+    /// reading order, clamped (so a left-to-right chart shows its left end, a right-to-left one its
+    /// right end).
     public func resetZoom(animated: Bool) {
         zoom.reset(animated: animated)
     }
@@ -548,12 +553,10 @@ public final class MermaidUIView: UIView {
         return true
     }
 
-    /// The VoiceOver escape gesture (two-finger scrub) returns a zoomed or scrolled diagram to rest;
-    /// at rest it does nothing, so the escape reaches the screen.
+    /// The VoiceOver escape gesture (two-finger scrub) returns a zoomed or scrolled diagram to its
+    /// initial fit; there it does nothing, so the escape reaches the screen.
     public override func accessibilityPerformEscape() -> Bool {
-        guard let v = viewport else { return false }
-        let atStart = v.visibleRect.minX <= 0.5 && v.visibleRect.minY <= 0.5
-        guard !v.isAtRest || !atStart else { return false }
+        guard viewport != nil, !zoom.isAtInitialPlacement else { return false }
         resetZoom(animated: false)
         UIAccessibility.post(notification: .layoutChanged, argument: nil)
         return true

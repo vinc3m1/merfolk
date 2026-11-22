@@ -102,10 +102,10 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     private(set) var shown: MermaidDiagram?
     private(set) var levels: MermaidZoomLevels?
 
-    /// True while the scale follows ``MermaidZoomLevels/rest`` (no pinch or double-tap away from it).
-    var followsRest = true
-    /// True when the next set-up scrolls to the diagram's top leading corner.
-    var resetsOffset = true
+    /// True once a gesture or an action moved the diagram. Until then every set-up re-places the
+    /// initial fit: the rest scale, centred on the first element. After it, the zoom and scroll
+    /// position are kept, clamped. A new source, a new fit and ``reset(animated:)`` clear it.
+    var isUserTransformed = false
     private var configuring = false
     private var lastReported: MermaidViewport?
     /// A viewport report is scheduled for the next turn of the main run loop.
@@ -147,8 +147,8 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
 
     // MARK: Set-up
 
-    /// Sets the views up for the owner's diagram, bounds and zoom options. Keeps a pinch or
-    /// double-tap zoom (clamped to the new range) and the scroll position (clamped).
+    /// Sets the views up for the owner's diagram, bounds and zoom options. Before the first gesture,
+    /// the initial fit; after it, the zoom (clamped to the new range) and the scroll position (clamped).
     func update() {
         scrollView.frame = owner.bounds
         let bounds = owner.bounds.size
@@ -170,9 +170,8 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
         )
         let minZ = zoomEnabled ? lv.minimum : lv.rest
         let maxZ = zoomEnabled ? lv.maximum : lv.rest
-        if !zoomEnabled { followsRest = true }
         let current = scrollView.zoomScale
-        let target = followsRest ? lv.rest : min(max(current, minZ), maxZ)
+        let target = isUserTransformed && zoomEnabled ? min(max(current, minZ), maxZ) : lv.rest
         let size = d.size
         let isNew = shown !== d
         let firstShow = shown == nil
@@ -193,12 +192,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
         scrollView.maximumZoomScale = maxZ
         if scrollView.zoomScale != target { scrollView.zoomScale = target }
         centre()
-        if resetsOffset {
-            scrollView.contentOffset = CGPoint(x: -scrollView.contentInset.left, y: -scrollView.contentInset.top)
-            resetsOffset = false
-        } else {
-            scrollView.contentOffset = clamped(scrollView.contentOffset)
-        }
+        scrollView.contentOffset = isUserTransformed ? clamped(scrollView.contentOffset) : initialOffset
         configuring = false
         updateBacking()
         if firstShow && owner.window != nil && (scrollView.canScrollHorizontally || scrollView.canScrollVertically) {
@@ -214,12 +208,28 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     }
 
     private func clamped(_ offset: CGPoint) -> CGPoint {
-        let inset = scrollView.contentInset
-        let size = scrollView.contentSize
-        let b = scrollView.bounds.size
-        let maxX = max(-inset.left, size.width + inset.right - b.width)
-        let maxY = max(-inset.top, size.height + inset.bottom - b.height)
-        return CGPoint(x: min(max(offset.x, -inset.left), maxX), y: min(max(offset.y, -inset.top), maxY))
+        DiagramFit.clampedOffset(offset, content: scrollView.contentSize, insets: scrollView.contentInset, in: scrollView.bounds.size)
+    }
+
+    /// The diagram point the initial fit centres on: the centre of the first element in reading order.
+    private var anchor: CGPoint {
+        guard let first = shown?.elements.first else { return .zero }
+        return CGPoint(x: first.frame.midX, y: first.frame.midY)
+    }
+
+    /// The scroll position of the initial fit at the current zoom.
+    private var initialOffset: CGPoint {
+        DiagramFit.initialOffset(
+            anchor: anchor, scale: scrollView.zoomScale, content: scrollView.contentSize, insets: scrollView.contentInset, in: scrollView.bounds.size
+        )
+    }
+
+    /// True at the initial fit: the rest scale, centred on the first element (within half a point).
+    var isAtInitialPlacement: Bool {
+        guard let lv = levels else { return true }
+        let o = scrollView.contentOffset
+        let i = initialOffset
+        return abs(scrollView.zoomScale - lv.rest) <= lv.rest * (MermaidZoomLevels.sameScale - 1) && abs(o.x - i.x) <= 0.5 && abs(o.y - i.y) <= 0.5
     }
 
     /// Rasterises the zoomed view at the zoom scale, within the pixel budget, and shows the detail
@@ -303,26 +313,26 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
 
     // MARK: Zooming and scrolling
 
-    /// Zooms to `scale` (clamped to the pinch range) about the view's centre.
-    func setZoom(_ scale: CGFloat, animated: Bool) {
-        guard let lv = levels else { return }
+    /// Zooms to `scale` (clamped to the pinch range) about the view's centre. True when it zoomed.
+    @discardableResult
+    func setZoom(_ scale: CGFloat, animated: Bool) -> Bool {
+        guard levels != nil else { return false }
         let target = min(max(scale, scrollView.minimumZoomScale), scrollView.maximumZoomScale)
-        followsRest = abs(target - lv.rest) <= lv.rest * (MermaidZoomLevels.sameScale - 1)
+        guard abs(target - scrollView.zoomScale) > 0.0001 else { return false }
+        isUserTransformed = true
         let centre = CGPoint(x: owner.bounds.midX, y: owner.bounds.midY)
         zoom(to: target, keeping: owner.convert(centre, to: contentView), at: centre, animated: animated)
+        return true
     }
 
-    /// Back to the rest scale, scrolled to the top leading corner.
+    /// Back to the initial fit: the rest scale, centred on the first element.
     func reset(animated: Bool) {
-        followsRest = true
-        guard let lv = levels else {
-            resetsOffset = true
-            return
-        }
+        isUserTransformed = false
+        guard let lv = levels else { return }
         if animated {
-            zoom(to: lv.rest, keeping: .zero, at: .zero, animated: true)
+            let centre = CGPoint(x: owner.bounds.midX, y: owner.bounds.midY)
+            zoom(to: lv.rest, keeping: anchor, at: centre, animated: true)
         } else {
-            resetsOffset = true
             update()
         }
     }
@@ -345,6 +355,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
         guard shown != nil else { return false }
         let target = contentView.convert(rect, to: scrollView)
         if scrollView.bounds.contains(target) { return false }
+        isUserTransformed = true
         let before = scrollView.contentOffset
         scrollView.scrollRectToVisible(target.insetBy(dx: -8, dy: -8), animated: false)
         if scrollView.contentOffset == before { return false }
@@ -369,6 +380,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
         }
         offset = clamped(offset)
         guard offset != scrollView.contentOffset else { return false }
+        isUserTransformed = true
         scrollView.setContentOffset(offset, animated: false)
         updateBacking()
         settle()
@@ -386,7 +398,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     @objc private func handleDoubleTap(_ recognizer: UITapGestureRecognizer) {
         guard recognizer.state == .ended, owner.isZoomEnabled, let lv = levels else { return }
         let next = lv.nextStop(after: scrollView.zoomScale)
-        followsRest = abs(next - lv.rest) <= lv.rest * (MermaidZoomLevels.sameScale - 1)
+        isUserTransformed = true
         let at = recognizer.location(in: owner)
         zoom(to: next, keeping: recognizer.location(in: contentView), at: at, animated: true)
     }
@@ -411,7 +423,7 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
         guard !configuring else { return }
         detailView.isHidden = true
         if scrollView.pinchGestureRecognizer?.state == .began || scrollView.pinchGestureRecognizer?.state == .changed {
-            followsRest = false
+            isUserTransformed = true
         }
     }
 
@@ -421,11 +433,15 @@ final class DiagramViewport: NSObject, UIScrollViewDelegate, UIGestureRecognizer
     }
 
     func scrollViewDidEndZooming(_ scrollView: UIScrollView, with view: UIView?, atScale scale: CGFloat) {
-        guard !configuring, let lv = levels else { return }
-        if abs(scale - lv.rest) <= lv.rest * (MermaidZoomLevels.sameScale - 1) { followsRest = true }
+        guard !configuring else { return }
         centre()
         updateBacking()
         settle()
+    }
+
+    func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
+        guard !configuring else { return }
+        isUserTransformed = true
     }
 
     func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {

@@ -1,0 +1,77 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "Person",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "firstName",
+          "type": "varchar(64)"
+        },
+        {
+          "comment": "",
+          "name": "lastName",
+          "type": "varchar(64)"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "p",
+      "labelType": "markdown",
+      "name": "p"
+    },
+    {
+      "alias": "Customer Account",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "email",
+          "type": "varchar(128)"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "c",
+      "labelType": "markdown",
+      "name": "c"
+    },
+    {
+      "alias": "Order",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "orderNumber",
+          "type": "int"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "o",
+      "labelType": "markdown",
+      "name": "o"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ZERO_OR_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "p",
+      "entityB": "c",
+      "relType": "IDENTIFYING",
+      "roleA": "has"
+    },
+    {
+      "cardA": "ZERO_OR_MORE",
+      "cardB": "ONLY_ONE",
+      "entityA": "c",
+      "entityB": "o",
+      "relType": "IDENTIFYING",
+      "roleA": "places"
+    }
+  ]
+}

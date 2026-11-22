@@ -1,0 +1,33 @@
+{
+  "classDefs": [
+    {
+      "id": "default",
+      "styles": [
+        "fill:#f9f"
+      ]
+    }
+  ],
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "ENTITY1",
+      "labelType": "markdown",
+      "name": "ENTITY1"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "ENTITY2",
+      "labelType": "markdown",
+      "name": "ENTITY2"
+    }
+  ],
+  "relationships": []
+}

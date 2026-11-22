@@ -1,0 +1,49 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "***The l😀icense #***",
+          "keys": [
+            "PK"
+          ],
+          "name": "**driversLicense**",
+          "type": "*__List~List~int~~sdfds__*"
+        },
+        {
+          "comment": "Only __99__ <br>characters are a<br>llowed dsfsdfsdfsdfs",
+          "name": "firstName",
+          "type": "*string(99)~T~~~~~~*"
+        },
+        {
+          "comment": "",
+          "name": "last*Name*",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "keys": [
+            "UK"
+          ],
+          "name": "__phone__",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "_age_",
+          "type": "int"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "_**testẽζ➕Ø😀㌕ぼ**_",
+      "labelType": "markdown",
+      "name": "_**testẽζ➕Ø😀㌕ぼ**_"
+    }
+  ],
+  "relationships": []
+}

@@ -1,0 +1,26 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "CUSTOMER",
+      "labelType": "markdown",
+      "name": "CUSTOMER"
+    }
+  ],
+  "relationships": [],
+  "subgraphs": [
+    {
+      "id": "id1",
+      "labelType": "markdown",
+      "nodes": [
+        "CUSTOMER"
+      ],
+      "title": "title 1"
+    }
+  ]
+}

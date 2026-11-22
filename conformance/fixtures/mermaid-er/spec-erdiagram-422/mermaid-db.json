@@ -1,0 +1,43 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "buzz",
+      "labelType": "markdown",
+      "name": "buzz"
+    },
+    {
+      "alias": "batman",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "foo",
+      "labelType": "markdown",
+      "name": "foo"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "bar",
+      "labelType": "markdown",
+      "name": "bar"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ZERO_OR_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "foo",
+      "entityB": "bar",
+      "relType": "IDENTIFYING",
+      "roleA": "rel"
+    }
+  ]
+}

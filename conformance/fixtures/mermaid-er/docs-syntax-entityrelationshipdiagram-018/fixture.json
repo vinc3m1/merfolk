@@ -1,0 +1,17 @@
+{
+  "description": "ER diagram documentation example, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/docs/syntax/entityRelationshipDiagram.md block 18",
+  "stages": [
+    "mermaidDb"
+  ]
+}

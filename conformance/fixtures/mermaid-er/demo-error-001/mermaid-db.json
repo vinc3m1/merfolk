@@ -1,0 +1,68 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "ATLAS-ORGANIZATION",
+      "labelType": "markdown",
+      "name": "ATLAS-ORGANIZATION"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "ATLAS-PROJECTS",
+      "labelType": "markdown",
+      "name": "ATLAS-PROJECTS"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "MONGODB-CLUSTERS",
+      "labelType": "markdown",
+      "name": "MONGODB-CLUSTERS"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "ATLAS-TEAMS",
+      "labelType": "markdown",
+      "name": "ATLAS-TEAMS"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ONE_OR_MORE",
+      "cardB": "ONLY_ONE",
+      "entityA": "ATLAS-ORGANIZATION",
+      "entityB": "ATLAS-PROJECTS",
+      "relType": "IDENTIFYING",
+      "roleA": "has many"
+    },
+    {
+      "cardA": "ONE_OR_MORE",
+      "cardB": "ONLY_ONE",
+      "entityA": "ATLAS-PROJECTS",
+      "entityB": "MONGODB-CLUSTERS",
+      "relType": "IDENTIFYING",
+      "roleA": "has many"
+    },
+    {
+      "cardA": "ONE_OR_MORE",
+      "cardB": "ONLY_ONE",
+      "entityA": "ATLAS-PROJECTS",
+      "entityB": "ATLAS-TEAMS",
+      "relType": "IDENTIFYING",
+      "roleA": "has many"
+    }
+  ]
+}

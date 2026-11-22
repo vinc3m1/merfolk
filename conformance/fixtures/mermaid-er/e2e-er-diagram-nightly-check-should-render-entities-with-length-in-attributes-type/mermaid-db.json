@@ -1,0 +1,28 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "name",
+          "type": "varchar(99)"
+        },
+        {
+          "comment": "",
+          "name": "description",
+          "type": "string(255)"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "CLUSTER",
+      "labelType": "markdown",
+      "name": "CLUSTER"
+    }
+  ],
+  "relationships": []
+}

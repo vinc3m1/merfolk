@@ -1,0 +1,126 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "T1",
+      "labelType": "markdown",
+      "name": "T1"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "T2",
+      "labelType": "markdown",
+      "name": "T2"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "T3",
+      "labelType": "markdown",
+      "name": "T3"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "T4",
+      "labelType": "markdown",
+      "name": "T4"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "T5",
+      "labelType": "markdown",
+      "name": "T5"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "T6",
+      "labelType": "markdown",
+      "name": "T6"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ONE_OR_MORE",
+      "cardB": "ZERO_OR_ONE",
+      "entityA": "T1",
+      "entityB": "T2",
+      "relType": "IDENTIFYING",
+      "roleA": "test"
+    },
+    {
+      "cardA": "ZERO_OR_ONE",
+      "cardB": "ONE_OR_MORE",
+      "entityA": "T2",
+      "entityB": "T3",
+      "relType": "NON_IDENTIFYING",
+      "roleA": "test"
+    },
+    {
+      "cardA": "ZERO_OR_MORE",
+      "cardB": "ZERO_OR_MORE",
+      "entityA": "T3",
+      "entityB": "T4",
+      "relType": "IDENTIFYING",
+      "roleA": "test"
+    },
+    {
+      "cardA": "ONE_OR_MORE",
+      "cardB": "ZERO_OR_MORE",
+      "entityA": "T4",
+      "entityB": "T5",
+      "relType": "IDENTIFYING",
+      "roleA": "test"
+    },
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ZERO_OR_MORE",
+      "entityA": "T5",
+      "entityB": "T6",
+      "relType": "NON_IDENTIFYING",
+      "roleA": "test"
+    },
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "T6",
+      "entityB": "T1",
+      "relType": "NON_IDENTIFYING",
+      "roleA": "test"
+    },
+    {
+      "cardA": "ONE_OR_MORE",
+      "cardB": "ZERO_OR_MORE",
+      "entityA": "T4",
+      "entityB": "T6",
+      "relType": "IDENTIFYING",
+      "roleA": "test"
+    },
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "T1",
+      "entityB": "T3",
+      "relType": "IDENTIFYING",
+      "roleA": "test"
+    }
+  ]
+}

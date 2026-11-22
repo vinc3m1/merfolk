@@ -1,0 +1,57 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "keys": [
+            "PK"
+          ],
+          "name": "id",
+          "type": "int"
+        },
+        {
+          "comment": "",
+          "keys": [
+            "FK"
+          ],
+          "name": "doctor_id",
+          "type": "int"
+        },
+        {
+          "comment": "",
+          "keys": [
+            "UK"
+          ],
+          "name": "address",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "phone_number",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "fax_number",
+          "type": "string"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "HOSPITAL",
+      "labelType": "markdown",
+      "name": "HOSPITAL"
+    }
+  ],
+  "relationships": []
+}

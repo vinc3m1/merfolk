@@ -1,0 +1,138 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "ENTITY_A0",
+      "labelType": "markdown",
+      "name": "ENTITY_A0"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "ENTITY_B0",
+      "labelType": "markdown",
+      "name": "ENTITY_B0"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "ENTITY_A1",
+      "labelType": "markdown",
+      "name": "ENTITY_A1"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "ENTITY_B1",
+      "labelType": "markdown",
+      "name": "ENTITY_B1"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "ENTITY_A2",
+      "labelType": "markdown",
+      "name": "ENTITY_A2"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "ENTITY_B2",
+      "labelType": "markdown",
+      "name": "ENTITY_B2"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "ENTITY_A3",
+      "labelType": "markdown",
+      "name": "ENTITY_A3"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "ENTITY_B3",
+      "labelType": "markdown",
+      "name": "ENTITY_B3"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "ENTITY_A4",
+      "labelType": "markdown",
+      "name": "ENTITY_A4"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "ENTITY_B4",
+      "labelType": "markdown",
+      "name": "ENTITY_B4"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "ENTITY_A0",
+      "entityB": "ENTITY_B0",
+      "relType": "IDENTIFYING",
+      "roleA": "one-to-one-identifying"
+    },
+    {
+      "cardA": "ZERO_OR_MORE",
+      "cardB": "ONLY_ONE",
+      "entityA": "ENTITY_A1",
+      "entityB": "ENTITY_B1",
+      "relType": "IDENTIFYING",
+      "roleA": "one-to-many-identifying"
+    },
+    {
+      "cardA": "ZERO_OR_MORE",
+      "cardB": "ZERO_OR_MORE",
+      "entityA": "ENTITY_A2",
+      "entityB": "ENTITY_B2",
+      "relType": "IDENTIFYING",
+      "roleA": "many-to-many-identifying"
+    },
+    {
+      "cardA": "ZERO_OR_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "ENTITY_A3",
+      "entityB": "ENTITY_B3",
+      "relType": "NON_IDENTIFYING",
+      "roleA": "one-to-zero-or-one-non-identifying"
+    },
+    {
+      "cardA": "ZERO_OR_MORE",
+      "cardB": "ONE_OR_MORE",
+      "entityA": "ENTITY_A4",
+      "entityB": "ENTITY_B4",
+      "relType": "NON_IDENTIFYING",
+      "roleA": "one-or-more-to-many-non-identifying"
+    }
+  ]
+}

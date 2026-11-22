@@ -1,0 +1,25 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "ISLAND",
+      "labelType": "markdown",
+      "name": "ISLAND"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "MAINLAND",
+      "labelType": "markdown",
+      "name": "MAINLAND"
+    }
+  ],
+  "relationships": []
+}

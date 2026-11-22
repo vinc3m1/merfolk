@@ -1,0 +1,17 @@
+{
+  "description": "HOTEL and ROOM entities use backtick-escaped attribute names containing characters normally invalid in identifiers, such as dots (`geo.accuracy`, `room.number`) and spaces (`check-in date`, `bed.type`), verifying the backtick-escaping syntax for special-character attribute names.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/nightly-check/should-render-entities-with-backtick-escaped-attribute-names-containing-special-characters.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

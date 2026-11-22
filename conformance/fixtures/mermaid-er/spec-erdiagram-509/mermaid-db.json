@@ -1,0 +1,17 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "CUSTOMER",
+      "cssClasses": [
+        "default",
+        "myClass"
+      ],
+      "label": "c",
+      "labelType": "markdown",
+      "name": "c"
+    }
+  ],
+  "relationships": []
+}

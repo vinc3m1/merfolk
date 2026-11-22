@@ -1,0 +1,45 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "A",
+      "labelType": "markdown",
+      "name": "A"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "B",
+      "labelType": "markdown",
+      "name": "B"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONE_OR_MORE",
+      "entityA": "A",
+      "entityB": "B",
+      "relType": "IDENTIFYING",
+      "roleA": "relates to"
+    }
+  ],
+  "subgraphs": [
+    {
+      "id": "Group",
+      "labelType": "markdown",
+      "nodes": [
+        "A",
+        "B"
+      ],
+      "title": "Group"
+    }
+  ]
+}

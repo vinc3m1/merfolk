@@ -1,0 +1,161 @@
+{
+  "diagramType": "er",
+  "direction": "LR",
+  "entities": [
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "I1",
+      "labelType": "markdown",
+      "name": "I1"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "F1",
+      "labelType": "markdown",
+      "name": "F1"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "I2",
+      "labelType": "markdown",
+      "name": "I2"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "F2",
+      "labelType": "markdown",
+      "name": "F2"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "A",
+      "labelType": "markdown",
+      "name": "A"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "TOP",
+      "labelType": "markdown",
+      "name": "TOP"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "B",
+      "labelType": "markdown",
+      "name": "B"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "B1",
+      "labelType": "markdown",
+      "name": "B1"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "B2",
+      "labelType": "markdown",
+      "name": "B2"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "I1",
+      "entityB": "F1",
+      "relType": "IDENTIFYING",
+      "roleA": "links"
+    },
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "I2",
+      "entityB": "F2",
+      "relType": "IDENTIFYING",
+      "roleA": "links"
+    },
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "A",
+      "entityB": "TOP",
+      "relType": "IDENTIFYING",
+      "roleA": "links"
+    },
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "TOP",
+      "entityB": "B",
+      "relType": "IDENTIFYING",
+      "roleA": "links"
+    },
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "B1",
+      "entityB": "B2",
+      "relType": "IDENTIFYING",
+      "roleA": "links"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": "RL",
+      "id": "B1",
+      "labelType": "markdown",
+      "nodes": [
+        "I1",
+        "F1"
+      ],
+      "title": "B1"
+    },
+    {
+      "dir": "BT",
+      "id": "B2",
+      "labelType": "markdown",
+      "nodes": [
+        "I2",
+        "F2"
+      ],
+      "title": "B2"
+    },
+    {
+      "dir": "TB",
+      "id": "TOP",
+      "labelType": "markdown",
+      "nodes": [
+        "B1",
+        "B2"
+      ],
+      "title": "TOP"
+    }
+  ]
+}

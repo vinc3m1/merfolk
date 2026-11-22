@@ -1,0 +1,51 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "CAR",
+      "labelType": "markdown",
+      "name": "CAR"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "NAMED-DRIVER",
+      "labelType": "markdown",
+      "name": "NAMED-DRIVER"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "PERSON",
+      "labelType": "markdown",
+      "name": "PERSON"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ZERO_OR_MORE",
+      "cardB": "ONLY_ONE",
+      "entityA": "CAR",
+      "entityB": "NAMED-DRIVER",
+      "relType": "IDENTIFYING",
+      "roleA": "allows"
+    },
+    {
+      "cardA": "ZERO_OR_MORE",
+      "cardB": "ZERO_OR_MORE",
+      "entityA": "PERSON",
+      "entityB": "NAMED-DRIVER",
+      "relType": "NON_IDENTIFYING",
+      "roleA": "is"
+    }
+  ]
+}

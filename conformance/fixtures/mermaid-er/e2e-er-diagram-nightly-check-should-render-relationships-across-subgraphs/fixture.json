@@ -1,0 +1,17 @@
+{
+  "description": "Two sibling subgraphs (\"customers\" containing CUSTOMER, \"orders\" containing ORDER) are connected by a relationship drawn directly between the two member entities rather than the subgraphs themselves, testing edge routing across subgraph boundaries - contrast with the sibling \"relationships-between-subgraphs\" fixture, which links the subgraphs directly instead.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/nightly-check/should-render-relationships-across-subgraphs.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

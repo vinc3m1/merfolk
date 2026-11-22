@@ -1,0 +1,34 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "HOUSE",
+      "labelType": "markdown",
+      "name": "HOUSE"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "ROOM",
+      "labelType": "markdown",
+      "name": "ROOM"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ONE_OR_MORE",
+      "cardB": "ONLY_ONE",
+      "entityA": "HOUSE",
+      "entityB": "ROOM",
+      "relType": "IDENTIFYING",
+      "roleA": "contains"
+    }
+  ]
+}

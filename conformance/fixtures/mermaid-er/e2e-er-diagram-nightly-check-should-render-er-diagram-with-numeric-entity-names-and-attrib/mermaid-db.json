@@ -1,0 +1,58 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "value",
+          "type": "int"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "1",
+      "labelType": "markdown",
+      "name": "1"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "price",
+          "type": "float"
+        },
+        {
+          "comment": "",
+          "name": "description",
+          "type": "string"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "ORDER",
+      "labelType": "markdown",
+      "name": "ORDER"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "1",
+      "entityB": "ORDER",
+      "relType": "IDENTIFYING",
+      "roleA": "places"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "Photograph",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "jobId",
+          "type": "varchar(12)"
+        },
+        {
+          "comment": "",
+          "name": "dateCreated",
+          "type": "date"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "p",
+      "labelType": "markdown",
+      "name": "p"
+    }
+  ],
+  "relationships": []
+}

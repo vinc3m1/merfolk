@@ -1,0 +1,24 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/entities-with-length-in-attributes-type-elk-layout.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/entities-with-length-in-attributes-type-handdrawn-look.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/entities-with-length-in-attributes-type-without-htmllabels-default.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/entities-with-length-in-attributes-type-without-htmllabels-elk-layout.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/entities-with-length-in-attributes-type-without-htmllabels-handdrawn-look.mmd (frontmatter removed)"
+  ],
+  "description": "CLUSTER entity declares attributes whose type includes a parenthesized length or precision argument (varchar(99), string(255)), verifying parameterized type syntax in attribute declarations.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/nightly-check/should-render-entities-with-length-in-attributes-type.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

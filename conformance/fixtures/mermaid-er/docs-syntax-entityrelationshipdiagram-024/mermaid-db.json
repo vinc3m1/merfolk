@@ -1,0 +1,114 @@
+{
+  "classDefs": [
+    {
+      "id": "default",
+      "styles": [
+        "fill:#f9f",
+        "stroke-width:4px"
+      ]
+    },
+    {
+      "id": "foo",
+      "styles": [
+        "stroke:#f00"
+      ]
+    },
+    {
+      "id": "bar",
+      "styles": [
+        "stroke:#0f0"
+      ]
+    },
+    {
+      "id": "foobar",
+      "styles": [
+        "stroke:#00f"
+      ]
+    }
+  ],
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "registrationNumber",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "make",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "model",
+          "type": "string"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "CAR",
+      "labelType": "markdown",
+      "name": "CAR"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "firstName",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "lastName",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "age",
+          "type": "int"
+        }
+      ],
+      "cssClasses": [
+        "default",
+        "foo"
+      ],
+      "label": "PERSON",
+      "labelType": "markdown",
+      "name": "PERSON"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default",
+        "bar"
+      ],
+      "label": "HOUSE",
+      "labelType": "markdown",
+      "name": "HOUSE"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "PERSON",
+      "entityB": "CAR",
+      "relType": "IDENTIFYING",
+      "roleA": "owns"
+    },
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ZERO_OR_MORE",
+      "entityA": "PERSON",
+      "entityB": "HOUSE",
+      "relType": "IDENTIFYING",
+      "roleA": "has"
+    }
+  ]
+}

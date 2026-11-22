@@ -1,0 +1,51 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "keys": [
+            "PK"
+          ],
+          "name": "id",
+          "type": "int"
+        },
+        {
+          "comment": "",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "tags",
+          "type": "string[]"
+        },
+        {
+          "comment": "",
+          "name": "description",
+          "type": "varchar(255)"
+        },
+        {
+          "comment": "",
+          "name": "genericType",
+          "type": "type~T~"
+        },
+        {
+          "comment": "",
+          "name": "price",
+          "type": "float"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "PRODUCT",
+      "labelType": "markdown",
+      "name": "PRODUCT"
+    }
+  ],
+  "relationships": []
+}

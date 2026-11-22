@@ -1,0 +1,17 @@
+{
+  "description": "A chain of relationships among bare numeric entity names (1, ORDER, 2, 3.5) with no attribute blocks, the baseline numeric-entity-name test distinct from the sibling fixture that adds an attribute block to entity \"1\".",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/nightly-check/should-render-er-diagram-with-numeric-entity-names.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

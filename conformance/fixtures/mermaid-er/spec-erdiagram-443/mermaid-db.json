@@ -1,0 +1,50 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "keys": [
+            "FK"
+          ],
+          "name": "fk_title",
+          "type": "int"
+        },
+        {
+          "comment": "",
+          "keys": [
+            "PK"
+          ],
+          "name": "pk_author",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "keys": [
+            "UK"
+          ],
+          "name": "uk_address",
+          "type": "string"
+        },
+        {
+          "comment": "comment",
+          "keys": [
+            "PK"
+          ],
+          "name": "pk_price",
+          "type": "float"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "BOOK",
+      "labelType": "markdown",
+      "name": "BOOK"
+    }
+  ],
+  "relationships": []
+}

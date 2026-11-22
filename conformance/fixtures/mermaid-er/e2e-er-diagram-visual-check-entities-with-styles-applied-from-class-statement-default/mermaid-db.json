@@ -1,0 +1,47 @@
+{
+  "classDefs": [
+    {
+      "id": "bold",
+      "styles": [
+        "font-size:24px",
+        "font-weight:bold"
+      ]
+    },
+    {
+      "id": "blue",
+      "styles": [
+        "stroke:lightblue",
+        "color:#0000FF"
+      ],
+      "textStyles": [
+        "color:#0000FF"
+      ]
+    }
+  ],
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "CUSTOMER",
+      "cssClasses": [
+        "default",
+        "bold"
+      ],
+      "label": "c",
+      "labelType": "markdown",
+      "name": "c"
+    },
+    {
+      "alias": "PERSON",
+      "cssClasses": [
+        "default",
+        "blue",
+        "bold"
+      ],
+      "label": "p",
+      "labelType": "markdown",
+      "name": "p"
+    }
+  ],
+  "relationships": []
+}

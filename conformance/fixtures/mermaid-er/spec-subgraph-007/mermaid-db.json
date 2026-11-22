@@ -1,0 +1,13 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [],
+  "relationships": [],
+  "subgraphs": [
+    {
+      "id": "empty",
+      "labelType": "markdown",
+      "title": "empty"
+    }
+  ]
+}

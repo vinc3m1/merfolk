@@ -1,0 +1,31 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "keys": [
+            "FK"
+          ],
+          "name": "isbn",
+          "type": "character(10)"
+        },
+        {
+          "comment": "Five digits",
+          "name": "postal_code",
+          "type": "varchar(5)"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "BOOK",
+      "labelType": "markdown",
+      "name": "BOOK"
+    }
+  ],
+  "relationships": []
+}

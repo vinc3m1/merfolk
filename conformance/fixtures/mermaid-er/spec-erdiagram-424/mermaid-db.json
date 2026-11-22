@@ -1,0 +1,33 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "myBookTitle",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "MYBOOKSUBTITLE_1",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "author-ref[name](1)",
+          "type": "string"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "BOOK",
+      "labelType": "markdown",
+      "name": "BOOK"
+    }
+  ],
+  "relationships": []
+}

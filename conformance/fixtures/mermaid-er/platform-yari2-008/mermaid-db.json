@@ -1,0 +1,696 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "NN",
+          "name": "rental_date",
+          "type": "~timestamp with time zone~"
+        },
+        {
+          "comment": "NN",
+          "name": "inventory_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "customer_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "",
+          "name": "return_date",
+          "type": "~timestamp with time zone~"
+        },
+        {
+          "comment": "NN",
+          "name": "staff_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "rental_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "last_update",
+          "type": "~timestamp with time zone~"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "rental",
+      "labelType": "markdown",
+      "name": "rental"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "NN",
+          "name": "actor_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "film_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "last_update",
+          "type": "~timestamp with time zone~"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "film_actor",
+      "labelType": "markdown",
+      "name": "film_actor"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "NN",
+          "name": "title",
+          "type": "~text~"
+        },
+        {
+          "comment": "",
+          "name": "description",
+          "type": "~text~"
+        },
+        {
+          "comment": "",
+          "name": "release_year",
+          "type": "~public.year~"
+        },
+        {
+          "comment": "NN",
+          "name": "language_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "",
+          "name": "original_language_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "",
+          "name": "length",
+          "type": "~smallint~"
+        },
+        {
+          "comment": "",
+          "name": "special_features",
+          "type": "~text[]~"
+        },
+        {
+          "comment": "NN",
+          "name": "fulltext",
+          "type": "~tsvector~"
+        },
+        {
+          "comment": "NN",
+          "name": "film_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "rental_duration",
+          "type": "~smallint~"
+        },
+        {
+          "comment": "NN",
+          "name": "rental_rate",
+          "type": "~numeric(4,2)~"
+        },
+        {
+          "comment": "NN",
+          "name": "replacement_cost",
+          "type": "~numeric(5,2)~"
+        },
+        {
+          "comment": "",
+          "name": "rating",
+          "type": "~public.mpaa_rating~"
+        },
+        {
+          "comment": "NN",
+          "name": "last_update",
+          "type": "~timestamp with time zone~"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "film",
+      "labelType": "markdown",
+      "name": "film"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "NN",
+          "name": "store_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "first_name",
+          "type": "~text~"
+        },
+        {
+          "comment": "NN",
+          "name": "last_name",
+          "type": "~text~"
+        },
+        {
+          "comment": "",
+          "name": "email",
+          "type": "~text~"
+        },
+        {
+          "comment": "NN",
+          "name": "address_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "",
+          "name": "active",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "customer_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "activebool",
+          "type": "~boolean~"
+        },
+        {
+          "comment": "NN",
+          "name": "create_date",
+          "type": "~date~"
+        },
+        {
+          "comment": "",
+          "name": "last_update",
+          "type": "~timestamp with time zone~"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "customer",
+      "labelType": "markdown",
+      "name": "customer"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "NN",
+          "name": "film_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "category_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "last_update",
+          "type": "~timestamp with time zone~"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "film_category",
+      "labelType": "markdown",
+      "name": "film_category"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "NN",
+          "name": "first_name",
+          "type": "~text~"
+        },
+        {
+          "comment": "NN",
+          "name": "last_name",
+          "type": "~text~"
+        },
+        {
+          "comment": "NN",
+          "name": "actor_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "last_update",
+          "type": "~timestamp with time zone~"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "actor",
+      "labelType": "markdown",
+      "name": "actor"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "NN",
+          "name": "manager_staff_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "address_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "store_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "last_update",
+          "type": "~timestamp with time zone~"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "store",
+      "labelType": "markdown",
+      "name": "store"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "NN",
+          "name": "city",
+          "type": "~text~"
+        },
+        {
+          "comment": "NN",
+          "name": "country_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "city_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "last_update",
+          "type": "~timestamp with time zone~"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "city",
+      "labelType": "markdown",
+      "name": "city"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "NN",
+          "name": "name",
+          "type": "~character(20)~"
+        },
+        {
+          "comment": "NN",
+          "name": "language_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "last_update",
+          "type": "~timestamp with time zone~"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "language",
+      "labelType": "markdown",
+      "name": "language"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "NN",
+          "name": "customer_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "staff_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "rental_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "amount",
+          "type": "~numeric(5,2)~"
+        },
+        {
+          "comment": "NN",
+          "name": "payment_date",
+          "type": "~timestamp with time zone~"
+        },
+        {
+          "comment": "NN",
+          "name": "payment_id",
+          "type": "~integer~"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "payment",
+      "labelType": "markdown",
+      "name": "payment"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "NN",
+          "name": "name",
+          "type": "~text~"
+        },
+        {
+          "comment": "NN",
+          "name": "category_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "last_update",
+          "type": "~timestamp with time zone~"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "category",
+      "labelType": "markdown",
+      "name": "category"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "NN",
+          "name": "film_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "store_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "inventory_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "last_update",
+          "type": "~timestamp with time zone~"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "inventory",
+      "labelType": "markdown",
+      "name": "inventory"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "NN",
+          "name": "address",
+          "type": "~text~"
+        },
+        {
+          "comment": "",
+          "name": "address2",
+          "type": "~text~"
+        },
+        {
+          "comment": "NN",
+          "name": "district",
+          "type": "~text~"
+        },
+        {
+          "comment": "NN",
+          "name": "city_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "",
+          "name": "postal_code",
+          "type": "~text~"
+        },
+        {
+          "comment": "NN",
+          "name": "phone",
+          "type": "~text~"
+        },
+        {
+          "comment": "NN",
+          "name": "address_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "last_update",
+          "type": "~timestamp with time zone~"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "address",
+      "labelType": "markdown",
+      "name": "address"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "NN",
+          "name": "first_name",
+          "type": "~text~"
+        },
+        {
+          "comment": "NN",
+          "name": "last_name",
+          "type": "~text~"
+        },
+        {
+          "comment": "NN",
+          "name": "address_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "",
+          "name": "email",
+          "type": "~text~"
+        },
+        {
+          "comment": "NN",
+          "name": "store_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "username",
+          "type": "~text~"
+        },
+        {
+          "comment": "",
+          "name": "password",
+          "type": "~text~"
+        },
+        {
+          "comment": "",
+          "name": "picture",
+          "type": "~bytea~"
+        },
+        {
+          "comment": "NN",
+          "name": "staff_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "active",
+          "type": "~boolean~"
+        },
+        {
+          "comment": "NN",
+          "name": "last_update",
+          "type": "~timestamp with time zone~"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "staff",
+      "labelType": "markdown",
+      "name": "staff"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "NN",
+          "name": "country",
+          "type": "~text~"
+        },
+        {
+          "comment": "NN",
+          "name": "country_id",
+          "type": "~integer~"
+        },
+        {
+          "comment": "NN",
+          "name": "last_update",
+          "type": "~timestamp with time zone~"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "country",
+      "labelType": "markdown",
+      "name": "country"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONE_OR_MORE",
+      "entityA": "film_actor",
+      "entityB": "film",
+      "relType": "NON_IDENTIFYING",
+      "roleA": "film_actor_film_id_fkey"
+    },
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONE_OR_MORE",
+      "entityA": "film_actor",
+      "entityB": "actor",
+      "relType": "NON_IDENTIFYING",
+      "roleA": "film_actor_actor_id_fkey"
+    },
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONE_OR_MORE",
+      "entityA": "address",
+      "entityB": "city",
+      "relType": "NON_IDENTIFYING",
+      "roleA": "address_city_id_fkey"
+    },
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONE_OR_MORE",
+      "entityA": "city",
+      "entityB": "country",
+      "relType": "NON_IDENTIFYING",
+      "roleA": "city_country_id_fkey"
+    },
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONE_OR_MORE",
+      "entityA": "customer",
+      "entityB": "store",
+      "relType": "NON_IDENTIFYING",
+      "roleA": "customer_store_id_fkey"
+    },
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONE_OR_MORE",
+      "entityA": "customer",
+      "entityB": "address",
+      "relType": "NON_IDENTIFYING",
+      "roleA": "customer_address_id_fkey"
+    },
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONE_OR_MORE",
+      "entityA": "film",
+      "entityB": "language",
+      "relType": "NON_IDENTIFYING",
+      "roleA": "film_original_language_id_fkey"
+    },
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONE_OR_MORE",
+      "entityA": "film",
+      "entityB": "language",
+      "relType": "NON_IDENTIFYING",
+      "roleA": "film_language_id_fkey"
+    },
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONE_OR_MORE",
+      "entityA": "film_category",
+      "entityB": "film",
+      "relType": "NON_IDENTIFYING",
+      "roleA": "film_category_film_id_fkey"
+    },
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONE_OR_MORE",
+      "entityA": "film_category",
+      "entityB": "category",
+      "relType": "NON_IDENTIFYING",
+      "roleA": "film_category_category_id_fkey"
+    },
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONE_OR_MORE",
+      "entityA": "inventory",
+      "entityB": "store",
+      "relType": "NON_IDENTIFYING",
+      "roleA": "inventory_store_id_fkey"
+    }
+  ]
+}

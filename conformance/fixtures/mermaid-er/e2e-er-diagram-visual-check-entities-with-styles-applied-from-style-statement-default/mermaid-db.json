@@ -1,0 +1,39 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "CUSTOMER",
+      "cssClasses": [
+        "default"
+      ],
+      "cssStyles": [
+        "fill:#f9f",
+        "stroke:blue",
+        "color:grey",
+        "font-size:24px",
+        "font-weight:bold"
+      ],
+      "label": "c",
+      "labelType": "markdown",
+      "name": "c"
+    },
+    {
+      "alias": "PERSON",
+      "cssClasses": [
+        "default"
+      ],
+      "cssStyles": [
+        "fill:#f9f",
+        "stroke:blue",
+        "color:grey",
+        "font-size:24px",
+        "font-weight:bold"
+      ],
+      "label": "p",
+      "labelType": "markdown",
+      "name": "p"
+    }
+  ],
+  "relationships": []
+}

@@ -1,0 +1,97 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "custNumber",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "sector",
+          "type": "string"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "CUSTOMER",
+      "labelType": "markdown",
+      "name": "CUSTOMER"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "orderNumber",
+          "type": "int"
+        },
+        {
+          "comment": "",
+          "name": "deliveryAddress",
+          "type": "string"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "ORDER",
+      "labelType": "markdown",
+      "name": "ORDER"
+    },
+    {
+      "alias": "",
+      "attributes": [
+        {
+          "comment": "",
+          "name": "productCode",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "quantity",
+          "type": "int"
+        },
+        {
+          "comment": "",
+          "name": "pricePerUnit",
+          "type": "float"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "LINE-ITEM",
+      "labelType": "markdown",
+      "name": "LINE-ITEM"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ZERO_OR_MORE",
+      "cardB": "ONLY_ONE",
+      "entityA": "CUSTOMER",
+      "entityB": "ORDER",
+      "relType": "IDENTIFYING",
+      "roleA": "places"
+    },
+    {
+      "cardA": "ONE_OR_MORE",
+      "cardB": "ONLY_ONE",
+      "entityA": "ORDER",
+      "entityB": "LINE-ITEM",
+      "relType": "IDENTIFYING",
+      "roleA": "contains"
+    }
+  ]
+}

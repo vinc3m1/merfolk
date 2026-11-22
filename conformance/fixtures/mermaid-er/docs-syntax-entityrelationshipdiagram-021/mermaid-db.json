@@ -1,0 +1,46 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "cssStyles": [
+        "fill:#f9f",
+        "stroke:#333",
+        "stroke-width:4px"
+      ],
+      "label": "id1",
+      "labelType": "markdown",
+      "name": "id1"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "cssStyles": [
+        "fill:#bbf",
+        "stroke:#f66",
+        "stroke-width:2px",
+        "color:#fff",
+        "stroke-dasharray:55"
+      ],
+      "label": "id2",
+      "labelType": "markdown",
+      "name": "id2"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ONLY_ONE",
+      "cardB": "ONLY_ONE",
+      "entityA": "id1",
+      "entityB": "id2",
+      "relType": "IDENTIFYING",
+      "roleA": "label"
+    }
+  ]
+}

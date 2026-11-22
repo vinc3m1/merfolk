@@ -1,0 +1,34 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "A",
+      "labelType": "markdown",
+      "name": "A"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "B",
+      "labelType": "markdown",
+      "name": "B"
+    }
+  ],
+  "relationships": [
+    {
+      "cardA": "ONE_OR_MORE",
+      "cardB": "ONLY_ONE",
+      "entityA": "A",
+      "entityB": "B",
+      "relType": "IDENTIFYING",
+      "roleA": "has"
+    }
+  ]
+}

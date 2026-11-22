@@ -1,0 +1,16 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "DUCK-BILLED_PLATYPUS",
+      "labelType": "markdown",
+      "name": "DUCK-BILLED_PLATYPUS"
+    }
+  ],
+  "relationships": []
+}

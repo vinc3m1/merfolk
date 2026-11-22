@@ -1,0 +1,37 @@
+{
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "A",
+      "labelType": "markdown",
+      "name": "A"
+    },
+    {
+      "alias": "",
+      "cssClasses": [
+        "default"
+      ],
+      "label": "B",
+      "labelType": "markdown",
+      "name": "B"
+    }
+  ],
+  "relationships": [],
+  "subgraphs": [
+    {
+      "dir": "RL",
+      "id": "WithRL",
+      "labelType": "markdown",
+      "nodes": [
+        "A",
+        "B"
+      ],
+      "title": "WithRL"
+    }
+  ]
+}

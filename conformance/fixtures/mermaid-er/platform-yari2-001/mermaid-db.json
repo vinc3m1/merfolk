@@ -1,0 +1,63 @@
+{
+  "classDefs": [
+    {
+      "id": "test",
+      "styles": [
+        "stroke:red"
+      ]
+    },
+    {
+      "id": "test2",
+      "styles": [
+        "stroke:red"
+      ]
+    }
+  ],
+  "diagramType": "er",
+  "direction": "TB",
+  "entities": [
+    {
+      "alias": "*test*",
+      "attributes": [
+        {
+          "comment": "***The l😀icense #***",
+          "keys": [
+            "PK"
+          ],
+          "name": "__driversLicense__",
+          "type": "*__List~List~int~~sdfds__*"
+        },
+        {
+          "comment": "Only 99 <br>characters are a<br>llowed dsfsdfsdfsdfs",
+          "name": "firstName",
+          "type": "*string(99)~T~~~~~~*"
+        },
+        {
+          "comment": "",
+          "name": "lastName",
+          "type": "~str ing~"
+        },
+        {
+          "comment": "",
+          "keys": [
+            "UK"
+          ],
+          "name": "phone",
+          "type": "string"
+        },
+        {
+          "comment": "",
+          "name": "age",
+          "type": "int"
+        }
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "label": "_**hiØ**_",
+      "labelType": "markdown",
+      "name": "_**hiØ**_"
+    }
+  ],
+  "relationships": []
+}

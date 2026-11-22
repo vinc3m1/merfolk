@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected a space and a class name after the node ids, found a line break",
+      "range": {
+        "end": 33,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 32,
+        "startColumn": 10,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected a space and a class name after the node ids, found a line break",
+      "range": {
+        "end": 33,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 32,
+        "startColumn": 10,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

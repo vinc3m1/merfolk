@@ -1,0 +1,14 @@
+{
+  "description": "Values merfolk cannot draw are warnings and are ignored; the rest still applies.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "layout",
+    "scene"
+  ]
+}

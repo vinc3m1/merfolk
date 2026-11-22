@@ -21,7 +21,7 @@
         "elementId": "node:B",
         "id": "B",
         "label": "B label",
-        "markdown": true,
+        "labelMarkdown": "B label",
         "range": {
           "end": 75,
           "endColumn": 42,
@@ -36,7 +36,7 @@
         "elementId": "node:C",
         "id": "C",
         "label": "it's",
-        "markdown": true,
+        "labelMarkdown": "it's",
         "range": {
           "end": 114,
           "endColumn": 39,
@@ -51,7 +51,7 @@
         "elementId": "node:D",
         "id": "D",
         "label": "for D",
-        "markdown": true,
+        "labelMarkdown": "for D",
         "range": {
           "end": 151,
           "endColumn": 37,
@@ -94,7 +94,7 @@
         "elementId": "node:G",
         "id": "G",
         "label": "plain words here",
-        "markdown": true,
+        "labelMarkdown": "plain words here",
         "range": {
           "end": 286,
           "endColumn": 44,

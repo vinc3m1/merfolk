@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF4001",
+      "message": "Mermaid computes with theme colour primaryColor, and its colour library cannot read the value; it is ignored",
+      "range": {
+        "end": 65,
+        "endColumn": 66,
+        "endLine": 1,
+        "start": 45,
+        "startColumn": 46,
+        "startLine": 1
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF4001",
+      "message": "Mermaid computes with theme colour primaryColor, and its colour library cannot read the value; it is ignored",
+      "range": {
+        "end": 65,
+        "endColumn": 66,
+        "endLine": 1,
+        "start": 45,
+        "startColumn": 46,
+        "startLine": 1
+      },
+      "severity": "error"
+    }
+  ]
+}

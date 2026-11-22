@@ -1,0 +1,109 @@
+{
+  "model": {
+    "direction": "TB",
+    "edges": [
+      {
+        "elementId": "edge:A->B#0",
+        "from": "A",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "mermaidId": "L_A_B_0",
+        "range": {
+          "end": 69,
+          "endColumn": 57,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "stroke": "solid",
+        "to": "B"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:A",
+        "id": "A",
+        "label": "The quick brown fox",
+        "labelMarkdown": "The **quick** _brown_ fox",
+        "labelSpans": [
+          {
+            "end": 9,
+            "italic": false,
+            "role": "body",
+            "start": 4,
+            "weight": 700
+          },
+          {
+            "end": 15,
+            "italic": true,
+            "role": "body",
+            "start": 10,
+            "weight": 400
+          }
+        ],
+        "range": {
+          "end": 47,
+          "endColumn": 35,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "label": "both",
+        "labelMarkdown": "***both***",
+        "labelSpans": [
+          {
+            "end": 4,
+            "italic": true,
+            "role": "body",
+            "start": 0,
+            "weight": 700
+          }
+        ],
+        "range": {
+          "end": 69,
+          "endColumn": 57,
+          "endLine": 2,
+          "start": 52,
+          "startColumn": 40,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 70,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    }
+  ]
+}

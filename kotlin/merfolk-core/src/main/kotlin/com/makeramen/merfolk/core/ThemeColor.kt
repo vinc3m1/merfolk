@@ -23,8 +23,10 @@ import kotlin.math.floor
  *
  * [css] is how CSS reads the text this colour was parsed from, where that can differ from khroma's
  * reading; null for colours khroma printed. [kind] is [KHROMA], or [CSS_ONLY] for a CSS colour khroma
- * cannot read (Mermaid throws when it derives from one), or [FAILED] for what a khroma method gave
- * for a [CSS_ONLY] colour. [origin] is the override a [CSS_ONLY] or [FAILED] colour came from.
+ * cannot read (Mermaid throws when it derives from one), or [EMPTY] for an empty value (falsy in
+ * JavaScript, and khroma cannot read it either), or [FAILED] for what a khroma method gave for a
+ * [CSS_ONLY] or [EMPTY] colour. [origin] is the override a [CSS_ONLY], [EMPTY] or [FAILED] colour came
+ * from.
  */
 internal class ThemeColor private constructor(
     val isHsl: Boolean,
@@ -53,9 +55,9 @@ internal class ThemeColor private constructor(
         return Rgba(channel8(c1), channel8(c2), channel8(c3), alpha8(a))
     }
 
-    /** A copy of a [CSS_ONLY] colour that came from override [index]; any other colour as it is. */
+    /** A copy of a [CSS_ONLY] or [EMPTY] colour that came from override [index]; any other colour as it is. */
     fun withOrigin(index: Int): ThemeColor =
-        if (kind == CSS_ONLY) ThemeColor(isHsl, c1, c2, c3, a, css, kind, index) else this
+        if (kind == CSS_ONLY || kind == EMPTY) ThemeColor(isHsl, c1, c2, c3, a, css, kind, index) else this
 
     /** What a khroma method gives for this colour when khroma cannot read it (Mermaid throws). */
     private fun failedResult(): ThemeColor = ThemeColor(isHsl, c1, c2, c3, a, css, FAILED, origin)
@@ -125,8 +127,11 @@ internal class ThemeColor private constructor(
         /** A CSS colour khroma cannot read. */
         const val CSS_ONLY = 1
 
-        /** A khroma method's result for a [CSS_ONLY] colour: where Mermaid throws. */
+        /** A khroma method's result for a [CSS_ONLY] or [EMPTY] colour: where Mermaid throws. */
         const val FAILED = 2
+
+        /** An empty value, as Mermaid's sanitizeDirective leaves one: JavaScript reads it as false. */
+        const val EMPTY = 3
 
         private const val ONE_THIRD = 1.0 / 3.0
         private const val ONE_SIXTH = 1.0 / 6.0
@@ -152,6 +157,9 @@ internal class ThemeColor private constructor(
         /** A colour khroma parsed from text that CSS reads as [css]. */
         fun withCss(color: ThemeColor, css: Rgba): ThemeColor =
             ThemeColor(color.isHsl, color.c1, color.c2, color.c3, color.a, css, color.kind, color.origin)
+
+        /** The empty value. Nothing draws it: [ThemeResolver] leaves its token at merfolk's default. */
+        fun empty(): ThemeColor = ThemeColor(false, 0.0, 0.0, 0.0, 0.0, null, EMPTY, -1)
 
         /** A CSS colour khroma cannot read, from whole RGB channels. */
         fun cssOnlyColor(r: Int, g: Int, b: Int): ThemeColor =

@@ -43,8 +43,8 @@
       {
         "elementId": "node:A",
         "id": "A",
-        "label": "  spaced  ",
-        "markdown": true,
+        "label": "spaced",
+        "labelMarkdown": "  spaced  ",
         "range": {
           "end": 40,
           "endColumn": 28,
@@ -58,8 +58,8 @@
       {
         "elementId": "node:B",
         "id": "B",
-        "label": "Markdown \n line",
-        "markdown": true,
+        "label": "Markdown\nline",
+        "labelMarkdown": "Markdown <br> line",
         "range": {
           "end": 76,
           "endColumn": 36,
@@ -88,7 +88,7 @@
         "elementId": "node:D",
         "id": "D",
         "label": "x",
-        "markdown": true,
+        "labelMarkdown": "x",
         "range": {
           "end": 159,
           "endColumn": 40,
@@ -103,7 +103,7 @@
         "elementId": "node:E",
         "id": "E",
         "label": "Data",
-        "markdown": true,
+        "labelMarkdown": "Data",
         "range": {
           "end": 196,
           "endColumn": 37,

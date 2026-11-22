@@ -1,0 +1,48 @@
+{
+  "classDefs": [
+    {
+      "id": "c",
+      "styles": [
+        "fill:notacolor",
+        "stroke:#f00",
+        "stroke-width:thick",
+        "font-size:500px"
+      ],
+      "textStyles": [
+        "bgFill:notacolor"
+      ]
+    }
+  ],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "classes": [
+        "c"
+      ],
+      "id": "A",
+      "label": "A",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "B",
+      "label": "B",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

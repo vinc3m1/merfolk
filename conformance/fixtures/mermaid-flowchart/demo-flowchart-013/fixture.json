@@ -2,14 +2,6 @@
   "description": "Flowchart demo page example, as Mermaid 12.2.0 parses it.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-style",
-    "swift": "unsupported-style"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 demos/flowchart.html block 13",
   "stages": [
     "mermaidDb"

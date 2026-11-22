@@ -1,0 +1,13 @@
+{
+  "description": "Content after the ... marker is a second document, which js-yaml rejects.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "mermaidError": "expected a single document in the stream, but found more",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

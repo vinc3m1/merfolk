@@ -369,6 +369,36 @@ public enum EdgeHead: Hashable, Sendable {
     case circle
 }
 
+/// A `click` on a node: where it links to, or the callback it names. merfolk never follows a link or
+/// calls a callback; views hand them to the host with the tap.
+@_spi(Preview)
+public struct FlowClick: Hashable, Sendable, CustomStringConvertible {
+    /// The `href` (or bare string) after Mermaid's URL sanitising (`javascript:` and the like become
+    /// `about:blank`); nil for a callback.
+    public let link: String?
+    /// The link target as written (`_self`, `_blank`, `_parent`, `_top`), or nil.
+    public let target: String?
+    /// The callback's name (`click A callback` or `click A call callback(…)`), or nil for a link.
+    public let callback: String?
+    /// The callback's arguments as Mermaid passes them: split at commas outside double quotes, trimmed,
+    /// outer quotes removed; the node id when there are none.
+    public let callbackArgs: [String]
+
+    public init(link: String?, target: String?, callback: String?, callbackArgs: [String]) {
+        self.link = link
+        self.target = target
+        self.callback = callback
+        self.callbackArgs = callbackArgs
+    }
+
+    public var description: String {
+        if let callback {
+            return "FlowClick(callback=\(callback)\(callbackArgs))"
+        }
+        return "FlowClick(link=\(link ?? "nil"), target=\(target ?? "nil"))"
+    }
+}
+
 /// A node.
 @_spi(Preview)
 public struct FlowNode: Hashable, Sendable, CustomStringConvertible {
@@ -376,7 +406,8 @@ public struct FlowNode: Hashable, Sendable, CustomStringConvertible {
     public let id: String
     /// The stable element id, `node:` + `id`.
     public let elementId: String
-    /// The last label given in the source, trimmed, with `<br>` turned into `\n`; the id if none.
+    /// The last label given in the source, trimmed, with `<br>` turned into `\n`; the id if none. A
+    /// Markdown label is the text as drawn: its `**` and `_` are gone, and `labelSpans` style it.
     public let label: String
     /// The last shape given; `.rectangle` if none.
     public let shape: NodeShape
@@ -384,16 +415,29 @@ public struct FlowNode: Hashable, Sendable, CustomStringConvertible {
     public let range: SourceRange
     /// The id of the innermost cluster the node is in, or nil when it is in none.
     public let parent: String?
-    /// True when Mermaid reads the label as Markdown: a label given in shape data (`A@{ label: "…" }`)
-    /// without `labelType: text` or `string`. The text is kept as written (no trimming), with `<br>`
-    /// turned into `\n`; merfolk draws it as plain text for now.
-    public let markdown: Bool
+    /// The classes given to the node (`class`, `:::`, and `clickable` from `click`), in order, as
+    /// Mermaid's `FlowDB` holds them; the `classDef`s they name are in `FlowchartModel.classDefs`.
+    public let classes: [String]
+    /// The declarations of the `style` statements that name the node, in order, as written (such as
+    /// `fill:#f9f` or ` stroke:#333`).
+    public let styles: [String]
+    /// The label's Markdown source when Mermaid reads the label as Markdown, else nil: a Markdown string
+    /// (trimmed), or a label given in shape data (`A@{ label: "…" }`) without `labelType: text` or
+    /// `string` (as written, not trimmed).
+    public let labelMarkdown: String?
+    /// Bold and italic runs of a Markdown label, offsets into `label`; empty for plain text.
+    public let labelSpans: [TextSpan]
+    /// The node's `click` link or callback, or nil.
+    public let click: FlowClick?
+    /// The tooltip of a `click` statement, or nil.
+    public let tooltip: String?
     /// The icon or image shape data gives the node, or nil.
     public let asset: NodeAsset?
 
     public init(
         id: String, elementId: String, label: String, shape: NodeShape, range: SourceRange, parent: String? = nil,
-        markdown: Bool = false, asset: NodeAsset? = nil
+        classes: [String] = [], styles: [String] = [], labelMarkdown: String? = nil, labelSpans: [TextSpan] = [],
+        click: FlowClick? = nil, tooltip: String? = nil, asset: NodeAsset? = nil
     ) {
         self.id = id
         self.elementId = elementId
@@ -401,13 +445,19 @@ public struct FlowNode: Hashable, Sendable, CustomStringConvertible {
         self.shape = shape
         self.range = range
         self.parent = parent
-        self.markdown = markdown
+        self.classes = classes
+        self.styles = styles
+        self.labelMarkdown = labelMarkdown
+        self.labelSpans = labelSpans
+        self.click = click
+        self.tooltip = tooltip
         self.asset = asset
     }
 
     public var description: String {
         "FlowNode(\(elementId), \"\(label)\", \(shape), \(range)" + (parent.map { ", parent=\($0)" } ?? "")
-            + (markdown ? ", markdown" : "") + (asset.map { ", \($0)" } ?? "") + ")"
+            + (classes.isEmpty ? "" : ", classes=\(classes)") + (styles.isEmpty ? "" : ", styles=\(styles)")
+            + (labelMarkdown == nil ? "" : ", markdown") + (click.map { ", \($0)" } ?? "") + (asset.map { ", \($0)" } ?? "") + ")"
     }
 }
 
@@ -427,14 +477,15 @@ public struct FlowEdge: Hashable, Sendable, CustomStringConvertible {
     public let head: EdgeHead
     /// Mermaid's link length: 1 for `-->`, 2 for `--->` or `-..->`, at most 10.
     public let length: Int
-    /// The trimmed label, `<br>` turned into `\n`; nil when there is none or it is empty.
+    /// The trimmed label, `<br>` turned into `\n`; nil when there is none or it is empty. A Markdown
+    /// label is the text as drawn, styled by `labelSpans`.
     public let label: String?
     /// From the start of the source node to the end of the target node. An edge that a node list made
     /// (`A & B --> C`) runs from its own source node to its own target node.
     public let range: SourceRange
-    /// Mermaid's id for the edge, which edge data (`L_A_B_0@{ … }`) and Mermaid's other per-edge
-    /// statements name it by: the source's (`userId`) when it has one, else `L_` + `from` + `_` + `to` +
-    /// `_` + a counter, 0 for the first edge between the two and then 2, 3, … (Mermaid skips 1).
+    /// Mermaid's id for the edge, which edge data (`L_A_B_0@{ … }`) and `class` name it by: the source's
+    /// (`userId`) when it has one, else `L_` + `from` + `_` + `to` + `_` + a counter, 0 for the first edge
+    /// between the two and then 2, 3, … (Mermaid skips 1).
     public let mermaidId: String
     /// The mark at the `from` end: `.none` except for links with a mark at both ends (`<-->`, `x--x`,
     /// `o--o`, and their dotted and thick forms), where it is the same as `head`.
@@ -449,14 +500,28 @@ public struct FlowEdge: Hashable, Sendable, CustomStringConvertible {
     /// Mermaid's `animation` edge data (`fast`, `slow`), or nil. Recorded only. The name is passed
     /// through as written, not checked against the names Mermaid's styles know.
     public let animation: String?
-    /// Mermaid's `curve` edge data (`linear`, `step`, `basis`, …), or nil for the default. The name is
-    /// passed through as written; the scene draws the names it knows and Pele's curve for any other.
-    public let curve: String?
+    /// The classes given to the edge by `class` (by Mermaid's edge id, `mermaidId`), in order.
+    public let classes: [String]
+    /// The declarations of the last `linkStyle` that names the edge's index, as written, with Mermaid's
+    /// `fill:none` added when they set no fill; the `linkStyle default` ones are
+    /// `FlowchartModel.defaultEdgeStyles`.
+    public let styles: [String]
+    /// The edge's curve as Mermaid's `FlowDB` holds it (its `interpolate`), or nil for none: from
+    /// `linkStyle … interpolate`, the default one when the edge came after `linkStyle default
+    /// interpolate`, or edge data's `curve` (`e1@{ curve: linear }`, its text when truthy), whichever came
+    /// last. The name is passed through as written; the scene draws the names it knows and Pele's curve
+    /// for any other.
+    public let interpolate: String?
+    /// The label's Markdown source when it is a Markdown string, else nil.
+    public let labelMarkdown: String?
+    /// Bold and italic runs of a Markdown label, offsets into `label`.
+    public let labelSpans: [TextSpan]
 
     public init(
         elementId: String, from: String, to: String, stroke: EdgeStroke, head: EdgeHead, length: Int,
         label: String?, range: SourceRange, mermaidId: String, startHead: EdgeHead = .none, userId: String? = nil, animate: Bool = false,
-        animation: String? = nil, curve: String? = nil
+        animation: String? = nil, classes: [String] = [], styles: [String] = [], interpolate: String? = nil,
+        labelMarkdown: String? = nil, labelSpans: [TextSpan] = []
     ) {
         self.elementId = elementId
         self.from = from
@@ -471,7 +536,11 @@ public struct FlowEdge: Hashable, Sendable, CustomStringConvertible {
         self.userId = userId
         self.animate = animate
         self.animation = animation
-        self.curve = curve
+        self.classes = classes
+        self.styles = styles
+        self.interpolate = interpolate
+        self.labelMarkdown = labelMarkdown
+        self.labelSpans = labelSpans
     }
 
     public var description: String {
@@ -480,7 +549,8 @@ public struct FlowEdge: Hashable, Sendable, CustomStringConvertible {
         if let userId { extra += ", userId=\(userId)" }
         if animate { extra += ", animate" }
         if let animation { extra += ", animation=\(animation)" }
-        if let curve { extra += ", curve=\(curve)" }
+        if !styles.isEmpty { extra += ", styles=\(styles)" }
+        if let interpolate { extra += ", interpolate=\(interpolate)" }
         return "FlowEdge(\(elementId), \(mermaidId), \(stroke), \(head), length=\(length), label=\(label ?? "nil"), \(range)\(extra))"
     }
 }
@@ -494,22 +564,34 @@ public struct FlowCluster: Hashable, Sendable, CustomStringConvertible {
     public let id: String
     /// The stable element id, `cluster:` + `id`.
     public let elementId: String
-    /// The title, trimmed, with `<br>` turned into `\n`: the text in brackets, or the id as written.
+    /// The title, trimmed, with `<br>` turned into `\n`: the text in brackets, or the id as written. A
+    /// Markdown title is the text as drawn, styled by `titleSpans`.
     public let title: String
     /// The id of the cluster this one is in, or nil at the top level.
     public let parent: String?
     /// The last `direction` statement directly inside the subgraph, or nil if none (the layout then
-    /// uses the diagram's). `TD` is stored as `.tb`.
+    /// uses the diagram's). `TD` is stored as `.tb`. With `flowchart.inheritDir`, a subgraph without
+    /// one has the diagram's, as in Mermaid.
     public let direction: FlowDirection?
     /// The element ids (`node:` or `cluster:`) of the nodes and clusters directly inside, in order of
     /// first mention there; a nested subgraph counts as a mention at its `subgraph` line.
     public let children: [String]
     /// From `subgraph` to the end of `end`, of the first block with this id.
     public let range: SourceRange
+    /// The classes Mermaid draws the subgraph with: those given to its id while it was also a node's id
+    /// (`style`, an edge or `:::` named it), else those given to the subgraph.
+    public let classes: [String]
+    /// The declarations of the `style` statements that name the subgraph's id, as written.
+    public let styles: [String]
+    /// The title's Markdown source when it is a Markdown string, else nil.
+    public let titleMarkdown: String?
+    /// Bold and italic runs of a Markdown title, offsets into `title`.
+    public let titleSpans: [TextSpan]
 
     public init(
         id: String, elementId: String, title: String, parent: String?, direction: FlowDirection?, children: [String],
-        range: SourceRange
+        range: SourceRange, classes: [String] = [], styles: [String] = [], titleMarkdown: String? = nil,
+        titleSpans: [TextSpan] = []
     ) {
         self.id = id
         self.elementId = elementId
@@ -518,12 +600,35 @@ public struct FlowCluster: Hashable, Sendable, CustomStringConvertible {
         self.direction = direction
         self.children = children
         self.range = range
+        self.classes = classes
+        self.styles = styles
+        self.titleMarkdown = titleMarkdown
+        self.titleSpans = titleSpans
     }
 
     public var description: String {
         "FlowCluster(\(elementId), \"\(title)\", parent=\(parent ?? "nil"), direction=\(direction.map { "\($0)" } ?? "nil"), "
-            + "children=\(children), \(range))"
+            + "children=\(children), \(range)" + (styles.isEmpty ? "" : ", styles=\(styles)") + ")"
     }
+}
+
+/// A `classDef`: a class's style declarations, as Mermaid's `FlowDB.addClass` holds them.
+@_spi(Preview)
+public struct FlowClassDef: Hashable, Sendable, CustomStringConvertible {
+    /// The class name; `default` styles every node.
+    public let id: String
+    /// The declarations as written, split at commas (`\,` keeps a comma).
+    public let styles: [String]
+    /// The declarations that mention `color`, with `fill` turned into `bgFill`.
+    public let textStyles: [String]
+
+    public init(id: String, styles: [String], textStyles: [String]) {
+        self.id = id
+        self.styles = styles
+        self.textStyles = textStyles
+    }
+
+    public var description: String { "FlowClassDef(\(id), \(styles))" }
 }
 
 /// A flowchart: nodes in order of first mention, edges in source order, clusters in the order their
@@ -534,13 +639,42 @@ public struct FlowchartModel: Hashable, Sendable, CustomStringConvertible {
     public let nodes: [FlowNode]
     public let edges: [FlowEdge]
     public let clusters: [FlowCluster]
+    /// The `classDef`s, in order of first definition (a later one with the same id adds to it).
+    public let classDefs: [FlowClassDef]
+    /// `linkStyle default`'s declarations, drawn under each edge's own.
+    public let defaultEdgeStyles: [String]
+    /// `linkStyle default interpolate`'s curve, or nil.
+    public let defaultInterpolate: String?
+    /// `accTitle:`, trimmed, or nil: the diagram's accessibility label.
+    public let accTitle: String?
+    /// `accDescr:` or `accDescr { … }` (each line trimmed), or nil: its accessibility description.
+    public let accDescr: String?
+    /// The frontmatter `title`, or nil.
+    public let title: String?
+    /// What merfolk reads from the frontmatter `config:` and `%%{init}%%` directives.
+    public let config: FlowConfig
 
-    public init(direction: FlowDirection, nodes: [FlowNode], edges: [FlowEdge], clusters: [FlowCluster] = []) {
+    public init(
+        direction: FlowDirection, nodes: [FlowNode], edges: [FlowEdge], clusters: [FlowCluster] = [],
+        classDefs: [FlowClassDef] = [], defaultEdgeStyles: [String] = [], defaultInterpolate: String? = nil,
+        accTitle: String? = nil, accDescr: String? = nil, title: String? = nil, config: FlowConfig = .default
+    ) {
         self.direction = direction
         self.nodes = nodes
         self.edges = edges
         self.clusters = clusters
+        self.classDefs = classDefs
+        self.defaultEdgeStyles = defaultEdgeStyles
+        self.defaultInterpolate = defaultInterpolate
+        self.accTitle = accTitle
+        self.accDescr = accDescr
+        self.title = title
+        self.config = config
     }
 
-    public var description: String { "FlowchartModel(\(direction), nodes=\(nodes), edges=\(edges), clusters=\(clusters))" }
+    public var description: String {
+        "FlowchartModel(\(direction), nodes=\(nodes), edges=\(edges), clusters=\(clusters)"
+            + (classDefs.isEmpty ? "" : ", classDefs=\(classDefs)")
+            + (accTitle.map { ", accTitle=\($0)" } ?? "") + (accDescr.map { ", accDescr=\($0)" } ?? "") + ")"
+    }
 }

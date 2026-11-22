@@ -1,0 +1,82 @@
+{
+  "model": {
+    "direction": "TB",
+    "edges": [
+      {
+        "elementId": "edge:A->B#0",
+        "from": "A",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "mermaidId": "L_A_B_0",
+        "range": {
+          "end": 33,
+          "endColumn": 10,
+          "endLine": 3,
+          "start": 26,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "stroke": "solid",
+        "to": "B"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:A",
+        "id": "A",
+        "label": "A",
+        "range": {
+          "end": 27,
+          "endColumn": 4,
+          "endLine": 3,
+          "start": 26,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "label": "B",
+        "range": {
+          "end": 33,
+          "endColumn": 10,
+          "endLine": 3,
+          "start": 32,
+          "startColumn": 9,
+          "startLine": 3
+        },
+        "shape": "rectangle"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 24,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 11,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 34,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 26,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    }
+  ]
+}

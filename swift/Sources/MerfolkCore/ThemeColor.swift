@@ -17,8 +17,10 @@
 ///
 /// `css` is how CSS reads the text this colour was parsed from, where that can differ from khroma's
 /// reading; nil for colours khroma printed. `kind` is `khroma`, or `cssOnly` for a CSS colour khroma
-/// cannot read (Mermaid throws when it derives from one), or `failed` for what a khroma method gave
-/// for a `cssOnly` colour. `origin` is the override a `cssOnly` or `failed` colour came from.
+/// cannot read (Mermaid throws when it derives from one), or `empty` for an empty value (falsy in
+/// JavaScript, and khroma cannot read it either), or `failed` for what a khroma method gave for a
+/// `cssOnly` or `empty` colour. `origin` is the override a `cssOnly`, `empty` or `failed` colour came
+/// from.
 struct ThemeColor: Hashable, Sendable, CustomStringConvertible {
     let isHsl: Bool
     private let c1: Double
@@ -46,8 +48,11 @@ struct ThemeColor: Hashable, Sendable, CustomStringConvertible {
     /// A CSS colour khroma cannot read.
     static let cssOnly = 1
 
-    /// A khroma method's result for a `cssOnly` colour: where Mermaid throws.
+    /// A khroma method's result for a `cssOnly` or `empty` colour: where Mermaid throws.
     static let failed = 2
+
+    /// An empty value, as Mermaid's sanitizeDirective leaves one: JavaScript reads it as false.
+    static let empty = 3
 
     var r: Double { isHsl ? hsl2rgb(0) : c1 }
     var g: Double { isHsl ? hsl2rgb(1) : c2 }
@@ -64,9 +69,9 @@ struct ThemeColor: Hashable, Sendable, CustomStringConvertible {
         return Rgba(Self.channel8(c1), Self.channel8(c2), Self.channel8(c3), Self.alpha8(a))
     }
 
-    /// A copy of a `cssOnly` colour that came from override `index`; any other colour as it is.
+    /// A copy of a `cssOnly` or `empty` colour that came from override `index`; any other colour as it is.
     func withOrigin(_ index: Int) -> ThemeColor {
-        kind == Self.cssOnly ? ThemeColor(isHsl, c1, c2, c3, a, css, kind, index) : self
+        kind == Self.cssOnly || kind == Self.empty ? ThemeColor(isHsl, c1, c2, c3, a, css, kind, index) : self
     }
 
     /// What a khroma method gives for this colour when khroma cannot read it (Mermaid throws).
@@ -138,6 +143,9 @@ struct ThemeColor: Hashable, Sendable, CustomStringConvertible {
     static func withCss(_ color: ThemeColor, _ css: Rgba) -> ThemeColor {
         ThemeColor(color.isHsl, color.c1, color.c2, color.c3, color.a, css, color.kind, color.origin)
     }
+
+    /// The empty value. Nothing draws it: `ThemeResolver` leaves its token at merfolk's default.
+    static func emptyColor() -> ThemeColor { ThemeColor(false, 0.0, 0.0, 0.0, 0.0, nil, empty, -1) }
 
     /// A CSS colour khroma cannot read, from whole RGB channels.
     static func cssOnlyColor(_ r: Int, _ g: Int, _ b: Int) -> ThemeColor {

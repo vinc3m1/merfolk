@@ -32,7 +32,14 @@ struct ByteChoices {
 }
 
 enum FlowchartGenerator {
-    private static let preludes = ["", "", "", "%% a comment\n", "---\ntitle: T\n---\n", "%%{init: {\"theme\": \"dark\"}}%%\n", "\n  \n", "\u{FEFF}", "   "]
+    private static let preludes = [
+        "", "", "", "%% a comment\n", "---\ntitle: T\n---\n", "%%{init: {\"theme\": \"dark\"}}%%\n", "\n  \n", "\u{FEFF}", "   ",
+        // Frontmatter and directives: config merfolk reads, YAML it rejects or does not support, broken JSON.
+        "---\nconfig:\n  themeVariables:\n    primaryColor: \"#ff0\"\n  flowchart:\n    curve: step\n    nodeSpacing: 10\n---\n",
+        "---\ntitle: a: b\n---\n", "---\nx: &a 1\n---\n", "---\nconfig: {flowchart: {inheritDir: true}, [\n---\n",
+        "%%{init: {'themeVariables': {'lineColor': 'tomato'}, 'markdownAutoWrap': false}}%%\n", "%%{init: {bad json}}%%\n",
+        "%%{init: {\"flowchart\": {\"wrappingWidth\": 40, \"rankSpacing\": 200}}}%%\n",
+    ]
     private static let headers = ["flowchart", "graph", "flowchart", "graph", "flowchart", "Flowchart", "GRAPH", "flowchart-elk", "sequenceDiagram", ""]
     private static let directions = ["TD", "TB", "BT", "LR", "RL", "TD", "LR", "", "XY", "td", "\tLR", " TB", "TD;"]
     private static let separators = ["\n", "\n", "\n", ";", ";\n", "\r\n", "\r", "  \n", "\n\n", " ;  ", "", " "]
@@ -75,6 +82,14 @@ enum FlowchartGenerator {
         "e1@{ animate: true }", "L_A_B_0@{ curve: linear, animation: fast }", "e1@{\n  curve: step\n}", "A e1@-.-x B & C", "A & B ~~~ C",
         "e1@{ a: 1, a: 2 }", "L_A_B_0 --> C",
         "flowchart TD", "graph LR",
+        // Styles, clicks and accessibility, good and bad.
+        "classDef c fill:#f9f,stroke:#333,stroke-width:4px,color:#fff,font-size:30px,font-weight:bold,font-style:italic",
+        "classDef default fill:none,stroke-dasharray: 5 5", "classDef a,b fill:notacolor", "classDef c fill:#f9f;stroke:#333;",
+        "class A,B c", "class L_A_B_0 c", "class X", "style A fill:none,stroke:none", "style X stroke-width:0", "style A fill:rgb(1,2,3)",
+        "linkStyle 0,1 stroke:#f00,stroke-width:9px", "linkStyle default interpolate step", "linkStyle 99 stroke:red", "linkStyle 00 fill:x",
+        "linkStyle 0 interpolate linear stroke:blue", "click A call cb(a, \"b,c\") \"tip\"", "click A href \"javascript:x\" _blank",
+        "click B \"http://X.com:80/a/../b c\" \"t\" _self", "click A  x", "click A call", "accDescr {\n  a\n  b\n}", "accDescr {",
+        "A[\"`**b** _i_ ***bi*** \\*x\\* a_b_c`\"]", "A -->|\"`**e**`\"| B", "A -- \"`*e*`\" --> B", "subgraph \"`**s**`\"",
     ]
     private static let garbage = [
         "graph", "flowchart", " TD", "\n", "\r\n", ";", " ", "A", "B1", "-", "--", "-->", "---", "-.", ".->", "==>", "~~~", "|", "[", "]",

@@ -1,0 +1,84 @@
+{
+  "lenient": [
+    {
+      "code": "MF4002",
+      "message": "The fill value 'notacolor' is not a colour; it is ignored",
+      "range": {
+        "end": 50,
+        "endColumn": 28,
+        "endLine": 3,
+        "start": 36,
+        "startColumn": 14,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF4002",
+      "message": "The stroke-width value 'thick' is not a width in px; it is ignored",
+      "range": {
+        "end": 81,
+        "endColumn": 59,
+        "endLine": 3,
+        "start": 63,
+        "startColumn": 41,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF4002",
+      "message": "The font-size value '500px' is not a size in px up to 200; it is ignored",
+      "range": {
+        "end": 97,
+        "endColumn": 75,
+        "endLine": 3,
+        "start": 82,
+        "startColumn": 60,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF4002",
+      "message": "The fill value 'notacolor' is not a colour; it is ignored",
+      "range": {
+        "end": 50,
+        "endColumn": 28,
+        "endLine": 3,
+        "start": 36,
+        "startColumn": 14,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF4002",
+      "message": "The stroke-width value 'thick' is not a width in px; it is ignored",
+      "range": {
+        "end": 81,
+        "endColumn": 59,
+        "endLine": 3,
+        "start": 63,
+        "startColumn": 41,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF4002",
+      "message": "The font-size value '500px' is not a size in px up to 200; it is ignored",
+      "range": {
+        "end": 97,
+        "endColumn": 75,
+        "endLine": 3,
+        "start": 82,
+        "startColumn": 60,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ]
+}

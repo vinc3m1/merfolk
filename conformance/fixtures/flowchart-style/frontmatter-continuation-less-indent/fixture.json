@@ -1,0 +1,13 @@
+{
+  "description": "A scalar document runs on only over lines indented as far as its first: a less indented line is left over.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "mermaidError": "end of the stream or a document separator is expected (2:2)",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

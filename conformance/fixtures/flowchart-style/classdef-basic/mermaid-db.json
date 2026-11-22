@@ -1,0 +1,48 @@
+{
+  "classDefs": [
+    {
+      "id": "warm",
+      "styles": [
+        "fill:#f96",
+        "stroke:#333",
+        "stroke-width:4px",
+        "color:#fff"
+      ],
+      "textStyles": [
+        "color:#fff"
+      ]
+    }
+  ],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "classes": [
+        "warm"
+      ],
+      "id": "A",
+      "label": "Warm",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "B",
+      "label": "Cold",
+      "labelType": "text",
+      "shape": "square"
+    }
+  ]
+}

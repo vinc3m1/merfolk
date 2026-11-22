@@ -58,15 +58,17 @@ enum SceneJson {
         ])
     }
 
+    /// `scene.json`. An element's `click` and `tooltip`, and the scene's `accessibility` (its title and
+    /// description), are written only when set, so scenes without them are written as before.
     static func scene(_ scene: Scene) throws -> JsonValue {
-        .object([
+        var members: [String: JsonValue] = [
             "width": try Json.decimal(scene.width),
             "height": try Json.decimal(scene.height),
             "palettes": .object(["light": palette(scene.light), "dark": palette(scene.dark)]),
             "ops": .array(try scene.ops.map { try op($0) }),
             "elements": .array(
                 try scene.elements.map { el in
-                    .object([
+                    var m: [String: JsonValue] = [
                         "id": .string(el.id),
                         "kind": .string(kind(el.kind)),
                         "bounds": try box(el.bounds),
@@ -76,14 +78,33 @@ enum SceneJson {
                         "accessibilityOrder": Json.integer(el.accessibilityOrder),
                         "parent": el.parent.map { .string($0) } ?? .null,
                         "sourceRange": Fixtures.rangeJson(el.sourceRange),
-                    ])
+                    ]
+                    if let click = el.click {
+                        var c: [String: JsonValue] = [:]
+                        if let link = click.link { c["link"] = .string(link) }
+                        if let target = click.target { c["target"] = .string(target) }
+                        if let callback = click.callback {
+                            c["callback"] = .string(callback)
+                            c["callbackArgs"] = .array(click.callbackArgs.map { .string($0) })
+                        }
+                        m["click"] = .object(c)
+                    }
+                    if let tooltip = el.tooltip { m["tooltip"] = .string(tooltip) }
+                    return .object(m)
                 }
             ),
             "report": .object([
                 "adaptations": .array(scene.report.adaptations.map { .string($0) }),
                 "measurerFallback": .bool(scene.report.measurerFallback),
             ]),
-        ])
+        ]
+        if scene.accessibilityTitle != nil || scene.accessibilityDescription != nil {
+            members["accessibility"] = .object([
+                "title": scene.accessibilityTitle.map { .string($0) } ?? .null,
+                "description": scene.accessibilityDescription.map { .string($0) } ?? .null,
+            ])
+        }
+        return .object(members)
     }
 
     private static func kind(_ k: ElementKind) -> String {

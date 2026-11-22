@@ -1,0 +1,13 @@
+{
+  "description": "A title cannot start with }: js-yaml reads no value there.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "mermaidError": "bad indentation of a mapping entry (1:8)",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

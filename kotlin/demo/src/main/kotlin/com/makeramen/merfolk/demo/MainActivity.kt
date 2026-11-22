@@ -41,6 +41,7 @@ import com.makeramen.merfolk.android.MermaidColorScheme
 import com.makeramen.merfolk.android.MermaidFit
 import com.makeramen.merfolk.android.MermaidState
 import com.makeramen.merfolk.android.MermaidStyle
+import com.makeramen.merfolk.android.MermaidTapEvent
 import com.makeramen.merfolk.android.MermaidView
 import com.makeramen.merfolk.android.MermaidZoom
 import com.makeramen.merfolk.compose.Mermaid
@@ -144,7 +145,7 @@ class MainActivity : ComponentActivity() {
                 factory = { context ->
                     MermaidView(context).apply {
                         tag = viewTag(sample.id)
-                        onTap = { lastTap = "View: ${it.id} (${it.label})" }
+                        onTap = { lastTap = "View: ${describe(it)}" }
                         setSource(sample.source)
                     }
                 },
@@ -161,7 +162,7 @@ class MainActivity : ComponentActivity() {
                 source = sample.source,
                 style = style,
                 zoom = zoom,
-                onTap = { lastTap = "Compose: ${it.id} (${it.label})" },
+                onTap = { lastTap = "Compose: ${describe(it)}" },
                 modifier = Modifier.fillMaxWidth().testTag(composeTag(sample.id)),
             )
         }
@@ -186,7 +187,7 @@ class MainActivity : ComponentActivity() {
                 factory = { context ->
                     MermaidView(context).apply {
                         tag = viewTag(sample.id)
-                        onTap = { lastTap = "View: ${it.id} (${it.label})" }
+                        onTap = { lastTap = "View: ${describe(it)}" }
                         onStateChange = { streamViewStates.add(it to isComplete) }
                     }
                 },
@@ -205,7 +206,7 @@ class MainActivity : ComponentActivity() {
                 isComplete = streamComplete,
                 style = style,
                 zoom = zoom,
-                onTap = { lastTap = "Compose: ${it.id} (${it.label})" },
+                onTap = { lastTap = "Compose: ${describe(it)}" },
                 onStateChange = { streamComposeStates.add(it to streamComplete) },
                 modifier = Modifier.fillMaxWidth().testTag(composeTag(sample.id)),
             )
@@ -231,5 +232,20 @@ class MainActivity : ComponentActivity() {
         fun viewTag(id: String): String = "view:$id"
 
         fun composeTag(id: String): String = "compose:$id"
+    }
+}
+
+/**
+ * What the demo shows for a tap: the element, and a `click` link or callback as data (merfolk never
+ * opens or calls it; a host would decide here).
+ */
+internal fun describe(tap: MermaidTapEvent): String {
+    val what = "${tap.id} (${tap.label})"
+    val link = tap.link
+    val callback = tap.callback
+    return when {
+        link != null -> "$what links to $link" + (tap.tooltip?.let { ": $it" } ?: "")
+        callback != null -> "$what calls $callback(${tap.callbackArguments.joinToString(", ")})"
+        else -> what
     }
 }

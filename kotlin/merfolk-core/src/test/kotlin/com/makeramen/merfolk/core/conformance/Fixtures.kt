@@ -3,9 +3,11 @@ package com.makeramen.merfolk.core.conformance
 import com.makeramen.merfolk.core.Diagnostic
 import com.makeramen.merfolk.core.EdgeHead
 import com.makeramen.merfolk.core.EdgeStroke
+import com.makeramen.merfolk.core.FlowConfig
+import com.makeramen.merfolk.core.FlowEdge
+import com.makeramen.merfolk.core.FlowNode
 import com.makeramen.merfolk.core.FlowchartModel
 import com.makeramen.merfolk.core.FontRole
-import com.makeramen.merfolk.core.LabelStyles
 import com.makeramen.merfolk.core.Limits
 import com.makeramen.merfolk.core.Merfolk
 import com.makeramen.merfolk.core.NodeAsset
@@ -410,16 +412,51 @@ internal object Fixtures {
 
     /** The lenient model of `source.mmd`, measured with the test measurer and laid out in neo-lite. */
     fun plan(fixture: Fixture): PlannedLayout {
-        val model = parseSource(fixture).lenient.model as? FlowchartModel
+        val parsed = parseSource(fixture).lenient.model as? FlowchartModel
             ?: throw IllegalStateException("source.mmd has no flowchart model")
-        val outcome = Planner(Theme.NEO_LITE).run(model, TestTextMeasurer(), styles = readStyles(fixture))
+        val model = withStyles(parsed, fixture)
+        val outcome = Planner(Theme.NEO_LITE).run(model, TestTextMeasurer())
         return outcome.planned ?: throw IllegalStateException("layout failed: ${outcome.error}")
     }
 
+    /**
+     * [model] with the label spans of `styles.json`, if the fixture has one, in place of the parser's:
+     * spans Markdown cannot write (monospace, or styles on right-to-left text) for the measurer and scene.
+     */
+    private fun withStyles(model: FlowchartModel, fixture: Fixture): FlowchartModel {
+        val styles = readStyles(fixture) ?: return model
+        val nodeSpans = styles.first
+        val edgeSpans = styles.second
+        val nodes = model.nodes.mapIndexed { i, n ->
+            if (i >= nodeSpans.size) {
+                n
+            } else {
+                FlowNode(
+                    n.id, n.elementId, n.label, n.shape, n.range, n.parent, n.classes, n.styles, n.labelMarkdown, nodeSpans[i], n.click,
+                    n.tooltip, n.asset,
+                )
+            }
+        }
+        val edges = model.edges.mapIndexed { i, e ->
+            if (i >= edgeSpans.size) {
+                e
+            } else {
+                FlowEdge(
+                    e.elementId, e.from, e.to, e.stroke, e.head, e.length, e.label, e.range, e.mermaidId, e.startHead, e.userId,
+                    e.animate, e.animation, e.classes, e.styles, e.interpolate, e.labelMarkdown, edgeSpans[i],
+                )
+            }
+        }
+        return FlowchartModel(
+            model.direction, nodes, edges, model.clusters, model.classDefs, model.defaultEdgeStyles, model.defaultInterpolate,
+            model.accTitle, model.accDescr, model.title, model.config,
+        )
+    }
+
     /** `styles.json`, if the fixture has one: `{"nodes": [[span, ...], ...], "edges": [...]}`, by model index. */
-    private fun readStyles(fixture: Fixture): LabelStyles {
+    private fun readStyles(fixture: Fixture): Pair<List<List<TextSpan>>, List<List<TextSpan>>>? {
         val file = File(fixture.dir, "styles.json")
-        if (!file.isFile) return LabelStyles.NONE
+        if (!file.isFile) return null
         val json = Json.parse(file.readText(Charsets.UTF_8)) as? JsonObject ?: throw JsonException("styles.json is not an object")
         for (key in json.members.keys) {
             if (key != "nodes" && key != "edges") throw JsonException("styles.json: unknown key $key")
@@ -429,7 +466,7 @@ internal object Fixtures {
             val array = value as? JsonArray ?: throw JsonException("styles.json: $key must be an array")
             return array.items.map { readSpans(it, "styles.json $key") }
         }
-        return LabelStyles(lists("nodes"), lists("edges"))
+        return Pair(lists("nodes"), lists("edges"))
     }
 
     /** A node's `asset`: the keys shape data set, in a fixed order; sizes as decimals. */
@@ -501,7 +538,19 @@ internal object Fixtures {
                     n["shape"] = JsonString(node.shape.modelName)
                     n["range"] = rangeJson(node.range)
                     if (hasClusters) n["parent"] = node.parent?.let { JsonString(it) } ?: JsonNull
-                    if (node.markdown) n["markdown"] = JsonBool(true)
+                    styleJson(n, node.classes, node.styles, node.labelMarkdown, node.labelSpans, "label")
+                    val click = node.click
+                    if (click != null) {
+                        val m = LinkedHashMap<String, JsonValue>()
+                        click.link?.let { m["link"] = JsonString(it) }
+                        click.target?.let { m["target"] = JsonString(it) }
+                        click.callback?.let {
+                            m["callback"] = JsonString(it)
+                            m["callbackArgs"] = JsonArray(click.callbackArgs.map { a -> JsonString(a) })
+                        }
+                        n["click"] = JsonObject(m)
+                    }
+                    node.tooltip?.let { n["tooltip"] = JsonString(it) }
                     val asset = node.asset
                     if (asset != null) n["asset"] = assetJson(asset)
                     JsonObject(n)
@@ -531,27 +580,46 @@ internal object Fixtures {
                     edge.userId?.let { e["userId"] = JsonString(it) }
                     if (edge.animate) e["animate"] = JsonBool(true)
                     edge.animation?.let { e["animation"] = JsonString(it) }
-                    edge.curve?.let { e["curve"] = JsonString(it) }
+                    styleJson(e, edge.classes, edge.styles, edge.labelMarkdown, edge.labelSpans, "label")
+                    edge.interpolate?.let { e["interpolate"] = JsonString(it) }
                     JsonObject(e)
                 },
             )
             if (hasClusters) {
                 members["clusters"] = JsonArray(
                     model.clusters.map { c ->
+                        val m = LinkedHashMap<String, JsonValue>()
+                        m["id"] = JsonString(c.id)
+                        m["elementId"] = JsonString(c.elementId)
+                        m["title"] = JsonString(c.title)
+                        m["parent"] = c.parent?.let { JsonString(it) } ?: JsonNull
+                        m["direction"] = c.direction?.let { JsonString(it.name) } ?: JsonNull
+                        m["children"] = JsonArray(c.children.map { JsonString(it) })
+                        m["range"] = rangeJson(c.range)
+                        styleJson(m, c.classes, c.styles, c.titleMarkdown, c.titleSpans, "title")
+                        JsonObject(m)
+                    },
+                )
+            }
+            if (model.classDefs.isNotEmpty()) {
+                members["classDefs"] = JsonArray(
+                    model.classDefs.map { d ->
                         JsonObject(
                             mapOf(
-                                "id" to JsonString(c.id),
-                                "elementId" to JsonString(c.elementId),
-                                "title" to JsonString(c.title),
-                                "parent" to (c.parent?.let { JsonString(it) } ?: JsonNull),
-                                "direction" to (c.direction?.let { JsonString(it.name) } ?: JsonNull),
-                                "children" to JsonArray(c.children.map { JsonString(it) }),
-                                "range" to rangeJson(c.range),
+                                "id" to JsonString(d.id),
+                                "styles" to JsonArray(d.styles.map { JsonString(it) }),
+                                "textStyles" to JsonArray(d.textStyles.map { JsonString(it) }),
                             ),
                         )
                     },
                 )
             }
+            if (model.defaultEdgeStyles.isNotEmpty()) members["defaultEdgeStyles"] = JsonArray(model.defaultEdgeStyles.map { JsonString(it) })
+            model.defaultInterpolate?.let { members["defaultInterpolate"] = JsonString(it) }
+            model.accTitle?.let { members["accTitle"] = JsonString(it) }
+            model.accDescr?.let { members["accDescr"] = JsonString(it) }
+            model.title?.let { members["title"] = JsonString(it) }
+            if (model.config != FlowConfig.DEFAULT) members["config"] = configJson(model.config)
             JsonObject(members)
         } else {
             JsonNull
@@ -564,12 +632,53 @@ internal object Fixtures {
                     StatementKind.SUBGRAPH -> "subgraph"
                     StatementKind.END -> "end"
                     StatementKind.DIRECTION -> "direction"
+                    StatementKind.STYLE -> "style"
+                    StatementKind.CLICK -> "click"
+                    StatementKind.ACCESSIBILITY -> "accessibility"
                     StatementKind.SKIPPED -> "skipped"
                 }
                 JsonObject(mapOf("kind" to JsonString(kind), "complete" to JsonBool(s.complete), "range" to rangeJson(s.range)))
             },
         )
         return JsonObject(mapOf("model" to modelJson, "statements" to statements))
+    }
+
+    /**
+     * The style keys of a node, edge or cluster, each only when set, so a model without styles is written
+     * as before they existed: `classes`, `styles`, and the Markdown source and spans of its [label] (`label`
+     * or `title`) as `labelMarkdown` and `labelSpans` (or `titleMarkdown`, `titleSpans`).
+     */
+    private fun styleJson(
+        out: MutableMap<String, JsonValue>,
+        classes: List<String>,
+        styles: List<String>,
+        markdown: String?,
+        spans: List<TextSpan>,
+        label: String,
+    ) {
+        if (classes.isNotEmpty()) out["classes"] = JsonArray(classes.map { JsonString(it) })
+        if (styles.isNotEmpty()) out["styles"] = JsonArray(styles.map { JsonString(it) })
+        if (markdown != null) out[label + "Markdown"] = JsonString(markdown)
+        if (spans.isNotEmpty()) out[label + "Spans"] = JsonArray(spans.map { SceneJson.span(it) })
+    }
+
+    /** The model's `config`, each key only when it is not the default. */
+    private fun configJson(config: FlowConfig): JsonValue {
+        val m = LinkedHashMap<String, JsonValue>()
+        if (config.themeVariables.isNotEmpty()) {
+            m["themeVariables"] = JsonArray(
+                config.themeVariables.map { v ->
+                    JsonObject(mapOf("name" to JsonString(v.name), "value" to JsonString(v.value), "range" to rangeJson(v.range)))
+                },
+            )
+        }
+        config.curve?.let { m["curve"] = JsonString(it) }
+        config.nodeSpacing?.let { m["nodeSpacing"] = Json.decimal(it) }
+        config.rankSpacing?.let { m["rankSpacing"] = Json.decimal(it) }
+        config.wrappingWidth?.let { m["wrappingWidth"] = Json.decimal(it) }
+        if (!config.markdownAutoWrap) m["markdownAutoWrap"] = JsonBool(false)
+        if (config.inheritDir) m["inheritDir"] = JsonBool(true)
+        return JsonObject(m)
     }
 
     private fun readRequest(file: File): TextRequest {

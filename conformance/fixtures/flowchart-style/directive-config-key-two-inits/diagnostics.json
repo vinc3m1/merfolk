@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The config key 'config' is ignored: with more than one init directive, Mermaid drops it",
+      "range": {
+        "end": 65,
+        "endColumn": 19,
+        "endLine": 2,
+        "start": 57,
+        "startColumn": 11,
+        "startLine": 2
+      },
+      "severity": "info"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The config key 'config' is ignored: with more than one init directive, Mermaid drops it",
+      "range": {
+        "end": 65,
+        "endColumn": 19,
+        "endLine": 2,
+        "start": 57,
+        "startColumn": 11,
+        "startLine": 2
+      },
+      "severity": "info"
+    }
+  ]
+}

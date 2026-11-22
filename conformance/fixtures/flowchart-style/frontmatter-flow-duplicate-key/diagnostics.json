@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1008",
+      "message": "Frontmatter is not valid YAML: duplicated mapping key",
+      "range": {
+        "end": 29,
+        "endColumn": 26,
+        "endLine": 2,
+        "start": 28,
+        "startColumn": 25,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1008",
+      "message": "Frontmatter is not valid YAML: duplicated mapping key",
+      "range": {
+        "end": 29,
+        "endColumn": 26,
+        "endLine": 2,
+        "start": 28,
+        "startColumn": 25,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

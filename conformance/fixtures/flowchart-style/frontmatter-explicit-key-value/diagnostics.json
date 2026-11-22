@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1008",
+      "message": "Frontmatter is not valid YAML: bad indentation of a mapping entry",
+      "range": {
+        "end": 12,
+        "endColumn": 9,
+        "endLine": 2,
+        "start": 11,
+        "startColumn": 8,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1008",
+      "message": "Frontmatter is not valid YAML: bad indentation of a mapping entry",
+      "range": {
+        "end": 12,
+        "endColumn": 9,
+        "endLine": 2,
+        "start": 11,
+        "startColumn": 8,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

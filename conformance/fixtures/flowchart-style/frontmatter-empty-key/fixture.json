@@ -1,0 +1,13 @@
+{
+  "description": "A sequence entry that starts with \": \" has no key: js-yaml rejects it.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "mermaidError": "incomplete explicit mapping pair; a key node is missed; or followed by a non-tabulated empty line (1:3)",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

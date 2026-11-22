@@ -1,0 +1,13 @@
+{
+  "description": "A backtick inside a Markdown string is an error.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "mermaidError": "Lexical error on line 2. Unrecognized text.",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

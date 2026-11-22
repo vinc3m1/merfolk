@@ -1,0 +1,13 @@
+{
+  "description": "A mapping value cannot be an explicit \"? \" key.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "mermaidError": "bad indentation of a mapping entry (1:8)",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

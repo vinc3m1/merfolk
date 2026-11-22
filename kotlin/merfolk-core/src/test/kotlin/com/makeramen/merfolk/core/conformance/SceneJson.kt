@@ -82,38 +82,62 @@ internal object SceneJson {
         )
     }
 
-    fun scene(scene: Scene): JsonValue = JsonObject(
-        mapOf(
-            "width" to Json.decimal(scene.width),
-            "height" to Json.decimal(scene.height),
-            "palettes" to JsonObject(mapOf("light" to palette(scene.light), "dark" to palette(scene.dark))),
-            "ops" to JsonArray(scene.ops.map { op(it) }),
-            "elements" to JsonArray(
-                scene.elements.map { el ->
-                    val labelBounds = el.labelBounds
-                    JsonObject(
-                        mapOf(
-                            "id" to JsonString(el.id),
-                            "kind" to JsonString(kind(el.kind)),
-                            "bounds" to box(el.bounds),
-                            "hitShape" to hitShape(el.hitShape),
-                            "labelBounds" to (if (labelBounds == null) JsonNull else box(labelBounds)),
-                            "accessibilityLabel" to JsonString(el.accessibilityLabel),
-                            "accessibilityOrder" to Json.integer(el.accessibilityOrder),
-                            "parent" to (el.parent?.let { JsonString(it) } ?: JsonNull),
-                            "sourceRange" to Fixtures.rangeJson(el.sourceRange),
-                        ),
-                    )
-                },
+    /**
+     * `scene.json`. An element's `click` and `tooltip`, and the scene's `accessibility` (its title and
+     * description), are written only when set, so scenes without them are written as before.
+     */
+    fun scene(scene: Scene): JsonValue {
+        val members = LinkedHashMap<String, JsonValue>()
+        members["width"] = Json.decimal(scene.width)
+        members["height"] = Json.decimal(scene.height)
+        members["palettes"] = JsonObject(mapOf("light" to palette(scene.light), "dark" to palette(scene.dark)))
+        members["ops"] = JsonArray(scene.ops.map { op(it) })
+        members["elements"] = JsonArray(
+            scene.elements.map { el ->
+                val labelBounds = el.labelBounds
+                val m = LinkedHashMap<String, JsonValue>()
+                m["id"] = JsonString(el.id)
+                m["kind"] = JsonString(kind(el.kind))
+                m["bounds"] = box(el.bounds)
+                m["hitShape"] = hitShape(el.hitShape)
+                m["labelBounds"] = if (labelBounds == null) JsonNull else box(labelBounds)
+                m["accessibilityLabel"] = JsonString(el.accessibilityLabel)
+                m["accessibilityOrder"] = Json.integer(el.accessibilityOrder)
+                m["parent"] = el.parent?.let { JsonString(it) } ?: JsonNull
+                m["sourceRange"] = Fixtures.rangeJson(el.sourceRange)
+                val click = el.click
+                if (click != null) {
+                    val c = LinkedHashMap<String, JsonValue>()
+                    click.link?.let { c["link"] = JsonString(it) }
+                    click.target?.let { c["target"] = JsonString(it) }
+                    click.callback?.let {
+                        c["callback"] = JsonString(it)
+                        c["callbackArgs"] = JsonArray(click.callbackArgs.map { a -> JsonString(a) })
+                    }
+                    m["click"] = JsonObject(c)
+                }
+                el.tooltip?.let { m["tooltip"] = JsonString(it) }
+                JsonObject(m)
+            },
+        )
+        members["report"] = JsonObject(
+            mapOf(
+                "adaptations" to JsonArray(scene.report.adaptations.map { JsonString(it) }),
+                "measurerFallback" to JsonBool(scene.report.measurerFallback),
             ),
-            "report" to JsonObject(
+        )
+        val title = scene.accessibilityTitle
+        val description = scene.accessibilityDescription
+        if (title != null || description != null) {
+            members["accessibility"] = JsonObject(
                 mapOf(
-                    "adaptations" to JsonArray(scene.report.adaptations.map { JsonString(it) }),
-                    "measurerFallback" to JsonBool(scene.report.measurerFallback),
+                    "title" to (title?.let { JsonString(it) } ?: JsonNull),
+                    "description" to (description?.let { JsonString(it) } ?: JsonNull),
                 ),
-            ),
-        ),
-    )
+            )
+        }
+        return JsonObject(members)
+    }
 
     private fun kind(k: ElementKind): String = when (k) {
         ElementKind.NODE -> "node"

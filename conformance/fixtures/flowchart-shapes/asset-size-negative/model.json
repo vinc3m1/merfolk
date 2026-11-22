@@ -81,7 +81,7 @@
         "elementId": "node:A",
         "id": "A",
         "label": "neg",
-        "markdown": true,
+        "labelMarkdown": "neg",
         "range": {
           "end": 69,
           "endColumn": 57,
@@ -102,7 +102,7 @@
         "elementId": "node:B",
         "id": "B",
         "label": "top",
-        "markdown": true,
+        "labelMarkdown": "top",
         "range": {
           "end": 140,
           "endColumn": 71,
@@ -122,7 +122,7 @@
         "elementId": "node:C",
         "id": "C",
         "label": "img",
-        "markdown": true,
+        "labelMarkdown": "img",
         "range": {
           "end": 217,
           "endColumn": 77,

@@ -29,7 +29,7 @@
         "elementId": "node:A",
         "id": "A",
         "label": "Inf",
-        "markdown": true,
+        "labelMarkdown": "Inf",
         "range": {
           "end": 453,
           "endColumn": 441,

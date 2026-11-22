@@ -5,14 +5,6 @@
   "description": "Verifies that a node named 'default' can still be targeted directly by its own style directive independently of the classDef default class rule, under the hand-drawn look.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-classDef",
-    "swift": "unsupported-classDef"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/should-be-able-to-style-default-node-independently.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

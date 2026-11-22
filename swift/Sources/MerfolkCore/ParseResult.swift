@@ -89,6 +89,15 @@ public enum StatementKind: Hashable, Sendable {
     /// A `direction` statement: inside a subgraph it sets the cluster's direction; outside, Mermaid ignores it.
     case direction
 
+    /// A `style`, `classDef`, `class` or `linkStyle` statement.
+    case style
+
+    /// A `click` statement: a link or a callback for a node.
+    case click
+
+    /// `accTitle` or `accDescr`: the diagram's accessibility label or description.
+    case accessibility
+
     /// Skipped in lenient mode because of a warning.
     case skipped
 }

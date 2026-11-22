@@ -4,10 +4,11 @@ package com.makeramen.merfolk.core
  * The source after Mermaid's preprocessing, with a map back to the original offsets.
  *
  * Steps, as `mermaid.parse` does them: line endings become `\n`; frontmatter at the start and
- * `%%{ … }%%` directives at a line start are cut out (and reported, since merfolk does not support
- * them yet); lines that start with `%%` plus at least one more character are comments and are removed
- * with their newline; leading white space is trimmed; and one `\n` is appended, as Mermaid does
- * before lexing.
+ * every `%%{ … }%%` directive, wherever it starts, are cut out ([matchDirective]; the parser reads
+ * them with [ConfigReader]); then lines that start with `%%` plus at least one more character, not
+ * `{`, are comments and are removed with their newline; leading white space is trimmed; the last `;` of a `style` or `classDef` line with a `#`
+ * colour is dropped (Mermaid's encodeEntities, [styleSemicolons]); and one `\n` is appended, as
+ * Mermaid does before lexing.
  *
  * Port changes line by line to `FlowSource.swift`.
  */
@@ -18,8 +19,14 @@ internal class FlowSource(private val original: String) {
     /** Index in [text] of the appended `\n`: anything from here on is not in the source. */
     val virtualNewline: Int
 
-    /** Frontmatter and directives that were cut out, as (start, end) pairs of original offsets. */
+    /** The frontmatter that was cut out, as a (start, end) pair of original offsets. */
     val frontmatter: IntArray?
+
+    /**
+     * The directives that were cut out, in order, each as original offsets: start, end, the type's
+     * start and end, the arguments' kind ([ARGS_NONE], [ARGS_WORD] or [ARGS_BODY]) and their start
+     * and end (untrimmed).
+     */
     val directives: List<IntArray>
 
     /** For each index of [text], the original offset of its first unit. */
@@ -47,67 +54,110 @@ internal class FlowSource(private val original: String) {
         normOrig[norm.length] = original.length
         val n = norm.length
 
-        // 2. Regions to remove, as (start, end) pairs of indices into norm, in order.
-        val removed = ArrayList<Int>()
+        // 2. Frontmatter, then every directive wherever it starts (Mermaid's removeDirectives), as
+        // (start, end) pairs of indices into norm, in order.
+        val cut = ArrayList<Int>()
         var pos = 0
         val fm = frontmatterEnd(norm)
         var fmRange: IntArray? = null
         if (fm > 0) {
-            removed.add(0)
-            removed.add(fm)
+            cut.add(0)
+            cut.add(fm)
             fmRange = intArrayOf(normOrig[0], normOrig[fm])
             pos = fm
         }
         val directiveRanges = ArrayList<IntArray>()
         while (pos < n) {
-            val lineStart = pos
-            var q = pos
-            while (q < n && norm[q] != '\n' && CharClasses.isJsSpace(norm[q])) q++
-            var lineEnd = q
-            while (lineEnd < n && norm[lineEnd] != '\n') lineEnd++
-            if (startsWith(norm, "%%{", q)) {
-                val close = indexOf(norm, "}%%", q + 3)
-                val end = if (close < 0) n else close + 3
-                removed.add(q)
-                removed.add(end)
-                directiveRanges.add(intArrayOf(normOrig[q], normOrig[end]))
-                pos = end
-                // The rest of the line after a directive is ordinary text.
-                while (pos < n && norm[pos] != '\n') pos++
-                if (pos < n) pos++
+            val at = indexOf(norm, "%%{", pos)
+            if (at < 0) break
+            val match = matchDirective(norm, at)
+            if (match == null) {
+                pos = at + 1
                 continue
             }
-            if (startsWith(norm, "%%", q) && q + 2 < n && norm[q + 2] != '\n' && norm[q + 2] != '{') {
-                val end = if (lineEnd < n) lineEnd + 1 else n
+            cut.add(at)
+            cut.add(match[0])
+            directiveRanges.add(
+                intArrayOf(
+                    normOrig[at], normOrig[match[0]], normOrig[match[1]], normOrig[match[2]], match[3], normOrig[match[4]],
+                    normOrig[match[5]],
+                ),
+            )
+            pos = match[0]
+        }
+
+        // 3. What is left, then Mermaid's cleanupComments on it: a line that starts with `%%` and at
+        // least one more character, not `{`, is removed with its newline.
+        val kept = StringBuilder(n)
+        val keptNorm = IntArray(n + 1)
+        var c0 = 0
+        var k0 = 0
+        while (k0 < n) {
+            if (c0 < cut.size && k0 >= cut[c0]) {
+                k0 = maxOf(k0, cut[c0 + 1])
+                c0 += 2
+                continue
+            }
+            keptNorm[kept.length] = k0
+            kept.append(norm[k0])
+            k0++
+        }
+        val m = kept.length
+        val removed = ArrayList<Int>()
+        pos = 0
+        while (pos < m) {
+            val lineStart = pos
+            var q = pos
+            while (q < m && kept[q] != '\n' && CharClasses.isJsSpace(kept[q])) q++
+            var lineEnd = q
+            while (lineEnd < m && kept[lineEnd] != '\n') lineEnd++
+            if (startsWith(kept, "%%", q) && q + 2 < m && kept[q + 2] != '\n' && kept[q + 2] != '{') {
+                val end = if (lineEnd < m) lineEnd + 1 else m
                 removed.add(lineStart)
                 removed.add(end)
                 pos = end
                 continue
             }
-            pos = if (lineEnd < n) lineEnd + 1 else n
+            pos = if (lineEnd < m) lineEnd + 1 else m
         }
 
-        // 3. Copy what is left, trimming leading white space, then append "\n".
-        val out = StringBuilder(n + 1)
-        val map = IntArray(n + 2)
+        // 4. Copy the rest, trimming leading white space, then append "\n".
+        val out = StringBuilder(m + 1)
+        val map = IntArray(m + 2)
         var r = 0
         var k = 0
         var started = false
-        while (k < n) {
+        while (k < m) {
             if (r < removed.size && k >= removed[r]) {
                 k = maxOf(k, removed[r + 1])
                 r += 2
                 continue
             }
-            val c = norm[k]
+            val c = kept[k]
             if (!started && CharClasses.isJsSpace(c)) {
                 k++
                 continue
             }
             started = true
-            map[out.length] = normOrig[k]
+            map[out.length] = normOrig[keptNorm[k]]
             out.append(c)
             k++
+        }
+        // 5. Mermaid's encodeEntities drops the last `;` of a line with a `style` or `classDef` colour.
+        val dropped = styleSemicolons(out)
+        if (dropped.isNotEmpty()) {
+            var w = 0
+            var d = 0
+            for (r in 0 until out.length) {
+                if (d < dropped.size && dropped[d] == r) {
+                    d++
+                    continue
+                }
+                out.setCharAt(w, out[r])
+                map[w] = map[r]
+                w++
+            }
+            out.setLength(w)
         }
         virtualNewline = out.length
         map[out.length] = original.length
@@ -176,6 +226,103 @@ internal class FlowSource(private val original: String) {
     }
 
     companion object {
+        /**
+         * The `;` that Mermaid's encodeEntities removes, in order: on each line, `/style.*:\S*#.*;/` and then
+         * `/classDef.*:\S*#.*;/` each drop the last `;` of their match (so `style A fill:#f9f;` reads as
+         * `style A fill:#f9f`). A match runs from the first `style` (or `classDef`) on the line, needs a
+         * `:` after it with a `#` after that and no white space between, and ends at the last `;` after
+         * that `#`. Lines end where JavaScript's `.` stops.
+         */
+        fun styleSemicolons(s: CharSequence): IntArray {
+            val dropped = ArrayList<Int>()
+            var lineStart = 0
+            val n = s.length
+            while (lineStart <= n) {
+                var lineEnd = lineStart
+                while (lineEnd < n && !isJsLineEnd(s[lineEnd])) lineEnd++
+                var first = -1
+                for (keyword in KEYWORDS) {
+                    val semi = matchEnd(s, lineStart, lineEnd, keyword, first)
+                    if (semi >= 0) {
+                        dropped.add(semi)
+                        first = semi
+                    }
+                }
+                lineStart = lineEnd + 1
+            }
+            dropped.sort()
+            val result = IntArray(dropped.size)
+            for (i in dropped.indices) result[i] = dropped[i]
+            return result
+        }
+
+        const val ARGS_NONE = 0
+        const val ARGS_WORD = 1
+        const val ARGS_BODY = 2
+
+        /**
+         * Mermaid's directiveRegex at [at] (on `%%{`):
+         * `%%{\s*(?:(\w+)\s*:|(\w+))\s*(?:(\w+)|((?:(?!}%%).|\r?\n)*))?\s*(?:}%%)?`. Returns the match end,
+         * the type's start and end, the arguments' kind and their start and end, or null when it does not
+         * match (no word after `%%{`). The body runs to `}%%`, to a U+2028 or U+2029 (which `.` does not
+         * match), or to the end of the text; the close is optional.
+         */
+        fun matchDirective(s: CharSequence, at: Int): IntArray? {
+            val n = s.length
+            var p = at + 3
+            while (p < n && CharClasses.isJsSpace(s[p])) p++
+            val typeStart = p
+            while (p < n && CharClasses.isWord(s[p])) p++
+            val typeEnd = p
+            if (typeEnd == typeStart) return null
+            var q = p
+            while (q < n && CharClasses.isJsSpace(s[q])) q++
+            if (q < n && s[q] == ':') p = q + 1
+            while (p < n && CharClasses.isJsSpace(s[p])) p++
+            val argsStart = p
+            val kind: Int
+            if (p < n && CharClasses.isWord(s[p])) {
+                while (p < n && CharClasses.isWord(s[p])) p++
+                kind = ARGS_WORD
+            } else {
+                while (p < n && !startsWith(s, "}%%", p) && (s[p] == '\n' || !CharClasses.isDotLineEnd(s[p]))) p++
+                kind = if (p > argsStart) ARGS_BODY else ARGS_NONE
+            }
+            val argsEnd = p
+            while (p < n && CharClasses.isJsSpace(s[p])) p++
+            if (startsWith(s, "}%%", p)) p += 3
+            return intArrayOf(p, typeStart, typeEnd, kind, argsStart, argsEnd)
+        }
+
+        private val KEYWORDS = arrayOf("style", "classDef")
+
+        private fun isJsLineEnd(c: Char): Boolean = c == '\n' || c == '\r' || c == ' ' || c == ' '
+
+        /**
+         * The `;` the keyword's regex drops on the line [start] to [end], or -1. [skip] is a `;` an earlier
+         * regex already dropped (it is no longer in the text).
+         */
+        private fun matchEnd(s: CharSequence, start: Int, end: Int, keyword: String, skip: Int): Int {
+            val at = indexOf(s.subSequence(start, end), keyword, 0)
+            if (at < 0) return -1
+            var lastSemi = -1
+            for (i in start until end) {
+                if (s[i] == ';' && i != skip) lastSemi = i
+            }
+            if (lastSemi < 0) return -1
+            // A `:` after the keyword, then non-space characters to a `#` before the last `;`.
+            var c = start + at + keyword.length
+            while (c < lastSemi) {
+                if (s[c] == ':') {
+                    var h = c + 1
+                    while (h < lastSemi && s[h] != '#' && (h == skip || !CharClasses.isJsSpace(s[h]))) h++
+                    if (h < lastSemi && s[h] == '#') return lastSemi
+                }
+                c++
+            }
+            return -1
+        }
+
         fun startsWith(s: CharSequence, prefix: String, at: Int): Boolean {
             if (at < 0 || at + prefix.length > s.length) return false
             for (i in prefix.indices) {

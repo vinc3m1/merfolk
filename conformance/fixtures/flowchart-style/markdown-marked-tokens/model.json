@@ -1,0 +1,276 @@
+{
+  "model": {
+    "direction": "TB",
+    "edges": [
+      {
+        "elementId": "edge:A->B#0",
+        "from": "A",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "mermaidId": "L_A_B_0",
+        "range": {
+          "end": 61,
+          "endColumn": 49,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "stroke": "solid",
+        "to": "B"
+      },
+      {
+        "elementId": "edge:C->D#0",
+        "from": "C",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "mermaidId": "L_C_D_0",
+        "range": {
+          "end": 105,
+          "endColumn": 44,
+          "endLine": 3,
+          "start": 64,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "stroke": "solid",
+        "to": "D"
+      },
+      {
+        "elementId": "edge:E->F#0",
+        "from": "E",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "mermaidId": "L_E_F_0",
+        "range": {
+          "end": 151,
+          "endColumn": 46,
+          "endLine": 4,
+          "start": 108,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "stroke": "solid",
+        "to": "F"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:A",
+        "id": "A",
+        "label": "a [b**](c) d",
+        "labelMarkdown": "**a [b**](c) d**",
+        "labelSpans": [
+          {
+            "end": 12,
+            "italic": false,
+            "role": "body",
+            "start": 0,
+            "weight": 700
+          }
+        ],
+        "range": {
+          "end": 38,
+          "endColumn": 26,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "label": "x [y*](z)",
+        "labelMarkdown": "*x [y*](z)*",
+        "labelSpans": [
+          {
+            "end": 9,
+            "italic": true,
+            "role": "body",
+            "start": 0,
+            "weight": 400
+          }
+        ],
+        "range": {
+          "end": 61,
+          "endColumn": 49,
+          "endLine": 2,
+          "start": 43,
+          "startColumn": 31,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:C",
+        "id": "C",
+        "label": "strong em",
+        "labelMarkdown": "***strong em***",
+        "labelSpans": [
+          {
+            "end": 9,
+            "italic": true,
+            "role": "body",
+            "start": 0,
+            "weight": 700
+          }
+        ],
+        "range": {
+          "end": 86,
+          "endColumn": 25,
+          "endLine": 3,
+          "start": 64,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:D",
+        "id": "D",
+        "label": "a*b",
+        "labelMarkdown": "__a*b__",
+        "labelSpans": [
+          {
+            "end": 3,
+            "italic": false,
+            "role": "body",
+            "start": 0,
+            "weight": 700
+          }
+        ],
+        "range": {
+          "end": 105,
+          "endColumn": 44,
+          "endLine": 3,
+          "start": 91,
+          "startColumn": 30,
+          "startLine": 3
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:E",
+        "id": "E",
+        "label": "snake_case_name",
+        "labelMarkdown": "snake_case_name",
+        "range": {
+          "end": 130,
+          "endColumn": 25,
+          "endLine": 4,
+          "start": 108,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:F",
+        "id": "F",
+        "label": "~~**x**~~",
+        "labelMarkdown": "~~**x**~~",
+        "range": {
+          "end": 151,
+          "endColumn": 46,
+          "endLine": 4,
+          "start": 135,
+          "startColumn": 30,
+          "startLine": 4
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:G",
+        "id": "G",
+        "label": "中文字",
+        "labelMarkdown": "**中文**字",
+        "labelSpans": [
+          {
+            "end": 2,
+            "italic": false,
+            "role": "body",
+            "start": 0,
+            "weight": 700
+          }
+        ],
+        "range": {
+          "end": 168,
+          "endColumn": 17,
+          "endLine": 5,
+          "start": 154,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "shape": "rectangle"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 62,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 106,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 64,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 152,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 108,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 169,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 154,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    }
+  ]
+}

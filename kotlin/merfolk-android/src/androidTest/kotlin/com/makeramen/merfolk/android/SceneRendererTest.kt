@@ -11,7 +11,6 @@ import com.makeramen.merfolk.core.ColorRef
 import com.makeramen.merfolk.core.DrawOp
 import com.makeramen.merfolk.core.FlowchartModel
 import com.makeramen.merfolk.core.FontRole
-import com.makeramen.merfolk.core.LabelStyles
 import com.makeramen.merfolk.core.Merfolk
 import com.makeramen.merfolk.core.Planner
 import com.makeramen.merfolk.core.Scene
@@ -378,26 +377,39 @@ class SceneRendererTest {
 
     @Test
     fun aStyledSceneEndToEnd() {
-        // Spans from LabelStyles, measured by the platform, built into a scene and drawn.
-        val model = Merfolk().parse("flowchart TD\n  A[Bold and code] --> B[שלום עולם]").model as FlowchartModel
-        val styles = LabelStyles(nodeSpans = listOf(listOf(TextSpan(0, 4, TextStyle(700)), TextSpan(9, 13, TextStyle(400, false, FontRole.MONOSPACE)))))
-        val planned = Planner(Theme.NEO_LITE).run(model, measurer, styles = styles).planned!!
+        // A Markdown label's spans and a classDef's literal colours, measured by the platform, built into a
+        // scene and drawn.
+        val source = "flowchart TD\n  A[\"`**Bold** and _code_`\"] --> B[שלום עולם]\n  C[Hot]\n" +
+            "  classDef hot fill:#ff0000,color:#ffffff\n  class C hot"
+        val model = Merfolk().parse(source).model as FlowchartModel
+        val planned = Planner(Theme.NEO_LITE).run(model, measurer).planned!!
         assertFalse(planned.report.measurerFallback)
         val scene = SceneBuilder.build(planned, Theme.NEO_LITE)
         val d = MermaidDiagram(scene, emptyList())
-        val bitmap = draw(d, false)
-        val texts = scene.ops.flatMap { (it as DrawOp.Group).ops }.filterIsInstance<DrawOp.Text>().associateBy { it.text }
-        assertEquals(2, texts.getValue("Bold and code").spans.size)
-        assertTrue(texts.getValue("שלום עולם").lines.all { it.rtl })
-        for (element in d.elements) {
-            var dark = 0
-            for (x in element.left.toInt() + 4 until (element.left + element.width).toInt() - 4) {
-                for (y in element.top.toInt() + 4 until (element.top + element.height).toInt() - 4) {
-                    val p = bitmap.getPixel(x, y)
-                    if (Color.red(p) < 128) dark++
+        for (dark in listOf(false, true)) {
+            val bitmap = draw(d, dark)
+            val texts = scene.ops.flatMap { (it as DrawOp.Group).ops }.filterIsInstance<DrawOp.Text>().associateBy { it.text }
+            assertEquals(2, texts.getValue("Bold and code").spans.size)
+            assertTrue(texts.getValue("שלום עולם").lines.all { it.rtl })
+            for (element in d.elements) {
+                if (element.kind != MermaidElementKind.Node) continue
+                var text = 0
+                var red = 0
+                for (x in element.left.toInt() + 4 until (element.left + element.width).toInt() - 4) {
+                    for (y in element.top.toInt() + 4 until (element.top + element.height).toInt() - 4) {
+                        val p = bitmap.getPixel(x, y)
+                        if (Color.red(p) > 200 && Color.green(p) < 60 && Color.blue(p) < 60) red++
+                        if (element.id == "node:C") {
+                            if (Color.green(p) > 128) text++
+                        } else if (dark == (Color.red(p) > 128)) {
+                            text++
+                        }
+                    }
                 }
+                assertTrue("${element.id}: $text text pixels", text > 20)
+                // The classDef's fill is the same literal red in both schemes; the other nodes have none.
+                if (element.id == "node:C") assertTrue("node:C: $red red pixels", red > 200) else assertEquals(0, red)
             }
-            assertTrue("${element.id}: $dark text pixels", dark > 20)
         }
     }
 }

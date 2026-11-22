@@ -2,14 +2,6 @@
   "description": "Verifies that a classDef's font-size property (30px) applied via the `:::className` shorthand enlarges a node's label text independently of other classDef-driven fill-color classes applied to sibling nodes, including on a circle-shaped node.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-class",
-    "swift": "unsupported-class"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/65-3-bigger-font-from-classes.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

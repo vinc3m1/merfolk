@@ -70,6 +70,11 @@ package struct ResolvedColors: Hashable, Sendable {
 /// (`nodeBorder`), and ignored with a warning where Mermaid would throw: when the derivation reads it
 /// (`primaryColor`), or the flowchart's styles do (`khromaReads`).
 ///
+/// An empty value (what Mermaid's sanitizeDirective leaves of a source value with other characters
+/// than letters, digits, spaces and `#%(),.;`) is false where the derivation falls back with `||`, so
+/// the derived colour is used there, and makes Mermaid throw where khroma reads it. Nothing draws an
+/// empty value, so its token keeps merfolk's default, with a warning.
+///
 /// The source hook: when the parser reads `themeVariables`, it passes them here as `ThemeOverride`s
 /// with their ranges; names in `nonColorNames` (sizes, fonts, `darkMode`) are its own to handle.
 package enum ThemeResolver {
@@ -126,10 +131,22 @@ package enum ThemeResolver {
             )
             accepted.remove(at: failure)
         }
+        for (o, color) in accepted where color.kind == ThemeColor.empty {
+            diagnostics.append(
+                Diagnostic(
+                    code: .invalidThemeColor,
+                    severity: .warning,
+                    message: "The value of theme colour \(o.name) is empty (Mermaid empties a value with characters other than " +
+                        "letters, digits, spaces and #%(),.;), so merfolk draws its default",
+                    range: o.range
+                )
+            )
+        }
         var entries: [PaletteEntry] = []
         var hasShadow = false
         for name in v.names() {
             guard let color = v[name] else { continue }
+            if color.kind == ThemeColor.empty { continue }
             if name.utf16.elementsEqual(Tokens.shadowColor.utf16) { hasShadow = true }
             entries.append(PaletteEntry(name, color.toRgba()))
         }
@@ -137,10 +154,29 @@ package enum ThemeResolver {
         return ResolvedColors(entries, diagnostics)
     }
 
+    /// The indices of the `source` overrides whose value makes Mermaid 12.2.0's parse throw: its theme
+    /// derivation (`redux-color`, which `mermaid.parse` runs) computes with the variable, and khroma cannot
+    /// read the value (not a colour, or a CSS name khroma lacks). One probe derivation per such value;
+    /// values khroma reads never throw. Values only the render reads (`edgeLabelBackground`) do not count.
+    package static func rejectedByMermaid(_ source: [ThemeOverride]) -> [Int] {
+        var out: [Int] = []
+        for i in 0..<source.count {
+            let o = source[i]
+            if nonColorNames.contains(where: { $0.utf16.elementsEqual(o.name.utf16) }) { continue }
+            // A value khroma cannot read at all stands in as a CSS colour it cannot read either.
+            let color = o.value.isEmpty ? ThemeColor.emptyColor() : ThemeColor.parseOverride(o.value)
+            let probe = color ?? ThemeColor.cssOnlyColor(0, 0, 0)
+            if probe.kind != ThemeColor.cssOnly && probe.kind != ThemeColor.empty { continue }
+            let v = ThemeDerivation.calculate(false, [(o.name, probe.withOrigin(0))])
+            if v.khromaFailure == 0 { out.append(i) }
+        }
+        return out
+    }
+
     private static func read(_ list: [ThemeOverride], _ out: inout [(ThemeOverride, ThemeColor)], _ diagnostics: inout [Diagnostic]) {
         for o in list {
             if nonColorNames.contains(where: { $0.utf16.elementsEqual(o.name.utf16) }) { continue }
-            guard let color = ThemeColor.parseOverride(o.value) else {
+            guard let color = o.value.isEmpty ? ThemeColor.emptyColor() : ThemeColor.parseOverride(o.value) else {
                 diagnostics.append(
                     Diagnostic(
                         code: .invalidThemeColor,

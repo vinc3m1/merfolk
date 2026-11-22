@@ -340,13 +340,15 @@ struct SceneRendererTests {
     }
 
     @Test func aStyledSceneEndToEnd() throws {
-        // Spans from LabelStyles, measured by CoreText, built into a scene and drawn.
-        guard case .flowchart(let model) = Merfolk().parse("flowchart TD\n  A[Bold and code] --> B[שלום עולם]").model else {
+        // A Markdown label's spans and a classDef's literal colours, measured by CoreText, built into a
+        // scene and drawn.
+        let source = "flowchart TD\n  A[\"`**Bold** and _code_`\"] --> B[שלום עולם]\n  C[Hot]\n"
+            + "  classDef hot fill:#ff0000,color:#ffffff\n  class C hot"
+        guard case .flowchart(let model) = Merfolk().parse(source).model else {
             Issue.record("no model")
             return
         }
-        let styles = LabelStyles(nodeSpans: [[TextSpan(0, 4, TextStyle(weight: 700)), TextSpan(9, 13, TextStyle(weight: 400, italic: false, role: .monospace))]])
-        let planned = try #require(Planner(Theme.neoLite).run(model, TestSupport.measurer, styles: styles).planned)
+        let planned = try #require(Planner(Theme.neoLite).run(model, TestSupport.measurer).planned)
         #expect(!planned.report.measurerFallback)
         let scene = SceneBuilder.build(planned, Theme.neoLite)
         var texts: [String: DrawOp.Text] = [:]
@@ -356,13 +358,30 @@ struct SceneRendererTests {
         #expect(texts["Bold and code"]?.spans.count == 2)
         #expect(texts["שלום עולם"]?.lines.allSatisfy { $0.rtl } == true)
         let d = MermaidDiagram(scene, [])
-        let pixels = try #require(Pixels(TestSupport.draw(d, dark: false)))
-        for element in d.elements {
-            var dark = 0
-            for x in Int(element.frame.minX + 4)..<Int(element.frame.maxX - 4) {
-                for y in Int(element.frame.minY + 4)..<Int(element.frame.maxY - 4) where pixels.at(x, y).0 < 128 { dark += 1 }
+        for dark in [false, true] {
+            let pixels = try #require(Pixels(TestSupport.draw(d, dark: dark)))
+            for element in d.elements where element.kind == .node {
+                var text = 0
+                var red = 0
+                for x in Int(element.frame.minX + 4)..<Int(element.frame.maxX - 4) {
+                    for y in Int(element.frame.minY + 4)..<Int(element.frame.maxY - 4) {
+                        let p = pixels.at(x, y)
+                        if p.0 > 200 && p.1 < 60 && p.2 < 60 { red += 1 }
+                        if element.id == "node:C" {
+                            if p.1 > 128 { text += 1 }
+                        } else if dark == (p.0 > 128) {
+                            text += 1
+                        }
+                    }
+                }
+                #expect(text > 20, "\(element.id): \(text) text pixels")
+                // The classDef's fill is the same literal red in both schemes; the other nodes have none.
+                if element.id == "node:C" {
+                    #expect(red > 200, "node:C: \(red) red pixels")
+                } else {
+                    #expect(red == 0)
+                }
             }
-            #expect(dark > 20, "\(element.id): \(dark) text pixels")
         }
     }
 }

@@ -1,0 +1,110 @@
+{
+  "accDescr": "Code goes from build to test to deploy",
+  "accTitle": "Deploy pipeline",
+  "classDefs": [
+    {
+      "id": "step",
+      "styles": [
+        "fill:#e0f2fe",
+        "stroke:#0284c7",
+        "color:#075985"
+      ],
+      "textStyles": [
+        "color:#075985"
+      ]
+    }
+  ],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "test",
+      "id": "L_build_test_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "build",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "deploy",
+      "id": "L_test_deploy_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "test",
+      "stroke": "normal",
+      "style": [
+        "stroke:#f97316",
+        "stroke-width:3px",
+        "fill:none"
+      ],
+      "type": "arrow_point"
+    },
+    {
+      "end": "done",
+      "id": "L_deploy_done_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "deploy",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [
+    {
+      "dir": null,
+      "id": "ci",
+      "labelType": "markdown",
+      "nodes": [
+        "test",
+        "build"
+      ],
+      "title": "**CI**"
+    }
+  ],
+  "vertices": [
+    {
+      "classes": [
+        "step"
+      ],
+      "id": "build",
+      "label": "**Build** _fast_",
+      "labelType": "markdown",
+      "shape": "square"
+    },
+    {
+      "classes": [
+        "step"
+      ],
+      "id": "test",
+      "label": "Test",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "classes": [
+        "clickable"
+      ],
+      "id": "deploy",
+      "label": "Deploy",
+      "labelType": "text",
+      "link": "https://example.com/deploy",
+      "shape": "round",
+      "tooltip": "Open the deploy page"
+    },
+    {
+      "id": "done",
+      "label": "Done",
+      "labelType": "text",
+      "shape": "circle",
+      "styles": [
+        "fill:#dcfce7",
+        "stroke:#16a34a",
+        "stroke-width:3px"
+      ]
+    }
+  ]
+}

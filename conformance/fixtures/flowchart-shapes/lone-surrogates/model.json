@@ -26,7 +26,7 @@
         "elementId": "node:A",
         "id": "A",
         "label": "x�y",
-        "markdown": true,
+        "labelMarkdown": "x�y",
         "range": {
           "end": 38,
           "endColumn": 26,
@@ -44,7 +44,7 @@
         "elementId": "node:B",
         "id": "B",
         "label": "z",
-        "markdown": true,
+        "labelMarkdown": "z",
         "range": {
           "end": 75,
           "endColumn": 63,
@@ -59,7 +59,7 @@
         "elementId": "node:C",
         "id": "C",
         "label": "pair 😀 and 😀, lone 􏿿� �",
-        "markdown": true,
+        "labelMarkdown": "pair 😀 and 😀, lone 􏿿� �",
         "range": {
           "end": 141,
           "endColumn": 66,

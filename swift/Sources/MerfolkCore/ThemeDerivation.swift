@@ -46,11 +46,24 @@ final class ThemeVariables {
         values[ThemeName(name)] = nil
     }
 
-    /// `this.name = this.name || derive()`: sets `name` when it has no value yet.
+    /// `this.name = this.name || derive()`: sets `name` when it has no value yet, or an empty one.
     func or(_ name: String, _ derive: () -> ThemeColor?) {
+        if truthy(name) != nil { return }
+        guard let value = derive() else { return }
+        self[name] = value
+    }
+
+    /// `this.name = this.name ?? derive()`: sets `name` when it has no value yet (an empty one stays).
+    func nullish(_ name: String, _ derive: () -> ThemeColor?) {
         if self[name] != nil { return }
         guard let value = derive() else { return }
         self[name] = value
+    }
+
+    /// The value of `name` where JavaScript reads it as true: nil when there is none or it is empty.
+    func truthy(_ name: String) -> ThemeColor? {
+        guard let value = values[ThemeName(name)] else { return nil }
+        return value.kind == ThemeColor.empty ? nil : value
     }
 
     /// A variable every theme sets before it is read.
@@ -228,11 +241,11 @@ enum ThemeDerivation {
         /* state colors */
         v.or("transitionColor") { v.need("lineColor") }
         v.or("transitionLabelColor") { v.need("textColor") }
-        v.or("stateLabelColor") { v["stateBkg"] ?? v.need("primaryTextColor") }
+        v.or("stateLabelColor") { v.truthy("stateBkg") ?? v.need("primaryTextColor") }
         v.or("stateEdgeLabelBackground") { lit("#FFFFFF") }
         v.or("stateBkg") { v.need("mainBkg") }
         v.or("labelBackgroundColor") { v.need("stateBkg") }
-        v.or("compositeBackground") { v["background"] ?? v.need("tertiaryColor") }
+        v.or("compositeBackground") { v.truthy("background") ?? v.need("tertiaryColor") }
         v.or("altBackground") { lit("#F9F9FB") }
         v.or("compositeTitleBackground") { lit("#F9F9FB") }
         v.or("compositeBorder") { v.need("nodeBorder") }
@@ -282,9 +295,9 @@ enum ThemeDerivation {
         v.or("pieOuterStrokeColor") { lit("black") }
 
         /* venn */
-        for i in 0..<8 { v.or("venn\(i + 1)") { v["borderColorArray[\(i)]"] } }
-        v.or("vennTitleTextColor") { v.need("titleColor") }
-        v.or("vennSetTextColor") { v.need("textColor") }
+        for i in 0..<8 { v.nullish("venn\(i + 1)") { v["borderColorArray[\(i)]"] } }
+        v.nullish("vennTitleTextColor") { v.need("titleColor") }
+        v.nullish("vennSetTextColor") { v.need("textColor") }
 
         /* quadrant-graph */
         v.or("quadrant1Fill") { primaryColor }
@@ -311,7 +324,7 @@ enum ThemeDerivation {
         v.or("git2") { tertiaryColor }
         gitHues(v, primaryColor)
         git(v)
-        v.or("commitLineColor") { lit("#BDBCCC") }
+        v.nullish("commitLineColor") { lit("#BDBCCC") }
 
         /* EntityRelationship diagrams */
         v["erEdgeLabelBackground"] = lit("#FFFFFF")
@@ -341,8 +354,8 @@ enum ThemeDerivation {
         v["arrowheadColor"] = invert(v.need("background"))
         v["labelBackground"] = lit("#111113")
         v["textColor"] = lit("#ccc")
-        v.or("noteBkgColor") { lit("#FEF9C3") }
-        v.or("noteTextColor") { lit("#28253D") }
+        v.nullish("noteBkgColor") { lit("#FEF9C3") }
+        v.nullish("noteTextColor") { lit("#28253D") }
         v["nodeBorder"] = lit("#FFFFFF")
         v["stateBorder"] = lit("#FFFFFF")
         v["gradientStart"] = lit("#0042eb")
@@ -447,7 +460,7 @@ enum ThemeDerivation {
         /* state colors */
         v.or("transitionColor") { v.need("lineColor") }
         v.or("transitionLabelColor") { v.need("textColor") }
-        v.or("stateLabelColor") { v["stateBkg"] ?? v.need("primaryTextColor") }
+        v.or("stateLabelColor") { v.truthy("stateBkg") ?? v.need("primaryTextColor") }
         v.or("stateEdgeLabelBackground") { lit("#16141F") }
         v.or("stateBkg") { v.need("mainBkg") }
         v.or("labelBackgroundColor") { v.need("stateBkg") }
@@ -502,9 +515,9 @@ enum ThemeDerivation {
         v.or("pieOuterStrokeColor") { lit("black") }
 
         /* venn */
-        for i in 0..<8 { v.or("venn\(i + 1)") { v["borderColorArray[\(i)]"] } }
-        v.or("vennTitleTextColor") { v.need("titleColor") }
-        v.or("vennSetTextColor") { v.need("textColor") }
+        for i in 0..<8 { v.nullish("venn\(i + 1)") { v["borderColorArray[\(i)]"] } }
+        v.nullish("vennTitleTextColor") { v.need("titleColor") }
+        v.nullish("vennSetTextColor") { v.need("textColor") }
 
         /* quadrant-graph */
         v.or("quadrant1Fill") { v.need("primaryColor") }
@@ -531,7 +544,7 @@ enum ThemeDerivation {
         v.or("git2") { v.need("tertiaryColor") }
         gitHues(v, v.need("primaryColor"))
         git(v)
-        v.or("commitLineColor") { lit("#BDBCCC") }
+        v.nullish("commitLineColor") { lit("#BDBCCC") }
 
         /* EntityRelationship diagrams */
         v["erEdgeLabelBackground"] = lit("#16141F")
@@ -581,7 +594,7 @@ enum ThemeDerivation {
         for i in 0..<8 { v.or("gitBranchLabel\(i)") { v.need("branchLabelColor") } }
         v.or("tagLabelColor") { v.need("primaryTextColor") }
         v.or("tagLabelBackground") { v.need("primaryColor") }
-        v["tagLabelBorder"] = v["tagBorder"] ?? v.need("primaryBorderColor")
+        v["tagLabelBorder"] = v.truthy("tagBorder") ?? v.need("primaryBorderColor")
         v.or("commitLabelColor") { v.need("secondaryTextColor") }
         v.or("commitLabelBackground") { v.need("secondaryColor") }
     }

@@ -4,10 +4,10 @@
     "edges": [
       {
         "animate": true,
-        "curve": "stepAfter",
         "elementId": "edge:A->B#0",
         "from": "A",
         "head": "arrow",
+        "interpolate": "stepAfter",
         "label": null,
         "length": 1,
         "mermaidId": "e1",
@@ -25,10 +25,10 @@
       },
       {
         "animation": "fast",
-        "curve": "linear",
         "elementId": "edge:B->C#0",
         "from": "B",
         "head": "arrow",
+        "interpolate": "linear",
         "label": null,
         "length": 1,
         "mermaidId": "L_B_C_0",

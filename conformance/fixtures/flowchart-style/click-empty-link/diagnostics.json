@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected 'call', 'href', a link in quotes or a callback name, found a line break",
+      "range": {
+        "end": 36,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 35,
+        "startColumn": 13,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected 'call', 'href', a link in quotes or a callback name, found a line break",
+      "range": {
+        "end": 36,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 35,
+        "startColumn": 13,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

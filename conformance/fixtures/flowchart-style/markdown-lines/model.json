@@ -1,0 +1,99 @@
+{
+  "model": {
+    "direction": "TB",
+    "edges": [
+      {
+        "elementId": "edge:A->B#0",
+        "from": "A",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "mermaidId": "L_A_B_0",
+        "range": {
+          "end": 61,
+          "endColumn": 28,
+          "endLine": 3,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "stroke": "solid",
+        "to": "B"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:A",
+        "id": "A",
+        "label": "First line\nsecond line",
+        "labelMarkdown": "First **line**\n     second _line_",
+        "labelSpans": [
+          {
+            "end": 10,
+            "italic": false,
+            "role": "body",
+            "start": 6,
+            "weight": 700
+          },
+          {
+            "end": 22,
+            "italic": true,
+            "role": "body",
+            "start": 18,
+            "weight": 400
+          }
+        ],
+        "range": {
+          "end": 55,
+          "endColumn": 22,
+          "endLine": 3,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "label": "B",
+        "range": {
+          "end": 61,
+          "endColumn": 28,
+          "endLine": 3,
+          "start": 60,
+          "startColumn": 27,
+          "startLine": 3
+        },
+        "shape": "rectangle"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 62,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    }
+  ]
+}

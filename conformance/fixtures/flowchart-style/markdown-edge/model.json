@@ -1,0 +1,134 @@
+{
+  "model": {
+    "direction": "LR",
+    "edges": [
+      {
+        "elementId": "edge:A->B#0",
+        "from": "A",
+        "head": "arrow",
+        "label": "go",
+        "labelMarkdown": "**go**",
+        "labelSpans": [
+          {
+            "end": 2,
+            "italic": false,
+            "role": "body",
+            "start": 0,
+            "weight": 700
+          }
+        ],
+        "length": 1,
+        "mermaidId": "L_A_B_0",
+        "range": {
+          "end": 34,
+          "endColumn": 22,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "stroke": "solid",
+        "to": "B"
+      },
+      {
+        "elementId": "edge:B->C#0",
+        "from": "B",
+        "head": "arrow",
+        "label": "then wait",
+        "labelMarkdown": "then *wait*",
+        "labelSpans": [
+          {
+            "end": 9,
+            "italic": true,
+            "role": "body",
+            "start": 5,
+            "weight": 400
+          }
+        ],
+        "length": 1,
+        "mermaidId": "L_B_C_0",
+        "range": {
+          "end": 59,
+          "endColumn": 47,
+          "endLine": 2,
+          "start": 33,
+          "startColumn": 21,
+          "startLine": 2
+        },
+        "stroke": "solid",
+        "to": "C"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:A",
+        "id": "A",
+        "label": "A",
+        "range": {
+          "end": 16,
+          "endColumn": 4,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "label": "B",
+        "range": {
+          "end": 34,
+          "endColumn": 22,
+          "endLine": 2,
+          "start": 33,
+          "startColumn": 21,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:C",
+        "id": "C",
+        "label": "C",
+        "range": {
+          "end": 59,
+          "endColumn": 47,
+          "endLine": 2,
+          "start": 58,
+          "startColumn": 46,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 60,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    }
+  ]
+}

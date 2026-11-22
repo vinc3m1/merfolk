@@ -24,12 +24,12 @@
       "labelBounds": null,
       "parent": "cluster:ok",
       "sourceRange": {
-        "end": 150,
+        "end": 126,
         "endColumn": 6,
-        "endLine": 13,
-        "start": 149,
+        "endLine": 11,
+        "start": 125,
         "startColumn": 5,
-        "startLine": 13
+        "startLine": 11
       }
     },
     {
@@ -56,12 +56,12 @@
       "labelBounds": null,
       "parent": null,
       "sourceRange": {
-        "end": 156,
+        "end": 132,
         "endColumn": 6,
-        "endLine": 14,
-        "start": 133,
+        "endLine": 12,
+        "start": 109,
         "startColumn": 3,
-        "startLine": 12
+        "startLine": 10
       }
     }
   ],

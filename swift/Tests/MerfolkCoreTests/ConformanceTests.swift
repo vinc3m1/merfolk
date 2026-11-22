@@ -55,7 +55,9 @@ struct ConformanceTests {
             problems.append(contentsOf: Fixtures.oracleProblems(fixture))
             var marked = pending
             var stale: String?
-            if fixture.stages.contains(MermaidOracle.stage) {
+            // The oracle table and the managed markers are the mermaid-flowchart family's; a mermaidDb
+            // fixture elsewhere just has to agree (its stage problems are above).
+            if fixture.stages.contains(MermaidOracle.stage) && name.hasPrefix(MermaidOracle.family + "/") {
                 let check: MermaidOracle.Check
                 do {
                     check = try MermaidOracle.evaluate(fixture)

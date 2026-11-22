@@ -20,8 +20,8 @@
       {
         "elementId": "node:B",
         "id": "B",
-        "label": "first line\nsecond line\n",
-        "markdown": true,
+        "label": "first line\nsecond line",
+        "labelMarkdown": "first line\nsecond line\n",
         "range": {
           "end": 133,
           "endColumn": 4,
@@ -36,7 +36,7 @@
         "elementId": "node:C",
         "id": "C",
         "label": "folded words\nnew paragraph",
-        "markdown": true,
+        "labelMarkdown": "folded words\nnew paragraph",
         "range": {
           "end": 203,
           "endColumn": 4,
@@ -51,7 +51,7 @@
         "elementId": "node:D",
         "id": "D",
         "label": "a string\nover lines",
-        "markdown": true,
+        "labelMarkdown": "a string<br/>over lines",
         "range": {
           "end": 283,
           "endColumn": 4,
@@ -66,7 +66,7 @@
         "elementId": "node:E",
         "id": "E",
         "label": "two lines, one indent",
-        "markdown": true,
+        "labelMarkdown": "two lines, one indent",
         "range": {
           "end": 338,
           "endColumn": 34,

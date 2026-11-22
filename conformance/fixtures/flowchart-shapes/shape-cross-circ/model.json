@@ -76,7 +76,7 @@
         "elementId": "node:S",
         "id": "S",
         "label": "Shape label",
-        "markdown": true,
+        "labelMarkdown": "Shape label",
         "range": {
           "end": 70,
           "endColumn": 58,

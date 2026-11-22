@@ -141,21 +141,27 @@ struct FlowParserTests {
     }
 
     @Test func unsupportedSyntaxIsAnErrorInStrictAndAWarningInLenient() throws {
-        let source = "graph TD\nstyle A fill:#f00\nA --> B\nclassDef c fill:#f00\nC@{a: [1]}\nD x-- t --> E\nH:::c"
+        let source = "graph TD\nA --> B\nC@{a: [1]}\nD x-- t --> E"
         let s = strict(source)
-        #expect(codes(s) == ["MF2001"])
+        #expect(codes(s) == ["MF2004"])
         #expect(s.model == nil)
         let l = lenient(source)
-        #expect(codes(l) == ["MF2001", "MF2001", "MF2004", "MF2003", "MF2004"])
+        #expect(codes(l) == ["MF2004", "MF2003"])
         #expect(l.diagnostics.allSatisfy { $0.severity == .warning })
         #expect(try model(l).nodes.map(\.id) == ["A", "B"])
     }
 
     @Test func frontmatterAndDirectives() throws {
+        // `theme` is ignored with an info diagnostic: merfolk draws one look.
         let source = "---\ntitle: x\n---\n%%{init: {\"theme\": \"dark\"}}%%\ngraph TD\nA"
-        #expect(codes(lenient(source)) == ["MF2004", "MF2004"])
+        #expect(codes(lenient(source)) == ["MF2008"])
+        #expect(lenient(source).diagnostics.map(\.severity) == [.info])
         #expect(try model(lenient(source)).nodes.count == 1)
-        #expect(codes(strict(source)) == ["MF2004"])
+        #expect(try model(strict(source)).title == "x")
+        #expect(codes(strict(source)) == ["MF2008"])
+        // YAML that js-yaml rejects, Mermaid rejects.
+        #expect(codes(strict("---\ntitle: x: y\n---\ngraph TD\nA")) == ["MF1008"])
+        #expect(strict("---\ntitle: x: y\n---\ngraph TD\nA").model == nil)
     }
 
     @Test func statementSpans() {
@@ -288,7 +294,7 @@ struct FlowParserTests {
         #expect(m.nodes.map(\.id) == ["A", "B", "C"])
         #expect(m.edges[0].animate)
         #expect(m.edges[0].animation == "slow")
-        #expect(m.edges[1].curve == "linear")
+        #expect(m.edges[1].interpolate == "linear")
         // Not an edge's id: a node's shape data.
         #expect(try model(strict("graph LR\nA --> B\nB@{ shape: circle }")).nodes[1].shape == .circle)
         // The YAML is read as shape data's: a key given twice is rejected as there.

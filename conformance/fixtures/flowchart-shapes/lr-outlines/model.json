@@ -238,7 +238,7 @@
         "elementId": "node:B",
         "id": "B",
         "label": "hex",
-        "markdown": true,
+        "labelMarkdown": "hex",
         "range": {
           "end": 55,
           "endColumn": 43,
@@ -253,7 +253,7 @@
         "elementId": "node:C",
         "id": "C",
         "label": "lean",
-        "markdown": true,
+        "labelMarkdown": "lean",
         "range": {
           "end": 94,
           "endColumn": 82,
@@ -268,7 +268,7 @@
         "elementId": "node:D",
         "id": "D",
         "label": "tri",
-        "markdown": true,
+        "labelMarkdown": "tri",
         "range": {
           "end": 129,
           "endColumn": 117,
@@ -283,7 +283,7 @@
         "elementId": "node:E",
         "id": "E",
         "label": "cloud",
-        "markdown": true,
+        "labelMarkdown": "cloud",
         "range": {
           "end": 172,
           "endColumn": 43,
@@ -298,7 +298,7 @@
         "elementId": "node:F",
         "id": "F",
         "label": "doc",
-        "markdown": true,
+        "labelMarkdown": "doc",
         "range": {
           "end": 207,
           "endColumn": 78,
@@ -313,7 +313,7 @@
         "elementId": "node:G",
         "id": "G",
         "label": "bow",
-        "markdown": true,
+        "labelMarkdown": "bow",
         "range": {
           "end": 247,
           "endColumn": 118,
@@ -342,7 +342,7 @@
         "elementId": "node:I",
         "id": "I",
         "label": "person",
-        "markdown": true,
+        "labelMarkdown": "person",
         "range": {
           "end": 314,
           "endColumn": 67,
@@ -385,7 +385,7 @@
         "elementId": "node:L",
         "id": "L",
         "label": "delay",
-        "markdown": true,
+        "labelMarkdown": "delay",
         "range": {
           "end": 406,
           "endColumn": 70,
@@ -400,7 +400,7 @@
         "elementId": "node:M",
         "id": "M",
         "label": "disk",
-        "markdown": true,
+        "labelMarkdown": "disk",
         "range": {
           "end": 444,
           "endColumn": 108,

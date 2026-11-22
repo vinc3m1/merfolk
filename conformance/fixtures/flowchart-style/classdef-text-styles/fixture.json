@@ -1,0 +1,12 @@
+{
+  "description": "Declarations that mention color are also text styles, with fill read as bgFill.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

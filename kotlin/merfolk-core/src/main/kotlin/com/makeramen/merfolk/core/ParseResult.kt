@@ -81,6 +81,15 @@ public enum class StatementKind {
     /** A `direction` statement: inside a subgraph it sets the cluster's direction; outside, Mermaid ignores it. */
     DIRECTION,
 
+    /** A `style`, `classDef`, `class` or `linkStyle` statement. */
+    STYLE,
+
+    /** A `click` statement: a link or a callback for a node. */
+    CLICK,
+
+    /** `accTitle` or `accDescr`: the diagram's accessibility label or description. */
+    ACCESSIBILITY,
+
     /** Skipped in lenient mode because of a warning. */
     SKIPPED,
 }

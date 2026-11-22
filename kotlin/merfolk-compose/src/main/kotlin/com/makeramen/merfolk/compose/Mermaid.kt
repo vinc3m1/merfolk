@@ -62,7 +62,6 @@ import androidx.compose.ui.unit.sp
 import androidx.core.graphics.withTranslation
 import com.makeramen.merfolk.android.DiagramFit
 import com.makeramen.merfolk.android.DiagramViewport
-import com.makeramen.merfolk.android.MermaidBounds
 import com.makeramen.merfolk.android.MermaidColor
 import com.makeramen.merfolk.android.MermaidColorScheme
 import com.makeramen.merfolk.android.MermaidDiagram
@@ -320,12 +319,7 @@ private fun MermaidDiagramContent(
     val gestures = zoom.gestures
     fun sync(): DiagramViewport = holder.sync(currentDiagram, density, fontSize, currentZoom)
     fun fire(element: MermaidElement) {
-        currentOnTap?.invoke(
-            MermaidTapEvent(
-                element.id, element.kind, element.label, element.sourceRange,
-                MermaidBounds(element.left, element.top, element.width, element.height), element.labelBounds,
-            ),
-        )
+        currentOnTap?.invoke(MermaidTapEvent.of(element))
     }
     fun stopZoomAnimation() {
         holder.zoomJob?.cancel()
@@ -384,7 +378,7 @@ private fun MermaidDiagramContent(
         modifier = modifier
             .semantics {
                 isTraversalGroup = true
-                contentDescription = diagram.summary
+                contentDescription = diagram.contentDescription
                 if (gestures) {
                     customActions = listOf(
                         CustomAccessibilityAction(ZOOM_IN_LABEL) { zoomStep(ZOOM_STEP) },
@@ -456,7 +450,7 @@ private fun MermaidDiagramContent(
                 val fit = sync().fit()
                 drawIntoCanvas { canvas ->
                     val native = canvas.nativeCanvas
-                    if (style.drawBackground) renderer.drawBackground(native, style, dark, size.width, size.height)
+                    if (style.drawBackground) renderer.drawBackground(native, style, diagram, dark, size.width, size.height)
                     native.withTranslation(fit.offsetX, fit.offsetY) {
                         scale(fit.scale, fit.scale)
                         renderer.draw(this, diagram, style, dark)

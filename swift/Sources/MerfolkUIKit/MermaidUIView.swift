@@ -382,8 +382,8 @@ public final class MermaidUIView: UIView {
     public override func draw(_ rect: CGRect) {
         guard let context = UIGraphicsGetCurrentContext() else { return }
         let dark = isDark
-        if diagram != nil {
-            if style.drawBackground { renderer.drawBackground(style, in: context, dark: dark, rect: bounds) }
+        if let diagram {
+            if style.drawBackground { renderer.drawBackground(style, diagram, in: context, dark: dark, rect: bounds) }
         } else if case .failed = state, showsErrorMessage {
             drawError(context, dark: dark)
         }
@@ -487,13 +487,17 @@ public final class MermaidUIView: UIView {
         switch state {
         case .ready(let d):
             isAccessibilityElement = false
-            accessibilityLabel = d.summary
+            // The source's accTitle (or the summary), and its accDescr as the hint VoiceOver reads after it.
+            accessibilityLabel = d.accessibilityLabel
+            accessibilityHint = d.accessibilityDescription
         case .failed(_, let lastGood):
             isAccessibilityElement = lastGood == nil
             accessibilityLabel = "Diagram error. \(state.message ?? "")"
+            accessibilityHint = nil
         case .placeholder:
             isAccessibilityElement = false
             accessibilityLabel = nil
+            accessibilityHint = nil
         }
     }
 

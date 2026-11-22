@@ -1,0 +1,13 @@
+{
+  "description": "A %%{ with no word after it is not a directive, so Mermaid cannot parse it.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "mermaidError": "Parse error on line 2:",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

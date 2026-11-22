@@ -138,7 +138,7 @@
         "elementId": "node:A",
         "id": "A",
         "label": "Square",
-        "markdown": true,
+        "labelMarkdown": "Square",
         "range": {
           "end": 67,
           "endColumn": 55,
@@ -176,7 +176,7 @@
         "elementId": "node:C",
         "id": "C",
         "label": "Top",
-        "markdown": true,
+        "labelMarkdown": "Top",
         "range": {
           "end": 166,
           "endColumn": 61,
@@ -214,7 +214,7 @@
         "elementId": "node:E",
         "id": "E",
         "label": "Image",
-        "markdown": true,
+        "labelMarkdown": "Image",
         "range": {
           "end": 268,
           "endColumn": 71,

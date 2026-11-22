@@ -1,0 +1,13 @@
+{
+  "description": "A directive with no closing }%% takes the rest of the source, so there is no diagram.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "mermaidError": "No diagram type detected matching given configuration for text: ",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

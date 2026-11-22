@@ -1,0 +1,13 @@
+{
+  "description": "A themeVariables value that is not a colour is a warning and is ignored.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "mermaidError": "Unsupported color format: \"notacolor\"",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

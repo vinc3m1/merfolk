@@ -233,6 +233,51 @@ class RenderPipelineTest {
     }
 
     @Test
+    fun clicksAndAccessibilityReachTheDiagram() {
+        val source = "flowchart TD\n  accTitle: Pipeline\n  accDescr: Build then ship\n  A[Build] --> B[Ship] --> C\n" +
+            "  click A href \"https://Example.com\" \"Docs\" _blank\n  click B call ship(B, 2)\n"
+        val d = (render(source) as RenderResult.Ready).diagram
+        assertEquals("Pipeline", d.accessibilityTitle)
+        assertEquals("Build then ship", d.accessibilityDescription)
+        assertEquals("Pipeline", d.accessibilityLabel)
+        assertEquals("Pipeline. Build then ship", d.contentDescription)
+        val a = MermaidTapEvent.of(d.elements.first { it.id == "node:A" })
+        assertEquals("https://example.com/", a.link)
+        assertEquals("_blank", a.linkTarget)
+        assertEquals("Docs", a.tooltip)
+        assertNull(a.callback)
+        val b = MermaidTapEvent.of(d.elements.first { it.id == "node:B" })
+        assertEquals("ship", b.callback)
+        assertEquals(listOf("B", "2"), b.callbackArguments)
+        assertNull(b.link)
+        val c = MermaidTapEvent.of(d.elements.first { it.id == "node:C" })
+        assertNull(c.link)
+        assertNull(c.callback)
+        // Without accTitle the summary is the label.
+        val plain = (render("flowchart TD\n  A --> B\n") as RenderResult.Ready).diagram
+        assertEquals(plain.summary, plain.contentDescription)
+    }
+
+    @Test
+    fun sourceThemeVariablesColourTheDiagramUnlessTheHostIgnoresThem() {
+        val d = (render("%%{init: {\"themeVariables\": {\"lineColor\": \"#ff0000\"}}}%%\nflowchart TD\n  A --> B\n") as RenderResult.Ready).diagram
+        val red = com.makeramen.merfolk.core.Rgba(0xff, 0, 0, 0xff)
+        val line = com.makeramen.merfolk.core.Tokens.LINE_COLOR
+        assertEquals(red, MermaidStyle().palette(false, d).color(line))
+        assertEquals(red, MermaidStyle().palette(true, d).color(line))
+        // The source is above the host, as in Mermaid.
+        val green = MermaidStyle(colors = mapOf(MermaidToken.LineColor to MermaidColor(0xff00ff00.toInt())))
+        assertEquals(red, green.palette(false, d).color(line))
+        // A host that ignores the source theme keeps its own colours.
+        val ignoring = green.copy(sourceTheme = MermaidSourceTheme.Ignore)
+        assertEquals(com.makeramen.merfolk.core.Rgba(0, 0xff, 0, 0xff), ignoring.palette(false, d).color(line))
+        assertEquals(
+            com.makeramen.merfolk.core.Theme.NEO_LITE.light.color(line),
+            MermaidStyle(sourceTheme = MermaidSourceTheme.Ignore).palette(false, d).color(line),
+        )
+    }
+
+    @Test
     fun coloursPackAsArgb() {
         assertEquals(0x0f000000, SceneRenderer.argb(com.makeramen.merfolk.core.Rgba(0, 0, 0, 0x0f)))
         assertEquals(0xff28253d.toInt(), SceneRenderer.argb(com.makeramen.merfolk.core.Rgba(0x28, 0x25, 0x3d, 0xff)))

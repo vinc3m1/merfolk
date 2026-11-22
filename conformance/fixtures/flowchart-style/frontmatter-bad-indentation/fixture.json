@@ -1,0 +1,13 @@
+{
+  "description": "A plain scalar with \": \" in it is not YAML js-yaml reads, so Mermaid rejects the source.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "mermaidError": "bad indentation of a mapping entry (1:9)",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

@@ -32,6 +32,11 @@ public final class SceneRenderer {
     private var resolvedColors: [MermaidToken: MermaidColor] = [:]
     private var resolvedLight = Theme.neoLite.light
     private var resolvedDark = Theme.neoLite.dark
+    // The same for the last diagram with source `themeVariables` (weak: the renderer outlives diagrams).
+    private weak var sourceDiagram: MermaidDiagram?
+    private var sourceColors: [MermaidToken: MermaidColor] = [:]
+    private var sourceLight = Theme.neoLite.light
+    private var sourceDark = Theme.neoLite.dark
 
     /// Times a `draw` method ran, for tests.
     public private(set) var drawCount = 0
@@ -51,7 +56,7 @@ public final class SceneRenderer {
     /// Draws `diagram` with `style`'s colours for the light or `dark` scheme: neo-lite's, with
     /// `MermaidStyle.colors` applied. A colour change is a repaint: the scene and its paths are reused.
     public func draw(_ diagram: MermaidDiagram, in context: CGContext, style: MermaidStyle, dark: Bool) {
-        draw(diagram, in: context, palette: palette(style, dark: dark))
+        draw(diagram, in: context, palette: palette(style, dark: dark, diagram: diagram))
     }
 
     /// `style`'s palette, resolved again only when its colours change.
@@ -62,6 +67,19 @@ public final class SceneRenderer {
             resolvedDark = style.palette(dark: true)
         }
         return dark ? resolvedDark : resolvedLight
+    }
+
+    /// `style`'s palette over `diagram`'s source `themeVariables`, resolved again only when the colours,
+    /// the source-theme choice or the diagram change.
+    package func palette(_ style: MermaidStyle, dark: Bool, diagram: MermaidDiagram?) -> Palette {
+        guard let diagram, !diagram.scene.sourceTheme.isEmpty, style.sourceTheme == .honor else { return palette(style, dark: dark) }
+        if sourceDiagram !== diagram || style.colors != sourceColors {
+            sourceDiagram = diagram
+            sourceColors = style.colors
+            sourceLight = style.palette(dark: false, diagram: diagram)
+            sourceDark = style.palette(dark: true, diagram: diagram)
+        }
+        return dark ? sourceDark : sourceLight
     }
 
     /// Draws `diagram` with `palette`'s colours.
@@ -122,6 +140,12 @@ public final class SceneRenderer {
     /// Fills `rect` with `style`'s background colour for the light or `dark` scheme.
     public func drawBackground(_ style: MermaidStyle, in context: CGContext, dark: Bool, rect: CGRect) {
         fillBackground(backgroundColor(style, dark: dark), context, rect)
+    }
+
+    /// Fills `rect` with `style`'s background colour over `diagram`'s source `themeVariables`.
+    public func drawBackground(_ style: MermaidStyle, _ diagram: MermaidDiagram, in context: CGContext, dark: Bool, rect: CGRect) {
+        let color = palette(style, dark: dark, diagram: diagram).color(Tokens.background).map { Self.cgColor($0) }
+        fillBackground(color, context, rect)
     }
 
     private func fillBackground(_ color: CGColor?, _ context: CGContext, _ rect: CGRect) {

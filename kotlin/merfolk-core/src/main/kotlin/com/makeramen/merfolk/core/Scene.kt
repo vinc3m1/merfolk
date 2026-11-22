@@ -112,6 +112,8 @@ public sealed interface HitShape {
  * @property labelBounds an edge's label box, hit before the edge line; null for nodes, clusters and unlabelled edges.
  * @property accessibilityOrder reading position, 0 first.
  * @property parent the id of the cluster a node or cluster is directly in; null at the top level and for edges.
+ * @property click a node's `click` link or callback, for the host with the tap (never followed); else null.
+ * @property tooltip a node's `click` tooltip, or null.
  */
 @MerfolkInternal
 public class SceneElement(
@@ -124,16 +126,20 @@ public class SceneElement(
     public val accessibilityOrder: Int,
     public val parent: String?,
     public val sourceRange: SourceRange,
+    public val click: FlowClick? = null,
+    public val tooltip: String? = null,
 )
 
 /**
  * Everything a renderer and a view need. Colours are tokens looked up in [light] or [dark], so a
- * scheme switch is a repaint.
+ * scheme switch is a repaint; element styles (`classDef`, `style`, `linkStyle`) are literals, the same
+ * in both.
  */
 @MerfolkInternal
 public class Scene(
     public val width: Double,
     public val height: Double,
+    /** The theme's palettes with the source's `themeVariables` resolved in ([sourceTheme]). */
     public val light: Palette,
     public val dark: Palette,
     /**
@@ -144,6 +150,15 @@ public class Scene(
     /** Nodes in model order, then edges in model order, then clusters in model order. */
     public val elements: List<SceneElement>,
     public val report: AdaptationReport,
+    /** The diagram's accessibility label: `accTitle`, else the frontmatter `title`; null for none. */
+    public val accessibilityTitle: String? = null,
+    /** The diagram's accessibility description: `accDescr`; null for none. */
+    public val accessibilityDescription: String? = null,
+    /**
+     * The source's `themeVariables` (theming doc, precedence level 3), for a view to resolve again above
+     * its host colours, or to leave out when the host ignores the source theme.
+     */
+    public val sourceTheme: List<ThemeOverride> = emptyList(),
 ) {
     /** The element at ([x], [y]), within [tolerance] diagram points; see [HitTest]. */
     public fun hitTest(x: Double, y: Double, tolerance: Double): String? = HitTest.hitTest(elements, x, y, tolerance)

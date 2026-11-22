@@ -228,59 +228,59 @@
   "height": 169.000,
   "ops": [
     {
-      "commands": [
-        {
-          "cmd": "M",
-          "x": 8.000,
-          "y": 65.000
-        },
-        {
-          "cmd": "L",
-          "x": 589.000,
-          "y": 65.000
-        }
-      ],
-      "fill": null,
-      "op": "path",
-      "stroke": {
-        "color": {
-          "token": "nodeBorder"
-        },
-        "dash": [],
-        "width": 2.000
-      }
-    },
-    {
-      "commands": [
-        {
-          "cmd": "M",
-          "x": 596.000,
-          "y": 65.000
-        },
-        {
-          "cmd": "L",
-          "x": 588.000,
-          "y": 68.360
-        },
-        {
-          "cmd": "L",
-          "x": 588.000,
-          "y": 61.640
-        },
-        {
-          "cmd": "Z"
-        }
-      ],
-      "fill": {
-        "token": "nodeBorder"
-      },
-      "op": "path",
-      "stroke": null
-    },
-    {
       "element": "period:0",
       "op": "group",
       "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 8.000,
+              "y": 65.000
+            },
+            {
+              "cmd": "L",
+              "x": 589.000,
+              "y": 65.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "nodeBorder"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 596.000,
+              "y": 65.000
+            },
+            {
+              "cmd": "L",
+              "x": 588.000,
+              "y": 68.360
+            },
+            {
+              "cmd": "L",
+              "x": 588.000,
+              "y": 61.640
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "nodeBorder"
+          },
+          "op": "path",
+          "stroke": null
+        },
         {
           "commands": [
             {

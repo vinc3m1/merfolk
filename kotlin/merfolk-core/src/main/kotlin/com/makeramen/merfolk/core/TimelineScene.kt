@@ -565,21 +565,36 @@ internal object TimelineScene {
 
     private fun build(model: TimelineModel, laid: Laid, theme: Theme, report: AdaptationReport): Scene {
         val ops = ArrayList<DrawOp>()
-        ops.addAll(laid.axis)
         val title = laid.title
         if (title != null) ops.add(SceneText.centered(title.request, title.measured, title.cx, title.cy, ColorRef.Token(Tokens.TITLE_COLOR)))
         val text = ColorRef.Token(Tokens.NODE_BORDER)
-        // Reading order: as drawn (each section, then its periods, each followed by its events).
+        // Reading order: as drawn (each section, then its periods, each followed by its events). The
+        // axis is drawn first, in the first item's group, so every top-level op is an element's.
         val order = HashMap<String, Int>() // lookup only, never iterated
         for (k in laid.items.indices) {
             val item = laid.items[k]
             order[item.elementId] = k
-            val group = ArrayList<DrawOp>(item.extra.size + 2)
+            val group = ArrayList<DrawOp>(item.extra.size + laid.axis.size + 2)
+            if (k == 0) group.addAll(laid.axis)
             group.addAll(item.extra)
             val s = Stroke(ColorRef.Token(item.stroke), LINE_WIDTH, emptyList())
             group.add(DrawOp.Rect(item.box.x, item.box.y, item.box.width, item.box.height, 0.0, ColorRef.Token(item.fill), s))
             group.add(SceneText.centered(item.text.request, item.text.measured, item.text.cx, item.text.cy, text))
             ops.add(DrawOp.Group(item.elementId, group))
+        }
+        // A section's extent: its header and everything in it (its hit shape is the header alone).
+        val extent = HashMap<String, Box>() // lookup only, never iterated
+        for (item in laid.items) {
+            val key = if (item.kind == ElementKind.CLUSTER) item.elementId else item.parent ?: continue
+            val b = item.box
+            val e = extent[key]
+            if (e == null) {
+                extent[key] = b
+            } else {
+                val x0 = min(e.x, b.x)
+                val y0 = min(e.y, b.y)
+                extent[key] = Box(x0, y0, max(e.x + e.width, b.x + b.width) - x0, max(e.y + e.height, b.y + b.height) - y0)
+            }
         }
         // The element table: the periods, each followed by its events, then the sections.
         val byId = HashMap<String, Item>() // lookup only, never iterated
@@ -587,9 +602,10 @@ internal object TimelineScene {
         val elements = ArrayList<SceneElement>(laid.items.size)
         for (id in TimelineFamily.elementIds(model)) {
             val item = byId[id] ?: continue
+            val bounds = if (item.kind == ElementKind.CLUSTER) extent[item.elementId] ?: item.box else item.box
             elements.add(
                 SceneElement(
-                    item.elementId, item.kind, item.box, HitShape.RoundedRect(item.box, 0.0), null, item.spoken,
+                    item.elementId, item.kind, bounds, HitShape.RoundedRect(item.box, 0.0), null, item.spoken,
                     order[item.elementId] ?: 0, item.parent, item.range,
                 ),
             )

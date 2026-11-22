@@ -296,7 +296,7 @@
       "accessibilityLabel": "Stone Age",
       "accessibilityOrder": 0,
       "bounds": {
-        "height": 37.000,
+        "height": 198.000,
         "width": 372.000,
         "x": 8.000,
         "y": 41.500
@@ -328,7 +328,7 @@
       "accessibilityLabel": "Bronze Age",
       "accessibilityOrder": 5,
       "bounds": {
-        "height": 37.000,
+        "height": 237.000,
         "width": 372.000,
         "x": 400.000,
         "y": 41.500
@@ -360,56 +360,6 @@
   "height": 287.000,
   "ops": [
     {
-      "commands": [
-        {
-          "cmd": "M",
-          "x": 8.000,
-          "y": 143.500
-        },
-        {
-          "cmd": "L",
-          "x": 785.000,
-          "y": 143.500
-        }
-      ],
-      "fill": null,
-      "op": "path",
-      "stroke": {
-        "color": {
-          "token": "nodeBorder"
-        },
-        "dash": [],
-        "width": 2.000
-      }
-    },
-    {
-      "commands": [
-        {
-          "cmd": "M",
-          "x": 792.000,
-          "y": 143.500
-        },
-        {
-          "cmd": "L",
-          "x": 784.000,
-          "y": 146.860
-        },
-        {
-          "cmd": "L",
-          "x": 784.000,
-          "y": 140.140
-        },
-        {
-          "cmd": "Z"
-        }
-      ],
-      "fill": {
-        "token": "nodeBorder"
-      },
-      "op": "path",
-      "stroke": null
-    },
-    {
       "box": {
         "height": 17.500,
         "width": 231.000,
@@ -437,6 +387,56 @@
       "element": "section:0",
       "op": "group",
       "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 8.000,
+              "y": 143.500
+            },
+            {
+              "cmd": "L",
+              "x": 785.000,
+              "y": 143.500
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "nodeBorder"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 792.000,
+              "y": 143.500
+            },
+            {
+              "cmd": "L",
+              "x": 784.000,
+              "y": 146.860
+            },
+            {
+              "cmd": "L",
+              "x": 784.000,
+              "y": 140.140
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "nodeBorder"
+          },
+          "op": "path",
+          "stroke": null
+        },
         {
           "cornerRadius": 0.000,
           "fill": {

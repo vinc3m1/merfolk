@@ -296,56 +296,6 @@
   "height": 203.000,
   "ops": [
     {
-      "commands": [
-        {
-          "cmd": "M",
-          "x": 8.000,
-          "y": 98.500
-        },
-        {
-          "cmd": "L",
-          "x": 785.000,
-          "y": 98.500
-        }
-      ],
-      "fill": null,
-      "op": "path",
-      "stroke": {
-        "color": {
-          "token": "nodeBorder"
-        },
-        "dash": [],
-        "width": 2.000
-      }
-    },
-    {
-      "commands": [
-        {
-          "cmd": "M",
-          "x": 792.000,
-          "y": 98.500
-        },
-        {
-          "cmd": "L",
-          "x": 784.000,
-          "y": 101.860
-        },
-        {
-          "cmd": "L",
-          "x": 784.000,
-          "y": 95.140
-        },
-        {
-          "cmd": "Z"
-        }
-      ],
-      "fill": {
-        "token": "nodeBorder"
-      },
-      "op": "path",
-      "stroke": null
-    },
-    {
       "box": {
         "height": 17.500,
         "width": 277.200,
@@ -373,6 +323,56 @@
       "element": "period:0",
       "op": "group",
       "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 8.000,
+              "y": 98.500
+            },
+            {
+              "cmd": "L",
+              "x": 785.000,
+              "y": 98.500
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "nodeBorder"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 792.000,
+              "y": 98.500
+            },
+            {
+              "cmd": "L",
+              "x": 784.000,
+              "y": 101.860
+            },
+            {
+              "cmd": "L",
+              "x": 784.000,
+              "y": 95.140
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "nodeBorder"
+          },
+          "op": "path",
+          "stroke": null
+        },
         {
           "commands": [
             {

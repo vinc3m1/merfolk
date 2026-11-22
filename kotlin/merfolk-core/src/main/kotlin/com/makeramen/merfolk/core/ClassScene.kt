@@ -41,6 +41,9 @@ internal object ClassScene {
     private const val RANK_SEP = 56.0
     private const val GROUP_PAD = 20.0
     private const val LOOP = 26.0
+
+    /** How much further from the middle each later self-relation on a class starts and ends (Pele's 6, under a marker's 12). */
+    private const val LOOP_STEP = 12.0
     private const val PAD_X = 12.0
     private const val TITLE_PAD = 8.0
     private const val SECTION_PAD = 6.0
@@ -691,6 +694,7 @@ internal object ClassScene {
             maxY = max(maxY, cy + h / 2)
         }
         val loopSeen = IntArray(count)
+        val loopLabels = DoubleArray(count)
         val loopAt = IntArray(cedges.size)
         for (i in cedges.indices) {
             val ce = cedges[i]
@@ -703,11 +707,14 @@ internal object ClassScene {
                 val c = cnodes[ce.src]
                 val view = views[ce.src]
                 val x = c.x + view.w / 2
-                val spread = min(view.h / 2 - 4, 8 + k * 6.0)
+                val spread = min(view.h / 2 - 4, 8 + k * LOOP_STEP)
                 val id = graph.edges[e].elementId
                 card(id, ce.src, m.startCard[e], startRoom[i], x, c.y - spread, 1, false)
                 card(id, ce.dst, m.endCard[e], endRoom[i], x, c.y + spread, 1, true)
-                ce.labelX = c.x + view.w / 2 + LOOP + k * 8 + 4 + ce.labelW / 2
+                // Not Pele's `+ k * 8`, which drew the labels over each other: every label beyond the
+                // outermost loop, side by side in loop order, inside the width the loops reserved.
+                ce.labelX = c.x + view.w / 2 + LOOP + (view.loops - 1) * 8 + 4 + loopLabels[ce.src] + ce.labelW / 2
+                loopLabels[ce.src] += ce.labelW
                 ce.labelY = c.y
             } else if (route.size >= 6) {
                 val last = route.size - 3
@@ -1061,7 +1068,7 @@ internal object ClassScene {
                 val n = d.loopAt[k]
                 val x = c.x + ox + view.w / 2
                 val y = c.y + oy
-                val spread = min(view.h / 2 - 4, 8 + n * 6.0)
+                val spread = min(view.h / 2 - 4, 8 + n * LOOP_STEP)
                 val reach = LOOP + n * 8
                 path = EdgePath(
                     intArrayOf(PathOp.MOVE, PathOp.CUBIC),

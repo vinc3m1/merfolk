@@ -1,0 +1,230 @@
+{
+  "model": {
+    "classes": [
+      {
+        "elementId": "class:A",
+        "id": "A",
+        "label": "A",
+        "range": {
+          "end": 14,
+          "endColumn": 2,
+          "endLine": 2,
+          "start": 13,
+          "startColumn": 1,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "class:B",
+        "id": "B",
+        "label": "B",
+        "members": [
+          {
+            "id": "int x",
+            "text": "+int x",
+            "visibility": "+"
+          },
+          {
+            "id": "int y",
+            "text": "+int y",
+            "visibility": "+"
+          }
+        ],
+        "methods": [
+          {
+            "id": "f",
+            "parameters": "",
+            "returnType": "void",
+            "text": "+f() : void",
+            "visibility": "+"
+          }
+        ],
+        "range": {
+          "end": 72,
+          "endColumn": 8,
+          "endLine": 5,
+          "start": 71,
+          "startColumn": 7,
+          "startLine": 5
+        }
+      }
+    ],
+    "direction": "TB",
+    "relations": [
+      {
+        "elementId": "edge:A->A#0",
+        "id1": "A",
+        "id2": "A",
+        "label": "one",
+        "line": "solid",
+        "range": {
+          "end": 26,
+          "endColumn": 14,
+          "endLine": 2,
+          "start": 13,
+          "startColumn": 1,
+          "startLine": 2
+        },
+        "type1": "none",
+        "type2": "DEPENDENCY"
+      },
+      {
+        "elementId": "edge:A->A#1",
+        "id1": "A",
+        "id2": "A",
+        "label": "two",
+        "line": "dotted",
+        "range": {
+          "end": 40,
+          "endColumn": 14,
+          "endLine": 3,
+          "start": 27,
+          "startColumn": 1,
+          "startLine": 3
+        },
+        "type1": "none",
+        "type2": "DEPENDENCY"
+      },
+      {
+        "cardinality1": "1",
+        "cardinality2": "*",
+        "elementId": "edge:A->A#2",
+        "id1": "A",
+        "id2": "A",
+        "label": "three",
+        "line": "solid",
+        "range": {
+          "end": 64,
+          "endColumn": 24,
+          "endLine": 4,
+          "start": 41,
+          "startColumn": 1,
+          "startLine": 4
+        },
+        "type1": "none",
+        "type2": "DEPENDENCY"
+      },
+      {
+        "elementId": "edge:B->B#0",
+        "id1": "B",
+        "id2": "B",
+        "label": "next",
+        "line": "solid",
+        "range": {
+          "end": 121,
+          "endColumn": 15,
+          "endLine": 10,
+          "start": 107,
+          "startColumn": 1,
+          "startLine": 10
+        },
+        "type1": "none",
+        "type2": "DEPENDENCY"
+      },
+      {
+        "elementId": "edge:B->B#1",
+        "id1": "B",
+        "id2": "B",
+        "label": "owner",
+        "line": "solid",
+        "range": {
+          "end": 137,
+          "endColumn": 16,
+          "endLine": 11,
+          "start": 122,
+          "startColumn": 1,
+          "startLine": 11
+        },
+        "type1": "AGGREGATION",
+        "type2": "none"
+      }
+    ],
+    "type": "class"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 27,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 13,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 41,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 27,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 65,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 41,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 107,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 65,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 122,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 107,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 138,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 122,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    }
+  ]
+}

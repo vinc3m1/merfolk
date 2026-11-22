@@ -4,6 +4,7 @@ How merfolk parses, lays out and draws Mermaid class diagrams, in both cores. Pa
 
 - **Date**: 2026-11-22T04:57-08:00
 - **Status**: built in Kotlin and Swift; every class fixture passes in both, with no decimal difference between them.
+- **Revised**: 2026-11-22T05:36-08:00 (which text keeps Pele's line heights; self-relations: labels side by side and loops spread by a marker's height, unlike Pele)
 
 ## Result
 
@@ -38,7 +39,9 @@ How merfolk parses, lays out and draws Mermaid class diagrams, in both cores. Pa
 
 ## Layout and scene
 
-**Pele's class renderer.** `ClassScene` follows `src/diagrams/class/render.ts` and `graph.ts` at `3a2f075`: the graph it draws (namespaces first, then classes, notes and interfaces, with each interface in its class's namespace), the class box (title compartment with annotations above the bold title, then attributes, then methods, with Pele's paddings and line heights), the room it makes (a class widened for crowded sides, longer ranks when there are cardinalities, a self-relation as a loop beside the box), the spreading of edge ends along a side and the straight run under a cardinality, the cardinalities beside their ends, namespace titles kept clear of crossing edges, and the compound layout with Pele's class spacing (40, 56, 72 with cardinalities) and `apart`. Text comes from the host's measurer in one batch; Pele's line heights hold unless the measurer's lines are taller.
+**Pele's class renderer.** `ClassScene` follows `src/diagrams/class/render.ts` and `graph.ts` at `3a2f075`: the graph it draws (namespaces first, then classes, notes and interfaces, with each interface in its class's namespace), the class box (title compartment with annotations above the bold title, then attributes, then methods, with Pele's paddings and line heights), the room it makes (a class widened for crowded sides, longer ranks when there are cardinalities, a self-relation as a loop beside the box), the spreading of edge ends along a side and the straight run under a cardinality, the cardinalities beside their ends, namespace titles kept clear of crossing edges, and the compound layout with Pele's class spacing (40, 56, 72 with cardinalities) and `apart`. Text comes from the host's measurer in one batch. In a class box Pele's line heights hold (`round(size * 1.5)` for the title and each member line) unless the measurer's lines are taller; everything else takes the measurer's height as it is, as flowchart labels do: edge labels, namespace titles, notes and lollipop labels, where Pele's `layoutLabel` gives `round(size * 1.5)` a line (1.3 for wrapped lines). So with labels or notes merfolk's ranks are a little closer than Pele's (on the test measurer an edge label is 17 high where Pele's is 18, a one-line note 31 where Pele's is 34), and the boxes below them move up by a few points; without them the class boxes match Pele's exactly.
+
+**Self-relations** follow Pele's loops beside the box, with two changes, since Pele's draws several on one class over each other: each later loop starts and ends 12 points further from the middle (Pele's 6, half a marker's height), as far as the box's height allows, and the labels sit side by side beyond the outermost loop, in loop order (Pele moves each only 8 points right, at the same height). On a class too short for the spread, the inner loops' markers still touch.
 
 **Markers** are Mermaid's (`SceneMarkers`): the open triangle (inheritance and realization), filled and open diamonds, the dependency arrow and the lollipop ring, with Mermaid's line offsets. Lines are Mermaid's `strokeWidth`, dashed `3 3` for `..` and dotted `1 2` for a note's link.
 

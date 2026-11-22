@@ -18,6 +18,9 @@ enum ClassScene {
     private static let rankSep = 56.0
     private static let groupPad = 20.0
     private static let loop = 26.0
+
+    /// How much further from the middle each later self-relation on a class starts and ends (Pele's 6, under a marker's 12).
+    private static let loopStep = 12.0
     private static let padX = 12.0
     private static let titlePad = 8.0
     private static let sectionPad = 6.0
@@ -713,6 +716,7 @@ enum ClassScene {
             maxY = Js.max(maxY, cy + h / 2)
         }
         var loopSeen = [Int](repeating: 0, count: count)
+        var loopLabels = [Double](repeating: 0.0, count: count)
         var loopAt = [Int](repeating: 0, count: cedges.count)
         for i in 0..<cedges.count {
             let ce = cedges[i]
@@ -725,11 +729,14 @@ enum ClassScene {
                 let c = cnodes[ce.src]
                 let view = views[ce.src]
                 let x = c.x + view.w / 2
-                let spread = Js.min(view.h / 2 - 4, 8 + Double(k) * 6.0)
+                let spread = Js.min(view.h / 2 - 4, 8 + Double(k) * loopStep)
                 let id = graph.edges[e].elementId
                 card(id, ce.src, m.startCard[e], startRoom[i], x, c.y - spread, 1, false)
                 card(id, ce.dst, m.endCard[e], endRoom[i], x, c.y + spread, 1, true)
-                ce.labelX = c.x + view.w / 2 + loop + Double(k) * 8 + 4 + ce.labelW / 2
+                // Not Pele's `+ k * 8`, which drew the labels over each other: every label beyond the
+                // outermost loop, side by side in loop order, inside the width the loops reserved.
+                ce.labelX = c.x + view.w / 2 + loop + Double(view.loops - 1) * 8 + 4 + loopLabels[ce.src] + ce.labelW / 2
+                loopLabels[ce.src] += ce.labelW
                 ce.labelY = c.y
             } else if route.count >= 6 {
                 let last = route.count - 3
@@ -1078,7 +1085,7 @@ enum ClassScene {
                 let n = Double(d.loopAt[k])
                 let x = c.x + ox + view.w / 2
                 let y = c.y + oy
-                let spread = Js.min(view.h / 2 - 4, 8 + n * 6.0)
+                let spread = Js.min(view.h / 2 - 4, 8 + n * loopStep)
                 let reach = loop + n * 8
                 path = EdgePath(
                     [PathOp.MOVE, PathOp.CUBIC],

@@ -228,6 +228,89 @@ enum FlowchartGenerator {
         "",
     ]
 
+    // A sequence diagram's own statements, more of them than in familyStatements: every participant
+    // type, create and destroy, the half arrows, notes, activations, autonumber, links, properties,
+    // details, wrap directives, entity codes and blocks nested a few deep (with ends missing).
+    private static let sequenceStatements = [
+        "participant Alice as Alice<br/>Smith",
+        "participant E@{ \"type\": \"entity\", \"alias\": \"Ent\" }",
+        "participant Q@{ \"type\": \"queue\" }",
+        "participant L@{ \"type\": \"collections\" }",
+        "participant Bd@{ \"type\": \"boundary\" }",
+        "participant Ct@{ \"type\": \"control\" }",
+        "participant Y@{ \"type\": \"nope\" }",
+        "participant Z@{ \"type\": ",
+        "participant W@{ type: database }",
+        "actor A as Alice",
+        "participant A",
+        "participant B as Bob",
+        "create actor N",
+        "create participant M as Mx",
+        "A->>N: make",
+        "A->>M: make",
+        "destroy N",
+        "N-xA: bye",
+        "destroy A",
+        "A-|\\B: half",
+        "A--|/B: half",
+        "A-\\\\B: half",
+        "A--//B: half",
+        "A/|-B: half",
+        "A\\|--B: half",
+        "A//-B: half",
+        "A\\\\--B: half",
+        "A<<-->>B: both",
+        "A-->B: dotted",
+        "A--)B: async",
+        "A->>A: self",
+        "A->>+A: self on",
+        "A->>-B: off",
+        "A->>B: ",
+        "A->>B",
+        "A->>B: line<br/>break",
+        "A->>B: #9829; and #amp;",
+        "A->>B:text;C->>D: two",
+        "A->>B: wrap:a long message that will be wrapped onto more lines on a phone",
+        "A->>B: nowrap:no",
+        "Note left of A: left",
+        "Note right of B: right<br/>two",
+        "Note over A: over",
+        "note over A,B: wide note that spans",
+        "Note over A,Nobody: new",
+        "Note right of A",
+        "activate B",
+        "deactivate B",
+        "deactivate Nobody",
+        "autonumber off",
+        "autonumber 1",
+        "autonumber 5 10",
+        "link A: Mail @ mailto:a@example.com",
+        "link A: Bad @ javascript:alert(1)",
+        "links B: {\"Repo\": \"https://example.com/r\", \"Docs\": \"https://example.com/d\"}",
+        "links B: {bad json",
+        "properties A: {\"class\": \"x\"}",
+        "details A: {\"x\": 1}",
+        "box",
+        "box transparent Team",
+        "box rgb(255, 0, 0) Red",
+        "end",
+        "else",
+        "and",
+        "option",
+        "wrap",
+        "%%{wrap}%%",
+        "%%{init: {\"sequence\": {\"mirrorActors\": false}}}%%",
+        "%%{init: {\"sequence\": {\"showSequenceNumbers\": true, \"wrap\": true}}}%%",
+        "title: Colon title",
+        "Alice->>John: Hello John, how are you?",
+        "John-->>Alice: Great!",
+    ]
+    private static let sequenceBlockOpeners = [
+        "loop", "loop every second", "alt ok", "alt", "opt maybe", "par one", "par_over both", "critical c",
+        "break b", "rect rgb(0, 0, 255, 0.1)", "rect", "box Aqua G", "box", "loop%%c",
+    ]
+    private static let sequenceBlockMiddles = ["else", "else no", "and", "and more", "option o", "option", ""]
+
     static func generate(_ bytes: [UInt8]) -> String {
         var c = ByteChoices(bytes)
         var sb = ""
@@ -260,7 +343,9 @@ enum FlowchartGenerator {
 
     /// A source of another family: its header, then its statements, its blocks, flowchart tokens and garbage.
     private static func family(_ c: inout ByteChoices, _ sb: inout String) {
-        sb += c.pick(familyHeaders)
+        let header = c.pick(familyHeaders)
+        sb += header
+        let sequence = header.utf16.elementsEqual("sequenceDiagram".utf16)
         if c.int(4) == 0 { sb += " " + c.pick(directions) }
         sb += c.pick(separators)
         let count = c.int(40)
@@ -274,11 +359,27 @@ enum FlowchartGenerator {
                 // Many of one statement, towards the participant, message and member limits.
                 let line = c.pick(familyStatements)
                 for k in 0..<c.pick(smallRepeatCounts) { sb += line + String(k) + "\n" }
+            case 3:
+                if sequence { sequenceBlock(&c, &sb, 0) } else { sb += c.pick(familyStatements) }
             default:
-                sb += c.pick(familyStatements)
+                sb += sequence && c.bool() ? c.pick(sequenceStatements) : c.pick(familyStatements)
             }
             sb += c.pick(separators)
         }
+    }
+
+    /// A sequence diagram's block: an opener, statements, middles and nested blocks, and usually an `end`.
+    private static func sequenceBlock(_ c: inout ByteChoices, _ sb: inout String, _ depth: Int) {
+        sb += c.pick(sequenceBlockOpeners) + "\n"
+        for _ in 0..<c.int(6) {
+            switch c.int(4) {
+            case 0: if depth < 4 { sequenceBlock(&c, &sb, depth + 1) } else { sb += c.pick(sequenceStatements) }
+            case 1: sb += c.pick(sequenceBlockMiddles)
+            default: sb += c.pick(sequenceStatements)
+            }
+            sb += "\n"
+        }
+        if c.int(6) != 0 { sb += "end" }
     }
 
     private static func statement(_ c: inout ByteChoices, _ sb: inout String) {

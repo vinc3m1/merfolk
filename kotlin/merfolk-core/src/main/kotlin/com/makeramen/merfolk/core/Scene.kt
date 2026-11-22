@@ -154,7 +154,8 @@ public class Scene(
     public val dark: Palette,
     /**
      * Groups in draw order: clusters (outer before inner), then edge lines, then cluster titles that
-     * an edge runs through, then edge labels, then nodes.
+     * an edge runs through, then edge labels, then nodes. Each group is an element's; a sequence
+     * diagram's title is a text op outside any group.
      */
     public val ops: List<DrawOp>,
     /** Nodes in model order, then edges in model order, then clusters in model order. */

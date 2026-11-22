@@ -396,7 +396,7 @@
           "accessibilityLabel": "Section A section",
           "accessibilityOrder": 0,
           "bounds": {
-            "height": 30.000,
+            "height": 150.000,
             "width": 436.000,
             "x": 0.000,
             "y": 84.000
@@ -428,7 +428,7 @@
           "accessibilityLabel": "Section Critical tasks",
           "accessibilityOrder": 5,
           "bounds": {
-            "height": 30.000,
+            "height": 323.500,
             "width": 436.000,
             "x": 0.000,
             "y": 234.000
@@ -6855,7 +6855,7 @@
           "accessibilityLabel": "Section A section",
           "accessibilityOrder": 0,
           "bounds": {
-            "height": 30.000,
+            "height": 150.000,
             "width": 436.000,
             "x": 0.000,
             "y": 84.000
@@ -6887,7 +6887,7 @@
           "accessibilityLabel": "Section Critical tasks",
           "accessibilityOrder": 5,
           "bounds": {
-            "height": 30.000,
+            "height": 323.500,
             "width": 436.000,
             "x": 0.000,
             "y": 234.000

@@ -132,7 +132,7 @@
       "accessibilityLabel": "Section One",
       "accessibilityOrder": 0,
       "bounds": {
-        "height": 30.000,
+        "height": 87.000,
         "width": 1162.500,
         "x": 0.000,
         "y": 48.000
@@ -164,7 +164,7 @@
       "accessibilityLabel": "Section Two",
       "accessibilityOrder": 4,
       "bounds": {
-        "height": 30.000,
+        "height": 87.000,
         "width": 1162.500,
         "x": 0.000,
         "y": 78.000

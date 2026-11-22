@@ -461,13 +461,20 @@ enum GanttScene {
             }
         }
         for c in 0..<categories.count where !categories[c].isEmpty {
-            let b = c < g.sectionRows.count ? g.sectionRows[c] : Box(0, 0, 0, 0)
+            // Tapped on its own row; its bounds take in its tasks, which Mermaid can place away from that
+            // row (bars go by task order, section bands by JavaScript's key order) and whose labels can
+            // stand outside the band.
+            let row = c < g.sectionRows.count ? g.sectionRows[c] : Box(0, 0, 0, 0)
+            var b = row
+            for k in 0..<tasks.count where !tasks[k].vert && k < elements.count && indexOf(categories, tasks[k].section) == c {
+                b = union(b, elements[k].bounds)
+            }
             let broken = Array(MermaidLexing.breakLines(categories[c]).utf16).map { $0 == ch("\n") ? ch(" ") : $0 }
             let name = utf16String(FlowParser.jsTrim(broken))
             let index = indexOf(model.sections, categories[c])
             let first = max(firstTaskOfSection[c], 0)
             let range = index >= 0 && index < model.sectionRanges.count ? model.sectionRanges[index] : tasks[first].range
-            elements.append(SceneElement(sectionIds[c], .cluster, b, .roundedRect(HitShape.RoundedRect(b, 0.0)), nil, "Section " + name, 0, nil, range))
+            elements.append(SceneElement(sectionIds[c], .cluster, b, .roundedRect(HitShape.RoundedRect(row, 0.0)), nil, "Section " + name, 0, nil, range))
             readingKeys.append(2 * first)
         }
         let orderedElements = ordered(elements, readingKeys)

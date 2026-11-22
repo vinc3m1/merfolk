@@ -473,13 +473,18 @@ internal object GanttScene {
         }
         for (c in categories.indices) {
             if (categories[c].isEmpty()) continue
-            val b = g.sectionRows[c]
+            // Tapped on its own row; its bounds take in its tasks, which Mermaid can place away from that
+            // row (bars go by task order, section bands by JavaScript's key order) and whose labels can
+            // stand outside the band.
+            val row = g.sectionRows[c]
+            var b = row
+            for (k in tasks.indices) if (!tasks[k].vert && tasks[k].section == categories[c]) b = union(b, elements[k].bounds)
             val name = MermaidLexing.jsTrim(MermaidLexing.breakLines(categories[c]).replace('\n', ' '))
             val index = model.sections.indexOf(categories[c])
             val range = if (index >= 0) model.sectionRanges[index] else tasks[maxOf(firstTaskOfSection[c], 0)].range
             elements.add(
                 SceneElement(
-                    sectionIds[c], ElementKind.CLUSTER, b, HitShape.RoundedRect(b, 0.0), null, "Section $name", 0,
+                    sectionIds[c], ElementKind.CLUSTER, b, HitShape.RoundedRect(row, 0.0), null, "Section $name", 0,
                     null, range,
                 ),
             )

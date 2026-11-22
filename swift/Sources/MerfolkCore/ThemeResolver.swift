@@ -2,9 +2,10 @@
 // @MerfolkInternal). Port changes line by line to ThemeResolver.kt.
 
 /// One colour override: a Mermaid `themeVariables` name (or merfolk's `shadowColor`; arrays as
-/// `borderColorArray[3]`, the `xyChart` object as `xyChart.titleColor`) and a CSS colour as khroma
-/// reads it: `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `rgba()`, `hsl()`, `hsla()` or a colour name.
-/// `range` is where a source override was written; host overrides have none.
+/// `borderColorArray[3]`, the `xyChart` object as `xyChart.titleColor`) and a CSS colour in the
+/// syntax khroma reads: `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `rgba()`, `hsl()`, `hsla()` or a
+/// colour name (CSS's names, `cyan`, `steelblue` and `tomato` included). `range` is where a source
+/// override was written; host overrides have none.
 package struct ThemeOverride: Hashable, Sendable {
     package let name: String
     package let value: String
@@ -53,6 +54,11 @@ package struct ResolvedColors: Hashable, Sendable {
 /// are applied again, so a derived colour can be overridden too. With no overrides the flowchart
 /// tokens are exactly `Theme.neoLite`'s palettes.
 ///
+/// Mermaid reads colours with khroma where it derives from them, and leaves the rest to the
+/// browser's CSS. So a CSS colour khroma cannot read (`tomato`) is kept where only CSS reads it
+/// (`nodeBorder`), and ignored with a warning where Mermaid would throw: when the derivation reads it
+/// (`primaryColor`), or the flowchart's styles do (`khromaReads`).
+///
 /// The source hook: when the parser reads `themeVariables`, it passes them here as `ThemeOverride`s
 /// with their ranges; names in `nonColorNames` (sizes, fonts, `darkMode`) are its own to handle.
 package enum ThemeResolver {
@@ -69,13 +75,46 @@ package enum ThemeResolver {
         "pieOpacity", "requirementBorderSize", "tagLabelFontSize", "commitLabelFontSize", "xyChart.plotColorPalette",
     ]
 
+    /// Variables the flowchart's styles read with khroma (Mermaid's `flowchart/styles.ts` fades
+    /// `edgeLabelBackground` with `khroma.channel`), so the render throws on a colour khroma cannot read.
+    private static let khromaReads: [String] = ["edgeLabelBackground"]
+
     /// Resolves every theme colour for the light (or `dark`) scheme.
     package static func resolve(_ dark: Bool, _ host: [ThemeOverride], _ source: [ThemeOverride] = []) -> ResolvedColors {
         var diagnostics: [Diagnostic] = []
-        var overrides: [(String, ThemeColor)] = []
-        read(host, &overrides, &diagnostics)
-        read(source, &overrides, &diagnostics)
-        let v = ThemeDerivation.calculate(dark, overrides)
+        var accepted: [(ThemeOverride, ThemeColor)] = []
+        read(host, &accepted, &diagnostics)
+        read(source, &accepted, &diagnostics)
+        // Where Mermaid throws on a colour khroma cannot read, drop that override and derive again;
+        // each pass drops one, so this ends.
+        var v: ThemeVariables
+        while true {
+            var overrides: [(String, ThemeColor)] = []
+            overrides.reserveCapacity(accepted.count)
+            for i in 0..<accepted.count { overrides.append((accepted[i].0.name, accepted[i].1.withOrigin(i))) }
+            v = ThemeDerivation.calculate(dark, overrides)
+            var failure = v.khromaFailure
+            if failure < 0 {
+                for name in khromaReads {
+                    guard let color = v[name] else { continue }
+                    if color.kind != ThemeColor.khroma {
+                        failure = color.origin
+                        break
+                    }
+                }
+            }
+            if failure < 0 || failure >= accepted.count { break }
+            let o = accepted[failure].0
+            diagnostics.append(
+                Diagnostic(
+                    code: .invalidThemeColor,
+                    severity: .warning,
+                    message: "Mermaid computes with theme colour \(o.name), and its colour library cannot read the value; it is ignored",
+                    range: o.range
+                )
+            )
+            accepted.remove(at: failure)
+        }
         var entries: [PaletteEntry] = []
         var hasShadow = false
         for name in v.names() {
@@ -87,10 +126,10 @@ package enum ThemeResolver {
         return ResolvedColors(entries, diagnostics)
     }
 
-    private static func read(_ list: [ThemeOverride], _ out: inout [(String, ThemeColor)], _ diagnostics: inout [Diagnostic]) {
+    private static func read(_ list: [ThemeOverride], _ out: inout [(ThemeOverride, ThemeColor)], _ diagnostics: inout [Diagnostic]) {
         for o in list {
             if nonColorNames.contains(where: { $0.utf16.elementsEqual(o.name.utf16) }) { continue }
-            guard let color = ThemeColor.parse(o.value) else {
+            guard let color = ThemeColor.parseOverride(o.value) else {
                 diagnostics.append(
                     Diagnostic(
                         code: .invalidThemeColor,
@@ -101,7 +140,7 @@ package enum ThemeResolver {
                 )
                 continue
             }
-            out.append((o.name, color))
+            out.append((o, color))
         }
     }
 }

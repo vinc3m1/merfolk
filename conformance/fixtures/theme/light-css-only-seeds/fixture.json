@@ -1,9 +1,6 @@
 {
   "description": "CSS names khroma lacks where Mermaid computes with them: the derivation reads primaryColor, then mainBkg, and the flowchart styles fade edgeLabelBackground; three warnings in that order.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk; theme.json tokens recorded from Mermaid 12.2.0 (redux-color / redux-dark-color), colours as CSS reads them",
   "stages": [
     "theme"

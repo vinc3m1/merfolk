@@ -1,9 +1,6 @@
 {
   "description": "primaryTextColor flows to textColor, nodeTextColor and the quadrant text fills (RGB adjust).",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk; theme.json tokens recorded from Mermaid 12.2.0 (redux-color / redux-dark-color), colours as CSS reads them",
   "stages": [
     "theme"

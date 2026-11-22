@@ -21,6 +21,10 @@ final class ThemeVariables {
     private var listed: Set<ThemeName> = []
     private var values: [ThemeName: ThemeColor] = [:]
 
+    /// The override khroma failed on first (the `origin` of the first `ThemeColor.failed` value set),
+    /// or -1. Mermaid throws there.
+    private(set) var khromaFailure = -1
+
     subscript(name: String) -> ThemeColor? {
         get { values[ThemeName(name)] }
         set {
@@ -29,6 +33,7 @@ final class ThemeVariables {
                 values[key] = nil
                 return
             }
+            if value.kind == ThemeColor.failed && khromaFailure < 0 { khromaFailure = value.origin }
             if values.updateValue(value, forKey: key) == nil && !listed.contains(key) {
                 listed.insert(key)
                 order.append(name)

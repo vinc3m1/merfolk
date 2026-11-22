@@ -5,25 +5,48 @@
 // Each khroma method returns a string, which the next one parses again. ThemeColor holds the parse
 // of that string instead, which is the same value: hex, rgb() and keywords give RGB channels, hsl()
 // gives HSL channels, and khroma's own rounding (10 decimals, rounded as JavaScript rounds) is applied
-// where it prints. Only + - * /, floor and comparisons are used, so Kotlin and Swift agree to the bit.
+// where it prints. Only + - * /, %, floor and comparisons are used, so Kotlin and Swift agree to the bit.
 // conformance/README.md ("Theme colours") lists where merfolk differs from khroma.
+//
+// Mermaid derives colours with khroma, but hands every value string to the browser's CSS in the end.
+// So the derivation reads colours as khroma does, and `ThemeColor.toRgba` reads them as CSS does.
 
 /// A colour as khroma holds it after parsing: red, green, blue (0–255) when `isHsl` is false, else
 /// hue (degrees, as written, possibly negative), saturation and lightness (0–100); and alpha (0–1).
+///
+/// `css` is how CSS reads the text this colour was parsed from, where that can differ from khroma's
+/// reading; nil for colours khroma printed. `kind` is `khroma`, or `cssOnly` for a CSS colour khroma
+/// cannot read (Mermaid throws when it derives from one), or `failed` for what a khroma method gave
+/// for a `cssOnly` colour. `origin` is the override a `cssOnly` or `failed` colour came from.
 struct ThemeColor: Hashable, Sendable, CustomStringConvertible {
     let isHsl: Bool
     private let c1: Double
     private let c2: Double
     private let c3: Double
     let a: Double
+    private let css: Rgba?
+    let kind: Int
+    let origin: Int
 
-    private init(_ isHsl: Bool, _ c1: Double, _ c2: Double, _ c3: Double, _ a: Double) {
+    private init(_ isHsl: Bool, _ c1: Double, _ c2: Double, _ c3: Double, _ a: Double, _ css: Rgba?, _ kind: Int, _ origin: Int) {
         self.isHsl = isHsl
         self.c1 = c1
         self.c2 = c2
         self.c3 = c3
         self.a = a
+        self.css = css
+        self.kind = kind
+        self.origin = origin
     }
+
+    /// A colour khroma can read.
+    static let khroma = 0
+
+    /// A CSS colour khroma cannot read.
+    static let cssOnly = 1
+
+    /// A khroma method's result for a `cssOnly` colour: where Mermaid throws.
+    static let failed = 2
 
     var r: Double { isHsl ? hsl2rgb(0) : c1 }
     var g: Double { isHsl ? hsl2rgb(1) : c2 }
@@ -32,11 +55,21 @@ struct ThemeColor: Hashable, Sendable, CustomStringConvertible {
     var s: Double { isHsl ? c2 : rgb2hsl(1) }
     var l: Double { isHsl ? c3 : rgb2hsl(2) }
 
-    /// khroma's `toHex`: channels rounded as JavaScript rounds, clamped to 0–255 (see the README).
+    /// The colour as a browser paints its text (CSS Color 4): a hue taken into 0–360 before HSL is
+    /// converted, channels rounded as JavaScript rounds and clamped to 0–255 (see the README).
     func toRgba() -> Rgba {
-        let alpha = a < 1.0 ? Self.channel8(a * 255.0) : 255
-        return Rgba(Self.channel8(r), Self.channel8(g), Self.channel8(b), alpha)
+        if let css { return css }
+        if isHsl { return Self.cssHsl(c1, c2, c3, a) }
+        return Rgba(Self.channel8(c1), Self.channel8(c2), Self.channel8(c3), Self.alpha8(a))
     }
+
+    /// A copy of a `cssOnly` colour that came from override `index`; any other colour as it is.
+    func withOrigin(_ index: Int) -> ThemeColor {
+        kind == Self.cssOnly ? ThemeColor(isHsl, c1, c2, c3, a, css, kind, index) : self
+    }
+
+    /// What a khroma method gives for this colour when khroma cannot read it (Mermaid throws).
+    private func failedResult() -> ThemeColor { ThemeColor(isHsl, c1, c2, c3, a, css, Self.failed, origin) }
 
     var description: String {
         isHsl ? "hsl(\(c1), \(c2)%, \(c3)%, \(a))" : "rgb(\(c1), \(c2), \(c3), \(a))"
@@ -86,14 +119,28 @@ struct ThemeColor: Hashable, Sendable, CustomStringConvertible {
     /// The colour as khroma parses it, or nil where khroma throws.
     static func parse(_ text: String) -> ThemeColor? { ThemeColorParser.parse(text) }
 
+    /// An override's colour: as khroma parses it, or a `cssOnly` colour for a CSS colour name
+    /// khroma lacks; nil if neither.
+    static func parseOverride(_ text: String) -> ThemeColor? { ThemeColorParser.parseOverride(text) }
+
     /// A colour from RGB channels, as khroma parses them (no clamping or rounding here).
     static func rgbChannels(_ r: Double, _ g: Double, _ b: Double, _ a: Double) -> ThemeColor {
-        ThemeColor(false, r + 0.0, g + 0.0, b + 0.0, a + 0.0)
+        ThemeColor(false, r + 0.0, g + 0.0, b + 0.0, a + 0.0, nil, khroma, -1)
     }
 
     /// A colour from HSL channels, as khroma parses them (no clamping or rounding here).
     static func hslChannels(_ h: Double, _ s: Double, _ l: Double, _ a: Double) -> ThemeColor {
-        ThemeColor(true, h + 0.0, s + 0.0, l + 0.0, a + 0.0)
+        ThemeColor(true, h + 0.0, s + 0.0, l + 0.0, a + 0.0, nil, khroma, -1)
+    }
+
+    /// A colour khroma parsed from text that CSS reads as `css`.
+    static func withCss(_ color: ThemeColor, _ css: Rgba) -> ThemeColor {
+        ThemeColor(color.isHsl, color.c1, color.c2, color.c3, color.a, css, color.kind, color.origin)
+    }
+
+    /// A CSS colour khroma cannot read, from whole RGB channels.
+    static func cssOnlyColor(_ r: Int, _ g: Int, _ b: Int) -> ThemeColor {
+        ThemeColor(false, Double(r), Double(g), Double(b), 1.0, nil, cssOnly, -1)
     }
 
     // khroma's `_.channel.clamp`.
@@ -119,6 +166,42 @@ struct ThemeColor: Hashable, Sendable, CustomStringConvertible {
     private static func channel8(_ v: Double) -> Int {
         let n = jsRound(v)
         return n >= 255.0 ? 255 : (n <= 0.0 ? 0 : Int(n))
+    }
+
+    /// An alpha of 0–1 as 0–255.
+    static func alpha8(_ a: Double) -> Int { a < 1.0 ? channel8(a * 255.0) : 255 }
+
+    // JavaScript's min and max, on these values (never NaN).
+    private static func jsMin(_ x: Double, _ y: Double) -> Double { y < x ? y : x }
+
+    private static func jsMax(_ x: Double, _ y: Double) -> Double { y > x ? y : x }
+
+    /// `hsl()` as CSS reads it: CSS Color 4's sample `hslToRgb`, which takes the hue into 0–360
+    /// first (khroma's `hsl2rgb` does not, and goes wrong below −240°), then `channel8` of 255 ×
+    /// each channel. `h` in degrees, `s` and `l` 0–100, as parsed (already clamped).
+    static func cssHsl(_ h: Double, _ s: Double, _ l: Double, _ a: Double) -> Rgba {
+        var hue = h.truncatingRemainder(dividingBy: 360.0)
+        if hue < 0.0 { hue += 360.0 }
+        let sat = s / 100.0
+        let light = l / 100.0
+        let chroma = sat * jsMin(light, 1.0 - light)
+        return Rgba(
+            channel8(cssHslChannel(0.0, hue, light, chroma) * 255.0),
+            channel8(cssHslChannel(8.0, hue, light, chroma) * 255.0),
+            channel8(cssHslChannel(4.0, hue, light, chroma) * 255.0),
+            alpha8(a)
+        )
+    }
+
+    /// The sample code's `f(n)`; `chroma` is its `a`.
+    private static func cssHslChannel(_ n: Double, _ hue: Double, _ light: Double, _ chroma: Double) -> Double {
+        let k = (n + hue / 30.0).truncatingRemainder(dividingBy: 12.0)
+        return light - chroma * jsMax(-1.0, jsMin(jsMin(k - 3.0, 9.0 - k), 1.0))
+    }
+
+    /// `rgb()` channels as CSS reads them: a percentage of 255 (khroma multiplies by 2.55).
+    static func cssRgb(_ r: Double, _ g: Double, _ b: Double, _ a: Double) -> Rgba {
+        Rgba(channel8(r), channel8(g), channel8(b), alpha8(a))
     }
 
     private static func hue2rgb(_ p: Double, _ q: Double, _ t0: Double) -> Double {
@@ -165,6 +248,8 @@ struct ThemeColor: Hashable, Sendable, CustomStringConvertible {
 
     /// `isDark(color)`: luminance, rounded to 10 decimals, below 0.5.
     static func isDark(_ color: ThemeColor) -> Bool {
+        // A colour khroma cannot read: the caller's next khroma call on it reports the failure.
+        if color.kind != khroma { return false }
         let luminance = 0.2126 * toLinear(color.r) + 0.7152 * toLinear(color.g) + 0.0722 * toLinear(color.b)
         return !(round10(luminance) >= 0.5)
     }
@@ -172,6 +257,7 @@ struct ThemeColor: Hashable, Sendable, CustomStringConvertible {
     /// `adjust(color, {h, s, l})`: each non-zero amount is added to that channel (khroma skips
     /// zero), the result clamped; an HSL colour. With no amount the colour is unchanged.
     static func adjustHsl(_ color: ThemeColor, _ dh: Double, _ ds: Double, _ dl: Double) -> ThemeColor {
+        if color.kind != khroma { return color.failedResult() }
         if dh == 0.0 && ds == 0.0 && dl == 0.0 { return color }
         let h = dh != 0.0 ? clampHue(color.h + dh) : color.h
         let s = ds != 0.0 ? clampPercent(color.s + ds) : color.s
@@ -181,6 +267,7 @@ struct ThemeColor: Hashable, Sendable, CustomStringConvertible {
 
     /// `adjust(color, {r, g, b})`: as `adjustHsl`, on the RGB channels; an RGB colour.
     static func adjustRgb(_ color: ThemeColor, _ dr: Double, _ dg: Double, _ db: Double) -> ThemeColor {
+        if color.kind != khroma { return color.failedResult() }
         if dr == 0.0 && dg == 0.0 && db == 0.0 { return color }
         let r = dr != 0.0 ? clampRgb(color.r + dr) : color.r
         let g = dg != 0.0 ? clampRgb(color.g + dg) : color.g
@@ -190,6 +277,7 @@ struct ThemeColor: Hashable, Sendable, CustomStringConvertible {
 
     /// `lighten(color, amount)`: lightness plus `amount`, clamped; unchanged if that changes nothing.
     static func lighten(_ color: ThemeColor, _ amount: Double) -> ThemeColor {
+        if color.kind != khroma { return color.failedResult() }
         let current = color.l
         let next = clampPercent(current + amount)
         if current == next { return color }
@@ -201,13 +289,14 @@ struct ThemeColor: Hashable, Sendable, CustomStringConvertible {
 
     /// `transparentize(color, amount)`: alpha minus `amount`, clamped.
     static func transparentize(_ color: ThemeColor, _ amount: Double) -> ThemeColor {
-        withAlpha(color, clampAlpha(color.a - amount), false)
+        color.kind != khroma ? color.failedResult() : withAlpha(color, clampAlpha(color.a - amount), false)
     }
 
     /// `rgba(color, alpha)`: khroma's `change(color, {a})`.
     static func withAlpha(_ color: ThemeColor, _ alpha: Double) -> ThemeColor { withAlpha(color, clampAlpha(alpha), true) }
 
     private static func withAlpha(_ color: ThemeColor, _ alpha: Double, _ always: Bool) -> ThemeColor {
+        if color.kind != khroma { return color.failedResult() }
         if !always && alpha == color.a { return color }
         // Setting alpha keeps khroma's channel type: an HSL colour prints as hsla(), others as rgba() or hex.
         return color.isHsl ? printedHsl(color.h, color.s, color.l, alpha) : printedRgb(color.r, color.g, color.b, alpha)
@@ -220,6 +309,7 @@ struct ThemeColor: Hashable, Sendable, CustomStringConvertible {
 
     /// `mix(color1, color2, weight)` (khroma's port of Sass's `mix`), `weight` in percent.
     static func mix(_ r1: Double, _ g1: Double, _ b1: Double, _ a1: Double, _ color2: ThemeColor, _ weight: Double) -> ThemeColor {
+        if color2.kind != khroma { return color2.failedResult() }
         let r2 = color2.r
         let g2 = color2.g
         let b2 = color2.b
@@ -244,7 +334,7 @@ struct ThemeColor: Hashable, Sendable, CustomStringConvertible {
 
     /// `invert(color)`: 255 minus each RGB channel, mixed 100% with the colour.
     static func invert(_ color: ThemeColor) -> ThemeColor {
-        mix(255.0 - color.r, 255.0 - color.g, 255.0 - color.b, color.a, color, 100.0)
+        color.kind != khroma ? color.failedResult() : mix(255.0 - color.r, 255.0 - color.g, 255.0 - color.b, color.a, color, 100.0)
     }
 
     /// Mermaid's `mkBorder` (theme-helpers.js), for a light theme (the redux themes never set `darkMode`).
@@ -262,17 +352,31 @@ struct ThemeColor: Hashable, Sendable, CustomStringConvertible {
 /// Works on UTF-16 code units, as Kotlin's strings do.
 enum ThemeColorParser {
     static func parse(_ text: String) -> ThemeColor? {
+        guard let s = trimmed(text) else { return nil }
+        if let c = hex(s) { return c }
+        if let c = rgb(s) { return c }
+        if let c = hsl(s) { return c }
+        return keyword(s)
+    }
+
+    /// `parse`, or one of `cssOnlyKeywords` as a `cssOnly` colour.
+    static func parseOverride(_ text: String) -> ThemeColor? {
+        guard let s = trimmed(text) else { return nil }
+        if let c = hex(s) { return c }
+        if let c = rgb(s) { return c }
+        if let c = hsl(s) { return c }
+        if let c = keyword(s) { return c }
+        return cssOnlyKeyword(s)
+    }
+
+    private static func trimmed(_ text: String) -> [UInt16]? {
         let units = Array(text.utf16)
         var start = 0
         var end = units.count
         while start < end && isJsSpace(units[start]) { start += 1 }
         while end > start && isJsSpace(units[end - 1]) { end -= 1 }
         if start == end { return nil }
-        let s = Array(units[start..<end])
-        if let c = hex(s) { return c }
-        if let c = rgb(s) { return c }
-        if let c = hsl(s) { return c }
-        return keyword(s)
+        return Array(units[start..<end])
     }
 
     /// `\s` in a JavaScript regular expression (and `String.prototype.trim`).
@@ -430,11 +534,13 @@ enum ThemeColorParser {
         if !sc.take(0x28) { return nil } // '('
         _ = sc.skipSpaces()
         var values = [0.0, 0.0, 0.0]
+        var cssValues = [0.0, 0.0, 0.0]
         for k in 0..<3 {
             if k > 0 && !sc.separator() { return nil }
             guard let n = sc.number(false) else { return nil }
             let percent = sc.take(0x25) // '%'
             values[k] = ThemeColor.clampRgb(percent ? float(n) * 2.55 : float(n))
+            cssValues[k] = ThemeColor.clampRgb(percent ? float(n) * 255.0 / 100.0 : float(n))
         }
         let mark = sc.i
         var a = 1.0
@@ -447,7 +553,8 @@ enum ThemeColorParser {
             sc.i = mark
         }
         if !sc.close() { return nil }
-        return ThemeColor.rgbChannels(values[0], values[1], values[2], a)
+        let css = ThemeColor.cssRgb(cssValues[0], cssValues[1], cssValues[2], a)
+        return ThemeColor.withCss(ThemeColor.rgbChannels(values[0], values[1], values[2], a), css)
     }
 
     /// `HSL.parse`: `hsl(h, s%, l%)` or `hsla(h, s%, l%, a)`, the hue in deg, grad, rad or turn.
@@ -484,6 +591,17 @@ enum ThemeColorParser {
         } else {
             hue = ThemeColor.clampHue(float(hueText))
         }
+        // CSS reads the unit in any case.
+        let cssHue: Double
+        if unit == gradWord {
+            cssHue = float(hueText) * 0.9
+        } else if unit == radWord {
+            cssHue = ThemeColor.radiansToDegrees(float(hueText))
+        } else if unit == turnWord {
+            cssHue = float(hueText) * 360.0
+        } else {
+            cssHue = float(hueText)
+        }
         var percents = [0.0, 0.0]
         for k in 0..<2 {
             if !sc.separator() { return nil }
@@ -504,11 +622,37 @@ enum ThemeColorParser {
         if !sc.close() { return nil }
         // A hue khroma turns into NaN (such as 1e400) is not a colour.
         if hue != hue { return nil }
-        return ThemeColor.hslChannels(hue, percents[0], percents[1], a)
+        let css = ThemeColor.cssHsl(cssHue, percents[0], percents[1], a)
+        return ThemeColor.withCss(ThemeColor.hslChannels(hue, percents[0], percents[1], a), css)
     }
 
     /// `Keyword.parse`: a CSS colour name as khroma lists them, lowercased as JavaScript does.
     private static func keyword(_ s: [UInt16]) -> ThemeColor? {
+        let lower = lowercase(s)
+        var i = 0
+        while i + 1 < keywords.count {
+            if keywords[i] == lower { return hex([0x23] + keywords[i + 1]) }
+            i += 2
+        }
+        return nil
+    }
+
+    /// One of `cssOnlyKeywords`, in any case.
+    private static func cssOnlyKeyword(_ s: [UInt16]) -> ThemeColor? {
+        let lower = lowercase(s)
+        var i = 0
+        while i + 1 < cssOnlyKeywords.count {
+            if cssOnlyKeywords[i] == lower {
+                guard let rgb = Int(String(decoding: cssOnlyKeywords[i + 1], as: UTF16.self), radix: 16) else { return nil }
+                return ThemeColor.cssOnlyColor((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255)
+            }
+            i += 2
+        }
+        return nil
+    }
+
+    /// JavaScript's `toLowerCase` on a colour name: ASCII, and the Kelvin sign as `k`.
+    private static func lowercase(_ s: [UInt16]) -> [UInt16] {
         var lower: [UInt16] = []
         lower.reserveCapacity(s.count)
         for c in s {
@@ -520,13 +664,12 @@ enum ThemeColorParser {
                 lower.append(c)
             }
         }
-        var i = 0
-        while i + 1 < keywords.count {
-            if keywords[i] == lower { return hex([0x23] + keywords[i + 1]) }
-            i += 2
-        }
-        return nil
+        return lower
     }
+
+    /// The CSS colour names khroma 2.1.0 lacks (CSS's 148 against khroma's table), name then hex.
+    /// A browser paints them; khroma throws on them.
+    private static let cssOnlyKeywords: [[UInt16]] = ["cyan", "00ffff", "steelblue", "4682b4", "tomato", "ff6347"].map { Array($0.utf16) }
 
     /// khroma 2.1.0's keyword table, name then hex, in its order (it has `cyanaqua`, not `cyan`).
     private static let keywords: [[UInt16]] = [

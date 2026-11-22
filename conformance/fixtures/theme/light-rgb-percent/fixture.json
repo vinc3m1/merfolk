@@ -1,9 +1,6 @@
 {
   "description": "rgb() percentages: CSS takes 50% as 127.5 (drawn 128), khroma as 127.49999999999999 (sequenceNumberColor inverts that).",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk; theme.json tokens recorded from Mermaid 12.2.0 (redux-color / redux-dark-color), colours as CSS reads them",
   "stages": [
     "theme"

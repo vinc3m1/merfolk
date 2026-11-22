@@ -51,6 +51,51 @@ struct ThemeResolverTests {
         #expect(r.color("fontSize") == nil)
     }
 
+    @Test func cssNamesKhromaLacksApplyWhereOnlyCssReadsThem() {
+        let r = ThemeResolver.resolve(true, [ThemeOverride("nodeBorder", "Tomato"), ThemeOverride("clusterBkg", "steelblue")])
+        #expect(r.diagnostics.isEmpty)
+        #expect(r.color("nodeBorder")?.hex() == "#ff6347ff")
+        #expect(r.color("compositeBorder")?.hex() == "#ff6347ff") // copied, as Mermaid copies the string
+        #expect(r.color("clusterBkg")?.hex() == "#4682b4ff")
+    }
+
+    @Test func cssNamesKhromaLacksAreIgnoredWhereMermaidComputesWithThem() {
+        let range = SourceRange(start: 4, end: 9, startLine: 2, startColumn: 1, endLine: 2, endColumn: 6)
+        let r = ThemeResolver.resolve(
+            false,
+            [ThemeOverride("edgeLabelBackground", "cyan"), ThemeOverride("nodeBorder", "cyan")],
+            [ThemeOverride("primaryColor", "tomato", range: range)]
+        )
+        // The derivation reads primaryColor first; the flowchart's styles fade edgeLabelBackground.
+        #expect(r.diagnostics.count == 2)
+        #expect(r.diagnostics.first?.code == .invalidThemeColor)
+        #expect(
+            r.diagnostics.first?.message
+                == "Mermaid computes with theme colour primaryColor, and its colour library cannot read the value; it is ignored"
+        )
+        #expect(r.diagnostics.first?.range == range)
+        #expect(
+            r.diagnostics.last?.message
+                == "Mermaid computes with theme colour edgeLabelBackground, and its colour library cannot read the value; it is ignored"
+        )
+        #expect(r.color("primaryColor")?.hex() == "#ccccccff")
+        #expect(r.color("edgeLabelBackground")?.hex() == "#ccccccff")
+        #expect(r.color("nodeBorder")?.hex() == "#00ffffff")
+    }
+
+    @Test func tokensAreDrawnAsCssReadsThem() {
+        // khroma's hsl2rgb leaves 0–255 below −240°; CSS takes the hue into 0–360 first.
+        #expect(ThemeColor.parse("hsl(-250, 50%, 50%)")?.toRgba().hex() == "#55bf40ff")
+        #expect(ThemeColor.parse("hsl(110, 50%, 50%)")?.toRgba().hex() == "#55bf40ff")
+        // CSS reads hue units in any case, and 50% of 255 as 127.5.
+        #expect(ThemeColor.parse("hsl(90, 50%, 50%)")?.toRgba() == ThemeColor.parse("hsl(100GRAD, 50%, 50%)")?.toRgba())
+        #expect(ThemeColor.parse("rgb(50%, 100%, 0%)")?.toRgba().hex() == "#80ff00ff")
+        // khroma's own value for the same text, which the derivation uses.
+        #expect(ThemeColor.parse("hsl(100GRAD, 50%, 50%)")?.h == 100.0)
+        let r = ThemeResolver.resolve(false, [ThemeOverride("mainBkg", "hsl(-250, 50%, 50%)")])
+        #expect(r.color("mainBkg")?.hex() == "#55bf40ff")
+    }
+
     @Test func shadowColorIsMerfolksAndOverridable() {
         #expect(ThemeResolver.resolve(false, []).color(Tokens.shadowColor)?.hex() == "#0000000f")
         #expect(ThemeResolver.resolve(true, []).color(Tokens.shadowColor)?.hex() == "#0000003d")
@@ -83,6 +128,10 @@ struct ThemeResolverTests {
             "constructor", "__proto__", "rgb(1, 2, 3)x", "#fff\u{0000}",
         ]
         for s in rejected { #expect(ThemeColor.parse(s) == nil, "\(s)") }
+        // An override may also be a CSS name khroma lacks, which khroma cannot read.
+        for s in ["cyan", "SteelBlue", " TOMATO "] { #expect(ThemeColor.parseOverride(s)?.kind == ThemeColor.cssOnly, "\(s)") }
+        #expect(ThemeColor.parseOverride("aqua")?.kind == ThemeColor.khroma)
+        #expect(ThemeColor.parseOverride("hwb(200 10% 10%)") == nil)
     }
 
     @Test func hueUnitsAreCaseSensitiveAsInKhroma() {

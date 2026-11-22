@@ -5,9 +5,18 @@
 /// Supported: the `flowchart` / `graph` header with a direction; node ids; rectangle `[ ]`, round
 /// `( )`, stadium `([ ])`, diamond `{ }` and circle `(( ))` nodes with plain or quoted labels; solid,
 /// dotted and thick links with or without an arrow head, any length, with `|label|` or `-- label -->`
-/// labels; chains; `;` and newlines; `%%` comments. Anything else is reported with an `MF2xxx` code.
+/// labels; chains; `;` and newlines; `%%` comments; `subgraph` … `end` blocks, nested, and `direction`
+/// statements. Anything else is reported with an `MF2xxx` code.
 ///
-/// Node ids are compared by UTF-16 code units (`[UInt16]` keys), as Kotlin and JavaScript compare
+/// Subgraphs follow Mermaid's FlowDB.addSubGraph. The `subgraph` line, each statement inside and the
+/// `end` are statements of their own here (Mermaid's grammar makes the whole block one statement), so
+/// lenient mode skips a bad line inside a block alone. A block collects the ids its own statements
+/// mention, and a nested block's id; at its `end` it claims those not claimed by a cluster before
+/// (so an inner block, which closes first, wins, and a node listed in two separate blocks stays in the
+/// first) and becomes a cluster, or adds to the cluster with the same id. An id that a cluster claims
+/// and that is (or later becomes) a cluster puts that cluster inside it.
+///
+/// Node and cluster ids are compared by UTF-16 code units (`[UInt16]` keys), as Kotlin and JavaScript compare
 /// strings, never by Swift's `String ==`, which treats canonically equivalent ids as equal.
 ///
 /// Port changes line by line to `FlowParser.kt`.
@@ -45,6 +54,8 @@ final class FlowParser {
 
     private struct NodeEntry {
         let id: String
+        /// `id` as UTF-16 code units.
+        let key: [UInt16]
         var label: String
         var shape: NodeShape
         var start: Int
@@ -85,6 +96,57 @@ final class FlowParser {
         let end: Int
     }
 
+    /// An open `subgraph` block. `explicitId` is nil when Mermaid makes the id up (`subGraph` + n, known
+    /// only at `end`). `name` is the id or title, for messages. A `skipped` block (its `subgraph` line
+    /// was bad, lenient mode) makes no cluster: at its `end` its ids go to the enclosing block.
+    private final class Block {
+        let explicitId: [UInt16]?
+        let title: String
+        let name: [UInt16]
+        let start: Int
+        let headerEnd: Int
+        let skipped: Bool
+        /// The ids its statements mention and its nested blocks' ids, in order, each once.
+        private(set) var members: [[UInt16]] = []
+        private var memberSet = Set<[UInt16]>() // lookup only, never iterated
+        var direction: FlowDirection?
+
+        init(_ explicitId: [UInt16]?, _ title: String, _ name: [UInt16], _ start: Int, _ headerEnd: Int, _ skipped: Bool) {
+            self.explicitId = explicitId
+            self.title = title
+            self.name = name
+            self.start = start
+            self.headerEnd = headerEnd
+            self.skipped = skipped
+        }
+
+        func add(_ id: [UInt16]) {
+            if memberSet.insert(id).inserted { members.append(id) }
+        }
+    }
+
+    /// A cluster: `members` are the ids it claimed, in order. `parent` is an index into `clusters` or -1;
+    /// `height` is how many levels its subtree has (1 with no child clusters). `start` to `end` is its
+    /// first block, `subgraph` to the end of `end`.
+    private final class ClusterEntry {
+        let id: [UInt16]
+        let title: String
+        let direction: FlowDirection?
+        let start: Int
+        let end: Int
+        var members: [[UInt16]] = []
+        var parent = -1
+        var height = 1
+
+        init(_ id: [UInt16], _ title: String, _ direction: FlowDirection?, _ start: Int, _ end: Int) {
+            self.id = id
+            self.title = title
+            self.direction = direction
+            self.start = start
+            self.end = end
+        }
+    }
+
     private let source: [UInt16]
     private let mode: ParseMode
     private let limits: Limits
@@ -108,6 +170,16 @@ final class FlowParser {
     private var edges: [FlowEdge] = []
     private var edgeCounts: [[UInt16]: Int] = [:]
 
+    // Subgraphs: the open blocks (innermost last), how many of them are not skipped, the clusters in
+    // the order they closed, and which cluster claimed each id. subCount is Mermaid's: every closed
+    // block counts, so `subGraph` + subCount is the next made-up id.
+    private var blocks: [Block] = []
+    private var openDepth = 0
+    private var clusters: [ClusterEntry] = []
+    private var clusterIndex: [[UInt16]: Int] = [:] // lookup only, never iterated
+    private var owner: [[UInt16]: Int] = [:] // lookup only, never iterated
+    private var subCount = 0
+
     /// Parsing has ended: a strict-mode error, a limit, or a fatal error.
     private var stopped = false
 
@@ -119,6 +191,15 @@ final class FlowParser {
     private var refs: [VertexRef] = []
     private var pendingEdges: [EdgeRef] = []
     private var failure: Failure?
+    private var pendingKind = StatementKind.graph
+
+    // A `subgraph` line being parsed: its id (nil for a made-up one), title, and where its header ends.
+    private var pendingId: [UInt16]?
+    private var pendingTitle = ""
+    private var pendingHeaderEnd = 0
+
+    // A `direction` statement being parsed.
+    private var pendingDirection = FlowDirection.tb
 
     // Lenient recovery cuts a failed statement at its first line end and parses the next line. A
     // statement can run on over many lines (a link takes the line break after it), so a long chain
@@ -178,17 +259,63 @@ final class FlowParser {
             }
             parseStatement()
         }
+        if !stopped { reportUnclosedBlocks() }
 
         var model: DiagramModel?
-        if !rejected {
-            var list: [FlowNode] = []
-            list.reserveCapacity(nodes.count)
-            for e in nodes {
-                list.append(FlowNode(id: e.id, elementId: "node:" + e.id, label: e.label, shape: e.shape, range: range(e.start, e.end)))
-            }
-            model = .flowchart(FlowchartModel(direction: direction, nodes: list, edges: edges))
-        }
+        if !rejected { model = .flowchart(buildModel()) }
         return ParseResult(model: model, diagnostics: diagnostics, statements: statements)
+    }
+
+    /// The model. A node whose id is a cluster's is left out: Mermaid draws the cluster in its place, and
+    /// edges to that id go to the cluster. A cluster's children are the ids it claimed that are nodes, or
+    /// clusters whose parent it is (a link left out by `subgraphCycle` is not).
+    private func buildModel() -> FlowchartModel {
+        var list: [FlowNode] = []
+        list.reserveCapacity(nodes.count)
+        for e in nodes {
+            if clusterIndex[e.key] != nil { continue }
+            let parent = owner[e.key].map { utf16String(cluster($0).id) }
+            list.append(FlowNode(
+                id: e.id, elementId: "node:" + e.id, label: e.label, shape: e.shape, range: range(e.start, e.end), parent: parent
+            ))
+        }
+        var clusterList: [FlowCluster] = []
+        clusterList.reserveCapacity(clusters.count)
+        for i in clusters.indices {
+            let c = cluster(i)
+            var children: [String] = []
+            children.reserveCapacity(c.members.count)
+            for m in c.members {
+                if let mi = clusterIndex[m] {
+                    if cluster(mi).parent == i { children.append("cluster:" + utf16String(m)) }
+                } else {
+                    children.append("node:" + utf16String(m))
+                }
+            }
+            let parent: String? = c.parent < 0 ? nil : utf16String(cluster(c.parent).id)
+            let id = utf16String(c.id)
+            clusterList.append(FlowCluster(
+                id: id, elementId: "cluster:" + id, title: c.title, parent: parent, direction: c.direction, children: children,
+                range: range(c.start, c.end)
+            ))
+        }
+        return FlowchartModel(direction: direction, nodes: list, edges: edges, clusters: clusterList)
+    }
+
+    /// The input ended inside blocks: one problem for each (outermost first) whose `subgraph` line was good.
+    private func reportUnclosedBlocks() {
+        for b in blocks {
+            if b.skipped { continue }
+            problem(.unterminated, "Subgraph '\(quote(b.name))' is not closed with 'end' before the end of the input", b.start, text.count)
+            if stopped { return }
+        }
+    }
+
+    /// `clusters[i]`, checked: out of range, a detached entry (no parent, so walks up end) with `fault` set.
+    private func cluster(_ i: Int) -> ClusterEntry {
+        if i >= 0 && i < clusters.count { return clusters[i] }
+        fault = true
+        return ClusterEntry([], "", nil, 0, 0)
     }
 
     /// One end of a (start, end) pair from `FlowSource`.
@@ -285,6 +412,16 @@ final class FlowParser {
             e = t.end > t.start ? t.start + 1 : t.end
         }
         return (s, e)
+    }
+
+    /// `s` cut at 24 UTF-16 units (not inside a surrogate pair), with `…` when cut, for messages.
+    private func quote(_ s: [UInt16]) -> String {
+        if s.count <= 24 { return utf16String(s) }
+        var end = 24
+        if UTF16.isLeadSurrogate(s.checked(end - 1, or: 0, fault: &fault)) && UTF16.isTrailSurrogate(s.checked(end, or: 0, fault: &fault)) {
+            end -= 1
+        }
+        return utf16String(s.checkedSlice(0, end, fault: &fault)) + "…"
     }
 
     private func describe(_ t: Token) -> String {
@@ -425,19 +562,63 @@ final class FlowParser {
         pendingEdges.removeAll()
         nodeStarts.removeAll()
         guard let sep = parseStatementBody() else {
+            if pendingKind == .end {
+                // A stray `end`: its token took the white space after it, newlines too, so the usual
+                // recovery would think it runs past its line. Skip just the `end`.
+                guard let f = failure else { return }
+                failure = nil
+                problem(f.code, f.message, f.start, f.end)
+                if !stopped { addStatement(statementStart, endSpanEnd(statementStart), .skipped, statementStart + 3 < virtualNewline) }
+                return
+            }
             if let f = failure {
                 let failed = FailedStatement(f, lexer.snapshot(), peeked)
                 for t in nodeStarts { failedNodes[t.start] = FailedNode(statement: failed, type: t.type, end: t.end) }
             }
             recover()
+            // A bad `subgraph` line still opens a block, so its `end` closes it and not an outer one.
+            if pendingKind == .subgraph && !stopped {
+                blocks.append(Block(nil, "", [], statementStart, statementStart + 8, true))
+            }
             return
         }
-        commit(sep)
+        switch pendingKind {
+        case .subgraph: commitSubgraph(sep)
+        case .end: commitEnd(sep)
+        case .direction: commitDirection(sep)
+        default: commit(sep)
+        }
     }
 
-    /// Parses one statement and returns its separator, or nil with `failure` set.
+    /// Parses one statement and sets `pendingKind`. Returns its separator (for `end` and `direction`,
+    /// which need none, the statement's token), or nil with `failure` set.
     private func parseStatementBody() -> Token? {
         let t = peek()
+        switch t.type {
+        case .SUBGRAPH:
+            pendingKind = .subgraph
+            return parseSubgraphHeader()
+        case .END:
+            pendingKind = .end
+            consume()
+            if blocks.isEmpty {
+                failToken(.unexpectedToken, "'end' has no subgraph to close", t)
+                return nil
+            }
+            return t
+        case .DIRECTION:
+            pendingKind = .direction
+            // Rules 56–60 are TB, BT, RL, LR, TD; TD is stored as TB.
+            switch lexer.directionRule {
+            case 1: pendingDirection = .bt
+            case 2: pendingDirection = .rl
+            case 3: pendingDirection = .lr
+            default: pendingDirection = .tb
+            }
+            return consume()
+        default:
+            pendingKind = .graph
+        }
         if let unsupported = unsupportedStatement(t.type) {
             failToken(.unsupportedStatement, "\(unsupported) not supported yet", t)
             return nil
@@ -446,16 +627,99 @@ final class FlowParser {
         return consume()
     }
 
+    /// Mermaid's textNoTagsToken: what a subgraph id or title without brackets is made of.
+    private func isTextNoTagsToken(_ type: Tok) -> Bool {
+        switch type {
+        case .NUM, .NODE_STRING, .SPACE, .MINUS, .AMP, .UNICODE_TEXT, .COLON, .MULT, .BRKT,
+             .STYLE, .LINKSTYLE, .CLASSDEF, .CLASS, .CLICK, .GRAPH, .DIR, .SUBGRAPH, .END,
+             .DOWN, .UP, .START_LINK:
+            return true
+        default:
+            return false
+        }
+    }
+
+    /// `subgraph SPACE textNoTags separator` or `subgraph SPACE textNoTags SQS text SQE separator`. Sets
+    /// `pendingId`, `pendingTitle` and `pendingHeaderEnd`; returns the separator (consumed).
+    ///
+    /// As in FlowDB.addSubGraph: with brackets, the id is the text before them, trimmed, and the title the
+    /// text inside. Without, the text is the title, and the id too unless it holds white space (a
+    /// trailing space counts), when Mermaid makes one up. `textNoTags` is one or more of its tokens, or
+    /// a string followed by any of them.
+    private func parseSubgraphHeader() -> Token? {
+        let keyword = consume()
+        let space = peek()
+        if space.type != .SPACE {
+            if isSeparator(space.type) {
+                failToken(.unexpectedToken, "Expected a subgraph id or title after 'subgraph', found \(describe(space))", space)
+            } else {
+                failUnexpected(space, "a space and a subgraph id or title after 'subgraph'")
+            }
+            return nil
+        }
+        consume()
+        let first = peek()
+        var raw: [UInt16] = []
+        var headerEnd = keyword.end
+        if first.type == .STR {
+            consume()
+            raw.append(contentsOf: units(first.start, first.end))
+            headerEnd = min(first.end + 1, text.count)
+        } else if isTextNoTagsToken(first.type) {
+            // The loop below takes it.
+        } else {
+            if isSeparator(first.type) && first.type != .EOF {
+                failToken(.unexpectedToken, "Expected a subgraph id or title after 'subgraph', found \(describe(first))", first)
+            } else {
+                failUnexpected(first, "a subgraph id or title")
+            }
+            return nil
+        }
+        while isTextNoTagsToken(peek().type) {
+            let t = consume()
+            raw.append(contentsOf: units(t.start, t.end))
+            if t.type != .SPACE { headerEnd = t.end }
+        }
+        let next = peek()
+        if next.type == .SQS {
+            consume()
+            guard let title = parseLabel() else { return nil }
+            pendingTitle = title
+            guard let e = expect(.SQE, next, "']'") else { return nil }
+            headerEnd = e
+            pendingId = FlowParser.jsTrim(raw)
+            let sep = peek()
+            if !isSeparator(sep.type) {
+                failUnexpected(sep, "a line break or ';' after the subgraph title")
+                return nil
+            }
+        } else if isSeparator(next.type) {
+            if next.type == .EOF && lexer.state() != .INITIAL {
+                failUnterminated(statementStart)
+                return nil
+            }
+            var hasSpace = false
+            for c in raw where CharClasses.isJsSpace(c) {
+                hasSpace = true
+            }
+            pendingId = hasSpace ? nil : raw
+            pendingTitle = FlowParser.cleanLabel(raw)
+        } else {
+            failUnexpected(next, "a line break, ';' or '[' after the subgraph id")
+            return nil
+        }
+        pendingHeaderEnd = headerEnd
+        return consume()
+    }
+
     private func unsupportedStatement(_ type: Tok) -> String? {
         switch type {
-        case .SUBGRAPH, .END: return "Subgraphs are"
         case .STYLE: return "'style' statements are"
         case .LINKSTYLE: return "'linkStyle' statements are"
         case .CLASSDEF: return "'classDef' statements are"
         case .CLASS: return "'class' statements are"
         case .CLICK, .CALLBACK: return "'click' statements are"
         case .ACC_TITLE, .ACC_DESCR, .ACC_DESCR_MULTILINE: return "Accessibility titles and descriptions are"
-        case .DIRECTION: return "'direction' statements are"
         default: return nil
         }
     }
@@ -522,7 +786,8 @@ final class FlowParser {
                 // Mermaid lexes any run of text up to an '@' as an edge id, which cannot start a node.
                 failToken(.unexpectedToken, "Expected a node id, found \(describe(t)); '@' outside quotes marks an edge id", t)
             } else if unsupportedStatement(t.type) != nil || t.type == .GRAPH || t.type == .LINK_TARGET ||
-                t.type == .HREF || t.type == .INTERPOLATE {
+                t.type == .HREF || t.type == .INTERPOLATE || t.type == .SUBGRAPH || t.type == .END ||
+                t.type == .DIRECTION {
                 failToken(.unexpectedToken, "\(describe(t)) is a keyword and cannot be a node id", t)
             } else {
                 failUnexpected(t, "a node id")
@@ -842,7 +1107,7 @@ final class FlowParser {
                 }
             } else {
                 nodeIndex[r.key] = nodes.count
-                nodes.append(NodeEntry(id: r.id, label: label ?? r.id, shape: shape ?? .rectangle, start: r.start, end: r.end))
+                nodes.append(NodeEntry(id: r.id, key: r.key, label: label ?? r.id, shape: shape ?? .rectangle, start: r.start, end: r.end))
             }
         }
         for e in pendingEdges {
@@ -861,9 +1126,173 @@ final class FlowParser {
                 length: e.link.length, label: label, range: range(e.from.start, e.to.end)
             ))
         }
+        // Mermaid's vertex statement value: every node it mentions, for the enclosing subgraph.
+        if let block = blocks.last {
+            for r in refs { block.add(r.key) }
+        }
         let end = sep.type == .EOF ? sep.start : sep.start + 1
         let complete = sep.type != .EOF && sep.start < virtualNewline
         addStatement(statementStart, end, .graph, complete)
+    }
+
+    // ---- Subgraphs ----
+
+    /// A `subgraph` line: opens a block, unless that would nest one deeper than the limit.
+    private func commitSubgraph(_ sep: Token) {
+        let name = pendingId ?? Array(pendingTitle.utf16)
+        if openDepth + 1 > limits.maxSubgraphDepth {
+            let message = "Subgraph '\(quote(name))' would be nested more than \(limits.maxSubgraphDepth) deep"
+            fatal(.subgraphsTooDeep, message, statementStart, pendingHeaderEnd, mode == .strict)
+            return
+        }
+        blocks.append(Block(pendingId, pendingTitle, name, statementStart, pendingHeaderEnd, false))
+        openDepth += 1
+        let end = sep.type == .EOF ? sep.start : sep.start + 1
+        addStatement(statementStart, end, .subgraph, sep.type != .EOF && sep.start < virtualNewline)
+    }
+
+    /// `end` (`t`): closes the innermost block. Mermaid's addSubGraph: the id is the block's or
+    /// `subGraph` + subCount; the block claims each id it lists that no cluster claimed before (but not
+    /// its own id), and becomes a new cluster or adds them to the cluster with that id (whose title and
+    /// direction stay). Then the parent links: each claimed id that is a cluster goes inside this one,
+    /// in order; then a new cluster goes inside the cluster that claimed its id before, if any. A link
+    /// that would close a loop is left out with a warning. Limits first: the `end` is applied whole or not
+    /// at all.
+    private func commitEnd(_ t: Token) {
+        let after = t.start + 3
+        let complete = after < virtualNewline
+        let spanEnd = endSpanEnd(t.start)
+        guard let b = blocks.last else {
+            fault = true
+            return
+        }
+        if b.skipped {
+            blocks.removeLast()
+            if let enclosing = blocks.last {
+                for m in b.members { enclosing.add(m) }
+            }
+            addStatement(t.start, spanEnd, .end, complete)
+            return
+        }
+        let strict = mode == .strict
+        let id = b.explicitId ?? Array(("subGraph" + String(subCount)).utf16)
+        let existing = clusterIndex[id]
+        if existing == nil && clusters.count >= limits.maxSubgraphs {
+            fatal(.tooManySubgraphs, "More than \(limits.maxSubgraphs) subgraphs", b.start, b.headerEnd, strict)
+            return
+        }
+        let index = existing ?? clusters.count
+        var claimed: [[UInt16]] = []
+        for m in b.members where m != id && owner[m] == nil {
+            claimed.append(m)
+        }
+        // Child links. A new cluster has no ancestors yet; for an existing one, a claimed cluster that
+        // is one of its ancestors would close a loop.
+        var kept: [Int] = []
+        var dropped: [Int] = []
+        var height = existing.map { cluster($0).height } ?? 1
+        for m in claimed {
+            guard let mi = clusterIndex[m] else { continue }
+            if let existing, isAncestorOrSelf(mi, existing) {
+                dropped.append(mi)
+            } else {
+                kept.append(mi)
+                if cluster(mi).height + 1 > height { height = cluster(mi).height + 1 }
+            }
+        }
+        // The new cluster's own link, unless the cluster that claimed its id is now inside it.
+        var parent = existing.map { cluster($0).parent } ?? -1
+        var ownDropped = -1
+        if existing == nil, let o = owner[id] {
+            var p = o
+            var inside = false
+            while p >= 0 && !inside {
+                for k in kept where k == p {
+                    inside = true
+                }
+                p = cluster(p).parent
+            }
+            if inside { ownDropped = o } else { parent = o }
+        }
+        let depth = parent >= 0 ? depthOf(parent) + 1 : (existing.map { depthOf($0) } ?? 1)
+        if depth + height - 1 > limits.maxSubgraphDepth {
+            let message = "Subgraph '\(quote(id))' would be nested more than \(limits.maxSubgraphDepth) deep"
+            fatal(.subgraphsTooDeep, message, b.start, b.headerEnd, strict)
+            return
+        }
+
+        blocks.removeLast()
+        openDepth -= 1
+        subCount += 1
+        let entry: ClusterEntry
+        if let existing {
+            entry = cluster(existing)
+        } else {
+            entry = ClusterEntry(id, b.title, b.direction, b.start, after)
+            clusters.append(entry)
+            clusterIndex[id] = index
+        }
+        for m in claimed {
+            entry.members.append(m)
+            owner[m] = index
+        }
+        for k in kept { cluster(k).parent = index }
+        entry.parent = parent
+        entry.height = height
+        var child = index
+        var p = entry.parent
+        while p >= 0 && cluster(p).height < cluster(child).height + 1 {
+            cluster(p).height = cluster(child).height + 1
+            child = p
+            p = cluster(p).parent
+        }
+        for d in dropped { cycleWarning(id, cluster(d).id, b) }
+        if ownDropped >= 0 { cycleWarning(cluster(ownDropped).id, id, b) }
+        // Mermaid's subgraph statement value: its id, for the enclosing subgraph.
+        if let enclosing = blocks.last { enclosing.add(id) }
+        addStatement(t.start, spanEnd, .end, complete)
+    }
+
+    /// Where the span of an `end` at `start` ends: after one separator character (white space or `;`), as
+    /// other statements' spans do, or right after `end` when something else follows. `end` needs no
+    /// separator: it is complete once any character after it is in the source.
+    private func endSpanEnd(_ start: Int) -> Int {
+        let after = start + 3
+        if after < virtualNewline && (char(after) == ch(";") || CharClasses.isJsSpace(char(after))) { return after + 1 }
+        return after
+    }
+
+    private func cycleWarning(_ parent: [UInt16], _ child: [UInt16], _ b: Block) {
+        let message = "Subgraph '\(quote(parent))' lists '\(quote(child))', which contains it; '\(quote(child))' is not put inside '\(quote(parent))'"
+        diagnostics.append(Diagnostic(code: .subgraphCycle, severity: .warning, message: message, range: range(b.start, b.headerEnd)))
+    }
+
+    /// True if cluster `a` is `x` or one of its ancestors. At most the depth limit steps.
+    private func isAncestorOrSelf(_ a: Int, _ x: Int) -> Bool {
+        var p = x
+        while p >= 0 {
+            if p == a { return true }
+            p = cluster(p).parent
+        }
+        return false
+    }
+
+    /// Cluster `x`'s depth: 1 at the top level. At most the depth limit steps.
+    private func depthOf(_ x: Int) -> Int {
+        var d = 0
+        var p = x
+        while p >= 0 {
+            d += 1
+            p = cluster(p).parent
+        }
+        return d
+    }
+
+    /// `direction`: sets the innermost block's direction (the last one wins); outside a block it does nothing, as in Mermaid.
+    private func commitDirection(_ t: Token) {
+        if let block = blocks.last { block.direction = pendingDirection }
+        // The token runs to the line end; the span takes the newline.
+        addStatement(statementStart, t.end + 1, .direction, t.end < virtualNewline)
     }
 
     /// Lenient mode keeps a `.` in an unquoted dotted edge label and an `=` in a thick one, which

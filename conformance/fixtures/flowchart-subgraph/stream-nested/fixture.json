@@ -2,9 +2,7 @@
   "description": "Streamed one unit at a time: inner statements draw as they complete, each cluster appears when its end does, and no id changes.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

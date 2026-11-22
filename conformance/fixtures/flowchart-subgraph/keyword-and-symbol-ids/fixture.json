@@ -2,9 +2,7 @@
   "description": "Subgraph ids may be numbers, keywords such as style, v and graph, or contain - : & * #, as in Mermaid.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

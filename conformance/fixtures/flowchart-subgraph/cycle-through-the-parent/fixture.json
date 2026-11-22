@@ -2,9 +2,7 @@
   "description": "A subgraph that names the subgraph around it: the inner one is inside the outer one and the outer one is not put inside it.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

@@ -2,9 +2,7 @@
   "description": "Empty subgraphs are clusters with no children; a subgraph that lists its own id lists nothing.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

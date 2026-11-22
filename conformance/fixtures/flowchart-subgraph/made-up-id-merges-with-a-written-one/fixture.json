@@ -2,9 +2,7 @@
   "description": "A made-up id can equal one written in the source, and then the two blocks are one cluster, as in Mermaid.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

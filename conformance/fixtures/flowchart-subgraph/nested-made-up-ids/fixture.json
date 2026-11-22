@@ -2,9 +2,7 @@
   "description": "Inner subgraphs close first, so they take the lower made-up numbers; clusters are listed in the order they close.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

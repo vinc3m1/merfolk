@@ -22,6 +22,7 @@ enum Fixtures {
         "sceneDiagnostics": 0,
         "stream": 0,
         "estimate": geometryTolerance,
+        "theme": 0,
     ]
 
     /// `mermaid` is Mermaid 12.2.0's verdict on `source.mmd` ("accept" or "reject"); `mermaidException`
@@ -210,6 +211,8 @@ enum Fixtures {
             return try streamJson(fixture)
         case "estimate":
             return try estimateJson(fixture)
+        case "theme":
+            return try themeJson(fixture)
         default:
             throw JsonError("unsupported stage \(stage)")
         }
@@ -237,6 +240,40 @@ enum Fixtures {
                 "estimated": .object(["width": try Json.decimal(size.width), "height": try Json.decimal(size.height)]),
             ])
         })
+    }
+
+    /// `theme.json`: `ThemeResolver.resolve` of `overrides.json` (`{"scheme": "light"|"dark", "host":
+    /// {name: colour}, "source": {name: colour}}`, the objects optional), each object's names in
+    /// UTF-16 order: every resolved token as `#rrggbbaa`, and the diagnostics.
+    private static func themeJson(_ fixture: Fixture) throws -> JsonValue {
+        guard case .object(let json) = try Json.parse(readText(fixture.dir.appendingPathComponent("overrides.json"))) else {
+            throw JsonError("overrides.json is not an object")
+        }
+        for key in Json.sortedKeys(json) where key != "scheme" && key != "host" && key != "source" {
+            throw JsonError("overrides.json: unknown key \(key)")
+        }
+        let dark: Bool
+        switch json["scheme"] {
+        case .string("light"): dark = false
+        case .string("dark"): dark = true
+        default: throw JsonError("overrides.json: scheme must be \"light\" or \"dark\"")
+        }
+        let resolved = ThemeResolver.resolve(dark, try themeOverrides(json, "host"), try themeOverrides(json, "source"))
+        var tokens: [String: JsonValue] = [:]
+        for entry in resolved.entries {
+            if tokens[entry.name] != nil { throw JsonError("token \(entry.name) resolved twice") }
+            tokens[entry.name] = .string(entry.color.hex())
+        }
+        return .object(["tokens": .object(tokens), "diagnostics": diagnosticsJson(resolved.diagnostics)])
+    }
+
+    private static func themeOverrides(_ json: [String: JsonValue], _ key: String) throws -> [ThemeOverride] {
+        guard let value = json[key] else { return [] }
+        guard case .object(let obj) = value else { throw JsonError("overrides.json: \(key) must be an object") }
+        return try Json.sortedKeys(obj).map { name in
+            guard case .string(let colour) = obj[name] else { throw JsonError("overrides.json: \(key).\(name) must be a string") }
+            return ThemeOverride(name, colour)
+        }
     }
 
     /// One `update(source, isFinal)` call of a stream fixture.

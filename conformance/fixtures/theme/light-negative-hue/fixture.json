@@ -1,9 +1,6 @@
 {
   "description": "Negative hues stay negative in khroma, and below -240 its blue channel leaves 0-255 (clamped when converted).",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk; theme.json tokens recorded from Mermaid 12.2.0 (redux-color / redux-dark-color)",
   "stages": [
     "theme"

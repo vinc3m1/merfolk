@@ -1,9 +1,6 @@
 {
   "description": "Dark: secondBkg replaces the calculated value, cScaleLabel2 darkens the override, actorBorder survives the unconditional reset.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk; theme.json tokens recorded from Mermaid 12.2.0 (redux-color / redux-dark-color)",
   "stages": [
     "theme"

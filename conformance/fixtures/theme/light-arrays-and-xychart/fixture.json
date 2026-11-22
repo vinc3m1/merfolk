@@ -1,9 +1,6 @@
 {
   "description": "Array slots by index (venn3, fillType0 follow) and xyChart keys by dotted name.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk; theme.json tokens recorded from Mermaid 12.2.0 (redux-color / redux-dark-color)",
   "stages": [
     "theme"

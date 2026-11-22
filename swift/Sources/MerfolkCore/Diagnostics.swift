@@ -16,7 +16,7 @@ public enum Severity: Hashable, Sendable {
 /// A stable diagnostic code such as `MF1003`. Codes never change meaning; new ones may be added.
 /// `MF1xxx` are syntax errors, `MF2xxx` where merfolk and Mermaid differ (syntax merfolk does not
 /// support yet, and syntax lenient mode keeps that Mermaid rejects), `MF3xxx` limits and
-/// host stops (work budget, cancellation), and `MF9xxx` internal errors.
+/// host stops (work budget, cancellation), `MF4xxx` theme and style values, and `MF9xxx` internal errors.
 public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// The code as written in docs and fixtures, for example `MF1003`.
     public let code: String
@@ -77,6 +77,9 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// across many ranks. Comes from `Merfolk.scene`; nothing is drawn and nothing is cached.
     public static let tooLargeToLayOut = DiagnosticCode("MF3006")
 
+    /// A theme colour override (host or source `themeVariables`) that is not a colour. It is ignored.
+    public static let invalidThemeColor = DiagnosticCode("MF4001")
+
     /// A bug in merfolk. The source may be fine.
     public static let internalError = DiagnosticCode("MF9001")
 
@@ -85,7 +88,7 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
         notAFlowchart, invalidDirection, unexpectedToken, unrecognizedText, unterminated,
         unsupportedStatement, unsupportedShape, unsupportedEdge, unsupportedSyntax, rejectedByMermaid,
         sourceTooLong, tooManyNodes, tooManyEdges, workBudgetExceeded, cancelled, tooLargeToLayOut,
-        internalError,
+        invalidThemeColor, internalError,
     ]
 }
 

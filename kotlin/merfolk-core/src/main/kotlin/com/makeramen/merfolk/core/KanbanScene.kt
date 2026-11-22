@@ -255,7 +255,8 @@ internal object KanbanScene {
                 requests[titleAt[k]], title, x + w / 2.0 - title.width / 2.0, y, title.width, TextAlign.CENTER,
                 ColorRef.Token(sectionLabel(k)),
             )
-            columnOps.add(DrawOp.Group(column.item.elementId, listOf(DrawOp.Rect(x, y, w, columnHeight[k], CORNER, ColorRef.Token(sectionFill(k)), null), titleOp)))
+            // In the neo look `[data-look="neo"].cluster rect` (nodeBorder) outranks `.section-N rect`'s stroke.
+            columnOps.add(DrawOp.Group(column.item.elementId, listOf(DrawOp.Rect(x, y, w, columnHeight[k], CORNER, ColorRef.Token(sectionFill(k)), border), titleOp)))
             val n = column.cards.size
             val spoken = "Column: " + spoken(column.item) + ", " + n + (if (n == 1) " card" else " cards")
             elements.add(SceneElement(column.item.elementId, ElementKind.CLUSTER, box, HitShape.RoundedRect(box, CORNER), null, spoken, order++, null, column.item.range))

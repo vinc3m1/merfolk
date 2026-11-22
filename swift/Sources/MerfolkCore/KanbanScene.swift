@@ -254,9 +254,10 @@ enum KanbanScene {
                 requests[titleAt[k]], title, left: x + w / 2.0 - title.width / 2.0, top: y, width: title.width, align: .center,
                 color: .token(sectionLabel(k))
             )
+            // In the neo look `[data-look="neo"].cluster rect` (nodeBorder) outranks `.section-N rect`'s stroke.
             columnOps.append(
                 .group(
-                    DrawOp.Group(column.item.elementId, [.rect(DrawOp.Rect(x, y, w, columnHeight[k], corner, .token(sectionFill(k)), nil)), .text(titleOp)])
+                    DrawOp.Group(column.item.elementId, [.rect(DrawOp.Rect(x, y, w, columnHeight[k], corner, .token(sectionFill(k)), border)), .text(titleOp)])
                 )
             )
             let n = column.cards.count

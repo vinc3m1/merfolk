@@ -110,7 +110,13 @@
           },
           "height": 100.000,
           "op": "rect",
-          "stroke": null,
+          "stroke": {
+            "color": {
+              "token": "nodeBorder"
+            },
+            "dash": [],
+            "width": 1.000
+          },
           "width": 200.000,
           "x": 10.000,
           "y": 10.000
@@ -175,7 +181,13 @@
           },
           "height": 77.500,
           "op": "rect",
-          "stroke": null,
+          "stroke": {
+            "color": {
+              "token": "nodeBorder"
+            },
+            "dash": [],
+            "width": 1.000
+          },
           "width": 200.000,
           "x": 215.000,
           "y": 10.000

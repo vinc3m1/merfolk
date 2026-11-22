@@ -680,7 +680,7 @@
     "report": {
       "adaptations": [
         "compactSpacing",
-        "wrapLabels"
+        "narrowNodes"
       ],
       "decision": {
         "flipped": false

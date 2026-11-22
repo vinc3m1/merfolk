@@ -123,6 +123,10 @@ package enum Adaptations {
     /// Long node and edge labels wrapped narrower (``AdaptationReport/wrapWidth``), with balanced lines.
     package static let wrapLabels = "wrapLabels"
 
+    /// Nodes narrower than Mermaid's 120-point minimum width inside, down to the wrap width
+    /// (``AdaptationReport/wrapWidth``), whether or not their labels were wrapped.
+    package static let narrowNodes = "narrowNodes"
+
     /// A top-level LR flowchart drawn TB, or RL drawn BT (``AdaptationReport/direction``).
     package static let flipDirection = "flipDirection"
 }

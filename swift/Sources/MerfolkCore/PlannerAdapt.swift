@@ -203,9 +203,18 @@ struct PlannerAdapt {
             edges.append(rewrapped?.estimate ?? natural.edges[e])
             if rewrapped != nil { count += 1 }
         }
-        // Lowering the minimum node width alone changes the layout too.
-        if count == 0 && !(width < metrics.nodeLabelMinWidth) { return nil }
+        // Lowering the minimum node width alone changes the layout too, if a node is narrower for it.
+        if count == 0 && !(width < metrics.nodeLabelMinWidth && narrows(nodes, width)) { return nil }
         return Wrap(width: width, nodeRequests: nodeRequests, edgeRequests: edgeRequests, estimated: LabelSet(nodes, edges, natural.titles), count: count)
+    }
+
+    /// Whether a node with `labels` is narrower when its minimum width inside is `min`: a box, its label narrower than Mermaid's minimum.
+    private func narrows(_ labels: [TextMeasurement], _ min: Double) -> Bool {
+        if !(min < metrics.nodeLabelMinWidth) { return false }
+        for i in model.nodes.indices where model.nodes[i].shape != .circle && labels[i].width < metrics.nodeLabelMinWidth {
+            return true
+        }
+        return false
     }
 
     /// The wrap width that takes `from`'s overflow out of its widest row: the horizontal line through
@@ -389,14 +398,17 @@ struct PlannerAdapt {
                 attempt = a
             }
         }
+        let wrapped = wrap.map { $0.count > 0 } ?? false
+        let narrowed = wrap.map { narrows(attempt.labels.nodes, $0.width) } ?? false
         var adaptations: [String] = []
         if kept.compact { adaptations.append(Adaptations.compactSpacing) }
-        if wrap != nil { adaptations.append(Adaptations.wrapLabels) }
+        if wrapped { adaptations.append(Adaptations.wrapLabels) }
+        if narrowed { adaptations.append(Adaptations.narrowNodes) }
         if kept.flipped { adaptations.append(Adaptations.flipDirection) }
         let drawn = direction(kept.flipped)
         let width = attempt.layout.width
         let report = AdaptationReport(
-            adaptations, fallback, .adaptive, viewport.widthClass, drawn, wrap?.width, wrap?.count ?? 0,
+            adaptations, fallback, .adaptive, viewport.widthClass, drawn, wrapped || narrowed ? wrap?.width : nil, wrap?.count ?? 0,
             width <= budget, planner.fitTextSize(viewport, width), rounds, layouts, AdaptationDecision(flipped: kept.flipped)
         )
         let labels = attempt.labels

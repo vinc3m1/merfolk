@@ -73,7 +73,8 @@
     "report": {
       "adaptations": [
         "compactSpacing",
-        "wrapLabels"
+        "wrapLabels",
+        "narrowNodes"
       ],
       "decision": {
         "flipped": false

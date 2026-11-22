@@ -27,7 +27,7 @@ public class AdaptationReport(
     public val widthClass: WidthClass = WidthClass.UNBOUNDED,
     /** The top-level direction drawn: the model's, or the flipped one. Null only in reports made by hand. */
     public val direction: FlowDirection? = null,
-    /** The width long labels were wrapped to, in points, or null when none were. */
+    /** The width long labels were wrapped and nodes narrowed to, in points, or null when neither was done. */
     public val wrapWidth: Double? = null,
     /** How many node and edge labels were wrapped narrower. */
     public val wrappedLabels: Int = 0,

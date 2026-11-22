@@ -200,9 +200,18 @@ internal class PlannerAdapt(
             edges.add(rewrapped?.estimate ?: natural.edges[e])
             if (rewrapped != null) count++
         }
-        // Lowering the minimum node width alone changes the layout too.
-        if (count == 0 && !(width < metrics.nodeLabelMinWidth)) return null
+        // Lowering the minimum node width alone changes the layout too, if a node is narrower for it.
+        if (count == 0 && !(width < metrics.nodeLabelMinWidth && narrows(nodes, width))) return null
         return Wrap(width, nodeRequests, edgeRequests, LabelSet(nodes, edges, natural.titles), count)
+    }
+
+    /** Whether a node with [labels] is narrower when its minimum width inside is [min]: a box, its label narrower than Mermaid's minimum. */
+    private fun narrows(labels: List<TextMeasurement>, min: Double): Boolean {
+        if (!(min < metrics.nodeLabelMinWidth)) return false
+        for (i in model.nodes.indices) {
+            if (model.nodes[i].shape != NodeShape.CIRCLE && labels[i].width < metrics.nodeLabelMinWidth) return true
+        }
+        return false
     }
 
     /**
@@ -398,14 +407,17 @@ internal class PlannerAdapt(
                 attempt = outcome.attempt ?: return PlanOutcome(null, outcome.error ?: "layout failed")
             }
         }
+        val wrapped = wrap != null && wrap.count > 0
+        val narrowed = wrap != null && narrows(attempt.labels.nodes, wrap.width)
         val adaptations = ArrayList<String>()
         if (kept.compact) adaptations.add(Adaptations.COMPACT_SPACING)
-        if (wrap != null) adaptations.add(Adaptations.WRAP_LABELS)
+        if (wrapped) adaptations.add(Adaptations.WRAP_LABELS)
+        if (narrowed) adaptations.add(Adaptations.NARROW_NODES)
         if (kept.flipped) adaptations.add(Adaptations.FLIP_DIRECTION)
         val drawn = direction(kept.flipped)
         val width = attempt.layout.width
         val report = AdaptationReport(
-            adaptations, fallback, LayoutPolicy.ADAPTIVE, viewport.widthClass, drawn, wrap?.width, wrap?.count ?: 0,
+            adaptations, fallback, LayoutPolicy.ADAPTIVE, viewport.widthClass, drawn, if (wrapped || narrowed) wrap?.width else null, wrap?.count ?: 0,
             width <= budget, planner.fitTextSize(viewport, width), rounds, layouts, AdaptationDecision(kept.flipped),
         )
         val labels = attempt.labels

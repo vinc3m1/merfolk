@@ -162,6 +162,12 @@ public object Adaptations {
     /** Long node and edge labels wrapped narrower ([AdaptationReport.wrapWidth]), with balanced lines. */
     public const val WRAP_LABELS: String = "wrapLabels"
 
+    /**
+     * Nodes narrower than Mermaid's 120-point minimum width inside, down to the wrap width
+     * ([AdaptationReport.wrapWidth]), whether or not their labels were wrapped.
+     */
+    public const val NARROW_NODES: String = "narrowNodes"
+
     /** A top-level LR flowchart drawn TB, or RL drawn BT ([AdaptationReport.direction]). */
     public const val FLIP_DIRECTION: String = "flipDirection"
 }

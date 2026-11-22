@@ -20,7 +20,7 @@ package struct AdaptationReport: Hashable, Sendable {
     package let widthClass: WidthClass
     /// The top-level direction drawn: the model's, or the flipped one. Nil only in reports made by hand.
     package let direction: FlowDirection?
-    /// The width long labels were wrapped to, in points, or nil when none were.
+    /// The width long labels were wrapped and nodes narrowed to, in points, or nil when neither was done.
     package let wrapWidth: Double?
     /// How many node and edge labels were wrapped narrower.
     package let wrappedLabels: Int

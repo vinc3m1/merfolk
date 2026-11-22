@@ -13,6 +13,49 @@
     "width": 600
   },
   "diagramType": "sankey",
+  "drawn": {
+    "labels": [
+      {
+        "anchor": "start",
+        "dy": "0em",
+        "text": "a\n10",
+        "x": "26",
+        "y": "200"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "b\n10",
+        "x": "574",
+        "y": "200"
+      }
+    ],
+    "links": [
+      {
+        "d": "M20,200C300,200,300,200,580,200",
+        "stroke": "gradient:#4e79a7>#f28e2c",
+        "strokeWidth": "400",
+        "x1": "20",
+        "x2": "580"
+      }
+    ],
+    "nodes": [
+      {
+        "fill": "#4e79a7",
+        "height": "400",
+        "width": "20",
+        "x": "0",
+        "y": "0"
+      },
+      {
+        "fill": "#f28e2c",
+        "height": "400",
+        "width": "20",
+        "x": "580",
+        "y": "0"
+      }
+    ]
+  },
   "links": [
     {
       "source": "a",

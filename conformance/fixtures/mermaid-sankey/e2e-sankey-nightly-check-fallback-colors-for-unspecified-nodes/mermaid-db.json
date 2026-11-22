@@ -16,6 +16,70 @@
     "width": 600
   },
   "diagramType": "sankey",
+  "drawn": {
+    "labels": [
+      {
+        "anchor": "start",
+        "dy": "0em",
+        "text": "a\n10",
+        "x": "16",
+        "y": "100"
+      },
+      {
+        "anchor": "start",
+        "dy": "0em",
+        "text": "b\n20",
+        "x": "311",
+        "y": "200"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "c\n20",
+        "x": "584",
+        "y": "200"
+      }
+    ],
+    "links": [
+      {
+        "d": "M10,100C152.5,100,152.5,100,295,100",
+        "stroke": "gradient:#ff0000>#4e79a7",
+        "strokeWidth": "200",
+        "x1": "10",
+        "x2": "295"
+      },
+      {
+        "d": "M305,200C447.5,200,447.5,200,590,200",
+        "stroke": "gradient:#4e79a7>#f28e2c",
+        "strokeWidth": "400",
+        "x1": "305",
+        "x2": "590"
+      }
+    ],
+    "nodes": [
+      {
+        "fill": "#ff0000",
+        "height": "200",
+        "width": "10",
+        "x": "0",
+        "y": "0"
+      },
+      {
+        "fill": "#4e79a7",
+        "height": "400",
+        "width": "10",
+        "x": "295",
+        "y": "0"
+      },
+      {
+        "fill": "#f28e2c",
+        "height": "400",
+        "width": "10",
+        "x": "590",
+        "y": "0"
+      }
+    ]
+  },
   "links": [
     {
       "source": "a",

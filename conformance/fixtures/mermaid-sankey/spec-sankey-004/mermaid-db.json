@@ -13,6 +13,9 @@
     "width": 600
   },
   "diagramType": "sankey",
+  "drawn": {
+    "error": "circular link"
+  },
   "links": [
     {
       "source": "__proto__",

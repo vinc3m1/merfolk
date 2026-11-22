@@ -15,6 +15,7 @@ Fuzzers for the Kotlin and Swift cores. The core must never throw (Kotlin) or tr
 - **Revised**: 2026-11-22T02:30-08:00 (integration fixes: placeholder estimates for the width class, edge data read with the shape data reader and on any vertex; 3-minute runs after them, Kotlin `structured` 7,211 inputs and Swift release `both` 780,292 inputs, found nothing)
 - **Revised**: 2026-11-22T04:10-08:00 (diagram families: one structured input in five is a sequence, state, class or ER diagram (or another type's header, or a near miss), from each family's statements, flowchart tokens and garbage; the checks take a model of any family, with the flowchart's own checks kept for flowcharts; the dictionary has the families' headers and tokens; 3-minute runs after it, Kotlin `structured` 32,059 inputs and Swift release `both` 995,648 inputs, found nothing)
 - **Revised**: 2026-11-22T04:57-08:00 (class diagrams: more class statements and `classDiagramX` in the structured generators; a 3-minute Kotlin `structured` run, 35,131 inputs, and a 3-minute Swift release run, 880,820 inputs, found nothing)
+- **Revised**: 2026-11-22T05:50-08:00 (class review fixes: the Swift checks compare element ids by UTF-16 code units, as Kotlin does, so two canonically equivalent class ids are two elements, not a duplicate; 3-minute runs after the fixes, Kotlin `structured` 21,850 inputs and Swift release `both` 919,112 inputs, found nothing)
 
 Both fuzzers drive the whole pipeline on each input and check the same things (`PipelineCheck.kt` and `PipelineCheck.swift`, kept line by line):
 

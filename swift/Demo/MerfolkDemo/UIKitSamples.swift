@@ -20,6 +20,7 @@ struct UIKitSamples: UIViewControllerRepresentable {
 final class SamplesViewController: UIViewController {
     private let model: DemoModel
     private var captions: [String: UILabel] = [:]
+    private var zoomCaptions: [String: UILabel] = [:]
     private var subscriptions: [AnyCancellable] = []
 
     init(model: DemoModel) {
@@ -76,6 +77,10 @@ final class SamplesViewController: UIViewController {
             captions[key] = caption
             stack.addArrangedSubview(caption)
 
+            let zoomCaption = Self.zoomLabel(key)
+            zoomCaptions[key] = zoomCaption
+            stack.addArrangedSubview(zoomCaption)
+
             let diagram = MermaidUIView()
             diagram.accessibilityIdentifier = "diagram:\(key)"
             diagram.onTap = { [weak self] event in self?.model.tapped(.uikit, event) }
@@ -84,11 +89,19 @@ final class SamplesViewController: UIViewController {
             diagram.onStateChange = { [weak self] state in
                 Task { @MainActor in self?.model.stateChanged(key, state) }
             }
+            diagram.onViewportChange = { [weak self] viewport in
+                self?.model.viewportChanged(key, viewport)
+            }
             model.renderStarted(key)
             diagram.setSource(sample.source)
             stack.addArrangedSubview(diagram)
             stack.setCustomSpacing(16, after: diagram)
         }
+
+        subscriptions.append(model.$viewports.sink { [weak self] viewports in
+            guard let self else { return }
+            for (key, label) in self.zoomCaptions { label.text = viewports[key] ?? "" }
+        })
 
         subscriptions.append(model.$statuses.sink { [weak self] statuses in
             guard let self else { return }
@@ -96,6 +109,15 @@ final class SamplesViewController: UIViewController {
                 label.text = "MermaidUIView · \(statuses[key] ?? "placeholder")"
             }
         })
+    }
+
+    /// Where a diagram settled after the last pan or zoom, for the UI tests.
+    static func zoomLabel(_ key: String) -> UILabel {
+        let label = UILabel()
+        label.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
+        label.textColor = .secondaryLabel
+        label.accessibilityIdentifier = "zoom:\(key)"
+        return label
     }
 
     /// The streaming sample, hidden until the Stream button is first pressed, fed the model's text

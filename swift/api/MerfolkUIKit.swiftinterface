@@ -28,6 +28,63 @@ public struct CoreTextMeasurer : Swift::Hashable, Swift::Sendable {
 }
 @_spi(Preview) extension MerfolkUIKit::CoreTextMeasurer : MerfolkCore::TextMeasurer {
 }
+public struct MermaidViewport : Swift::Hashable, Swift::Sendable, Swift::CustomStringConvertible {
+  public let scale: CoreFoundation::CGFloat
+  public let visibleRect: CoreFoundation::CGRect
+  public let levels: MerfolkUIKit::MermaidZoomLevels
+  public var isAtRest: Swift::Bool {
+    get
+  }
+  public var description: Swift::String {
+    get
+  }
+  public static func == (a: MerfolkUIKit::MermaidViewport, b: MerfolkUIKit::MermaidViewport) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public enum MermaidFit : Swift::Hashable, Swift::Sendable {
+  case width
+  case readable
+  public static func == (a: MerfolkUIKit::MermaidFit, b: MerfolkUIKit::MermaidFit) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct MermaidZoomLevels : Swift::Hashable, Swift::Sendable {
+  public let fit: CoreFoundation::CGFloat
+  public let readable: CoreFoundation::CGFloat
+  public let rest: CoreFoundation::CGFloat
+  public let zoomed: CoreFoundation::CGFloat
+  public let minimum: CoreFoundation::CGFloat
+  public let maximum: CoreFoundation::CGFloat
+  public init(width: Swift::Double, height: Swift::Double, in bounds: CoreFoundation::CGSize, fit mode: MerfolkUIKit::MermaidFit, minimumTextSize: Swift::Double, fontSize: Swift::Double, maximumZoom: CoreFoundation::CGFloat)
+  public static func readableFloor(minimumTextSize: Swift::Double, fontSize: Swift::Double) -> CoreFoundation::CGFloat
+  public var stops: [CoreFoundation::CGFloat] {
+    get
+  }
+  public func nextStop(after current: CoreFoundation::CGFloat) -> CoreFoundation::CGFloat
+  public static let doubleTapStep: CoreFoundation::CGFloat
+  public static let defaultMaximumZoom: CoreFoundation::CGFloat
+  public static let accessibilityZoomStep: CoreFoundation::CGFloat
+  public static func == (a: MerfolkUIKit::MermaidZoomLevels, b: MerfolkUIKit::MermaidZoomLevels) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+extension MerfolkUIKit::DiagramFit {
+  public static func desiredSize(width: Swift::Double, height: Swift::Double, maxWidth: CoreFoundation::CGFloat?, minimumScale: CoreFoundation::CGFloat) -> CoreFoundation::CGSize
+  public static func placed(scale: CoreFoundation::CGFloat, content: CoreFoundation::CGSize, offset: CoreFoundation::CGPoint, in bounds: CoreFoundation::CGSize) -> MerfolkUIKit::DiagramFit
+  public static func centeringInsets(content: CoreFoundation::CGSize, bounds: CoreFoundation::CGSize) -> UIKit::UIEdgeInsets
+  public static func initialOffset(anchor: CoreFoundation::CGPoint, scale: CoreFoundation::CGFloat, content: CoreFoundation::CGSize, insets: UIKit::UIEdgeInsets, in bounds: CoreFoundation::CGSize) -> CoreFoundation::CGPoint
+  public static func clampedOffset(_ offset: CoreFoundation::CGPoint, content: CoreFoundation::CGSize, insets: UIKit::UIEdgeInsets, in bounds: CoreFoundation::CGSize) -> CoreFoundation::CGPoint
+  public static func zoomRect(keeping anchor: CoreFoundation::CGPoint, at viewPoint: CoreFoundation::CGPoint, scale: CoreFoundation::CGFloat, in bounds: CoreFoundation::CGSize) -> CoreFoundation::CGRect
+  public static func backingScale(size: CoreFoundation::CGSize, scale: CoreFoundation::CGFloat, screenScale: CoreFoundation::CGFloat, maxPixels: CoreFoundation::CGFloat) -> CoreFoundation::CGFloat
+  public func toView(_ point: CoreFoundation::CGPoint) -> CoreFoundation::CGPoint
+}
 public enum MermaidElementKind : Swift::Hashable, Swift::Sendable {
   case node
   case edge
@@ -220,6 +277,29 @@ public struct MermaidStyle : Swift::Hashable, Swift::Sendable {
   }
   @_Concurrency::MainActor final public var onStateChange: ((MerfolkUIKit::MermaidState) -> Swift::Void)?
   @_Concurrency::MainActor final public var tapTolerance: CoreFoundation::CGFloat
+  @_Concurrency::MainActor final public var fit: MerfolkUIKit::MermaidFit {
+    get
+    set
+  }
+  @_Concurrency::MainActor final public var minimumTextSize: CoreFoundation::CGFloat {
+    get
+    set
+  }
+  @_Concurrency::MainActor final public var isZoomEnabled: Swift::Bool {
+    get
+    set
+  }
+  @_Concurrency::MainActor final public var maximumZoom: CoreFoundation::CGFloat {
+    get
+    set
+  }
+  @_Concurrency::MainActor final public var onViewportChange: ((MerfolkUIKit::MermaidViewport) -> Swift::Void)?
+  @_Concurrency::MainActor final public var viewport: MerfolkUIKit::MermaidViewport? {
+    get
+  }
+  @_Concurrency::MainActor final public var zoomScale: CoreFoundation::CGFloat {
+    get
+  }
   @_Concurrency::MainActor final public var showsErrorMessage: Swift::Bool {
     get
     set
@@ -246,6 +326,8 @@ public struct MermaidStyle : Swift::Hashable, Swift::Sendable {
   @_Concurrency::MainActor @objc required dynamic public init?(coder: Foundation::NSCoder)
   @_Concurrency::MainActor final public func setSource(_ source: Swift::String, isComplete: Swift::Bool = true)
   @_Concurrency::MainActor final public func diagramFit() -> MerfolkUIKit::DiagramFit?
+  @_Concurrency::MainActor final public func setZoomScale(_ scale: CoreFoundation::CGFloat, animated: Swift::Bool)
+  @_Concurrency::MainActor final public func resetZoom(animated: Swift::Bool)
   @_Concurrency::MainActor final public var isDark: Swift::Bool {
     get
   }
@@ -261,6 +343,8 @@ public struct MermaidStyle : Swift::Hashable, Swift::Sendable {
     @objc get
     @objc set
   }
+  @_Concurrency::MainActor @objc override final public func accessibilityScroll(_ direction: UIKit::UIAccessibilityScrollDirection) -> Swift::Bool
+  @_Concurrency::MainActor @objc override final public func accessibilityPerformEscape() -> Swift::Bool
   @objc deinit
 }
 final public class SceneRenderer {

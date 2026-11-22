@@ -8,7 +8,9 @@ sections 8 and 9.
 ## Pan and zoom
 
 Decided 2026-11-21. Written for both Android views, and as the spec for the iOS views
-(`MermaidUIView`, SwiftUI `MermaidView`), which should behave the same. The maths is in
+(`MermaidUIView`, SwiftUI `MermaidView`), which behave the same. The iOS names, how iOS builds these
+rules and the few places it differs on purpose are in
+[docs/design/2026-11-21-pan-and-zoom.md](../../docs/design/2026-11-21-pan-and-zoom.md). The maths is in
 `DiagramViewport` and `DiagramFit` (plain Kotlin, unit-tested in `DiagramViewportTest`).
 
 **Zoom and pan are a view transform.** They never re-measure the text, re-lay out the diagram or

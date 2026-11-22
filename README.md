@@ -95,11 +95,11 @@ view.onTap = { event in print("tapped", event.id) }
 view.setSource("flowchart LR\n  A --> B")
 ```
 
-The view's intrinsic size is the diagram's size, scaled down to fit the width it gets.
+The view's intrinsic size is the diagram's size, scaled down to fit the width it gets but not below readable text (see Pan and zoom).
 
 ## Pan and zoom
 
-By default a diagram is scaled down to fit the width, but never so far that body text drops below 11 sp (11 pt on iOS): a wide diagram pans sideways inside the view and the view grows taller instead. Pinch zooms (up to 4x), double tap steps through the whole diagram, readable and zoomed, and a zoomed diagram pans both ways; a vertical drag at its edge, or at the initial zoom, scrolls the list around it. A new source resets the zoom, streamed text that grows keeps it, and `resetZoom()` returns to the initial fit (`MermaidView` and `MermaidUIView`). `MermaidZoom` (Android) and `mermaidZoom` (SwiftUI) choose the fit, the smallest text, the largest zoom and whether gestures are on. The full rules: [kotlin/merfolk-android/README.md](kotlin/merfolk-android/README.md#pan-and-zoom).
+By default a diagram is scaled down to fit the width, but never so far that body text drops below 11 sp (11 pt on iOS): a wide diagram pans sideways inside the view and the view grows taller instead. Pinch zooms (up to 4x), double tap steps through the whole diagram, readable and zoomed, and a zoomed diagram pans both ways; a vertical drag at its edge, or at the initial zoom, scrolls the list around it. A new source resets the zoom, streamed text that grows keeps it, and `MermaidView.resetZoom()` (Android) or `MermaidUIView.resetZoom(animated:)` (iOS) returns to the initial fit. Options: `MermaidZoom` on Android; `fit`, `minimumTextSize`, `maximumZoom` and `isZoomEnabled` on `MermaidUIView`, `.mermaidFit(_:minimumTextSize:)` and `.mermaidZoom(_:maximumScale:)` in SwiftUI. The full rules: [kotlin/merfolk-android/README.md](kotlin/merfolk-android/README.md#pan-and-zoom); iOS notes: [docs/design/2026-11-21-pan-and-zoom.md](docs/design/2026-11-21-pan-and-zoom.md). Accessibility strings are English only for now.
 
 ## Streaming
 

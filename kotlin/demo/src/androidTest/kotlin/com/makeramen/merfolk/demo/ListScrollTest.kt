@@ -133,6 +133,21 @@ class ListScrollTest {
         assertTrue("the list took the rest", onMain { list.computeVerticalScrollOffset() } > offset + 100)
     }
 
+    @Test
+    fun recyclerViewVerticalPinchFromCloseFingersZoomsTheDiagram() {
+        val (list, row) = recyclerAndRow(launch(ListActivity.Kind.RecyclerView), "row2")
+        val offset = onMain { list.computeVerticalScrollOffset() }
+        val builds = MermaidDebug.sceneBuilds
+        val zoom = onMain { row.zoomLevel }
+        val c = centreOnScreen(row)
+        // Fingers 120 px apart (well under the platform scale detector's ~27 mm), spread up and down.
+        touch.pinch(c[0], c[1], 120f, 900f, vertical = true)
+        Thread.sleep(300)
+        assertEquals("the list stays put", offset, onMain { list.computeVerticalScrollOffset() })
+        assertTrue("zoom $zoom -> ${onMain { row.zoomLevel }}", onMain { row.zoomLevel } > zoom * 2.0)
+        assertEquals("scene builds", builds, MermaidDebug.sceneBuilds)
+    }
+
     // LazyColumn of Mermaid().
 
     private fun lazyRowBounds(id: String): android.graphics.RectF {
@@ -201,5 +216,19 @@ class ListScrollTest {
         assertEquals(v2.second, v2.first, 1f)
         // (The list scrolling brings new rows in, and those render: no scene-build check past here.)
         assertTrue("the list took the rest", lazyPosition(s) != before)
+    }
+
+    @Test
+    fun lazyColumnVerticalPinchFromCloseFingersZoomsTheDiagram() {
+        val s = launchLazy()
+        val before = lazyPosition(s)
+        val builds = MermaidDebug.sceneBuilds
+        val range = lazyScroll("row2", horizontal = true).second
+        val b = lazyRowBounds("row2")
+        touch.pinch(b.centerX(), b.centerY(), 120f, 900f, vertical = true)
+        compose.waitForIdle()
+        assertEquals("the list stays put", before, lazyPosition(s))
+        assertTrue(lazyScroll("row2", horizontal = true).second > range * 2f)
+        assertEquals("scene builds", builds, MermaidDebug.sceneBuilds)
     }
 }

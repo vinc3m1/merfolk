@@ -112,11 +112,11 @@ class MermaidViewZoomTest {
         val origin = screenOf(v)
         val cx = origin[0] + onMain { v.width } / 2f
         val cy = origin[1] + onMain { v.height } / 2f
-        // Android's scale detector starts once the fingers are about 27 mm apart: pinch wide.
+        // The zoom follows the span from the first move: twice as far apart, twice the zoom.
         touch.pinch(cx, cy, 500f, 1000f)
         instrumentation.waitForIdleSync()
         val zoomed = onMain { v.zoomLevel }
-        assertTrue("zoomed in: $zoom -> $zoomed", zoomed > zoom * 1.5)
+        assertEquals("zoomed in: $zoom -> $zoomed", zoom * 2.0, zoomed, zoom * 0.02)
         assertTrue(onMain { v.canScrollVertically(1) || v.canScrollVertically(-1) })
         assertEquals("scene builds, renders, height", before, counters(v))
         // A tap on a node now on screen still finds it.

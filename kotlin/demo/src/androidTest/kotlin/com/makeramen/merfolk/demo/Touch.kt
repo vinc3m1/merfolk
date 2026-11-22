@@ -60,10 +60,17 @@ class Touch(private val instrumentation: Instrumentation) {
         send(event(t, end + 10, MotionEvent.ACTION_UP, listOf(floatArrayOf(x1, y1))))
     }
 
-    /** Two fingers either side of ([cx], [cy]) on a horizontal line, from [startSpan] apart to [endSpan] apart. */
-    fun pinch(cx: Float, cy: Float, startSpan: Float, endSpan: Float, durationMs: Long = 400, steps: Int = 20) {
+    /**
+     * Two fingers either side of ([cx], [cy]) on a horizontal line (a vertical one when [vertical]),
+     * from [startSpan] apart to [endSpan] apart.
+     */
+    fun pinch(cx: Float, cy: Float, startSpan: Float, endSpan: Float, durationMs: Long = 400, steps: Int = 20, vertical: Boolean = false) {
         val t = SystemClock.uptimeMillis()
-        fun points(span: Float) = listOf(floatArrayOf(cx - span / 2, cy), floatArrayOf(cx + span / 2, cy))
+        fun points(span: Float) = if (vertical) {
+            listOf(floatArrayOf(cx, cy - span / 2), floatArrayOf(cx, cy + span / 2))
+        } else {
+            listOf(floatArrayOf(cx - span / 2, cy), floatArrayOf(cx + span / 2, cy))
+        }
         send(event(t, t, MotionEvent.ACTION_DOWN, points(startSpan).take(1)))
         send(event(t, t + 10, MotionEvent.ACTION_POINTER_DOWN or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), points(startSpan)))
         for (i in 1..steps) {

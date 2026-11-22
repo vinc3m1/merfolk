@@ -74,8 +74,10 @@ different chart) resets to the initial fit; streaming text that only grows does 
     out to be the parent's (the list then starts one move later). Compose needs nothing extra.
 - **Fling** after a drag the view owned, within the pan bounds; an edge hit absorbs into the edge effect.
 - **Pinch** (two fingers): zooms about the point between the fingers, and pans as they move together.
-  The parent never takes a two-finger gesture. On Android, scaling starts once the fingers are about
-  27 mm apart (the platform's minimum scaling span). After a pinch, the finger left keeps panning.
+  Zooming starts with the first move, however close the fingers are (the View measures the span
+  itself rather than waiting for `ScaleGestureDetector`'s ~27 mm minimum). Once a second finger is
+  down, the gesture is a pinch to its end: there is no drag to decide, so the parent never takes it,
+  and the finger left after it keeps panning.
 - **Double tap**: zooms about the tapped point to the first of fit, readable and 2 × readable (at
   most `maxZoom`) that is at least 1.2 × the current zoom, or else back to fit. So it steps fit,
   readable, zoomed, and from any pinched-in zoom it returns to the whole diagram. Animated over 250 ms. A double tap and drag (quick scale) zooms continuously, on the View.

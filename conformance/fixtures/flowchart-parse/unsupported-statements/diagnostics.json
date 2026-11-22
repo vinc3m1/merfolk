@@ -2,32 +2,6 @@
   "lenient": [
     {
       "code": "MF2001",
-      "message": "Subgraphs are not supported yet",
-      "range": {
-        "end": 23,
-        "endColumn": 11,
-        "endLine": 2,
-        "start": 15,
-        "startColumn": 3,
-        "startLine": 2
-      },
-      "severity": "warning"
-    },
-    {
-      "code": "MF2001",
-      "message": "Subgraphs are not supported yet",
-      "range": {
-        "end": 47,
-        "endColumn": 6,
-        "endLine": 4,
-        "start": 44,
-        "startColumn": 3,
-        "startLine": 4
-      },
-      "severity": "warning"
-    },
-    {
-      "code": "MF2001",
       "message": "'classDef' statements are not supported yet",
       "range": {
         "end": 58,
@@ -95,14 +69,14 @@
   "strict": [
     {
       "code": "MF2001",
-      "message": "Subgraphs are not supported yet",
+      "message": "'classDef' statements are not supported yet",
       "range": {
-        "end": 23,
+        "end": 58,
         "endColumn": 11,
-        "endLine": 2,
-        "start": 15,
+        "endLine": 5,
+        "start": 50,
         "startColumn": 3,
-        "startLine": 2
+        "startLine": 5
       },
       "severity": "error"
     }

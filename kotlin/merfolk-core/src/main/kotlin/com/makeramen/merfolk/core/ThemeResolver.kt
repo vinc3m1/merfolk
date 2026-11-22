@@ -24,13 +24,14 @@ public class ThemeOverride(
 /** Every resolved theme colour for one scheme, in derivation order, and the overrides' problems. */
 @MerfolkInternal
 public class ResolvedColors(public val entries: List<PaletteEntry>, public val diagnostics: List<Diagnostic>) {
-    /** The colour of [name], or null if the theme has none. */
-    public fun color(name: String): Rgba? {
-        for (entry in entries) {
-            if (entry.name == name) return entry.color
-        }
-        return null
+    // [color]'s index: each name's first entry, as the scan it replaces found (performance note,
+    // docs/research/2026-11-22-performance.md). Lookup only, never iterated.
+    private val index = HashMap<String, Rgba>(entries.size * 2).also { map ->
+        for (entry in entries) map.putIfAbsent(entry.name, entry.color)
     }
+
+    /** The colour of [name], or null if the theme has none. */
+    public fun color(name: String): Rgba? = index[name]
 
     /**
      * The tokens of [base], in its order, with this table's colours (a token it lacks keeps [base]'s).
@@ -128,6 +129,19 @@ public object ThemeResolver {
 
     /** Resolves every theme colour for the light (or [dark]) scheme. */
     public fun resolve(dark: Boolean, host: List<ThemeOverride>, source: List<ThemeOverride> = emptyList()): ResolvedColors {
+        // Without overrides the result depends on the scheme only, and every scene of every family but
+        // the flowchart asks for it: derived once per scheme (performance note).
+        if (host.isEmpty() && source.isEmpty()) return if (dark) Unoverridden.DARK else Unoverridden.LIGHT
+        return derive(dark, host, source)
+    }
+
+    /** [resolve] with no overrides, derived once per scheme on first use. */
+    private object Unoverridden {
+        val LIGHT: ResolvedColors = derive(false, emptyList(), emptyList())
+        val DARK: ResolvedColors = derive(true, emptyList(), emptyList())
+    }
+
+    private fun derive(dark: Boolean, host: List<ThemeOverride>, source: List<ThemeOverride>): ResolvedColors {
         val diagnostics = ArrayList<Diagnostic>()
         val accepted = ArrayList<Pair<ThemeOverride, ThemeColor>>()
         read(host, accepted, diagnostics)

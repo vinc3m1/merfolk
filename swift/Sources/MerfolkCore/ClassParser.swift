@@ -669,6 +669,8 @@ final class ClassParser {
             // memberStatement: className, which does nothing.
             return
         }
+        // A relation: a `graph` statement.
+        pendingKind = .graph
         var title1 = "none"
         if t.type == .str {
             _ = try take()

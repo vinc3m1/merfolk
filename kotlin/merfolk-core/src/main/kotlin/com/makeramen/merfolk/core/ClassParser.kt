@@ -602,6 +602,8 @@ internal class ClassParser(private val ctx: ParseContext) {
             // memberStatement: className, which does nothing.
             return
         }
+        // A relation: a `graph` statement.
+        pendingKind = StatementKind.GRAPH
         var title1 = "none"
         if (t.type == ClassTok.STR) {
             take()

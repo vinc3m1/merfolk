@@ -162,7 +162,7 @@
     },
     {
       "complete": true,
-      "kind": "declaration",
+      "kind": "graph",
       "range": {
         "end": 34,
         "endColumn": 1,
@@ -174,7 +174,7 @@
     },
     {
       "complete": true,
-      "kind": "declaration",
+      "kind": "graph",
       "range": {
         "end": 55,
         "endColumn": 1,
@@ -234,7 +234,7 @@
     },
     {
       "complete": true,
-      "kind": "declaration",
+      "kind": "graph",
       "range": {
         "end": 279,
         "endColumn": 1,

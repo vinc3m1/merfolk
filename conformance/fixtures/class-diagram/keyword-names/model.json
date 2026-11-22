@@ -1,0 +1,144 @@
+{
+  "model": {
+    "classes": [
+      {
+        "elementId": "class:obj",
+        "id": "obj",
+        "label": "obj",
+        "range": {
+          "end": 43,
+          "endColumn": 8,
+          "endLine": 3,
+          "start": 40,
+          "startColumn": 5,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "class:my note",
+        "id": "my note",
+        "label": "my note",
+        "range": {
+          "end": 56,
+          "endColumn": 21,
+          "endLine": 3,
+          "start": 49,
+          "startColumn": 14,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "class:namespaceX",
+        "id": "namespaceX",
+        "label": "namespaceX",
+        "range": {
+          "end": 72,
+          "endColumn": 15,
+          "endLine": 4,
+          "start": 62,
+          "startColumn": 5,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "class:styleY",
+        "id": "styleY",
+        "label": "styleY",
+        "range": {
+          "end": 83,
+          "endColumn": 26,
+          "endLine": 4,
+          "start": 77,
+          "startColumn": 20,
+          "startLine": 4
+        }
+      }
+    ],
+    "direction": "TB",
+    "relations": [
+      {
+        "elementId": "edge:obj->my note#0",
+        "id1": "obj",
+        "id2": "my note",
+        "line": "solid",
+        "range": {
+          "end": 56,
+          "endColumn": 21,
+          "endLine": 3,
+          "start": 40,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "type1": "AGGREGATION",
+        "type2": "none"
+      },
+      {
+        "elementId": "edge:namespaceX->styleY#0",
+        "id1": "namespaceX",
+        "id2": "styleY",
+        "line": "solid",
+        "range": {
+          "end": 83,
+          "endColumn": 26,
+          "endLine": 4,
+          "start": 62,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "type1": "none",
+        "type2": "DEPENDENCY"
+      }
+    ],
+    "type": "class"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 36,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 18,
+        "startColumn": 6,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 58,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 40,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 84,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 62,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    }
+  ]
+}

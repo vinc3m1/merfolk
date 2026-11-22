@@ -1,0 +1,248 @@
+{
+  "model": {
+    "classes": [
+      {
+        "elementId": "class:Animal",
+        "id": "Animal",
+        "label": "Animal",
+        "members": [
+          {
+            "id": "int age",
+            "text": "+int age",
+            "visibility": "+"
+          }
+        ],
+        "methods": [
+          {
+            "id": "isMammal",
+            "parameters": "",
+            "returnType": "bool",
+            "text": "+isMammal() : bool",
+            "visibility": "+"
+          }
+        ],
+        "range": {
+          "end": 23,
+          "endColumn": 11,
+          "endLine": 2,
+          "start": 17,
+          "startColumn": 5,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "class:Duck",
+        "id": "Duck",
+        "label": "Duck",
+        "members": [
+          {
+            "id": "String beakColor",
+            "text": "+String beakColor",
+            "visibility": "+"
+          }
+        ],
+        "methods": [
+          {
+            "id": "swim",
+            "parameters": "",
+            "text": "+swim()",
+            "visibility": "+"
+          },
+          {
+            "id": "quack",
+            "parameters": "",
+            "text": "+quack()",
+            "visibility": "+"
+          }
+        ],
+        "range": {
+          "end": 33,
+          "endColumn": 21,
+          "endLine": 2,
+          "start": 29,
+          "startColumn": 17,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "class:Fish",
+        "id": "Fish",
+        "label": "Fish",
+        "members": [
+          {
+            "id": "int sizeInFeet",
+            "text": "-int sizeInFeet",
+            "visibility": "-"
+          }
+        ],
+        "methods": [
+          {
+            "id": "canEat",
+            "parameters": "",
+            "text": "-canEat()",
+            "visibility": "-"
+          }
+        ],
+        "range": {
+          "end": 54,
+          "endColumn": 21,
+          "endLine": 3,
+          "start": 50,
+          "startColumn": 17,
+          "startLine": 3
+        }
+      }
+    ],
+    "direction": "TB",
+    "relations": [
+      {
+        "elementId": "edge:Animal->Duck#0",
+        "id1": "Animal",
+        "id2": "Duck",
+        "line": "solid",
+        "range": {
+          "end": 33,
+          "endColumn": 21,
+          "endLine": 2,
+          "start": 17,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "type1": "EXTENSION",
+        "type2": "none"
+      },
+      {
+        "elementId": "edge:Animal->Fish#0",
+        "id1": "Animal",
+        "id2": "Fish",
+        "line": "solid",
+        "range": {
+          "end": 54,
+          "endColumn": 21,
+          "endLine": 3,
+          "start": 38,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "type1": "EXTENSION",
+        "type2": "none"
+      },
+      {
+        "elementId": "edge:Duck->Fish#0",
+        "id1": "Duck",
+        "id2": "Fish",
+        "label": "chases",
+        "line": "solid",
+        "range": {
+          "end": 278,
+          "endColumn": 27,
+          "endLine": 15,
+          "start": 256,
+          "startColumn": 5,
+          "startLine": 15
+        },
+        "type1": "none",
+        "type2": "DEPENDENCY"
+      }
+    ],
+    "type": "class"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 34,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 17,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 55,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 38,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 77,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 59,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 107,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 81,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 188,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 111,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 252,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 192,
+        "startColumn": 5,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 279,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 256,
+        "startColumn": 5,
+        "startLine": 15
+      }
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+{
+  "model": {
+    "classes": [
+      {
+        "elementId": "class:Order",
+        "id": "Order",
+        "label": "Order",
+        "members": [
+          {
+            "id": "id",
+            "text": "+id",
+            "visibility": "+"
+          }
+        ],
+        "methods": [
+          {
+            "id": "total",
+            "parameters": "",
+            "text": "+total()",
+            "visibility": "+"
+          }
+        ],
+        "range": {
+          "end": 45,
+          "endColumn": 16,
+          "endLine": 3,
+          "start": 40,
+          "startColumn": 11,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "class:Customer",
+        "id": "Customer",
+        "label": "Customer",
+        "range": {
+          "end": 95,
+          "endColumn": 13,
+          "endLine": 7,
+          "start": 87,
+          "startColumn": 5,
+          "startLine": 7
+        }
+      },
+      {
+        "elementId": "class:LineItem",
+        "id": "LineItem",
+        "label": "LineItem",
+        "range": {
+          "end": 145,
+          "endColumn": 23,
+          "endLine": 8,
+          "start": 137,
+          "startColumn": 15,
+          "startLine": 8
+        }
+      },
+      {
+        "elementId": "class:Product",
+        "id": "Product",
+        "label": "Product",
+        "range": {
+          "end": 170,
+          "endColumn": 25,
+          "endLine": 9,
+          "start": 163,
+          "startColumn": 18,
+          "startLine": 9
+        }
+      }
+    ],
+    "direction": "LR",
+    "relations": [
+      {
+        "cardinality1": "1",
+        "cardinality2": "*",
+        "elementId": "edge:Customer->Order#0",
+        "id1": "Customer",
+        "id2": "Order",
+        "label": "places",
+        "line": "solid",
+        "range": {
+          "end": 122,
+          "endColumn": 40,
+          "endLine": 7,
+          "start": 87,
+          "startColumn": 5,
+          "startLine": 7
+        },
+        "type1": "none",
+        "type2": "DEPENDENCY"
+      },
+      {
+        "elementId": "edge:Order->LineItem#0",
+        "id1": "Order",
+        "id2": "LineItem",
+        "line": "solid",
+        "range": {
+          "end": 145,
+          "endColumn": 23,
+          "endLine": 8,
+          "start": 127,
+          "startColumn": 5,
+          "startLine": 8
+        },
+        "type1": "COMPOSITION",
+        "type2": "none"
+      },
+      {
+        "elementId": "edge:LineItem->Product#0",
+        "id1": "LineItem",
+        "id2": "Product",
+        "line": "solid",
+        "range": {
+          "end": 170,
+          "endColumn": 25,
+          "endLine": 9,
+          "start": 150,
+          "startColumn": 5,
+          "startLine": 9
+        },
+        "type1": "none",
+        "type2": "DEPENDENCY"
+      }
+    ],
+    "type": "class"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "direction",
+      "range": {
+        "end": 30,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 13,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 83,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 34,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 123,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 87,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 146,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 127,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 171,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 150,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    }
+  ]
+}

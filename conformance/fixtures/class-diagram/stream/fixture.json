@@ -1,0 +1,13 @@
+{
+  "description": "Every prefix of a class diagram with a namespace and a class body: a render only when a statement completes, ids only grow.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream",
+    "estimate"
+  ]
+}

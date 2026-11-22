@@ -1,0 +1,227 @@
+{
+  "model": {
+    "classes": [
+      {
+        "elementId": "class:classy",
+        "id": "classy",
+        "label": "classy",
+        "range": {
+          "end": 23,
+          "endColumn": 11,
+          "endLine": 2,
+          "start": 17,
+          "startColumn": 5,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "class:obj",
+        "id": "obj",
+        "label": "obj",
+        "range": {
+          "end": 32,
+          "endColumn": 20,
+          "endLine": 2,
+          "start": 29,
+          "startColumn": 17,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "class:noteX",
+        "id": "noteX",
+        "label": "noteX",
+        "range": {
+          "end": 50,
+          "endColumn": 18,
+          "endLine": 3,
+          "start": 45,
+          "startColumn": 13,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "class:namespaceX",
+        "id": "namespaceX",
+        "label": "namespaceX",
+        "range": {
+          "end": 65,
+          "endColumn": 15,
+          "endLine": 4,
+          "start": 55,
+          "startColumn": 5,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "class:styleY",
+        "id": "styleY",
+        "label": "styleY",
+        "range": {
+          "end": 76,
+          "endColumn": 26,
+          "endLine": 4,
+          "start": 70,
+          "startColumn": 20,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "class:my class",
+        "id": "my class",
+        "label": "my class",
+        "range": {
+          "end": 90,
+          "endColumn": 14,
+          "endLine": 5,
+          "start": 82,
+          "startColumn": 6,
+          "startLine": 5
+        }
+      },
+      {
+        "elementId": "class:o2",
+        "id": "o2",
+        "label": "o2",
+        "range": {
+          "end": 98,
+          "endColumn": 22,
+          "endLine": 5,
+          "start": 96,
+          "startColumn": 20,
+          "startLine": 5
+        }
+      }
+    ],
+    "direction": "TB",
+    "relations": [
+      {
+        "elementId": "edge:classy->obj#0",
+        "id1": "classy",
+        "id2": "obj",
+        "line": "solid",
+        "range": {
+          "end": 32,
+          "endColumn": 20,
+          "endLine": 2,
+          "start": 17,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "type1": "EXTENSION",
+        "type2": "none"
+      },
+      {
+        "elementId": "edge:obj->noteX#0",
+        "id1": "obj",
+        "id2": "noteX",
+        "line": "solid",
+        "range": {
+          "end": 50,
+          "endColumn": 18,
+          "endLine": 3,
+          "start": 37,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "type1": "AGGREGATION",
+        "type2": "none"
+      },
+      {
+        "elementId": "edge:namespaceX->styleY#0",
+        "id1": "namespaceX",
+        "id2": "styleY",
+        "line": "solid",
+        "range": {
+          "end": 76,
+          "endColumn": 26,
+          "endLine": 4,
+          "start": 55,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "type1": "none",
+        "type2": "DEPENDENCY"
+      },
+      {
+        "elementId": "edge:my class->o2#0",
+        "id1": "my class",
+        "id2": "o2",
+        "line": "solid",
+        "range": {
+          "end": 98,
+          "endColumn": 22,
+          "endLine": 5,
+          "start": 82,
+          "startColumn": 6,
+          "startLine": 5
+        },
+        "type1": "none",
+        "type2": "DEPENDENCY"
+      }
+    ],
+    "type": "class"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 33,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 17,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 51,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 37,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 77,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 55,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 99,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 82,
+        "startColumn": 6,
+        "startLine": 5
+      }
+    }
+  ]
+}

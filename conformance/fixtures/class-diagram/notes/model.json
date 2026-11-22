@@ -1,0 +1,132 @@
+{
+  "model": {
+    "classes": [
+      {
+        "elementId": "class:MyClass",
+        "id": "MyClass",
+        "label": "MyClass",
+        "methods": [
+          {
+            "id": "run",
+            "parameters": "",
+            "text": "+run()",
+            "visibility": "+"
+          }
+        ],
+        "range": {
+          "end": 134,
+          "endColumn": 18,
+          "endLine": 4,
+          "start": 127,
+          "startColumn": 11,
+          "startLine": 4
+        }
+      }
+    ],
+    "direction": "TB",
+    "notes": [
+      {
+        "id": "note0",
+        "range": {
+          "end": 45,
+          "endColumn": 33,
+          "endLine": 2,
+          "start": 17,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "text": "This is a general note"
+      },
+      {
+        "for": "MyClass",
+        "id": "note1",
+        "range": {
+          "end": 115,
+          "endColumn": 69,
+          "endLine": 3,
+          "start": 51,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "text": "This is a note for a class\\nwith a second line"
+      },
+      {
+        "for": "Missing",
+        "id": "note2",
+        "range": {
+          "end": 198,
+          "endColumn": 42,
+          "endLine": 7,
+          "start": 161,
+          "startColumn": 5,
+          "startLine": 7
+        },
+        "text": "a note for no class"
+      }
+    ],
+    "relations": [],
+    "type": "class"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "note",
+      "range": {
+        "end": 47,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 17,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "note",
+      "range": {
+        "end": 117,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 51,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 157,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 121,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "note",
+      "range": {
+        "end": 200,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 161,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    }
+  ]
+}

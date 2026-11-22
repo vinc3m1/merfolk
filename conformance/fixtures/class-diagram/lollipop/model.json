@@ -1,0 +1,141 @@
+{
+  "model": {
+    "classes": [
+      {
+        "elementId": "class:foo",
+        "id": "foo",
+        "label": "foo",
+        "methods": [
+          {
+            "id": "work",
+            "parameters": "",
+            "text": "+work()",
+            "visibility": "+"
+          }
+        ],
+        "range": {
+          "end": 29,
+          "endColumn": 17,
+          "endLine": 2,
+          "start": 26,
+          "startColumn": 14,
+          "startLine": 2
+        }
+      }
+    ],
+    "direction": "TB",
+    "interfaces": [
+      {
+        "classId": "foo",
+        "id": "interface0",
+        "label": "bar",
+        "range": {
+          "end": 20,
+          "endColumn": 8,
+          "endLine": 2,
+          "start": 17,
+          "startColumn": 5,
+          "startLine": 2
+        }
+      },
+      {
+        "classId": "foo",
+        "id": "interface1",
+        "label": "baz",
+        "range": {
+          "end": 46,
+          "endColumn": 17,
+          "endLine": 3,
+          "start": 43,
+          "startColumn": 14,
+          "startLine": 3
+        }
+      }
+    ],
+    "relations": [
+      {
+        "elementId": "edge:interface0->foo#0",
+        "id1": "interface0",
+        "id2": "foo",
+        "line": "solid",
+        "range": {
+          "end": 29,
+          "endColumn": 17,
+          "endLine": 2,
+          "start": 17,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "type1": "LOLLIPOP",
+        "type2": "none"
+      },
+      {
+        "elementId": "edge:foo->interface1#0",
+        "id1": "foo",
+        "id2": "interface1",
+        "line": "solid",
+        "range": {
+          "end": 46,
+          "endColumn": 17,
+          "endLine": 3,
+          "start": 34,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "type1": "none",
+        "type2": "LOLLIPOP"
+      }
+    ],
+    "type": "class"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 30,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 17,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 47,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 34,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 85,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 51,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    }
+  ]
+}

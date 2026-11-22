@@ -1,0 +1,17 @@
+classDiagram
+    namespace Shapes["Geometry"] {
+        class Triangle
+        class Square {
+            int side
+        }
+        namespace Round {
+            class Circle
+        }
+        note for Square "four sides"
+    }
+    namespace Company.Project.Module {
+        class Service
+    }
+    Triangle <|-- Square
+    Service ..> Circle : draws
+    Service --> Triangle

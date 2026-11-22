@@ -1,0 +1,18 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "A class diagram starts with 'classDiagram' and a line break",
+      "range": {
+        "end": 13,
+        "endColumn": 14,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": []
+}

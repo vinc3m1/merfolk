@@ -1,0 +1,66 @@
+[
+  {
+    "cut": 25,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "class:A",
+      "class:B",
+      "edge:A->B#0"
+    ],
+    "isFinal": false,
+    "statements": 2,
+    "step": "render"
+  },
+  {
+    "cut": 42,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": true,
+    "heldBack": [],
+    "ids": [
+      "class:A",
+      "class:B",
+      "edge:A->B#0"
+    ],
+    "isFinal": false,
+    "statements": 3,
+    "step": "render"
+  },
+  {
+    "cut": 54,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": true,
+    "heldBack": [],
+    "ids": [
+      "class:A",
+      "class:B",
+      "class:C",
+      "edge:A->B#0",
+      "edge:B->C#0"
+    ],
+    "isFinal": false,
+    "statements": 4,
+    "step": "render"
+  },
+  {
+    "cut": 54,
+    "diagnostics": [],
+    "direction": "LR",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "class:A",
+      "class:B",
+      "class:C",
+      "edge:A->B#0",
+      "edge:B->C#0"
+    ],
+    "isFinal": true,
+    "statements": 4,
+    "step": "render"
+  }
+]

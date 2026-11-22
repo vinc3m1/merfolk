@@ -1,0 +1,115 @@
+{
+  "model": {
+    "classes": [
+      {
+        "elementId": "class:Node",
+        "id": "Node",
+        "label": "Node",
+        "members": [
+          {
+            "id": "Node next",
+            "text": "+Node next",
+            "visibility": "+"
+          }
+        ],
+        "range": {
+          "end": 27,
+          "endColumn": 15,
+          "endLine": 2,
+          "start": 23,
+          "startColumn": 11,
+          "startLine": 2
+        }
+      }
+    ],
+    "direction": "TB",
+    "relations": [
+      {
+        "cardinality1": "1",
+        "cardinality2": "0..1",
+        "elementId": "edge:Node->Node#0",
+        "id1": "Node",
+        "id2": "Node",
+        "label": "next",
+        "line": "solid",
+        "range": {
+          "end": 90,
+          "endColumn": 36,
+          "endLine": 5,
+          "start": 59,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "type1": "none",
+        "type2": "DEPENDENCY"
+      },
+      {
+        "elementId": "edge:Node->Node#1",
+        "id1": "Node",
+        "id2": "Node",
+        "line": "solid",
+        "range": {
+          "end": 108,
+          "endColumn": 18,
+          "endLine": 6,
+          "start": 95,
+          "startColumn": 5,
+          "startLine": 6
+        },
+        "type1": "AGGREGATION",
+        "type2": "none"
+      }
+    ],
+    "type": "class"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 55,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 17,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 91,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 59,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 109,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 95,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    }
+  ]
+}

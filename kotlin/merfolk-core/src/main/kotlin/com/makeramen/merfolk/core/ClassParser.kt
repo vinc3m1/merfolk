@@ -236,6 +236,19 @@ internal class ClassParser(private val ctx: ParseContext) {
         pendingKind = kind
     }
 
+    /**
+     * Whether NEWLINE token [t] holds a line break of the source, not only the `\n` Mermaid appends:
+     * a statement is complete only when the source holds its separator.
+     */
+    private fun realNewline(t: ClassToken): Boolean {
+        var i = t.start
+        while (i < t.end && i < textEnd) {
+            if (text[i] == '\n') return true
+            i++
+        }
+        return false
+    }
+
     /** Ends the open span with the token that follows it: a NEWLINE is its separator. */
     private fun closePending(next: ClassToken) {
         if (pendingStart < 0) return
@@ -244,7 +257,7 @@ internal class ClassParser(private val ctx: ParseContext) {
         when (next.type) {
             ClassTok.NEWLINE -> {
                 end = next.end
-                complete = true
+                complete = realNewline(next)
             }
             ClassTok.STRUCT_STOP -> {
                 end = lastEnd
@@ -794,7 +807,7 @@ internal class ClassParser(private val ctx: ParseContext) {
         // The opening's span ends at its `{`, or the line break after it.
         val next = peek()
         if (next.type == ClassTok.NEWLINE) {
-            statement(pendingStart, next.end, StatementKind.SUBGRAPH, true)
+            statement(pendingStart, next.end, StatementKind.SUBGRAPH, realNewline(next))
         } else {
             statement(pendingStart, open.end, StatementKind.SUBGRAPH, next.type != ClassTok.EOF && next.type != ClassTok.END && !next.atEnd)
         }

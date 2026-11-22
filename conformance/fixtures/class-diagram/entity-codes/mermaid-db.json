@@ -1,0 +1,39 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "A",
+      "label": "A",
+      "members": [
+        {
+          "classifier": "",
+          "id": "#x; field",
+          "memberType": "attribute",
+          "text": "#x; field",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "value #amp; more",
+          "memberType": "attribute",
+          "text": "value #amp; more",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "#35; count",
+          "memberType": "attribute",
+          "text": "#35; count",
+          "visibility": ""
+        }
+      ],
+      "text": "A",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

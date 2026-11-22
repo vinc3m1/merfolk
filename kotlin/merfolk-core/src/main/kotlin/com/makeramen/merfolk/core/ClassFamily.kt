@@ -36,7 +36,6 @@ internal object ClassFamily {
     fun parse(context: ParseContext): ParseResult = ClassParser(context).parse()
 
     /** [Merfolk.scene] for [model]: measure, lay out and build the scene, or say why not. */
-    @Suppress("UNUSED_PARAMETER")
     fun scene(
         model: ClassModel,
         measurer: TextMeasurer,
@@ -45,11 +44,10 @@ internal object ClassFamily {
         viewport: Viewport,
         policy: LayoutPolicy,
         prior: AdaptationDecision?,
-    ): SceneResult = Families.notDrawnYet("Class diagrams")
+    ): SceneResult = ClassScene.scene(model, measurer, theme, control, viewport, policy, prior)
 
     /** [EstimatedSize.of] for [model], before it is fitted to a width: counts only, no text measured. */
-    @Suppress("UNUSED_PARAMETER")
-    fun estimate(model: ClassModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = EstimatedSize.ZERO
+    fun estimate(model: ClassModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = ClassScene.estimate(model, viewport, policy)
 
     /** [model] drawn in [direction], for the streaming session's direction hold. */
     fun withDirection(model: ClassModel, direction: FlowDirection): ClassModel = model.withDirection(direction)

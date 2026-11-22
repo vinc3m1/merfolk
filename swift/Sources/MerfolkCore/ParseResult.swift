@@ -20,26 +20,44 @@ public struct Limits: Hashable, Sendable, CustomStringConvertible {
     public let maxNodes: Int
     /// Most edges, as Mermaid's `maxEdges`. The same rule as `maxNodes`.
     public let maxEdges: Int
+    /// Deepest cluster nesting: a top-level cluster is at depth 1. A `subgraph` line that would open a
+    /// deeper one, or an `end` that would nest a cluster deeper (a subgraph can list another one by id),
+    /// is not applied and parsing stops.
+    public let maxSubgraphDepth: Int
+    /// Most distinct clusters. The `end` that would close one more is not applied and parsing stops.
+    public let maxSubgraphs: Int
 
     /// The defaults. Cannot fail.
     public init() {
         maxSourceLength = 50_000
         maxNodes = 2_000
         maxEdges = 500
+        maxSubgraphDepth = 64
+        maxSubgraphs = 1_000
     }
 
     /// Throws ``InvalidLimits`` if any limit is negative, as Kotlin's constructor throws
     /// `IllegalArgumentException`. Zero is allowed: nothing fits.
-    public init(maxSourceLength: Int = 50_000, maxNodes: Int = 2_000, maxEdges: Int = 500) throws(InvalidLimits) {
+    public init(
+        maxSourceLength: Int = 50_000, maxNodes: Int = 2_000, maxEdges: Int = 500, maxSubgraphDepth: Int = 64,
+        maxSubgraphs: Int = 1_000
+    ) throws(InvalidLimits) {
         if maxSourceLength < 0 { throw InvalidLimits("maxSourceLength must not be negative, was \(maxSourceLength)") }
         if maxNodes < 0 { throw InvalidLimits("maxNodes must not be negative, was \(maxNodes)") }
         if maxEdges < 0 { throw InvalidLimits("maxEdges must not be negative, was \(maxEdges)") }
+        if maxSubgraphDepth < 0 { throw InvalidLimits("maxSubgraphDepth must not be negative, was \(maxSubgraphDepth)") }
+        if maxSubgraphs < 0 { throw InvalidLimits("maxSubgraphs must not be negative, was \(maxSubgraphs)") }
         self.maxSourceLength = maxSourceLength
         self.maxNodes = maxNodes
         self.maxEdges = maxEdges
+        self.maxSubgraphDepth = maxSubgraphDepth
+        self.maxSubgraphs = maxSubgraphs
     }
 
-    public var description: String { "Limits(maxSourceLength=\(maxSourceLength), maxNodes=\(maxNodes), maxEdges=\(maxEdges))" }
+    public var description: String {
+        "Limits(maxSourceLength=\(maxSourceLength), maxNodes=\(maxNodes), maxEdges=\(maxEdges), "
+            + "maxSubgraphDepth=\(maxSubgraphDepth), maxSubgraphs=\(maxSubgraphs))"
+    }
 }
 
 /// Why ``Limits`` rejected its values. `message` matches the Kotlin exception's message.
@@ -61,6 +79,15 @@ public enum StatementKind: Hashable, Sendable {
 
     /// Nodes and edges that are in the model.
     case graph
+
+    /// A `subgraph` line, which opens a cluster. The cluster is in the model once its `end` is.
+    case subgraph
+
+    /// The `end` that closes a `subgraph`.
+    case end
+
+    /// A `direction` statement: inside a subgraph it sets the cluster's direction; outside, Mermaid ignores it.
+    case direction
 
     /// Skipped in lenient mode because of a warning.
     case skipped

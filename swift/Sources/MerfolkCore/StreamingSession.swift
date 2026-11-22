@@ -173,7 +173,7 @@ public final class StreamingSession {
         if case .flowchart(let flowchart) = model {
             if let d = heldDirection {
                 if d != flowchart.direction {
-                    shown = .flowchart(FlowchartModel(direction: d, nodes: flowchart.nodes, edges: flowchart.edges))
+                    shown = .flowchart(FlowchartModel(direction: d, nodes: flowchart.nodes, edges: flowchart.edges, clusters: flowchart.clusters))
                     held = true
                 }
             } else {

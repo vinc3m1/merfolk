@@ -229,9 +229,11 @@ struct FlowParserTests {
             #expect(throws: InvalidLimits("maxSourceLength must not be negative, was \(limit)")) { try Limits(maxSourceLength: limit) }
             #expect(throws: InvalidLimits("maxNodes must not be negative, was \(limit)")) { try Limits(maxNodes: limit) }
             #expect(throws: InvalidLimits("maxEdges must not be negative, was \(limit)")) { try Limits(maxEdges: limit) }
+            #expect(throws: InvalidLimits("maxSubgraphDepth must not be negative, was \(limit)")) { try Limits(maxSubgraphDepth: limit) }
+            #expect(throws: InvalidLimits("maxSubgraphs must not be negative, was \(limit)")) { try Limits(maxSubgraphs: limit) }
         }
-        let zero = try Limits(maxSourceLength: 0, maxNodes: 0, maxEdges: 0)
-        #expect("\(zero)" == "Limits(maxSourceLength=0, maxNodes=0, maxEdges=0)")
+        let zero = try Limits(maxSourceLength: 0, maxNodes: 0, maxEdges: 0, maxSubgraphDepth: 0, maxSubgraphs: 0)
+        #expect("\(zero)" == "Limits(maxSourceLength=0, maxNodes=0, maxEdges=0, maxSubgraphDepth=0, maxSubgraphs=0)")
     }
 
     @Test func strictModelEqualsLenientModelWhenThereAreNoErrors() {

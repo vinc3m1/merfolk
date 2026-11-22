@@ -67,16 +67,21 @@ public struct FlowNode: Hashable, Sendable, CustomStringConvertible {
     public let shape: NodeShape
     /// The occurrence that last gave the node a label and shape, or its first mention if none did.
     public let range: SourceRange
+    /// The id of the innermost cluster the node is in, or nil when it is in none.
+    public let parent: String?
 
-    public init(id: String, elementId: String, label: String, shape: NodeShape, range: SourceRange) {
+    public init(id: String, elementId: String, label: String, shape: NodeShape, range: SourceRange, parent: String? = nil) {
         self.id = id
         self.elementId = elementId
         self.label = label
         self.shape = shape
         self.range = range
+        self.parent = parent
     }
 
-    public var description: String { "FlowNode(\(elementId), \"\(label)\", \(shape), \(range))" }
+    public var description: String {
+        "FlowNode(\(elementId), \"\(label)\", \(shape), \(range)" + (parent.map { ", parent=\($0)" } ?? "") + ")"
+    }
 }
 
 /// An edge.
@@ -85,7 +90,10 @@ public struct FlowEdge: Hashable, Sendable, CustomStringConvertible {
     /// `edge:` + from + `->` + to + `#n`, where n counts earlier edges from the same node to the same
     /// node, in source order. `B --> A` does not count towards `A --> B`.
     public let elementId: String
+    /// The id of the node the edge starts at, or of a cluster: an id that names a cluster always means
+    /// the cluster (Mermaid draws a cluster in place of a node with the same id).
     public let from: String
+    /// The id of the node or cluster the edge ends at, as `from`.
     public let to: String
     public let stroke: EdgeStroke
     public let head: EdgeHead
@@ -115,18 +123,62 @@ public struct FlowEdge: Hashable, Sendable, CustomStringConvertible {
     }
 }
 
-/// A flowchart: nodes in order of first mention, edges in source order.
+/// A cluster: Mermaid's `subgraph`. A cluster and a node never share an id; when the source has both,
+/// the cluster wins and the node is not in the model (Mermaid draws only the cluster).
+@_spi(Preview)
+public struct FlowCluster: Hashable, Sendable, CustomStringConvertible {
+    /// The id as written (`subgraph id`), or `subGraph` + n, Mermaid's id for a subgraph with only a
+    /// title: n counts the subgraphs closed before this one, so inner ones count first.
+    public let id: String
+    /// The stable element id, `cluster:` + `id`.
+    public let elementId: String
+    /// The title, trimmed, with `<br>` turned into `\n`: the text in brackets, or the id as written.
+    public let title: String
+    /// The id of the cluster this one is in, or nil at the top level.
+    public let parent: String?
+    /// The last `direction` statement directly inside the subgraph, or nil if none (the layout then
+    /// uses the diagram's). `TD` is stored as `.tb`.
+    public let direction: FlowDirection?
+    /// The element ids (`node:` or `cluster:`) of the nodes and clusters directly inside, in order of
+    /// first mention there; a nested subgraph counts as a mention at its `subgraph` line.
+    public let children: [String]
+    /// From `subgraph` to the end of `end`, of the first block with this id.
+    public let range: SourceRange
+
+    public init(
+        id: String, elementId: String, title: String, parent: String?, direction: FlowDirection?, children: [String],
+        range: SourceRange
+    ) {
+        self.id = id
+        self.elementId = elementId
+        self.title = title
+        self.parent = parent
+        self.direction = direction
+        self.children = children
+        self.range = range
+    }
+
+    public var description: String {
+        "FlowCluster(\(elementId), \"\(title)\", parent=\(parent ?? "nil"), direction=\(direction.map { "\($0)" } ?? "nil"), "
+            + "children=\(children), \(range))"
+    }
+}
+
+/// A flowchart: nodes in order of first mention, edges in source order, clusters in the order their
+/// `end` closes them (Mermaid's `getSubGraphs` order: inner before outer).
 @_spi(Preview)
 public struct FlowchartModel: Hashable, Sendable, CustomStringConvertible {
     public let direction: FlowDirection
     public let nodes: [FlowNode]
     public let edges: [FlowEdge]
+    public let clusters: [FlowCluster]
 
-    public init(direction: FlowDirection, nodes: [FlowNode], edges: [FlowEdge]) {
+    public init(direction: FlowDirection, nodes: [FlowNode], edges: [FlowEdge], clusters: [FlowCluster] = []) {
         self.direction = direction
         self.nodes = nodes
         self.edges = edges
+        self.clusters = clusters
     }
 
-    public var description: String { "FlowchartModel(\(direction), nodes=\(nodes), edges=\(edges))" }
+    public var description: String { "FlowchartModel(\(direction), nodes=\(nodes), edges=\(edges), clusters=\(clusters))" }
 }

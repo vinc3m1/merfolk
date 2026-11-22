@@ -17,7 +17,8 @@ let RANK_SEP = 50.0
 let PAD = 20.0 // group padding on every side
 
 // Optional fields, as run_pele.ts reads them (variants.mjs writes them): an edge
-// [s, d, labelW, labelH, minlen]; a node's `dir`; the graph's `style`, "tracks" or "straight".
+// [s, d, labelW, labelH, minlen]; a node's `dir`; the graph's `style`, "tracks" or "straight";
+// and (components.mjs) the graph's `apart` and `wrap`, [width, gap], for wrapComponents.
 struct Input {
     let name: String
     let dir: String
@@ -30,6 +31,8 @@ struct Input {
     let ends: [Int]
     let label: [Double]
     let minlen: [Int]
+    let apart: Bool
+    let wrap: [Double]?
 }
 
 struct BadInput: Error, CustomStringConvertible {
@@ -72,7 +75,8 @@ func read(_ path: String) throws -> Input {
     }
     return Input(
         name: name, dir: (g["dir"] as? String) ?? "TB", style: g["style"] as? String, w: w, h: h, parent: parent, group: group,
-        nodeDir: nodeDir, ends: ends, label: label, minlen: minlen)
+        nodeDir: nodeDir, ends: ends, label: label, minlen: minlen, apart: (g["apart"] as? Bool) ?? false,
+        wrap: try (g["wrap"] as? [Any]).map { [try num($0[0]), try num($0[1])] })
 }
 
 func build(_ g: Input) -> ([CNode], [CEdge]) {
@@ -179,10 +183,10 @@ func drawn(_ path: EdgePath) -> [Double] {
 }
 
 /// The harness's options (common.ts `opts`, headRoom 7), with the graph's style.
-func options(_ style: String?) -> LayeredOptions {
+func options(_ style: String?, _ apart: Bool = false) -> LayeredOptions {
     LayeredOptions(
         nodeSep: NODE_SEP, edgeSep: 16.0, rankSep: RANK_SEP, portSep: 20.0, tracks: style == "tracks", straight: style == "straight",
-        headRoom: 7.0)
+        apart: apart, headRoom: 7.0)
 }
 
 /// The curve run_pele.ts draws a style with.
@@ -202,19 +206,23 @@ func run(_ file: String, _ outDir: String, _ reps: Int) throws {
     var nodes: [CNode] = []
     var edges: [CEdge] = []
     var result: CompoundResult?
+    var wrapped: CompoundResult?
     var error: String?
     var spent = 0.0
     let clock = ContinuousClock()
     for r in 0...reps {
         let built = build(g)
         let t0 = clock.now
-        let outcome = PeleLayout.layout(built.0, built.1, direction(g.dir), options(g.style), Control())
+        let outcome = PeleLayout.layout(built.0, built.1, direction(g.dir), options(g.style, g.apart), Control())
+        var w: CompoundResult?
+        if let wrap = g.wrap, outcome.result != nil { w = wrapComponents(built.0, built.1, wrap[0], wrap[1]) }
         let d = clock.now - t0
         let took = Double(d.components.seconds) * 1e3 + Double(d.components.attoseconds) / 1e15
         if r == 0 {
             nodes = built.0
             edges = built.1
             result = outcome.result
+            wrapped = w
             error = outcome.error
         } else {
             ms.append(took)
@@ -226,6 +234,13 @@ func run(_ file: String, _ outDir: String, _ reps: Int) throws {
     out += ",\"ok\":\(ok),\"ms\":[" + ms.map(number).joined(separator: ",") + "]"
     if let res = result, ok {
         out += ",\"width\":" + number(res.width) + ",\"height\":" + number(res.height)
+        if g.wrap != nil {
+            if let wr = wrapped {
+                out += ",\"wrapped\":[" + number(wr.width) + "," + number(wr.height) + "]"
+            } else {
+                out += ",\"wrapped\":null"
+            }
+        }
         out += ",\"nodes\":[" + nodes.map { "[\(number($0.x)),\(number($0.y)),\(number($0.w)),\(number($0.h))]" }.joined(separator: ",")
         out += "],\"edges\":["
         var parts: [String] = []

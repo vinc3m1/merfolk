@@ -48,7 +48,8 @@ package enum SceneBuilder {
         var nodeElements: [SceneElement] = []
         var edgeElements: [SceneElement] = []
         var clusterElements: [SceneElement] = []
-        let reading = readingOrder(model, layout)
+        // The flow drawn, which the planner may have flipped from the model's.
+        let reading = readingOrder(model, layout, planned.direction)
 
         // Clusters, outer before inner: by depth, then last closed first (Pele's order).
         let slot = colorSlots(model)
@@ -401,8 +402,9 @@ package enum SceneBuilder {
     /// is read in rows along its flow: items whose extents along the flow overlap share a row (a rank,
     /// for nodes), rows go first to last in the flow's direction, and within a row items go left to
     /// right (top to bottom when the flow runs across); ties go to model order, nodes before clusters.
-    /// Edges come after every node and cluster, in model order.
-    package static func readingOrder(_ model: FlowchartModel, _ layout: PositionedLayout) -> [Int] {
+    /// Edges come after every node and cluster, in model order. `direction` is the top level's flow
+    /// as laid out.
+    package static func readingOrder(_ model: FlowchartModel, _ layout: PositionedLayout, _ direction: FlowDirection? = nil) -> [Int] {
         let nn = model.nodes.count
         let nc = model.clusters.count
         var clusterIndex: [[UInt16]: Int] = [:] // lookup only, never iterated
@@ -463,7 +465,7 @@ package enum SceneBuilder {
         ordered.reserveCapacity(nc + 1)
         for level in 0...nc {
             let items = levels[level]
-            let dir = level == nc ? model.direction : layout.clusters[level].direction
+            let dir = level == nc ? (direction ?? model.direction) : layout.clusters[level].direction
             for item in items { measure(item, dir) }
             var byLead = items
             StableSort.sort(&byLead, 0, byLead.count) { a, b in

@@ -43,11 +43,14 @@ class HitTestTest {
         assertTrue(line.first().y <= a.y + a.height + 0.001, "starts at A: ${line.first()}")
         assertTrue(line.last().y >= c.y - 0.001, "ends at C: ${line.last()}")
         assertEquals("A to C, crosses at both ends", element(s, "edge:A->C#0").accessibilityLabel)
-        // An invisible link is never hit, except on its label, which is drawn.
-        val hidden = element(s, "edge:A->D#0")
-        assertTrue((hidden.hitShape as HitShape.Polyline).points.isEmpty())
-        assertEquals("A to D, invisible link", hidden.accessibilityLabel)
+        // An invisible link without a label has no element and draws nothing: nothing to hit or read out.
+        assertTrue(s.elements.none { it.id == "edge:A->D#0" })
+        assertTrue(s.ops.none { it is DrawOp.Group && it.elementId == "edge:A->D#0" })
+        assertEquals("edge:A->E#0", s.accessibilityOrder().last().id)
+        assertEquals(3, s.elements.count { it.kind == ElementKind.EDGE })
+        // One with a label is hit only on its label, which is drawn.
         val labelled = element(s, "edge:A->E#0")
+        assertTrue((labelled.hitShape as HitShape.Polyline).points.isEmpty())
         val label = labelled.labelBounds ?: fail("no label")
         assertEquals("edge:A->E#0", s.hitTest(label.x + 1.0, label.y + 1.0, 0.0))
         assertEquals("A to E, invisible link: hidden", labelled.accessibilityLabel)

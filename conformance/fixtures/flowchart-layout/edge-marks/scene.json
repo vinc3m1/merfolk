@@ -741,35 +741,8 @@
       }
     },
     {
-      "accessibilityLabel": "A to G, invisible link",
-      "accessibilityOrder": 17,
-      "bounds": {
-        "height": 0.000,
-        "width": 0.000,
-        "x": 0.000,
-        "y": 0.000
-      },
-      "hitShape": {
-        "halfWidth": 1.000,
-        "points": [],
-        "type": "polyline"
-      },
-      "id": "edge:A->G#0",
-      "kind": "edge",
-      "labelBounds": null,
-      "parent": null,
-      "sourceRange": {
-        "end": 75,
-        "endColumn": 10,
-        "endLine": 7,
-        "start": 68,
-        "startColumn": 3,
-        "startLine": 7
-      }
-    },
-    {
       "accessibilityLabel": "A to H, invisible link: hidden",
-      "accessibilityOrder": 18,
+      "accessibilityOrder": 17,
       "bounds": {
         "height": 17.500,
         "width": 58.400,
@@ -801,7 +774,7 @@
     },
     {
       "accessibilityLabel": "B to I, both ways",
-      "accessibilityOrder": 19,
+      "accessibilityOrder": 18,
       "bounds": {
         "height": 14.000,
         "width": 85.200,
@@ -845,7 +818,7 @@
     },
     {
       "accessibilityLabel": "C to J, circles at both ends",
-      "accessibilityOrder": 20,
+      "accessibilityOrder": 19,
       "bounds": {
         "height": 14.000,
         "width": 79.250,
@@ -889,7 +862,7 @@
     },
     {
       "accessibilityLabel": "D to K, crosses at both ends",
-      "accessibilityOrder": 21,
+      "accessibilityOrder": 20,
       "bounds": {
         "height": 10.400,
         "width": 78.640,
@@ -933,7 +906,7 @@
     },
     {
       "accessibilityLabel": "E to L, ending in a cross: cut",
-      "accessibilityOrder": 22,
+      "accessibilityOrder": 21,
       "bounds": {
         "height": 17.500,
         "width": 82.240,
@@ -1365,11 +1338,6 @@
           "stroke": null
         }
       ]
-    },
-    {
-      "element": "edge:A->G#0",
-      "op": "group",
-      "ops": []
     },
     {
       "element": "edge:A->H#0",

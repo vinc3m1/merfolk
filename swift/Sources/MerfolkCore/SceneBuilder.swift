@@ -127,6 +127,8 @@ package enum SceneBuilder {
         for e in model.edges.indices {
             if !control.charge(1) { break }
             let edge = model.edges[e]
+            // Nothing to draw, hit or read out: no element (scene choice 12).
+            if !hasElement(edge) { continue }
             let routed = layout.edges[e]
             let width = edge.stroke == .thick ? g.thickStrokeWidth : g.strokeWidth
             let dash = edge.stroke == .dotted ? [g.dottedDash, g.dottedGap] : []
@@ -531,7 +533,8 @@ package enum SceneBuilder {
     /// is read in rows along its flow: items whose extents along the flow overlap share a row (a rank,
     /// for nodes), rows go first to last in the flow's direction, and within a row items go left to
     /// right (top to bottom when the flow runs across); ties go to model order, nodes before clusters.
-    /// Edges come after every node and cluster, in model order.
+    /// Edges come after every node and cluster, in model order; an edge with no element (`hasElement`)
+    /// takes no position (its slot holds 0).
     package static func readingOrder(_ model: FlowchartModel, _ layout: PositionedLayout) -> [Int] {
         let nn = model.nodes.count
         let nc = model.clusters.count
@@ -643,12 +646,16 @@ package enum SceneBuilder {
                 stackAt.append(0)
             }
         }
-        for e in model.edges.indices {
+        for e in model.edges.indices where hasElement(model.edges[e]) {
             position[nn + nc + e] = next
             next += 1
         }
         return position
     }
+
+    /// Whether `edge` has an element in the scene: every edge but an invisible link without a label,
+    /// which is neither drawn nor hit nor read out, and so is left out of the table and the drawing.
+    package static func hasElement(_ edge: FlowEdge) -> Bool { edge.stroke != .invisible || edge.label != nil }
 
     /// The request label `index` was measured with, through `requestIndex` (Kotlin indexes directly).
     private static func labelRequest(_ labels: LabelBatch, _ requestIndex: [Int], _ index: Int) -> TextRequest? {

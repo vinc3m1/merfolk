@@ -174,8 +174,10 @@ internal object PipelineCheck {
         for (el in scene.elements) {
             if (!ids.add(el.id)) fail("scene: duplicate element id ${el.id}", source)
         }
-        // One element per node, edge and cluster, in that order.
-        val expectedIds = model.nodes.map { it.elementId } + model.edges.map { it.elementId } + model.clusters.map { it.elementId }
+        // One element per node, edge and cluster, in that order; an invisible link without a label has
+        // none (scene choice 12).
+        val listed = model.edges.filter { it.stroke != EdgeStroke.INVISIBLE || it.label != null }
+        val expectedIds = model.nodes.map { it.elementId } + listed.map { it.elementId } + model.clusters.map { it.elementId }
         if (scene.elements.map { it.id } != expectedIds) {
             fail("scene: elements ${scene.elements.size} for ${model.nodes.size} nodes, ${model.edges.size} edges and ${model.clusters.size} clusters", source)
         }

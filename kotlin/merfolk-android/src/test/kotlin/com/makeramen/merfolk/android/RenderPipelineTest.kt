@@ -52,6 +52,15 @@ class RenderPipelineTest {
     }
 
     @Test
+    fun anInvisibleLinkWithoutALabelIsNoConnection() {
+        val result = render("flowchart LR\n  A ~~~ B\n  A ~~~|x| C\n  A --> D\n")
+        result as RenderResult.Ready
+        val d = result.diagram
+        assertEquals(listOf("edge:A->C#0", "edge:A->D#0"), d.elements.filter { it.kind == MermaidElementKind.Edge }.map { it.id })
+        assertEquals("Flowchart, 4 nodes, 2 connections", d.summary)
+    }
+
+    @Test
     fun hitTestingFindsTheNodeAtItsCentre() {
         val d = (render("flowchart TD\n  A --> B\n") as RenderResult.Ready).diagram
         val a = d.elements.first { it.id == "node:A" }

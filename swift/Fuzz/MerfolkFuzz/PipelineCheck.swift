@@ -233,7 +233,8 @@ enum PipelineCheck {
         // code units, as Kotlin compares them.
         var expectedIds: [[UInt16]] = []
         for n in flowchart.nodes { expectedIds.append(Array(n.elementId.utf16)) }
-        for e in flowchart.edges { expectedIds.append(Array(e.elementId.utf16)) }
+        // An invisible link without a label has no element (scene choice 12).
+        for e in flowchart.edges where e.stroke != .invisible || e.label != nil { expectedIds.append(Array(e.elementId.utf16)) }
         for c in flowchart.clusters { expectedIds.append(Array(c.elementId.utf16)) }
         if scene.elements.map({ Array($0.id.utf16) }) != expectedIds {
             throw finding(

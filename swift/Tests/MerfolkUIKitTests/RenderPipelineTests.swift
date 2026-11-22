@@ -41,6 +41,12 @@ struct RenderPipelineTests {
         #expect(tap.frame == edge.frame)
     }
 
+    @Test func anInvisibleLinkWithoutALabelIsNoConnection() throws {
+        let d = try #require(ready("flowchart LR\n  A ~~~ B\n  A ~~~|x| C\n  A --> D\n"))
+        #expect(d.elements.filter { $0.kind == .edge }.map(\.id) == ["edge:A->C#0", "edge:A->D#0"])
+        #expect(d.summary == "Flowchart, 4 nodes, 2 connections")
+    }
+
     @Test func hitTestingFindsTheNodeAtItsCentre() throws {
         let d = try #require(ready("flowchart TD\n  A --> B\n"))
         let a = try #require(d.elements.first { $0.id == "node:A" })

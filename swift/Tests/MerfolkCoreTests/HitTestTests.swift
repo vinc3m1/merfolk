@@ -50,11 +50,14 @@ struct HitTestTests {
         #expect(first.y <= a.y + a.height + 0.001, "starts at A: \(first)")
         #expect(last.y >= c.y - 0.001, "ends at C: \(last)")
         #expect(try element(s, "edge:A->C#0").accessibilityLabel == "A to C, crosses at both ends")
-        // An invisible link is never hit, except on its label, which is drawn.
-        let hidden = try element(s, "edge:A->D#0")
-        #expect(try polyline(hidden).isEmpty)
-        #expect(hidden.accessibilityLabel == "A to D, invisible link")
+        // An invisible link without a label has no element and draws nothing: nothing to hit or read out.
+        #expect(!s.elements.contains { $0.id == "edge:A->D#0" })
+        #expect(!s.ops.contains { if case .group(let g) = $0 { return g.elementId == "edge:A->D#0" } else { return false } })
+        #expect(s.accessibilityOrder().map(\.id).last == "edge:A->E#0")
+        #expect(s.elements.filter { $0.kind == .edge }.count == 3)
+        // One with a label is hit only on its label, which is drawn.
         let labelled = try element(s, "edge:A->E#0")
+        #expect(try polyline(labelled).isEmpty)
         let label = try #require(labelled.labelBounds, "no label")
         #expect(s.hitTest(label.x + 1.0, label.y + 1.0, 0.0) == "edge:A->E#0")
         #expect(labelled.accessibilityLabel == "A to E, invisible link: hidden")

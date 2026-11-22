@@ -136,6 +136,8 @@ public object SceneBuilder {
         for (e in model.edges.indices) {
             if (!control.charge(1)) break
             val edge = model.edges[e]
+            // Nothing to draw, hit or read out: no element (scene choice 12).
+            if (!hasElement(edge)) continue
             val routed = layout.edges[e]
             val width = if (edge.stroke == EdgeStroke.THICK) g.thickStrokeWidth else g.strokeWidth
             val dash = if (edge.stroke == EdgeStroke.DOTTED) listOf(g.dottedDash, g.dottedGap) else emptyList()
@@ -520,7 +522,8 @@ public object SceneBuilder {
      * is read in rows along its flow: items whose extents along the flow overlap share a row (a rank,
      * for nodes), rows go first to last in the flow's direction, and within a row items go left to
      * right (top to bottom when the flow runs across); ties go to model order, nodes before clusters.
-     * Edges come after every node and cluster, in model order.
+     * Edges come after every node and cluster, in model order; an edge with no element ([hasElement])
+     * takes no position (its slot holds 0).
      */
     public fun readingOrder(model: FlowchartModel, layout: PositionedLayout): IntArray {
         val nn = model.nodes.size
@@ -632,9 +635,17 @@ public object SceneBuilder {
                 stackAt.add(0)
             }
         }
-        for (e in model.edges.indices) position[nn + nc + e] = next++
+        for (e in model.edges.indices) {
+            if (hasElement(model.edges[e])) position[nn + nc + e] = next++
+        }
         return position
     }
+
+    /**
+     * Whether [edge] has an element in the scene: every edge but an invisible link without a label,
+     * which is neither drawn nor hit nor read out, and so is left out of the table and the drawing.
+     */
+    public fun hasElement(edge: FlowEdge): Boolean = edge.stroke != EdgeStroke.INVISIBLE || edge.label != null
 
     /**
      * Text centred on ([centerX], [centerY]); each line centred in the measured box, right-to-left

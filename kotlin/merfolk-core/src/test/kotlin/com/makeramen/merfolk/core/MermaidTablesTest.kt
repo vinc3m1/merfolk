@@ -47,4 +47,20 @@ class MermaidTablesTest {
         assertTrue(MermaidTables.isPunctuationOrSymbol(0x20AC)) // €
         assertFalse(MermaidTables.isPunctuationOrSymbol('a'.code))
     }
+
+    @Test
+    fun lettersAndNumbersMatchTheDataFile() {
+        val ranges = ArrayList<Int>()
+        for (line in table("unicode-letter-number.txt")) {
+            val dots = line.indexOf("..")
+            ranges.add(line.substring(0, dots).toInt(16))
+            ranges.add(line.substring(dots + 2).toInt(16))
+        }
+        assertEquals(ranges, MermaidTables.letterNumberRanges().toList())
+        assertTrue(MermaidTables.isLetterOrNumber('a'.code))
+        assertTrue(MermaidTables.isLetterOrNumber('7'.code))
+        assertTrue(MermaidTables.isLetterOrNumber(0x4E2D)) // 中
+        assertFalse(MermaidTables.isLetterOrNumber('_'.code))
+        assertFalse(MermaidTables.isLetterOrNumber(0xD83C)) // a surrogate
+    }
 }

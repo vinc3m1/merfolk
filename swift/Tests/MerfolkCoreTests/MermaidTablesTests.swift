@@ -47,4 +47,20 @@ struct MermaidTablesTests {
         #expect(MermaidTables.isPunctuationOrSymbol(0x20AC)) // €
         #expect(!MermaidTables.isPunctuationOrSymbol(Int(Character("a").asciiValue ?? 0)))
     }
+
+    @Test func lettersAndNumbersMatchTheDataFile() throws {
+        var ranges: [Int] = []
+        for line in try table("unicode-letter-number.txt") {
+            let parts = line.components(separatedBy: "..")
+            try #require(parts.count == 2)
+            ranges.append(Int(parts[0], radix: 16) ?? -1)
+            ranges.append(Int(parts[1], radix: 16) ?? -1)
+        }
+        #expect(ranges == MermaidTables.letterNumberRanges())
+        #expect(MermaidTables.isLetterOrNumber(Int(Character("a").asciiValue ?? 0)))
+        #expect(MermaidTables.isLetterOrNumber(Int(Character("7").asciiValue ?? 0)))
+        #expect(MermaidTables.isLetterOrNumber(0x4E2D)) // 中
+        #expect(!MermaidTables.isLetterOrNumber(Int(Character("_").asciiValue ?? 0)))
+        #expect(!MermaidTables.isLetterOrNumber(0xD83C)) // a surrogate
+    }
 }

@@ -6,6 +6,8 @@
 //   any other key from frontmatter and directive config.
 // - conformance/tables/unicode-punctuation.txt: the code points in `/[\p{P}\p{S}]/u`, as ranges. marked
 //   (Mermaid's Markdown) classifies emphasis delimiters with it.
+// - conformance/tables/unicode-letter-number.txt: the UTF-16 units in `/[\p{L}\p{N}]/u` (marked tests one
+//   unit, the character before a `_`, so the table stops at U+FFFF).
 // - MermaidTables.kt and MermaidTables.swift, the same data as source.
 //
 // Usage: node tables.mjs --modules <dir with node_modules> --repo <merfolk checkout>
@@ -50,6 +52,18 @@ for (let c = 0; c <= 0x110000; c++) {
   }
 }
 
+const alnum = /[\p{L}\p{N}]/u;
+const alnumRanges = [];
+start = -1;
+for (let c = 0; c <= 0x10000; c++) {
+  const hit = c < 0x10000 && !(c >= 0xd800 && c <= 0xdfff) && alnum.test(String.fromCharCode(c));
+  if (hit && start < 0) start = c;
+  if (!hit && start >= 0) {
+    alnumRanges.push([start, c - 1]);
+    start = -1;
+  }
+}
+
 const hex = (n) => n.toString(16).toUpperCase().padStart(4, '0');
 const origin = `Mermaid ${MERMAID_VERSION} and Node ${process.version} (Unicode ${process.versions.unicode})`;
 const tables = path.join(repo, 'conformance', 'tables');
@@ -57,6 +71,11 @@ fs.mkdirSync(tables, { recursive: true });
 fs.writeFileSync(
   path.join(tables, 'mermaid-config-keys.txt'),
   `# Mermaid's configKeys, one per line, sorted. Written by tools/oracle/tables.mjs from ${origin}.\n` + keys.join('\n') + '\n',
+);
+fs.writeFileSync(
+  path.join(tables, 'unicode-letter-number.txt'),
+  `# The UTF-16 units in /[\\p{L}\\p{N}]/u, as first..last ranges in hex. Written by tools/oracle/tables.mjs from ${origin}.\n` +
+    alnumRanges.map(([a, b]) => `${hex(a)}..${hex(b)}`).join('\n') + '\n',
 );
 fs.writeFileSync(
   path.join(tables, 'unicode-punctuation.txt'),
@@ -70,8 +89,8 @@ const chunks = (list, per) => {
   for (let i = 0; i < list.length; i += per) out.push(list.slice(i, i + per));
   return out;
 };
-const rangeLines = (indent) =>
-  chunks(ranges.flat().map((n) => '0x' + hex(n)), 8).map((row) => indent + row.join(', ') + ',').join('\n');
+const rangeLines = (indent, list = ranges) =>
+  chunks(list.flat().map((n) => '0x' + hex(n)), 8).map((row) => indent + row.join(', ') + ',').join('\n');
 // Kotlin needs \$ in a string; Swift does not.
 const keyLines = (indent, dollar) =>
   chunks(keys, 8).map((row) => indent + '"' + row.join(' ').replaceAll('$', dollar) + ' " +').join('\n');
@@ -99,14 +118,24 @@ ${rangeLines('        ')}
     )
 
     /** True when [codePoint] is in Unicode's P or S general categories, as JavaScript's \`\\p{P}\` and \`\\p{S}\` read them. */
-    fun isPunctuationOrSymbol(codePoint: Int): Boolean {
+    fun isPunctuationOrSymbol(codePoint: Int): Boolean = inRanges(PUNCTUATION, codePoint)
+
+    /** \`/[\\p{L}\\p{N}]/u\` on one UTF-16 unit: first and last unit of each range, in order. */
+    private val LETTER_NUMBER: IntArray = intArrayOf(
+${rangeLines('        ', alnumRanges)}
+    )
+
+    /** True when the UTF-16 unit [unit] is a letter or a number, as JavaScript's \`\\p{L}\` and \`\\p{N}\` read one unit (a surrogate is neither). */
+    fun isLetterOrNumber(unit: Int): Boolean = inRanges(LETTER_NUMBER, unit)
+
+    private fun inRanges(table: IntArray, value: Int): Boolean {
         var lo = 0
-        var hi = PUNCTUATION.size / 2 - 1
+        var hi = table.size / 2 - 1
         while (lo <= hi) {
             val mid = (lo + hi) / 2
-            if (codePoint < PUNCTUATION[2 * mid]) {
+            if (value < table[2 * mid]) {
                 hi = mid - 1
-            } else if (codePoint > PUNCTUATION[2 * mid + 1]) {
+            } else if (value > table[2 * mid + 1]) {
                 lo = mid + 1
             } else {
                 return true
@@ -117,6 +146,9 @@ ${rangeLines('        ')}
 
     /** Every range, for the tests. */
     fun punctuationRanges(): IntArray = PUNCTUATION.copyOf()
+
+    /** Every letter-or-number range, for the tests. */
+    fun letterNumberRanges(): IntArray = LETTER_NUMBER.copyOf()
 
     /** Every config key, sorted, for the tests. */
     fun configKeys(): List<String> = CONFIG_KEYS.sorted()
@@ -143,14 +175,24 @@ ${rangeLines('        ')}
     ]
 
     /// True when \`codePoint\` is in Unicode's P or S general categories, as JavaScript's \`\\p{P}\` and \`\\p{S}\` read them.
-    static func isPunctuationOrSymbol(_ codePoint: Int) -> Bool {
+    static func isPunctuationOrSymbol(_ codePoint: Int) -> Bool { inRanges(punctuation, codePoint) }
+
+    /// \`/[\\p{L}\\p{N}]/u\` on one UTF-16 unit: first and last unit of each range, in order.
+    private static let letterNumber: [Int] = [
+${rangeLines('        ', alnumRanges)}
+    ]
+
+    /// True when the UTF-16 unit \`unit\` is a letter or a number, as JavaScript's \`\\p{L}\` and \`\\p{N}\` read one unit (a surrogate is neither).
+    static func isLetterOrNumber(_ unit: Int) -> Bool { inRanges(letterNumber, unit) }
+
+    private static func inRanges(_ table: [Int], _ value: Int) -> Bool {
         var lo = 0
-        var hi = punctuation.count / 2 - 1
+        var hi = table.count / 2 - 1
         while lo <= hi {
             let mid = (lo + hi) / 2
-            if codePoint < punctuation[2 * mid] {
+            if value < table[2 * mid] {
                 hi = mid - 1
-            } else if codePoint > punctuation[2 * mid + 1] {
+            } else if value > table[2 * mid + 1] {
                 lo = mid + 1
             } else {
                 return true
@@ -161,6 +203,9 @@ ${rangeLines('        ')}
 
     /// Every range, for the tests.
     static func punctuationRanges() -> [Int] { punctuation }
+
+    /// Every letter-or-number range, for the tests.
+    static func letterNumberRanges() -> [Int] { letterNumber }
 
     /// Every config key, sorted, for the tests.
     static func configKeys() -> [String] { configKeySet.sorted() }

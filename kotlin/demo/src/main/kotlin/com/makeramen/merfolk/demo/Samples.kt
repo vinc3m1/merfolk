@@ -3,7 +3,7 @@ package com.makeramen.merfolk.demo
 /** A demo diagram. */
 class Sample(val id: String, val title: String, val source: String)
 
-/** The demo's diagrams: all four directions, every milestone-1 shape and edge kind, and labels. */
+/** The demo's diagrams: all four directions, every milestone-1 shape and edge kind, labels and subgraphs. */
 object Samples {
     val all: List<Sample> = listOf(
         Sample(
@@ -54,6 +54,23 @@ object Samples {
               B -- an edge label that is quite long as well --> C{Short?}
               C -->|yes| D(Done)
               C ==>|no| A
+            """.trimIndent(),
+        ),
+        Sample(
+            "subgraphs", "Subgraphs: nested, with their own direction",
+            """
+            flowchart TD
+              A([Order placed]) --> checkout
+              subgraph checkout [Checkout]
+                pay[Take payment] --> ok{Paid?}
+                ok -->|no| pay
+              end
+              subgraph fulfil [Fulfilment]
+                direction LR
+                pick[Pick] --> pack(Pack) --> ship[Ship]
+              end
+              checkout -->|paid| fulfil
+              fulfil --> done((Done))
             """.trimIndent(),
         ),
     )

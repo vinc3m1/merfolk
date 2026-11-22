@@ -10,6 +10,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.makeramen.merfolk.android.MermaidDebug
 import com.makeramen.merfolk.android.MermaidElement
+import com.makeramen.merfolk.android.MermaidElementKind
 import com.makeramen.merfolk.android.MermaidState
 import com.makeramen.merfolk.android.MermaidTapEvent
 import com.makeramen.merfolk.android.MermaidView
@@ -111,6 +112,29 @@ class MermaidViewDemoTest {
             tapDirectly(v, 1f, 1f)
             assertNull(sample.id, tapped)
         }
+    }
+
+    @Test
+    fun aTapInASubgraphAwayFromItsNodesReturnsTheSubgraph() {
+        val s = launch(Variant.View, dark = false)
+        val views = readyViews(s)
+        val v = views[Samples.all.indexOfFirst { it.id == "subgraphs" }]
+        val diagram = onMain { (v.state as MermaidState.Ready).diagram }
+        val checkout = diagram.elements.first { it.id == "cluster:checkout" }
+        assertEquals(MermaidElementKind.Cluster, checkout.kind)
+        assertEquals("Checkout", checkout.label)
+        // The cluster is read before the nodes in it.
+        val pay = diagram.elements.first { it.id == "node:pay" }
+        assertTrue(checkout.order < pay.order)
+        var tapped: MermaidTapEvent? = null
+        onMain { v.onTap = { tapped = it } }
+        // Just inside the cluster's bottom-left corner: no node or edge there.
+        val (x, y) = onMain {
+            val fit = v.diagramFit()!!
+            (v.paddingLeft + fit.toViewX(checkout.left + 4)) to (v.paddingTop + fit.toViewY(checkout.top + checkout.height - 4))
+        }
+        tapDirectly(v, x, y)
+        assertEquals("cluster:checkout", tapped?.id)
     }
 
     @Test

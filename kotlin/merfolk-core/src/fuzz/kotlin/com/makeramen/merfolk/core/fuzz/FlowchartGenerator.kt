@@ -140,6 +140,15 @@ internal object FlowchartGenerator {
         "quadrantChart",
         "journeyX",
         "quadrantChart title T",
+        "xychart-beta",
+        "xychart",
+        "xychart-beta horizontal",
+        "xychart vertical",
+        "xychart-betaX",
+        "radar-beta",
+        "radar-beta:",
+        "radar-beta :",
+        "radar-betaX",
     )
     private val familyStatements = listOf(
         "participant A as Alice",
@@ -416,6 +425,79 @@ internal object FlowchartGenerator {
         "",
     )
 
+    // An XY chart's statements: titles of words and strings, band and linear axes, series with point
+    // labels, keywords inside texts, the comment rule that takes a bracket, unclosed strings and blocks.
+    private val xyStatements = listOf(
+        "title \"Sales Revenue\"",
+        "title Sales Revenue 2024",
+        "title bar chart",
+        "x-axis [jan, feb, mar, apr]",
+        "x-axis \"Month\" [a, b, \"c d\"]",
+        "x-axis Month 1 --> 12",
+        "x-axis 0.2 --> 0.3",
+        "x-axis []",
+        "y-axis \"Revenue (in $)\" 4000 --> 11000",
+        "y-axis Amount",
+        "y-axis 1 -> 5",
+        "y-axis [a, b]",
+        "bar [5000, 6000, 7500, 8200]",
+        "bar \"Sales\" [1, -2.5, +.5, 3]",
+        "line [1, 2 \"two\", 3]",
+        "line \"Trend\" [10, 20, 30, 40, 50, 60]",
+        "bar [1, 2]%% comment",
+        "line [99999999999999999999999, 1]",
+        "bar [1,\n2]",
+        "line \"\" [3]",
+        "accTitle: Chart",
+        "accDescr: About the chart",
+        "accDescr {\n  multi\n  line\n}",
+        "accDescr { open",
+        "horizontal",
+        "vertical bar [1]",
+        "xychart-beta",
+        "title \"a#amp;b\"",
+        "title a#amp;b",
+        "BAR [1]",
+        "x-axis  \n[a, b]",
+        ";",
+        "",
+    )
+
+    // A radar chart's statements: axes with labels, curves of numbers and of axis names, every option,
+    // names a keyword or a value starts, Langium's number rule, titles and accessibility.
+    private val radarStatements = listOf(
+        "axis m[\"Math\"], s[\"Science\"], e[\"English\"]",
+        "axis a, b, c, d, e",
+        "axis maxi, mini",
+        "axis circles",
+        "axis title",
+        "curve a[\"Alice\"]{85, 90, 80}",
+        "curve b{1, 2, 3, 4, 5}",
+        "curve c{m: 1, s 2, e: 3}",
+        "curve d{\n1,\n2, 3\n}",
+        "curve x{b: 1}",
+        "curve y{1.}",
+        "curve z{01, 2}",
+        "curve w{-1}",
+        "max 100",
+        "min 0, max 10",
+        "ticks 3.5",
+        "ticks 40",
+        "ticks 0",
+        "graticule polygon",
+        "graticule circle, showLegend false",
+        "showLegend truex",
+        "title Skills",
+        "title",
+        "accTitle: Radar",
+        "accDescr { a\n b }",
+        "radar-beta",
+        "axis a[\"#amp; x\"]",
+        "curve q['single']{1}",
+        "%%{init: {}}%%",
+        "",
+    )
+
     // A pie chart's statements: sections with every kind of number and label (escapes, line breaks, entity
     // codes, HTML attributes), titles, accessibility, the hidden YAML and directive blocks, Mermaid's rejects.
     private val pieStatements = listOf(
@@ -639,6 +721,8 @@ internal object FlowchartGenerator {
         val sequence = header == "sequenceDiagram"
         val pie = header.startsWith("pie")
         val git = header.startsWith("gitGraph")
+        val xy = header.startsWith("xychart")
+        val radar = header.startsWith("radar")
         if (c.int(4) == 0) sb.append(' ').append(c.pick(directions))
         sb.append(c.pick(separators))
         val count = c.int(40)
@@ -662,6 +746,10 @@ internal object FlowchartGenerator {
                         c.pick(pieStatements)
                     } else if (git && c.int(4) != 0) {
                         c.pick(gitStatements)
+                    } else if (xy && c.int(4) != 0) {
+                        c.pick(xyStatements)
+                    } else if (radar && c.int(4) != 0) {
+                        c.pick(radarStatements)
                     } else {
                         c.pick(familyStatements)
                     },

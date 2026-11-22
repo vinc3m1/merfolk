@@ -134,10 +134,12 @@ package enum DrawOp: Hashable, Sendable {
         package let lines: [TextLine]
         package let spans: [TextSpan]
         package let direction: TextDirection
+        /// When set, turns the text as laid out about a point (a git graph's commit labels).
+        package let rotation: TextRotation?
 
         package init(
             _ text: String, _ size: Double, _ weight: Int, _ color: ColorRef, _ box: Box, _ lines: [TextLine],
-            _ spans: [TextSpan] = [], _ direction: TextDirection = .auto
+            _ spans: [TextSpan] = [], _ direction: TextDirection = .auto, rotation: TextRotation? = nil
         ) {
             self.text = text
             self.size = size
@@ -147,7 +149,23 @@ package enum DrawOp: Hashable, Sendable {
             self.lines = lines
             self.spans = spans
             self.direction = direction
+            self.rotation = rotation
         }
+    }
+}
+
+/// A turn of a `DrawOp.Text` by `degrees` about (`pivotX`, `pivotY`), in diagram points: positive turns
+/// clockwise on screen (y grows downwards), as SVG's `rotate()` does. Renderers turn the context about
+/// the pivot, then draw the text as laid out.
+package struct TextRotation: Hashable, Sendable {
+    package let degrees: Double
+    package let pivotX: Double
+    package let pivotY: Double
+
+    package init(_ degrees: Double, _ pivotX: Double, _ pivotY: Double) {
+        self.degrees = degrees
+        self.pivotX = pivotX
+        self.pivotY = pivotY
     }
 }
 

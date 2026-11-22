@@ -208,6 +208,9 @@ enum SceneJson {
         case .ltr: members["direction"] = .string("ltr")
         case .rtl: members["direction"] = .string("rtl")
         }
+        if let r = op.rotation {
+            members["rotation"] = .object(["degrees": try Json.decimal(r.degrees), "x": try Json.decimal(r.pivotX), "y": try Json.decimal(r.pivotY)])
+        }
         return .object(members)
     }
 

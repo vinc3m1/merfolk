@@ -49,7 +49,9 @@ public sealed interface ShapePart {
 /**
  * A node's drawing, relative to its centre: its parts in draw order, its outline as a closed polygon
  * (curves cut into [Pen.CURVE_PIECES] pieces; edges are clipped to it and taps tested against it), where
- * its label's centre goes, whether the label is drawn, and the spans of its sides for edges.
+ * its label's centre goes, whether the label is drawn, and the spans of its sides for edges. [hitBox]
+ * is true when taps are tested against the box instead of the outline: an outline that crosses
+ * itself at the centre (the hourglass) would leave the centre on its boundary.
  */
 @MerfolkInternal
 public class NodeGeometry(
@@ -62,6 +64,7 @@ public class NodeGeometry(
     public val spanDown: Double,
     /** How much of the left and right sides edges may spread along (the flow runs across). */
     public val spanAcross: Double,
+    public val hitBox: Boolean = false,
 )
 
 /** Builds a path and, alongside, its flattened points. */
@@ -295,7 +298,7 @@ internal class ShapeBuilder {
      * The geometry, moved so that the outline's bounding box is centred on (0, 0). [labelX] and
      * [labelY] are the label's centre in the same coordinates as the parts.
      */
-    fun finish(labelX: Double, labelY: Double, showLabel: Boolean, spanDown: Double, spanAcross: Double): ShapeResult {
+    fun finish(labelX: Double, labelY: Double, showLabel: Boolean, spanDown: Double, spanAcross: Double, hitBox: Boolean = false): ShapeResult {
         var minX = 0.0
         var minY = 0.0
         var maxX = 0.0
@@ -315,7 +318,9 @@ internal class ShapeBuilder {
         for (p in outline) points.add(Point(p.x + dx, p.y + dy))
         val w = maxX - minX
         val h = maxY - minY
-        return ShapeResult(w, h, NodeGeometry(moved, points, labelX + dx, labelY + dy, showLabel, nonNegative(spanDown), nonNegative(spanAcross)))
+        return ShapeResult(
+            w, h, NodeGeometry(moved, points, labelX + dx, labelY + dy, showLabel, nonNegative(spanDown), nonNegative(spanAcross), hitBox),
+        )
     }
 
     private fun nonNegative(v: Double): Double = if (v > 0.0) v else 0.0
@@ -751,7 +756,8 @@ public object NodeShapes {
                 pen.close()
                 b.path(pen, BODY)
                 b.outline(pen.points)
-                r = b.finish(0.0, 0.0, false, 0.0, 0.0)
+                // The triangles meet at the centre, which a tap must still hit: hit the box.
+                r = b.finish(0.0, 0.0, false, 0.0, 0.0, true)
             }
             NodeShape.BRACE_LEFT, NodeShape.BRACE_RIGHT, NodeShape.BRACES -> {
                 // curlyBraceLeft.ts, curlyBraceRight.ts, curlyBraces.ts under neo: 18 and 12 (each

@@ -365,6 +365,7 @@ public object SceneBuilder {
         }
         val hw = placed.width / 2.0
         val hh = placed.height / 2.0
+        if (geometry.hitBox) return HitShape.RoundedRect(Box(cx - hw, cy - hh, placed.width, placed.height), 0.0)
         return when (input.boundary) {
             Boundary.POLYGON -> {
                 val points = ArrayList<Point>(geometry.outline.size)

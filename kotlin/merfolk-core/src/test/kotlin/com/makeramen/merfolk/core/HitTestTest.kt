@@ -99,6 +99,23 @@ class HitTestTest {
     }
 
     @Test
+    fun anHourglassIsHitAtItsCentreWhereverItIs() {
+        // Planned for a phone, the hourglass sits at x = 498.137…, where its centre worked out from
+        // its bounds is an ulp off the point its triangles meet at (a Swift fuzzer finding): it is hit
+        // in its box, not on its outline.
+        val model = Merfolk().parse("flowchart LR\nA1@{ shape: bang, label: bang }\nA2@{ shape: notch-rect, label: notch-rect }\nA3@{ shape: cloud, label: cloud }\nA4@{ shape: hourglass, label: hourglass }\nA5@{ shape: bolt, label: bolt }\nA6@{ shape: brace, label: brace }\n", ParseMode.LENIENT).model as? FlowchartModel ?: fail("no model")
+        val phone = Viewport(WidthClass.of(358.0))
+        val planned = Planner(Theme.NEO_LITE).run(model, TestTextMeasurer(), viewport = phone, policy = LayoutPolicy.ADAPTIVE).planned
+            ?: fail("no plan")
+        val s = SceneBuilder.build(planned, Theme.NEO_LITE)
+        for (el in s.elements) {
+            val b = el.bounds
+            assertEquals(el.id, s.hitTest(b.x + b.width / 2.0, b.y + b.height / 2.0, 0.0))
+        }
+        assertTrue(element(s, "node:A4").hitShape is HitShape.RoundedRect)
+    }
+
+    @Test
     fun theNearestEdgeWins() {
         val s = scene("flowchart TD\n  A --> B\n  A --> C")
         val first = (element(s, "edge:A->B#0").hitShape as HitShape.Polyline).points

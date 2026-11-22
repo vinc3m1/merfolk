@@ -37,6 +37,35 @@ struct SceneRendererTests {
         }
     }
 
+    @Test func hostColoursAreDrawnWithoutPreparingTheSceneAgain() throws {
+        let d = try #require(TestSupport.diagram("flowchart TD\n  A[x]\n"))
+        let a = try #require(d.elements.first)
+        let renderer = SceneRenderer(measurer: TestSupport.measurer)
+        let red = (0xd0, 0x20, 0x20)
+        let blue = (0x20, 0x40, 0xd0)
+        let styled = MermaidStyle(colors: [.mainBkg: MermaidColor(lightARGB: 0xffd0_2020, darkARGB: 0xff20_40d0)])
+        for dark in [false, true, false] {
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            format.opaque = true
+            let size = CGSize(width: (d.width + 1).rounded(.up), height: (d.height + 1).rounded(.up))
+            let image = UIGraphicsImageRenderer(size: size, format: format).image { ctx in
+                renderer.drawBackground(styled, in: ctx.cgContext, dark: dark, rect: CGRect(origin: .zero, size: size))
+                renderer.draw(d, in: ctx.cgContext, style: styled, dark: dark)
+            }
+            let pixels = try #require(Pixels(image))
+            let left = Int(a.frame.minX)
+            let top = Int(a.frame.minY)
+            #expect(near(dark ? blue : red, pixels.at(left + 6, top + 6)), "fill dark=\(dark): \(pixels.at(left + 6, top + 6))")
+            // The outline keeps neo-lite's colour.
+            let palette = dark ? Theme.neoLite.dark : Theme.neoLite.light
+            #expect(near(rgb(palette.color(Tokens.nodeBorder)), pixels.at(left + 10, top)), "outline dark=\(dark)")
+        }
+        // Default colours again: still the same prepared scene.
+        _ = TestSupport.draw(d, dark: false, renderer: renderer)
+        #expect(renderer.prepareCount == 1)
+    }
+
     @Test func aSchemeSwitchReusesThePreparedPaths() throws {
         let d = try #require(TestSupport.diagram("flowchart LR\n  A --> B\n  B -.-> C\n"))
         let renderer = SceneRenderer(measurer: TestSupport.measurer)

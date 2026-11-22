@@ -28,9 +28,89 @@ public enum MermaidFont: Hashable, Sendable {
     }
 }
 
+/// A theme colour token: any Mermaid `themeVariables` colour name, or merfolk's `shadowColor`.
+/// Palette slots are `borderColorArray[i]` (`borderColor(slot:)`). The constants are the ones people
+/// set most.
+public struct MermaidToken: Hashable, Sendable, RawRepresentable {
+    public let rawValue: String
+
+    public init(rawValue: String) {
+        self.rawValue = rawValue
+    }
+
+    public init(_ name: String) {
+        self.rawValue = name
+    }
+
+    /// Behind the diagram (drawn when `drawBackground`); seeds `lineColor`.
+    public static let background = MermaidToken("background")
+    /// Mermaid's main seed: secondary and tertiary colours and borders derive from it.
+    public static let primaryColor = MermaidToken("primaryColor")
+    public static let primaryTextColor = MermaidToken("primaryTextColor")
+    public static let primaryBorderColor = MermaidToken("primaryBorderColor")
+    public static let secondaryColor = MermaidToken("secondaryColor")
+    public static let tertiaryColor = MermaidToken("tertiaryColor")
+    /// Edges and arrowheads.
+    public static let lineColor = MermaidToken("lineColor")
+    /// Node fill.
+    public static let mainBkg = MermaidToken("mainBkg")
+    /// Node outline.
+    public static let nodeBorder = MermaidToken("nodeBorder")
+    /// Node and edge label text.
+    public static let nodeTextColor = MermaidToken("nodeTextColor")
+    public static let clusterBkg = MermaidToken("clusterBkg")
+    public static let clusterBorder = MermaidToken("clusterBorder")
+    /// The box behind an edge label.
+    public static let edgeLabelBackground = MermaidToken("edgeLabelBackground")
+    /// merfolk's hard shadow under nodes; clear turns it off.
+    public static let shadowColor = MermaidToken("shadowColor")
+
+    /// Palette slot `slot` (0–11): the border colours of clusters and other containers.
+    public static func borderColor(slot: Int) -> MermaidToken { MermaidToken("borderColorArray[\(slot)]") }
+}
+
+/// A colour for each scheme, stored as 8-bit sRGB `0xAARRGGBB`.
+public struct MermaidColor: Hashable, Sendable {
+    public let light: UInt32
+    public let dark: UInt32
+
+    /// One `0xAARRGGBB` colour per scheme.
+    public init(lightARGB: UInt32, darkARGB: UInt32) {
+        self.light = lightARGB
+        self.dark = darkARGB
+    }
+
+    /// The same `0xAARRGGBB` colour in light and dark.
+    public init(argb: UInt32) {
+        self.init(lightARGB: argb, darkARGB: argb)
+    }
+
+    /// A `UIColor` resolved for each scheme, so a dynamic colour gives its light and dark values.
+    public init(_ color: UIColor) {
+        self.init(light: color, dark: color)
+    }
+
+    public init(light: UIColor, dark: UIColor) {
+        self.init(
+            lightARGB: Self.argb(light.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))),
+            darkARGB: Self.argb(dark.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark)))
+        )
+    }
+
+    /// 8-bit sRGB, each channel clamped to 0–1 (extended-range colours lose what is outside sRGB).
+    private static func argb(_ color: UIColor) -> UInt32 {
+        guard let srgb = CGColorSpace(name: CGColorSpace.sRGB),
+              let converted = color.cgColor.converted(to: srgb, intent: .defaultIntent, options: nil),
+              let c = converted.components, c.count >= 4 else { return 0 }
+        func byte(_ v: CGFloat) -> UInt32 { UInt32((min(max(v, 0), 1) * 255).rounded()) }
+        return byte(c[3]) << 24 | byte(c[0]) << 16 | byte(c[1]) << 8 | byte(c[2])
+    }
+}
+
 /// How a Mermaid view looks (theming doc, section 8; v1 subset).
 ///
-/// Only `font` and `fontSize` change the layout. `colorScheme` and `drawBackground` are a repaint.
+/// Only `font` and `fontSize` change the layout. `colorScheme`, `colors` and `drawBackground` are a
+/// repaint.
 public struct MermaidStyle: Hashable, Sendable {
     public var colorScheme: MermaidColorScheme
     public var font: MermaidFont
@@ -38,17 +118,23 @@ public struct MermaidStyle: Hashable, Sendable {
     public var fontSize: Double
     /// Fill the view with the theme's `background` token behind the diagram.
     public var drawBackground: Bool
+    /// The host's theme colours (precedence level 2, under the source's `themeVariables` once merfolk
+    /// reads them). They seed Mermaid's derivation as `themeVariables` do, so `.primaryColor` changes
+    /// the colours derived from it, and any token can be set directly.
+    public var colors: [MermaidToken: MermaidColor]
 
     public init(
         colorScheme: MermaidColorScheme = .automatic,
         font: MermaidFont = .system,
         fontSize: Double = 14.0,
-        drawBackground: Bool = true
+        drawBackground: Bool = true,
+        colors: [MermaidToken: MermaidColor] = [:]
     ) {
         self.colorScheme = colorScheme
         self.font = font
         self.fontSize = fontSize
         self.drawBackground = drawBackground
+        self.colors = colors
     }
 
     /// The default: follows the system appearance.
@@ -70,6 +156,20 @@ public struct MermaidStyle: Hashable, Sendable {
     /// True when a change from `other` to this style needs a new measurement and layout.
     func changesLayout(from other: MermaidStyle) -> Bool {
         font != other.font || fontSize != other.fontSize
+    }
+
+    /// The colours to draw with: neo-lite's, with `colors` resolved for the light or dark scheme.
+    /// Resolves on every call; `SceneRenderer` keeps the last result.
+    package func palette(dark: Bool) -> Palette {
+        let base = dark ? Theme.neoLite.dark : Theme.neoLite.light
+        if colors.isEmpty { return base }
+        let sorted = colors.sorted { $0.key.rawValue.utf16.lexicographicallyPrecedes($1.key.rawValue.utf16) }
+        let overrides = sorted.map { entry -> ThemeOverride in
+            let argb = dark ? entry.value.dark : entry.value.light
+            let rgba = Rgba(Int((argb >> 16) & 0xff), Int((argb >> 8) & 0xff), Int(argb & 0xff), Int((argb >> 24) & 0xff))
+            return ThemeOverride(entry.key.rawValue, rgba.hex())
+        }
+        return ThemeResolver.resolve(dark, overrides).palette(base)
     }
 
     /// The core theme for this style: neo-lite with this style's metric tokens.

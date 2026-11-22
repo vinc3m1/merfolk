@@ -15,11 +15,12 @@ import UIKit
 ///
 /// The view's intrinsic size is the diagram's own size, scaled down to fit the width it is given
 /// (never up); `sizeThatFits(_:)` answers the same for a proposed width. A colour-scheme change
-/// (style or trait collection) is a repaint only: the scene holds both palettes. A Dynamic Type
-/// change measures and lays out again.
+/// (style or trait collection) or a host-colour change is a repaint only: colours are looked up when
+/// drawing. A Dynamic Type change measures and lays out again.
 @MainActor
 public final class MermaidUIView: UIView {
-    /// The look. Changing `font` or `fontSize` re-renders; anything else repaints.
+    /// The look. Changing `font` or `fontSize` re-renders; anything else, `colors` included,
+    /// repaints with the diagram already laid out.
     public var style = MermaidStyle() {
         didSet {
             guard style != oldValue else { return }
@@ -293,11 +294,11 @@ public final class MermaidUIView: UIView {
         guard let context = UIGraphicsGetCurrentContext() else { return }
         let dark = isDark
         if let d = diagram, let fit = diagramFit() {
-            if style.drawBackground { renderer.drawBackground(d, in: context, dark: dark, rect: bounds) }
+            if style.drawBackground { renderer.drawBackground(style, in: context, dark: dark, rect: bounds) }
             context.saveGState()
             context.translateBy(x: fit.offsetX, y: fit.offsetY)
             context.scaleBy(x: fit.scale, y: fit.scale)
-            renderer.draw(d, in: context, dark: dark)
+            renderer.draw(d, in: context, style: style, dark: dark)
             context.restoreGState()
         } else if case .failed = state, showsErrorMessage {
             drawError(context, dark: dark)
@@ -306,7 +307,7 @@ public final class MermaidUIView: UIView {
 
     /// The default error UI: the first error and the source line it points at.
     private func drawError(_ context: CGContext, dark: Bool) {
-        let palette = dark ? Theme.neoLite.dark : Theme.neoLite.light
+        let palette = renderer.palette(style, dark: dark)
         if style.drawBackground, let background = palette.color(Tokens.background) {
             context.setFillColor(SceneRenderer.cgColor(background))
             context.fill(bounds)

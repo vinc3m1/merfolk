@@ -431,8 +431,10 @@ object Samples {
     )
 
     /**
-     * A user journey (Mermaid's row of tasks; stacked as cards on a phone) and a quadrant chart (fitted
-     * to a phone's width). Shown after [er]; not in [all], which the list screen's rows and the tests index.
+     * A user journey (Mermaid's row of tasks; stacked as cards on a phone), a quadrant chart (fitted to a
+     * phone's width), two XY charts (laid out at a phone's width, crowded labels turned) and a radar chart
+     * (its legend below on a phone). Shown after [er]; not in [all], which the list screen's rows and the
+     * tests index.
      */
     val charts: List<Sample> = listOf(
         Sample(
@@ -468,6 +470,40 @@ object Samples {
               Campaign F: [0.35, 0.78]
               Launch:::big: [0.85, 0.85]
               classDef big color: #ea580c, radius: 9, stroke-color: #7c2d12, stroke-width: 2px
+            """.trimIndent(),
+        ),
+        Sample(
+            "xychart", "XY chart: monthly sales, bars and a trend line",
+            """
+            xychart-beta
+              title "Sales Revenue"
+              x-axis [jan, feb, mar, apr, may, jun, jul, aug, sep, oct, nov, dec]
+              y-axis "Revenue (in $)" 4000 --> 11000
+              bar "Sales" [5000, 6000, 7500, 8200, 9500, 10500, 11000, 10200, 9200, 8500, 7000, 6000]
+              line "Trend" [5000, 6000, 7500, 8200, 9500, 10500, 11000, 10200, 9200, 8500, 7000, 6000]
+            """.trimIndent(),
+        ),
+        Sample(
+            "xychart-horizontal", "XY chart: horizontal bars with point labels",
+            """
+            xychart-beta horizontal
+              title "Downloads by platform"
+              x-axis [Android, iOS, Web, Desktop]
+              y-axis "Thousands" 0 --> 100
+              bar "2025" [82, 64, 40, 18]
+              line "2024" [70 "70k", 55 "55k", 46 "46k", 20 "20k"]
+            """.trimIndent(),
+        ),
+        Sample(
+            "radar", "Radar chart: two curves over five skills",
+            """
+            radar-beta
+              title Team skills
+              axis d["Design"], c["Code"], t["Testing"], o["Ops"], w["Writing"]
+              curve a["Alice"]{4, 5, 3, 2, 4}
+              curve b["Bob"]{d: 2, c: 3, t: 5, o: 4, w: 3}
+              max 5
+              ticks 5
             """.trimIndent(),
         ),
     )

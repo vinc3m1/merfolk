@@ -9,6 +9,8 @@ import com.makeramen.merfolk.core.JourneyFamily
 import com.makeramen.merfolk.core.MindmapFamily
 import com.makeramen.merfolk.core.PieFamily
 import com.makeramen.merfolk.core.QuadrantFamily
+import com.makeramen.merfolk.core.RadarFamily
+import com.makeramen.merfolk.core.XyChartFamily
 import com.makeramen.merfolk.core.SequenceFamily
 import com.makeramen.merfolk.core.StateFamily
 import com.makeramen.merfolk.core.TimelineFamily
@@ -115,7 +117,7 @@ class ConformanceRulesTest {
      * range there (sequence `MFx1xx`, state `MFx2xx`, class `MFx3xx`, ER `MFx4xx`, then blocks of 20:
      * pie `MFx500` to `MFx519`, Gantt `MFx520` to `MFx539`, mindmap `MFx540` to `MFx559`, timeline
      * `MFx560` to `MFx579`, git graph `MFx580` to `MFx599`, quadrant chart `MFx600` to `MFx619`, user
-     * journey `MFx620` to `MFx639`).
+     * journey `MFx620` to `MFx639`, XY chart `MFx640` to `MFx659`, radar chart `MFx660` to `MFx679`).
      */
     @Test
     fun everyCodeIsRegistered() {
@@ -139,6 +141,8 @@ class ConformanceRulesTest {
             Triple(GitGraphFamily.CODES, 580, 20),
             Triple(QuadrantFamily.CODES, 600, 20),
             Triple(JourneyFamily.CODES, 620, 20),
+            Triple(XyChartFamily.CODES, 640, 20),
+            Triple(RadarFamily.CODES, 660, 20),
         )
         for ((codes, first, size) in families) {
             for (code in codes) {

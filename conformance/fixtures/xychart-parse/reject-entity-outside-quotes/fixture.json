@@ -1,0 +1,11 @@
+{
+  "description": "An entity code outside quotes is no token's (encodeEntities makes it a placeholder): a lexical error.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

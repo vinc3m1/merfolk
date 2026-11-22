@@ -40,6 +40,9 @@ enum FlowchartGenerator {
         "%%{init: {'themeVariables': {'lineColor': 'tomato'}, 'markdownAutoWrap': false}}%%\n", "%%{init: {bad json}}%%\n",
         "%%{init: {\"flowchart\": {\"wrappingWidth\": 40, \"rankSpacing\": 200}}}%%\n",
         "---\nconfig:\n  pie:\n    donutHole: 0.4\n    legendPosition: left\n    highlightSlice: Dogs\n  themeVariables:\n    pieOpacity: \"0.5\"\n---\n",
+        // XY charts millions of millions wide or tall with their bar values: no endless size search.
+        "---\nconfig:\n  xyChart:\n    width: 100000000000000000000\n    showDataLabel: true\n---\n",
+        "%%{init: {\"xyChart\": {\"height\": 1e300, \"showDataLabel\": true, \"showDataLabelOutsideBar\": true}}}%%\n",
     ]
     private static let headers = ["flowchart", "graph", "flowchart", "graph", "flowchart", "Flowchart", "GRAPH", "flowchart-elk", "sequenceDiagram", ""]
     private static let directions = ["TD", "TB", "BT", "LR", "RL", "TD", "LR", "", "XY", "td", "\tLR", " TB", "TD;"]
@@ -159,6 +162,15 @@ enum FlowchartGenerator {
         "quadrantChart",
         "journeyX",
         "quadrantChart title T",
+        "xychart-beta",
+        "xychart",
+        "xychart-beta horizontal",
+        "xychart vertical",
+        "xychart-betaX",
+        "radar-beta",
+        "radar-beta:",
+        "radar-beta :",
+        "radar-betaX",
     ]
     // A git graph's statements: every statement and option, the database's errors, the Langium lexer's
     // quirks (a keyword at the start of a name, a number before a dot, `title` inside a word).
@@ -486,6 +498,79 @@ enum FlowchartGenerator {
         "",
     ]
 
+    // An XY chart's statements: titles of words and strings, band and linear axes, series with point
+    // labels, keywords inside texts, the comment rule that takes a bracket, unclosed strings and blocks.
+    private static let xyStatements = [
+        "title \"Sales Revenue\"",
+        "title Sales Revenue 2024",
+        "title bar chart",
+        "x-axis [jan, feb, mar, apr]",
+        "x-axis \"Month\" [a, b, \"c d\"]",
+        "x-axis Month 1 --> 12",
+        "x-axis 0.2 --> 0.3",
+        "x-axis []",
+        "y-axis \"Revenue (in $)\" 4000 --> 11000",
+        "y-axis Amount",
+        "y-axis 1 -> 5",
+        "y-axis [a, b]",
+        "bar [5000, 6000, 7500, 8200]",
+        "bar \"Sales\" [1, -2.5, +.5, 3]",
+        "line [1, 2 \"two\", 3]",
+        "line \"Trend\" [10, 20, 30, 40, 50, 60]",
+        "bar [1, 2]%% comment",
+        "line [99999999999999999999999, 1]",
+        "bar [1,\n2]",
+        "line \"\" [3]",
+        "accTitle: Chart",
+        "accDescr: About the chart",
+        "accDescr {\n  multi\n  line\n}",
+        "accDescr { open",
+        "horizontal",
+        "vertical bar [1]",
+        "xychart-beta",
+        "title \"a#amp;b\"",
+        "title a#amp;b",
+        "BAR [1]",
+        "x-axis  \n[a, b]",
+        ";",
+        "",
+    ]
+
+    // A radar chart's statements: axes with labels, curves of numbers and of axis names, every option,
+    // names a keyword or a value starts, Langium's number rule, titles and accessibility.
+    private static let radarStatements = [
+        "axis m[\"Math\"], s[\"Science\"], e[\"English\"]",
+        "axis a, b, c, d, e",
+        "axis maxi, mini",
+        "axis circles",
+        "axis title",
+        "curve a[\"Alice\"]{85, 90, 80}",
+        "curve b{1, 2, 3, 4, 5}",
+        "curve c{m: 1, s 2, e: 3}",
+        "curve d{\n1,\n2, 3\n}",
+        "curve x{b: 1}",
+        "curve y{1.}",
+        "curve z{01, 2}",
+        "curve w{-1}",
+        "max 100",
+        "min 0, max 10",
+        "ticks 3.5",
+        "ticks 40",
+        "ticks 0",
+        "graticule polygon",
+        "graticule circle, showLegend false",
+        "showLegend truex",
+        "title Skills",
+        "title",
+        "accTitle: Radar",
+        "accDescr { a\n b }",
+        "radar-beta",
+        "axis a[\"#amp; x\"]",
+        "curve q['single']{1}",
+        "%%{init: {}}%%",
+        "",
+    ]
+
     // A pie chart's statements: sections with every kind of number and label (escapes, line breaks, entity
     // codes, HTML attributes), titles, accessibility, the hidden YAML and directive blocks, Mermaid's rejects.
     private static let pieStatements = [
@@ -664,6 +749,8 @@ enum FlowchartGenerator {
         let sequence = header.utf16.elementsEqual("sequenceDiagram".utf16)
         let pie = header.hasPrefix("pie")
         let git = header.hasPrefix("gitGraph")
+        let xy = header.hasPrefix("xychart")
+        let radar = header.hasPrefix("radar")
         if c.int(4) == 0 { sb += " " + c.pick(directions) }
         sb += c.pick(separators)
         let count = c.int(40)
@@ -692,6 +779,10 @@ enum FlowchartGenerator {
                     sb += c.pick(pieStatements)
                 } else if git && c.int(4) != 0 {
                     sb += c.pick(gitStatements)
+                } else if xy && c.int(4) != 0 {
+                    sb += c.pick(xyStatements)
+                } else if radar && c.int(4) != 0 {
+                    sb += c.pick(radarStatements)
                 } else {
                     sb += c.pick(familyStatements)
                 }

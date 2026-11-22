@@ -1,0 +1,9 @@
+{
+  "description": "Sparkline-style bar chart: a small 200x20 dark-theme xychart with the x-axis and y-axis label, title, tick, and axis line all hidden, and no chart title, leaving only the bars themselves visible.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/render-spark-bar-without-displaying-other-property.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

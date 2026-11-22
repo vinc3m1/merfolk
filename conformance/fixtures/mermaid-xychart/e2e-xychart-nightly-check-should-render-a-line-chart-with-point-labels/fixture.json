@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 demos/xychart.html block 20"
+  ],
+  "description": "Realistic line chart (AI model parameter counts over time) where every point in the series has an explicit label naming the model, verifying fully-labeled line points render correctly across a wide value range (3.8 to 540).",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/should-render-a-line-chart-with-point-labels.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

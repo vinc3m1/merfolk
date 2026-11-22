@@ -10,9 +10,11 @@ import com.makeramen.merfolk.core.JourneyModel
 import com.makeramen.merfolk.core.MindmapModel
 import com.makeramen.merfolk.core.PieModel
 import com.makeramen.merfolk.core.QuadrantModel
+import com.makeramen.merfolk.core.RadarModel
 import com.makeramen.merfolk.core.SequenceModel
 import com.makeramen.merfolk.core.StateModel
 import com.makeramen.merfolk.core.TimelineModel
+import com.makeramen.merfolk.core.XyChartModel
 
 // What the conformance runner needs from each diagram family, by model type: the `model` object of
 // `model.json`, the element ids of `stream.json`, and the `mermaidDb` comparison with Mermaid's
@@ -22,7 +24,7 @@ import com.makeramen.merfolk.core.TimelineModel
 
 /** One family's conformance hooks. */
 internal interface FamilyConformance {
-    /** The family's `model` object in `model.json` (its `type` first: `sequence`, `state`, `class`, `er`, `pie`, `gantt`, `mindmap`, `timeline`, `gitGraph`, `journey`, `quadrant`). */
+    /** The family's `model` object in `model.json` (its `type` first: `sequence`, `state`, `class`, `er`, `pie`, `gantt`, `mindmap`, `timeline`, `gitGraph`, `journey`, `quadrant`, `xychart`, `radar`). */
     fun modelJson(model: DiagramModel): JsonValue
 
     /** The model's element ids in `stream.json`, in the scene's element-table order. */
@@ -50,6 +52,8 @@ internal interface FamilyConformance {
             is GitGraphModel -> GitGraphConformance
             is JourneyModel -> JourneyConformance
             is QuadrantModel -> QuadrantConformance
+            is XyChartModel -> XyChartConformance
+            is RadarModel -> RadarConformance
         }
     }
 }

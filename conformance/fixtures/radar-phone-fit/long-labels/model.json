@@ -1,0 +1,124 @@
+{
+  "model": {
+    "axes": [
+      {
+        "elementId": "axis:0",
+        "label": "A very very long axis label indeed",
+        "name": "a",
+        "range": {
+          "end": 57,
+          "endColumn": 47,
+          "endLine": 2,
+          "start": 18,
+          "startColumn": 8,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "axis:1",
+        "label": "Another quite long label",
+        "name": "b",
+        "range": {
+          "end": 88,
+          "endColumn": 78,
+          "endLine": 2,
+          "start": 59,
+          "startColumn": 49,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "axis:2",
+        "label": "c",
+        "name": "c",
+        "range": {
+          "end": 91,
+          "endColumn": 81,
+          "endLine": 2,
+          "start": 90,
+          "startColumn": 80,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "axis:3",
+        "label": "d",
+        "name": "d",
+        "range": {
+          "end": 94,
+          "endColumn": 84,
+          "endLine": 2,
+          "start": 93,
+          "startColumn": 83,
+          "startLine": 2
+        }
+      }
+    ],
+    "curves": [
+      {
+        "elementId": "curve:0",
+        "entries": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "label": "c",
+        "name": "c",
+        "range": {
+          "end": 116,
+          "endColumn": 22,
+          "endLine": 3,
+          "start": 103,
+          "startColumn": 9,
+          "startLine": 3
+        }
+      }
+    ],
+    "options": {
+      "graticule": "circle",
+      "min": "0",
+      "showLegend": true,
+      "ticks": "5"
+    },
+    "type": "radar"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 11,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 95,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 13,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 117,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 97,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    }
+  ]
+}

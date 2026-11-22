@@ -1,0 +1,82 @@
+{
+  "model": {
+    "axes": [
+      {
+        "elementId": "axis:0",
+        "label": "my-axis",
+        "name": "my-axis",
+        "range": {
+          "end": 23,
+          "endColumn": 13,
+          "endLine": 2,
+          "start": 16,
+          "startColumn": 6,
+          "startLine": 2
+        }
+      }
+    ],
+    "curves": [
+      {
+        "elementId": "curve:0",
+        "entries": [
+          "1"
+        ],
+        "label": "my-curve",
+        "name": "my-curve",
+        "range": {
+          "end": 44,
+          "endColumn": 21,
+          "endLine": 3,
+          "start": 30,
+          "startColumn": 7,
+          "startLine": 3
+        }
+      }
+    ],
+    "options": {
+      "graticule": "circle",
+      "min": "0",
+      "showLegend": true,
+      "ticks": "5"
+    },
+    "type": "radar"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 11,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 24,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 11,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 45,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 24,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    }
+  ]
+}

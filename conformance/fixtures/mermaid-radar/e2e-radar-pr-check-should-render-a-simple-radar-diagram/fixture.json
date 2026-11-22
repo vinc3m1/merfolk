@@ -1,0 +1,9 @@
+{
+  "description": "Baseline radar diagram smoke test: a title, three axes, and a single curve, with no config or theme overrides.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/radar/pr-check/should-render-a-simple-radar-diagram.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

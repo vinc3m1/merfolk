@@ -1,0 +1,9 @@
+{
+  "description": "Sparkline-style line chart: a small 200x20 dark-theme xychart with plotReservedSpacePercent set to 100 so the line plot fills the entire chart area with no space reserved for axes.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/render-spark-line-with-plotreservedspacepercent.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

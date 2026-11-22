@@ -1,0 +1,12 @@
+{
+  "description": "Entries written with axis names are put in the axes' order, the first naming each axis; line breaks after '{', after commas and before '}'.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

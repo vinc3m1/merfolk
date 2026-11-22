@@ -1,0 +1,12 @@
+{
+  "description": "The xyChart settings Mermaid's renderer reads, and the plot palette and colours from themeVariables; useMaxWidth and unknown keys are MF2008.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

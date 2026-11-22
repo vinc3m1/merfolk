@@ -1,0 +1,95 @@
+{
+  "model": {
+    "plots": [
+      {
+        "data": [
+          [
+            "Q1 #35; one",
+            "1"
+          ],
+          [
+            "Q2",
+            "2"
+          ]
+        ],
+        "elementId": "plot:0",
+        "kind": "bar",
+        "range": {
+          "end": 93,
+          "endColumn": 24,
+          "endLine": 4,
+          "start": 72,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "title": "A #lt; B"
+      }
+    ],
+    "title": "Profit #amp; loss",
+    "type": "xychart",
+    "xAxis": {
+      "categories": [
+        "Q1 #35; one",
+        "Q2"
+      ],
+      "kind": "band",
+      "title": ""
+    },
+    "yAxis": {
+      "kind": "linear",
+      "max": "2",
+      "min": "1",
+      "title": ""
+    }
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 41,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 70,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 43,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 94,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 72,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    }
+  ]
+}

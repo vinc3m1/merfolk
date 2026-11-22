@@ -1,0 +1,9 @@
+{
+  "description": "Bar+line chart whose x-axis declares only a bracketed category list with no title string (and no y-axis at all), verifying the x-axis title is optional and the chart still lays out correctly without it.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/x-axis-title-not-required.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

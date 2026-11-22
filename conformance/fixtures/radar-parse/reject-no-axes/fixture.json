@@ -1,0 +1,11 @@
+{
+  "description": "A curve with axis names and no axes at all: MF1662.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

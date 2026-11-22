@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/pr-check/should-render-negative-and-decimal-values-with-correct-labels-for-horizontal-xy-chart.mmd (frontmatter removed)"
+  ],
+  "description": "Default vertical-orientation bar chart with showDataLabel enabled and a bar series mixing negative and decimal values (-2.5, 0.75, 5.1) against a negative-to-positive y-axis range, verifying data labels format decimals and negatives correctly.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/should-render-negative-and-decimal-values-with-correct-labels-for-vertical-xy-chart.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

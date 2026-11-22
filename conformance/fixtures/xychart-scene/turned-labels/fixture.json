@@ -1,0 +1,13 @@
+{
+  "description": "xAxis.labelRotation: the labels turned 45 degrees about their tops, the axis as tall as the turned labels.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

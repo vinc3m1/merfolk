@@ -1,0 +1,41 @@
+{
+  "diagramType": "xychart",
+  "orientation": "vertical",
+  "plots": [
+    {
+      "data": [
+        [
+          "A",
+          -2.5
+        ],
+        [
+          "B",
+          0.75
+        ],
+        [
+          "C",
+          5.1
+        ]
+      ],
+      "title": "",
+      "type": "bar"
+    }
+  ],
+  "title": "Decimal and Negative Values",
+  "xAxis": {
+    "categories": [
+      "A",
+      "B",
+      "C"
+    ],
+    "title": "Categories",
+    "type": "band"
+  },
+  "yAxis": {
+    "categories": [],
+    "max": 10,
+    "min": -10,
+    "title": "",
+    "type": "linear"
+  }
+}

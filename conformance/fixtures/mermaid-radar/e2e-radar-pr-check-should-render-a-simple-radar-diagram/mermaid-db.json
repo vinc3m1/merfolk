@@ -1,0 +1,35 @@
+{
+  "axes": [
+    {
+      "label": "A",
+      "name": "A"
+    },
+    {
+      "label": "B",
+      "name": "B"
+    },
+    {
+      "label": "C",
+      "name": "C"
+    }
+  ],
+  "curves": [
+    {
+      "entries": [
+        1,
+        2,
+        3
+      ],
+      "label": "c1",
+      "name": "c1"
+    }
+  ],
+  "diagramType": "radar",
+  "options": {
+    "graticule": "circle",
+    "min": 0,
+    "showLegend": true,
+    "ticks": 5
+  },
+  "title": "Best Radar Ever"
+}

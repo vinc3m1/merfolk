@@ -1,0 +1,31 @@
+{
+  "diagramType": "xychart",
+  "orientation": "vertical",
+  "plots": [
+    {
+      "data": [
+        [
+          "A",
+          75
+        ]
+      ],
+      "title": "",
+      "type": "bar"
+    }
+  ],
+  "title": "Single Bar Chart",
+  "xAxis": {
+    "categories": [
+      "A"
+    ],
+    "title": "Categories",
+    "type": "band"
+  },
+  "yAxis": {
+    "categories": [],
+    "max": 100,
+    "min": 0,
+    "title": "Value",
+    "type": "linear"
+  }
+}

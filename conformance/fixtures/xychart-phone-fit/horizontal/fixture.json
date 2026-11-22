@@ -1,0 +1,13 @@
+{
+  "description": "A horizontal chart on a phone: at the width class's width the values along the top (0 to 100) would run into each other, so the chart is laid out at the narrowest whole width at which they stand 4 apart, for the view to scale down (fitChart); as authored, Mermaid's 700.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk (the demo's horizontal XY chart)",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

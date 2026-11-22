@@ -1,0 +1,71 @@
+{
+  "axes": [
+    {
+      "label": "Food Quality",
+      "name": "food"
+    },
+    {
+      "label": "Service",
+      "name": "service"
+    },
+    {
+      "label": "Price",
+      "name": "price"
+    },
+    {
+      "label": "Ambiance",
+      "name": "ambiance"
+    }
+  ],
+  "curves": [
+    {
+      "entries": [
+        4,
+        3,
+        2,
+        4
+      ],
+      "label": "Restaurant A",
+      "name": "a"
+    },
+    {
+      "entries": [
+        3,
+        4,
+        3,
+        3
+      ],
+      "label": "Restaurant B",
+      "name": "b"
+    },
+    {
+      "entries": [
+        2,
+        3,
+        4,
+        2
+      ],
+      "label": "Restaurant C",
+      "name": "c"
+    },
+    {
+      "entries": [
+        2,
+        2,
+        4,
+        3
+      ],
+      "label": "Restaurant D",
+      "name": "d"
+    }
+  ],
+  "diagramType": "radar",
+  "options": {
+    "graticule": "polygon",
+    "max": 5,
+    "min": 0,
+    "showLegend": true,
+    "ticks": 5
+  },
+  "title": "Restaurant Comparison"
+}

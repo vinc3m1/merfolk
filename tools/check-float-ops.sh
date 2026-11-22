@@ -21,7 +21,7 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 
 # The files that hold layout, scene, hit-testing and size-estimate code, by base name, in both languages
 # (`*Scene*` takes in each diagram family's scene file, such as ClassScene).
-names='Layout* Planner* *Scene* HitTest* Theme* EstimatedSize* Pele* NodeShapes* Sequence* StateLayout* StateFamily* Gantt*'
+names='Layout* Planner* *Scene* HitTest* Theme* EstimatedSize* Pele* NodeShapes* Sequence* StateLayout* StateFamily* Gantt* XyChart* Radar*'
 kotlin_dir="$root/kotlin/merfolk-core/src/main"
 swift_dir="$root/swift/Sources/MerfolkCore"
 

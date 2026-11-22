@@ -1,0 +1,232 @@
+{
+  "model": {
+    "plots": [
+      {
+        "data": [
+          [
+            "jan",
+            "5000"
+          ],
+          [
+            "feb",
+            "6000"
+          ],
+          [
+            "mar",
+            "7500"
+          ],
+          [
+            "apr",
+            "8200"
+          ],
+          [
+            "may",
+            "9500"
+          ],
+          [
+            "jun",
+            "10500"
+          ],
+          [
+            "jul",
+            "11000"
+          ],
+          [
+            "aug",
+            "10200"
+          ],
+          [
+            "sep",
+            "9200"
+          ],
+          [
+            "oct",
+            "8500"
+          ],
+          [
+            "nov",
+            "7000"
+          ],
+          [
+            "dec",
+            "6000"
+          ]
+        ],
+        "elementId": "plot:0",
+        "kind": "bar",
+        "range": {
+          "end": 245,
+          "endColumn": 92,
+          "endLine": 5,
+          "start": 158,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "title": "Sales"
+      },
+      {
+        "data": [
+          [
+            "jan",
+            "5000"
+          ],
+          [
+            "feb",
+            "6000"
+          ],
+          [
+            "mar",
+            "7500"
+          ],
+          [
+            "apr",
+            "8200"
+          ],
+          [
+            "may",
+            "9500"
+          ],
+          [
+            "jun",
+            "10500"
+          ],
+          [
+            "jul",
+            "11000"
+          ],
+          [
+            "aug",
+            "10200"
+          ],
+          [
+            "sep",
+            "9200"
+          ],
+          [
+            "oct",
+            "8500"
+          ],
+          [
+            "nov",
+            "7000"
+          ],
+          [
+            "dec",
+            "6000"
+          ]
+        ],
+        "elementId": "plot:1",
+        "kind": "line",
+        "range": {
+          "end": 338,
+          "endColumn": 93,
+          "endLine": 6,
+          "start": 250,
+          "startColumn": 5,
+          "startLine": 6
+        },
+        "title": "Trend"
+      }
+    ],
+    "title": "Sales Revenue",
+    "type": "xychart",
+    "xAxis": {
+      "categories": [
+        "jan",
+        "feb",
+        "mar",
+        "apr",
+        "may",
+        "jun",
+        "jul",
+        "aug",
+        "sep",
+        "oct",
+        "nov",
+        "dec"
+      ],
+      "kind": "band",
+      "title": ""
+    },
+    "yAxis": {
+      "kind": "linear",
+      "max": "11000",
+      "min": "4000",
+      "title": "Revenue (in $)"
+    }
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 39,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 17,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 111,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 43,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 154,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 115,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 246,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 158,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 339,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 250,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    }
+  ]
+}

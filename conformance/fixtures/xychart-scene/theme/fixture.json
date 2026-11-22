@@ -1,0 +1,13 @@
+{
+  "description": "The source's plot palette (taken round again for the third plot), title and axis line colours, and a background drawn because the source sets one.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

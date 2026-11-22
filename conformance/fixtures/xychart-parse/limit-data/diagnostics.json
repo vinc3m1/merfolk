@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF3002",
+      "message": "More than 4 data points",
+      "range": {
+        "end": 45,
+        "endColumn": 17,
+        "endLine": 3,
+        "start": 31,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF3002",
+      "message": "More than 4 data points",
+      "range": {
+        "end": 45,
+        "endColumn": 17,
+        "endLine": 3,
+        "start": 31,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

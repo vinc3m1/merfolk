@@ -54,7 +54,7 @@ public enum class MermaidAdaptationKind(public val id: String) {
     /** A sequence diagram without its bottom row of participants: the top row stays in sight instead. */
     HideFooter("hideFooter"),
 
-    /** A pie chart's legend below the pie instead of beside it. */
+    /** A pie chart's legend below the pie instead of beside it; a radar chart's legend below the chart. */
     LegendBelow("legendBelow"),
     /** A Gantt chart's task names in a column that stays in sight while its timeline, wider than the view, scrolls sideways. */
     PinnedColumn("pinnedColumn"),
@@ -62,7 +62,10 @@ public enum class MermaidAdaptationKind(public val id: String) {
     /** A user journey's tasks stacked as cards down the width, each with its face and people. */
     StackTasks("stackTasks"),
 
-    /** A quadrant chart drawn as wide as the view, its plot square and its labels wrapped. */
+    /**
+     * A chart drawn as wide as the view: a quadrant chart with its plot square and its labels wrapped, an
+     * XY chart with crowded x-axis labels turned, a radar chart with its radius fitted to its labels.
+     */
     FitChart("fitChart"),
     ;
 

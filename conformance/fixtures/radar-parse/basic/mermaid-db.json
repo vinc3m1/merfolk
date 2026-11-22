@@ -1,0 +1,63 @@
+{
+  "axes": [
+    {
+      "label": "Math",
+      "name": "m"
+    },
+    {
+      "label": "Science",
+      "name": "s"
+    },
+    {
+      "label": "English",
+      "name": "e"
+    },
+    {
+      "label": "History",
+      "name": "h"
+    },
+    {
+      "label": "Geography",
+      "name": "g"
+    },
+    {
+      "label": "Art",
+      "name": "a"
+    }
+  ],
+  "curves": [
+    {
+      "entries": [
+        85,
+        90,
+        80,
+        70,
+        75,
+        90
+      ],
+      "label": "Alice",
+      "name": "a"
+    },
+    {
+      "entries": [
+        70,
+        75,
+        85,
+        80,
+        90,
+        85
+      ],
+      "label": "Bob",
+      "name": "b"
+    }
+  ],
+  "diagramType": "radar",
+  "options": {
+    "graticule": "circle",
+    "max": 100,
+    "min": 0,
+    "showLegend": true,
+    "ticks": 5
+  },
+  "title": "Grades"
+}

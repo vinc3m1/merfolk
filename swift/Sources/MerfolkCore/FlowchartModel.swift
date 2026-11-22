@@ -16,6 +16,8 @@ public enum DiagramModel: Hashable, Sendable {
     case gitGraph(GitGraphModel)
     case journey(JourneyModel)
     case quadrant(QuadrantModel)
+    case xyChart(XyChartModel)
+    case radar(RadarModel)
 
     /// The direction the diagram is drawn in (its header's or `direction` statement's), or nil for a
     /// family that has none (sequence diagrams, user journeys, quadrant charts). Views key their scene cache on it, and the streaming
@@ -34,6 +36,8 @@ public enum DiagramModel: Hashable, Sendable {
         case .gitGraph(let m): m.direction
         case .journey(let m): m.direction
         case .quadrant(let m): m.direction
+        case .xyChart(let m): m.direction
+        case .radar(let m): m.direction
         }
     }
 
@@ -52,6 +56,8 @@ public enum DiagramModel: Hashable, Sendable {
         case .gitGraph(let m): m.isEmpty
         case .journey(let m): m.isEmpty
         case .quadrant(let m): m.isEmpty
+        case .xyChart(let m): m.isEmpty
+        case .radar(let m): m.isEmpty
         }
     }
 }

@@ -186,7 +186,8 @@ public object Adaptations {
 
     /**
      * A pie chart's legend drawn below the pie (Mermaid's `legendPosition: bottom`) where it was
-     * authored beside it, so the chart is about as wide as the pie alone.
+     * authored beside it, so the chart is about as wide as the pie alone; a fitted radar chart's legend
+     * below the chart instead of at its top right.
      */
     public const val LEGEND_BELOW: String = "legendBelow"
 
@@ -200,6 +201,10 @@ public object Adaptations {
     /** A user journey's tasks stacked as cards down the width, each with its face and people, instead of Mermaid's row. */
     public const val STACK_TASKS: String = "stackTasks"
 
-    /** A quadrant chart drawn as wide as the width class instead of Mermaid's 500 points, its text sizes kept. */
+    /**
+     * A chart drawn as wide as the width class, its text sizes kept: a quadrant chart instead of Mermaid's
+     * 500 points, an XY chart instead of its 700 (crowded x-axis labels turned), a radar chart instead of
+     * its 700 (the radius as large as its labels leave room for).
+     */
     public const val FIT_CHART: String = "fitChart"
 }

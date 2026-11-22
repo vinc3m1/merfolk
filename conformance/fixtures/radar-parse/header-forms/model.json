@@ -1,0 +1,66 @@
+{
+  "model": {
+    "axes": [
+      {
+        "elementId": "axis:0",
+        "label": "a",
+        "name": "a",
+        "range": {
+          "end": 29,
+          "endColumn": 9,
+          "endLine": 2,
+          "start": 28,
+          "startColumn": 8,
+          "startLine": 2
+        }
+      }
+    ],
+    "curves": [],
+    "options": {
+      "graticule": "circle",
+      "min": "0",
+      "showLegend": true,
+      "ticks": "5"
+    },
+    "title": "Hi",
+    "type": "radar"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 11,
+        "endColumn": 12,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 21,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 11,
+        "startColumn": 12,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 30,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 23,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "diagramType": "xychart",
+  "orientation": "vertical",
+  "plots": [
+    {
+      "data": [
+        [
+          "Monitor",
+          51
+        ],
+        [
+          "Mouse",
+          72
+        ],
+        [
+          "Keyboard",
+          36
+        ]
+      ],
+      "title": "",
+      "type": "bar"
+    }
+  ],
+  "title": "Items Sold",
+  "xAxis": {
+    "categories": [
+      "Monitor",
+      "Mouse",
+      "Keyboard"
+    ],
+    "title": "Item",
+    "type": "band"
+  },
+  "yAxis": {
+    "categories": [],
+    "max": 72,
+    "min": 36,
+    "title": "Number of Sales",
+    "type": "linear"
+  }
+}

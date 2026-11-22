@@ -1,0 +1,9 @@
+{
+  "description": "A line ending in white space and an open accDescr block are held until the text that may still change them comes.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

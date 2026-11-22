@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected an axis name, found 'title'",
+      "range": {
+        "end": 23,
+        "endColumn": 13,
+        "endLine": 2,
+        "start": 17,
+        "startColumn": 7,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected an axis name, found 'title'",
+      "range": {
+        "end": 23,
+        "endColumn": 13,
+        "endLine": 2,
+        "start": 17,
+        "startColumn": 7,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "description": "Without axis statements the first series sets a linear x-axis from 1 to its length and each series widens the y-axis range.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

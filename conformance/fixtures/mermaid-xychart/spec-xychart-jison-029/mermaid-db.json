@@ -1,0 +1,18 @@
+{
+  "diagramType": "xychart",
+  "orientation": "vertical",
+  "plots": [],
+  "title": null,
+  "xAxis": {
+    "categories": [],
+    "title": "",
+    "type": "band"
+  },
+  "yAxis": {
+    "categories": [],
+    "max": 0.33,
+    "min": 45.5,
+    "title": "yAxisName",
+    "type": "linear"
+  }
+}

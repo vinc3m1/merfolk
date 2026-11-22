@@ -1,0 +1,140 @@
+{
+  "diagramType": "xychart",
+  "orientation": "vertical",
+  "plots": [
+    {
+      "data": [
+        [
+          "jan",
+          5000
+        ],
+        [
+          "feb",
+          6000
+        ],
+        [
+          "mar",
+          7500
+        ],
+        [
+          "apr",
+          8200
+        ],
+        [
+          "may",
+          9500
+        ],
+        [
+          "jun",
+          10500
+        ],
+        [
+          "jul",
+          14000
+        ],
+        [
+          "aug",
+          3200
+        ],
+        [
+          "sep",
+          9200
+        ],
+        [
+          "oct",
+          9900
+        ],
+        [
+          "nov",
+          3400
+        ],
+        [
+          "dec",
+          6000
+        ]
+      ],
+      "title": "",
+      "type": "bar"
+    },
+    {
+      "data": [
+        [
+          "jan",
+          2000
+        ],
+        [
+          "feb",
+          7000
+        ],
+        [
+          "mar",
+          6500
+        ],
+        [
+          "apr",
+          9200
+        ],
+        [
+          "may",
+          9500
+        ],
+        [
+          "jun",
+          7500
+        ],
+        [
+          "jul",
+          11000
+        ],
+        [
+          "aug",
+          10200
+        ],
+        [
+          "sep",
+          3200
+        ],
+        [
+          "oct",
+          8500
+        ],
+        [
+          "nov",
+          7000
+        ],
+        [
+          "dec",
+          8800
+        ]
+      ],
+      "title": "",
+      "type": "line"
+    }
+  ],
+  "title": null,
+  "xAxis": {
+    "categories": [
+      "jan",
+      "feb",
+      "mar",
+      "apr",
+      "may",
+      "jun",
+      "jul",
+      "aug",
+      "sep",
+      "oct",
+      "nov",
+      "dec"
+    ],
+    "title": "",
+    "type": "band"
+  },
+  "yAxis": {
+    "categories": [],
+    "max": 14000,
+    "min": 2000,
+    "title": "",
+    "type": "linear"
+  }
+}

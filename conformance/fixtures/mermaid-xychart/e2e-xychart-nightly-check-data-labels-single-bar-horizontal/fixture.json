@@ -1,0 +1,12 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/data-labels-single-bar-vertical.mmd (frontmatter removed)"
+  ],
+  "description": "The same single-bar chart as data-labels-single-bar-vertical.mmd (one \"jan\" bar, value 4000, range 3000-12000), rendered with chartOrientation: horizontal instead.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/data-labels-single-bar-horizontal.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

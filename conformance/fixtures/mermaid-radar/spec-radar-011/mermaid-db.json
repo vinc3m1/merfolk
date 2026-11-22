@@ -1,0 +1,11 @@
+{
+  "axes": [],
+  "curves": [],
+  "diagramType": "radar",
+  "options": {
+    "graticule": "circle",
+    "min": 0,
+    "showLegend": true,
+    "ticks": 32
+  }
+}

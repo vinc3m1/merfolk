@@ -1,0 +1,17 @@
+{
+  "axes": [
+    {
+      "label": "a",
+      "name": "a"
+    }
+  ],
+  "curves": [],
+  "diagramType": "radar",
+  "options": {
+    "graticule": "circle",
+    "min": 0,
+    "showLegend": true,
+    "ticks": 5
+  },
+  "title": "Hi"
+}

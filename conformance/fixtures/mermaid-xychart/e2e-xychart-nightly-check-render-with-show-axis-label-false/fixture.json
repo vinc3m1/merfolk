@@ -1,0 +1,17 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/render-with-show-axis-tick-false.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/render-with-show-axis-title-false.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/should-use-all-the-config-from-yaml.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/pr-check/render-all-the-theme-color.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/pr-check/render-with-show-axis-line-false.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/pr-check/should-render-a-complete-chart.mmd (frontmatter removed)"
+  ],
+  "description": "Sales Revenue bar+line chart with showLabel set to false on both the x-axis and y-axis, verifying tick labels (category/value text) can be hidden while the axis title, ticks, and line remain visible.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/xychart/nightly-check/render-with-show-axis-label-false.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -60,6 +60,18 @@ enum PieTrig {
     /// The cosine of `t` turns, for a finite `t`.
     static func cosTurn(_ t: Double) -> Double { sincos(t, false) }
 
+    /// The sine (`.0`) and cosine (`.1`) of `num`/`den` turns, for `num` at least 0 and `den` above 0, as
+    /// a radar chart's axes need them: the quarter turn counted exactly in whole numbers
+    /// (`4 num / den`), how far into it as one correctly rounded division (`(4 num mod den) / den`), so a
+    /// multiple of a quarter turn is exactly 0 or ±1 and equal fractions give equal results.
+    static func sinCosFraction(_ num: Int, _ den: Int) -> (Double, Double) {
+        if den <= 0 || num < 0 { return (0.0, 1.0) }
+        let q4 = 4 * num
+        let quadrant = (q4 / den) % 4
+        let f = Double(q4 % den) / Double(den)
+        return (fromQuarter(quadrant, f, true), fromQuarter(quadrant, f, false))
+    }
+
     private static func sincos(_ t: Double, _ sine: Bool) -> Double {
         // The quarter turn t falls in, and how far into it (both exact: 4t is a power-of-two multiply).
         let u = t * 4.0
@@ -68,6 +80,11 @@ enum PieTrig {
         let r = q - (q / 4.0).rounded(.down) * 4.0
         var quadrant = r.isFinite && abs(r) < 8.0 ? Int(r) : 0
         if quadrant < 0 { quadrant += 4 }
+        return fromQuarter(quadrant, f, sine)
+    }
+
+    /// The sine or cosine of `quadrant` quarter turns and `f` of the next.
+    private static func fromQuarter(_ quadrant: Int, _ f: Double, _ sine: Bool) -> Double {
         let s: Double
         let c: Double
         if f <= 0.5 {

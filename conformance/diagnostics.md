@@ -29,6 +29,7 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-11-22T10:30-08:00 (git graphs: the range `MFx580` to `MFx599`, new `MF1581` and `MF2581` (written `MFx5xx`, `MF1501` and `MF2501` on the branch); Kotlin first, then Swift)
 - **Revised**: 2026-11-22T09:34-08:00 (git graphs: an `MF2008` for a `mainBranchName` or `mainBranchOrder` value says the value is ignored, not the key; a numeric `mainBranchOrder` string, a boolean and an infinite number are now used; no new codes; both languages)
 - **Revised**: 2026-11-22T09:40-08:00 (user journeys and quadrant charts: their sections below, ranges `MFx620` to `MFx639` (journey) and `MFx600` to `MFx619` (quadrant; `MFx5xx` and `MFx6xx` on the branch); new `MF1601` for a point style Mermaid's quadrant database throws on; Kotlin first, then Swift)
+- **Revised**: 2026-11-22T13:40-08:00 (XY charts and radar charts: their sections below, ranges `MFx640` to `MFx659` (XY chart, no codes of its own) and `MFx660` to `MFx679` (radar chart); new `MF1661` and `MF1662` for what Mermaid's radar database throws on; Kotlin first, then Swift)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Diagnostics.swift`, with the same constants in lower camel case (`NOT_A_FLOWCHART` is `.notAFlowchart`).
 
 ## Severity by mode
@@ -107,6 +108,8 @@ The codes above are shared by every family: a sequence, state, class or ER parse
 | git graph | `MF1580` to `MF1599` | `MF2580` to `MF2599` | `MF3580` to `MF3599` | `MF4580` to `MF4599` |
 | quadrant chart | `MF1600` to `MF1619` | `MF2600` to `MF2619` | `MF3600` to `MF3619` | `MF4600` to `MF4619` |
 | user journey | `MF1620` to `MF1639` | `MF2620` to `MF2639` | `MF3620` to `MF3639` | `MF4620` to `MF4639` |
+| XY chart | `MF1640` to `MF1659` | `MF2640` to `MF2659` | `MF3640` to `MF3659` | `MF4640` to `MF4659` |
+| radar chart | `MF1660` to `MF1679` | `MF2660` to `MF2679` | `MF3660` to `MF3679` | `MF4660` to `MF4679` |
 
 The severities by mode follow the shared rows: a family's `MF1xxx` and `MF2001`-like codes are strict-mode errors and lenient warnings, and so on; a family code with other rules says so in its row.
 
@@ -235,3 +238,24 @@ The quadrant parser (`QuadrantLexer.kt`, `QuadrantParser.kt` and the Swift files
 | Code | Constant | Meaning | Range |
 |---|---|---|---|
 | `MF1601` | `QuadrantFamily.INVALID_POINT_STYLE` | A point's or a `classDef`'s style that Mermaid's quadrant database throws on while parsing: `radius` that is not digits, `color` or `stroke-color` that is not a hex colour (`#` optional), `stroke-width` that is not digits and `px`, or any other style name. Messages are Mermaid's: `value for radius x is invalid, please use a valid number`, `style named fill is not supported.`. Lenient mode skips the statement. | the statement |
+
+### XY charts
+
+The XY chart parser (`XyChartLexer.kt`, `XyChartParser.kt` and the Swift files of the same names, on Mermaid 12.2.0's `xychart.jison` and `xychartDb.ts`) has no codes of its own: every problem is a shared code, with messages of its own. Strict mode accepts and rejects what Mermaid does (agreement on all 120 `mermaid-xychart` fixtures and on generated sources); lenient mode skips the bad statement through its line break or `;` and goes on.
+
+| Code | When, in an XY chart |
+|---|---|
+| `MF1003` | A token the grammar does not allow there: `Expected '[' and the values, found …` (`bar` with no values, or a keyword such as `bar` inside a title, which cuts the title short), `Expected a text, found …` (`title ""`: an empty quoted text is no token), `Expected ',' or ']' after a value, found …` (a `%%` comment straight after `]`, whose rule also takes the `]`), `'horizontal' may only follow the 'xychart-beta' header`, `Expected 'xychart-beta' or 'xychart', found …`. |
+| `MF1004` | A character no lexer rule of the current state reads: an entity code outside quotes (`#amp;`, which Mermaid's encodeEntities makes a placeholder no rule reads), `(`, `{`, `!`, a letter outside ASCII. |
+| `MF1005` | `A quoted text is not closed with '"'`. (An `accDescr {` that is never closed is accepted, as in Mermaid.) |
+| `MF2008` | A key under `xyChart:` merfolk does not read (`useMaxWidth`, an unknown key), a value of the wrong kind, and a directive's top-level `config`, which Mermaid moves to `xychart`, not a config key. |
+| `MF3002` | Categories or data points past `maxNodes` (`More than <limit> categories`, `More than <limit> data points`). |
+
+### Radar charts
+
+The radar parser (`RadarParser.kt`, `RadarParser.swift`, on Mermaid 12.2.0's Langium grammar `radar.langium` and its database `diagrams/radar/db.ts`) reports the shared codes for syntax: `MF1003` for a token the grammar does not allow (`Expected an axis name, found 'circle'`: GRATICULE and BOOLEAN do not give way to a longer name; `Expected an axis name, found 'title'`: TITLE comes before ID), `MF1004` for a lexer error (`1.`, `-1`, a character no token reads), `MF1005` for a quoted label or an accessibility block the input ends inside, `MF2008` for keys under `radar:` merfolk does not read (`useMaxWidth`), and `MF3002` for axes or curves past `maxNodes`. Strict mode agrees with Mermaid on all 103 `mermaid-radar` fixtures and on generated sources; lenient mode skips the bad statement through its line break.
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF1661` | `RadarParser.MISSING_ENTRY` | A curve written with axis names lacks an entry for an axis: Mermaid's database throws `Missing entry for axis <label>`. Lenient mode leaves the curve out. | the curve |
+| `MF1662` | `RadarParser.NO_AXES` | A curve written with axis names when there are no axes at all: Mermaid's database throws `Axes must be populated before curves for reference entries`. Lenient mode leaves the curve out. | the curve |

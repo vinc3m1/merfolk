@@ -1,0 +1,12 @@
+{
+  "description": "The database reads every axis before any curve, so a curve may name axes written after it.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

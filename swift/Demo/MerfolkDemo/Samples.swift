@@ -560,8 +560,8 @@ enum Samples {
     ]
 
     /// Every sample the demo shows, or only `-sample <id>` when the app is launched with it.
-    /// A user journey (Mermaid's row of tasks; stacked as cards on a phone) and a quadrant chart (fitted
-    /// to a phone's width), as in the Android demo. Shown after `er`; not in `all`, which the long list's
+    /// A user journey (Mermaid's row of tasks; stacked as cards on a phone), a quadrant chart (fitted to a
+    /// phone's width), two XY charts and a radar chart, as in the Android demo. Shown after `er`; not in `all`, which the long list's
     /// rows and the UI tests index.
     static let charts: [Sample] = [
         Sample(
@@ -597,6 +597,40 @@ enum Samples {
                   Campaign F: [0.35, 0.78]
                   Launch:::big: [0.85, 0.85]
                   classDef big color: #ea580c, radius: 9, stroke-color: #7c2d12, stroke-width: 2px
+                """
+        ),
+        Sample(
+            id: "xychart", title: "XY chart: monthly sales, bars and a trend line",
+            source: """
+                xychart-beta
+                  title "Sales Revenue"
+                  x-axis [jan, feb, mar, apr, may, jun, jul, aug, sep, oct, nov, dec]
+                  y-axis "Revenue (in $)" 4000 --> 11000
+                  bar "Sales" [5000, 6000, 7500, 8200, 9500, 10500, 11000, 10200, 9200, 8500, 7000, 6000]
+                  line "Trend" [5000, 6000, 7500, 8200, 9500, 10500, 11000, 10200, 9200, 8500, 7000, 6000]
+                """
+        ),
+        Sample(
+            id: "xychart-horizontal", title: "XY chart: horizontal bars with point labels",
+            source: """
+                xychart-beta horizontal
+                  title "Downloads by platform"
+                  x-axis [Android, iOS, Web, Desktop]
+                  y-axis "Thousands" 0 --> 100
+                  bar "2025" [82, 64, 40, 18]
+                  line "2024" [70 "70k", 55 "55k", 46 "46k", 20 "20k"]
+                """
+        ),
+        Sample(
+            id: "radar", title: "Radar chart: two curves over five skills",
+            source: """
+                radar-beta
+                  title Team skills
+                  axis d["Design"], c["Code"], t["Testing"], o["Ops"], w["Writing"]
+                  curve a["Alice"]{4, 5, 3, 2, 4}
+                  curve b["Bob"]{d: 2, c: 3, t: 5, o: 4, w: 3}
+                  max 5
+                  ticks 5
                 """
         ),
     ]

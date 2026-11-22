@@ -1,0 +1,48 @@
+{
+  "accDescr": "Revenue report for Q1-Q4",
+  "accTitle": "Sales Overview",
+  "diagramType": "xychart",
+  "orientation": "vertical",
+  "plots": [
+    {
+      "data": [
+        [
+          "Q1",
+          45
+        ],
+        [
+          "Q2",
+          67
+        ],
+        [
+          "Q3",
+          89
+        ],
+        [
+          "Q4",
+          55
+        ]
+      ],
+      "title": "",
+      "type": "line"
+    }
+  ],
+  "title": "Revenue Report",
+  "xAxis": {
+    "categories": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+    ],
+    "title": "",
+    "type": "band"
+  },
+  "yAxis": {
+    "categories": [],
+    "max": 89,
+    "min": 45,
+    "title": "",
+    "type": "linear"
+  }
+}

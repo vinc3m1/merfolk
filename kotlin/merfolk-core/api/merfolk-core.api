@@ -1246,6 +1246,72 @@ public final class com/makeramen/merfolk/core/QuadrantStyle {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/makeramen/merfolk/core/RadarAxis {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/RadarCurve {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getEntries ()Ljava/util/List;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/RadarGraticule : java/lang/Enum {
+	public static final field CIRCLE Lcom/makeramen/merfolk/core/RadarGraticule;
+	public static final field POLYGON Lcom/makeramen/merfolk/core/RadarGraticule;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/core/RadarGraticule;
+	public static fun values ()[Lcom/makeramen/merfolk/core/RadarGraticule;
+}
+
+public final class com/makeramen/merfolk/core/RadarModel : com/makeramen/merfolk/core/DiagramModel {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccDescr ()Ljava/lang/String;
+	public final fun getAccTitle ()Ljava/lang/String;
+	public final fun getAxes ()Ljava/util/List;
+	public final fun getCurves ()Ljava/util/List;
+	public fun getDirection ()Lcom/makeramen/merfolk/core/FlowDirection;
+	public final fun getDrawnTitle ()Ljava/lang/String;
+	public final fun getFrontmatterTitle ()Ljava/lang/String;
+	public final fun getGraticule ()Lcom/makeramen/merfolk/core/RadarGraticule;
+	public final fun getMax ()Ljava/lang/Double;
+	public final fun getMin ()D
+	public final fun getSettings ()Lcom/makeramen/merfolk/core/RadarSettings;
+	public final fun getShowLegend ()Z
+	public final fun getThemeVariables ()Ljava/util/List;
+	public final fun getTicks ()D
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun isEmpty ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/RadarSettings {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAxisLabelFactor ()Ljava/lang/Double;
+	public final fun getAxisScaleFactor ()Ljava/lang/Double;
+	public final fun getCurveTension ()Ljava/lang/Double;
+	public final fun getHeight ()Ljava/lang/Double;
+	public final fun getMarginBottom ()Ljava/lang/Double;
+	public final fun getMarginLeft ()Ljava/lang/Double;
+	public final fun getMarginRight ()Ljava/lang/Double;
+	public final fun getMarginTop ()Ljava/lang/Double;
+	public final fun getWidth ()Ljava/lang/Double;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/makeramen/merfolk/core/ResolvedColors {
 	public fun <init> (Ljava/util/List;Ljava/util/List;)V
 	public final fun color (Ljava/lang/String;)Lcom/makeramen/merfolk/core/Rgba;
@@ -2047,5 +2113,118 @@ public final class com/makeramen/merfolk/core/WidthClass {
 public final class com/makeramen/merfolk/core/WidthClass$Companion {
 	public final fun all ()Ljava/util/List;
 	public final fun of (D)Lcom/makeramen/merfolk/core/WidthClass;
+}
+
+public final class com/makeramen/merfolk/core/XyChartAxis {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCategories ()Ljava/util/List;
+	public final fun getKind ()Lcom/makeramen/merfolk/core/XyChartAxisKind;
+	public final fun getMax ()D
+	public final fun getMin ()D
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/XyChartAxisKind : java/lang/Enum {
+	public static final field BAND Lcom/makeramen/merfolk/core/XyChartAxisKind;
+	public static final field LINEAR Lcom/makeramen/merfolk/core/XyChartAxisKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/core/XyChartAxisKind;
+	public static fun values ()[Lcom/makeramen/merfolk/core/XyChartAxisKind;
+}
+
+public final class com/makeramen/merfolk/core/XyChartAxisSettings {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAxisLineWidth ()Ljava/lang/Double;
+	public final fun getLabelFontSize ()Ljava/lang/Double;
+	public final fun getLabelPadding ()Ljava/lang/Double;
+	public final fun getLabelRotation ()Ljava/lang/Double;
+	public final fun getShowAxisLine ()Ljava/lang/Boolean;
+	public final fun getShowLabel ()Ljava/lang/Boolean;
+	public final fun getShowTick ()Ljava/lang/Boolean;
+	public final fun getShowTitle ()Ljava/lang/Boolean;
+	public final fun getTickLength ()Ljava/lang/Double;
+	public final fun getTickWidth ()Ljava/lang/Double;
+	public final fun getTitleFontSize ()Ljava/lang/Double;
+	public final fun getTitlePadding ()Ljava/lang/Double;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/XyChartDatum {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/Double;
+	public final fun getX ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/XyChartModel : com/makeramen/merfolk/core/DiagramModel {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccDescr ()Ljava/lang/String;
+	public final fun getAccTitle ()Ljava/lang/String;
+	public fun getDirection ()Lcom/makeramen/merfolk/core/FlowDirection;
+	public final fun getDrawnOrientation ()Lcom/makeramen/merfolk/core/XyChartOrientation;
+	public final fun getDrawnTitle ()Ljava/lang/String;
+	public final fun getFrontmatterTitle ()Ljava/lang/String;
+	public final fun getOrientation ()Lcom/makeramen/merfolk/core/XyChartOrientation;
+	public final fun getPlots ()Ljava/util/List;
+	public final fun getSettings ()Lcom/makeramen/merfolk/core/XyChartSettings;
+	public final fun getThemeVariables ()Ljava/util/List;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getXAxis ()Lcom/makeramen/merfolk/core/XyChartAxis;
+	public final fun getYAxis ()Lcom/makeramen/merfolk/core/XyChartAxis;
+	public fun hashCode ()I
+	public fun isEmpty ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/XyChartOrientation : java/lang/Enum {
+	public static final field HORIZONTAL Lcom/makeramen/merfolk/core/XyChartOrientation;
+	public static final field VERTICAL Lcom/makeramen/merfolk/core/XyChartOrientation;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/core/XyChartOrientation;
+	public static fun values ()[Lcom/makeramen/merfolk/core/XyChartOrientation;
+}
+
+public final class com/makeramen/merfolk/core/XyChartPlot {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getData ()Ljava/util/List;
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getKind ()Lcom/makeramen/merfolk/core/XyChartPlotKind;
+	public final fun getPointLabels ()Ljava/util/List;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/XyChartPlotKind : java/lang/Enum {
+	public static final field BAR Lcom/makeramen/merfolk/core/XyChartPlotKind;
+	public static final field LINE Lcom/makeramen/merfolk/core/XyChartPlotKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/core/XyChartPlotKind;
+	public static fun values ()[Lcom/makeramen/merfolk/core/XyChartPlotKind;
+}
+
+public final class com/makeramen/merfolk/core/XyChartSettings {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChartOrientation ()Lcom/makeramen/merfolk/core/XyChartOrientation;
+	public final fun getHeight ()Ljava/lang/Double;
+	public final fun getLegendFontSize ()Ljava/lang/Double;
+	public final fun getLegendPadding ()Ljava/lang/Double;
+	public final fun getPlotReservedSpacePercent ()Ljava/lang/Double;
+	public final fun getShowDataLabel ()Ljava/lang/Boolean;
+	public final fun getShowDataLabelOutsideBar ()Ljava/lang/Boolean;
+	public final fun getShowLegend ()Ljava/lang/Boolean;
+	public final fun getShowTitle ()Ljava/lang/Boolean;
+	public final fun getTitleFontSize ()Ljava/lang/Double;
+	public final fun getTitlePadding ()Ljava/lang/Double;
+	public final fun getWidth ()Ljava/lang/Double;
+	public final fun getXAxis ()Lcom/makeramen/merfolk/core/XyChartAxisSettings;
+	public final fun getYAxis ()Lcom/makeramen/merfolk/core/XyChartAxisSettings;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 

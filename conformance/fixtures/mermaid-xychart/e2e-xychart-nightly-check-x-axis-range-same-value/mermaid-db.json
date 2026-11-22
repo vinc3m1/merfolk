@@ -1,0 +1,39 @@
+{
+  "diagramType": "xychart",
+  "orientation": "vertical",
+  "plots": [
+    {
+      "data": [
+        [
+          "0",
+          0
+        ],
+        [
+          "0",
+          0.5
+        ],
+        [
+          "0",
+          1
+        ]
+      ],
+      "title": "dirac",
+      "type": "line"
+    }
+  ],
+  "title": null,
+  "xAxis": {
+    "categories": [],
+    "max": 0,
+    "min": 0,
+    "title": "Only 0 matters",
+    "type": "linear"
+  },
+  "yAxis": {
+    "categories": [],
+    "max": 1,
+    "min": 0,
+    "title": "",
+    "type": "linear"
+  }
+}

@@ -65,6 +65,20 @@ internal object PieTrig {
     /** The cosine of [t] turns, for a finite [t]. */
     fun cosTurn(t: Double): Double = sincos(t, false)
 
+    /**
+     * The sine (index 0) and cosine (index 1) of [num]/[den] turns, for [num] at least 0 and [den] above
+     * 0, as a radar chart's axes need them: the quarter turn counted exactly in whole numbers
+     * (`4 num / den`), how far into it as one correctly rounded division (`(4 num mod den) / den`), so a
+     * multiple of a quarter turn is exactly 0 or ±1 and equal fractions give equal results.
+     */
+    fun sinCosFraction(num: Int, den: Int): DoubleArray {
+        if (den <= 0 || num < 0) return doubleArrayOf(0.0, 1.0)
+        val q4 = 4L * num.toLong()
+        val quadrant = ((q4 / den.toLong()) % 4L).toInt()
+        val f = (q4 % den.toLong()).toDouble() / den.toDouble()
+        return doubleArrayOf(fromQuarter(quadrant, f, true), fromQuarter(quadrant, f, false))
+    }
+
     private fun sincos(t: Double, sine: Boolean): Double {
         // The quarter turn t falls in, and how far into it (both exact: 4t is a power-of-two multiply).
         val u = t * 4.0
@@ -72,6 +86,11 @@ internal object PieTrig {
         val f = u - q
         var quadrant = (q - floor(q / 4.0) * 4.0).toInt()
         if (quadrant < 0) quadrant += 4
+        return fromQuarter(quadrant, f, sine)
+    }
+
+    /** The sine or cosine of [quadrant] quarter turns and [f] of the next. */
+    private fun fromQuarter(quadrant: Int, f: Double, sine: Boolean): Double {
         val s: Double
         val c: Double
         if (f <= 0.5) {

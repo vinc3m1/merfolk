@@ -1,0 +1,13 @@
+{
+  "description": "On a phone the chart is laid out by Mermaid's arithmetic at the width class's width, and the month names that would run into each other are turned -90 (fitChart); as authored and wide, Mermaid's 700.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt",
+    "estimate"
+  ]
+}

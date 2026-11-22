@@ -1,0 +1,34 @@
+{
+  "axes": [
+    {
+      "label": "Quote \" and tab \t end",
+      "name": "a"
+    },
+    {
+      "label": "single",
+      "name": "b"
+    },
+    {
+      "label": "",
+      "name": "c"
+    }
+  ],
+  "curves": [
+    {
+      "entries": [
+        1,
+        2,
+        3
+      ],
+      "label": "#amp; entity",
+      "name": "maxi"
+    }
+  ],
+  "diagramType": "radar",
+  "options": {
+    "graticule": "circle",
+    "min": 0,
+    "showLegend": true,
+    "ticks": 5
+  }
+}

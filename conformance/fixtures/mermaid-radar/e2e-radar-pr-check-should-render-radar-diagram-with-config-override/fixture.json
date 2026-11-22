@@ -1,0 +1,9 @@
+{
+  "description": "Radar diagram with `config.radar` overrides for marginTop (100) and axisScaleFactor (0.5), verifying non-theme radar layout config options take effect on a minimal 3-axis single-curve dataset.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/radar/pr-check/should-render-radar-diagram-with-config-override.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

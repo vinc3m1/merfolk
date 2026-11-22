@@ -1,0 +1,11 @@
+{
+  "description": "A curve with axis names that lacks an axis: Mermaid's database throws Missing entry for axis b (MF1661); lenient mode leaves the curve out.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

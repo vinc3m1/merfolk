@@ -1,5 +1,8 @@
 package com.makeramen.merfolk.android
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Canvas
@@ -12,13 +15,23 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import android.util.AttributeSet
 import android.util.TypedValue
+import android.view.GestureDetector
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.ScaleGestureDetector
+import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.accessibility.AccessibilityEvent
+import android.view.animation.DecelerateInterpolator
+import android.widget.EdgeEffect
+import android.widget.OverScroller
+import androidx.core.graphics.withClip
 import androidx.core.graphics.withTranslation
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
+import androidx.core.widget.EdgeEffectCompat
 import androidx.customview.widget.ExploreByTouchHelper
 import com.makeramen.merfolk.core.Theme
 import com.makeramen.merfolk.core.Tokens
@@ -29,6 +42,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * Draws a Mermaid diagram (native architecture doc, section 8).
@@ -41,7 +55,11 @@ import kotlin.math.abs
  * [MermaidState.Ready] and [MermaidState.Failed]; a failed render keeps drawing the last good diagram.
  *
  * With `wrap_content` the view takes the diagram's own size, scaled down to fit the width it is
- * offered (never up). A colour-scheme change is a repaint only: the scene holds both palettes.
+ * offered (never up), but by default never so far that body text drops below 11 sp ([zoom]): a
+ * wider diagram pans sideways and the view grows taller. Pinch, double tap, drag and fling zoom and
+ * pan as a view transform, never a re-layout; vertical drags go to a scrolling parent unless the
+ * diagram is zoomed in and can move that way. The rules are in `kotlin/merfolk-android/README.md`.
+ * A colour-scheme change is a repaint only: the scene holds both palettes.
  */
 public class MermaidView @JvmOverloads constructor(
     context: Context,
@@ -61,6 +79,22 @@ public class MermaidView @JvmOverloads constructor(
             } else {
                 invalidate()
             }
+        }
+
+    /**
+     * The initial fit and the gestures. Changing it re-measures the view (the readable fit is taller)
+     * but never re-renders the diagram.
+     */
+    public var zoom: MermaidZoom = MermaidZoom()
+        set(value) {
+            if (field == value) return
+            field = value
+            stopMotion()
+            tapDetector.setOnDoubleTapListener(if (value.gestures) gestures else null)
+            updateZoomActions()
+            requestLayout()
+            invalidate()
+            accessibility.invalidateRoot()
         }
 
     /** Called on the main thread when an element is tapped (or clicked through accessibility). */
@@ -96,11 +130,36 @@ public class MermaidView @JvmOverloads constructor(
     /** The one render in flight, if any. */
     private var job: Job? = null
     private val accessibility = AccessibilityHelper()
+    private var errorLayout: StaticLayout? = null
+
+    // Pan and zoom: a view transform over the diagram, never a re-layout.
+    private val viewport = DiagramViewport()
+    private val gestures = Gestures()
+    private val tapDetector = GestureDetector(context, gestures).apply { setIsLongpressEnabled(false) }
+    private val scaleDetector = ScaleGestureDetector(context, gestures)
+    private val scroller = OverScroller(context)
+    private var velocityTracker: VelocityTracker? = null
+    private val edgeLeft = EdgeEffect(context)
+    private val edgeRight = EdgeEffect(context)
+    private val edgeTop = EdgeEffect(context)
+    private val edgeBottom = EdgeEffect(context)
+    private var zoomAnimator: ValueAnimator? = null
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+    private val minFlingVelocity = ViewConfiguration.get(context).scaledMinimumFlingVelocity
+    private val maxFlingVelocity = ViewConfiguration.get(context).scaledMaximumFlingVelocity
+    private var drag = DiagramViewport.Drag.Undecided
+    private var activePointerId = MotionEvent.INVALID_POINTER_ID
     private var downX = 0f
     private var downY = 0f
-    private var tracking = false
-    private var errorLayout: StaticLayout? = null
+    private var lastX = 0f
+    private var lastY = 0f
+    private var lastFocusX = 0f
+    private var lastFocusY = 0f
+    private var scaledThisGesture = false
+    private var inDoubleTap = false
+    private var tapSuppressed = false
+    private var zoomInActionId = NO_ID
+    private var zoomOutActionId = NO_ID
 
     /** Background renders started by this view (cache hits start none). For tests. */
     public var renderCount: Int = 0
@@ -113,15 +172,20 @@ public class MermaidView @JvmOverloads constructor(
         ViewCompat.setAccessibilityDelegate(this, accessibility)
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
         contentDescription = null
+        updateZoomActions()
     }
 
     /**
      * Shows [source]. While [isComplete] is false (text still streaming in), only the statements that
      * are complete are drawn, the drawing changes only when one completes, and errors are held back
      * with the last good diagram on screen (section 7). Call it with the whole text so far each time.
+     *
+     * A source that does not continue the previous one (a recycled list row, a new chart) resets
+     * the zoom and pan to the initial fit; streaming text that grows keeps them.
      */
     @JvmOverloads
     public fun setSource(source: String, isComplete: Boolean = true) {
+        if (!source.startsWith(this.source)) resetZoom()
         this.source = source
         this.isComplete = isComplete
         val next = stream.update(source, isComplete) ?: return
@@ -137,10 +201,28 @@ public class MermaidView @JvmOverloads constructor(
             is MermaidState.Placeholder -> null
         }
 
-    /** The diagram's placement in the content box, or null before one is ready. */
-    public fun diagramFit(): DiagramFit? {
+    /** The diagram's current placement in the content box, zoom and pan included, or null before one is ready. */
+    public fun diagramFit(): DiagramFit? = syncViewport()?.fit()
+
+    /** The current zoom, 1 being the diagram's natural size; 1 before a diagram is ready. */
+    public val zoomLevel: Double get() = syncViewport()?.zoom ?: 1.0
+
+    /** Back to the initial fit, as before the first gesture. */
+    public fun resetZoom() {
+        stopMotion()
+        viewport.reset()
+        invalidate()
+        accessibility.invalidateRoot()
+    }
+
+    /** Brings the viewport up to date with the diagram, the content box and the options. */
+    private fun syncViewport(): DiagramViewport? {
         val d = diagram ?: return null
-        return DiagramFit.of(d.width, d.height, measurer.density, contentWidth(), contentHeight())
+        val first = d.elements.firstOrNull()
+        val anchorX = if (first != null) first.left + first.width / 2.0 else d.width / 2.0
+        val anchorY = if (first != null) first.top + first.height / 2.0 else d.height / 2.0
+        viewport.update(d.width, d.height, measurer.density, contentWidth(), contentHeight(), style.fontSize, zoom, anchorX, anchorY)
+        return viewport
     }
 
     /** Shows the newest request: at once when no layout is needed, else by a render after the one in flight. */
@@ -195,6 +277,7 @@ public class MermaidView @JvmOverloads constructor(
             is MermaidState.Failed -> "Diagram error. ${newState.message}"
             is MermaidState.Placeholder -> null
         }
+        if (d == null) stopMotion()
         if (sizeChanged) requestLayout()
         invalidate()
         accessibility.invalidateRoot()
@@ -218,6 +301,9 @@ public class MermaidView @JvmOverloads constructor(
         job = null
         scope?.cancel()
         scope = null
+        stopMotion()
+        velocityTracker?.recycle()
+        velocityTracker = null
         super.onDetachedFromWindow()
     }
 
@@ -261,7 +347,7 @@ public class MermaidView @JvmOverloads constructor(
             h = resolveSize((estimate * density).toInt() + vertical, heightMeasureSpec)
         } else {
             val maxContentWidth = if (widthMode == MeasureSpec.UNSPECIFIED) null else (widthSize - horizontal).coerceAtLeast(0)
-            val size = DiagramFit.desiredSize(d.width, d.height, density, maxContentWidth)
+            val size = DiagramFit.desiredSize(d.width, d.height, density, maxContentWidth, zoom.initialFloor(style.fontSize))
             w = if (widthMode == MeasureSpec.EXACTLY) widthSize else size[0] + horizontal
             h = resolveSize(size[1] + vertical, heightMeasureSpec)
         }
@@ -275,14 +361,57 @@ public class MermaidView @JvmOverloads constructor(
         if (d != null) {
             if (style.drawBackground) renderer.drawBackground(canvas, d, dark, width.toFloat(), height.toFloat())
             val fit = diagramFit() ?: return
-            canvas.withTranslation(paddingLeft + fit.offsetX, paddingTop + fit.offsetY) {
-                scale(fit.scale, fit.scale)
-                renderer.draw(this, d, dark)
+            canvas.withClip(paddingLeft, paddingTop, width - paddingRight, height - paddingBottom) {
+                withTranslation(paddingLeft + fit.offsetX, paddingTop + fit.offsetY) {
+                    scale(fit.scale, fit.scale)
+                    renderer.draw(this, d, dark)
+                }
             }
         } else {
             val s = state
             if (s is MermaidState.Failed) drawError(canvas, s, dark)
         }
+    }
+
+    override fun draw(canvas: Canvas) {
+        super.draw(canvas)
+        if (drawEdgeEffects(canvas)) postInvalidateOnAnimation()
+    }
+
+    /** The overscroll glow (stretch on Android 12 and later) at each edge pulled past. True while one is still moving. */
+    private fun drawEdgeEffects(canvas: Canvas): Boolean {
+        val w = width
+        val h = height
+        var more = false
+        if (!edgeLeft.isFinished) {
+            val count = canvas.save()
+            canvas.rotate(270f)
+            canvas.translate(-h.toFloat(), 0f)
+            edgeLeft.setSize(h, w)
+            more = edgeLeft.draw(canvas) or more
+            canvas.restoreToCount(count)
+        }
+        if (!edgeRight.isFinished) {
+            val count = canvas.save()
+            canvas.rotate(90f)
+            canvas.translate(0f, -w.toFloat())
+            edgeRight.setSize(h, w)
+            more = edgeRight.draw(canvas) or more
+            canvas.restoreToCount(count)
+        }
+        if (!edgeTop.isFinished) {
+            edgeTop.setSize(w, h)
+            more = edgeTop.draw(canvas) or more
+        }
+        if (!edgeBottom.isFinished) {
+            val count = canvas.save()
+            canvas.rotate(180f)
+            canvas.translate(-w.toFloat(), -h.toFloat())
+            edgeBottom.setSize(w, h)
+            more = edgeBottom.draw(canvas) or more
+            canvas.restoreToCount(count)
+        }
+        return more
     }
 
     /** The default error UI: the first error and the source line it points at. */
@@ -315,47 +444,323 @@ public class MermaidView @JvmOverloads constructor(
         canvas.withTranslation(paddingLeft.toFloat(), paddingTop.toFloat()) { layout.draw(this) }
     }
 
+    // Touch: taps, double tap, pinch, drag and fling. Every one of them only moves the transform.
+
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        val d = diagram ?: return super.onTouchEvent(event)
-        when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
-                downX = event.x
-                downY = event.y
-                tracking = true
-                return true
-            }
-            MotionEvent.ACTION_MOVE -> {
-                if (tracking && (abs(event.x - downX) > touchSlop || abs(event.y - downY) > touchSlop)) tracking = false
-                return tracking
+        val v = syncViewport() ?: return super.onTouchEvent(event)
+        val action = event.actionMasked
+        if (action == MotionEvent.ACTION_DOWN) {
+            // A finger that stops a fling or a zoom animation is not a tap, and keeps the gesture.
+            tapSuppressed = !scroller.isFinished || zoomAnimator?.isRunning == true
+            if (tapSuppressed) parent?.requestDisallowInterceptTouchEvent(true)
+            stopMotion()
+            scaledThisGesture = false
+            inDoubleTap = false
+            drag = DiagramViewport.Drag.Undecided
+            activePointerId = event.getPointerId(0)
+            downX = event.x
+            downY = event.y
+            lastX = downX
+            lastY = downY
+            velocityTracker?.clear()
+        }
+        val gesturesOn = zoom.gestures
+        if (gesturesOn) {
+            val tracker = velocityTracker ?: VelocityTracker.obtain().also { velocityTracker = it }
+            tracker.addMovement(event)
+            scaleDetector.onTouchEvent(event)
+        }
+        tapDetector.onTouchEvent(event)
+        if (!gesturesOn) return true
+        when (action) {
+            MotionEvent.ACTION_POINTER_DOWN -> parent?.requestDisallowInterceptTouchEvent(true)
+            MotionEvent.ACTION_MOVE -> if (!scaleDetector.isInProgress && !inDoubleTap) dragMove(event, v)
+            MotionEvent.ACTION_POINTER_UP -> {
+                val index = event.actionIndex
+                val remaining = if (index == 0) 1 else 0
+                if (remaining < event.pointerCount && event.getPointerId(index) == activePointerId) {
+                    activePointerId = event.getPointerId(remaining)
+                }
+                val active = event.findPointerIndex(activePointerId)
+                if (active >= 0 && active != index) {
+                    lastX = event.getX(active)
+                    lastY = event.getY(active)
+                }
+                // The finger left after a pinch keeps panning.
+                if (scaledThisGesture) drag = DiagramViewport.Drag.Horizontal
             }
             MotionEvent.ACTION_UP -> {
-                if (!tracking) return false
-                tracking = false
-                val element = elementAt(d, event.x, event.y, tapToleranceDp)
-                if (element != null) {
-                    fireTap(element)
-                    performClick()
+                val owned = drag == DiagramViewport.Drag.Horizontal || drag == DiagramViewport.Drag.Vertical
+                val tracker = velocityTracker
+                if (owned && tracker != null && !scaledThisGesture) {
+                    tracker.computeCurrentVelocity(1000, maxFlingVelocity.toFloat())
+                    val vx = tracker.getXVelocity(activePointerId)
+                    val vy = tracker.getYVelocity(activePointerId)
+                    if (abs(vx) > minFlingVelocity || abs(vy) > minFlingVelocity) fling(v, vx, vy)
                 }
-                return true
+                endDrag()
             }
-            MotionEvent.ACTION_CANCEL -> {
-                tracking = false
-                return false
+            MotionEvent.ACTION_CANCEL -> endDrag()
+        }
+        return true
+    }
+
+    private fun dragMove(event: MotionEvent, v: DiagramViewport) {
+        val index = event.findPointerIndex(activePointerId)
+        if (index < 0) return
+        val x = event.getX(index)
+        val y = event.getY(index)
+        if (drag == DiagramViewport.Drag.Undecided) {
+            drag = v.dragOwner((x - downX).toDouble(), (y - downY).toDouble(), touchSlop.toDouble())
+            if (drag == DiagramViewport.Drag.Horizontal || drag == DiagramViewport.Drag.Vertical) {
+                // Ours from here: the list must not take it.
+                parent?.requestDisallowInterceptTouchEvent(true)
+                lastX = x
+                lastY = y
+            }
+            return
+        }
+        if (drag != DiagramViewport.Drag.Horizontal && drag != DiagramViewport.Drag.Vertical) return
+        var dx = x - lastX
+        var dy = y - lastY
+        lastX = x
+        lastY = y
+        // A stretched edge springs back before the diagram moves the other way.
+        dx = unpull(edgeLeft, dx, width, 1f - y / height.coerceAtLeast(1), true)
+        dx = unpull(edgeRight, dx, width, y / height.coerceAtLeast(1), false)
+        dy = unpull(edgeTop, dy, height, x / width.coerceAtLeast(1), true)
+        dy = unpull(edgeBottom, dy, height, 1f - x / width.coerceAtLeast(1), false)
+        val used = v.panBy(dx.toDouble(), dy.toDouble())
+        val restX = dx - used[0].toFloat()
+        val restY = dy - used[1].toFloat()
+        if (v.overflowsHorizontally && abs(restX) >= 1f) {
+            if (restX > 0f) {
+                EdgeEffectCompat.onPullDistance(edgeLeft, restX / width, 1f - y / height.coerceAtLeast(1))
+            } else {
+                EdgeEffectCompat.onPullDistance(edgeRight, -restX / width, y / height.coerceAtLeast(1))
             }
         }
-        return super.onTouchEvent(event)
+        if (drag == DiagramViewport.Drag.Vertical && abs(restY) >= 1f && abs(used[1]) < 0.5) {
+            // At the edge: hand the rest of the drag to a scrolling parent, or glow if there is none.
+            parent?.requestDisallowInterceptTouchEvent(false)
+            if (restY > 0f) {
+                EdgeEffectCompat.onPullDistance(edgeTop, restY / height, x / width.coerceAtLeast(1))
+            } else {
+                EdgeEffectCompat.onPullDistance(edgeBottom, -restY / height, 1f - x / width.coerceAtLeast(1))
+            }
+        }
+        invalidate()
+    }
+
+    /**
+     * Lets a stretched [edge] spring back by [delta] moving away from it ([leading]: the left or top
+     * edge, pulled by positive deltas). Returns the part of [delta] left for the pan.
+     */
+    private fun unpull(edge: EdgeEffect, delta: Float, size: Int, displacement: Float, leading: Boolean): Float {
+        if (size <= 0 || EdgeEffectCompat.getDistance(edge) == 0f) return delta
+        val away = if (leading) delta < 0f else delta > 0f
+        if (!away) return delta
+        val fraction = if (leading) delta / size else -delta / size
+        val consumed = EdgeEffectCompat.onPullDistance(edge, fraction, displacement) * size
+        if (edge.isFinished || EdgeEffectCompat.getDistance(edge) == 0f) edge.onRelease()
+        return if (leading) delta - consumed else delta + consumed
+    }
+
+    private fun endDrag() {
+        drag = DiagramViewport.Drag.Undecided
+        activePointerId = MotionEvent.INVALID_POINTER_ID
+        var glowing = false
+        for (edge in arrayOf(edgeLeft, edgeRight, edgeTop, edgeBottom)) {
+            edge.onRelease()
+            glowing = glowing || !edge.isFinished
+        }
+        if (glowing) postInvalidateOnAnimation()
+        accessibility.invalidateRoot()
+    }
+
+    private fun fling(v: DiagramViewport, vx: Float, vy: Float) {
+        scroller.fling(
+            v.scrollX.roundToInt(), v.scrollY.roundToInt(), -vx.roundToInt(), -vy.roundToInt(),
+            0, v.maxScrollX.roundToInt(), 0, v.maxScrollY.roundToInt(),
+        )
+        postInvalidateOnAnimation()
+    }
+
+    override fun computeScroll() {
+        if (!scroller.computeScrollOffset()) return
+        val v = syncViewport() ?: return
+        val oldX = v.scrollX
+        val oldY = v.scrollY
+        v.panTo(-scroller.currX.toDouble(), -scroller.currY.toDouble())
+        // A fling that runs into an edge glows there.
+        val velocity = scroller.currVelocity.roundToInt()
+        if (v.overflowsHorizontally && oldX != v.scrollX) {
+            if (v.scrollX <= 0.0 && oldX > 0.0) edgeLeft.onAbsorb(velocity)
+            if (v.scrollX >= v.maxScrollX && oldX < v.maxScrollX) edgeRight.onAbsorb(velocity)
+        }
+        if (v.overflowsVertically && oldY != v.scrollY) {
+            if (v.scrollY <= 0.0 && oldY > 0.0) edgeTop.onAbsorb(velocity)
+            if (v.scrollY >= v.maxScrollY && oldY < v.maxScrollY) edgeBottom.onAbsorb(velocity)
+        }
+        if (scroller.isFinished) accessibility.invalidateRoot()
+        postInvalidateOnAnimation()
+    }
+
+    /** Stops a fling or a zoom animation where it is. */
+    private fun stopMotion() {
+        if (!scroller.isFinished) scroller.abortAnimation()
+        zoomAnimator?.cancel()
+        zoomAnimator = null
+    }
+
+    /** Zooms to [target] about content-box pixel ([focusX], [focusY]), animated. False when already there. */
+    private fun animateZoomTo(target: Double, focusX: Double, focusY: Double): Boolean {
+        val v = syncViewport() ?: return false
+        stopMotion()
+        val start = v.zoom
+        val end = target.coerceIn(v.minZoom, v.maxZoom)
+        if (abs(end - start) < 1e-9) return false
+        val animator = ValueAnimator.ofFloat(0f, 1f)
+        animator.duration = ZOOM_ANIMATION_MS
+        animator.interpolator = DecelerateInterpolator()
+        animator.addUpdateListener {
+            viewport.zoomTo(start + (end - start) * it.animatedFraction, focusX, focusY)
+            invalidate()
+        }
+        animator.addListener(object : AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: Animator) {
+                accessibility.invalidateRoot()
+            }
+        })
+        zoomAnimator = animator
+        animator.start()
+        return true
+    }
+
+    /** One accessibility zoom step about the centre of the view. */
+    private fun zoomStep(factor: Double): Boolean {
+        val v = syncViewport() ?: return false
+        if (!zoom.gestures) return false
+        return animateZoomTo(v.zoom * factor, contentWidth() / 2.0, contentHeight() / 2.0)
+    }
+
+    private fun updateZoomActions() {
+        if (zoomInActionId != NO_ID) ViewCompat.removeAccessibilityAction(this, zoomInActionId)
+        if (zoomOutActionId != NO_ID) ViewCompat.removeAccessibilityAction(this, zoomOutActionId)
+        zoomInActionId = NO_ID
+        zoomOutActionId = NO_ID
+        if (!zoom.gestures) return
+        zoomInActionId = ViewCompat.addAccessibilityAction(this, ZOOM_IN_LABEL) { _, _ -> zoomStep(ZOOM_STEP) }
+        zoomOutActionId = ViewCompat.addAccessibilityAction(this, ZOOM_OUT_LABEL) { _, _ -> zoomStep(1.0 / ZOOM_STEP) }
+    }
+
+    override fun canScrollHorizontally(direction: Int): Boolean =
+        zoom.gestures && syncViewport()?.canPanHorizontally(direction) == true
+
+    override fun canScrollVertically(direction: Int): Boolean =
+        zoom.gestures && syncViewport()?.canPanVertically(direction) == true
+
+    override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean {
+        if (scrollForAccessibility(action)) return true
+        return super.performAccessibilityAction(action, arguments)
+    }
+
+    /** Scroll actions page the diagram by most of the view. */
+    private fun scrollForAccessibility(action: Int): Boolean {
+        val v = syncViewport() ?: return false
+        if (!zoom.gestures) return false
+        val pageX = contentWidth() * PAGE_FRACTION
+        val pageY = contentHeight() * PAGE_FRACTION
+        val forward = AccessibilityNodeInfoCompat.ACTION_SCROLL_FORWARD
+        val backward = AccessibilityNodeInfoCompat.ACTION_SCROLL_BACKWARD
+        val (dx, dy) = when (action) {
+            forward -> if (v.canPanHorizontally(1)) -pageX to 0.0 else 0.0 to -pageY
+            backward -> if (v.canPanHorizontally(-1)) pageX to 0.0 else 0.0 to pageY
+            AccessibilityActionCompat.ACTION_SCROLL_RIGHT.id -> -pageX to 0.0
+            AccessibilityActionCompat.ACTION_SCROLL_LEFT.id -> pageX to 0.0
+            AccessibilityActionCompat.ACTION_SCROLL_DOWN.id -> 0.0 to -pageY
+            AccessibilityActionCompat.ACTION_SCROLL_UP.id -> 0.0 to pageY
+            else -> return false
+        }
+        stopMotion()
+        val used = v.panBy(dx, dy)
+        if (used[0] == 0.0 && used[1] == 0.0) return false
+        invalidate()
+        accessibility.invalidateRoot()
+        sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_SCROLLED)
+        return true
+    }
+
+    private inner class Gestures : GestureDetector.SimpleOnGestureListener(), ScaleGestureDetector.OnScaleGestureListener {
+        override fun onDown(e: MotionEvent): Boolean = true
+
+        override fun onSingleTapUp(e: MotionEvent): Boolean {
+            // With gestures off there is no double tap to wait for.
+            if (!zoom.gestures) tapAt(e.x, e.y)
+            return true
+        }
+
+        override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+            if (zoom.gestures) tapAt(e.x, e.y)
+            return true
+        }
+
+        override fun onDoubleTap(e: MotionEvent): Boolean {
+            // The second finger down: a double tap, or a double-tap-and-drag zoom. Keep it from the list.
+            inDoubleTap = true
+            parent?.requestDisallowInterceptTouchEvent(true)
+            return true
+        }
+
+        override fun onDoubleTapEvent(e: MotionEvent): Boolean {
+            if (e.actionMasked == MotionEvent.ACTION_UP && !scaledThisGesture && zoom.gestures) {
+                val v = syncViewport() ?: return true
+                animateZoomTo(v.doubleTapZoom(), (e.x - paddingLeft).toDouble(), (e.y - paddingTop).toDouble())
+            }
+            return true
+        }
+
+        override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
+            if (!zoom.gestures || diagram == null) return false
+            scaledThisGesture = true
+            stopMotion()
+            parent?.requestDisallowInterceptTouchEvent(true)
+            lastFocusX = detector.focusX
+            lastFocusY = detector.focusY
+            return true
+        }
+
+        override fun onScale(detector: ScaleGestureDetector): Boolean {
+            val v = syncViewport() ?: return false
+            // Two fingers moving together pan; spreading them zooms about the point between them.
+            v.panBy((detector.focusX - lastFocusX).toDouble(), (detector.focusY - lastFocusY).toDouble())
+            v.zoomBy(detector.scaleFactor.toDouble(), (detector.focusX - paddingLeft).toDouble(), (detector.focusY - paddingTop).toDouble())
+            lastFocusX = detector.focusX
+            lastFocusY = detector.focusY
+            invalidate()
+            return true
+        }
+
+        override fun onScaleEnd(detector: ScaleGestureDetector) {
+            accessibility.invalidateRoot()
+        }
+    }
+
+    private fun tapAt(x: Float, y: Float) {
+        if (tapSuppressed) return
+        val d = diagram ?: return
+        val element = elementAt(d, x, y, tapToleranceDp) ?: return
+        fireTap(element)
+        performClick()
     }
 
     override fun performClick(): Boolean = super.performClick()
 
-    /** The element under view pixel ([x], [y]), with [toleranceDp] of slack on screen. */
+    /** The element under view pixel ([x], [y]), with [toleranceDp] of slack on screen; none in the padding. */
     private fun elementAt(d: MermaidDiagram, x: Float, y: Float, toleranceDp: Float): MermaidElement? {
+        if (x < paddingLeft || y < paddingTop || x > width - paddingRight || y > height - paddingBottom) return null
         val fit = diagramFit() ?: return null
-        val dx = fit.toDiagramX(x - paddingLeft)
-        val dy = fit.toDiagramY(y - paddingTop)
-        // Screen dp to diagram points: divide by the fit zoom.
-        val tolerance = if (fit.zoom > 0f) toleranceDp / fit.zoom else toleranceDp
-        return d.hitTest(dx, dy, tolerance.toDouble())
+        return fit.hitTest(d, x - paddingLeft, y - paddingTop, toleranceDp)
     }
 
     private fun fireTap(element: MermaidElement) {
@@ -373,6 +778,17 @@ public class MermaidView @JvmOverloads constructor(
         accessibility.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
     }
 
+    /** Pans so element [id] is on screen; for accessibility and keyboard focus. */
+    private fun reveal(id: Int) {
+        val element = diagram?.elements?.getOrNull(id) ?: return
+        val v = syncViewport() ?: return
+        if (!zoom.gestures) return
+        if (v.reveal(element.left, element.top, element.width, element.height)) {
+            invalidate()
+            accessibility.invalidateVirtualView(id)
+        }
+    }
+
     /** One virtual view per element of the scene's table, in reading order. */
     private inner class AccessibilityHelper : ExploreByTouchHelper(this@MermaidView) {
         override fun getVirtualViewAt(x: Float, y: Float): Int {
@@ -384,6 +800,18 @@ public class MermaidView @JvmOverloads constructor(
         override fun getVisibleVirtualViews(virtualViewIds: MutableList<Int>) {
             val d = diagram ?: return
             for (i in d.elements.indices) virtualViewIds.add(i)
+        }
+
+        override fun onPopulateNodeForHost(node: AccessibilityNodeInfoCompat) {
+            val v = syncViewport() ?: return
+            if (!zoom.gestures) return
+            node.isScrollable = v.overflowsHorizontally || v.overflowsVertically
+            if (v.canPanHorizontally(-1) || v.canPanVertically(-1)) node.addAction(AccessibilityActionCompat.ACTION_SCROLL_BACKWARD)
+            if (v.canPanHorizontally(1) || v.canPanVertically(1)) node.addAction(AccessibilityActionCompat.ACTION_SCROLL_FORWARD)
+            if (v.canPanHorizontally(-1)) node.addAction(AccessibilityActionCompat.ACTION_SCROLL_LEFT)
+            if (v.canPanHorizontally(1)) node.addAction(AccessibilityActionCompat.ACTION_SCROLL_RIGHT)
+            if (v.canPanVertically(-1)) node.addAction(AccessibilityActionCompat.ACTION_SCROLL_UP)
+            if (v.canPanVertically(1)) node.addAction(AccessibilityActionCompat.ACTION_SCROLL_DOWN)
         }
 
         override fun onPopulateNodeForVirtualView(virtualViewId: Int, node: AccessibilityNodeInfoCompat) {
@@ -405,41 +833,50 @@ public class MermaidView @JvmOverloads constructor(
             node.setBoundsInParent(boundsOf(element))
         }
 
+        override fun onPopulateEventForVirtualView(virtualViewId: Int, event: AccessibilityEvent) {
+            // Screen-reader focus on an element panned out of view brings it in.
+            if (event.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) post { reveal(virtualViewId) }
+        }
+
+        override fun onVirtualViewKeyboardFocusChanged(virtualViewId: Int, hasFocus: Boolean) {
+            if (hasFocus) reveal(virtualViewId)
+        }
+
         override fun onPerformActionForVirtualView(virtualViewId: Int, action: Int, arguments: Bundle?): Boolean {
             if (action != AccessibilityNodeInfoCompat.ACTION_CLICK) return false
             val element = diagram?.elements?.getOrNull(virtualViewId) ?: return false
             fireTap(element)
-            sendEventForVirtualView(virtualViewId, android.view.accessibility.AccessibilityEvent.TYPE_VIEW_CLICKED)
+            sendEventForVirtualView(virtualViewId, AccessibilityEvent.TYPE_VIEW_CLICKED)
             return true
         }
 
+        /**
+         * The element's box in the view under the current zoom and pan. One panned out of the view
+         * keeps a sliver at the nearest edge, so swiping through the elements still reaches it (and
+         * focusing it pans it in).
+         */
         private fun boundsOf(element: MermaidElement): Rect {
             val fit = diagramFit() ?: return Rect(0, 0, 1, 1)
-            // Straight edges have no height or width; give every element a findable size.
-            val min = MIN_A11Y_SIZE_DP / (if (fit.zoom > 0f) fit.zoom else 1f)
-            var left = element.left
-            var top = element.top
-            var w = element.width
-            var h = element.height
-            if (w < min) {
-                left -= (min - w) / 2.0
-                w = min.toDouble()
-            }
-            if (h < min) {
-                top -= (min - h) / 2.0
-                h = min.toDouble()
-            }
-            return Rect(
-                (fit.toViewX(left) + paddingLeft).toInt(),
-                (fit.toViewY(top) + paddingTop).toInt(),
-                (fit.toViewX(left + w) + paddingLeft).toInt(),
-                (fit.toViewY(top + h) + paddingTop).toInt(),
-            )
+            val b = fit.viewBounds(element, MIN_A11Y_SIZE_DP)
+            val left = paddingLeft
+            val top = paddingTop
+            val right = width - paddingRight
+            val bottom = height - paddingBottom
+            val r = Rect((b[0] + left).toInt(), (b[1] + top).toInt(), (b[2] + left).toInt(), (b[3] + top).toInt())
+            if (right <= left || bottom <= top || Rect.intersects(r, Rect(left, top, right, bottom))) return r
+            val x0 = r.left.coerceIn(left, right - 1)
+            val y0 = r.top.coerceIn(top, bottom - 1)
+            return Rect(x0, y0, (r.right.coerceIn(left, right - 1)).coerceAtLeast(x0 + 1), (r.bottom.coerceIn(top, bottom - 1)).coerceAtLeast(y0 + 1))
         }
     }
 
     private companion object {
         const val ERROR_HEIGHT_DP = 64.0
         const val MIN_A11Y_SIZE_DP = 12f
+        const val ZOOM_ANIMATION_MS = 250L
+        const val ZOOM_STEP = 1.5
+        const val PAGE_FRACTION = 0.8
+        const val ZOOM_IN_LABEL = "Zoom in"
+        const val ZOOM_OUT_LABEL = "Zoom out"
     }
 }

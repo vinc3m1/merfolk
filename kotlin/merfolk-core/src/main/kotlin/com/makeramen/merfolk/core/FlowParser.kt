@@ -30,7 +30,15 @@ internal class FlowParser(
     private val control: Control = Control(),
 ) {
     /** A node as one statement mentions it. Offsets are in the cleaned text. */
-    private class VertexRef(val id: String, val label: String?, val shape: NodeShape?, val start: Int, val end: Int)
+    private class VertexRef(
+        val id: String,
+        val label: String?,
+        val shape: NodeShape?,
+        val start: Int,
+        val end: Int,
+        /** What shape data after the node sets (`A@{ … }`), or null without any. */
+        val data: ShapeFields? = null,
+    )
 
     /**
      * A link. An inline label (`-- text -->`) is kept as its range, [labelStart] to [labelEnd], and cleaned
@@ -61,7 +69,24 @@ internal class FlowParser(
     /** Edge data (`e1@{ … }`) for edge [edge], to apply when its statement is. */
     private class PendingEdgeData(val edge: Int, val data: EdgeData.Parsed)
 
-    private class NodeEntry(val id: String, var label: String, var shape: NodeShape, var start: Int, var end: Int)
+    private class NodeEntry(val id: String, var label: String, var shape: NodeShape, var start: Int, var end: Int) {
+        // Set by shape data (FlowDB.addVertex keeps each until a later block replaces it).
+        var markdown = false
+        var icon: String? = null
+        var image: String? = null
+        var form: String? = null
+        var pos: String? = null
+        var constraint: String? = null
+        var assetWidth: Double? = null
+        var assetHeight: Double? = null
+
+        fun asset(): NodeAsset? {
+            if (icon == null && image == null && form == null && pos == null && constraint == null && assetWidth == null && assetHeight == null) {
+                return null
+            }
+            return NodeAsset(icon, image, form, pos, constraint, assetWidth, assetHeight)
+        }
+    }
 
     /** Mermaid's destructured link: type such as `arrow_point`, stroke such as `normal`. */
     private class MermaidLink(var type: String, var stroke: String, var length: Int)
@@ -234,7 +259,12 @@ internal class FlowParser(
         for (e in nodes) {
             if (clusterIndex.containsKey(e.id)) continue
             val o = owner[e.id]
-            list.add(FlowNode(e.id, "node:" + e.id, e.label, e.shape, range(e.start, e.end), if (o == null) null else clusters[o].id))
+            list.add(
+                FlowNode(
+                    e.id, "node:" + e.id, e.label, e.shape, range(e.start, e.end), if (o == null) null else clusters[o].id,
+                    e.markdown, e.asset(),
+                ),
+            )
         }
         val clusterList = ArrayList<FlowCluster>(clusters.size)
         for (i in clusters.indices) {
@@ -395,7 +425,8 @@ internal class FlowParser(
             LexState.STRING -> "A string (\") is not closed"
             LexState.EDGE_TEXT, LexState.THICK_EDGE_TEXT, LexState.DOTTED_EDGE_TEXT -> "An edge label is not closed with a link such as '-->'"
             LexState.MD_STRING -> "A markdown string is not closed"
-            LexState.SHAPE_DATA, LexState.SHAPE_DATA_STR -> "Data '@{' is not closed with '}'"
+            LexState.SHAPE_DATA -> "Shape data is not closed with '}'"
+            LexState.SHAPE_DATA_STR -> "A string (\") in shape data is not closed"
             else -> "A label is not closed"
         }
         return fail(DiagnosticCode.UNTERMINATED, "$what before the end of the input", openStart, text.length)
@@ -665,7 +696,7 @@ internal class FlowParser(
      */
     private fun parseVertexStatement(): Boolean {
         if (!parseNodeGroup(true)) return false
-        if (refs.size == 1 && !spaceAfterGroup && peek().type == Tok.SHAPE_DATA) return parseEdgeData(refs[0])
+        if (pendingEdgeData != null) return true
         while (true) {
             val t = peek()
             if (isSeparator(t.type)) return true
@@ -682,14 +713,14 @@ internal class FlowParser(
     // ---- Node lists ----
 
     /**
-     * Mermaid's `node`: `vertex (spaces '&' spaces vertex)*`, added to [refs] as one group. Spaces after
-     * the last vertex are taken too, and [spaceAfterGroup] says so. [first] is true for the statement's
-     * first group.
+     * Mermaid's `node`: `vertex (spaces '&' spaces vertex)*`, added to [refs] as one group, each vertex
+     * with the shape data after it, if any. Spaces after the last vertex are taken too, and
+     * [spaceAfterGroup] says so. [first] is true for the statement's first group.
      */
     private fun parseNodeGroup(first: Boolean): Boolean {
         groupStarts.add(refs.size)
         spaceAfterGroup = false
-        refs.add(parseVertex(first) ?: return false)
+        refs.add(parseNode(first) ?: return false)
         while (peek().type == Tok.SPACE) {
             consume()
             if (peek().type != Tok.AMP) {
@@ -700,38 +731,41 @@ internal class FlowParser(
             val space = peek()
             if (space.type != Tok.SPACE) return failUnexpected(space, "a space after '&' in a node list")
             consume()
-            refs.add(parseVertex(false) ?: return false)
+            refs.add(parseNode(false) ?: return false)
         }
         return true
+    }
+
+    /**
+     * A node and the shape data after it, if any (flow.jison's `node shapeData`). [first] is true for the
+     * statement's first vertex.
+     */
+    private fun parseNode(first: Boolean): VertexRef? {
+        val ref = parseVertex(first) ?: return null
+        if (peek().type != Tok.SHAPE_DATA) return ref
+        return parseShapeData(ref, first)
     }
 
     private fun failAfterVertex(t: Token): Boolean = when (t.type) {
         Tok.AMP -> failToken(DiagnosticCode.UNEXPECTED_TOKEN, "Expected a space before '&' in a node list", t)
         Tok.STYLE_SEPARATOR -> failToken(DiagnosticCode.UNSUPPORTED_SYNTAX, "Classes with ':::' are not supported yet", t)
-        Tok.SHAPE_DATA -> failToken(DiagnosticCode.UNSUPPORTED_SYNTAX, "Shape data '@{ }' is not supported yet", t)
+        Tok.SHAPE_DATA -> failToken(DiagnosticCode.UNEXPECTED_TOKEN, "Shape data '@{ }' must follow a node directly", t)
         else -> failUnexpected(t, "a link, ';' or a line break")
     }
 
     // ---- Edge data ----
 
     /**
-     * `id@{ … }` on a line of its own, the vertex [v] followed by shape data. When the id is an edge's
-     * (Mermaid's `L_A_B_0`, or one the source gave), Mermaid's addVertex makes no node and gives the
-     * edge the data's `animate`, `animation` and `curve` (see [EdgeData]). Otherwise it is a node's
-     * shape data, which is not supported yet.
+     * Shape data on an edge's id (Mermaid's `L_A_B_0`, or one the source gave), [v]'s: Mermaid's addVertex
+     * loads the YAML, then makes no node and gives the edge the data's `animate`, `animation` and `curve`
+     * (see [EdgeData]). merfolk supports it as a statement of its own, `id@{ … }`: the statement's [first]
+     * vertex, then a separator. [metadata] is the joined text; [start] to [end] is `@{` to the last `}`.
      */
-    private fun parseEdgeData(v: VertexRef): Boolean {
-        val open = peek()
-        val edge = edgeIds[v.id]
-        if (edge == null || clusterIndex.containsKey(v.id)) return failAfterVertex(open)
-        consume()
-        var last = open
-        while (peek().type == Tok.SHAPE_DATA) last = consume()
-        val after = peek()
-        if (after.type == Tok.ERROR) return failUnrecognized(after)
-        if (after.type == Tok.EOF && lexer.state() != LexState.INITIAL) return failUnterminated(open.start)
-        val close = last.end + 1
-        if (after.type == Tok.SPACE) consume()
+    private fun parseEdgeData(v: VertexRef, edge: Int, metadata: String, start: Int, end: Int, first: Boolean): Boolean {
+        val invalid = ShapeDataYaml.load(metadata).invalid
+        if (invalid != null) return fail(DiagnosticCode.INVALID_SHAPE_DATA, "Mermaid cannot read this edge data: $invalid", start, end)
+        if (!first) return fail(DiagnosticCode.UNSUPPORTED_EDGE, danglingMessage(v.id), v.start, v.end)
+        if (peek().type == Tok.SPACE) consume()
         val sep = peek()
         if (!isSeparator(sep.type)) {
             if (sep.type == Tok.LINK || sep.type == Tok.START_LINK || sep.type == Tok.LINK_ID || sep.type == Tok.AMP) {
@@ -739,53 +773,16 @@ internal class FlowParser(
             }
             return failUnexpected(sep, "a line break or ';' after the edge data")
         }
-        val data = EdgeData.parse(edgeDataText(open.start, close))
+        val data = EdgeData.parse(metadata)
         val duplicate = data.duplicate
         if (duplicate != null) {
-            return fail(DiagnosticCode.UNEXPECTED_TOKEN, "The edge data gives '${quote(duplicate)}' twice", open.start, close)
+            return fail(DiagnosticCode.INVALID_SHAPE_DATA, "The edge data gives '${quote(duplicate)}' twice", start, end)
         }
         if (data.unsupported) {
-            return fail(DiagnosticCode.UNSUPPORTED_SYNTAX, "This edge data is not supported yet; write entries such as 'animate: true'", open.start, close)
+            return fail(DiagnosticCode.UNSUPPORTED_SYNTAX, "This edge data is not supported yet; write entries such as 'animate: true'", start, end)
         }
         pendingEdgeData = PendingEdgeData(edge, data)
         return true
-    }
-
-    /**
-     * The text Mermaid's grammar joins from the shape data tokens in [start] to [end]: each `@{` and `}`
-     * left out, and inside quotes each line break with the white space after it turned into `<br/>`.
-     */
-    private fun edgeDataText(start: Int, end: Int): String {
-        val out = StringBuilder()
-        var i = start
-        var open = true
-        var inString = false
-        while (i < end) {
-            val c = text[i]
-            if (open) {
-                i += 2
-                open = false
-            } else if (inString) {
-                if (c == '\n') {
-                    out.append("<br/>")
-                    i++
-                    while (i < end && CharClasses.isJsSpace(text[i])) i++
-                } else {
-                    if (c == '"') inString = false
-                    out.append(c)
-                    i++
-                }
-            } else {
-                if (c == '}') {
-                    open = true
-                } else {
-                    if (c == '"') inString = true
-                    out.append(c)
-                }
-                i++
-            }
-        }
-        return out.toString()
     }
 
     private fun danglingMessage(id: String): String =
@@ -868,42 +865,173 @@ internal class FlowParser(
             Tok.DIAMOND_START -> {
                 consume()
                 if (peek().type == Tok.DIAMOND_START) {
-                    fail(DiagnosticCode.UNSUPPORTED_SHAPE, "Hexagon nodes {{ }} are not supported yet", open.start, peek().end)
+                    // `{{text}}`: a hexagon.
+                    consume()
+                    label = parseLabel() ?: return null
+                    expect(Tok.DIAMOND_STOP, open, "'}'") ?: return null
+                    end = expect(Tok.DIAMOND_STOP, open, "'}'") ?: return null
+                    shape = NodeShape.HEXAGON
+                } else {
+                    label = parseLabel() ?: return null
+                    end = expect(Tok.DIAMOND_STOP, open, "'}'") ?: return null
+                    shape = NodeShape.DIAMOND
+                }
+            }
+            Tok.SUBROUTINESTART, Tok.CYLINDERSTART, Tok.DOUBLECIRCLESTART, Tok.ELLIPSE_START, Tok.TAGEND,
+            Tok.TRAPSTART, Tok.INVTRAPSTART, Tok.VERTEX_WITH_PROPS_START,
+            -> return parseBracketShape(id, start, open)
+            else -> return VertexRef(id, null, null, start, end)
+        }
+        return VertexRef(id, label, shape, start, end)
+    }
+
+    /**
+     * The bracket shapes after the first five (flow.jison's `vertex` rules): `[[ ]]`, `[( )]`,
+     * `((( )))`, `(- -)`, `> ]`, the four of `[/`, `[\` with `/]`, `\]`, and `[|field:value|text]`.
+     * The current token is the opening one.
+     */
+    private fun parseBracketShape(id: String, start: Int, open: Token): VertexRef? {
+        consume()
+        val shape: NodeShape
+        val label: String
+        val end: Int
+        when (open.type) {
+            Tok.SUBROUTINESTART -> {
+                label = parseLabel() ?: return null
+                end = expect(Tok.SUBROUTINEEND, open, "']]'") ?: return null
+                shape = NodeShape.SUBROUTINE
+            }
+            Tok.CYLINDERSTART -> {
+                label = parseLabel() ?: return null
+                end = expect(Tok.CYLINDEREND, open, "')]'") ?: return null
+                shape = NodeShape.CYLINDER
+            }
+            Tok.DOUBLECIRCLESTART -> {
+                label = parseLabel() ?: return null
+                end = expect(Tok.DOUBLECIRCLEEND, open, "')))'") ?: return null
+                shape = NodeShape.DOUBLE_CIRCLE
+            }
+            Tok.ELLIPSE_START -> {
+                label = parseLabel() ?: return null
+                end = expect(Tok.ELLIPSE_END, open, "'-)'") ?: return null
+                shape = NodeShape.ELLIPSE
+            }
+            Tok.TAGEND -> {
+                label = parseLabel() ?: return null
+                end = expect(Tok.SQE, open, "']'") ?: return null
+                shape = NodeShape.ODD
+            }
+            Tok.TRAPSTART, Tok.INVTRAPSTART -> {
+                label = parseLabel() ?: return null
+                val close = peek()
+                if (close.type != Tok.TRAPEND && close.type != Tok.INVTRAPEND) {
+                    if (close.type == Tok.EOF) failUnterminated(open.start) else failUnexpected(close, "'/]' or '\\]'")
                     return null
                 }
-                label = parseLabel() ?: return null
-                end = expect(Tok.DIAMOND_STOP, open, "'}'") ?: return null
-                shape = NodeShape.DIAMOND
+                end = consume().end
+                // `[/ /]` leans right, `[\ \]` left; `[/ \]` is wider at the bottom, `[\ /]` at the top.
+                shape = if (open.type == Tok.TRAPSTART) {
+                    if (close.type == Tok.INVTRAPEND) NodeShape.LEAN_RIGHT else NodeShape.TRAPEZOID
+                } else {
+                    if (close.type == Tok.TRAPEND) NodeShape.LEAN_LEFT else NodeShape.INV_TRAPEZOID
+                }
             }
             else -> {
-                val unsupported = unsupportedShape(open.type)
-                if (unsupported != null) {
-                    failToken(DiagnosticCode.UNSUPPORTED_SHAPE, "$unsupported not supported yet", open)
-                    return null
-                }
-                return VertexRef(id, null, null, start, end)
+                // `[|field:value|text]`: Mermaid keeps the field as a property (`borders`), which
+                // merfolk does not draw; the node is a rectangle.
+                expect(Tok.NODE_STRING, open, "a property name") ?: return null
+                expect(Tok.COLON, open, "':'") ?: return null
+                expect(Tok.NODE_STRING, open, "a property value") ?: return null
+                expect(Tok.PIPE, open, "'|'") ?: return null
+                label = parseLabel() ?: return null
+                end = expect(Tok.SQE, open, "']'") ?: return null
+                shape = NodeShape.RECTANGLE
             }
         }
         return VertexRef(id, label, shape, start, end)
     }
 
-    private fun unsupportedShape(type: Tok): String? = when (type) {
-        Tok.DOUBLECIRCLESTART -> "Double circle nodes ((( ))) are"
-        Tok.ELLIPSE_START -> "Ellipse nodes (- -) are"
-        Tok.SUBROUTINESTART -> "Subroutine nodes [[ ]] are"
-        Tok.VERTEX_WITH_PROPS_START -> "Nodes with properties [| ] are"
-        Tok.CYLINDERSTART -> "Cylinder nodes [( )] are"
-        Tok.TAGEND -> "Asymmetric nodes > ] are"
-        Tok.TRAPSTART, Tok.INVTRAPSTART -> "Trapezoid and parallelogram nodes are"
-        else -> null
+    /**
+     * Shape data after a node, `@{ … }`: one block, or several back to back, which Mermaid joins
+     * (its `shapeData` rule). Read at once, so an error in it is reported before anything after it,
+     * as Mermaid's `addVertex` throws as soon as the rule is reduced. Returns [ref] with the data, or
+     * null on failure. The current token is SHAPE_DATA. [first] is true for the statement's first vertex.
+     * Data on a subgraph's id goes to the subgraph, and on an edge's id to the edge ([parseEdgeData]),
+     * in FlowDB.addVertex's order.
+     */
+    private fun parseShapeData(ref: VertexRef, first: Boolean): VertexRef? {
+        val open = peek()
+        val metadata = StringBuilder()
+        var end = open.end
+        var inString = false
+        while (peek().type == Tok.SHAPE_DATA) {
+            // `@{` itself adds nothing (jison's yytext is "").
+            consume()
+            while (true) {
+                val t = peek()
+                if (t.type == Tok.SHAPE_DATA_TEXT) {
+                    consume()
+                    if (t.end == t.start + 1 && text[t.start] == '"') {
+                        metadata.append('"')
+                        inString = !inString
+                    } else if (inString) {
+                        appendStringContent(metadata, t.start, t.end)
+                    } else {
+                        metadata.append(text, t.start, t.end)
+                    }
+                    continue
+                }
+                if (t.type == Tok.SHAPE_DATA_END) {
+                    end = consume().end
+                    break
+                }
+                if (t.type == Tok.EOF) {
+                    failUnterminated(open.start)
+                } else {
+                    failUnexpected(t, "'}'")
+                }
+                return null
+            }
+        }
+        val forCluster = clusterIndex.containsKey(ref.id)
+        val edge = if (forCluster) null else edgeIds[ref.id]
+        if (edge != null) return if (parseEdgeData(ref, edge, metadata.toString(), open.start, end, first)) ref else null
+        val outcome = ShapeData.read(metadata.toString(), forCluster)
+        val code = outcome.code
+        if (code != null) {
+            fail(code, outcome.message ?: "", open.start, end)
+            return null
+        }
+        return VertexRef(ref.id, ref.label, ref.shape, ref.start, end, outcome.fields)
     }
 
-    /** Label text: one TEXT or one STR token. */
+    /** A `"…"` string's text inside shape data: each line break and the white space after it become `<br/>` (flow.jison). */
+    private fun appendStringContent(out: StringBuilder, start: Int, end: Int) {
+        var i = start
+        while (i < end) {
+            val c = text[i]
+            if (c == '\n') {
+                i++
+                while (i < end && CharClasses.isJsSpace(text[i])) i++
+                out.append("<br/>")
+                continue
+            }
+            out.append(c)
+            i++
+        }
+    }
+
+    /** Label text: TEXT tokens (the trapezoid and ellipse states give several) or one STR token. */
     private fun parseLabel(): String? {
         val t = peek()
-        if (t.type == Tok.TEXT || t.type == Tok.STR) {
+        if (t.type == Tok.STR) {
             consume()
             return cleanLabel(slice(t.start, t.end))
+        }
+        if (t.type == Tok.TEXT) {
+            var end = consume().end
+            while (peek().type == Tok.TEXT) end = consume().end
+            return cleanLabel(slice(t.start, end))
         }
         failUnexpected(t, "label text")
         return null
@@ -1125,6 +1253,32 @@ internal class FlowParser(
 
     // ---- Applying a statement ----
 
+    /** Shape data on a node, in FlowDB.addVertex's order: shape, label, icon, form, pos, image, constraint, size. */
+    private fun applyShapeData(entry: NodeEntry, data: ShapeFields) {
+        val shape = data.shape
+        if (shape != null) entry.shape = shape
+        val label = data.label
+        if (label != null) {
+            entry.label = breakLines(label)
+            entry.markdown = data.markdown
+        }
+        val icon = data.icon
+        if (icon != null) {
+            entry.icon = icon
+            if (data.labelBlank && entry.label == entry.id) entry.label = ""
+        }
+        if (data.form != null) entry.form = data.form
+        if (data.pos != null) entry.pos = data.pos
+        val image = data.image
+        if (image != null) {
+            entry.image = image
+            if (data.labelBlank && entry.label == entry.id) entry.label = ""
+        }
+        if (data.constraint != null) entry.constraint = data.constraint
+        if (data.width != null) entry.assetWidth = data.width
+        if (data.height != null) entry.assetHeight = data.height
+    }
+
     private fun commit(sep: Token) {
         val data = pendingEdgeData
         if (data != null) {
@@ -1160,13 +1314,25 @@ internal class FlowParser(
             val index = nodeIndex[r.id]
             val label = r.label
             val shape = r.shape
+            val entry: NodeEntry
             if (index == null) {
                 nodeIndex[r.id] = nodes.size
-                nodes.add(NodeEntry(r.id, label ?: r.id, shape ?: NodeShape.RECTANGLE, r.start, r.end))
-            } else if (label != null && shape != null) {
-                val entry = nodes[index]
-                entry.label = label
-                entry.shape = shape
+                entry = NodeEntry(r.id, label ?: r.id, shape ?: NodeShape.RECTANGLE, r.start, r.end)
+                nodes.add(entry)
+            } else {
+                entry = nodes[index]
+                if (label != null && shape != null) {
+                    entry.label = label
+                    entry.shape = shape
+                    entry.start = r.start
+                    entry.end = r.end
+                }
+            }
+            // A bracket label is text or a string, never Markdown (FlowDB.addVertex's labelType).
+            if (label != null) entry.markdown = false
+            val data = r.data
+            if (data != null) {
+                applyShapeData(entry, data)
                 entry.start = r.start
                 entry.end = r.end
             }
@@ -1547,8 +1713,10 @@ internal class FlowParser(
         }
 
         /** Trims as Mermaid does, then turns `<br>`, `<br/>` and `<br />` (any case) into `\n`. */
-        fun cleanLabel(raw: String): String {
-            val s = jsTrim(raw)
+        fun cleanLabel(raw: String): String = breakLines(jsTrim(raw))
+
+        /** Turns `<br>`, `<br/>` and `<br />` (any case) into `\n`. */
+        fun breakLines(s: String): String {
             if (s.indexOf('<') < 0) return s
             val out = StringBuilder(s.length)
             var i = 0

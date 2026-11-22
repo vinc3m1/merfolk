@@ -1,0 +1,84 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected ']]', found ']'",
+      "range": {
+        "end": 20,
+        "endColumn": 8,
+        "endLine": 2,
+        "start": 19,
+        "startColumn": 7,
+        "startLine": 2
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Expected ')]', found ']'",
+      "range": {
+        "end": 28,
+        "endColumn": 8,
+        "endLine": 3,
+        "start": 27,
+        "startColumn": 7,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Expected '}', found text",
+      "range": {
+        "end": 40,
+        "endColumn": 4,
+        "endLine": 5,
+        "start": 39,
+        "startColumn": 3,
+        "startLine": 5
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Expected ')))', found ')'",
+      "range": {
+        "end": 45,
+        "endColumn": 9,
+        "endLine": 5,
+        "start": 44,
+        "startColumn": 8,
+        "startLine": 5
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1005",
+      "message": "A label is not closed before the end of the input",
+      "range": {
+        "end": 64,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 50,
+        "startColumn": 4,
+        "startLine": 6
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected ']]', found ']'",
+      "range": {
+        "end": 20,
+        "endColumn": 8,
+        "endLine": 2,
+        "start": 19,
+        "startColumn": 7,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

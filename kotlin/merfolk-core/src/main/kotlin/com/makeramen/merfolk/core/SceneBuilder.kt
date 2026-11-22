@@ -213,6 +213,22 @@ public object SceneBuilder {
             val y = placed.centerY - placed.height / 2.0
             val ops = ArrayList<DrawOp>(3)
             val hit: HitShape
+            val geometry = input.geometry
+            if (geometry != null) {
+                val hitShape = shapeOps(geometry, input, placed, theme, ops)
+                if (geometry.showLabel && node.label.isNotEmpty()) {
+                    val request = planned.labels.requests[planned.labels.nodeRequest[i]]
+                    ops.add(text(node.label, planned.nodeLabels[i], placed.centerX + geometry.labelX, placed.centerY + geometry.labelY, theme, textColor, request))
+                }
+                nodeOps.add(DrawOp.Group(node.elementId, ops))
+                nodeElements.add(
+                    SceneElement(
+                        node.elementId, ElementKind.NODE, Box(x, y, placed.width, placed.height), hitShape, null,
+                        speakable(node.label), reading[i], parentId(model, node.parent, clusterIndex), node.range,
+                    ),
+                )
+                continue
+            }
             when (node.shape) {
                 NodeShape.DIAMOND -> {
                     val points = diamond(placed.centerX, placed.centerY, placed.width / 2.0, placed.height / 2.0)
@@ -270,6 +286,46 @@ public object SceneBuilder {
         elements.addAll(edgeElements)
         elements.addAll(clusterElements)
         return Scene(layout.width, layout.height, theme.light, theme.dark, ops, elements, planned.report)
+    }
+
+    /**
+     * A shape from [NodeShapes] at its place: the shadows of the parts that cast one (the outline
+     * offset by the theme's shadow offset), then the parts. Returns its hit shape: the outline, or the
+     * exact box, ellipse or diamond its boundary says.
+     */
+    private fun shapeOps(geometry: NodeGeometry, input: LayoutNodeInput, placed: PositionedNode, theme: Theme, ops: MutableList<DrawOp>): HitShape {
+        val g = theme.geometry
+        val cx = placed.centerX
+        val cy = placed.centerY
+        val shadow = ColorRef.Token(Tokens.SHADOW_COLOR)
+        for (part in geometry.parts) {
+            if (!part.paint.shadow) continue
+            ops.add(partOp(part, cx + g.shadowOffsetX, cy + g.shadowOffsetY, shadow, null))
+        }
+        for (part in geometry.parts) {
+            val fill = part.paint.fill?.let { ColorRef.Token(it) }
+            val stroke = part.paint.stroke?.let { Stroke(ColorRef.Token(it), g.strokeWidth, emptyList()) }
+            ops.add(partOp(part, cx, cy, fill, stroke))
+        }
+        val hw = placed.width / 2.0
+        val hh = placed.height / 2.0
+        return when (input.boundary) {
+            Boundary.POLYGON -> {
+                val points = ArrayList<Point>(geometry.outline.size)
+                for (p in geometry.outline) points.add(Point(p.x + cx, p.y + cy))
+                HitShape.Polygon(points)
+            }
+            Boundary.ELLIPSE -> HitShape.Ellipse(cx, cy, hw, hh)
+            Boundary.DIAMOND -> HitShape.Polygon(diamond(cx, cy, hw, hh))
+            Boundary.BOX -> HitShape.RoundedRect(Box(cx - hw, cy - hh, placed.width, placed.height), Outline.clampRadius(input.cornerRadius, hw, hh))
+        }
+    }
+
+    /** One part of a shape, its coordinates relative to ([cx], [cy]). */
+    private fun partOp(part: ShapePart, cx: Double, cy: Double, fill: ColorRef?, stroke: Stroke?): DrawOp = when (part) {
+        is ShapePart.Path -> DrawOp.Path(NodeShapes.shiftCommands(part.commands, cx, cy), fill, stroke)
+        is ShapePart.Ellipse -> DrawOp.Ellipse(part.centerX + cx, part.centerY + cy, part.radiusX, part.radiusY, fill, stroke)
+        is ShapePart.Rect -> DrawOp.Rect(part.x + cx, part.y + cy, part.width, part.height, part.cornerRadius, fill, stroke)
     }
 
     /** A self-loop's path ([loopPath]) on the node or cluster at [end], with [trim] left for its arrowhead. */

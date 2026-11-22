@@ -136,7 +136,9 @@ internal object LayoutFlowchart {
         for (j in 0 until nc) cnodes[clusterAt[j]].span = Double.POSITIVE_INFINITY
         for (i in 0 until nn) {
             val s = shapes[i]
-            cnodes[nodeAt + i].span = span(model.nodes[i].shape, s.width, s.height, flowsSideways(nodeAt + i))
+            val sideways = flowsSideways(nodeAt + i)
+            val g = s.geometry
+            cnodes[nodeAt + i].span = if (g == null) span(model.nodes[i].shape, s.width, s.height, sideways) else if (sideways) g.spanAcross else g.spanDown
         }
 
         val cedges = ArrayList<CEdge>(model.edges.size)
@@ -324,14 +326,15 @@ internal object LayoutFlowchart {
         val shape = shapes[i - nodeAt]
         val hw = shape.width / 2
         val hh = shape.height / 2
+        val polygon = shape.geometry?.outline
         if (side == 0 || side == 2) {
-            val amount = Outline.inset(shape.boundary, shape.cornerRadius, hw, hh, side, route[at] - c.x) + (c.h - shape.height) / 2
+            val amount = Outline.inset(shape.boundary, shape.cornerRadius, hw, hh, side, route[at] - c.x, polygon) + (c.h - shape.height) / 2
             route[at + 1] += if (side == 0) amount else -amount
         } else if (side >= 0) {
-            val amount = Outline.inset(shape.boundary, shape.cornerRadius, hw, hh, side, route[at + 1] - c.y) + (c.w - shape.width) / 2
+            val amount = Outline.inset(shape.boundary, shape.cornerRadius, hw, hh, side, route[at + 1] - c.y, polygon) + (c.w - shape.width) / 2
             route[at] += if (side == 3) amount else -amount
         } else {
-            val p = Outline.clip(shape.boundary, shape.cornerRadius, c.x, c.y, hw, hh, route[toward], route[toward + 1])
+            val p = Outline.clip(shape.boundary, shape.cornerRadius, c.x, c.y, hw, hh, route[toward], route[toward + 1], polygon)
             route[at] = p.x
             route[at + 1] = p.y
         }
@@ -348,6 +351,8 @@ internal object LayoutFlowchart {
             NodeShape.RECTANGLE, NodeShape.ROUND -> side - 2 * CORNER
             NodeShape.STADIUM -> if (sideways) h * 0.6 else w - h
             NodeShape.DIAMOND, NodeShape.CIRCLE -> side * 0.6
+            // The other shapes carry their own spans (NodeGeometry).
+            else -> side - 2 * CORNER
         }
         return if (s > 0.0) s else 0.0
     }

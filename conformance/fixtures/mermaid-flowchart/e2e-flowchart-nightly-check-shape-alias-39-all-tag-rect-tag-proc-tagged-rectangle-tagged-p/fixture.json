@@ -2,14 +2,6 @@
   "description": "Verifies that the `tag-rect`, `tag-proc`, `tagged-rectangle`, and `tagged-process` names all render the same tagged-rectangle process shape.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-shape-data",
-    "swift": "unsupported-shape-data"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/shape-alias/39-all-tag-rect-tag-proc-tagged-rectangle-tagged-process-should-render-same-shape.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

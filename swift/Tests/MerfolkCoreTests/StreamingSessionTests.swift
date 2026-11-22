@@ -204,12 +204,12 @@ struct StreamingSessionTests {
 
     @Test func problemsAreHeldBackUntilFinal() throws {
         let session = StreamingSession()
-        let streaming = try render(session.update("flowchart TD\nA[[sub]] --> B\nC --> D\n", isFinal: false))
+        let streaming = try render(session.update("flowchart TD\nA@{x: [1]} --> B\nC --> D\n", isFinal: false))
         #expect(streaming.diagnostics.isEmpty)
-        #expect(streaming.heldBack.map(\.code) == [.unsupportedShape])
+        #expect(streaming.heldBack.map(\.code) == [.unsupportedSyntax])
         #expect(ids(streaming) == ["node:C", "node:D", "edge:C->D#0"])
-        let final = try render(session.update("flowchart TD\nA[[sub]] --> B\nC --> D\n", isFinal: true))
-        #expect(final.diagnostics.map(\.code) == [.unsupportedShape])
+        let final = try render(session.update("flowchart TD\nA@{x: [1]} --> B\nC --> D\n", isFinal: true))
+        #expect(final.diagnostics.map(\.code) == [.unsupportedSyntax])
         #expect(final.heldBack.isEmpty)
     }
 

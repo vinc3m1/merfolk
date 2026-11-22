@@ -8,7 +8,7 @@ import com.makeramen.merfolk.core.FontRole
 import com.makeramen.merfolk.core.LabelStyles
 import com.makeramen.merfolk.core.Limits
 import com.makeramen.merfolk.core.Merfolk
-import com.makeramen.merfolk.core.NodeShape
+import com.makeramen.merfolk.core.NodeAsset
 import com.makeramen.merfolk.core.ParseMode
 import com.makeramen.merfolk.core.ParseResult
 import com.makeramen.merfolk.core.PlannedLayout
@@ -432,6 +432,19 @@ internal object Fixtures {
         return LabelStyles(lists("nodes"), lists("edges"))
     }
 
+    /** A node's `asset`: the keys shape data set, in a fixed order; sizes as decimals. */
+    fun assetJson(a: NodeAsset): JsonValue {
+        val m = LinkedHashMap<String, JsonValue>()
+        a.icon?.let { m["icon"] = JsonString(it) }
+        a.image?.let { m["image"] = JsonString(it) }
+        a.form?.let { m["form"] = JsonString(it) }
+        a.pos?.let { m["pos"] = JsonString(it) }
+        a.constraint?.let { m["constraint"] = JsonString(it) }
+        a.width?.let { m["width"] = Json.decimal(it) }
+        a.height?.let { m["height"] = Json.decimal(it) }
+        return JsonObject(m)
+    }
+
     fun rangeJson(r: SourceRange): JsonValue = JsonObject(
         mapOf(
             "start" to Json.integer(r.start),
@@ -481,20 +494,16 @@ internal object Fixtures {
             members["direction"] = JsonString(model.direction.name)
             members["nodes"] = JsonArray(
                 model.nodes.map { node ->
-                    val shape = when (node.shape) {
-                        NodeShape.RECTANGLE -> "rectangle"
-                        NodeShape.ROUND -> "round"
-                        NodeShape.STADIUM -> "stadium"
-                        NodeShape.DIAMOND -> "diamond"
-                        NodeShape.CIRCLE -> "circle"
-                    }
                     val n = LinkedHashMap<String, JsonValue>()
                     n["id"] = JsonString(node.id)
                     n["elementId"] = JsonString(node.elementId)
                     n["label"] = JsonString(node.label)
-                    n["shape"] = JsonString(shape)
+                    n["shape"] = JsonString(node.shape.modelName)
                     n["range"] = rangeJson(node.range)
                     if (hasClusters) n["parent"] = node.parent?.let { JsonString(it) } ?: JsonNull
+                    if (node.markdown) n["markdown"] = JsonBool(true)
+                    val asset = node.asset
+                    if (asset != null) n["asset"] = assetJson(asset)
                     JsonObject(n)
                 },
             )

@@ -154,12 +154,12 @@ class FlowParserTest {
 
     @Test
     fun unsupportedSyntaxIsAnErrorInStrictAndAWarningInLenient() {
-        val source = "graph TD\nstyle A fill:#f00\nA --> B\nclassDef c fill:#f00\nC[[sub]]\nD x-- t --> E\nF@{ shape: rect }\nH:::c"
+        val source = "graph TD\nstyle A fill:#f00\nA --> B\nclassDef c fill:#f00\nC@{a: [1]}\nD x-- t --> E\nH:::c"
         val s = strict(source)
         assertEquals(listOf("MF2001"), codes(s))
         assertNull(s.model)
         val l = lenient(source)
-        assertEquals(listOf("MF2001", "MF2001", "MF2002", "MF2003", "MF2004", "MF2004"), codes(l))
+        assertEquals(listOf("MF2001", "MF2001", "MF2004", "MF2003", "MF2004"), codes(l))
         assertTrue(l.diagnostics.all { it.severity == Severity.WARNING })
         assertEquals(listOf("A", "B"), model(l).nodes.map { it.id })
     }
@@ -325,9 +325,12 @@ class FlowParserTest {
         assertTrue(m.edges[0].animate)
         assertEquals("slow", m.edges[0].animation)
         assertEquals("linear", m.edges[1].curve)
-        // Not an edge's id: a node's shape data, which is not supported yet.
-        assertEquals(listOf("MF2004"), codes(strict("graph LR\nA --> B\nB@{ shape: rect }")))
-        assertEquals(listOf("MF1003"), codes(strict("graph LR\nA e1@--> B\ne1@{ a: 1, a: 2 }")))
+        // Not an edge's id: a node's shape data.
+        assertEquals(NodeShape.CIRCLE, model(strict("graph LR\nA --> B\nB@{ shape: circle }")).nodes[1].shape)
+        // The YAML is read as shape data's: a key given twice is rejected as there.
+        assertEquals(listOf("MF1007"), codes(strict("graph LR\nA e1@--> B\ne1@{ a: 1, a: 2 }")))
+        // Edge data on a vertex that is not the statement's first: the edge's id makes no node.
+        assertEquals(listOf("MF2003"), codes(strict("graph LR\nA e1@--> B\nC --> e1@{ animate: true }")))
         assertEquals(listOf("MF1005"), codes(strict("graph LR\nA e1@--> B\ne1@{ a: 1")))
         // Mermaid makes no node for an id an edge has, so an edge to it is not supported.
         assertEquals(listOf("A", "B"), model(strict("graph LR\nA --> B\nL_A_B_0")).nodes.map { it.id })

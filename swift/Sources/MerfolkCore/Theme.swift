@@ -147,6 +147,8 @@ package struct ThemeMetrics: Hashable, Sendable {
     package let diagramPadding: Double
     /// How far the first self-loop on a node reaches out from it; each further one 8 more (Pele's 26).
     package let selfLoopSize: Double
+    /// `flowchart.padding` (15), which most of Mermaid's other shapes pad their labels by (NodeShapes.swift).
+    package let nodePadding: Double
 
     package init(
         fontSize: Double = 14.0,
@@ -166,7 +168,8 @@ package struct ThemeMetrics: Hashable, Sendable {
         portSpacing: Double = 20.0,
         clusterPadding: Double = 20.0,
         diagramPadding: Double = 8.0,
-        selfLoopSize: Double = 26.0
+        selfLoopSize: Double = 26.0,
+        nodePadding: Double = 15.0
     ) {
         self.fontSize = fontSize
         self.nodeLabelMaxWidth = nodeLabelMaxWidth
@@ -186,6 +189,7 @@ package struct ThemeMetrics: Hashable, Sendable {
         self.clusterPadding = clusterPadding
         self.diagramPadding = diagramPadding
         self.selfLoopSize = selfLoopSize
+        self.nodePadding = nodePadding
     }
 }
 

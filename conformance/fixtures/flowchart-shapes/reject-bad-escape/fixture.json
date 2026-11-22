@@ -1,0 +1,10 @@
+{
+  "description": "An unknown escape in a double-quoted string. Mermaid rejects it.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

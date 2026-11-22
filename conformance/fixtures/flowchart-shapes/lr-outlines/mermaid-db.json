@@ -1,0 +1,208 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "LR",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_B_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "L_C_D_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "E",
+      "id": "L_D_E_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "D",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "F",
+      "id": "L_E_F_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "E",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "G",
+      "id": "L_F_G_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "F",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "H",
+      "id": "L_G_H_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "G",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "I",
+      "id": "L_H_I_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "H",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "J",
+      "id": "L_I_J_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "I",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "K",
+      "id": "L_J_K_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "J",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "L",
+      "id": "L_K_L_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "K",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "M",
+      "id": "L_L_M_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "L",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "in",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "B",
+      "label": "hex",
+      "labelType": "markdown",
+      "shape": "hex"
+    },
+    {
+      "id": "C",
+      "label": "lean",
+      "labelType": "markdown",
+      "shape": "lean-r"
+    },
+    {
+      "id": "D",
+      "label": "tri",
+      "labelType": "markdown",
+      "shape": "tri"
+    },
+    {
+      "id": "E",
+      "label": "cloud",
+      "labelType": "markdown",
+      "shape": "cloud"
+    },
+    {
+      "id": "F",
+      "label": "doc",
+      "labelType": "markdown",
+      "shape": "doc"
+    },
+    {
+      "id": "G",
+      "label": "bow",
+      "labelType": "markdown",
+      "shape": "bow-rect"
+    },
+    {
+      "id": "H",
+      "label": "H",
+      "labelType": "text",
+      "shape": "bolt"
+    },
+    {
+      "id": "I",
+      "label": "person",
+      "labelType": "markdown",
+      "shape": "person"
+    },
+    {
+      "id": "J",
+      "label": "J",
+      "labelType": "text",
+      "shape": "fork"
+    },
+    {
+      "id": "K",
+      "label": "K",
+      "labelType": "text",
+      "shape": "hourglass"
+    },
+    {
+      "id": "L",
+      "label": "delay",
+      "labelType": "markdown",
+      "shape": "delay"
+    },
+    {
+      "id": "M",
+      "label": "disk",
+      "labelType": "markdown",
+      "shape": "h-cyl"
+    }
+  ]
+}

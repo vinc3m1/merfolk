@@ -83,6 +83,22 @@ class HitTestTest {
     }
 
     @Test
+    fun everyShapeIsHitAtItsCentre() {
+        // A short label and one 40 lines tall, which once pushed the odd shape's notch past its centre.
+        val tall = (1..40).joinToString("<br>") { "line" }
+        val covered = SHAPE_NAMES.map { if (it == "ellipse") NodeShape.ELLIPSE else NodeShape.forName(it) }.toSet()
+        assertEquals(NodeShape.entries.toSet(), covered)
+        for (name in SHAPE_NAMES) {
+            for (label in listOf("x", tall)) {
+                val node = if (name == "ellipse") "A(-$label-)" else "A@{ shape: $name, label: \"$label\" }"
+                val s = scene("flowchart TD\n  $node")
+                val a = element(s, "node:A").bounds
+                assertEquals("node:A", s.hitTest(a.x + a.width / 2.0, a.y + a.height / 2.0, 0.0), "$name, ${label.length} characters")
+            }
+        }
+    }
+
+    @Test
     fun theNearestEdgeWins() {
         val s = scene("flowchart TD\n  A --> B\n  A --> C")
         val first = (element(s, "edge:A->B#0").hitShape as HitShape.Polyline).points
@@ -127,5 +143,17 @@ class HitTestTest {
         val mid = line[line.size / 2]
         assertEquals("edge:a->b#0", s.hitTest(mid.x, mid.y, 1.0))
         assertNull(s.hitTest(outer.x - 6.0, outer.y - 6.0, 2.0))
+    }
+
+    private companion object {
+        /** One shape data name per shape (the ellipse has none: it is written `(- -)`). */
+        val SHAPE_NAMES = listOf(
+            "rect", "rounded", "stadium", "diamond", "circle", "subroutine", "cylinder", "doublecircle", "odd", "hexagon",
+            "lean-right", "lean-left", "trapezoid", "inv-trapezoid", "ellipse", "datastore", "folder", "bucket", "console",
+            "browser", "person", "bang", "cloud", "text", "card", "lin-rect", "sm-circ", "fr-circ", "fork", "hourglass",
+            "brace", "brace-r", "braces", "bolt", "doc", "delay", "h-cyl", "lin-cyl", "curv-trap", "div-rect", "tri",
+            "win-pane", "f-circ", "notch-pent", "flip-tri", "sl-rect", "docs", "st-rect", "bow-rect", "cross-circ",
+            "tag-doc", "tag-rect", "flag", "lin-doc", "state", "choice", "note", "composite", "anchor", "icon",
+        )
     }
 }

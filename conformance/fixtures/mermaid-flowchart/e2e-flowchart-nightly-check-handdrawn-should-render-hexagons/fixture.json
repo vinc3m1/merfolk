@@ -10,8 +10,8 @@
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-shape",
-    "swift": "unsupported-shape"
+    "kotlin": "unsupported-click",
+    "swift": "unsupported-click"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/should-render-hexagons.mmd (frontmatter removed)",
   "stages": [

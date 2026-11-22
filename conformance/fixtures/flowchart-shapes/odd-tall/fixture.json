@@ -1,0 +1,13 @@
+{
+  "description": "A very tall odd shape: merfolk keeps its notch at most half its width, so the node still holds its centre (Mermaid would push the notch past it).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "layout",
+    "scene"
+  ]
+}

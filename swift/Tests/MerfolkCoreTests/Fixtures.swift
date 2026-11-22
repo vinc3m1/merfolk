@@ -442,6 +442,19 @@ enum Fixtures {
         return LabelStyles(nodeSpans: try lists("nodes"), edgeSpans: try lists("edges"))
     }
 
+    /// A node's `asset`: the keys shape data set; sizes as decimals.
+    static func assetJson(_ a: NodeAsset) -> JsonValue {
+        var m: [String: JsonValue] = [:]
+        if let v = a.icon { m["icon"] = .string(v) }
+        if let v = a.image { m["image"] = .string(v) }
+        if let v = a.form { m["form"] = .string(v) }
+        if let v = a.pos { m["pos"] = .string(v) }
+        if let v = a.constraint { m["constraint"] = .string(v) }
+        if let v = a.width { m["width"] = (try? Json.decimal(v)) ?? .null }
+        if let v = a.height { m["height"] = (try? Json.decimal(v)) ?? .null }
+        return .object(m)
+    }
+
     static func rangeJson(_ r: SourceRange) -> JsonValue {
         .object([
             "start": Json.integer(r.start),
@@ -489,22 +502,16 @@ enum Fixtures {
                 "type": .string("flowchart"),
                 "direction": .string(model.direction.rawValue),
                 "nodes": .array(model.nodes.map { node in
-                    let shape: String
-                    switch node.shape {
-                    case .rectangle: shape = "rectangle"
-                    case .round: shape = "round"
-                    case .stadium: shape = "stadium"
-                    case .diamond: shape = "diamond"
-                    case .circle: shape = "circle"
-                    }
                     var n: [String: JsonValue] = [
                         "id": .string(node.id),
                         "elementId": .string(node.elementId),
                         "label": .string(node.label),
-                        "shape": .string(shape),
+                        "shape": .string(node.shape.modelName),
                         "range": rangeJson(node.range),
                     ]
                     if hasClusters { n["parent"] = node.parent.map { .string($0) } ?? .null }
+                    if node.markdown { n["markdown"] = .bool(true) }
+                    if let asset = node.asset { n["asset"] = assetJson(asset) }
                     return .object(n)
                 }),
                 "edges": .array(model.edges.map { edge in

@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF2004",
+      "message": "Shape data with text after a value is not supported yet",
+      "range": {
+        "end": 47,
+        "endColumn": 35,
+        "endLine": 2,
+        "start": 16,
+        "startColumn": 4,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2004",
+      "message": "Shape data with text after a value is not supported yet",
+      "range": {
+        "end": 47,
+        "endColumn": 35,
+        "endLine": 2,
+        "start": 16,
+        "startColumn": 4,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

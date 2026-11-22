@@ -1,0 +1,11 @@
+{
+  "description": "YAML merfolk does not read yet (collections, anchors) and values it cannot use (a number label, a size that is not a number): MF2004.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "mermaidException": "merfolk reads only the scalars shape data uses",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

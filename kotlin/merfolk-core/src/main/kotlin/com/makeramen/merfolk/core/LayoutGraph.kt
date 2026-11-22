@@ -18,15 +18,22 @@ public enum class Boundary {
 
     /** An ellipse filling the box (a circle when square). */
     ELLIPSE,
+
+    /** The closed polygon [NodeGeometry.outline], centred on the box. */
+    POLYGON,
 }
 
-/** A node's drawn size and outline, from its measured label: not rotated by the direction. */
+/**
+ * A node's drawn size and outline, from its measured label: not rotated by the direction. [geometry]
+ * is how to draw it, for every shape but the first five (which the scene draws from [boundary]).
+ */
 @MerfolkInternal
 public class LayoutNodeInput(
     public val width: Double,
     public val height: Double,
     public val boundary: Boundary,
     public val cornerRadius: Double,
+    public val geometry: NodeGeometry? = null,
 )
 
 @MerfolkInternal
@@ -137,6 +144,8 @@ public object Outline {
     /**
      * The point where the ray from the centre ([centerX], [centerY]) towards ([towardX], [towardY])
      * leaves the outline. A degenerate ray (toward the centre itself) leaves through the bottom.
+     * [polygon] is the outline for [Boundary.POLYGON], relative to the centre; the ray leaves it at
+     * its farthest crossing (a box when it crosses none).
      */
     public fun clip(
         boundary: Boundary,
@@ -147,6 +156,7 @@ public object Outline {
         halfHeight: Double,
         towardX: Double,
         towardY: Double,
+        polygon: List<Point>? = null,
     ): Point {
         val dx = towardX - centerX
         var dy = towardY - centerY
@@ -154,6 +164,11 @@ public object Outline {
             dy = 1.0
         }
         if (halfWidth <= 0.0 || halfHeight <= 0.0) return Point(centerX, centerY)
+        if (boundary == Boundary.POLYGON && polygon != null) {
+            val t = polygonExit(polygon, dx, dy)
+            if (t > 0.0) return Point(centerX + dx * t, centerY + dy * t)
+            return clip(Boundary.BOX, 0.0, centerX, centerY, halfWidth, halfHeight, towardX, towardY)
+        }
         val adx = abs(dx)
         val ady = abs(dy)
         var t: Double
@@ -166,7 +181,7 @@ public object Outline {
             Boundary.DIAMOND -> {
                 t = 1.0 / (adx / halfWidth + ady / halfHeight)
             }
-            Boundary.BOX -> {
+            Boundary.BOX, Boundary.POLYGON -> {
                 val tx = if (adx > 0.0) halfWidth / adx else Double.POSITIVE_INFINITY
                 val ty = if (ady > 0.0) halfHeight / ady else Double.POSITIVE_INFINITY
                 t = if (tx < ty) tx else ty
@@ -194,16 +209,33 @@ public object Outline {
      * node's box onto its outline straight in from the side, as Pele's `insetRoute` does, so the
      * route keeps its direction into the node.
      */
-    public fun inset(boundary: Boundary, cornerRadius: Double, halfWidth: Double, halfHeight: Double, side: Int, along: Double): Double {
+    public fun inset(
+        boundary: Boundary,
+        cornerRadius: Double,
+        halfWidth: Double,
+        halfHeight: Double,
+        side: Int,
+        along: Double,
+        polygon: List<Point>? = null,
+    ): Double {
         // The half-length of the side and the depth of the shape behind it.
         val across = side == 1 || side == 3
         val half = if (across) halfHeight else halfWidth
         val depth = if (across) halfWidth else halfHeight
         if (half <= 0.0 || depth <= 0.0) return 0.0
+        if (boundary == Boundary.POLYGON && polygon != null) {
+            var a = along
+            if (a > half) a = half
+            if (a < -half) a = -half
+            var d = polygonInset(polygon, halfWidth, halfHeight, side, a)
+            // A line that misses the outline (a narrow part of it) takes the middle's depth.
+            if (d < 0.0) d = polygonInset(polygon, halfWidth, halfHeight, side, 0.0)
+            return if (d < 0.0) 0.0 else d
+        }
         var t = abs(along)
         if (t > half) t = half
         return when (boundary) {
-            Boundary.BOX -> {
+            Boundary.BOX, Boundary.POLYGON -> {
                 val r = clampRadius(cornerRadius, halfWidth, halfHeight)
                 var k = t - (half - r)
                 if (k <= 0.0) {
@@ -222,6 +254,66 @@ public object Outline {
                 if (s < 0.0) s = 0.0
                 depth * (1.0 - sqrt(s))
             }
+        }
+    }
+
+    /**
+     * How far along the ray ([dx], [dy]) from the centre it last crosses [polygon] (points relative
+     * to the centre), in units of the ray; 0 when it crosses none.
+     */
+    private fun polygonExit(polygon: List<Point>, dx: Double, dy: Double): Double {
+        var best = 0.0
+        val n = polygon.size
+        for (k in 0 until n) {
+            val a = polygon[k]
+            val b = polygon[if (k + 1 == n) 0 else k + 1]
+            val ex = b.x - a.x
+            val ey = b.y - a.y
+            val denom = dx * ey - dy * ex
+            if (denom == 0.0) continue
+            val t = (a.x * ey - a.y * ex) / denom
+            val s = (a.x * dy - a.y * dx) / denom
+            if (s < 0.0 || s > 1.0 || t <= 0.0) continue
+            if (t > best) best = t
+        }
+        return best
+    }
+
+    /**
+     * How far inside its box [polygon] is from [side], on the line [along] from the middle of that
+     * side (to the right on the top and bottom, down on the left and right); -1 when the line misses it.
+     */
+    private fun polygonInset(polygon: List<Point>, halfWidth: Double, halfHeight: Double, side: Int, along: Double): Double {
+        val vertical = side == 0 || side == 2
+        var found = false
+        var nearest = 0.0
+        val n = polygon.size
+        for (k in 0 until n) {
+            val a = polygon[k]
+            val b = polygon[if (k + 1 == n) 0 else k + 1]
+            // The line is x = along on the top and bottom, y = along on the sides.
+            val a0 = if (vertical) a.x else a.y
+            val b0 = if (vertical) b.x else b.y
+            if (a0 == b0) continue
+            val lo = if (a0 < b0) a0 else b0
+            val hi = if (a0 < b0) b0 else a0
+            if (along < lo || along > hi) continue
+            val a1 = if (vertical) a.y else a.x
+            val b1 = if (vertical) b.y else b.x
+            val v = a1 + (along - a0) * (b1 - a1) / (b0 - a0)
+            // Nearest to the side: the smallest y from the top, the largest from the bottom, and so on.
+            val score = if (side == 0 || side == 3) v else -v
+            if (!found || score < nearest) {
+                nearest = score
+                found = true
+            }
+        }
+        if (!found) return -1.0
+        return when (side) {
+            0 -> nearest + halfHeight
+            2 -> halfHeight + nearest
+            3 -> nearest + halfWidth
+            else -> halfWidth + nearest
         }
     }
 

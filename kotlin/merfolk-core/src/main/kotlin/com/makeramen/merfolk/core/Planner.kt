@@ -130,8 +130,12 @@ public class Planner(public val theme: Theme) {
             titles.add(if (r < 0) null else measurements[r])
         }
         val shapes = ArrayList<LayoutNodeInput>(model.nodes.size)
+        val sideways = model.direction == FlowDirection.LR || model.direction == FlowDirection.RL
         for (i in model.nodes.indices) {
-            shapes.add(nodeInput(model.nodes[i].shape, nodeLabels[i].width, nodeLabels[i].height, theme))
+            val node = model.nodes[i]
+            val w = nodeLabels[i].width
+            val h = nodeLabels[i].height
+            shapes.add(NodeShapes.input(node, w, h, theme, sideways) ?: nodeInput(node.shape, w, h, theme))
         }
         val outcome = LayoutFlowchart.layout(model, shapes, edgeLabels, titles, theme, control)
         val layout = outcome.layout ?: return PlanOutcome(null, outcome.error ?: "layout failed")
@@ -226,6 +230,8 @@ public class Planner(public val theme: Theme) {
                     val r = sqrt(labelWidth * labelWidth + labelHeight * labelHeight) / 2.0 + m.circlePadding
                     LayoutNodeInput(r * 2.0, r * 2.0, Boundary.ELLIPSE, 0.0)
                 }
+                // The other shapes are NodeShapes.input's; a rectangle stands in here.
+                else -> LayoutNodeInput(boxWidth + m.rectPaddingX * 2.0, labelHeight + m.rectPaddingY * 2.0, Boundary.BOX, 0.0)
             }
         }
     }

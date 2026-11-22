@@ -1,0 +1,34 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "icon": "fa:x",
+      "id": "A",
+      "label": "Inf",
+      "labelType": "markdown",
+      "shape": null
+    },
+    {
+      "id": "B",
+      "img": "https://example.com/a.png",
+      "label": "",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

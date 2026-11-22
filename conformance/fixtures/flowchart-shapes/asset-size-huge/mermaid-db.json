@@ -1,0 +1,56 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_B_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "assetHeight": 2000000,
+      "icon": "fa:x",
+      "id": "A",
+      "label": "Huge",
+      "labelType": "markdown",
+      "shape": null
+    },
+    {
+      "assetHeight": 800000,
+      "form": "circle",
+      "icon": "fa:x",
+      "id": "B",
+      "label": "",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "assetHeight": 30,
+      "assetWidth": 1e+29,
+      "id": "C",
+      "img": "https://example.com/a.png",
+      "label": "",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

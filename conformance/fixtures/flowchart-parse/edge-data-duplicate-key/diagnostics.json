@@ -1,8 +1,8 @@
 {
   "lenient": [
     {
-      "code": "MF1003",
-      "message": "The edge data gives 'animate' twice",
+      "code": "MF1007",
+      "message": "Mermaid cannot read this edge data: the key 'animate' is given twice",
       "range": {
         "end": 64,
         "endColumn": 39,
@@ -16,8 +16,8 @@
   ],
   "strict": [
     {
-      "code": "MF1003",
-      "message": "The edge data gives 'animate' twice",
+      "code": "MF1007",
+      "message": "Mermaid cannot read this edge data: the key 'animate' is given twice",
       "range": {
         "end": 64,
         "endColumn": 39,

@@ -1,0 +1,13 @@
+{
+  "description": "Edges meet the left and right sides of polygon outlines when the flow runs across; the fork bar stands upright.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "layout",
+    "scene"
+  ]
+}

@@ -2,14 +2,6 @@
   "description": "Verifies that the `delay` and `half-rounded-rectangle` names render the same half-rounded-rectangle delay shape.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-shape-data",
-    "swift": "unsupported-shape-data"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/shape-alias/21-all-delay-half-rounded-rectangle-should-render-same-shape.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

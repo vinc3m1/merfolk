@@ -1,0 +1,11 @@
+{
+  "description": "Shape data on a subgraph already closed goes to the subgraph: Mermaid checks nothing but the YAML (a collapsed view is not drawn yet).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

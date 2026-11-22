@@ -141,12 +141,12 @@ struct FlowParserTests {
     }
 
     @Test func unsupportedSyntaxIsAnErrorInStrictAndAWarningInLenient() throws {
-        let source = "graph TD\nstyle A fill:#f00\nA --> B\nclassDef c fill:#f00\nC[[sub]]\nD x-- t --> E\nF@{ shape: rect }\nH:::c"
+        let source = "graph TD\nstyle A fill:#f00\nA --> B\nclassDef c fill:#f00\nC@{a: [1]}\nD x-- t --> E\nH:::c"
         let s = strict(source)
         #expect(codes(s) == ["MF2001"])
         #expect(s.model == nil)
         let l = lenient(source)
-        #expect(codes(l) == ["MF2001", "MF2001", "MF2002", "MF2003", "MF2004", "MF2004"])
+        #expect(codes(l) == ["MF2001", "MF2001", "MF2004", "MF2003", "MF2004"])
         #expect(l.diagnostics.allSatisfy { $0.severity == .warning })
         #expect(try model(l).nodes.map(\.id) == ["A", "B"])
     }
@@ -289,9 +289,12 @@ struct FlowParserTests {
         #expect(m.edges[0].animate)
         #expect(m.edges[0].animation == "slow")
         #expect(m.edges[1].curve == "linear")
-        // Not an edge's id: a node's shape data, which is not supported yet.
-        #expect(codes(strict("graph LR\nA --> B\nB@{ shape: rect }")) == ["MF2004"])
-        #expect(codes(strict("graph LR\nA e1@--> B\ne1@{ a: 1, a: 2 }")) == ["MF1003"])
+        // Not an edge's id: a node's shape data.
+        #expect(try model(strict("graph LR\nA --> B\nB@{ shape: circle }")).nodes[1].shape == .circle)
+        // The YAML is read as shape data's: a key given twice is rejected as there.
+        #expect(codes(strict("graph LR\nA e1@--> B\ne1@{ a: 1, a: 2 }")) == ["MF1007"])
+        // Edge data on a vertex that is not the statement's first: the edge's id makes no node.
+        #expect(codes(strict("graph LR\nA e1@--> B\nC --> e1@{ animate: true }")) == ["MF2003"])
         #expect(codes(strict("graph LR\nA e1@--> B\ne1@{ a: 1")) == ["MF1005"])
         // Mermaid makes no node for an id an edge has, so an edge to it is not supported.
         #expect(try model(strict("graph LR\nA --> B\nL_A_B_0")).nodes.map(\.id) == ["A", "B"])

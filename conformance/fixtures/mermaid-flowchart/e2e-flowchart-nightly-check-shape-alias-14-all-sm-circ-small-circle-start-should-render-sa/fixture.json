@@ -2,14 +2,6 @@
   "description": "Verifies that the `sm-circ`, `small-circle`, and `start` names all render the same small-circle start-point shape.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-shape-data",
-    "swift": "unsupported-shape-data"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/shape-alias/14-all-sm-circ-small-circle-start-should-render-same-shape.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

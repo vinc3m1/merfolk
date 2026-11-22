@@ -42,10 +42,16 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// The input ended inside a label, string, edge label or subgraph (a `subgraph` with no `end`).
     public static let unterminated = DiagnosticCode("MF1005")
 
+    /// Shape data names a shape Mermaid does not have, such as `A@{ shape: nope }`.
+    public static let unknownShape = DiagnosticCode("MF1006")
+
+    /// Shape data Mermaid's YAML reader rejects, such as a key given twice.
+    public static let invalidShapeData = DiagnosticCode("MF1007")
+
     /// A statement merfolk does not support yet, such as `classDef` or `style`.
     public static let unsupportedStatement = DiagnosticCode("MF2001")
 
-    /// A node shape merfolk does not support yet, such as `[[ ]]`.
+    /// Was a node shape merfolk did not support. No longer reported: every Mermaid 12.2.0 shape is drawn.
     public static let unsupportedShape = DiagnosticCode("MF2002")
 
     /// An edge merfolk does not support yet: an edge label whose ends do not match (`x-- a -->`), or an edge to an id only an edge has.
@@ -96,7 +102,7 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// Every code, in registry order.
     public static let all: [DiagnosticCode] = [
         notAFlowchart, invalidDirection, unexpectedToken, unrecognizedText, unterminated,
-        unsupportedStatement, unsupportedShape, unsupportedEdge, unsupportedSyntax, rejectedByMermaid,
+        unknownShape, invalidShapeData, unsupportedStatement, unsupportedShape, unsupportedEdge, unsupportedSyntax, rejectedByMermaid,
         subgraphCycle, sourceTooLong, tooManyNodes, tooManyEdges, workBudgetExceeded,
         cancelled, tooLargeToLayOut, subgraphsTooDeep, tooManySubgraphs, invalidThemeColor,
         internalError,

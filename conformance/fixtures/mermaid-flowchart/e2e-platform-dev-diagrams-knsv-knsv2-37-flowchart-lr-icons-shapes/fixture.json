@@ -7,8 +7,8 @@
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-shape-data",
-    "swift": "unsupported-shape-data"
+    "kotlin": "unsupported-style",
+    "swift": "unsupported-style"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/platform/dev-diagrams/knsv/knsv2-37-flowchart-lr-icons-shapes.mmd",
   "stages": [

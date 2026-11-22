@@ -1,0 +1,11 @@
+{
+  "description": "Mermaid's shape check (`shape in shapes`) also accepts Object.prototype's constructor; its renderer then fails.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "mermaidException": "Mermaid's check lets constructor through but cannot draw it",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

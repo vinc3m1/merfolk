@@ -29,6 +29,13 @@ internal object FlowchartGenerator {
         "[[" to "]]", "[(" to ")]", "{{" to "}}", "[/" to "/]", "[\\" to "\\]", ">" to "]", "(((" to ")))", "[/" to "\\]",
         "[" to "", "(" to "]", "{" to ")", "((" to ")",
     )
+    private val shapeData = listOf(
+        "@{ shape: cyl }", "@{ shape: hex, label: \"x\" }", "@{ shape: nope }", "@{ shape: Rect }", "@{ label: |\n  a\n  b\n}", "@{ icon: \"fa:x\", form: circle }", "@{ img: \"u\", w: 40, h: 30, constraint: on }", "@{ shape: rect, shape: rect }",
+        "@{ label: [x] }", "@{\n  shape: doc\n  label: \"a\n  b\"\n}", "@{ shape: bang, label: 'it''s' }", "@{", "@{ label: \"\\q\" }", "@{ shape: fork }", "@{}", "@{ shape: tri, label: \"a<br>b\" }@{ shape: cloud }",
+        // Sizes past what can be laid out, negative, and too large for a double; lone surrogates.
+        "@{ icon: \"fa:x\", form: circle, h: 800000, pos: t }", "@{ img: \"u\", w: 100000000000000000000000000000, h: -40, label: \"i\" }",
+        "@{ icon: \"fa:x\", w: -50, h: \"-1000\", pos: t, label: \"n\" }", "@{ icon: \"fa:x\", h: 1" + "0".repeat(400) + " }", "@{ icon: \"x\\uD800\", label: \"\\uDC00y\" }",
+    )
     private val links = listOf(
         "-->", "-->", "---", "-.->", "-.-", "==>", "===", "--->", "---->", "-..->", "====>", "--------------->", "~~~",
         "--x", "--o", "<-->", "x--x", "o--o", "<-.->", "<==>", "->", "-", "--", "==", "-.", ".-", "-->>", "--&gt;",
@@ -175,6 +182,7 @@ internal object FlowchartGenerator {
             val shape = c.pick(shapes)
             sb.append(shape.first).append(label(c)).append(shape.second)
         }
+        if (c.int(4) == 0) sb.append(c.pick(shapeData))
     }
 
     private fun link(c: Choices, sb: StringBuilder) {

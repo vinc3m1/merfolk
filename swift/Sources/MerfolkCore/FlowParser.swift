@@ -32,6 +32,8 @@ final class FlowParser {
         let shape: NodeShape?
         let start: Int
         let end: Int
+        /// What shape data after the node sets (`A@{ … }`), or nil without any.
+        var data: ShapeFields? = nil
     }
 
     /// A link. An inline label (`-- text -->`) is kept as its range, `labelStart` to `labelEnd`, and cleaned
@@ -92,6 +94,22 @@ final class FlowParser {
         var shape: NodeShape
         var start: Int
         var end: Int
+        // Set by shape data (FlowDB.addVertex keeps each until a later block replaces it).
+        var markdown = false
+        var icon: String?
+        var image: String?
+        var form: String?
+        var pos: String?
+        var constraint: String?
+        var assetWidth: Double?
+        var assetHeight: Double?
+
+        func asset() -> NodeAsset? {
+            if icon == nil && image == nil && form == nil && pos == nil && constraint == nil && assetWidth == nil && assetHeight == nil {
+                return nil
+            }
+            return NodeAsset(icon: icon, image: image, form: form, pos: pos, constraint: constraint, width: assetWidth, height: assetHeight)
+        }
     }
 
     /// Mermaid's destructured link: type such as `arrow_point`, stroke such as `normal`.
@@ -322,7 +340,8 @@ final class FlowParser {
             if clusterIndex[e.key] != nil { continue }
             let parent = owner[e.key].map { utf16String(cluster($0).id) }
             list.append(FlowNode(
-                id: e.id, elementId: "node:" + e.id, label: e.label, shape: e.shape, range: range(e.start, e.end), parent: parent
+                id: e.id, elementId: "node:" + e.id, label: e.label, shape: e.shape, range: range(e.start, e.end), parent: parent,
+                markdown: e.markdown, asset: e.asset()
             ))
         }
         var clusterList: [FlowCluster] = []
@@ -513,7 +532,8 @@ final class FlowParser {
         case .STRING: what = "A string (\") is not closed"
         case .EDGE_TEXT, .THICK_EDGE_TEXT, .DOTTED_EDGE_TEXT: what = "An edge label is not closed with a link such as '-->'"
         case .MD_STRING: what = "A markdown string is not closed"
-        case .SHAPE_DATA, .SHAPE_DATA_STR: what = "Data '@{' is not closed with '}'"
+        case .SHAPE_DATA: what = "Shape data is not closed with '}'"
+        case .SHAPE_DATA_STR: what = "A string (\") in shape data is not closed"
         default: what = "A label is not closed"
         }
         return fail(.unterminated, "\(what) before the end of the input", openStart, text.count)
@@ -779,7 +799,7 @@ final class FlowParser {
     /// or edge data, `e1@{ … }`. Leaves the separator unconsumed.
     private func parseVertexStatement() -> Bool {
         if !parseNodeGroup(true) { return false }
-        if refs.count == 1 && !spaceAfterGroup && peek().type == .SHAPE_DATA { return parseEdgeData(refs[0]) }
+        if pendingEdgeData != nil { return true }
         while true {
             let t = peek()
             if isSeparator(t.type) { return true }
@@ -795,13 +815,13 @@ final class FlowParser {
 
     // ---- Node lists ----
 
-    /// Mermaid's `node`: `vertex (spaces '&' spaces vertex)*`, added to `refs` as one group. Spaces after
-    /// the last vertex are taken too, and `spaceAfterGroup` says so. `first` is true for the statement's
-    /// first group.
+    /// Mermaid's `node`: `vertex (spaces '&' spaces vertex)*`, added to `refs` as one group, each vertex
+    /// with the shape data after it, if any. Spaces after the last vertex are taken too, and
+    /// `spaceAfterGroup` says so. `first` is true for the statement's first group.
     private func parseNodeGroup(_ first: Bool) -> Bool {
         groupStarts.append(refs.count)
         spaceAfterGroup = false
-        guard let v = parseVertex(first) else { return false }
+        guard let v = parseNode(first) else { return false }
         refs.append(v)
         while peek().type == .SPACE {
             consume()
@@ -813,38 +833,41 @@ final class FlowParser {
             let space = peek()
             if space.type != .SPACE { return failUnexpected(space, "a space after '&' in a node list") }
             consume()
-            guard let next = parseVertex(false) else { return false }
+            guard let next = parseNode(false) else { return false }
             refs.append(next)
         }
         return true
+    }
+
+    /// A node and the shape data after it, if any (flow.jison's `node shapeData`). `first` is true for the
+    /// statement's first vertex.
+    private func parseNode(_ first: Bool) -> VertexRef? {
+        guard let ref = parseVertex(first) else { return nil }
+        if peek().type != .SHAPE_DATA { return ref }
+        return parseShapeData(ref, first)
     }
 
     private func failAfterVertex(_ t: Token) -> Bool {
         switch t.type {
         case .AMP: return failToken(.unexpectedToken, "Expected a space before '&' in a node list", t)
         case .STYLE_SEPARATOR: return failToken(.unsupportedSyntax, "Classes with ':::' are not supported yet", t)
-        case .SHAPE_DATA: return failToken(.unsupportedSyntax, "Shape data '@{ }' is not supported yet", t)
+        case .SHAPE_DATA: return failToken(.unexpectedToken, "Shape data '@{ }' must follow a node directly", t)
         default: return failUnexpected(t, "a link, ';' or a line break")
         }
     }
 
     // ---- Edge data ----
 
-    /// `id@{ … }` on a line of its own, the vertex `v` followed by shape data. When the id is an edge's
-    /// (Mermaid's `L_A_B_0`, or one the source gave), Mermaid's addVertex makes no node and gives the
-    /// edge the data's `animate`, `animation` and `curve` (see `EdgeData`). Otherwise it is a node's
-    /// shape data, which is not supported yet.
-    private func parseEdgeData(_ v: VertexRef) -> Bool {
-        let open = peek()
-        guard let edge = edgeIds[v.key], clusterIndex[v.key] == nil else { return failAfterVertex(open) }
-        consume()
-        var last = open
-        while peek().type == .SHAPE_DATA { last = consume() }
-        let after = peek()
-        if after.type == .ERROR { return failUnrecognized(after) }
-        if after.type == .EOF && lexer.state() != .INITIAL { return failUnterminated(open.start) }
-        let close = last.end + 1
-        if after.type == .SPACE { consume() }
+    /// Shape data on an edge's id (Mermaid's `L_A_B_0`, or one the source gave), `v`'s: Mermaid's addVertex
+    /// loads the YAML, then makes no node and gives the edge the data's `animate`, `animation` and `curve`
+    /// (see `EdgeData`). merfolk supports it as a statement of its own, `id@{ … }`: the statement's `first`
+    /// vertex, then a separator. `metadata` is the joined text; `start` to `end` is `@{` to the last `}`.
+    private func parseEdgeData(_ v: VertexRef, _ edge: Int, _ metadata: [UInt16], _ start: Int, _ end: Int, _ first: Bool) -> Bool {
+        if let invalid = ShapeDataYaml.load(metadata).invalid {
+            return fail(.invalidShapeData, "Mermaid cannot read this edge data: \(invalid)", start, end)
+        }
+        if !first { return fail(.unsupportedEdge, danglingMessage(v.key), v.start, v.end) }
+        if peek().type == .SPACE { consume() }
         let sep = peek()
         if !isSeparator(sep.type) {
             if sep.type == .LINK || sep.type == .START_LINK || sep.type == .LINK_ID || sep.type == .AMP {
@@ -852,50 +875,15 @@ final class FlowParser {
             }
             return failUnexpected(sep, "a line break or ';' after the edge data")
         }
-        let data = EdgeData.parse(edgeDataText(open.start, close))
+        let data = EdgeData.parse(metadata)
         if let duplicate = data.duplicate {
-            return fail(.unexpectedToken, "The edge data gives '\(quote(Array(duplicate.utf16)))' twice", open.start, close)
+            return fail(.invalidShapeData, "The edge data gives '\(quote(Array(duplicate.utf16)))' twice", start, end)
         }
         if data.unsupported {
-            return fail(.unsupportedSyntax, "This edge data is not supported yet; write entries such as 'animate: true'", open.start, close)
+            return fail(.unsupportedSyntax, "This edge data is not supported yet; write entries such as 'animate: true'", start, end)
         }
         pendingEdgeData = PendingEdgeData(edge: edge, data: data)
         return true
-    }
-
-    /// The text Mermaid's grammar joins from the shape data tokens in `start` to `end`: each `@{` and `}`
-    /// left out, and inside quotes each line break with the white space after it turned into `<br/>`.
-    private func edgeDataText(_ start: Int, _ end: Int) -> [UInt16] {
-        var out: [UInt16] = []
-        var i = start
-        var open = true
-        var inString = false
-        while i < end {
-            let c = char(i)
-            if open {
-                i += 2
-                open = false
-            } else if inString {
-                if c == ch("\n") {
-                    out.append(contentsOf: Array("<br/>".utf16))
-                    i += 1
-                    while i < end && CharClasses.isJsSpace(char(i)) { i += 1 }
-                } else {
-                    if c == ch("\"") { inString = false }
-                    out.append(c)
-                    i += 1
-                }
-            } else {
-                if c == ch("}") {
-                    open = true
-                } else {
-                    if c == ch("\"") { inString = true }
-                    out.append(c)
-                }
-                i += 1
-            }
-        }
-        return out
     }
 
     private func danglingMessage(_ id: [UInt16]) -> String {
@@ -982,43 +970,179 @@ final class FlowParser {
         case .DIAMOND_START:
             consume()
             if peek().type == .DIAMOND_START {
-                fail(.unsupportedShape, "Hexagon nodes {{ }} are not supported yet", open.start, peek().end)
-                return nil
+                // `{{text}}`: a hexagon.
+                consume()
+                guard let l = parseLabel() else { return nil }
+                label = l
+                guard expect(.DIAMOND_STOP, open, "'}'") != nil else { return nil }
+                guard let e = expect(.DIAMOND_STOP, open, "'}'") else { return nil }
+                end = e
+                shape = .hexagon
+            } else {
+                guard let l = parseLabel() else { return nil }
+                label = l
+                guard let e = expect(.DIAMOND_STOP, open, "'}'") else { return nil }
+                end = e
+                shape = .diamond
             }
-            guard let l = parseLabel() else { return nil }
-            label = l
-            guard let e = expect(.DIAMOND_STOP, open, "'}'") else { return nil }
-            end = e
-            shape = .diamond
+        case .SUBROUTINESTART, .CYLINDERSTART, .DOUBLECIRCLESTART, .ELLIPSE_START, .TAGEND, .TRAPSTART, .INVTRAPSTART,
+            .VERTEX_WITH_PROPS_START:
+            return parseBracketShape(id, key, start, open)
         default:
-            if let unsupported = unsupportedShape(open.type) {
-                failToken(.unsupportedShape, "\(unsupported) not supported yet", open)
-                return nil
-            }
             return VertexRef(id: id, key: key, label: nil, shape: nil, start: start, end: end)
         }
         return VertexRef(id: id, key: key, label: label, shape: shape, start: start, end: end)
     }
 
-    private func unsupportedShape(_ type: Tok) -> String? {
-        switch type {
-        case .DOUBLECIRCLESTART: return "Double circle nodes ((( ))) are"
-        case .ELLIPSE_START: return "Ellipse nodes (- -) are"
-        case .SUBROUTINESTART: return "Subroutine nodes [[ ]] are"
-        case .VERTEX_WITH_PROPS_START: return "Nodes with properties [| ] are"
-        case .CYLINDERSTART: return "Cylinder nodes [( )] are"
-        case .TAGEND: return "Asymmetric nodes > ] are"
-        case .TRAPSTART, .INVTRAPSTART: return "Trapezoid and parallelogram nodes are"
-        default: return nil
+    /// The bracket shapes after the first five (flow.jison's `vertex` rules): `[[ ]]`, `[( )]`,
+    /// `((( )))`, `(- -)`, `> ]`, the four of `[/`, `[\` with `/]`, `\]`, and `[|field:value|text]`.
+    /// The current token is the opening one.
+    private func parseBracketShape(_ id: String, _ key: [UInt16], _ start: Int, _ open: Token) -> VertexRef? {
+        consume()
+        let shape: NodeShape
+        let label: String
+        let end: Int
+        switch open.type {
+        case .SUBROUTINESTART:
+            guard let l = parseLabel() else { return nil }
+            label = l
+            guard let e = expect(.SUBROUTINEEND, open, "']]'") else { return nil }
+            end = e
+            shape = .subroutine
+        case .CYLINDERSTART:
+            guard let l = parseLabel() else { return nil }
+            label = l
+            guard let e = expect(.CYLINDEREND, open, "')]'") else { return nil }
+            end = e
+            shape = .cylinder
+        case .DOUBLECIRCLESTART:
+            guard let l = parseLabel() else { return nil }
+            label = l
+            guard let e = expect(.DOUBLECIRCLEEND, open, "')))'") else { return nil }
+            end = e
+            shape = .doubleCircle
+        case .ELLIPSE_START:
+            guard let l = parseLabel() else { return nil }
+            label = l
+            guard let e = expect(.ELLIPSE_END, open, "'-)'") else { return nil }
+            end = e
+            shape = .ellipse
+        case .TAGEND:
+            guard let l = parseLabel() else { return nil }
+            label = l
+            guard let e = expect(.SQE, open, "']'") else { return nil }
+            end = e
+            shape = .odd
+        case .TRAPSTART, .INVTRAPSTART:
+            guard let l = parseLabel() else { return nil }
+            label = l
+            let close = peek()
+            if close.type != .TRAPEND && close.type != .INVTRAPEND {
+                if close.type == .EOF { failUnterminated(open.start) } else { failUnexpected(close, "'/]' or '\\]'") }
+                return nil
+            }
+            end = consume().end
+            // `[/ /]` leans right, `[\ \]` left; `[/ \]` is wider at the bottom, `[\ /]` at the top.
+            if open.type == .TRAPSTART {
+                shape = close.type == .INVTRAPEND ? .leanRight : .trapezoid
+            } else {
+                shape = close.type == .TRAPEND ? .leanLeft : .invTrapezoid
+            }
+        default:
+            // `[|field:value|text]`: Mermaid keeps the field as a property (`borders`), which merfolk
+            // does not draw; the node is a rectangle.
+            guard expect(.NODE_STRING, open, "a property name") != nil else { return nil }
+            guard expect(.COLON, open, "':'") != nil else { return nil }
+            guard expect(.NODE_STRING, open, "a property value") != nil else { return nil }
+            guard expect(.PIPE, open, "'|'") != nil else { return nil }
+            guard let l = parseLabel() else { return nil }
+            label = l
+            guard let e = expect(.SQE, open, "']'") else { return nil }
+            end = e
+            shape = .rectangle
+        }
+        return VertexRef(id: id, key: key, label: label, shape: shape, start: start, end: end)
+    }
+
+    /// Shape data after a node, `@{ … }`: one block, or several back to back, which Mermaid joins (its
+    /// `shapeData` rule). Read at once, so an error in it is reported before anything after it, as
+    /// Mermaid's `addVertex` throws as soon as the rule is reduced. Returns `ref` with the data, or nil
+    /// on failure. The current token is SHAPE_DATA.
+    private func parseShapeData(_ ref: VertexRef, _ first: Bool) -> VertexRef? {
+        let open = peek()
+        var metadata: [UInt16] = []
+        var end = open.end
+        var inString = false
+        while peek().type == .SHAPE_DATA {
+            // `@{` itself adds nothing (jison's yytext is "").
+            consume()
+            while true {
+                let t = peek()
+                if t.type == .SHAPE_DATA_TEXT {
+                    consume()
+                    if t.end == t.start + 1 && char(t.start) == ch("\"") {
+                        metadata.append(ch("\""))
+                        inString = !inString
+                    } else if inString {
+                        appendStringContent(&metadata, t.start, t.end)
+                    } else {
+                        metadata.append(contentsOf: units(t.start, t.end))
+                    }
+                    continue
+                }
+                if t.type == .SHAPE_DATA_END {
+                    end = consume().end
+                    break
+                }
+                if t.type == .EOF {
+                    failUnterminated(open.start)
+                } else {
+                    failUnexpected(t, "'}'")
+                }
+                return nil
+            }
+        }
+        let forCluster = clusterIndex[ref.key] != nil
+        if !forCluster, let edge = edgeIds[ref.key] {
+            return parseEdgeData(ref, edge, metadata, open.start, end, first) ? ref : nil
+        }
+        let outcome = ShapeData.read(metadata, forCluster)
+        if let code = outcome.code {
+            fail(code, outcome.message ?? "", open.start, end)
+            return nil
+        }
+        var updated = VertexRef(id: ref.id, key: ref.key, label: ref.label, shape: ref.shape, start: ref.start, end: end)
+        updated.data = outcome.fields
+        return updated
+    }
+
+    /// A `"…"` string's text inside shape data: each line break and the white space after it become `<br/>` (flow.jison).
+    private func appendStringContent(_ out: inout [UInt16], _ start: Int, _ end: Int) {
+        var i = start
+        while i < end {
+            let c = char(i)
+            if c == ch("\n") {
+                i += 1
+                while i < end && CharClasses.isJsSpace(char(i)) { i += 1 }
+                out.append(contentsOf: Array("<br/>".utf16))
+                continue
+            }
+            out.append(c)
+            i += 1
         }
     }
 
-    /// Label text: one TEXT or one STR token.
+    /// Label text: TEXT tokens (the trapezoid and ellipse states give several) or one STR token.
     private func parseLabel() -> String? {
         let t = peek()
-        if t.type == .TEXT || t.type == .STR {
+        if t.type == .STR {
             consume()
             return FlowParser.cleanLabel(units(t.start, t.end))
+        }
+        if t.type == .TEXT {
+            var end = consume().end
+            while peek().type == .TEXT { end = consume().end }
+            return FlowParser.cleanLabel(units(t.start, end))
         }
         failUnexpected(t, "label text")
         return nil
@@ -1267,23 +1391,32 @@ final class FlowParser {
         }
         for i in refs.indices where !swallowed[i] {
             let r = refs[i]
-            let index = nodeIndex[r.key]
             let label = r.label
             let shape = r.shape
-            if let index {
+            let index: Int
+            if let known = nodeIndex[r.key] {
+                index = known
+                guard index >= 0 && index < nodes.count else {
+                    fault = true
+                    return
+                }
                 if let label, let shape {
-                    guard index >= 0 && index < nodes.count else {
-                        fault = true
-                        return
-                    }
                     nodes[index].label = label
                     nodes[index].shape = shape
                     nodes[index].start = r.start
                     nodes[index].end = r.end
                 }
             } else {
-                nodeIndex[r.key] = nodes.count
+                index = nodes.count
+                nodeIndex[r.key] = index
                 nodes.append(NodeEntry(id: r.id, key: r.key, label: label ?? r.id, shape: shape ?? .rectangle, start: r.start, end: r.end))
+            }
+            // A bracket label is text or a string, never Markdown (FlowDB.addVertex's labelType).
+            if label != nil { nodes[index].markdown = false }
+            if let data = r.data {
+                applyShapeData(&nodes[index], data)
+                nodes[index].start = r.start
+                nodes[index].end = r.end
             }
         }
         var lastLink: LinkInfo?
@@ -1461,6 +1594,28 @@ final class FlowParser {
     // ---- Subgraphs ----
 
     /// A `subgraph` line: opens a block, unless that would nest one deeper than the limit.
+    /// Shape data on a node, in FlowDB.addVertex's order: shape, label, icon, form, pos, image, constraint, size.
+    private func applyShapeData(_ entry: inout NodeEntry, _ data: ShapeFields) {
+        if let shape = data.shape { entry.shape = shape }
+        if let label = data.label {
+            entry.label = FlowParser.breakLines(label)
+            entry.markdown = data.markdown
+        }
+        if let icon = data.icon {
+            entry.icon = icon
+            if data.labelBlank && Array(entry.label.utf16) == entry.key { entry.label = "" }
+        }
+        if let form = data.form { entry.form = form }
+        if let pos = data.pos { entry.pos = pos }
+        if let image = data.image {
+            entry.image = image
+            if data.labelBlank && Array(entry.label.utf16) == entry.key { entry.label = "" }
+        }
+        if let constraint = data.constraint { entry.constraint = constraint }
+        if let width = data.width { entry.assetWidth = width }
+        if let height = data.height { entry.assetHeight = height }
+    }
+
     private func commitSubgraph(_ sep: Token) {
         let name = pendingId ?? Array(pendingTitle.utf16)
         if openDepth + 1 > limits.maxSubgraphDepth {
@@ -1674,8 +1829,10 @@ final class FlowParser {
     }
 
     /// Trims as Mermaid does, then turns `<br>`, `<br/>` and `<br />` (any case) into `\n`.
-    static func cleanLabel(_ raw: [UInt16]) -> String {
-        let s = jsTrim(raw)
+    static func cleanLabel(_ raw: [UInt16]) -> String { breakLines(jsTrim(raw)) }
+
+    /// Turns `<br>`, `<br/>` and `<br />` (any case) into `\n`.
+    static func breakLines(_ s: [UInt16]) -> String {
         if !s.contains(ch("<")) { return utf16String(s) }
         var out: [UInt16] = []
         out.reserveCapacity(s.count)

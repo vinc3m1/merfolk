@@ -2,14 +2,6 @@
   "description": "Verifies that the `win-pane`, `internal-storage`, and `window-pane` names all render the same window-pane internal-storage shape.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-shape-data",
-    "swift": "unsupported-shape-data"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/shape-alias/27-all-win-pane-internal-storage-window-pane-should-render-same-shape.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

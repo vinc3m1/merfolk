@@ -1,0 +1,13 @@
+{
+  "description": "The trap-t shape (trapezoid wider at the top), with edges clipped to its outline.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "layout",
+    "scene"
+  ]
+}

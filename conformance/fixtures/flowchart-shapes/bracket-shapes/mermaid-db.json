@@ -1,0 +1,176 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "B",
+      "id": "L_A_B_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_B_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "L_C_D_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "E",
+      "id": "L_D_E_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "D",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "F",
+      "id": "L_E_F_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "E",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "G",
+      "id": "L_F_G_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "F",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "H",
+      "id": "L_G_H_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "G",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "I",
+      "id": "L_H_I_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "H",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "J",
+      "id": "L_I_J_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "I",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "K",
+      "id": "L_J_K_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "J",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "Subroutine",
+      "labelType": "text",
+      "shape": "subroutine"
+    },
+    {
+      "id": "B",
+      "label": "Database",
+      "labelType": "text",
+      "shape": "cylinder"
+    },
+    {
+      "id": "C",
+      "label": "Hexagon",
+      "labelType": "text",
+      "shape": "hexagon"
+    },
+    {
+      "id": "D",
+      "label": "Odd",
+      "labelType": "text",
+      "shape": "odd"
+    },
+    {
+      "id": "E",
+      "label": "Double",
+      "labelType": "text",
+      "shape": "doublecircle"
+    },
+    {
+      "id": "F",
+      "label": "Lean right",
+      "labelType": "text",
+      "shape": "lean_right"
+    },
+    {
+      "id": "G",
+      "label": "Lean left",
+      "labelType": "text",
+      "shape": "lean_left"
+    },
+    {
+      "id": "H",
+      "label": "Trapezoid",
+      "labelType": "text",
+      "shape": "trapezoid"
+    },
+    {
+      "id": "I",
+      "label": "Inverted",
+      "labelType": "text",
+      "shape": "inv_trapezoid"
+    },
+    {
+      "id": "J",
+      "label": "Ellipse",
+      "labelType": "text",
+      "shape": "ellipse"
+    },
+    {
+      "id": "K",
+      "label": "Props",
+      "labelType": "text",
+      "shape": "rect"
+    }
+  ]
+}

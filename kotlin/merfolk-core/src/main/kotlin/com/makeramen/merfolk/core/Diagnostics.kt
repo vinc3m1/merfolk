@@ -19,7 +19,7 @@ public enum class Severity {
  * A stable diagnostic code such as `MF1003`. Codes never change meaning; new ones may be added.
  * `MF1xxx` are syntax errors, `MF2xxx` where merfolk and Mermaid differ (syntax merfolk does not
  * support yet, and syntax lenient mode keeps that Mermaid rejects), `MF3xxx` limits and
- * host stops (work budget, cancellation), and `MF9xxx` internal errors.
+ * host stops (work budget, cancellation), `MF4xxx` theme and style values, and `MF9xxx` internal errors.
  */
 public class DiagnosticCode private constructor(
     /** The code as written in docs and fixtures, for example `MF1003`. */
@@ -86,6 +86,9 @@ public class DiagnosticCode private constructor(
          */
         public val TOO_LARGE_TO_LAY_OUT: DiagnosticCode = DiagnosticCode("MF3006")
 
+        /** A theme colour override (host or source `themeVariables`) that is not a colour. It is ignored. */
+        public val INVALID_THEME_COLOR: DiagnosticCode = DiagnosticCode("MF4001")
+
         /** A bug in merfolk. The source may be fine. */
         public val INTERNAL_ERROR: DiagnosticCode = DiagnosticCode("MF9001")
 
@@ -94,7 +97,7 @@ public class DiagnosticCode private constructor(
             NOT_A_FLOWCHART, INVALID_DIRECTION, UNEXPECTED_TOKEN, UNRECOGNIZED_TEXT, UNTERMINATED,
             UNSUPPORTED_STATEMENT, UNSUPPORTED_SHAPE, UNSUPPORTED_EDGE, UNSUPPORTED_SYNTAX, REJECTED_BY_MERMAID,
             SOURCE_TOO_LONG, TOO_MANY_NODES, TOO_MANY_EDGES, WORK_BUDGET_EXCEEDED, CANCELLED, TOO_LARGE_TO_LAY_OUT,
-            INTERNAL_ERROR,
+            INVALID_THEME_COLOR, INTERNAL_ERROR,
         )
     }
 }

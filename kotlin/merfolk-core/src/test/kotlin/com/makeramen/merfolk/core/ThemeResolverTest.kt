@@ -1,0 +1,117 @@
+package com.makeramen.merfolk.core
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+// Port changes line by line to swift/Tests/MerfolkCoreTests/ThemeResolverTests.swift.
+class ThemeResolverTest {
+    private fun hexes(p: Palette): List<String> = p.entries.map { it.name + "=" + it.color.hex() }
+
+    @Test
+    fun noOverridesGiveTheNeoLitePalettes() {
+        val light = ThemeResolver.resolve(false, emptyList())
+        val dark = ThemeResolver.resolve(true, emptyList())
+        assertEquals(hexes(Theme.NEO_LITE.light), hexes(light.palette(Theme.NEO_LITE.light)))
+        assertEquals(hexes(Theme.NEO_LITE.dark), hexes(dark.palette(Theme.NEO_LITE.dark)))
+        // Every flowchart token comes from the derivation, not from the base palette.
+        for (entry in Theme.NEO_LITE.light.entries) assertNotNull(light.color(entry.name), entry.name)
+        for (entry in Theme.NEO_LITE.dark.entries) assertNotNull(dark.color(entry.name), entry.name)
+        assertTrue(light.diagnostics.isEmpty())
+        assertEquals(277 + 1, light.entries.size) // Mermaid's 277 colour variables and shadowColor
+        assertEquals(268 + 1, dark.entries.size)
+    }
+
+    @Test
+    fun hostOverridesSeedTheDerivation() {
+        val r = ThemeResolver.resolve(false, listOf(ThemeOverride("background", "#000000")))
+        assertEquals("#ffffffff", r.color("lineColor")?.hex()) // invert(background)
+        assertEquals("#0a0a0aff", r.color("rectBkgColor")?.hex()) // isDark → lighten 4
+    }
+
+    @Test
+    fun sourceBeatsHost() {
+        val r = ThemeResolver.resolve(
+            false,
+            listOf(ThemeOverride("mainBkg", "#111111"), ThemeOverride("nodeBorder", "#222222")),
+            listOf(ThemeOverride("mainBkg", "#333333")),
+        )
+        assertEquals("#333333ff", r.color("mainBkg")?.hex())
+        assertEquals("#222222ff", r.color("nodeBorder")?.hex())
+        assertEquals("#333333ff", r.color("actorBkg")?.hex()) // derived from mainBkg
+    }
+
+    @Test
+    fun invalidColoursWarnAndAreIgnored() {
+        val range = SourceRange(4, 9, 2, 1, 2, 6)
+        val r = ThemeResolver.resolve(
+            true,
+            listOf(ThemeOverride("mainBkg", "nope")),
+            listOf(ThemeOverride("nodeBorder", "#12345", range), ThemeOverride("fontSize", "16px")),
+        )
+        assertEquals(2, r.diagnostics.size)
+        assertEquals(DiagnosticCode.INVALID_THEME_COLOR, r.diagnostics[0].code)
+        assertEquals(Severity.WARNING, r.diagnostics[0].severity)
+        assertEquals("The value of theme colour mainBkg is not a colour; it is ignored", r.diagnostics[0].message)
+        assertEquals(range, r.diagnostics[1].range)
+        assertEquals(hexes(Theme.NEO_LITE.dark), hexes(r.palette(Theme.NEO_LITE.dark)))
+        assertNull(r.color("fontSize"))
+    }
+
+    @Test
+    fun shadowColorIsMerfolksAndOverridable() {
+        assertEquals("#0000000f", ThemeResolver.resolve(false, emptyList()).color(Tokens.SHADOW_COLOR)?.hex())
+        assertEquals("#0000003d", ThemeResolver.resolve(true, emptyList()).color(Tokens.SHADOW_COLOR)?.hex())
+        val r = ThemeResolver.resolve(true, listOf(ThemeOverride(Tokens.SHADOW_COLOR, "transparent")))
+        assertEquals("#00000000", r.color(Tokens.SHADOW_COLOR)?.hex())
+    }
+
+    @Test
+    fun jsRoundMatchesJavaScript() {
+        // Math.round: halves toward +∞, and the largest double below 0.5 rounds to 0.
+        assertEquals(3.0, ThemeColor.jsRound(2.5))
+        assertEquals(-2.0, ThemeColor.jsRound(-2.5))
+        assertEquals(0.0, ThemeColor.jsRound(0.49999999999999994))
+        assertEquals(0.0, ThemeColor.jsRound(-0.5))
+        assertEquals((0.0).toBits(), ThemeColor.jsRound(-0.2).toBits())
+        assertEquals(4503599627370497.0, ThemeColor.jsRound(4503599627370497.0))
+        assertEquals(1.5873015873, ThemeColor.round10(1.5873015873015872))
+    }
+
+    @Test
+    fun parserFollowsKhroma() {
+        val accepted = listOf(
+            "#abc", "#ABCD", "#a1b2c3", "#a1b2c3d4", "rgb(1, 2, 3)", "RGBA(1 2 3 / 50%)", "rgb(1e2, .5, -3)",
+            "rgb(50%, 25%, 100%)", "hsl(120, 50%, 50%)", "hsla(-.5turn 10% 20% / .3)", "hsl(1e1grad, 1e-1%, 5%)",
+            "hsl(3rad, 5%, 5%)", "hsl(90DEG, 5%, 5%)", "red", "RebeccaPurple", "cyanaqua", "transparent",
+            "  #fff\n", "Khaki", "rgba(1, 2, 3, +0.5)",
+        )
+        for (s in accepted) assertNotNull(ThemeColor.parse(s), s)
+        val rejected = listOf(
+            "", " ", "#ab", "#abcde", "#abcdefg", "rgb(1, 2)", "rgb(1,,2,3)", "rgb(1e-3, 0, 0)", "rgb(+1, 2, 3)",
+            "rgb(1. , 2, 3)", "rgb(1, 2, 3, )", "hsl(1, 2, 3)", "hsl(1, 2%, 3%", "hsl(1e400, 5%, 5%)", "cyan",
+            "constructor", "__proto__", "rgb(1, 2, 3)x", "#fff\u0000",
+        )
+        for (s in rejected) assertNull(ThemeColor.parse(s), s)
+    }
+
+    @Test
+    fun hueUnitsAreCaseSensitiveAsInKhroma() {
+        // khroma's switch knows only lowercase units; GRAD reads as degrees.
+        val upper = ThemeColor.parse("hsl(100GRAD, 50%, 50%)")
+        val lower = ThemeColor.parse("hsl(100grad, 50%, 50%)")
+        assertEquals(100.0, upper?.h)
+        assertEquals(90.0, lower?.h)
+    }
+
+    @Test
+    fun mermaidsThemeFormatsRoundTrip() {
+        // What khroma prints for these, as recorded from Mermaid 12.2.0.
+        val primaryBorder = ThemeColor.mkBorder(ThemeColor.parse("#28253D")!!, false)
+        assertEquals(ThemeColor.hslChannels(247.5, 0.0, 9.2156862745, 1.0), primaryBorder)
+        val inverted = ThemeColor.invert(ThemeColor.parse("hsl(240, 90%, 71.0784313725%)")!!)
+        assertEquals("#8c8c07ff", inverted.toRgba().hex())
+    }
+}

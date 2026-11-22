@@ -1,0 +1,56 @@
+{
+  "model": {
+    "classes": [],
+    "direction": "TB",
+    "namespaces": [
+      {
+        "children": [
+          "A.B"
+        ],
+        "classes": [],
+        "explicit": false,
+        "id": "A",
+        "label": "A",
+        "range": {
+          "end": 34,
+          "endColumn": 22,
+          "endLine": 2,
+          "start": 17,
+          "startColumn": 5,
+          "startLine": 2
+        }
+      },
+      {
+        "classes": [],
+        "explicit": false,
+        "id": "A.B",
+        "label": "B",
+        "parent": "A",
+        "range": {
+          "end": 34,
+          "endColumn": 22,
+          "endLine": 2,
+          "start": 17,
+          "startColumn": 5,
+          "startLine": 2
+        }
+      }
+    ],
+    "relations": [],
+    "type": "class"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    }
+  ]
+}

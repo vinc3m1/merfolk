@@ -1,0 +1,16 @@
+classDiagram
+  class AccountService {
+    +open(Customer c) Account
+    +close(Account a) void
+  }
+  AccountService --> AccountRepository
+  class NotificationCentre {
+    +send(Message m) void
+  }
+  NotificationCentre --> MailGateway
+  class ReportBuilder {
+    +build(Period p) Report
+  }
+  ReportBuilder ..> Clock
+  class AuditTrail
+  class FeatureFlags

@@ -1,0 +1,92 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Order",
+      "label": "Order",
+      "members": [
+        {
+          "classifier": "",
+          "id": "id",
+          "memberType": "attribute",
+          "text": "\\+id",
+          "visibility": "+"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "total",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+total()",
+          "visibility": "+"
+        }
+      ],
+      "text": "Order",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Customer",
+      "label": "Customer",
+      "text": "Customer",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "LineItem",
+      "label": "LineItem",
+      "text": "LineItem",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Product",
+      "label": "Product",
+      "text": "Product",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "LR",
+  "relations": [
+    {
+      "id1": "Customer",
+      "id2": "Order",
+      "lineType": "LINE",
+      "relationTitle1": "1",
+      "relationTitle2": "*",
+      "title": "places",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    },
+    {
+      "id1": "Order",
+      "id2": "LineItem",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "COMPOSITION",
+      "type2": "none"
+    },
+    {
+      "id1": "LineItem",
+      "id2": "Product",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "none",
+      "type2": "DEPENDENCY"
+    }
+  ]
+}

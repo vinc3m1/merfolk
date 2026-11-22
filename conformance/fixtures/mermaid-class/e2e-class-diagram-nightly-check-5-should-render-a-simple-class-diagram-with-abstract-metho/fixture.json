@@ -10,14 +10,6 @@
   "description": "Renders an abstract method (`someMethod()*`, trailing asterisk) on a class inheriting from another via `<|--`, with a top-level `htmlLabels: true` config key.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/5-should-render-a-simple-class-diagram-with-abstract-method-2.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

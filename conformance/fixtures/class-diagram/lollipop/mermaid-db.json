@@ -1,0 +1,58 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "foo",
+      "label": "foo",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "work",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+work()",
+          "visibility": "+"
+        }
+      ],
+      "text": "foo",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "interfaces": [
+    {
+      "classId": "foo",
+      "id": "interface0",
+      "label": "bar"
+    },
+    {
+      "classId": "foo",
+      "id": "interface1",
+      "label": "baz"
+    }
+  ],
+  "relations": [
+    {
+      "id1": "interface0",
+      "id2": "foo",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "LOLLIPOP",
+      "type2": "none"
+    },
+    {
+      "id1": "foo",
+      "id2": "interface1",
+      "lineType": "LINE",
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "type1": "none",
+      "type2": "LOLLIPOP"
+    }
+  ]
+}

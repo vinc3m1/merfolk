@@ -7,14 +7,6 @@
   "description": "Same generic-class-with-relations diagram as the '8' series, with an added `link` statement making Class01 clickable and carrying a tooltip; rendered with `htmlLabels: true` set explicitly.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/9-should-render-a-simple-class-diagram-with-clickable-link-2.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

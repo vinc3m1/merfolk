@@ -2,14 +2,6 @@
   "description": "Two empty classes get the same CSS class applied through both mechanisms at once: a comma-separated `cssClass \"Class10, Class20\" exClass2` statement covering both classes, plus a redundant inline `class Class20:::exClass2` shorthand on one of them.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/15-should-render-a-simple-class-diagram-with-css-classes-applied-to-multiple-classes.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

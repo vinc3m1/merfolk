@@ -2,9 +2,12 @@
 // Usage: node run_pele.mjs <outdir> <reps> <input.json>...
 // Optional input fields, used by variants.mjs (the bake-off inputs have none of them): an edge
 // [s, d, labelW, labelH, minlen]; a node's `dir`; the graph's `style`, "tracks" or "straight".
+// Used by components.mjs: the graph's `apart` (Pele's class diagram option) and `wrap`,
+// [width, gap], which runs wrapComponents after the layout; `wrapped` is its [width, height] or null.
 import fs from 'node:fs';
 import path from 'node:path';
 import { cnode, compoundLayout, type CEdge, type CNode } from 'PELE/layout/compound.js';
+import { wrapComponents } from 'PELE/layout/components.js';
 import { routePath } from 'PELE/svg/edges.js';
 import { flattenPath, opts, PAD } from './common.js';
 
@@ -34,7 +37,7 @@ function build(g: any): { nodes: CNode[]; edges: CEdge[] } {
 for (const file of inputs) {
   const g = JSON.parse(fs.readFileSync(file, 'utf8'));
   const res: any = { engine: 'pele', name: g.name, ok: false, ms: [] };
-  const style = g.style === 'tracks' ? { tracks: true } : g.style === 'straight' ? { straight: true } : {};
+  const style = { ...(g.style === 'tracks' ? { tracks: true } : g.style === 'straight' ? { straight: true } : {}), ...(g.apart ? { apart: true } : {}) };
   const curve = g.style === 'tracks' ? 'step' : g.style === 'straight' ? 'linear' : undefined;
   try {
     let first: any;
@@ -43,6 +46,10 @@ for (const file of inputs) {
       const { nodes, edges } = build(g);
       const t0 = process.hrtime.bigint();
       const out = compoundLayout(nodes, edges, g.dir, { ...opts, headRoom: 7, ...style });
+      if (g.wrap) {
+        const wrapped = wrapComponents(nodes, edges, g.wrap[0], g.wrap[1]);
+        res.wrapped = wrapped ? [wrapped.width, wrapped.height] : null;
+      }
       const ms = Number(process.hrtime.bigint() - t0) / 1e6;
       if (r === 0) first = { nodes, edges, out };
       else res.ms.push(ms);

@@ -1,0 +1,188 @@
+{
+  "classes": [
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Square",
+      "label": "Square",
+      "members": [
+        {
+          "classifier": "",
+          "id": "int id",
+          "memberType": "attribute",
+          "text": "int id",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "List~int~ position",
+          "memberType": "attribute",
+          "text": "List&lt;int&gt; position",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "List~string~ messages",
+          "memberType": "attribute",
+          "text": "\\-List&lt;string&gt; messages",
+          "visibility": "-"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "",
+          "id": "setPoints",
+          "memberType": "method",
+          "parameters": "List~int~ points",
+          "returnType": "",
+          "text": "setPoints(List&lt;int&gt; points)",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "getPoints",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "List~int~",
+          "text": "getPoints() : List&lt;int&gt;",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "setMessages",
+          "memberType": "method",
+          "parameters": "List~string~ messages",
+          "returnType": "",
+          "text": "\\+setMessages(List&lt;string&gt; messages)",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "getMessages",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "List~string~",
+          "text": "\\+getMessages() : List&lt;string&gt;",
+          "visibility": "+"
+        },
+        {
+          "classifier": "",
+          "id": "getDistanceMatrix",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "List~List~int~~",
+          "text": "\\+getDistanceMatrix() : List&lt;List&lt;int&gt;&gt;",
+          "visibility": "+"
+        }
+      ],
+      "text": "Square&lt;Shape&gt;",
+      "type": "Shape"
+    },
+    {
+      "annotations": [
+        "interface"
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Shape",
+      "label": "Shape",
+      "members": [
+        {
+          "classifier": "$",
+          "id": "String field",
+          "memberType": "attribute",
+          "text": "\\+String field",
+          "visibility": "+"
+        }
+      ],
+      "methods": [
+        {
+          "classifier": "*",
+          "id": "someMethod",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+someMethod()",
+          "visibility": "+"
+        },
+        {
+          "classifier": "$",
+          "id": "someStaticMethod",
+          "memberType": "method",
+          "parameters": "",
+          "returnType": "",
+          "text": "\\+someStaticMethod()",
+          "visibility": "+"
+        }
+      ],
+      "text": "Shape",
+      "type": ""
+    },
+    {
+      "annotations": [
+        "enumeration",
+        "Service"
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Color",
+      "label": "Color",
+      "members": [
+        {
+          "classifier": "",
+          "id": "RED",
+          "memberType": "attribute",
+          "text": "RED",
+          "visibility": ""
+        },
+        {
+          "classifier": "",
+          "id": "BLUE",
+          "memberType": "attribute",
+          "text": "BLUE",
+          "visibility": ""
+        }
+      ],
+      "text": "Color",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Map",
+      "label": "Map",
+      "text": "Map&lt;K, V&gt;",
+      "type": "K, V"
+    },
+    {
+      "annotations": [
+        "abstract"
+      ],
+      "cssClasses": [
+        "default"
+      ],
+      "id": "Cache",
+      "label": "Cache",
+      "methods": [
+        {
+          "classifier": "",
+          "id": "get",
+          "memberType": "method",
+          "parameters": "K key",
+          "returnType": "V",
+          "text": "\\+get(K key) : V",
+          "visibility": "+"
+        }
+      ],
+      "text": "Cache&lt;T&gt;",
+      "type": "T"
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

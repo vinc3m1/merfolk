@@ -1,0 +1,34 @@
+{
+  "model": {
+    "classes": [],
+    "direction": "TB",
+    "relations": [],
+    "type": "class"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": false,
+      "kind": "skipped",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 13,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    }
+  ]
+}

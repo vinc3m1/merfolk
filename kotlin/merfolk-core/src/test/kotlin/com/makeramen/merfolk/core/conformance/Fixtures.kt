@@ -534,13 +534,14 @@ internal object Fixtures {
     /**
      * `adapt.json`: for each case of `viewports.json`, in order, the planner's run on the lenient
      * model with the test measurer: the case as planned (its width class first), the adaptation
-     * report, the layout (as in `layout.json`) and the scene's reading order.
+     * report, the layout (as in `layout.json`) and the scene's reading order. Another family's
+     * model goes through `Merfolk(limits).scene` with the case, and its whole scene (as in
+     * `scene.json`) stands in for the layout.
      */
     private fun adaptJson(fixture: Fixture): JsonValue {
-        val any = parseSource(fixture).lenient.model ?: throw IllegalStateException("source.mmd has no model")
-        if (any !is FlowchartModel) return adaptFamilyJson(fixture, any)
-        val parsed = any
-        val model = withStyles(parsed, fixture)
+        val lenient = parseSource(fixture).lenient.model ?: throw IllegalStateException("source.mmd has no model")
+        if (lenient !is FlowchartModel) return familyAdaptJson(fixture, lenient)
+        val model = withStyles(lenient, fixture)
         return JsonArray(
             readViewports(fixture).map { case ->
                 val outcome = Planner(Theme.NEO_LITE).run(model, TestTextMeasurer(), viewport = case.viewport, policy = case.policy, prior = case.prior)
@@ -563,11 +564,11 @@ internal object Fixtures {
     }
 
     /**
-     * `adapt.json` for another family's model: for each case, `Merfolk(limits).scene` with the case's
-     * viewport, policy and prior and the test measurer: the case, the report, the scene's size, whether
-     * it has a sticky header, and its reading order.
+     * [adaptJson] for a model of another family: for each case, `Merfolk(limits).scene` with the
+     * case's viewport, policy and prior and the test measurer: the case, the report, the whole scene
+     * (as in `scene.json`, its sticky header too) and the reading order.
      */
-    private fun adaptFamilyJson(fixture: Fixture, model: DiagramModel): JsonValue = JsonArray(
+    private fun familyAdaptJson(fixture: Fixture, model: DiagramModel): JsonValue = JsonArray(
         readViewports(fixture).map { case ->
             val result = Merfolk(fixture.limits).scene(model, TestTextMeasurer(), viewport = case.viewport, policy = case.policy, prior = case.prior)
             val scene = result.scene ?: throw IllegalStateException("no scene: ${result.diagnostics}")
@@ -579,9 +580,8 @@ internal object Fixtures {
                     "policy" to JsonString(policyName(case.policy)),
                     "prior" to decisionJson(case.prior),
                     "report" to reportJson(scene.report),
-                    "size" to JsonObject(mapOf("width" to Json.decimal(scene.width), "height" to Json.decimal(scene.height))),
-                    "stickyHeader" to JsonBool(scene.stickyHeader != null),
-                    "reading" to JsonArray(scene.accessibilityOrder().map { JsonString(it.accessibilityLabel) }),
+                    "scene" to SceneJson.scene(scene),
+                    "reading" to JsonArray(scene.accessibilityOrder().map { JsonString(it.id) }),
                 ),
             )
         },

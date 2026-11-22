@@ -22,6 +22,7 @@ Tools used: Node 24.21, rustc 1.99.1, esbuild 0.28.2 from Pele's dev dependencie
 - `run_pele.ts`, `run_elk.mjs`, `rust/`: one runner per engine (`rust/` holds the pele-rs, dugong and bad-input runners). The Kotlin port's runner is `PeleDiff` in `merfolk-core`'s test sources (`./gradlew :merfolk-core:peleDiff`); the Swift port's is the `MerfolkPeleDiff` executable target (`swift run -c release MerfolkPeleDiff`).
 - `variants.mjs`: derives inputs with labels, edge lengths, group directions and styles, for the differential test.
 - `loops.mjs`: derives inputs with self-loops (which the bake-off drops), for the differential test.
+- `components.mjs`: unions of bake-off inputs with a `wrap` width and Pele's class option `apart`, for the differential test of `wrapComponents` (Pele's `src/layout/components.ts`, which class diagrams use).
 - `metrics.ts`, `compare.mjs`, `summary.mjs`: score the results and compare engines; `compare.mjs` also checks pele-rs against Pele coordinate by coordinate.
 - `badinput.ts`, `probe.mjs`: the bad-input probe.
 - `driver.mjs`: runs every engine over every input twice, in separate processes, with timeouts. Usage: `node driver.mjs <work> [engine ...]`.
@@ -52,6 +53,7 @@ swift build -c release --product MerfolkPeleDiff
 node harness/compare.mjs out/res/pele/syn out/res/swift/syn syn --strict
 ```
 
+- `components.mjs` makes 1,500 inputs of two to six disconnected parts (`node harness/components.mjs out/inputs/comp 1500 out/inputs/syn out/inputs/real out/inputs/var`); the runners then call `wrapComponents` with each input's `wrap` and write `wrapped` ([width, height], or null when Pele leaves the parts where they are), which `compare.mjs` compares with the rest. On 2026-11-22 the Kotlin and Swift ports were bit-identical to Pele `3a2f075` on all 1,500 (851 wrapped).
 - `variants.mjs` derives inputs with edge labels, edge lengths, per-group directions and the `tracks` and `straight` styles, which the bake-off inputs leave out. `run_pele.ts` and the Kotlin runner read those optional fields; on the bake-off inputs they behave as before.
 - `compare.mjs` also compares label positions and drawn curves (`routePath`, flattened as `common.ts` does) when both results have them.
 - A self-loop gets an empty route from Pele's layout (Pele's SVG step draws it with `loopPath`, which is not ported yet). `run_pele.ts` still passes it to `routePath`, which writes `MNaN,NaN`, so its drawn curve is one `[null,null]` point. Both port runners write the same. On the 1,290 `loop` inputs (2,331 self-loops) both ports are bit-identical to Pele.

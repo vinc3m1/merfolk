@@ -1,0 +1,25 @@
+[
+  {
+    "width": 1000,
+    "streaming": true,
+    "prior": {
+      "flipped": true
+    },
+    "policy": "adaptive"
+  },
+  {
+    "width": 320,
+    "streaming": true,
+    "prior": {
+      "flipped": true
+    },
+    "policy": "adaptive"
+  },
+  {
+    "width": 1000,
+    "prior": {
+      "flipped": true
+    },
+    "policy": "adaptive"
+  }
+]

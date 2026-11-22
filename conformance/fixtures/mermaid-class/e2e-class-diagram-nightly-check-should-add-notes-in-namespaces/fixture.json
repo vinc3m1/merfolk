@@ -2,14 +2,6 @@
   "description": "classDiagram testing free-standing and class-attached notes both outside and inside a namespace block, verifying note placement works correctly in both scopes.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/should-add-notes-in-namespaces.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -1,0 +1,60 @@
+{
+  "model": {
+    "classes": [
+      {
+        "elementId": "class:Shape",
+        "id": "Shape",
+        "label": "Shape",
+        "range": {
+          "end": 52,
+          "endColumn": 16,
+          "endLine": 3,
+          "start": 47,
+          "startColumn": 11,
+          "startLine": 3
+        }
+      }
+    ],
+    "direction": "TB",
+    "relations": [],
+    "type": "class"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 37,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 17,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 53,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 41,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "description": "Nested and dotted namespaces with labels, notes inside, and relations across them; ancestors made for dotted names.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "scene"
+  ]
+}

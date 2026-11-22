@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1301",
+      "message": "The annotation <<interface>> names class 'Shape', which is not declared before it",
+      "range": {
+        "end": 36,
+        "endColumn": 24,
+        "endLine": 2,
+        "start": 31,
+        "startColumn": 19,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1301",
+      "message": "The annotation <<interface>> names class 'Shape', which is not declared before it",
+      "range": {
+        "end": 36,
+        "endColumn": 24,
+        "endLine": 2,
+        "start": 31,
+        "startColumn": 19,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

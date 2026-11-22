@@ -1,0 +1,413 @@
+{
+  "model": {
+    "classes": [
+      {
+        "elementId": "class:Triangle",
+        "id": "Triangle",
+        "label": "Triangle",
+        "parent": "Shapes",
+        "range": {
+          "end": 70,
+          "endColumn": 23,
+          "endLine": 3,
+          "start": 62,
+          "startColumn": 15,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "class:Square",
+        "id": "Square",
+        "label": "Square",
+        "members": [
+          {
+            "id": "int side",
+            "text": "int side"
+          }
+        ],
+        "parent": "Shapes",
+        "range": {
+          "end": 91,
+          "endColumn": 21,
+          "endLine": 4,
+          "start": 85,
+          "startColumn": 15,
+          "startLine": 4
+        }
+      },
+      {
+        "elementId": "class:Circle",
+        "id": "Circle",
+        "label": "Circle",
+        "parent": "Shapes.Round",
+        "range": {
+          "end": 175,
+          "endColumn": 25,
+          "endLine": 8,
+          "start": 169,
+          "startColumn": 19,
+          "startLine": 8
+        }
+      },
+      {
+        "elementId": "class:Service",
+        "id": "Service",
+        "label": "Service",
+        "parent": "Company.Project.Module",
+        "range": {
+          "end": 289,
+          "endColumn": 22,
+          "endLine": 13,
+          "start": 282,
+          "startColumn": 15,
+          "startLine": 13
+        }
+      }
+    ],
+    "direction": "TB",
+    "namespaces": [
+      {
+        "children": [
+          "Shapes.Round"
+        ],
+        "classes": [
+          "Triangle",
+          "Square"
+        ],
+        "explicit": true,
+        "id": "Shapes",
+        "label": "Geometry",
+        "notes": [
+          "note0"
+        ],
+        "range": {
+          "end": 47,
+          "endColumn": 35,
+          "endLine": 2,
+          "start": 17,
+          "startColumn": 5,
+          "startLine": 2
+        }
+      },
+      {
+        "classes": [
+          "Circle"
+        ],
+        "explicit": true,
+        "id": "Shapes.Round",
+        "label": "Round",
+        "parent": "Shapes",
+        "range": {
+          "end": 150,
+          "endColumn": 26,
+          "endLine": 7,
+          "start": 133,
+          "startColumn": 9,
+          "startLine": 7
+        }
+      },
+      {
+        "children": [
+          "Company.Project"
+        ],
+        "classes": [],
+        "explicit": false,
+        "id": "Company",
+        "label": "Company",
+        "range": {
+          "end": 267,
+          "endColumn": 39,
+          "endLine": 12,
+          "start": 233,
+          "startColumn": 5,
+          "startLine": 12
+        }
+      },
+      {
+        "children": [
+          "Company.Project.Module"
+        ],
+        "classes": [],
+        "explicit": false,
+        "id": "Company.Project",
+        "label": "Project",
+        "parent": "Company",
+        "range": {
+          "end": 267,
+          "endColumn": 39,
+          "endLine": 12,
+          "start": 233,
+          "startColumn": 5,
+          "startLine": 12
+        }
+      },
+      {
+        "classes": [
+          "Service"
+        ],
+        "explicit": true,
+        "id": "Company.Project.Module",
+        "label": "Module",
+        "parent": "Company.Project",
+        "range": {
+          "end": 267,
+          "endColumn": 39,
+          "endLine": 12,
+          "start": 233,
+          "startColumn": 5,
+          "startLine": 12
+        }
+      }
+    ],
+    "notes": [
+      {
+        "for": "Square",
+        "id": "note0",
+        "parent": "Shapes",
+        "range": {
+          "end": 221,
+          "endColumn": 36,
+          "endLine": 10,
+          "start": 194,
+          "startColumn": 9,
+          "startLine": 10
+        },
+        "text": "four sides"
+      }
+    ],
+    "relations": [
+      {
+        "elementId": "edge:Triangle->Square#0",
+        "id1": "Triangle",
+        "id2": "Square",
+        "line": "solid",
+        "range": {
+          "end": 320,
+          "endColumn": 25,
+          "endLine": 15,
+          "start": 300,
+          "startColumn": 5,
+          "startLine": 15
+        },
+        "type1": "EXTENSION",
+        "type2": "none"
+      },
+      {
+        "elementId": "edge:Service->Circle#0",
+        "id1": "Service",
+        "id2": "Circle",
+        "label": "draws",
+        "line": "dotted",
+        "range": {
+          "end": 351,
+          "endColumn": 31,
+          "endLine": 16,
+          "start": 325,
+          "startColumn": 5,
+          "startLine": 16
+        },
+        "type1": "none",
+        "type2": "DEPENDENCY"
+      },
+      {
+        "elementId": "edge:Service->Triangle#0",
+        "id1": "Service",
+        "id2": "Triangle",
+        "line": "solid",
+        "range": {
+          "end": 376,
+          "endColumn": 25,
+          "endLine": 17,
+          "start": 356,
+          "startColumn": 5,
+          "startLine": 17
+        },
+        "type1": "none",
+        "type2": "DEPENDENCY"
+      }
+    ],
+    "type": "class"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 48,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 17,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 71,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 56,
+        "startColumn": 9,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 125,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 79,
+        "startColumn": 9,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 151,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 133,
+        "startColumn": 9,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 176,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 163,
+        "startColumn": 13,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 186,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 184,
+        "startColumn": 9,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "note",
+      "range": {
+        "end": 223,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 194,
+        "startColumn": 9,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 229,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 227,
+        "startColumn": 5,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 268,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 233,
+        "startColumn": 5,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 290,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 276,
+        "startColumn": 9,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 296,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 294,
+        "startColumn": 5,
+        "startLine": 14
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 321,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 300,
+        "startColumn": 5,
+        "startLine": 15
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 352,
+        "endColumn": 1,
+        "endLine": 17,
+        "start": 325,
+        "startColumn": 5,
+        "startLine": 16
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 377,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 356,
+        "startColumn": 5,
+        "startLine": 17
+      }
+    }
+  ]
+}

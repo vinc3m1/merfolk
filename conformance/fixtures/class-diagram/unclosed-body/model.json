@@ -1,0 +1,63 @@
+{
+  "model": {
+    "classes": [
+      {
+        "elementId": "class:A",
+        "id": "A",
+        "label": "A",
+        "members": [
+          {
+            "id": "int x",
+            "text": "+int x",
+            "visibility": "+"
+          }
+        ],
+        "methods": [
+          {
+            "id": "run",
+            "parameters": "",
+            "text": "+run()",
+            "visibility": "+"
+          }
+        ],
+        "range": {
+          "end": 24,
+          "endColumn": 12,
+          "endLine": 2,
+          "start": 23,
+          "startColumn": 11,
+          "startLine": 2
+        }
+      }
+    ],
+    "direction": "TB",
+    "relations": [],
+    "type": "class"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": false,
+      "kind": "declaration",
+      "range": {
+        "end": 56,
+        "endColumn": 15,
+        "endLine": 4,
+        "start": 17,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    }
+  ]
+}

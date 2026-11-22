@@ -2,14 +2,6 @@
   "description": "Minimal classDiagram-v2 with four classes joined only by plain `--` link relations (one labeled \"Inheritance\", one \"link\", two unlabeled).",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/0-should-render-a-simple-class-diagram.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Unexpected '}'; expected a class, a note or a namespace",
+      "range": {
+        "end": 40,
+        "endColumn": 6,
+        "endLine": 3,
+        "start": 39,
+        "startColumn": 5,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Unexpected '}'; expected a class, a note or a namespace",
+      "range": {
+        "end": 40,
+        "endColumn": 6,
+        "endLine": 3,
+        "start": 39,
+        "startColumn": 5,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

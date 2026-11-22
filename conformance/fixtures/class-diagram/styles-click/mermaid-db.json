@@ -1,0 +1,76 @@
+{
+  "classDefs": [
+    {
+      "id": "someclass",
+      "styles": [
+        "fill:#f96,stroke:#333"
+      ]
+    },
+    {
+      "id": "green",
+      "styles": [
+        "fill:#9f6,color:#fff"
+      ],
+      "textStyles": [
+        "bgFill:#9f6,color:#fff"
+      ]
+    }
+  ],
+  "classes": [
+    {
+      "cssClasses": [
+        "default",
+        "someclass",
+        "clickable"
+      ],
+      "id": "Animal",
+      "label": "Animal",
+      "link": "https://example.com/animal",
+      "linkTarget": "_blank",
+      "styles": [
+        "fill:#f96",
+        "stroke:#333"
+      ],
+      "text": "Animal",
+      "tooltip": "An animal",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default",
+        "green",
+        "clickable",
+        "clickable"
+      ],
+      "haveCallback": true,
+      "id": "Mineral",
+      "label": "Mineral",
+      "link": "https://example.com/mineral",
+      "linkTarget": "_blank",
+      "styles": [
+        "fill:#ccf",
+        "stroke:#f66",
+        "stroke-width:2px"
+      ],
+      "text": "Mineral",
+      "tooltip": "Rocks",
+      "type": ""
+    },
+    {
+      "cssClasses": [
+        "default",
+        "green",
+        "clickable"
+      ],
+      "haveCallback": true,
+      "id": "Plant",
+      "label": "Plant",
+      "text": "Plant",
+      "tooltip": "A plant",
+      "type": ""
+    }
+  ],
+  "diagramType": "classDiagram",
+  "direction": "TB",
+  "relations": []
+}

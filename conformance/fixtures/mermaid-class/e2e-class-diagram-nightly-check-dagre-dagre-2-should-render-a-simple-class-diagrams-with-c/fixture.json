@@ -2,14 +2,6 @@
   "description": "Same all-relationship-types-with-cardinality diagram as the '-2-1' sibling (inheritance, composition, aggregation, dependency, association, realization, all labeled with cardinality), but with `htmlLabels: true`, under the dagre layout.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/dagre/dagre-2-should-render-a-simple-class-diagrams-with-cardinality.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

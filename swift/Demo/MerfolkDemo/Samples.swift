@@ -266,9 +266,61 @@ enum Samples {
     /// A source with an error, for the failed state.
     static let broken = Sample(id: "broken", title: "Failed state: not a diagram merfolk draws", source: "pie title Pets\n  \"Dogs\" : 386\n  \"Cats\" : 85")
 
+    /// Class diagrams: classes with members and methods, generics, annotations, every relation marker,
+    /// cardinalities, a namespace, a note and a lollipop interface. The Android demo's `classes`; not in
+    /// `all`, which the long list's rows and the UI tests index.
+    static let classes: [Sample] = [
+        Sample(
+            id: "classes", title: "Class diagram: members, generics, relations and a namespace",
+            source: """
+                classDiagram
+                  namespace Shapes {
+                    class Shape {
+                      <<interface>>
+                      +area() double
+                      +name String
+                    }
+                    class Circle {
+                      -double radius
+                      +area() double
+                    }
+                  }
+                  class Square~T~ {
+                    -List~T~ points$
+                    +add(T point) bool*
+                  }
+                  Shape <|.. Circle : implements
+                  Shape <|.. Square
+                  Canvas "1" *-- "many" Shape : draws
+                  Canvas o-- Layer
+                  Canvas ..> Renderer : uses
+                  Renderer --() Drawable
+                  note for Canvas "Owns every shape\\nit draws"
+                """
+        ),
+        Sample(
+            id: "classes-lr", title: "Class diagram left to right: a domain model",
+            source: """
+                classDiagram
+                  direction LR
+                  Customer "1" --> "*" Order : places
+                  Order *-- "1..*" LineItem
+                  LineItem --> Product
+                  Order --> Payment
+                  class Payment {
+                    <<abstract>>
+                    +amount Money
+                    +pay()*
+                  }
+                  CardPayment --|> Payment
+                  Invoice ..> Order : bills
+                """
+        ),
+    ]
+
     /// Every sample the demo shows, or only `-sample <id>` when the app is launched with it.
     static var shown: [Sample] {
-        let everything = all + styled + sequence + states + [wide, broken]
+        let everything = all + styled + sequence + states + [wide] + classes + [broken]
         guard let only = DemoSettings.onlySample else { return everything }
         return everything.filter { $0.id == only }
     }

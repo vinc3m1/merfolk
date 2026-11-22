@@ -10,14 +10,6 @@
   "description": "Generalization relationship (Class01 <|-- AveryLongClass) plus a static method declared with the `$` suffix, rendered with `htmlLabels: false` in config to confirm the static-method marker renders correctly without HTML labels.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/6-1-should-render-a-simple-class-diagram-with-static-method-without-htmllabels.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

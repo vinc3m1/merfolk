@@ -2,14 +2,6 @@
   "description": "classDiagram-v2 with namespaces nested via brace syntax (namespace Platform containing namespace Auth and namespace Data) rather than dot notation, plus a class relating into each nested namespace.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/renders-syntactically-nested-namespaces.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

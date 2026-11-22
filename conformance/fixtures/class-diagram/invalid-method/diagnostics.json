@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1302",
+      "message": "Mermaid cannot read the method '+run)': it needs a name, then '(' and ')' on one line",
+      "range": {
+        "end": 40,
+        "endColumn": 14,
+        "endLine": 3,
+        "start": 27,
+        "startColumn": 1,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1302",
+      "message": "Mermaid cannot read the method '+run)': it needs a name, then '(' and ')' on one line",
+      "range": {
+        "end": 40,
+        "endColumn": 14,
+        "endLine": 3,
+        "start": 27,
+        "startColumn": 1,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

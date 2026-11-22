@@ -1,0 +1,9 @@
+{
+  "description": "The demo's left-to-right domain model on a phone: across does not fit 320 points, so it is drawn running down (flipDirection); unbounded and as authored it stays across.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "adapt"
+  ]
+}

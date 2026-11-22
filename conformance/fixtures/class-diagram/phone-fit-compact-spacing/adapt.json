@@ -1,0 +1,1748 @@
+[
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "cluster:BillingAndInvoicingServices",
+      "class:Customer",
+      "class:Address",
+      "class:Invoice",
+      "edge:Customer->Invoice#0",
+      "edge:Customer->Address#0"
+    ],
+    "report": {
+      "adaptations": [
+        "compactSpacing"
+      ],
+      "decision": {
+        "flipped": false
+      },
+      "direction": "TB",
+      "fitTextSize": 11.200,
+      "fits": true,
+      "layouts": 2,
+      "measureRounds": 1,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "elements": [
+        {
+          "accessibilityLabel": "Class Invoice",
+          "accessibilityOrder": 3,
+          "bounds": {
+            "height": 57.000,
+            "width": 88.680,
+            "x": 91.060,
+            "y": 174.500
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 88.680,
+              "x": 91.060,
+              "y": 174.500
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:Invoice",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": "cluster:BillingAndInvoicingServices",
+          "sourceRange": {
+            "end": 72,
+            "endColumn": 18,
+            "endLine": 3,
+            "start": 65,
+            "startColumn": 11,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "Class Customer",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 57.000,
+            "width": 97.920,
+            "x": 192.310,
+            "y": 8.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 97.920,
+              "x": 192.310,
+              "y": 8.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:Customer",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 87,
+            "endColumn": 11,
+            "endLine": 5,
+            "start": 79,
+            "startColumn": 3,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "Class Address",
+          "accessibilityOrder": 2,
+          "bounds": {
+            "height": 57.000,
+            "width": 88.680,
+            "x": 302.800,
+            "y": 157.750
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 88.680,
+              "x": 302.800,
+              "y": 157.750
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:Address",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 122,
+            "endColumn": 23,
+            "endLine": 6,
+            "start": 115,
+            "startColumn": 16,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "Customer to Invoice, dependency",
+          "accessibilityOrder": 4,
+          "bounds": {
+            "height": 108.500,
+            "width": 99.870,
+            "x": 129.400,
+            "y": 65.000
+          },
+          "hitShape": {
+            "halfWidth": 1.000,
+            "points": [
+              {
+                "x": 229.270,
+                "y": 65.000
+              },
+              {
+                "x": 225.237,
+                "y": 74.297
+              },
+              {
+                "x": 214.603,
+                "y": 81.625
+              },
+              {
+                "x": 199.569,
+                "y": 87.641
+              },
+              {
+                "x": 182.335,
+                "y": 93.000
+              },
+              {
+                "x": 165.101,
+                "y": 98.359
+              },
+              {
+                "x": 150.067,
+                "y": 104.375
+              },
+              {
+                "x": 139.433,
+                "y": 111.703
+              },
+              {
+                "x": 135.400,
+                "y": 121.000
+              },
+              {
+                "x": 135.400,
+                "y": 168.500
+              },
+              {
+                "x": 135.400,
+                "y": 174.500
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Customer->Invoice#0",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 99,
+            "endColumn": 23,
+            "endLine": 5,
+            "start": 79,
+            "startColumn": 3,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "Customer to Address, dependency",
+          "accessibilityOrder": 5,
+          "bounds": {
+            "height": 91.750,
+            "width": 99.870,
+            "x": 253.270,
+            "y": 65.000
+          },
+          "hitShape": {
+            "halfWidth": 1.000,
+            "points": [
+              {
+                "x": 253.270,
+                "y": 65.000
+              },
+              {
+                "x": 257.303,
+                "y": 78.406
+              },
+              {
+                "x": 267.937,
+                "y": 88.973
+              },
+              {
+                "x": 282.971,
+                "y": 97.647
+              },
+              {
+                "x": 300.205,
+                "y": 105.375
+              },
+              {
+                "x": 317.439,
+                "y": 113.103
+              },
+              {
+                "x": 332.473,
+                "y": 121.777
+              },
+              {
+                "x": 343.107,
+                "y": 132.344
+              },
+              {
+                "x": 347.140,
+                "y": 145.750
+              },
+              {
+                "x": 347.140,
+                "y": 151.750
+              },
+              {
+                "x": 347.140,
+                "y": 157.750
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Customer->Address#0",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 122,
+            "endColumn": 23,
+            "endLine": 6,
+            "start": 102,
+            "startColumn": 3,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "Namespace BillingAndInvoicingServices",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 130.500,
+            "width": 254.800,
+            "x": 8.000,
+            "y": 121.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 130.500,
+              "width": 254.800,
+              "x": 8.000,
+              "y": 121.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "cluster:BillingAndInvoicingServices",
+          "kind": "cluster",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 54,
+            "endColumn": 42,
+            "endLine": 2,
+            "start": 15,
+            "startColumn": 3,
+            "startLine": 2
+          }
+        }
+      ],
+      "height": 260.000,
+      "ops": [
+        {
+          "element": "cluster:BillingAndInvoicingServices",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "mainBkg"
+              },
+              "height": 130.500,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "edgeLabelBackground"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 254.800,
+              "x": 8.000,
+              "y": 121.000
+            }
+          ]
+        },
+        {
+          "element": "edge:Customer->Invoice#0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 229.270,
+                  "y": 65.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 135.400,
+                  "x1": 229.270,
+                  "x2": 135.400,
+                  "y": 121.000,
+                  "y1": 93.000,
+                  "y2": 93.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 135.400,
+                  "y": 168.500
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 135.400,
+                  "y": 173.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 129.400,
+                  "y": 164.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 135.400,
+                  "y": 169.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 141.400,
+                  "y": 164.500
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "lineColor"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Customer->Address#0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 253.270,
+                  "y": 65.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 347.140,
+                  "x1": 253.270,
+                  "x2": 347.140,
+                  "y": 145.750,
+                  "y1": 105.375,
+                  "y2": 105.375
+                },
+                {
+                  "cmd": "L",
+                  "x": 347.140,
+                  "y": 151.750
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 347.140,
+                  "y": 156.750
+                },
+                {
+                  "cmd": "L",
+                  "x": 341.140,
+                  "y": 147.750
+                },
+                {
+                  "cmd": "L",
+                  "x": 347.140,
+                  "y": 152.750
+                },
+                {
+                  "cmd": "L",
+                  "x": 353.140,
+                  "y": 147.750
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "lineColor"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "cluster:BillingAndInvoicingServices",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "mainBkg"
+              },
+              "height": 17.500,
+              "op": "rect",
+              "stroke": null,
+              "width": 230.800,
+              "x": 20.000,
+              "y": 129.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 226.800,
+                "x": 22.000,
+                "y": 129.000
+              },
+              "color": {
+                "token": "titleColor"
+              },
+              "lines": [
+                {
+                  "baseline": 140.200,
+                  "end": 27,
+                  "start": 0,
+                  "width": 226.800,
+                  "x": 22.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "BillingAndInvoicingServices",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "class:Invoice",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 88.680,
+              "x": 95.060,
+              "y": 178.500
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[0]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[0]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 88.680,
+              "x": 91.060,
+              "y": 174.500
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 91.060,
+                  "y": 211.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 179.740,
+                  "y": 211.500
+                },
+                {
+                  "cmd": "M",
+                  "x": 91.060,
+                  "y": 221.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 179.740,
+                  "y": 221.500
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[0]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 64.680,
+                "x": 103.060,
+                "y": 184.250
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 195.450,
+                  "end": 7,
+                  "start": 0,
+                  "width": 64.680,
+                  "x": 103.060
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Invoice",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "class:Customer",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 97.920,
+              "x": 196.310,
+              "y": 12.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[1]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[1]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 97.920,
+              "x": 192.310,
+              "y": 8.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 192.310,
+                  "y": 45.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 290.230,
+                  "y": 45.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 192.310,
+                  "y": 55.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 290.230,
+                  "y": 55.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[1]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 73.920,
+                "x": 204.310,
+                "y": 17.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 28.950,
+                  "end": 8,
+                  "start": 0,
+                  "width": 73.920,
+                  "x": 204.310
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Customer",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "class:Address",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 88.680,
+              "x": 306.800,
+              "y": 161.750
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[2]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[2]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 88.680,
+              "x": 302.800,
+              "y": 157.750
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 302.800,
+                  "y": 194.750
+                },
+                {
+                  "cmd": "L",
+                  "x": 391.480,
+                  "y": 194.750
+                },
+                {
+                  "cmd": "M",
+                  "x": 302.800,
+                  "y": 204.750
+                },
+                {
+                  "cmd": "L",
+                  "x": 391.480,
+                  "y": 204.750
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[2]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 64.680,
+                "x": 314.800,
+                "y": 167.500
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 178.700,
+                  "end": 7,
+                  "start": 0,
+                  "width": 64.680,
+                  "x": 314.800
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Address",
+              "weight": 700
+            }
+          ]
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "edgeLabelBackground": "#474949ff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "edgeLabelBackground": "#ccccccff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [
+          "compactSpacing"
+        ],
+        "measurerFallback": false
+      },
+      "width": 400.000
+    },
+    "streaming": false,
+    "widthClass": "w320"
+  },
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "cluster:BillingAndInvoicingServices",
+      "class:Customer",
+      "class:Address",
+      "class:Invoice",
+      "edge:Customer->Invoice#0",
+      "edge:Customer->Address#0"
+    ],
+    "report": {
+      "adaptations": [],
+      "decision": {
+        "flipped": false
+      },
+      "direction": "TB",
+      "fitTextSize": 14.000,
+      "fits": true,
+      "layouts": 1,
+      "measureRounds": 1,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "elements": [
+        {
+          "accessibilityLabel": "Class Invoice",
+          "accessibilityOrder": 3,
+          "bounds": {
+            "height": 57.000,
+            "width": 88.680,
+            "x": 211.060,
+            "y": 174.500
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 88.680,
+              "x": 211.060,
+              "y": 174.500
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:Invoice",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": "cluster:BillingAndInvoicingServices",
+          "sourceRange": {
+            "end": 72,
+            "endColumn": 18,
+            "endLine": 3,
+            "start": 65,
+            "startColumn": 11,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "Class Customer",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 57.000,
+            "width": 97.920,
+            "x": 372.310,
+            "y": 8.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 97.920,
+              "x": 372.310,
+              "y": 8.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:Customer",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 87,
+            "endColumn": 11,
+            "endLine": 5,
+            "start": 79,
+            "startColumn": 3,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "Class Address",
+          "accessibilityOrder": 2,
+          "bounds": {
+            "height": 57.000,
+            "width": 88.680,
+            "x": 542.800,
+            "y": 157.750
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 88.680,
+              "x": 542.800,
+              "y": 157.750
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:Address",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 122,
+            "endColumn": 23,
+            "endLine": 6,
+            "start": 115,
+            "startColumn": 16,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "Customer to Invoice, dependency",
+          "accessibilityOrder": 4,
+          "bounds": {
+            "height": 108.500,
+            "width": 159.870,
+            "x": 249.400,
+            "y": 65.000
+          },
+          "hitShape": {
+            "halfWidth": 1.000,
+            "points": [
+              {
+                "x": 409.270,
+                "y": 65.000
+              },
+              {
+                "x": 402.658,
+                "y": 74.297
+              },
+              {
+                "x": 385.228,
+                "y": 81.625
+              },
+              {
+                "x": 360.585,
+                "y": 87.641
+              },
+              {
+                "x": 332.335,
+                "y": 93.000
+              },
+              {
+                "x": 304.085,
+                "y": 98.359
+              },
+              {
+                "x": 279.442,
+                "y": 104.375
+              },
+              {
+                "x": 262.012,
+                "y": 111.703
+              },
+              {
+                "x": 255.400,
+                "y": 121.000
+              },
+              {
+                "x": 255.400,
+                "y": 168.500
+              },
+              {
+                "x": 255.400,
+                "y": 174.500
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Customer->Invoice#0",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 99,
+            "endColumn": 23,
+            "endLine": 5,
+            "start": 79,
+            "startColumn": 3,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "Customer to Address, dependency",
+          "accessibilityOrder": 5,
+          "bounds": {
+            "height": 91.750,
+            "width": 159.870,
+            "x": 433.270,
+            "y": 65.000
+          },
+          "hitShape": {
+            "halfWidth": 1.000,
+            "points": [
+              {
+                "x": 433.270,
+                "y": 65.000
+              },
+              {
+                "x": 439.882,
+                "y": 78.406
+              },
+              {
+                "x": 457.312,
+                "y": 88.973
+              },
+              {
+                "x": 481.955,
+                "y": 97.647
+              },
+              {
+                "x": 510.205,
+                "y": 105.375
+              },
+              {
+                "x": 538.455,
+                "y": 113.103
+              },
+              {
+                "x": 563.098,
+                "y": 121.777
+              },
+              {
+                "x": 580.528,
+                "y": 132.344
+              },
+              {
+                "x": 587.140,
+                "y": 145.750
+              },
+              {
+                "x": 587.140,
+                "y": 151.750
+              },
+              {
+                "x": 587.140,
+                "y": 157.750
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Customer->Address#0",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 122,
+            "endColumn": 23,
+            "endLine": 6,
+            "start": 102,
+            "startColumn": 3,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "Namespace BillingAndInvoicingServices",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 130.500,
+            "width": 494.800,
+            "x": 8.000,
+            "y": 121.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 130.500,
+              "width": 494.800,
+              "x": 8.000,
+              "y": 121.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "cluster:BillingAndInvoicingServices",
+          "kind": "cluster",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 54,
+            "endColumn": 42,
+            "endLine": 2,
+            "start": 15,
+            "startColumn": 3,
+            "startLine": 2
+          }
+        }
+      ],
+      "height": 260.000,
+      "ops": [
+        {
+          "element": "cluster:BillingAndInvoicingServices",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "mainBkg"
+              },
+              "height": 130.500,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "edgeLabelBackground"
+                },
+                "dash": [],
+                "width": 1.000
+              },
+              "width": 494.800,
+              "x": 8.000,
+              "y": 121.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 226.800,
+                "x": 22.000,
+                "y": 129.000
+              },
+              "color": {
+                "token": "titleColor"
+              },
+              "lines": [
+                {
+                  "baseline": 140.200,
+                  "end": 27,
+                  "start": 0,
+                  "width": 226.800,
+                  "x": 22.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "BillingAndInvoicingServices",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "edge:Customer->Invoice#0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 409.270,
+                  "y": 65.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 255.400,
+                  "x1": 409.270,
+                  "x2": 255.400,
+                  "y": 121.000,
+                  "y1": 93.000,
+                  "y2": 93.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 255.400,
+                  "y": 168.500
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 255.400,
+                  "y": 173.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 249.400,
+                  "y": 164.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 255.400,
+                  "y": 169.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 261.400,
+                  "y": 164.500
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "lineColor"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Customer->Address#0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 433.270,
+                  "y": 65.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 587.140,
+                  "x1": 433.270,
+                  "x2": 587.140,
+                  "y": 145.750,
+                  "y1": 105.375,
+                  "y2": 105.375
+                },
+                {
+                  "cmd": "L",
+                  "x": 587.140,
+                  "y": 151.750
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 587.140,
+                  "y": 156.750
+                },
+                {
+                  "cmd": "L",
+                  "x": 581.140,
+                  "y": 147.750
+                },
+                {
+                  "cmd": "L",
+                  "x": 587.140,
+                  "y": 152.750
+                },
+                {
+                  "cmd": "L",
+                  "x": 593.140,
+                  "y": 147.750
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "lineColor"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "class:Invoice",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 88.680,
+              "x": 215.060,
+              "y": 178.500
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[0]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[0]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 88.680,
+              "x": 211.060,
+              "y": 174.500
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 211.060,
+                  "y": 211.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 299.740,
+                  "y": 211.500
+                },
+                {
+                  "cmd": "M",
+                  "x": 211.060,
+                  "y": 221.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 299.740,
+                  "y": 221.500
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[0]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 64.680,
+                "x": 223.060,
+                "y": 184.250
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 195.450,
+                  "end": 7,
+                  "start": 0,
+                  "width": 64.680,
+                  "x": 223.060
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Invoice",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "class:Customer",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 97.920,
+              "x": 376.310,
+              "y": 12.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[1]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[1]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 97.920,
+              "x": 372.310,
+              "y": 8.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 372.310,
+                  "y": 45.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 470.230,
+                  "y": 45.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 372.310,
+                  "y": 55.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 470.230,
+                  "y": 55.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[1]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 73.920,
+                "x": 384.310,
+                "y": 17.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 28.950,
+                  "end": 8,
+                  "start": 0,
+                  "width": 73.920,
+                  "x": 384.310
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Customer",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "class:Address",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 88.680,
+              "x": 546.800,
+              "y": 161.750
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[2]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[2]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 88.680,
+              "x": 542.800,
+              "y": 157.750
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 542.800,
+                  "y": 194.750
+                },
+                {
+                  "cmd": "L",
+                  "x": 631.480,
+                  "y": 194.750
+                },
+                {
+                  "cmd": "M",
+                  "x": 542.800,
+                  "y": 204.750
+                },
+                {
+                  "cmd": "L",
+                  "x": 631.480,
+                  "y": 204.750
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[2]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 64.680,
+                "x": 554.800,
+                "y": 167.500
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 178.700,
+                  "end": 7,
+                  "start": 0,
+                  "width": 64.680,
+                  "x": 554.800
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Address",
+              "weight": 700
+            }
+          ]
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "edgeLabelBackground": "#474949ff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "edgeLabelBackground": "#ccccccff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [],
+        "measurerFallback": false
+      },
+      "width": 640.000
+    },
+    "streaming": false,
+    "widthClass": "unbounded"
+  }
+]

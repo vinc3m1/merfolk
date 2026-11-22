@@ -2,14 +2,6 @@
   "description": "Same clickable-link generic-class diagram as its numbered siblings, but written with the `classDiagram-v2` alias and HTML labels disabled via the nested `flowchart.htmlLabels` config key.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/class-diagram/nightly-check/9-should-render-a-simple-class-diagram-with-clickable-link.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -1,0 +1,312 @@
+{
+  "model": {
+    "classes": [
+      {
+        "elementId": "class:Square",
+        "id": "Square",
+        "label": "Square",
+        "members": [
+          {
+            "id": "int id",
+            "text": "int id"
+          },
+          {
+            "id": "List~int~ position",
+            "text": "List<int> position"
+          },
+          {
+            "id": "List~string~ messages",
+            "text": "-List<string> messages",
+            "visibility": "-"
+          }
+        ],
+        "methods": [
+          {
+            "id": "setPoints",
+            "parameters": "List~int~ points",
+            "text": "setPoints(List<int> points)"
+          },
+          {
+            "id": "getPoints",
+            "parameters": "",
+            "returnType": "List~int~",
+            "text": "getPoints() : List<int>"
+          },
+          {
+            "id": "setMessages",
+            "parameters": "List~string~ messages",
+            "text": "+setMessages(List<string> messages)",
+            "visibility": "+"
+          },
+          {
+            "id": "getMessages",
+            "parameters": "",
+            "returnType": "List~string~",
+            "text": "+getMessages() : List<string>",
+            "visibility": "+"
+          },
+          {
+            "id": "getDistanceMatrix",
+            "parameters": "",
+            "returnType": "List~List~int~~",
+            "text": "+getDistanceMatrix() : List<List<int>>",
+            "visibility": "+"
+          }
+        ],
+        "range": {
+          "end": 35,
+          "endColumn": 23,
+          "endLine": 2,
+          "start": 23,
+          "startColumn": 11,
+          "startLine": 2
+        },
+        "type": "Shape"
+      },
+      {
+        "annotations": [
+          "interface"
+        ],
+        "elementId": "class:Shape",
+        "id": "Shape",
+        "label": "Shape",
+        "members": [
+          {
+            "classifier": "$",
+            "id": "String field",
+            "text": "+String field",
+            "visibility": "+"
+          }
+        ],
+        "methods": [
+          {
+            "classifier": "*",
+            "id": "someMethod",
+            "parameters": "",
+            "text": "+someMethod()",
+            "visibility": "+"
+          },
+          {
+            "classifier": "$",
+            "id": "someStaticMethod",
+            "parameters": "",
+            "text": "+someStaticMethod()",
+            "visibility": "+"
+          }
+        ],
+        "range": {
+          "end": 343,
+          "endColumn": 16,
+          "endLine": 12,
+          "start": 338,
+          "startColumn": 11,
+          "startLine": 12
+        }
+      },
+      {
+        "annotations": [
+          "enumeration",
+          "Service"
+        ],
+        "elementId": "class:Color",
+        "id": "Color",
+        "label": "Color",
+        "members": [
+          {
+            "id": "RED",
+            "text": "RED"
+          },
+          {
+            "id": "BLUE",
+            "text": "BLUE"
+          }
+        ],
+        "range": {
+          "end": 463,
+          "endColumn": 16,
+          "endLine": 18,
+          "start": 458,
+          "startColumn": 11,
+          "startLine": 18
+        }
+      },
+      {
+        "elementId": "class:Map",
+        "id": "Map",
+        "label": "Map",
+        "range": {
+          "end": 560,
+          "endColumn": 19,
+          "endLine": 24,
+          "start": 552,
+          "startColumn": 11,
+          "startLine": 24
+        },
+        "type": "K, V"
+      },
+      {
+        "annotations": [
+          "abstract"
+        ],
+        "elementId": "class:Cache",
+        "id": "Cache",
+        "label": "Cache",
+        "methods": [
+          {
+            "id": "get",
+            "parameters": "K key",
+            "returnType": "V",
+            "text": "+get(K key) : V",
+            "visibility": "+"
+          }
+        ],
+        "range": {
+          "end": 579,
+          "endColumn": 18,
+          "endLine": 25,
+          "start": 572,
+          "startColumn": 11,
+          "startLine": 25
+        },
+        "type": "T"
+      }
+    ],
+    "direction": "TB",
+    "relations": [],
+    "type": "class"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 152,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 17,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 188,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 156,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 237,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 192,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 278,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 241,
+        "startColumn": 5,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 328,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 282,
+        "startColumn": 5,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 448,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 332,
+        "startColumn": 5,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 520,
+        "endColumn": 1,
+        "endLine": 23,
+        "start": 452,
+        "startColumn": 5,
+        "startLine": 18
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 542,
+        "endColumn": 1,
+        "endLine": 24,
+        "start": 524,
+        "startColumn": 5,
+        "startLine": 23
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 562,
+        "endColumn": 1,
+        "endLine": 25,
+        "start": 546,
+        "startColumn": 5,
+        "startLine": 24
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 624,
+        "endColumn": 1,
+        "endLine": 28,
+        "start": 566,
+        "startColumn": 5,
+        "startLine": 25
+      }
+    }
+  ]
+}

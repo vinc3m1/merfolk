@@ -19,8 +19,9 @@ set -eu
 set -f
 root=$(cd "$(dirname "$0")/.." && pwd)
 
-# The files that hold layout, scene, hit-testing and size-estimate code, by base name, in both languages.
-names='Layout* Planner* Scene* HitTest* Theme* EstimatedSize* Pele* NodeShapes* Sequence* StateLayout* StateScene* StateFamily*'
+# The files that hold layout, scene, hit-testing and size-estimate code, by base name, in both languages
+# (`*Scene*` takes in each diagram family's scene file, such as ClassScene).
+names='Layout* Planner* *Scene* HitTest* Theme* EstimatedSize* Pele* NodeShapes* Sequence* StateLayout* StateFamily*'
 kotlin_dir="$root/kotlin/merfolk-core/src/main"
 swift_dir="$root/swift/Sources/MerfolkCore"
 

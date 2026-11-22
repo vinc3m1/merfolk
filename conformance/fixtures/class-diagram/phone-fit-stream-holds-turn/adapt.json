@@ -1,0 +1,6406 @@
+[
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": {
+      "flipped": true
+    },
+    "reading": [
+      "class:Customer",
+      "class:Invoice",
+      "class:Order",
+      "class:CardPayment",
+      "class:LineItem",
+      "class:Payment",
+      "class:Product",
+      "edge:Customer->Order#0",
+      "edge:Order->LineItem#0",
+      "edge:LineItem->Product#0",
+      "edge:Order->Payment#0",
+      "edge:CardPayment->Payment#0",
+      "edge:Invoice->Order#0"
+    ],
+    "report": {
+      "adaptations": [
+        "flipDirection"
+      ],
+      "decision": {
+        "flipped": true
+      },
+      "direction": "TB",
+      "fitTextSize": 14.000,
+      "fits": true,
+      "layouts": 1,
+      "measureRounds": 1,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "elements": [
+        {
+          "accessibilityLabel": "Class Customer",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 57.000,
+            "width": 97.920,
+            "x": 8.000,
+            "y": 8.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 97.920,
+              "x": 8.000,
+              "y": 8.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:Customer",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 38,
+            "endColumn": 11,
+            "endLine": 3,
+            "start": 30,
+            "startColumn": 3,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "Class Order",
+          "accessibilityOrder": 2,
+          "bounds": {
+            "height": 57.000,
+            "width": 70.200,
+            "x": 88.510,
+            "y": 156.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 70.200,
+              "x": 88.510,
+              "y": 156.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:Order",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 56,
+            "endColumn": 29,
+            "endLine": 3,
+            "start": 51,
+            "startColumn": 24,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "Class LineItem",
+          "accessibilityOrder": 4,
+          "bounds": {
+            "height": 57.000,
+            "width": 97.920,
+            "x": 66.650,
+            "y": 312.500
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 97.920,
+              "x": 66.650,
+              "y": 312.500
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:LineItem",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 93,
+            "endColumn": 28,
+            "endLine": 4,
+            "start": 85,
+            "startColumn": 20,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "Class Product",
+          "accessibilityOrder": 6,
+          "bounds": {
+            "height": 57.000,
+            "width": 88.680,
+            "x": 71.270,
+            "y": 469.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 88.680,
+              "x": 71.270,
+              "y": 469.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:Product",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 116,
+            "endColumn": 23,
+            "endLine": 5,
+            "start": 109,
+            "startColumn": 16,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "abstract Class Payment. Attributes: +amount Money. Methods: +pay()",
+          "accessibilityOrder": 5,
+          "bounds": {
+            "height": 112.000,
+            "width": 114.000,
+            "x": 208.550,
+            "y": 285.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 112.000,
+              "width": 114.000,
+              "x": 208.550,
+              "y": 285.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:Payment",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 136,
+            "endColumn": 20,
+            "endLine": 6,
+            "start": 129,
+            "startColumn": 13,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "Class CardPayment",
+          "accessibilityOrder": 3,
+          "bounds": {
+            "height": 57.000,
+            "width": 125.640,
+            "x": 210.730,
+            "y": 156.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 125.640,
+              "x": 210.730,
+              "y": 156.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:CardPayment",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 219,
+            "endColumn": 14,
+            "endLine": 12,
+            "start": 208,
+            "startColumn": 3,
+            "startLine": 12
+          }
+        },
+        {
+          "accessibilityLabel": "Class Invoice",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 57.000,
+            "width": 88.680,
+            "x": 145.920,
+            "y": 8.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 88.680,
+              "x": 145.920,
+              "y": 8.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:Invoice",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 242,
+            "endColumn": 10,
+            "endLine": 13,
+            "start": 235,
+            "startColumn": 3,
+            "startLine": 13
+          }
+        },
+        {
+          "accessibilityLabel": "Customer to Order, dependency, 1 to *: places",
+          "accessibilityOrder": 7,
+          "bounds": {
+            "height": 90.000,
+            "width": 86.250,
+            "x": 31.360,
+            "y": 65.000
+          },
+          "hitShape": {
+            "halfWidth": 1.000,
+            "points": [
+              {
+                "x": 56.960,
+                "y": 65.000
+              },
+              {
+                "x": 56.960,
+                "y": 120.000
+              },
+              {
+                "x": 59.308,
+                "y": 123.885
+              },
+              {
+                "x": 65.499,
+                "y": 126.947
+              },
+              {
+                "x": 74.252,
+                "y": 129.461
+              },
+              {
+                "x": 84.285,
+                "y": 131.700
+              },
+              {
+                "x": 94.318,
+                "y": 133.939
+              },
+              {
+                "x": 103.071,
+                "y": 136.453
+              },
+              {
+                "x": 109.262,
+                "y": 139.515
+              },
+              {
+                "x": 111.610,
+                "y": 143.400
+              },
+              {
+                "x": 111.610,
+                "y": 150.000
+              },
+              {
+                "x": 111.610,
+                "y": 156.000
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Customer->Order#0",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 17.000,
+            "width": 51.200,
+            "x": 31.360,
+            "y": 102.000
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 65,
+            "endColumn": 38,
+            "endLine": 3,
+            "start": 30,
+            "startColumn": 3,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "Order to LineItem, composition,  to 1..*",
+          "accessibilityOrder": 8,
+          "bounds": {
+            "height": 99.250,
+            "width": 12.000,
+            "x": 105.610,
+            "y": 213.250
+          },
+          "hitShape": {
+            "halfWidth": 1.000,
+            "points": [
+              {
+                "x": 111.610,
+                "y": 213.000
+              },
+              {
+                "x": 111.610,
+                "y": 230.250
+              },
+              {
+                "x": 111.610,
+                "y": 236.250
+              },
+              {
+                "x": 111.782,
+                "y": 245.422
+              },
+              {
+                "x": 112.235,
+                "y": 252.652
+              },
+              {
+                "x": 112.876,
+                "y": 258.587
+              },
+              {
+                "x": 113.610,
+                "y": 263.875
+              },
+              {
+                "x": 114.344,
+                "y": 269.163
+              },
+              {
+                "x": 114.985,
+                "y": 275.098
+              },
+              {
+                "x": 115.438,
+                "y": 282.328
+              },
+              {
+                "x": 115.610,
+                "y": 291.500
+              },
+              {
+                "x": 115.610,
+                "y": 312.500
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Order->LineItem#0",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 93,
+            "endColumn": 28,
+            "endLine": 4,
+            "start": 68,
+            "startColumn": 3,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "LineItem to Product, dependency",
+          "accessibilityOrder": 9,
+          "bounds": {
+            "height": 98.500,
+            "width": 12.000,
+            "x": 109.610,
+            "y": 369.500
+          },
+          "hitShape": {
+            "halfWidth": 1.000,
+            "points": [
+              {
+                "x": 115.610,
+                "y": 369.500
+              },
+              {
+                "x": 115.610,
+                "y": 463.000
+              },
+              {
+                "x": 115.610,
+                "y": 469.000
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:LineItem->Product#0",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 116,
+            "endColumn": 23,
+            "endLine": 5,
+            "start": 96,
+            "startColumn": 3,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "Order to Payment, dependency",
+          "accessibilityOrder": 10,
+          "bounds": {
+            "height": 71.000,
+            "width": 123.940,
+            "x": 135.610,
+            "y": 213.000
+          },
+          "hitShape": {
+            "halfWidth": 1.000,
+            "points": [
+              {
+                "x": 135.610,
+                "y": 213.000
+              },
+              {
+                "x": 140.678,
+                "y": 222.961
+              },
+              {
+                "x": 154.038,
+                "y": 230.813
+              },
+              {
+                "x": 172.927,
+                "y": 237.258
+              },
+              {
+                "x": 194.580,
+                "y": 243.000
+              },
+              {
+                "x": 216.233,
+                "y": 248.742
+              },
+              {
+                "x": 235.122,
+                "y": 255.188
+              },
+              {
+                "x": 248.482,
+                "y": 263.039
+              },
+              {
+                "x": 253.550,
+                "y": 273.000
+              },
+              {
+                "x": 253.550,
+                "y": 279.000
+              },
+              {
+                "x": 253.550,
+                "y": 285.000
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Order->Payment#0",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 136,
+            "endColumn": 20,
+            "endLine": 6,
+            "start": 119,
+            "startColumn": 3,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "CardPayment to Payment, inheritance",
+          "accessibilityOrder": 11,
+          "bounds": {
+            "height": 71.750,
+            "width": 12.000,
+            "x": 271.550,
+            "y": 213.000
+          },
+          "hitShape": {
+            "halfWidth": 1.000,
+            "points": [
+              {
+                "x": 273.550,
+                "y": 213.000
+              },
+              {
+                "x": 273.722,
+                "y": 221.093
+              },
+              {
+                "x": 274.175,
+                "y": 227.473
+              },
+              {
+                "x": 274.816,
+                "y": 232.709
+              },
+              {
+                "x": 275.550,
+                "y": 237.375
+              },
+              {
+                "x": 276.284,
+                "y": 242.041
+              },
+              {
+                "x": 276.925,
+                "y": 247.277
+              },
+              {
+                "x": 277.378,
+                "y": 253.657
+              },
+              {
+                "x": 277.550,
+                "y": 261.750
+              },
+              {
+                "x": 277.550,
+                "y": 267.750
+              },
+              {
+                "x": 277.550,
+                "y": 285.000
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:CardPayment->Payment#0",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 232,
+            "endColumn": 27,
+            "endLine": 12,
+            "start": 208,
+            "startColumn": 3,
+            "startLine": 12
+          }
+        },
+        {
+          "accessibilityLabel": "Invoice to Order, dependency: bills",
+          "accessibilityOrder": 12,
+          "bounds": {
+            "height": 90.000,
+            "width": 82.650,
+            "x": 129.610,
+            "y": 65.000
+          },
+          "hitShape": {
+            "halfWidth": 1.000,
+            "points": [
+              {
+                "x": 190.260,
+                "y": 65.000
+              },
+              {
+                "x": 190.260,
+                "y": 120.000
+              },
+              {
+                "x": 187.912,
+                "y": 123.984
+              },
+              {
+                "x": 181.721,
+                "y": 127.125
+              },
+              {
+                "x": 172.968,
+                "y": 129.703
+              },
+              {
+                "x": 162.935,
+                "y": 132.000
+              },
+              {
+                "x": 152.902,
+                "y": 134.297
+              },
+              {
+                "x": 144.149,
+                "y": 136.875
+              },
+              {
+                "x": 137.958,
+                "y": 140.016
+              },
+              {
+                "x": 135.610,
+                "y": 144.000
+              },
+              {
+                "x": 135.610,
+                "y": 150.000
+              },
+              {
+                "x": 135.610,
+                "y": 156.000
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Invoice->Order#0",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 17.000,
+            "width": 44.000,
+            "x": 168.260,
+            "y": 102.000
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 260,
+            "endColumn": 28,
+            "endLine": 13,
+            "start": 235,
+            "startColumn": 3,
+            "startLine": 13
+          }
+        }
+      ],
+      "height": 534.000,
+      "ops": [
+        {
+          "element": "edge:Customer->Order#0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 56.960,
+                  "y": 65.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 56.960,
+                  "y": 120.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 111.610,
+                  "x1": 56.960,
+                  "x2": 111.610,
+                  "y": 143.400,
+                  "y1": 131.700,
+                  "y2": 131.700
+                },
+                {
+                  "cmd": "L",
+                  "x": 111.610,
+                  "y": 150.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 111.610,
+                  "y": 155.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 105.610,
+                  "y": 146.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 111.610,
+                  "y": 151.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 117.610,
+                  "y": 146.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "lineColor"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Order->LineItem#0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 111.610,
+                  "y": 230.250
+                },
+                {
+                  "cmd": "L",
+                  "x": 111.610,
+                  "y": 236.250
+                },
+                {
+                  "cmd": "C",
+                  "x": 115.610,
+                  "x1": 111.610,
+                  "x2": 115.610,
+                  "y": 291.500,
+                  "y1": 263.875,
+                  "y2": 263.875
+                },
+                {
+                  "cmd": "L",
+                  "x": 115.610,
+                  "y": 312.500
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 111.610,
+                  "y": 213.250
+                },
+                {
+                  "cmd": "L",
+                  "x": 117.610,
+                  "y": 222.250
+                },
+                {
+                  "cmd": "L",
+                  "x": 111.610,
+                  "y": 230.250
+                },
+                {
+                  "cmd": "L",
+                  "x": 105.610,
+                  "y": 222.250
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "lineColor"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:LineItem->Product#0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 115.610,
+                  "y": 369.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 115.610,
+                  "y": 463.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 115.610,
+                  "y": 468.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 109.610,
+                  "y": 459.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 115.610,
+                  "y": 464.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 121.610,
+                  "y": 459.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "lineColor"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Order->Payment#0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 135.610,
+                  "y": 213.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 253.550,
+                  "x1": 135.610,
+                  "x2": 253.550,
+                  "y": 273.000,
+                  "y1": 243.000,
+                  "y2": 243.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 253.550,
+                  "y": 279.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 253.550,
+                  "y": 284.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 247.550,
+                  "y": 275.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 253.550,
+                  "y": 280.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 259.550,
+                  "y": 275.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "lineColor"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:CardPayment->Payment#0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 273.550,
+                  "y": 213.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 277.550,
+                  "x1": 273.550,
+                  "x2": 277.550,
+                  "y": 261.750,
+                  "y1": 237.375,
+                  "y2": 237.375
+                },
+                {
+                  "cmd": "L",
+                  "x": 277.550,
+                  "y": 267.750
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 283.550,
+                  "y": 267.750
+                },
+                {
+                  "cmd": "L",
+                  "x": 271.550,
+                  "y": 267.750
+                },
+                {
+                  "cmd": "L",
+                  "x": 277.550,
+                  "y": 284.750
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "literal": "#00000000"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Invoice->Order#0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 190.260,
+                  "y": 65.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 190.260,
+                  "y": 120.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 135.610,
+                  "x1": 190.260,
+                  "x2": 135.610,
+                  "y": 144.000,
+                  "y1": 132.000,
+                  "y2": 132.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 135.610,
+                  "y": 150.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [
+                  3.000,
+                  3.000
+                ],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 135.610,
+                  "y": 155.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 129.610,
+                  "y": 146.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 135.610,
+                  "y": 151.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 141.610,
+                  "y": 146.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "lineColor"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Customer->Order#0",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "edgeLabelBackground"
+              },
+              "height": 17.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 51.200,
+              "x": 31.360,
+              "y": 102.000
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 43.200,
+                "x": 35.360,
+                "y": 103.000
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 112.600,
+                  "end": 6,
+                  "start": 0,
+                  "width": 43.200,
+                  "x": 35.360
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "places",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "edge:Invoice->Order#0",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "edgeLabelBackground"
+              },
+              "height": 17.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 44.000,
+              "x": 168.260,
+              "y": 102.000
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 36.000,
+                "x": 172.260,
+                "y": 103.000
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 112.600,
+                  "end": 5,
+                  "start": 0,
+                  "width": 36.000,
+                  "x": 172.260
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "bills",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "edge:Customer->Order#0",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 13.750,
+                "width": 6.600,
+                "x": 65.960,
+                "y": 68.625
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 77.425,
+                  "end": 1,
+                  "start": 0,
+                  "width": 6.600,
+                  "x": 65.960
+                }
+              ],
+              "op": "text",
+              "size": 11.000,
+              "text": "1",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "edge:Customer->Order#0",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 13.750,
+                "width": 6.600,
+                "x": 96.010,
+                "y": 138.625
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 147.425,
+                  "end": 1,
+                  "start": 0,
+                  "width": 6.600,
+                  "x": 96.010
+                }
+              ],
+              "op": "text",
+              "size": 11.000,
+              "text": "*",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "edge:Order->LineItem#0",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 13.750,
+                "width": 26.400,
+                "x": 124.610,
+                "y": 295.125
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 303.925,
+                  "end": 4,
+                  "start": 0,
+                  "width": 26.400,
+                  "x": 124.610
+                }
+              ],
+              "op": "text",
+              "size": 11.000,
+              "text": "1..*",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "class:Customer",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 97.920,
+              "x": 12.000,
+              "y": 12.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[0]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[0]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 97.920,
+              "x": 8.000,
+              "y": 8.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 8.000,
+                  "y": 45.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 105.920,
+                  "y": 45.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 8.000,
+                  "y": 55.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 105.920,
+                  "y": 55.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[0]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 73.920,
+                "x": 20.000,
+                "y": 17.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 28.950,
+                  "end": 8,
+                  "start": 0,
+                  "width": 73.920,
+                  "x": 20.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Customer",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "class:Order",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 70.200,
+              "x": 92.510,
+              "y": 160.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[1]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[1]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 70.200,
+              "x": 88.510,
+              "y": 156.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 88.510,
+                  "y": 193.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 158.710,
+                  "y": 193.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 88.510,
+                  "y": 203.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 158.710,
+                  "y": 203.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[1]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 46.200,
+                "x": 100.510,
+                "y": 165.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 176.950,
+                  "end": 5,
+                  "start": 0,
+                  "width": 46.200,
+                  "x": 100.510
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Order",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "class:LineItem",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 97.920,
+              "x": 70.650,
+              "y": 316.500
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[2]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[2]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 97.920,
+              "x": 66.650,
+              "y": 312.500
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 66.650,
+                  "y": 349.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 164.570,
+                  "y": 349.500
+                },
+                {
+                  "cmd": "M",
+                  "x": 66.650,
+                  "y": 359.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 164.570,
+                  "y": 359.500
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[2]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 73.920,
+                "x": 78.650,
+                "y": 322.250
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 333.450,
+                  "end": 8,
+                  "start": 0,
+                  "width": 73.920,
+                  "x": 78.650
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "LineItem",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "class:Product",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 88.680,
+              "x": 75.270,
+              "y": 473.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[3]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[3]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 88.680,
+              "x": 71.270,
+              "y": 469.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 71.270,
+                  "y": 506.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 159.950,
+                  "y": 506.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 71.270,
+                  "y": 516.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 159.950,
+                  "y": 516.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[3]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 64.680,
+                "x": 83.270,
+                "y": 478.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 489.950,
+                  "end": 7,
+                  "start": 0,
+                  "width": 64.680,
+                  "x": 83.270
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Product",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "class:Payment",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 112.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 114.000,
+              "x": 212.550,
+              "y": 289.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[4]"
+              },
+              "height": 112.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[4]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 114.000,
+              "x": 208.550,
+              "y": 285.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 208.550,
+                  "y": 337.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 322.550,
+                  "y": 337.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 208.550,
+                  "y": 367.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 322.550,
+                  "y": 367.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[4]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 13.750,
+                "width": 66.000,
+                "x": 232.550,
+                "y": 293.625
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 302.425,
+                  "end": 10,
+                  "start": 0,
+                  "width": 66.000,
+                  "x": 232.550
+                }
+              ],
+              "op": "text",
+              "size": 11.000,
+              "text": "«abstract»",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 64.680,
+                "x": 233.210,
+                "y": 309.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 320.950,
+                  "end": 7,
+                  "start": 0,
+                  "width": 64.680,
+                  "x": 233.210
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Payment",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 90.000,
+                "x": 220.550,
+                "y": 344.500
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 354.100,
+                  "end": 13,
+                  "start": 0,
+                  "width": 90.000,
+                  "x": 220.550
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "+amount Money",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 43.200,
+                "x": 220.550,
+                "y": 374.500
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 384.100,
+                  "end": 6,
+                  "start": 0,
+                  "width": 43.200,
+                  "x": 220.550
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "spans": [
+                {
+                  "end": 6,
+                  "italic": true,
+                  "role": "body",
+                  "start": 0,
+                  "weight": 400
+                }
+              ],
+              "text": "+pay()",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "class:CardPayment",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 125.640,
+              "x": 214.730,
+              "y": 160.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[5]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[5]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 125.640,
+              "x": 210.730,
+              "y": 156.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 210.730,
+                  "y": 193.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 336.370,
+                  "y": 193.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 210.730,
+                  "y": 203.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 336.370,
+                  "y": 203.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[5]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 101.640,
+                "x": 222.730,
+                "y": 165.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 176.950,
+                  "end": 11,
+                  "start": 0,
+                  "width": 101.640,
+                  "x": 222.730
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "CardPayment",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "class:Invoice",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 88.680,
+              "x": 149.920,
+              "y": 12.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[6]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[6]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 88.680,
+              "x": 145.920,
+              "y": 8.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 145.920,
+                  "y": 45.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 234.600,
+                  "y": 45.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 145.920,
+                  "y": 55.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 234.600,
+                  "y": 55.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[6]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 64.680,
+                "x": 157.920,
+                "y": 17.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 28.950,
+                  "end": 7,
+                  "start": 0,
+                  "width": 64.680,
+                  "x": 157.920
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Invoice",
+              "weight": 700
+            }
+          ]
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "edgeLabelBackground": "#474949ff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "edgeLabelBackground": "#ccccccff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [
+          "flipDirection"
+        ],
+        "measurerFallback": false
+      },
+      "width": 345.000
+    },
+    "streaming": true,
+    "widthClass": "w1000"
+  },
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": {
+      "flipped": true
+    },
+    "reading": [
+      "class:Customer",
+      "class:Invoice",
+      "class:Order",
+      "class:CardPayment",
+      "class:LineItem",
+      "class:Payment",
+      "class:Product",
+      "edge:Customer->Order#0",
+      "edge:Order->LineItem#0",
+      "edge:LineItem->Product#0",
+      "edge:Order->Payment#0",
+      "edge:CardPayment->Payment#0",
+      "edge:Invoice->Order#0"
+    ],
+    "report": {
+      "adaptations": [
+        "flipDirection"
+      ],
+      "decision": {
+        "flipped": true
+      },
+      "direction": "TB",
+      "fitTextSize": 12.986,
+      "fits": true,
+      "layouts": 1,
+      "measureRounds": 1,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "elements": [
+        {
+          "accessibilityLabel": "Class Customer",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 57.000,
+            "width": 97.920,
+            "x": 8.000,
+            "y": 8.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 97.920,
+              "x": 8.000,
+              "y": 8.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:Customer",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 38,
+            "endColumn": 11,
+            "endLine": 3,
+            "start": 30,
+            "startColumn": 3,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "Class Order",
+          "accessibilityOrder": 2,
+          "bounds": {
+            "height": 57.000,
+            "width": 70.200,
+            "x": 88.510,
+            "y": 156.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 70.200,
+              "x": 88.510,
+              "y": 156.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:Order",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 56,
+            "endColumn": 29,
+            "endLine": 3,
+            "start": 51,
+            "startColumn": 24,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "Class LineItem",
+          "accessibilityOrder": 4,
+          "bounds": {
+            "height": 57.000,
+            "width": 97.920,
+            "x": 66.650,
+            "y": 312.500
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 97.920,
+              "x": 66.650,
+              "y": 312.500
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:LineItem",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 93,
+            "endColumn": 28,
+            "endLine": 4,
+            "start": 85,
+            "startColumn": 20,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "Class Product",
+          "accessibilityOrder": 6,
+          "bounds": {
+            "height": 57.000,
+            "width": 88.680,
+            "x": 71.270,
+            "y": 469.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 88.680,
+              "x": 71.270,
+              "y": 469.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:Product",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 116,
+            "endColumn": 23,
+            "endLine": 5,
+            "start": 109,
+            "startColumn": 16,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "abstract Class Payment. Attributes: +amount Money. Methods: +pay()",
+          "accessibilityOrder": 5,
+          "bounds": {
+            "height": 112.000,
+            "width": 114.000,
+            "x": 208.550,
+            "y": 285.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 112.000,
+              "width": 114.000,
+              "x": 208.550,
+              "y": 285.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:Payment",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 136,
+            "endColumn": 20,
+            "endLine": 6,
+            "start": 129,
+            "startColumn": 13,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "Class CardPayment",
+          "accessibilityOrder": 3,
+          "bounds": {
+            "height": 57.000,
+            "width": 125.640,
+            "x": 210.730,
+            "y": 156.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 125.640,
+              "x": 210.730,
+              "y": 156.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:CardPayment",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 219,
+            "endColumn": 14,
+            "endLine": 12,
+            "start": 208,
+            "startColumn": 3,
+            "startLine": 12
+          }
+        },
+        {
+          "accessibilityLabel": "Class Invoice",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 57.000,
+            "width": 88.680,
+            "x": 145.920,
+            "y": 8.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 88.680,
+              "x": 145.920,
+              "y": 8.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:Invoice",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 242,
+            "endColumn": 10,
+            "endLine": 13,
+            "start": 235,
+            "startColumn": 3,
+            "startLine": 13
+          }
+        },
+        {
+          "accessibilityLabel": "Customer to Order, dependency, 1 to *: places",
+          "accessibilityOrder": 7,
+          "bounds": {
+            "height": 90.000,
+            "width": 86.250,
+            "x": 31.360,
+            "y": 65.000
+          },
+          "hitShape": {
+            "halfWidth": 1.000,
+            "points": [
+              {
+                "x": 56.960,
+                "y": 65.000
+              },
+              {
+                "x": 56.960,
+                "y": 120.000
+              },
+              {
+                "x": 59.308,
+                "y": 123.885
+              },
+              {
+                "x": 65.499,
+                "y": 126.947
+              },
+              {
+                "x": 74.252,
+                "y": 129.461
+              },
+              {
+                "x": 84.285,
+                "y": 131.700
+              },
+              {
+                "x": 94.318,
+                "y": 133.939
+              },
+              {
+                "x": 103.071,
+                "y": 136.453
+              },
+              {
+                "x": 109.262,
+                "y": 139.515
+              },
+              {
+                "x": 111.610,
+                "y": 143.400
+              },
+              {
+                "x": 111.610,
+                "y": 150.000
+              },
+              {
+                "x": 111.610,
+                "y": 156.000
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Customer->Order#0",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 17.000,
+            "width": 51.200,
+            "x": 31.360,
+            "y": 102.000
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 65,
+            "endColumn": 38,
+            "endLine": 3,
+            "start": 30,
+            "startColumn": 3,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "Order to LineItem, composition,  to 1..*",
+          "accessibilityOrder": 8,
+          "bounds": {
+            "height": 99.250,
+            "width": 12.000,
+            "x": 105.610,
+            "y": 213.250
+          },
+          "hitShape": {
+            "halfWidth": 1.000,
+            "points": [
+              {
+                "x": 111.610,
+                "y": 213.000
+              },
+              {
+                "x": 111.610,
+                "y": 230.250
+              },
+              {
+                "x": 111.610,
+                "y": 236.250
+              },
+              {
+                "x": 111.782,
+                "y": 245.422
+              },
+              {
+                "x": 112.235,
+                "y": 252.652
+              },
+              {
+                "x": 112.876,
+                "y": 258.587
+              },
+              {
+                "x": 113.610,
+                "y": 263.875
+              },
+              {
+                "x": 114.344,
+                "y": 269.163
+              },
+              {
+                "x": 114.985,
+                "y": 275.098
+              },
+              {
+                "x": 115.438,
+                "y": 282.328
+              },
+              {
+                "x": 115.610,
+                "y": 291.500
+              },
+              {
+                "x": 115.610,
+                "y": 312.500
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Order->LineItem#0",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 93,
+            "endColumn": 28,
+            "endLine": 4,
+            "start": 68,
+            "startColumn": 3,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "LineItem to Product, dependency",
+          "accessibilityOrder": 9,
+          "bounds": {
+            "height": 98.500,
+            "width": 12.000,
+            "x": 109.610,
+            "y": 369.500
+          },
+          "hitShape": {
+            "halfWidth": 1.000,
+            "points": [
+              {
+                "x": 115.610,
+                "y": 369.500
+              },
+              {
+                "x": 115.610,
+                "y": 463.000
+              },
+              {
+                "x": 115.610,
+                "y": 469.000
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:LineItem->Product#0",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 116,
+            "endColumn": 23,
+            "endLine": 5,
+            "start": 96,
+            "startColumn": 3,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "Order to Payment, dependency",
+          "accessibilityOrder": 10,
+          "bounds": {
+            "height": 71.000,
+            "width": 123.940,
+            "x": 135.610,
+            "y": 213.000
+          },
+          "hitShape": {
+            "halfWidth": 1.000,
+            "points": [
+              {
+                "x": 135.610,
+                "y": 213.000
+              },
+              {
+                "x": 140.678,
+                "y": 222.961
+              },
+              {
+                "x": 154.038,
+                "y": 230.813
+              },
+              {
+                "x": 172.927,
+                "y": 237.258
+              },
+              {
+                "x": 194.580,
+                "y": 243.000
+              },
+              {
+                "x": 216.233,
+                "y": 248.742
+              },
+              {
+                "x": 235.122,
+                "y": 255.188
+              },
+              {
+                "x": 248.482,
+                "y": 263.039
+              },
+              {
+                "x": 253.550,
+                "y": 273.000
+              },
+              {
+                "x": 253.550,
+                "y": 279.000
+              },
+              {
+                "x": 253.550,
+                "y": 285.000
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Order->Payment#0",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 136,
+            "endColumn": 20,
+            "endLine": 6,
+            "start": 119,
+            "startColumn": 3,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "CardPayment to Payment, inheritance",
+          "accessibilityOrder": 11,
+          "bounds": {
+            "height": 71.750,
+            "width": 12.000,
+            "x": 271.550,
+            "y": 213.000
+          },
+          "hitShape": {
+            "halfWidth": 1.000,
+            "points": [
+              {
+                "x": 273.550,
+                "y": 213.000
+              },
+              {
+                "x": 273.722,
+                "y": 221.093
+              },
+              {
+                "x": 274.175,
+                "y": 227.473
+              },
+              {
+                "x": 274.816,
+                "y": 232.709
+              },
+              {
+                "x": 275.550,
+                "y": 237.375
+              },
+              {
+                "x": 276.284,
+                "y": 242.041
+              },
+              {
+                "x": 276.925,
+                "y": 247.277
+              },
+              {
+                "x": 277.378,
+                "y": 253.657
+              },
+              {
+                "x": 277.550,
+                "y": 261.750
+              },
+              {
+                "x": 277.550,
+                "y": 267.750
+              },
+              {
+                "x": 277.550,
+                "y": 285.000
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:CardPayment->Payment#0",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 232,
+            "endColumn": 27,
+            "endLine": 12,
+            "start": 208,
+            "startColumn": 3,
+            "startLine": 12
+          }
+        },
+        {
+          "accessibilityLabel": "Invoice to Order, dependency: bills",
+          "accessibilityOrder": 12,
+          "bounds": {
+            "height": 90.000,
+            "width": 82.650,
+            "x": 129.610,
+            "y": 65.000
+          },
+          "hitShape": {
+            "halfWidth": 1.000,
+            "points": [
+              {
+                "x": 190.260,
+                "y": 65.000
+              },
+              {
+                "x": 190.260,
+                "y": 120.000
+              },
+              {
+                "x": 187.912,
+                "y": 123.984
+              },
+              {
+                "x": 181.721,
+                "y": 127.125
+              },
+              {
+                "x": 172.968,
+                "y": 129.703
+              },
+              {
+                "x": 162.935,
+                "y": 132.000
+              },
+              {
+                "x": 152.902,
+                "y": 134.297
+              },
+              {
+                "x": 144.149,
+                "y": 136.875
+              },
+              {
+                "x": 137.958,
+                "y": 140.016
+              },
+              {
+                "x": 135.610,
+                "y": 144.000
+              },
+              {
+                "x": 135.610,
+                "y": 150.000
+              },
+              {
+                "x": 135.610,
+                "y": 156.000
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Invoice->Order#0",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 17.000,
+            "width": 44.000,
+            "x": 168.260,
+            "y": 102.000
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 260,
+            "endColumn": 28,
+            "endLine": 13,
+            "start": 235,
+            "startColumn": 3,
+            "startLine": 13
+          }
+        }
+      ],
+      "height": 534.000,
+      "ops": [
+        {
+          "element": "edge:Customer->Order#0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 56.960,
+                  "y": 65.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 56.960,
+                  "y": 120.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 111.610,
+                  "x1": 56.960,
+                  "x2": 111.610,
+                  "y": 143.400,
+                  "y1": 131.700,
+                  "y2": 131.700
+                },
+                {
+                  "cmd": "L",
+                  "x": 111.610,
+                  "y": 150.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 111.610,
+                  "y": 155.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 105.610,
+                  "y": 146.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 111.610,
+                  "y": 151.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 117.610,
+                  "y": 146.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "lineColor"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Order->LineItem#0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 111.610,
+                  "y": 230.250
+                },
+                {
+                  "cmd": "L",
+                  "x": 111.610,
+                  "y": 236.250
+                },
+                {
+                  "cmd": "C",
+                  "x": 115.610,
+                  "x1": 111.610,
+                  "x2": 115.610,
+                  "y": 291.500,
+                  "y1": 263.875,
+                  "y2": 263.875
+                },
+                {
+                  "cmd": "L",
+                  "x": 115.610,
+                  "y": 312.500
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 111.610,
+                  "y": 213.250
+                },
+                {
+                  "cmd": "L",
+                  "x": 117.610,
+                  "y": 222.250
+                },
+                {
+                  "cmd": "L",
+                  "x": 111.610,
+                  "y": 230.250
+                },
+                {
+                  "cmd": "L",
+                  "x": 105.610,
+                  "y": 222.250
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "lineColor"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:LineItem->Product#0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 115.610,
+                  "y": 369.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 115.610,
+                  "y": 463.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 115.610,
+                  "y": 468.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 109.610,
+                  "y": 459.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 115.610,
+                  "y": 464.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 121.610,
+                  "y": 459.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "lineColor"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Order->Payment#0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 135.610,
+                  "y": 213.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 253.550,
+                  "x1": 135.610,
+                  "x2": 253.550,
+                  "y": 273.000,
+                  "y1": 243.000,
+                  "y2": 243.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 253.550,
+                  "y": 279.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 253.550,
+                  "y": 284.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 247.550,
+                  "y": 275.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 253.550,
+                  "y": 280.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 259.550,
+                  "y": 275.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "lineColor"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:CardPayment->Payment#0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 273.550,
+                  "y": 213.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 277.550,
+                  "x1": 273.550,
+                  "x2": 277.550,
+                  "y": 261.750,
+                  "y1": 237.375,
+                  "y2": 237.375
+                },
+                {
+                  "cmd": "L",
+                  "x": 277.550,
+                  "y": 267.750
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 283.550,
+                  "y": 267.750
+                },
+                {
+                  "cmd": "L",
+                  "x": 271.550,
+                  "y": 267.750
+                },
+                {
+                  "cmd": "L",
+                  "x": 277.550,
+                  "y": 284.750
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "literal": "#00000000"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Invoice->Order#0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 190.260,
+                  "y": 65.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 190.260,
+                  "y": 120.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 135.610,
+                  "x1": 190.260,
+                  "x2": 135.610,
+                  "y": 144.000,
+                  "y1": 132.000,
+                  "y2": 132.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 135.610,
+                  "y": 150.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [
+                  3.000,
+                  3.000
+                ],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 135.610,
+                  "y": 155.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 129.610,
+                  "y": 146.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 135.610,
+                  "y": 151.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 141.610,
+                  "y": 146.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "lineColor"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Customer->Order#0",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "edgeLabelBackground"
+              },
+              "height": 17.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 51.200,
+              "x": 31.360,
+              "y": 102.000
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 43.200,
+                "x": 35.360,
+                "y": 103.000
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 112.600,
+                  "end": 6,
+                  "start": 0,
+                  "width": 43.200,
+                  "x": 35.360
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "places",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "edge:Invoice->Order#0",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "edgeLabelBackground"
+              },
+              "height": 17.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 44.000,
+              "x": 168.260,
+              "y": 102.000
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 36.000,
+                "x": 172.260,
+                "y": 103.000
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 112.600,
+                  "end": 5,
+                  "start": 0,
+                  "width": 36.000,
+                  "x": 172.260
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "bills",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "edge:Customer->Order#0",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 13.750,
+                "width": 6.600,
+                "x": 65.960,
+                "y": 68.625
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 77.425,
+                  "end": 1,
+                  "start": 0,
+                  "width": 6.600,
+                  "x": 65.960
+                }
+              ],
+              "op": "text",
+              "size": 11.000,
+              "text": "1",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "edge:Customer->Order#0",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 13.750,
+                "width": 6.600,
+                "x": 96.010,
+                "y": 138.625
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 147.425,
+                  "end": 1,
+                  "start": 0,
+                  "width": 6.600,
+                  "x": 96.010
+                }
+              ],
+              "op": "text",
+              "size": 11.000,
+              "text": "*",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "edge:Order->LineItem#0",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 13.750,
+                "width": 26.400,
+                "x": 124.610,
+                "y": 295.125
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 303.925,
+                  "end": 4,
+                  "start": 0,
+                  "width": 26.400,
+                  "x": 124.610
+                }
+              ],
+              "op": "text",
+              "size": 11.000,
+              "text": "1..*",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "class:Customer",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 97.920,
+              "x": 12.000,
+              "y": 12.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[0]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[0]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 97.920,
+              "x": 8.000,
+              "y": 8.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 8.000,
+                  "y": 45.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 105.920,
+                  "y": 45.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 8.000,
+                  "y": 55.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 105.920,
+                  "y": 55.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[0]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 73.920,
+                "x": 20.000,
+                "y": 17.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 28.950,
+                  "end": 8,
+                  "start": 0,
+                  "width": 73.920,
+                  "x": 20.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Customer",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "class:Order",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 70.200,
+              "x": 92.510,
+              "y": 160.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[1]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[1]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 70.200,
+              "x": 88.510,
+              "y": 156.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 88.510,
+                  "y": 193.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 158.710,
+                  "y": 193.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 88.510,
+                  "y": 203.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 158.710,
+                  "y": 203.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[1]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 46.200,
+                "x": 100.510,
+                "y": 165.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 176.950,
+                  "end": 5,
+                  "start": 0,
+                  "width": 46.200,
+                  "x": 100.510
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Order",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "class:LineItem",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 97.920,
+              "x": 70.650,
+              "y": 316.500
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[2]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[2]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 97.920,
+              "x": 66.650,
+              "y": 312.500
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 66.650,
+                  "y": 349.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 164.570,
+                  "y": 349.500
+                },
+                {
+                  "cmd": "M",
+                  "x": 66.650,
+                  "y": 359.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 164.570,
+                  "y": 359.500
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[2]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 73.920,
+                "x": 78.650,
+                "y": 322.250
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 333.450,
+                  "end": 8,
+                  "start": 0,
+                  "width": 73.920,
+                  "x": 78.650
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "LineItem",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "class:Product",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 88.680,
+              "x": 75.270,
+              "y": 473.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[3]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[3]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 88.680,
+              "x": 71.270,
+              "y": 469.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 71.270,
+                  "y": 506.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 159.950,
+                  "y": 506.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 71.270,
+                  "y": 516.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 159.950,
+                  "y": 516.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[3]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 64.680,
+                "x": 83.270,
+                "y": 478.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 489.950,
+                  "end": 7,
+                  "start": 0,
+                  "width": 64.680,
+                  "x": 83.270
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Product",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "class:Payment",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 112.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 114.000,
+              "x": 212.550,
+              "y": 289.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[4]"
+              },
+              "height": 112.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[4]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 114.000,
+              "x": 208.550,
+              "y": 285.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 208.550,
+                  "y": 337.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 322.550,
+                  "y": 337.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 208.550,
+                  "y": 367.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 322.550,
+                  "y": 367.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[4]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 13.750,
+                "width": 66.000,
+                "x": 232.550,
+                "y": 293.625
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 302.425,
+                  "end": 10,
+                  "start": 0,
+                  "width": 66.000,
+                  "x": 232.550
+                }
+              ],
+              "op": "text",
+              "size": 11.000,
+              "text": "«abstract»",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 64.680,
+                "x": 233.210,
+                "y": 309.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 320.950,
+                  "end": 7,
+                  "start": 0,
+                  "width": 64.680,
+                  "x": 233.210
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Payment",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 90.000,
+                "x": 220.550,
+                "y": 344.500
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 354.100,
+                  "end": 13,
+                  "start": 0,
+                  "width": 90.000,
+                  "x": 220.550
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "+amount Money",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 43.200,
+                "x": 220.550,
+                "y": 374.500
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 384.100,
+                  "end": 6,
+                  "start": 0,
+                  "width": 43.200,
+                  "x": 220.550
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "spans": [
+                {
+                  "end": 6,
+                  "italic": true,
+                  "role": "body",
+                  "start": 0,
+                  "weight": 400
+                }
+              ],
+              "text": "+pay()",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "class:CardPayment",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 125.640,
+              "x": 214.730,
+              "y": 160.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[5]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[5]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 125.640,
+              "x": 210.730,
+              "y": 156.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 210.730,
+                  "y": 193.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 336.370,
+                  "y": 193.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 210.730,
+                  "y": 203.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 336.370,
+                  "y": 203.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[5]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 101.640,
+                "x": 222.730,
+                "y": 165.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 176.950,
+                  "end": 11,
+                  "start": 0,
+                  "width": 101.640,
+                  "x": 222.730
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "CardPayment",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "class:Invoice",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 88.680,
+              "x": 149.920,
+              "y": 12.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[6]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[6]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 88.680,
+              "x": 145.920,
+              "y": 8.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 145.920,
+                  "y": 45.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 234.600,
+                  "y": 45.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 145.920,
+                  "y": 55.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 234.600,
+                  "y": 55.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[6]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 64.680,
+                "x": 157.920,
+                "y": 17.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 28.950,
+                  "end": 7,
+                  "start": 0,
+                  "width": 64.680,
+                  "x": 157.920
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Invoice",
+              "weight": 700
+            }
+          ]
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "edgeLabelBackground": "#474949ff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "edgeLabelBackground": "#ccccccff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [
+          "flipDirection"
+        ],
+        "measurerFallback": false
+      },
+      "width": 345.000
+    },
+    "streaming": true,
+    "widthClass": "w320"
+  },
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": {
+      "flipped": true
+    },
+    "reading": [
+      "class:Customer",
+      "class:Invoice",
+      "class:Order",
+      "class:CardPayment",
+      "class:LineItem",
+      "class:Payment",
+      "class:Product",
+      "edge:Customer->Order#0",
+      "edge:Order->LineItem#0",
+      "edge:LineItem->Product#0",
+      "edge:Order->Payment#0",
+      "edge:CardPayment->Payment#0",
+      "edge:Invoice->Order#0"
+    ],
+    "report": {
+      "adaptations": [],
+      "decision": {
+        "flipped": false
+      },
+      "direction": "LR",
+      "fitTextSize": 14.000,
+      "fits": true,
+      "layouts": 1,
+      "measureRounds": 1,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "elements": [
+        {
+          "accessibilityLabel": "Class Customer",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 57.000,
+            "width": 97.920,
+            "x": 8.000,
+            "y": 8.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 97.920,
+              "x": 8.000,
+              "y": 8.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:Customer",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 38,
+            "endColumn": 11,
+            "endLine": 3,
+            "start": 30,
+            "startColumn": 3,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "Class Order",
+          "accessibilityOrder": 2,
+          "bounds": {
+            "height": 57.000,
+            "width": 70.200,
+            "x": 260.840,
+            "y": 56.500
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 70.200,
+              "x": 260.840,
+              "y": 56.500
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:Order",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 56,
+            "endColumn": 29,
+            "endLine": 3,
+            "start": 51,
+            "startColumn": 24,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "Class LineItem",
+          "accessibilityOrder": 4,
+          "bounds": {
+            "height": 57.000,
+            "width": 97.920,
+            "x": 438.800,
+            "y": 42.750
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 97.920,
+              "x": 438.800,
+              "y": 42.750
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:LineItem",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 93,
+            "endColumn": 28,
+            "endLine": 4,
+            "start": 85,
+            "startColumn": 20,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "Class Product",
+          "accessibilityOrder": 6,
+          "bounds": {
+            "height": 57.000,
+            "width": 88.680,
+            "x": 616.760,
+            "y": 42.750
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 88.680,
+              "x": 616.760,
+              "y": 42.750
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:Product",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 116,
+            "endColumn": 23,
+            "endLine": 5,
+            "start": 109,
+            "startColumn": 16,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "abstract Class Payment. Attributes: +amount Money. Methods: +pay()",
+          "accessibilityOrder": 5,
+          "bounds": {
+            "height": 112.000,
+            "width": 114.000,
+            "x": 430.760,
+            "y": 139.750
+          },
+          "hitShape": {
+            "box": {
+              "height": 112.000,
+              "width": 114.000,
+              "x": 430.760,
+              "y": 139.750
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:Payment",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 136,
+            "endColumn": 20,
+            "endLine": 6,
+            "start": 129,
+            "startColumn": 13,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "Class CardPayment",
+          "accessibilityOrder": 3,
+          "bounds": {
+            "height": 57.000,
+            "width": 125.640,
+            "x": 233.120,
+            "y": 175.250
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 125.640,
+              "x": 233.120,
+              "y": 175.250
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:CardPayment",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 219,
+            "endColumn": 14,
+            "endLine": 12,
+            "start": 208,
+            "startColumn": 3,
+            "startLine": 12
+          }
+        },
+        {
+          "accessibilityLabel": "Class Invoice",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 57.000,
+            "width": 88.680,
+            "x": 12.620,
+            "y": 105.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 57.000,
+              "width": 88.680,
+              "x": 12.620,
+              "y": 105.000
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "class:Invoice",
+          "kind": "node",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 242,
+            "endColumn": 10,
+            "endLine": 13,
+            "start": 235,
+            "startColumn": 3,
+            "startLine": 13
+          }
+        },
+        {
+          "accessibilityLabel": "Customer to Order, dependency, 1 to *: places",
+          "accessibilityOrder": 7,
+          "bounds": {
+            "height": 53.000,
+            "width": 153.920,
+            "x": 105.920,
+            "y": 28.000
+          },
+          "hitShape": {
+            "halfWidth": 1.000,
+            "points": [
+              {
+                "x": 105.920,
+                "y": 36.500
+              },
+              {
+                "x": 197.120,
+                "y": 36.500
+              },
+              {
+                "x": 204.943,
+                "y": 38.154
+              },
+              {
+                "x": 211.109,
+                "y": 42.516
+              },
+              {
+                "x": 216.170,
+                "y": 48.682
+              },
+              {
+                "x": 220.680,
+                "y": 55.750
+              },
+              {
+                "x": 225.190,
+                "y": 62.818
+              },
+              {
+                "x": 230.251,
+                "y": 68.984
+              },
+              {
+                "x": 236.417,
+                "y": 73.346
+              },
+              {
+                "x": 244.240,
+                "y": 75.000
+              },
+              {
+                "x": 254.840,
+                "y": 75.000
+              },
+              {
+                "x": 260.840,
+                "y": 75.000
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Customer->Order#0",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 17.000,
+            "width": 51.200,
+            "x": 143.920,
+            "y": 28.000
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 65,
+            "endColumn": 38,
+            "endLine": 3,
+            "start": 30,
+            "startColumn": 3,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "Order to LineItem, composition,  to 1..*",
+          "accessibilityOrder": 8,
+          "bounds": {
+            "height": 12.000,
+            "width": 107.510,
+            "x": 331.290,
+            "y": 69.000
+          },
+          "hitShape": {
+            "halfWidth": 1.000,
+            "points": [
+              {
+                "x": 331.040,
+                "y": 75.000
+              },
+              {
+                "x": 348.290,
+                "y": 75.000
+              },
+              {
+                "x": 354.290,
+                "y": 75.000
+              },
+              {
+                "x": 362.277,
+                "y": 74.839
+              },
+              {
+                "x": 368.573,
+                "y": 74.414
+              },
+              {
+                "x": 373.741,
+                "y": 73.813
+              },
+              {
+                "x": 378.345,
+                "y": 73.125
+              },
+              {
+                "x": 382.949,
+                "y": 72.437
+              },
+              {
+                "x": 388.117,
+                "y": 71.836
+              },
+              {
+                "x": 394.413,
+                "y": 71.411
+              },
+              {
+                "x": 402.400,
+                "y": 71.250
+              },
+              {
+                "x": 438.800,
+                "y": 71.250
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Order->LineItem#0",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 93,
+            "endColumn": 28,
+            "endLine": 4,
+            "start": 68,
+            "startColumn": 3,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "LineItem to Product, dependency",
+          "accessibilityOrder": 9,
+          "bounds": {
+            "height": 12.000,
+            "width": 79.040,
+            "x": 536.720,
+            "y": 65.250
+          },
+          "hitShape": {
+            "halfWidth": 1.000,
+            "points": [
+              {
+                "x": 536.720,
+                "y": 71.250
+              },
+              {
+                "x": 610.760,
+                "y": 71.250
+              },
+              {
+                "x": 616.760,
+                "y": 71.250
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:LineItem->Product#0",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 116,
+            "endColumn": 23,
+            "endLine": 5,
+            "start": 96,
+            "startColumn": 3,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "Order to Payment, dependency",
+          "accessibilityOrder": 10,
+          "bounds": {
+            "height": 96.750,
+            "width": 98.720,
+            "x": 331.040,
+            "y": 95.000
+          },
+          "hitShape": {
+            "halfWidth": 1.000,
+            "points": [
+              {
+                "x": 331.040,
+                "y": 95.000
+              },
+              {
+                "x": 345.603,
+                "y": 98.899
+              },
+              {
+                "x": 357.082,
+                "y": 109.180
+              },
+              {
+                "x": 366.505,
+                "y": 123.714
+              },
+              {
+                "x": 374.900,
+                "y": 140.375
+              },
+              {
+                "x": 383.295,
+                "y": 157.036
+              },
+              {
+                "x": 392.718,
+                "y": 171.570
+              },
+              {
+                "x": 404.197,
+                "y": 181.851
+              },
+              {
+                "x": 418.760,
+                "y": 185.750
+              },
+              {
+                "x": 424.760,
+                "y": 185.750
+              },
+              {
+                "x": 430.760,
+                "y": 185.750
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Order->Payment#0",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 136,
+            "endColumn": 20,
+            "endLine": 6,
+            "start": 119,
+            "startColumn": 3,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "CardPayment to Payment, inheritance",
+          "accessibilityOrder": 11,
+          "bounds": {
+            "height": 12.000,
+            "width": 71.750,
+            "x": 358.760,
+            "y": 199.750
+          },
+          "hitShape": {
+            "halfWidth": 1.000,
+            "points": [
+              {
+                "x": 358.760,
+                "y": 203.750
+              },
+              {
+                "x": 366.853,
+                "y": 203.836
+              },
+              {
+                "x": 373.233,
+                "y": 204.063
+              },
+              {
+                "x": 378.469,
+                "y": 204.383
+              },
+              {
+                "x": 383.135,
+                "y": 204.750
+              },
+              {
+                "x": 387.801,
+                "y": 205.117
+              },
+              {
+                "x": 393.037,
+                "y": 205.438
+              },
+              {
+                "x": 399.417,
+                "y": 205.664
+              },
+              {
+                "x": 407.510,
+                "y": 205.750
+              },
+              {
+                "x": 413.510,
+                "y": 205.750
+              },
+              {
+                "x": 430.760,
+                "y": 205.750
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:CardPayment->Payment#0",
+          "kind": "edge",
+          "labelBounds": null,
+          "parent": null,
+          "sourceRange": {
+            "end": 232,
+            "endColumn": 27,
+            "endLine": 12,
+            "start": 208,
+            "startColumn": 3,
+            "startLine": 12
+          }
+        },
+        {
+          "accessibilityLabel": "Invoice to Order, dependency: bills",
+          "accessibilityOrder": 12,
+          "bounds": {
+            "height": 53.000,
+            "width": 158.540,
+            "x": 101.300,
+            "y": 89.000
+          },
+          "hitShape": {
+            "halfWidth": 1.000,
+            "points": [
+              {
+                "x": 101.300,
+                "y": 133.500
+              },
+              {
+                "x": 197.120,
+                "y": 133.500
+              },
+              {
+                "x": 205.706,
+                "y": 131.846
+              },
+              {
+                "x": 212.474,
+                "y": 127.484
+              },
+              {
+                "x": 218.030,
+                "y": 121.318
+              },
+              {
+                "x": 222.980,
+                "y": 114.250
+              },
+              {
+                "x": 227.930,
+                "y": 107.182
+              },
+              {
+                "x": 233.486,
+                "y": 101.016
+              },
+              {
+                "x": 240.254,
+                "y": 96.654
+              },
+              {
+                "x": 248.840,
+                "y": 95.000
+              },
+              {
+                "x": 254.840,
+                "y": 95.000
+              },
+              {
+                "x": 260.840,
+                "y": 95.000
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "edge:Invoice->Order#0",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 17.000,
+            "width": 44.000,
+            "x": 147.520,
+            "y": 125.000
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 260,
+            "endColumn": 28,
+            "endLine": 13,
+            "start": 235,
+            "startColumn": 3,
+            "startLine": 13
+          }
+        }
+      ],
+      "height": 260.000,
+      "ops": [
+        {
+          "element": "edge:Customer->Order#0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 105.920,
+                  "y": 36.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 197.120,
+                  "y": 36.500
+                },
+                {
+                  "cmd": "C",
+                  "x": 244.240,
+                  "x1": 220.680,
+                  "x2": 220.680,
+                  "y": 75.000,
+                  "y1": 36.500,
+                  "y2": 75.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 254.840,
+                  "y": 75.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 259.840,
+                  "y": 75.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 250.840,
+                  "y": 81.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 255.840,
+                  "y": 75.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 250.840,
+                  "y": 69.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "lineColor"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Order->LineItem#0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 348.290,
+                  "y": 75.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 354.290,
+                  "y": 75.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 402.400,
+                  "x1": 378.345,
+                  "x2": 378.345,
+                  "y": 71.250,
+                  "y1": 75.000,
+                  "y2": 71.250
+                },
+                {
+                  "cmd": "L",
+                  "x": 438.800,
+                  "y": 71.250
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 331.290,
+                  "y": 75.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 340.290,
+                  "y": 69.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 348.290,
+                  "y": 75.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 340.290,
+                  "y": 81.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "lineColor"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:LineItem->Product#0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 536.720,
+                  "y": 71.250
+                },
+                {
+                  "cmd": "L",
+                  "x": 610.760,
+                  "y": 71.250
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 615.760,
+                  "y": 71.250
+                },
+                {
+                  "cmd": "L",
+                  "x": 606.760,
+                  "y": 77.250
+                },
+                {
+                  "cmd": "L",
+                  "x": 611.760,
+                  "y": 71.250
+                },
+                {
+                  "cmd": "L",
+                  "x": 606.760,
+                  "y": 65.250
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "lineColor"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Order->Payment#0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 331.040,
+                  "y": 95.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 418.760,
+                  "x1": 374.900,
+                  "x2": 374.900,
+                  "y": 185.750,
+                  "y1": 95.000,
+                  "y2": 185.750
+                },
+                {
+                  "cmd": "L",
+                  "x": 424.760,
+                  "y": 185.750
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 429.760,
+                  "y": 185.750
+                },
+                {
+                  "cmd": "L",
+                  "x": 420.760,
+                  "y": 191.750
+                },
+                {
+                  "cmd": "L",
+                  "x": 425.760,
+                  "y": 185.750
+                },
+                {
+                  "cmd": "L",
+                  "x": 420.760,
+                  "y": 179.750
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "lineColor"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:CardPayment->Payment#0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 358.760,
+                  "y": 203.750
+                },
+                {
+                  "cmd": "C",
+                  "x": 407.510,
+                  "x1": 383.135,
+                  "x2": 383.135,
+                  "y": 205.750,
+                  "y1": 203.750,
+                  "y2": 205.750
+                },
+                {
+                  "cmd": "L",
+                  "x": 413.510,
+                  "y": 205.750
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 413.510,
+                  "y": 199.750
+                },
+                {
+                  "cmd": "L",
+                  "x": 413.510,
+                  "y": 211.750
+                },
+                {
+                  "cmd": "L",
+                  "x": 430.510,
+                  "y": 205.750
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "literal": "#00000000"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Invoice->Order#0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 101.300,
+                  "y": 133.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 197.120,
+                  "y": 133.500
+                },
+                {
+                  "cmd": "C",
+                  "x": 248.840,
+                  "x1": 222.980,
+                  "x2": 222.980,
+                  "y": 95.000,
+                  "y1": 133.500,
+                  "y2": 95.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 254.840,
+                  "y": 95.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [
+                  3.000,
+                  3.000
+                ],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 259.840,
+                  "y": 95.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 250.840,
+                  "y": 101.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 255.840,
+                  "y": 95.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 250.840,
+                  "y": 89.000
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "lineColor"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "lineColor"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            }
+          ]
+        },
+        {
+          "element": "edge:Customer->Order#0",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "edgeLabelBackground"
+              },
+              "height": 17.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 51.200,
+              "x": 143.920,
+              "y": 28.000
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 43.200,
+                "x": 147.920,
+                "y": 29.000
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 38.600,
+                  "end": 6,
+                  "start": 0,
+                  "width": 43.200,
+                  "x": 147.920
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "places",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "edge:Invoice->Order#0",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "edgeLabelBackground"
+              },
+              "height": 17.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 44.000,
+              "x": 147.520,
+              "y": 125.000
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 36.000,
+                "x": 151.520,
+                "y": 126.000
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 135.600,
+                  "end": 5,
+                  "start": 0,
+                  "width": 36.000,
+                  "x": 151.520
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "bills",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "edge:Customer->Order#0",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 13.750,
+                "width": 6.600,
+                "x": 110.920,
+                "y": 15.125
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 23.925,
+                  "end": 1,
+                  "start": 0,
+                  "width": 6.600,
+                  "x": 110.920
+                }
+              ],
+              "op": "text",
+              "size": 11.000,
+              "text": "1",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "edge:Customer->Order#0",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 13.750,
+                "width": 6.600,
+                "x": 249.240,
+                "y": 53.625
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 62.425,
+                  "end": 1,
+                  "start": 0,
+                  "width": 6.600,
+                  "x": 249.240
+                }
+              ],
+              "op": "text",
+              "size": 11.000,
+              "text": "*",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "edge:Order->LineItem#0",
+          "op": "group",
+          "ops": [
+            {
+              "box": {
+                "height": 13.750,
+                "width": 26.400,
+                "x": 407.400,
+                "y": 78.875
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 87.675,
+                  "end": 4,
+                  "start": 0,
+                  "width": 26.400,
+                  "x": 407.400
+                }
+              ],
+              "op": "text",
+              "size": 11.000,
+              "text": "1..*",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "class:Customer",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 97.920,
+              "x": 12.000,
+              "y": 12.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[0]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[0]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 97.920,
+              "x": 8.000,
+              "y": 8.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 8.000,
+                  "y": 45.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 105.920,
+                  "y": 45.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 8.000,
+                  "y": 55.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 105.920,
+                  "y": 55.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[0]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 73.920,
+                "x": 20.000,
+                "y": 17.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 28.950,
+                  "end": 8,
+                  "start": 0,
+                  "width": 73.920,
+                  "x": 20.000
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Customer",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "class:Order",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 70.200,
+              "x": 264.840,
+              "y": 60.500
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[1]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[1]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 70.200,
+              "x": 260.840,
+              "y": 56.500
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 260.840,
+                  "y": 93.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 331.040,
+                  "y": 93.500
+                },
+                {
+                  "cmd": "M",
+                  "x": 260.840,
+                  "y": 103.500
+                },
+                {
+                  "cmd": "L",
+                  "x": 331.040,
+                  "y": 103.500
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[1]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 46.200,
+                "x": 272.840,
+                "y": 66.250
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 77.450,
+                  "end": 5,
+                  "start": 0,
+                  "width": 46.200,
+                  "x": 272.840
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Order",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "class:LineItem",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 97.920,
+              "x": 442.800,
+              "y": 46.750
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[2]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[2]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 97.920,
+              "x": 438.800,
+              "y": 42.750
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 438.800,
+                  "y": 79.750
+                },
+                {
+                  "cmd": "L",
+                  "x": 536.720,
+                  "y": 79.750
+                },
+                {
+                  "cmd": "M",
+                  "x": 438.800,
+                  "y": 89.750
+                },
+                {
+                  "cmd": "L",
+                  "x": 536.720,
+                  "y": 89.750
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[2]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 73.920,
+                "x": 450.800,
+                "y": 52.500
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 63.700,
+                  "end": 8,
+                  "start": 0,
+                  "width": 73.920,
+                  "x": 450.800
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "LineItem",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "class:Product",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 88.680,
+              "x": 620.760,
+              "y": 46.750
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[3]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[3]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 88.680,
+              "x": 616.760,
+              "y": 42.750
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 616.760,
+                  "y": 79.750
+                },
+                {
+                  "cmd": "L",
+                  "x": 705.440,
+                  "y": 79.750
+                },
+                {
+                  "cmd": "M",
+                  "x": 616.760,
+                  "y": 89.750
+                },
+                {
+                  "cmd": "L",
+                  "x": 705.440,
+                  "y": 89.750
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[3]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 64.680,
+                "x": 628.760,
+                "y": 52.500
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 63.700,
+                  "end": 7,
+                  "start": 0,
+                  "width": 64.680,
+                  "x": 628.760
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Product",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "class:Payment",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 112.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 114.000,
+              "x": 434.760,
+              "y": 143.750
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[4]"
+              },
+              "height": 112.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[4]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 114.000,
+              "x": 430.760,
+              "y": 139.750
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 430.760,
+                  "y": 191.750
+                },
+                {
+                  "cmd": "L",
+                  "x": 544.760,
+                  "y": 191.750
+                },
+                {
+                  "cmd": "M",
+                  "x": 430.760,
+                  "y": 221.750
+                },
+                {
+                  "cmd": "L",
+                  "x": 544.760,
+                  "y": 221.750
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[4]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 13.750,
+                "width": 66.000,
+                "x": 454.760,
+                "y": 148.375
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 157.175,
+                  "end": 10,
+                  "start": 0,
+                  "width": 66.000,
+                  "x": 454.760
+                }
+              ],
+              "op": "text",
+              "size": 11.000,
+              "text": "«abstract»",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 64.680,
+                "x": 455.420,
+                "y": 164.500
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 175.700,
+                  "end": 7,
+                  "start": 0,
+                  "width": 64.680,
+                  "x": 455.420
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Payment",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 90.000,
+                "x": 442.760,
+                "y": 199.250
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 208.850,
+                  "end": 13,
+                  "start": 0,
+                  "width": 90.000,
+                  "x": 442.760
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "+amount Money",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 43.200,
+                "x": 442.760,
+                "y": 229.250
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 238.850,
+                  "end": 6,
+                  "start": 0,
+                  "width": 43.200,
+                  "x": 442.760
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "spans": [
+                {
+                  "end": 6,
+                  "italic": true,
+                  "role": "body",
+                  "start": 0,
+                  "weight": 400
+                }
+              ],
+              "text": "+pay()",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "class:CardPayment",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 125.640,
+              "x": 237.120,
+              "y": 179.250
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[5]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[5]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 125.640,
+              "x": 233.120,
+              "y": 175.250
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 233.120,
+                  "y": 212.250
+                },
+                {
+                  "cmd": "L",
+                  "x": 358.760,
+                  "y": 212.250
+                },
+                {
+                  "cmd": "M",
+                  "x": 233.120,
+                  "y": 222.250
+                },
+                {
+                  "cmd": "L",
+                  "x": 358.760,
+                  "y": 222.250
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[5]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 101.640,
+                "x": 245.120,
+                "y": 185.000
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 196.200,
+                  "end": 11,
+                  "start": 0,
+                  "width": 101.640,
+                  "x": 245.120
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "CardPayment",
+              "weight": 700
+            }
+          ]
+        },
+        {
+          "element": "class:Invoice",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "shadowColor"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 88.680,
+              "x": 16.620,
+              "y": 109.000
+            },
+            {
+              "cornerRadius": 0.000,
+              "fill": {
+                "token": "bkgColorArray[6]"
+              },
+              "height": 57.000,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[6]"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 88.680,
+              "x": 12.620,
+              "y": 105.000
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 12.620,
+                  "y": 142.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 101.300,
+                  "y": 142.000
+                },
+                {
+                  "cmd": "M",
+                  "x": 12.620,
+                  "y": 152.000
+                },
+                {
+                  "cmd": "L",
+                  "x": 101.300,
+                  "y": 152.000
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "borderColorArray[6]"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 64.680,
+                "x": 24.620,
+                "y": 114.750
+              },
+              "color": {
+                "token": "nodeTextColor"
+              },
+              "lines": [
+                {
+                  "baseline": 125.950,
+                  "end": 7,
+                  "start": 0,
+                  "width": 64.680,
+                  "x": 24.620
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Invoice",
+              "weight": 700
+            }
+          ]
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "edgeLabelBackground": "#474949ff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "edgeLabelBackground": "#ccccccff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [],
+        "measurerFallback": false
+      },
+      "width": 714.000
+    },
+    "streaming": false,
+    "widthClass": "w1000"
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "description": "With maxSubgraphs 2, the dotted namespace that would need a third stops the parse.",
+  "licence": "MIT OR Apache-2.0",
+  "limits": {
+    "maxSubgraphs": 2
+  },
+  "mermaid": "accept",
+  "mermaidException": "Mermaid has no namespace limit",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

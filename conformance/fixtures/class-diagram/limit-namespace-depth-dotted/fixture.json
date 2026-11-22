@@ -1,0 +1,15 @@
+{
+  "description": "With maxSubgraphDepth 2, the dotted namespace A.B.C, three deep, stops the parse.",
+  "licence": "MIT OR Apache-2.0",
+  "limits": {
+    "maxSubgraphDepth": 2
+  },
+  "mermaid": "accept",
+  "mermaidException": "Mermaid has no namespace depth limit",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

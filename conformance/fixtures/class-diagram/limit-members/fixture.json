@@ -1,0 +1,15 @@
+{
+  "description": "With maxMembers 2, the member that would be the third stops the parse.",
+  "licence": "MIT OR Apache-2.0",
+  "limits": {
+    "maxMembers": 2
+  },
+  "mermaid": "accept",
+  "mermaidException": "Mermaid has no member limit",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

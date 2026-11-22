@@ -3,14 +3,6 @@
   "licence": "MIT",
   "mermaid": "reject",
   "mermaidError": "Parse error on line 10:",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 demos/er.html block 3",
   "stages": [
     "mermaidDb"

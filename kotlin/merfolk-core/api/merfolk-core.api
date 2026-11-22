@@ -259,11 +259,82 @@ public final class com/makeramen/merfolk/core/ElementStyles {
 	public final fun resolve (Ljava/util/List;)Lcom/makeramen/merfolk/core/ResolvedStyle;
 }
 
+public final class com/makeramen/merfolk/core/ErAttribute {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getComment ()Ljava/lang/String;
+	public final fun getKeys ()Ljava/util/List;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getType ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/ErCardinality : java/lang/Enum {
+	public static final field MD_PARENT Lcom/makeramen/merfolk/core/ErCardinality;
+	public static final field ONE_OR_MORE Lcom/makeramen/merfolk/core/ErCardinality;
+	public static final field ONLY_ONE Lcom/makeramen/merfolk/core/ErCardinality;
+	public static final field ZERO_OR_MORE Lcom/makeramen/merfolk/core/ErCardinality;
+	public static final field ZERO_OR_ONE Lcom/makeramen/merfolk/core/ErCardinality;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/core/ErCardinality;
+	public static fun values ()[Lcom/makeramen/merfolk/core/ErCardinality;
+}
+
+public final class com/makeramen/merfolk/core/ErEntity {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAlias ()Ljava/lang/String;
+	public final fun getAttributes ()Ljava/util/List;
+	public final fun getClasses ()Ljava/util/List;
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getStyles ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/makeramen/merfolk/core/ErModel : com/makeramen/merfolk/core/DiagramModel {
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccDescr ()Ljava/lang/String;
+	public final fun getAccTitle ()Ljava/lang/String;
+	public final fun getClassDefs ()Ljava/util/List;
 	public fun getDirection ()Lcom/makeramen/merfolk/core/FlowDirection;
+	public final fun getEntities ()Ljava/util/List;
+	public final fun getRelationships ()Ljava/util/List;
+	public final fun getSubgraphs ()Ljava/util/List;
+	public final fun getThemeVariables ()Ljava/util/List;
+	public final fun getTitle ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun isEmpty ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/ErRelationship {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCardA ()Lcom/makeramen/merfolk/core/ErCardinality;
+	public final fun getCardB ()Lcom/makeramen/merfolk/core/ErCardinality;
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getEntityA ()Ljava/lang/String;
+	public final fun getEntityB ()Ljava/lang/String;
+	public final fun getIdentifying ()Z
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getRole ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/ErSubgraph {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getClasses ()Ljava/util/List;
+	public final fun getDirection ()Lcom/makeramen/merfolk/core/FlowDirection;
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getMembers ()Ljava/util/List;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getStyles ()Ljava/util/List;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 

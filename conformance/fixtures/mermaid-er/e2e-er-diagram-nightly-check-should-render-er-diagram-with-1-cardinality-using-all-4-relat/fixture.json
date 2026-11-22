@@ -2,14 +2,6 @@
   "description": "Four entity pairs each combine the numeric \"1\" cardinality alias with a different line-style combination - solid-solid (1--1), dotted-dotted (1..1), dotted-then-solid (1.-1), and solid-then-dotted (1-.1) - covering all four identifying/non-identifying line-style permutations, the sibling test to \"alias-before-relationship-operators\" which instead varies the right-hand cardinality symbol.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/nightly-check/should-render-er-diagram-with-1-cardinality-using-all-4-relationship-operator-styles.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

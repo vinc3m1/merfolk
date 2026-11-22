@@ -9,14 +9,6 @@
   "description": "Entities styled via classDef + `class` statement, plus one entity's inline `:::blue` shorthand.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/entities-with-styles-applied-from-class-statement-default.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

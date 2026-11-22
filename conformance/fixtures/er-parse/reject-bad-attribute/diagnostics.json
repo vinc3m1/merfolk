@@ -1,0 +1,45 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected an attribute name after the type, found '}'",
+      "range": {
+        "end": 38,
+        "endColumn": 6,
+        "endLine": 4,
+        "start": 37,
+        "startColumn": 5,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Expected a key (PK, FK or UK) after ',', found '}'",
+      "range": {
+        "end": 71,
+        "endColumn": 6,
+        "endLine": 7,
+        "start": 70,
+        "startColumn": 5,
+        "startLine": 7
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected an attribute name after the type, found '}'",
+      "range": {
+        "end": 38,
+        "endColumn": 6,
+        "endLine": 4,
+        "start": 37,
+        "startColumn": 5,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ]
+}

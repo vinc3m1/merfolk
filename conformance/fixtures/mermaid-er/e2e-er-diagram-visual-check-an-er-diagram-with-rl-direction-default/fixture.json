@@ -6,14 +6,6 @@
   "description": "An explicit `direction RL` statement.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/an-er-diagram-with-rl-direction-default.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

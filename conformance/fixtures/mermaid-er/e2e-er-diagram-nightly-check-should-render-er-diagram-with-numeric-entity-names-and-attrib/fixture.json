@@ -2,14 +2,6 @@
   "description": "A purely numeric entity name (1) carries its own typed attribute block (string name, int value) and relates to ORDER, which also has attributes, verifying a bare numeric identifier can have an attribute block just like a normal entity name - contrast with the sibling \"numeric-entity- names\" fixture, which chains numeric names with no attributes.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/nightly-check/should-render-er-diagram-with-numeric-entity-names-and-attributes.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

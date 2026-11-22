@@ -267,10 +267,19 @@ enum Fixtures {
     /// families); any other family's lenient model through `Merfolk(limits).scene` with the test measurer.
     private static func sceneJson(_ fixture: Fixture) throws -> JsonValue {
         guard let model = try parseSource(fixture).lenient.model else { throw JsonError("source.mmd has no model") }
-        if case .flowchart = model { return try SceneJson.scene(SceneBuilder.build(plan(fixture), Theme.neoLite)) }
+        if case .flowchart = model { return try SceneJson.scene(uniqueIds(SceneBuilder.build(plan(fixture), Theme.neoLite))) }
         let result = Merfolk(limits: fixture.limits).scene(model, TestTextMeasurer())
         guard let scene = result.scene else { throw JsonError("no scene: \(result.diagnostics)") }
-        return try SceneJson.scene(scene)
+        return try SceneJson.scene(uniqueIds(scene))
+    }
+
+    /// `scene`, after checking that no two of its elements share an id (taps, accessibility and streaming key on it).
+    private static func uniqueIds(_ scene: Scene) throws -> Scene {
+        var seen = Set<[UInt16]>()
+        for e in scene.elements where !seen.insert(Array(e.id.utf16)).inserted {
+            throw JsonError("two scene elements have the id \(e.id)")
+        }
+        return scene
     }
 
     /// `sceneDiagnostics.json`: `Merfolk(limits).scene` of the lenient model with the test measurer, for
@@ -397,10 +406,22 @@ enum Fixtures {
     /// `stream.json`: one entry per step of `steps.json`, from one `StreamingSession(Merfolk(limits))`.
     private static func streamJson(_ fixture: Fixture) throws -> JsonValue {
         let session = StreamingSession(merfolk: Merfolk(limits: fixture.limits))
+        // Ids only grow: each render keeps every id the one before it had (a node may become the
+        // cluster of a subgraph with its id, `flowchart-subgraph/stream-node-becomes-a-cluster`).
+        var before: [String] = []
         return .array(try readSteps(fixture).map { input in
             switch session.update(input.source, isFinal: input.isFinal) {
             case .unchanged: return .object(["step": .string("unchanged")])
-            case .render(let request): return streamRequestJson(request)
+            case .render(let request):
+                var ids: [String] = []
+                if let model = request.model { ids = FamilyConformanceHooks.of(model).elementIds(model) }
+                let now = Set(ids.map { Array($0.utf16) })
+                for id in before where !now.contains(Array(id.utf16)) {
+                    if id.hasPrefix("node:") && now.contains(Array(("cluster:" + id.dropFirst(5)).utf16)) { continue }
+                    throw JsonError("the render of cut \(request.source.utf16.count) drops the id \(id)")
+                }
+                before = ids
+                return streamRequestJson(request)
             }
         })
     }

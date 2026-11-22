@@ -2,14 +2,6 @@
   "description": "CUSTOMER has a dotted (non-identifying) one-to-many self-referencing relationship (\"refers\") in addition to the standard CUSTOMER-ORDER-LINE_ITEM chain, verifying an entity can relate to itself.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/nightly-check/should-render-an-er-diagram-with-a-recursive-relationship.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -1,0 +1,332 @@
+{
+  "model": {
+    "classDefs": [
+      {
+        "id": "x",
+        "styles": [
+          "fill:#fff"
+        ],
+        "textStyles": []
+      }
+    ],
+    "direction": "TB",
+    "entities": [
+      {
+        "attributes": [],
+        "elementId": "node:A",
+        "name": "A",
+        "range": {
+          "end": 52,
+          "endColumn": 10,
+          "endLine": 3,
+          "start": 51,
+          "startColumn": 9,
+          "startLine": 3
+        }
+      },
+      {
+        "attributes": [],
+        "elementId": "node:B",
+        "name": "B",
+        "range": {
+          "end": 61,
+          "endColumn": 19,
+          "endLine": 3,
+          "start": 60,
+          "startColumn": 18,
+          "startLine": 3
+        }
+      },
+      {
+        "attributes": [],
+        "elementId": "node:C",
+        "name": "C",
+        "range": {
+          "end": 103,
+          "endColumn": 14,
+          "endLine": 5,
+          "start": 102,
+          "startColumn": 13,
+          "startLine": 5
+        }
+      },
+      {
+        "attributes": [],
+        "elementId": "node:D",
+        "name": "D",
+        "range": {
+          "end": 196,
+          "endColumn": 10,
+          "endLine": 11,
+          "start": 195,
+          "startColumn": 9,
+          "startLine": 11
+        }
+      },
+      {
+        "attributes": [],
+        "elementId": "node:INNER",
+        "name": "INNER",
+        "range": {
+          "end": 223,
+          "endColumn": 19,
+          "endLine": 13,
+          "start": 218,
+          "startColumn": 14,
+          "startLine": 13
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "cardA": "ZERO_OR_MORE",
+        "cardB": "ONLY_ONE",
+        "elementId": "edge:A--B#0",
+        "entityA": "A",
+        "entityB": "B",
+        "identifying": true,
+        "range": {
+          "end": 66,
+          "endColumn": 24,
+          "endLine": 3,
+          "start": 51,
+          "startColumn": 9,
+          "startLine": 3
+        },
+        "role": "ab"
+      },
+      {
+        "cardA": "ONLY_ONE",
+        "cardB": "ONLY_ONE",
+        "elementId": "edge:D--INNER#0",
+        "entityA": "D",
+        "entityB": "INNER",
+        "identifying": true,
+        "range": {
+          "end": 233,
+          "endColumn": 29,
+          "endLine": 13,
+          "start": 209,
+          "startColumn": 5,
+          "startLine": 13
+        },
+        "role": "toGroup"
+      }
+    ],
+    "subgraphs": [
+      {
+        "direction": null,
+        "elementId": "cluster:INNER",
+        "id": "INNER",
+        "members": [
+          "C",
+          "classDef"
+        ],
+        "range": {
+          "end": 148,
+          "endColumn": 12,
+          "endLine": 7,
+          "start": 75,
+          "startColumn": 9,
+          "startLine": 4
+        },
+        "title": "INNER"
+      },
+      {
+        "direction": null,
+        "elementId": "cluster:OUTER",
+        "id": "OUTER",
+        "members": [
+          "A",
+          "B",
+          "INNER"
+        ],
+        "range": {
+          "end": 156,
+          "endColumn": 8,
+          "endLine": 8,
+          "start": 14,
+          "startColumn": 5,
+          "startLine": 2
+        },
+        "title": "Outer group"
+      },
+      {
+        "direction": null,
+        "elementId": "cluster:SECOND",
+        "id": "SECOND",
+        "members": [
+          "D"
+        ],
+        "range": {
+          "end": 204,
+          "endColumn": 8,
+          "endLine": 12,
+          "start": 161,
+          "startColumn": 5,
+          "startLine": 9
+        },
+        "title": "SECOND"
+      }
+    ],
+    "type": "er"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 10,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 43,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 14,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 67,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 51,
+        "startColumn": 9,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 90,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 75,
+        "startColumn": 9,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 104,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 102,
+        "startColumn": 13,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 137,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 116,
+        "startColumn": 13,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 148,
+        "endColumn": 12,
+        "endLine": 7,
+        "start": 145,
+        "startColumn": 9,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 156,
+        "endColumn": 8,
+        "endLine": 8,
+        "start": 153,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 177,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 161,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 187,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 185,
+        "startColumn": 9,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 197,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 195,
+        "startColumn": 9,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 204,
+        "endColumn": 8,
+        "endLine": 12,
+        "start": 201,
+        "startColumn": 5,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 234,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 209,
+        "startColumn": 5,
+        "startLine": 13
+      }
+    }
+  ]
+}

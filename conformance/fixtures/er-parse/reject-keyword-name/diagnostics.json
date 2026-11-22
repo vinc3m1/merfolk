@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "'one' is a keyword and cannot be an entity name",
+      "range": {
+        "end": 17,
+        "endColumn": 8,
+        "endLine": 2,
+        "start": 14,
+        "startColumn": 5,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "'one' is a keyword and cannot be an entity name",
+      "range": {
+        "end": 17,
+        "endColumn": 8,
+        "endLine": 2,
+        "start": 14,
+        "startColumn": 5,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

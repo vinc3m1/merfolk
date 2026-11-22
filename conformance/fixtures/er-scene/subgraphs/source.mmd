@@ -1,0 +1,10 @@
+erDiagram
+    subgraph SALES [Sales]
+        CUSTOMER ||--o{ ORDER : places
+        subgraph BILLING [Billing]
+            direction LR
+            INVOICE ||--|{ PAYMENT : settles
+        end
+    end
+    ORDER ||--|| INVOICE : billed_by
+    WAREHOUSE ||--o{ SALES : supplies

@@ -6,14 +6,6 @@
   "description": "BOOK is declared twice with separate single-attribute blocks (title, then price) interleaved with the AUTHOR-BOOK relationship, verifying that attribute declarations for the same entity given in multiple places are merged rather than overwriting each other.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/nightly-check/should-render-entities-with-and-without-attributes.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -1,0 +1,136 @@
+{
+  "model": {
+    "direction": "LR",
+    "entities": [
+      {
+        "alias": "Person",
+        "attributes": [
+          {
+            "name": "names",
+            "type": "List~string~"
+          },
+          {
+            "comment": "a long comment about the properties",
+            "name": "props",
+            "type": "Map~K, V~"
+          }
+        ],
+        "elementId": "node:p",
+        "name": "p",
+        "range": {
+          "end": 32,
+          "endColumn": 6,
+          "endLine": 3,
+          "start": 31,
+          "startColumn": 5,
+          "startLine": 3
+        }
+      },
+      {
+        "alias": "Customer Account",
+        "attributes": [
+          {
+            "keys": [
+              "PK",
+              "FK"
+            ],
+            "name": "email",
+            "type": "string"
+          }
+        ],
+        "elementId": "node:a",
+        "name": "a",
+        "range": {
+          "end": 143,
+          "endColumn": 6,
+          "endLine": 7,
+          "start": 142,
+          "startColumn": 5,
+          "startLine": 7
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "cardA": "ZERO_OR_ONE",
+        "cardB": "ONLY_ONE",
+        "elementId": "edge:p--a#0",
+        "entityA": "p",
+        "entityB": "a",
+        "identifying": true,
+        "range": {
+          "end": 220,
+          "endColumn": 21,
+          "endLine": 10,
+          "start": 204,
+          "startColumn": 5,
+          "startLine": 10
+        },
+        "role": "has"
+      }
+    ],
+    "type": "er"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 10,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "direction",
+      "range": {
+        "end": 27,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 138,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 31,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 200,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 142,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 221,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 204,
+        "startColumn": 5,
+        "startLine": 10
+      }
+    }
+  ]
+}

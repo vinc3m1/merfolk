@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1005",
+      "message": "A subgraph is not closed with 'end'",
+      "range": {
+        "end": 24,
+        "endColumn": 15,
+        "endLine": 2,
+        "start": 14,
+        "startColumn": 5,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1005",
+      "message": "A subgraph is not closed with 'end'",
+      "range": {
+        "end": 24,
+        "endColumn": 15,
+        "endLine": 2,
+        "start": 14,
+        "startColumn": 5,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

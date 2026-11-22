@@ -1,0 +1,9 @@
+{
+  "description": "Every prefix of lines that end with 'accTitle' or 'accDescr': Mermaid's `accTitle\\s*:` and `accDescr\\s*[:{]` reach over the line break, so such a line is held until the next text shows it is not one (ids only grow).",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

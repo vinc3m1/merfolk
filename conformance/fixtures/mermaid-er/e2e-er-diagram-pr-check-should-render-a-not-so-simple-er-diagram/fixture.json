@@ -10,14 +10,6 @@
   "description": "A larger, more realistic schema (CUSTOMER, DELIVERY-ADDRESS, ORDER, INVOICE, ORDER-ITEM, PRODUCT-CATEGORY, PRODUCT) mixing several cardinality and identification styles - many-to-many, one-to-many, and identifying relationships - to exercise layout of a moderately complex, non-trivial ER diagram.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/pr-check/should-render-a-not-so-simple-er-diagram.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

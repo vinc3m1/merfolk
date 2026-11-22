@@ -9,14 +9,6 @@
   "description": "ER diagram covering entity name aliases (bare identifier and quoted-string forms) across three related entities, rendered under the \"neo\" look with the \"neo-dark\" theme.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/er-diagram-with-entity-aliases-neo-look-neo-dark-theme.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

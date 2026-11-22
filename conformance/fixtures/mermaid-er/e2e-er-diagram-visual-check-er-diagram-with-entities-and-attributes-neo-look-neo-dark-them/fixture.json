@@ -9,14 +9,6 @@
   "description": "ER diagram covering three entities each with their own attribute block, related by two relationships, rendered under the \"neo\" look with the \"neo-dark\" theme.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/er-diagram-with-entities-and-attributes-neo-look-neo-dark-theme.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

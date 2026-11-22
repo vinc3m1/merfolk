@@ -8,14 +8,6 @@
   "description": "Attribute names prefixed with an asterisk (*id) on two related entities under the elk layout.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/visual-check/entities-with-attributes-that-begin-with-asterisk-elk-layout.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

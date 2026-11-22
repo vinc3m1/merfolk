@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1004",
+      "message": "White space at the end of a 'classDef' line joins the next line to it, which Mermaid then rejects; remove it",
+      "range": {
+        "end": 37,
+        "endColumn": 28,
+        "endLine": 2,
+        "start": 36,
+        "startColumn": 27,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1004",
+      "message": "White space at the end of a 'classDef' line joins the next line to it, which Mermaid then rejects; remove it",
+      "range": {
+        "end": 37,
+        "endColumn": 28,
+        "endLine": 2,
+        "start": 36,
+        "startColumn": 27,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

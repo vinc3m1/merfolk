@@ -1,0 +1,48 @@
+{
+  "model": {
+    "direction": "TB",
+    "entities": [
+      {
+        "attributes": [],
+        "elementId": "node:A",
+        "name": "A",
+        "range": {
+          "end": 16,
+          "endColumn": 6,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 5,
+          "startLine": 2
+        }
+      }
+    ],
+    "relationships": [],
+    "type": "er"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 11,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 17,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    }
+  ]
+}

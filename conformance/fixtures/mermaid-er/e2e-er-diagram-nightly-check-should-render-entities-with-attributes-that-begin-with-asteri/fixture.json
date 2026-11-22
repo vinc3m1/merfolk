@@ -2,14 +2,6 @@
   "description": "BOOK and STORE entities each declare an \"int *id\" attribute where the asterisk precedes the attribute name rather than appearing as a separate key annotation, checking that a leading-asterisk attribute name is parsed correctly.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/nightly-check/should-render-entities-with-attributes-that-begin-with-asterisk.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

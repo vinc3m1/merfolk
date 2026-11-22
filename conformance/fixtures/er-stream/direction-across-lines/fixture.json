@@ -1,0 +1,9 @@
+{
+  "description": "Every prefix of lines that end with 'direction': Mermaid's `.*direction\\s+(TB|BT|RL|LR)` reaches over the line break, so such a line is held until the next text shows it is not a direction (ids only grow).",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

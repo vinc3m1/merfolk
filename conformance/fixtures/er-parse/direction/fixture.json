@@ -1,0 +1,12 @@
+{
+  "description": "direction outside a subgraph sets the diagram's (the last one wins, any case); inside one it is the subgraph's own.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

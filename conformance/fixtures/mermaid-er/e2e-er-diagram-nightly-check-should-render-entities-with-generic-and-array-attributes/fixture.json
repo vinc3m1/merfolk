@@ -9,14 +9,6 @@
   "description": "BOOK declares an array-typed attribute (string[] authors) and a generic-typed attribute using tilde syntax (type~T~ type), verifying support for array and generic attribute type annotations.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/nightly-check/should-render-entities-with-generic-and-array-attributes.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

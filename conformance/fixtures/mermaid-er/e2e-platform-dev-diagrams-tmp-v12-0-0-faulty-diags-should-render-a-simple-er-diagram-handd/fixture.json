@@ -5,14 +5,6 @@
   "description": "ER diagram end-to-end test, as Mermaid 12.2.0 parses it.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-family",
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/platform/dev-diagrams/tmp-v12.0.0-faulty-diags/should-render-a-simple-ER-diagram-handdrawn.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

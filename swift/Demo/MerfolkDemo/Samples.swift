@@ -205,6 +205,59 @@ enum Samples {
             """
     )
 
+    /// Entity relationship diagrams: attribute tables with keys and comments, every kind of crow's
+    /// foot, a self-relationship, aliases, a subgraph and a class. Shown after `wide`, as in the
+    /// Android demo; not in `all`, which the long list's rows and the UI tests index.
+    static let er: [Sample] = [
+        Sample(
+            id: "er", title: "Entity relationship: a shop's tables",
+            source: """
+                erDiagram
+                  CUSTOMER ||--o{ ORDER : places
+                  CUSTOMER {
+                    string id PK
+                    string name
+                    string email UK "used to sign in"
+                  }
+                  ORDER ||--|{ LINE-ITEM : contains
+                  ORDER {
+                    int number PK
+                    string customerId FK
+                    date placed
+                  }
+                  LINE-ITEM }o--|| PRODUCT : "refers to"
+                  LINE-ITEM {
+                    string sku FK
+                    int quantity
+                  }
+                  PRODUCT {
+                    string sku PK
+                    List~string~ tags
+                  }
+                """
+        ),
+        Sample(
+            id: "er-org", title: "Entity relationship: left to right, a self-relationship and a subgraph",
+            source: """
+                erDiagram
+                  direction LR
+                  emp[Employee] {
+                    int id PK
+                    int managerId FK
+                  }
+                  emp |o--o{ emp : manages
+                  emp }|..|| dept : "works in"
+                  subgraph org [Organisation]
+                    dept[Department]
+                    team[Team]
+                    dept ||--o{ team : has
+                  end
+                  classDef warm fill:#fff7ed,stroke:#ea580c,color:#7c2d12
+                  class dept warm
+                """
+        ),
+    ]
+
     /// What the Stream button types out: `streaming`, or `broken` with `-streamSample broken`.
     static var streamed: Sample {
         DemoSettings.streamSample == "broken" ? Sample(id: "stream", title: "Streaming: not a diagram merfolk draws", source: broken.source + "\n") : streaming
@@ -320,7 +373,7 @@ enum Samples {
 
     /// Every sample the demo shows, or only `-sample <id>` when the app is launched with it.
     static var shown: [Sample] {
-        let everything = all + styled + sequence + states + [wide] + classes + [broken]
+        let everything = all + styled + sequence + states + [wide] + classes + er + [broken]
         guard let only = DemoSettings.onlySample else { return everything }
         return everything.filter { $0.id == only }
     }

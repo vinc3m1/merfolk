@@ -1,0 +1,8 @@
+erDiagram
+    accTitle: Library
+    accDescr: Books and loans
+    BOOK ||--o{ LOAN : "is lent in"
+    BOOK {
+        string isbn PK
+        string title
+    }

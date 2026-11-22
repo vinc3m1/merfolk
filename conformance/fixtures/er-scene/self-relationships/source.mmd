@@ -1,0 +1,8 @@
+erDiagram
+    EMPLOYEE ||--o{ EMPLOYEE : manages
+    EMPLOYEE |o--o| EMPLOYEE : "is married to"
+    EMPLOYEE }o--|| DEPARTMENT : works_in
+    subgraph S
+        direction LR
+        NODE ||--o{ NODE : "links to"
+    end

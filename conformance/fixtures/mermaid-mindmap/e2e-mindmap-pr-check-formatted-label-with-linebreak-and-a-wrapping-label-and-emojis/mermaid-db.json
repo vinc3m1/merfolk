@@ -1,0 +1,22 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "`**Start** with\n  a second line 😎`",
+      "id": 0,
+      "level": 0,
+      "nodeId": "id1",
+      "parent": null,
+      "type": "RECT"
+    },
+    {
+      "descr": "`The dog in **the** hog... a *very long text* about it Word!`",
+      "id": 1,
+      "level": 2,
+      "nodeId": "id2",
+      "parent": 0,
+      "section": 0,
+      "type": "RECT"
+    }
+  ]
+}

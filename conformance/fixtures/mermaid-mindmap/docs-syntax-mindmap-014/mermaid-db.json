@@ -1,0 +1,40 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "Root",
+      "id": 0,
+      "level": 0,
+      "nodeId": "Root",
+      "parent": null,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "A",
+      "id": 1,
+      "level": 4,
+      "nodeId": "A",
+      "parent": 0,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "B",
+      "id": 2,
+      "level": 8,
+      "nodeId": "B",
+      "parent": 1,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "C",
+      "id": 3,
+      "level": 6,
+      "nodeId": "C",
+      "parent": 1,
+      "section": 0,
+      "type": "DEFAULT"
+    }
+  ]
+}

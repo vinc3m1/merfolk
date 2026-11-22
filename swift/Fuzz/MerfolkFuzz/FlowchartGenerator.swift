@@ -139,6 +139,14 @@ enum FlowchartGenerator {
         "pie title Pets",
         "pieX",
         "pie",
+        "mindmap",
+        "mindmap",
+        "timeline",
+        "timeline TD",
+        "timeline LR",
+        "mindmapX",
+        "timelineX",
+        "MindMap",
     ]
     private static let familyStatements = [
         "participant A as Alice",
@@ -334,6 +342,47 @@ enum FlowchartGenerator {
         "click t1 call cb() href \"javascript:alert(1)\"",
         "title A plan",
         "Task :a1, 2024-01-01, 30d\nTask :after a1, 30d\nTask :after a1, 2000d",
+        // Mindmaps: indentation, every bracket shape, strings, decorations, a blank line, a lone brace.
+        "root((The root))",
+        "  child",
+        "    grand(child)",
+        "  sq[Square]",
+        "  cl)Cloud(",
+        "  bg))Bang((",
+        "  hx{{Hexagon}}",
+        "  (Text only)",
+        "  mix(Cloud by closer]",
+        "  q[\"`**md** _x_`\"]",
+        "  s(\"quoted (text)\")",
+        "  ::icon(fa fa-book)",
+        "  :::urgent large",
+        "::icon(x",
+        "a}b",
+        "  {",
+        "\t\ttab",
+        "x %% kept in the id",
+        // Ids whose element ids could collide: a repeat's `#2` and a literal `a#2`, and ids holding `->`.
+        "  a",
+        "  a#2",
+        "  a->b",
+        "    b->c",
+        "    c",
+        "mindmap",
+        // Timelines: periods, events, sections, titles, comments, colons, entity codes.
+        "2002 : LinkedIn",
+        "2004 : Facebook : Google",
+        ": event",
+        "    : more",
+        "section Stone Age",
+        "section",
+        "title History",
+        "title",
+        "12:00 : lunch",
+        "a : b: c : d:e",
+        "100% done",
+        "Tom #amp; Jerry : #35;1",
+        "x :",
+        "timeline",
         "",
     ]
 
@@ -534,7 +583,7 @@ enum FlowchartGenerator {
                     for k in 0..<times { sb += line + String(k) + "\n" }
                 }
             case 3:
-                if sequence { sequenceBlock(&c, &sb, 0) } else { deepStates(&c, &sb) }
+                if sequence { sequenceBlock(&c, &sb, 0) } else if header == "mindmap" { deepMindmap(&c, &sb) } else { deepStates(&c, &sb) }
             default:
                 sb += sequence && c.bool() ? c.pick(sequenceStatements) : pie && c.int(4) != 0 ? c.pick(pieStatements) : c.pick(familyStatements)
             }
@@ -605,6 +654,17 @@ enum FlowchartGenerator {
     /// one before (Mermaid nests a state where it is first used, so the chain has no bound in the
     /// source), or composites written inside each other, some with regions, with a note, a
     /// self-transition or a start innermost.
+    /// A mindmap nested by indentation, one level a line (or a wide fan of one level), towards the node limits.
+    private static func deepMindmap(_ c: inout ByteChoices, _ sb: inout String) {
+        let n = c.pick(deepCounts)
+        let wide = c.bool()
+        for i in 0..<n {
+            sb += String(repeating: " ", count: wide ? 2 : i + 1)
+            if c.int(3) == 0 { sb += "n((" + String(i) + "))" } else { sb += "n" + String(i) }
+            sb += "\n"
+        }
+    }
+
     private static func deepStates(_ c: inout ByteChoices, _ sb: inout String) {
         let n = c.pick(deepCounts)
         if c.bool() {

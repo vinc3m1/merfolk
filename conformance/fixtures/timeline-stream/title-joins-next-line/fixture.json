@@ -1,0 +1,9 @@
+{
+  "description": "A line that is only 'title' waits: the next line may make it a title.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

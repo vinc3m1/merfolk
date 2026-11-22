@@ -1,0 +1,14 @@
+{
+  "description": "Ids holding -> whose parent and child would join to the same text: each link keeps its own element id.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "scene",
+    "estimate"
+  ]
+}

@@ -382,6 +382,65 @@ function projectGantt(db, diagramType) {
   };
 }
 
+// ---- Mindmap ----
+
+/** MindmapDB's node types by name (its `nodeType` table has DEFAULT and NO_BORDER both 0). */
+const MINDMAP_TYPES = ['DEFAULT', 'ROUNDED_RECT', 'RECT', 'CIRCLE', 'CLOUD', 'BANG', 'HEXAGON'];
+
+/**
+ * MindmapDB: the tree from getMindmap(), node by node in source order (which is the tree's preorder),
+ * each with Mermaid's counter id, the id and description as written (after sanitizeText), the node
+ * type by name, the level (indentation less the root's), its parent's id, the icon and class
+ * decorations, and the colour section getData() assigns (the root's first-level branch, by index mod
+ * 11, or the depth with `mindmap.colorBy: depth`).
+ */
+function projectMindmap(db, diagramType) {
+  const root = db.getMindmap();
+  // getData() assigns the sections, as the renderer has them (it reads `mindmap.colorBy`).
+  if (root) db.getData();
+  const nodes = [];
+  const stack = root ? [[root, null]] : [];
+  while (stack.length) {
+    const [n, parent] = stack.pop();
+    nodes.push({
+      class: str(n.class),
+      descr: str(n.descr),
+      icon: str(n.icon),
+      id: n.id,
+      level: n.level,
+      nodeId: str(n.nodeId),
+      parent,
+      section: num(n.section),
+      type: MINDMAP_TYPES[n.type] ?? plain(n.type),
+    });
+    for (let i = n.children.length - 1; i >= 0; i--) stack.push([n.children[i], n.id]);
+  }
+  return { diagramType, nodes };
+}
+
+// ---- Timeline ----
+
+/**
+ * The timeline DB: the direction (`LR`, or `TD` from `timeline TD`), the sections in order, and the
+ * tasks (time periods) from getTasks(), each with the section it was declared in (`""` before the
+ * first), its text and its events, as written (Mermaid keeps the white space before a `:`). Task ids
+ * are a counter Mermaid never resets, so they are left out. The title and accessibility fields are
+ * the common DB's, which the timeline DB reaches through getCommonDb().
+ */
+function projectTimeline(db, diagramType) {
+  const c = db.getCommonDb();
+  const tasks = db.getTasks().map((t) => ({ events: strList(t.events), section: str(t.section), task: str(t.task) }));
+  return {
+    accDescr: str(c.getAccDescription() || null),
+    accTitle: str(c.getAccTitle() || null),
+    diagramType,
+    direction: str(db.getDirection()),
+    sections: strList(db.getSections()),
+    tasks,
+    title: str(c.getDiagramTitle() || null),
+  };
+}
+
 const keep = (extra) => ['diagramType', ...extra];
 
 export const FAMILIES = {
@@ -442,6 +501,22 @@ export const FAMILIES = {
     // Mermaid's ganttDb keeps its task index (`taskDb`) across diagrams and reads the clock, so each
     // source is recorded in a fresh process with TZ=UTC and the clock fixed at GANTT_NOW (oracle.mjs).
     isolated: true,
+  },
+  mindmap: {
+    diagramTypes: ['mindmap'],
+    detectorIds: ['mindmap'],
+    project: projectMindmap,
+    // Every node keeps its id, nodeId, descr, type, level and parent (null for the root).
+    compact: (p) => strip(p, keep(['nodes', 'id', 'nodeId', 'descr', 'type', 'level', 'parent'])),
+    specs: ['packages/mermaid/src/diagrams/mindmap'],
+  },
+  timeline: {
+    diagramTypes: ['timeline'],
+    detectorIds: ['timeline'],
+    project: projectTimeline,
+    // Every task keeps its section, text and events.
+    compact: (p) => strip(p, keep(['direction', 'sections', 'tasks', 'section', 'task', 'events'])),
+    specs: ['packages/mermaid/src/diagrams/timeline'],
   },
 };
 

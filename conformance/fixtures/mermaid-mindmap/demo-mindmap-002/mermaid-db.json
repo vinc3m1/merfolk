@@ -1,0 +1,13 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "A root with a long text that wraps to keep the node size in check",
+      "id": 0,
+      "level": 0,
+      "nodeId": "root",
+      "parent": null,
+      "type": "RECT"
+    }
+  ]
+}

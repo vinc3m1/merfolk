@@ -31,6 +31,8 @@ enum FamilyConformanceHooks {
         case .er: ErConformance.hooks
         case .pie: PieConformance.hooks
         case .gantt: GanttConformance.hooks
+        case .mindmap: MindmapConformance.hooks
+        case .timeline: TimelineConformance.hooks
         }
     }
 }

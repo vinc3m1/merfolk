@@ -1,0 +1,121 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "Contributing",
+      "id": 0,
+      "level": 0,
+      "nodeId": "root",
+      "parent": null,
+      "type": "CLOUD"
+    },
+    {
+      "descr": "Development",
+      "id": 1,
+      "level": 2,
+      "nodeId": "Development",
+      "parent": 0,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Solving issues",
+      "id": 2,
+      "level": 4,
+      "nodeId": "Solving issues",
+      "parent": 1,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Adding new diagrams",
+      "id": 3,
+      "level": 4,
+      "nodeId": "Adding new diagrams",
+      "parent": 1,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Handling pull requests",
+      "id": 4,
+      "level": 4,
+      "nodeId": "Handling pull requests",
+      "parent": 1,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Updating tooling",
+      "id": 5,
+      "level": 4,
+      "nodeId": "Updating tooling",
+      "parent": 1,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Testing",
+      "id": 6,
+      "level": 2,
+      "nodeId": "Testing",
+      "parent": 0,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Verification of fixed issues",
+      "id": 7,
+      "level": 4,
+      "nodeId": "Verification of fixed issues",
+      "parent": 6,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Regression testing in connection with releases",
+      "id": 8,
+      "level": 4,
+      "nodeId": "Regression testing in connection with releases",
+      "parent": 6,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Testing pull requests",
+      "id": 9,
+      "level": 4,
+      "nodeId": "Testing pull requests",
+      "parent": 6,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Management",
+      "id": 10,
+      "level": 2,
+      "nodeId": "Management",
+      "parent": 0,
+      "section": 2,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Coordinating the work",
+      "id": 11,
+      "level": 4,
+      "nodeId": "Coordinating the work",
+      "parent": 10,
+      "section": 2,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Classification and monitoring of incoming issues",
+      "id": 12,
+      "level": 4,
+      "nodeId": "Classification and monitoring of incoming issues",
+      "parent": 10,
+      "section": 2,
+      "type": "DEFAULT"
+    }
+  ]
+}

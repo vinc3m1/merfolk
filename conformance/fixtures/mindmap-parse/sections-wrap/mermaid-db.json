@@ -1,0 +1,139 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "r",
+      "id": 0,
+      "level": 0,
+      "nodeId": "r",
+      "parent": null,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "c0",
+      "id": 1,
+      "level": 2,
+      "nodeId": "c0",
+      "parent": 0,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "c1",
+      "id": 2,
+      "level": 2,
+      "nodeId": "c1",
+      "parent": 0,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "c2",
+      "id": 3,
+      "level": 2,
+      "nodeId": "c2",
+      "parent": 0,
+      "section": 2,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "c3",
+      "id": 4,
+      "level": 2,
+      "nodeId": "c3",
+      "parent": 0,
+      "section": 3,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "c4",
+      "id": 5,
+      "level": 2,
+      "nodeId": "c4",
+      "parent": 0,
+      "section": 4,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "c5",
+      "id": 6,
+      "level": 2,
+      "nodeId": "c5",
+      "parent": 0,
+      "section": 5,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "c6",
+      "id": 7,
+      "level": 2,
+      "nodeId": "c6",
+      "parent": 0,
+      "section": 6,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "c7",
+      "id": 8,
+      "level": 2,
+      "nodeId": "c7",
+      "parent": 0,
+      "section": 7,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "c8",
+      "id": 9,
+      "level": 2,
+      "nodeId": "c8",
+      "parent": 0,
+      "section": 8,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "c9",
+      "id": 10,
+      "level": 2,
+      "nodeId": "c9",
+      "parent": 0,
+      "section": 9,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "c10",
+      "id": 11,
+      "level": 2,
+      "nodeId": "c10",
+      "parent": 0,
+      "section": 10,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "c11",
+      "id": 12,
+      "level": 2,
+      "nodeId": "c11",
+      "parent": 0,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "c11a",
+      "id": 13,
+      "level": 4,
+      "nodeId": "c11a",
+      "parent": 12,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "c12",
+      "id": 14,
+      "level": 2,
+      "nodeId": "c12",
+      "parent": 0,
+      "section": 1,
+      "type": "DEFAULT"
+    }
+  ]
+}

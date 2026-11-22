@@ -1,0 +1,28 @@
+{
+  "diagramType": "timeline",
+  "direction": "LR",
+  "sections": [],
+  "tasks": [
+    {
+      "events": [
+        "a %% kept"
+      ],
+      "section": "",
+      "task": "2020 "
+    },
+    {
+      "events": [
+        "#35;1"
+      ],
+      "section": "",
+      "task": "Tom #amp; Jerry "
+    },
+    {
+      "events": [
+        "yes"
+      ],
+      "section": "",
+      "task": "100% done "
+    }
+  ]
+}

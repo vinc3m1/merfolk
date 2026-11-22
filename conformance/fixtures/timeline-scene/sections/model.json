@@ -1,0 +1,313 @@
+{
+  "model": {
+    "direction": "LR",
+    "periods": [
+      {
+        "elementId": "period:0",
+        "events": [
+          {
+            "elementId": "event:0.0",
+            "range": {
+              "end": 142,
+              "endColumn": 75,
+              "endLine": 4,
+              "start": 82,
+              "startColumn": 15,
+              "startLine": 4
+            },
+            "text": "Britain's oldest known house was built in Orkney, Scotland"
+          }
+        ],
+        "range": {
+          "end": 82,
+          "endColumn": 15,
+          "endLine": 4,
+          "start": 74,
+          "startColumn": 7,
+          "startLine": 4
+        },
+        "section": 0,
+        "text": "7600 BC "
+      },
+      {
+        "elementId": "period:1",
+        "events": [
+          {
+            "elementId": "event:1.0",
+            "range": {
+              "end": 205,
+              "endColumn": 63,
+              "endLine": 5,
+              "start": 157,
+              "startColumn": 15,
+              "startLine": 5
+            },
+            "text": "Sea levels rise and Britain becomes an island."
+          }
+        ],
+        "range": {
+          "end": 157,
+          "endColumn": 15,
+          "endLine": 5,
+          "start": 149,
+          "startColumn": 7,
+          "startLine": 5
+        },
+        "section": 0,
+        "text": "6000 BC "
+      },
+      {
+        "elementId": "period:2",
+        "events": [
+          {
+            "elementId": "event:2.0",
+            "range": {
+              "end": 293,
+              "endColumn": 65,
+              "endLine": 7,
+              "start": 243,
+              "startColumn": 15,
+              "startLine": 7
+            },
+            "text": "People arrive from Europe and settle in Britain."
+          },
+          {
+            "elementId": "event:2.1",
+            "range": {
+              "end": 346,
+              "endColumn": 53,
+              "endLine": 8,
+              "start": 308,
+              "startColumn": 15,
+              "startLine": 8
+            },
+            "text": "They bring farming and metalworking."
+          }
+        ],
+        "range": {
+          "end": 243,
+          "endColumn": 15,
+          "endLine": 7,
+          "start": 235,
+          "startColumn": 7,
+          "startLine": 7
+        },
+        "section": 1,
+        "text": "2300 BC "
+      },
+      {
+        "elementId": "period:3",
+        "events": [
+          {
+            "elementId": "event:3.0",
+            "range": {
+              "end": 421,
+              "endColumn": 75,
+              "endLine": 9,
+              "start": 361,
+              "startColumn": 15,
+              "startLine": 9
+            },
+            "text": "The last major building works are completed at Stonehenge."
+          }
+        ],
+        "range": {
+          "end": 361,
+          "endColumn": 15,
+          "endLine": 9,
+          "start": 353,
+          "startColumn": 7,
+          "startLine": 9
+        },
+        "section": 1,
+        "text": "2200 BC "
+      }
+    ],
+    "sections": [
+      {
+        "elementId": "section:0",
+        "name": "Stone Age",
+        "range": {
+          "end": 67,
+          "endColumn": 22,
+          "endLine": 3,
+          "start": 50,
+          "startColumn": 5,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "section:1",
+        "name": "Bronze Age",
+        "range": {
+          "end": 228,
+          "endColumn": 23,
+          "endLine": 6,
+          "start": 210,
+          "startColumn": 5,
+          "startLine": 6
+        }
+      }
+    ],
+    "title": "England's History Timeline",
+    "type": "timeline"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 46,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 13,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 68,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 50,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 82,
+        "endColumn": 15,
+        "endLine": 4,
+        "start": 74,
+        "startColumn": 7,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 143,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 82,
+        "startColumn": 15,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 157,
+        "endColumn": 15,
+        "endLine": 5,
+        "start": 149,
+        "startColumn": 7,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 206,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 157,
+        "startColumn": 15,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 229,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 210,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 243,
+        "endColumn": 15,
+        "endLine": 7,
+        "start": 235,
+        "startColumn": 7,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 294,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 243,
+        "startColumn": 15,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 347,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 308,
+        "startColumn": 15,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 361,
+        "endColumn": 15,
+        "endLine": 9,
+        "start": 353,
+        "startColumn": 7,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 422,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 361,
+        "startColumn": 15,
+        "startLine": 9
+      }
+    }
+  ]
+}

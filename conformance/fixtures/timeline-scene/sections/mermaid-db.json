@@ -1,0 +1,40 @@
+{
+  "diagramType": "timeline",
+  "direction": "LR",
+  "sections": [
+    "Stone Age",
+    "Bronze Age"
+  ],
+  "tasks": [
+    {
+      "events": [
+        "Britain's oldest known house was built in Orkney, Scotland"
+      ],
+      "section": "Stone Age",
+      "task": "7600 BC "
+    },
+    {
+      "events": [
+        "Sea levels rise and Britain becomes an island."
+      ],
+      "section": "Stone Age",
+      "task": "6000 BC "
+    },
+    {
+      "events": [
+        "People arrive from Europe and settle in Britain.",
+        "They bring farming and metalworking."
+      ],
+      "section": "Bronze Age",
+      "task": "2300 BC "
+    },
+    {
+      "events": [
+        "The last major building works are completed at Stonehenge."
+      ],
+      "section": "Bronze Age",
+      "task": "2200 BC "
+    }
+  ],
+  "title": "England's History Timeline"
+}

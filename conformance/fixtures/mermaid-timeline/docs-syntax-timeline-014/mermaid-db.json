@@ -1,0 +1,58 @@
+{
+  "diagramType": "timeline",
+  "direction": "LR",
+  "sections": [],
+  "tasks": [
+    {
+      "events": [
+        "LinkedIn"
+      ],
+      "section": "",
+      "task": "2002 "
+    },
+    {
+      "events": [
+        "Facebook ",
+        "Google"
+      ],
+      "section": "",
+      "task": "2004 "
+    },
+    {
+      "events": [
+        "YouTube"
+      ],
+      "section": "",
+      "task": "2005 "
+    },
+    {
+      "events": [
+        "Twitter"
+      ],
+      "section": "",
+      "task": "2006 "
+    },
+    {
+      "events": [
+        "Tumblr"
+      ],
+      "section": "",
+      "task": "2007 "
+    },
+    {
+      "events": [
+        "Instagram"
+      ],
+      "section": "",
+      "task": "2008 "
+    },
+    {
+      "events": [
+        "Pinterest"
+      ],
+      "section": "",
+      "task": "2010 "
+    }
+  ],
+  "title": "History of Social Media Platform"
+}

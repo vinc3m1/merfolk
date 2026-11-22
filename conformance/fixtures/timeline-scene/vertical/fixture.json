@@ -1,0 +1,14 @@
+{
+  "description": "timeline TD: periods in a column, the axis down their right, events on a spine beside each period.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "scene",
+    "estimate"
+  ]
+}

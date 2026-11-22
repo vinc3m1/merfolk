@@ -1,0 +1,31 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "mindmap",
+      "id": 0,
+      "level": 0,
+      "nodeId": "root",
+      "parent": null,
+      "type": "CIRCLE"
+    },
+    {
+      "descr": "A",
+      "id": 1,
+      "level": 2,
+      "nodeId": "A",
+      "parent": 0,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "B",
+      "id": 2,
+      "level": 2,
+      "nodeId": "B",
+      "parent": 0,
+      "section": 1,
+      "type": "DEFAULT"
+    }
+  ]
+}

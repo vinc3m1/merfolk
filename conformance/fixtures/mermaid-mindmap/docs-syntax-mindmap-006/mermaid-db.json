@@ -1,0 +1,13 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "I am a bang",
+      "id": 0,
+      "level": 0,
+      "nodeId": "id",
+      "parent": null,
+      "type": "BANG"
+    }
+  ]
+}

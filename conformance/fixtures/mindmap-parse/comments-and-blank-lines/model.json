@@ -1,0 +1,111 @@
+{
+  "model": {
+    "nodes": [
+      {
+        "elementId": "node:root",
+        "id": "root",
+        "index": 0,
+        "label": "root",
+        "level": 0,
+        "parent": null,
+        "range": {
+          "end": 33,
+          "endColumn": 7,
+          "endLine": 3,
+          "start": 29,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "section": null,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:child",
+        "id": "child",
+        "index": 1,
+        "label": "child",
+        "level": 2,
+        "parent": 0,
+        "range": {
+          "end": 57,
+          "endColumn": 10,
+          "endLine": 6,
+          "start": 52,
+          "startColumn": 5,
+          "startLine": 6
+        },
+        "section": 0,
+        "shape": "default"
+      },
+      {
+        "elementId": "node:other",
+        "id": "other",
+        "index": 2,
+        "label": "other",
+        "level": 2,
+        "parent": 0,
+        "range": {
+          "end": 69,
+          "endColumn": 10,
+          "endLine": 9,
+          "start": 64,
+          "startColumn": 5,
+          "startLine": 9
+        },
+        "section": 1,
+        "shape": "default"
+      }
+    ],
+    "type": "mindmap"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 27,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 19,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 34,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 27,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 58,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 48,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 70,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 60,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    }
+  ]
+}

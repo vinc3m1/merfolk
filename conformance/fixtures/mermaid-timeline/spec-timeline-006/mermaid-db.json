@@ -1,0 +1,24 @@
+{
+  "diagramType": "timeline",
+  "direction": "LR",
+  "sections": [
+    "abc-123"
+  ],
+  "tasks": [
+    {
+      "events": [
+        "event1"
+      ],
+      "section": "abc-123",
+      "task": "task1"
+    },
+    {
+      "events": [
+        "event2",
+        "event3"
+      ],
+      "section": "abc-123",
+      "task": "task2"
+    }
+  ]
+}

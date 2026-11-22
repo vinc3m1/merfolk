@@ -1,0 +1,14 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "The root",
+      "icon": "bomb",
+      "id": 0,
+      "level": 0,
+      "nodeId": "root",
+      "parent": null,
+      "type": "RECT"
+    }
+  ]
+}

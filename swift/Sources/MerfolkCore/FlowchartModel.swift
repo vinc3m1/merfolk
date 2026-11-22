@@ -1,6 +1,7 @@
 // The semantic model: preview tier. Port changes line by line to FlowchartModel.kt.
 
-/// A parsed diagram of any family: flowchart, sequence, state, class, entity relationship, pie or Gantt.
+/// A parsed diagram of any family: flowchart, sequence, state, class, entity relationship, pie, Gantt,
+/// mindmap or timeline.
 @_spi(Preview)
 public enum DiagramModel: Hashable, Sendable {
     case flowchart(FlowchartModel)
@@ -10,6 +11,8 @@ public enum DiagramModel: Hashable, Sendable {
     case er(ErModel)
     case pie(PieModel)
     case gantt(GanttModel)
+    case mindmap(MindmapModel)
+    case timeline(TimelineModel)
 
     /// The direction the diagram is drawn in (its header's or `direction` statement's), or nil for a
     /// family that has none (sequence diagrams). Views key their scene cache on it, and the streaming
@@ -23,6 +26,8 @@ public enum DiagramModel: Hashable, Sendable {
         case .er(let m): m.direction
         case .pie(let m): m.direction
         case .gantt(let m): m.direction
+        case .mindmap(let m): m.direction
+        case .timeline(let m): m.direction
         }
     }
 
@@ -36,6 +41,8 @@ public enum DiagramModel: Hashable, Sendable {
         case .er(let m): m.isEmpty
         case .pie(let m): m.isEmpty
         case .gantt(let m): m.isEmpty
+        case .mindmap(let m): m.isEmpty
+        case .timeline(let m): m.isEmpty
         }
     }
 }

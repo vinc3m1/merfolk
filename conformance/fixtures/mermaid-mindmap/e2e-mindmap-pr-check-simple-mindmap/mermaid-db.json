@@ -1,0 +1,67 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "root",
+      "id": 0,
+      "level": 0,
+      "nodeId": "root",
+      "parent": null,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Photograph",
+      "id": 1,
+      "level": 2,
+      "nodeId": "Photograph",
+      "parent": 0,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Waterfall",
+      "id": 2,
+      "level": 4,
+      "nodeId": "Waterfall",
+      "parent": 1,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Landscape",
+      "id": 3,
+      "level": 4,
+      "nodeId": "Landscape",
+      "parent": 1,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Geography",
+      "id": 4,
+      "level": 2,
+      "nodeId": "Geography",
+      "parent": 0,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Mountains",
+      "id": 5,
+      "level": 4,
+      "nodeId": "Mountains",
+      "parent": 4,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Rocks",
+      "id": 6,
+      "level": 4,
+      "nodeId": "Rocks",
+      "parent": 4,
+      "section": 1,
+      "type": "DEFAULT"
+    }
+  ]
+}

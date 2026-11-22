@@ -1,0 +1,14 @@
+{
+  "description": "Fourteen periods with one-letter labels: running down on a phone, the columns narrow to their labels, so it fits at full size.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "adapt",
+    "estimate"
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "Project",
+      "id": 0,
+      "level": 0,
+      "nodeId": "root",
+      "parent": null,
+      "type": "CIRCLE"
+    },
+    {
+      "descr": "Goals",
+      "id": 1,
+      "level": 2,
+      "nodeId": "Goals",
+      "parent": 0,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Ship the app",
+      "id": 2,
+      "level": 4,
+      "nodeId": "Ship the app",
+      "parent": 1,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Grow the team",
+      "id": 3,
+      "level": 4,
+      "nodeId": "Grow the team",
+      "parent": 1,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Risks",
+      "id": 4,
+      "level": 2,
+      "nodeId": "Risks",
+      "parent": 0,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Budget",
+      "id": 5,
+      "level": 4,
+      "nodeId": "Budget",
+      "parent": 4,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Timeline slips",
+      "id": 6,
+      "level": 4,
+      "nodeId": "Timeline slips",
+      "parent": 4,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "People",
+      "id": 7,
+      "level": 2,
+      "nodeId": "People",
+      "parent": 0,
+      "section": 2,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Design",
+      "id": 8,
+      "level": 4,
+      "nodeId": "Design",
+      "parent": 7,
+      "section": 2,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Engineering",
+      "id": 9,
+      "level": 4,
+      "nodeId": "Engineering",
+      "parent": 7,
+      "section": 2,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Mobile",
+      "id": 10,
+      "level": 6,
+      "nodeId": "Mobile",
+      "parent": 9,
+      "section": 2,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Backend",
+      "id": 11,
+      "level": 6,
+      "nodeId": "Backend",
+      "parent": 9,
+      "section": 2,
+      "type": "DEFAULT"
+    }
+  ]
+}

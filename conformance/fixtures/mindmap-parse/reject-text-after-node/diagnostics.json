@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected a line break after the node, found white space",
+      "range": {
+        "end": 20,
+        "endColumn": 8,
+        "endLine": 3,
+        "start": 19,
+        "startColumn": 7,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected a line break after the node, found white space",
+      "range": {
+        "end": 20,
+        "endColumn": 8,
+        "endLine": 3,
+        "start": 19,
+        "startColumn": 7,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

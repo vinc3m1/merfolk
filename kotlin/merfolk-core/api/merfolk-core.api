@@ -718,6 +718,60 @@ public abstract interface annotation class com/makeramen/merfolk/core/MerfolkInt
 public abstract interface annotation class com/makeramen/merfolk/core/MerfolkPreview : java/lang/annotation/Annotation {
 }
 
+public final class com/makeramen/merfolk/core/MindmapEdge {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getFrom ()Lcom/makeramen/merfolk/core/MindmapNode;
+	public final fun getTo ()Lcom/makeramen/merfolk/core/MindmapNode;
+	public fun hashCode ()I
+}
+
+public final class com/makeramen/merfolk/core/MindmapModel : com/makeramen/merfolk/core/DiagramModel {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColorByDepth ()Z
+	public fun getDirection ()Lcom/makeramen/merfolk/core/FlowDirection;
+	public final fun getEdges ()Ljava/util/List;
+	public final fun getMaxNodeWidth ()D
+	public final fun getNodes ()Ljava/util/List;
+	public final fun getThemeVariables ()Ljava/util/List;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun isEmpty ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/MindmapNode {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCssClass ()Ljava/lang/String;
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getIcon ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getIndex ()I
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getLevel ()I
+	public final fun getParent ()Ljava/lang/Integer;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getSection ()Ljava/lang/Integer;
+	public final fun getShape ()Lcom/makeramen/merfolk/core/MindmapShape;
+	public final fun getSpans ()Ljava/util/List;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/MindmapShape : java/lang/Enum {
+	public static final field BANG Lcom/makeramen/merfolk/core/MindmapShape;
+	public static final field CIRCLE Lcom/makeramen/merfolk/core/MindmapShape;
+	public static final field CLOUD Lcom/makeramen/merfolk/core/MindmapShape;
+	public static final field DEFAULT Lcom/makeramen/merfolk/core/MindmapShape;
+	public static final field HEXAGON Lcom/makeramen/merfolk/core/MindmapShape;
+	public static final field RECT Lcom/makeramen/merfolk/core/MindmapShape;
+	public static final field ROUNDED_RECT Lcom/makeramen/merfolk/core/MindmapShape;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/core/MindmapShape;
+	public static fun values ()[Lcom/makeramen/merfolk/core/MindmapShape;
+}
+
 public final class com/makeramen/merfolk/core/NodeAsset {
 	public fun <init> ()V
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Double;Ljava/lang/Double;)V
@@ -1722,6 +1776,52 @@ public final class com/makeramen/merfolk/core/ThemeVariable {
 	public final fun getName ()Ljava/lang/String;
 	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
 	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/TimelineEvent {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/TimelineModel : com/makeramen/merfolk/core/DiagramModel {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccDescr ()Ljava/lang/String;
+	public final fun getAccTitle ()Ljava/lang/String;
+	public fun getDirection ()Lcom/makeramen/merfolk/core/FlowDirection;
+	public final fun getDisableMulticolor ()Z
+	public final fun getFrontmatterTitle ()Ljava/lang/String;
+	public final fun getPeriods ()Ljava/util/List;
+	public final fun getSections ()Ljava/util/List;
+	public final fun getThemeVariables ()Ljava/util/List;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun isEmpty ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/TimelinePeriod {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getEvents ()Ljava/util/List;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getSection ()Ljava/lang/Integer;
+	public final fun getSectionName ()Ljava/lang/String;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/TimelineSection {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getElementId ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }

@@ -1,0 +1,14 @@
+{
+  "description": "A literal id ending in #2 after two repeats of the bare id: each node and link keeps its own element id.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "scene",
+    "estimate"
+  ]
+}

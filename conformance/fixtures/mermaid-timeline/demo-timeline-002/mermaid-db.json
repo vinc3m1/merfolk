@@ -1,0 +1,36 @@
+{
+  "diagramType": "timeline",
+  "direction": "TD",
+  "sections": [
+    "Wake up",
+    "Go to work"
+  ],
+  "tasks": [
+    {
+      "events": [
+        "step",
+        "step"
+      ],
+      "section": "Wake up",
+      "task": "0600 "
+    },
+    {
+      "events": [
+        "first step ",
+        "second step",
+        "third step very very very very very loooooong"
+      ],
+      "section": "Go to work",
+      "task": "0800 "
+    },
+    {
+      "events": [
+        "fourth step ",
+        "fifth step"
+      ],
+      "section": "Go to work",
+      "task": "1940 "
+    }
+  ],
+  "title": "My day"
+}

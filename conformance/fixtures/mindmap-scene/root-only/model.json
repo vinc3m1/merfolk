@@ -1,0 +1,51 @@
+{
+  "model": {
+    "nodes": [
+      {
+        "elementId": "node:Alone",
+        "id": "Alone",
+        "index": 0,
+        "label": "Alone",
+        "level": 0,
+        "parent": null,
+        "range": {
+          "end": 15,
+          "endColumn": 8,
+          "endLine": 2,
+          "start": 10,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "section": null,
+        "shape": "default"
+      }
+    ],
+    "type": "mindmap"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 8,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 8,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    }
+  ]
+}

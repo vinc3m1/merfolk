@@ -5,8 +5,10 @@ import com.makeramen.merfolk.core.DiagnosticCode
 import com.makeramen.merfolk.core.ErFamily
 import com.makeramen.merfolk.core.GanttFamily
 import com.makeramen.merfolk.core.PieFamily
+import com.makeramen.merfolk.core.MindmapFamily
 import com.makeramen.merfolk.core.SequenceFamily
 import com.makeramen.merfolk.core.StateFamily
+import com.makeramen.merfolk.core.TimelineFamily
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -108,7 +110,8 @@ class ConformanceRulesTest {
     /**
      * Every code is in conformance/diagnostics.md's table, once, and each family's own codes are in its
      * range there (sequence `MFx1xx`, state `MFx2xx`, class `MFx3xx`, ER `MFx4xx`, then blocks of 20:
-     * pie `MFx500` to `MFx519`, Gantt `MFx520` to `MFx539`).
+     * pie `MFx500` to `MFx519`, Gantt `MFx520` to `MFx539`, mindmap `MFx540` to `MFx559`, timeline
+     * `MFx560` to `MFx579`).
      */
     @Test
     fun everyCodeIsRegistered() {
@@ -127,6 +130,8 @@ class ConformanceRulesTest {
             Triple(ErFamily.CODES, 400, 100),
             Triple(PieFamily.CODES, 500, 20),
             Triple(GanttFamily.CODES, 520, 20),
+            Triple(MindmapFamily.CODES, 540, 20),
+            Triple(TimelineFamily.CODES, 560, 20),
         )
         for ((codes, first, size) in families) {
             for (code in codes) {

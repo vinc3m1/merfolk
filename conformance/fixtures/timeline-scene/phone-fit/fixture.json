@@ -1,0 +1,14 @@
+{
+  "description": "On a phone the timeline does not fit across, so it is drawn running down; wide and as authored it is not.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "adapt",
+    "estimate"
+  ]
+}

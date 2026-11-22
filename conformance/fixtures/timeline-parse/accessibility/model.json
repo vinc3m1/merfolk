@@ -1,0 +1,112 @@
+{
+  "model": {
+    "accDescr": "Two\nlines",
+    "accTitle": "The title",
+    "direction": "LR",
+    "periods": [
+      {
+        "elementId": "period:0",
+        "events": [
+          {
+            "elementId": "event:0.0",
+            "range": {
+              "end": 97,
+              "endColumn": 11,
+              "endLine": 8,
+              "start": 94,
+              "startColumn": 8,
+              "startLine": 8
+            },
+            "text": "a"
+          }
+        ],
+        "range": {
+          "end": 94,
+          "endColumn": 8,
+          "endLine": 8,
+          "start": 89,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "section": null,
+        "text": "2020 "
+      }
+    ],
+    "sections": [],
+    "type": "timeline"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 31,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 11,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 52,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 33,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 85,
+        "endColumn": 3,
+        "endLine": 7,
+        "start": 69,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 94,
+        "endColumn": 8,
+        "endLine": 8,
+        "start": 89,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 98,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 94,
+        "startColumn": 8,
+        "startLine": 8
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "description": "Renders the full 7-event \"History of Social Media Platform\" timeline (no sections) under the `neutral` theme, one of a set of per-theme smoke-test siblings covering base/default/dark/forest/neutral.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/timeline/nightly-check/9-should-render-a-simple-timeline-in-neutral-theme.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

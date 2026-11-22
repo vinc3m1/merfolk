@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text ':': an event needs white space after ':'",
+      "range": {
+        "end": 14,
+        "endColumn": 6,
+        "endLine": 2,
+        "start": 13,
+        "startColumn": 5,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text ':': an event needs white space after ':'",
+      "range": {
+        "end": 14,
+        "endColumn": 6,
+        "endLine": 2,
+        "start": 13,
+        "startColumn": 5,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

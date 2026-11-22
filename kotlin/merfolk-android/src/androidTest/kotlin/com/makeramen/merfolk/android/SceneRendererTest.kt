@@ -99,4 +99,27 @@ class SceneRendererTest {
         assertTrue("text pixels near the centre: $dark", dark > 50)
         near(text, text)
     }
+
+    @Test
+    fun hostColoursAreDrawnWithoutPreparingTheSceneAgain() {
+        val d = diagram("flowchart TD\n  A[x]\n")
+        val a = d.elements.single()
+        val renderer = SceneRenderer(measurer)
+        val red = Color.rgb(0xd0, 0x20, 0x20)
+        val blue = Color.rgb(0x20, 0x40, 0xd0)
+        val styled = MermaidStyle(colors = mapOf(MermaidToken.MainBkg to MermaidColor(red, blue)))
+        for (dark in listOf(false, true, false)) {
+            val bitmap = Bitmap.createBitmap(d.width.toInt() + 1, d.height.toInt() + 1, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            renderer.drawBackground(canvas, styled, dark, bitmap.width.toFloat(), bitmap.height.toFloat())
+            renderer.draw(canvas, d, styled, dark)
+            near(if (dark) blue else red, bitmap.getPixel(a.left.toInt() + 6, a.top.toInt() + 6))
+            // The outline keeps neo-lite's colour.
+            val border = SceneRenderer.argb((if (dark) Theme.NEO_LITE.dark else Theme.NEO_LITE.light).color("nodeBorder")!!)
+            near(border, bitmap.getPixel(a.left.toInt() + 10, a.top.toInt()))
+        }
+        // Default colours again: still the same prepared scene.
+        draw(d, false, renderer)
+        assertEquals(1, renderer.prepareCount)
+    }
 }

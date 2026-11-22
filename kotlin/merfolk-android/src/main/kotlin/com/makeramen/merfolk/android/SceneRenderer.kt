@@ -10,6 +10,7 @@ import android.text.TextPaint
 import androidx.core.graphics.withScale
 import com.makeramen.merfolk.core.ColorRef
 import com.makeramen.merfolk.core.DrawOp
+import com.makeramen.merfolk.core.MerfolkInternal
 import com.makeramen.merfolk.core.Palette
 import com.makeramen.merfolk.core.PathCommand
 import com.makeramen.merfolk.core.Rgba
@@ -39,8 +40,12 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
         strokeMiter = 4f // SVG's default miter limit
     }
     private val textPaints = HashMap<Long, TextPaint>()
-    private val lightColors = HashMap<ColorRef, Int>()
-    private val darkColors = HashMap<ColorRef, Int>()
+
+    // Resolved colours for the last two palettes drawn with (light and dark, usually).
+    private var paletteA: Palette? = null
+    private val colorsA = HashMap<ColorRef, Int>()
+    private var paletteB: Palette? = null
+    private val colorsB = HashMap<ColorRef, Int>()
 
     /** Times [draw] ran, for tests. */
     public var drawCount: Int = 0
@@ -50,13 +55,26 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
     public var prepareCount: Int = 0
         private set
 
-    /** Draws [diagram] with the dark palette when [dark], else the light one. */
+    /** Draws [diagram] with the scene's dark palette when [dark], else its light one. */
     public fun draw(canvas: Canvas, diagram: MermaidDiagram, dark: Boolean) {
+        draw(canvas, diagram, if (dark) diagram.scene.dark else diagram.scene.light)
+    }
+
+    /**
+     * Draws [diagram] with [style]'s colours for the light or [dark] scheme: neo-lite's, with
+     * [MermaidStyle.colors] applied. A colour change is a repaint: the scene and its paths are reused.
+     */
+    public fun draw(canvas: Canvas, diagram: MermaidDiagram, style: MermaidStyle, dark: Boolean) {
+        draw(canvas, diagram, style.palette(dark))
+    }
+
+    /** Draws [diagram] with [palette]'s colours. */
+    @MerfolkInternal
+    public fun draw(canvas: Canvas, diagram: MermaidDiagram, palette: Palette) {
         drawCount++
         val scene = diagram.scene
         val p = prepare(scene)
-        val palette = if (dark) scene.dark else scene.light
-        val colors = if (dark) darkColors else lightColors
+        val colors = colorsFor(palette)
         val density = measurer.density
         for (op in p.ops) {
             when (op) {
@@ -92,19 +110,34 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
         }
     }
 
-    /** The colour for the view background: the palette's `background` token. */
-    public fun backgroundColor(diagram: MermaidDiagram, dark: Boolean): Int {
-        val scene = diagram.scene
-        val palette = if (dark) scene.dark else scene.light
-        return palette.color(Tokens.BACKGROUND)?.let { argb(it) } ?: 0
-    }
+    /** The colour for the view background: the scene palette's `background` token. */
+    public fun backgroundColor(diagram: MermaidDiagram, dark: Boolean): Int =
+        backgroundColor(if (dark) diagram.scene.dark else diagram.scene.light)
+
+    /** [style]'s `background` colour for the light or [dark] scheme. */
+    public fun backgroundColor(style: MermaidStyle, dark: Boolean): Int = backgroundColor(style.palette(dark))
+
+    /** [palette]'s `background` token. */
+    @MerfolkInternal
+    public fun backgroundColor(palette: Palette): Int = palette.color(Tokens.BACKGROUND)?.let { argb(it) } ?: 0
 
     /**
      * Fills a [width] x [height] box at the canvas origin with the background colour. Not
      * `drawColor`: inside Compose the canvas is not clipped to the view, so that would fill the window.
      */
     public fun drawBackground(canvas: Canvas, diagram: MermaidDiagram, dark: Boolean, width: Float, height: Float) {
-        val c = backgroundColor(diagram, dark)
+        drawBackground(canvas, if (dark) diagram.scene.dark else diagram.scene.light, width, height)
+    }
+
+    /** As the other [drawBackground], with [style]'s `background` for the light or [dark] scheme. */
+    public fun drawBackground(canvas: Canvas, style: MermaidStyle, dark: Boolean, width: Float, height: Float) {
+        drawBackground(canvas, style.palette(dark), width, height)
+    }
+
+    /** As the other [drawBackground], with [palette]'s `background`. */
+    @MerfolkInternal
+    public fun drawBackground(canvas: Canvas, palette: Palette, width: Float, height: Float) {
+        val c = backgroundColor(palette)
         if (alpha(c) == 0) return
         fill.color = c
         canvas.drawRect(0f, 0f, width, height, fill)
@@ -138,14 +171,24 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
         val current = prepared
         if (current != null && current.scene === scene) return current
         prepareCount++
-        // Palettes belong to the scene, so cached colours do too.
-        lightColors.clear()
-        darkColors.clear()
         val ops = ArrayList<Prepared>()
         flatten(scene.ops, ops)
         val p = PreparedScene(scene, ops)
         prepared = p
         return p
+    }
+
+    /** The colour cache for [palette], kept for the last two palettes (by identity). */
+    private fun colorsFor(palette: Palette): HashMap<ColorRef, Int> {
+        if (paletteA === palette) return colorsA
+        if (paletteB === palette) return colorsB
+        // Replace the older slot: B moves to A, the new palette takes B.
+        paletteA = paletteB
+        colorsA.clear()
+        colorsA.putAll(colorsB)
+        paletteB = palette
+        colorsB.clear()
+        return colorsB
     }
 
     private fun flatten(ops: List<DrawOp>, out: MutableList<Prepared>) {

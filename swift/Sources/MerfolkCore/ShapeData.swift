@@ -278,7 +278,7 @@ enum ShapeDataYaml {
                         continue
                     }
                     c.i += 1
-                    return Quoted(text: out, unsupported: nil, invalid: nil)
+                    return Quoted(text: withoutLoneSurrogates(out), unsupported: nil, invalid: nil)
                 }
                 out.append(ch0)
                 c.i += 1
@@ -286,7 +286,7 @@ enum ShapeDataYaml {
             }
             if ch0 == ch("\"") {
                 c.i += 1
-                return Quoted(text: out, unsupported: nil, invalid: nil)
+                return Quoted(text: withoutLoneSurrogates(out), unsupported: nil, invalid: nil)
             }
             if ch0 != ch("\\") {
                 out.append(ch0)
@@ -352,6 +352,24 @@ enum ShapeDataYaml {
         case ch("P"): return 0x2029
         default: return nil
         }
+    }
+
+    /// The decoded string with each surrogate that is not half of a pair replaced by U+FFFD. js-yaml
+    /// keeps a lone surrogate that `\uD800` (or `\U0000DC00`) writes, but a Swift string cannot hold
+    /// one, so both languages replace it as Swift's UTF-16 decoding does: one U+FFFD per lone unit.
+    private static func withoutLoneSurrogates(_ units: [UInt16]) -> [UInt16] {
+        var b = units
+        var i = 0
+        while i < b.count {
+            let u = b[i]
+            if u >= 0xD800 && u <= 0xDBFF && i + 1 < b.count && b[i + 1] >= 0xDC00 && b[i + 1] <= 0xDFFF {
+                i += 2
+                continue
+            }
+            if u >= 0xD800 && u <= 0xDFFF { b[i] = 0xFFFD }
+            i += 1
+        }
+        return b
     }
 
     private static func hexValue(_ c: UInt16) -> Int? {

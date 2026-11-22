@@ -1,0 +1,113 @@
+{
+  "model": {
+    "direction": "TB",
+    "edges": [
+      {
+        "elementId": "edge:A->B#0",
+        "from": "A",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "range": {
+          "end": 75,
+          "endColumn": 63,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "stroke": "solid",
+        "to": "B"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:A",
+        "id": "A",
+        "label": "x�y",
+        "markdown": true,
+        "range": {
+          "end": 38,
+          "endColumn": 26,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "asset": {
+          "icon": "�"
+        },
+        "elementId": "node:B",
+        "id": "B",
+        "label": "z",
+        "markdown": true,
+        "range": {
+          "end": 75,
+          "endColumn": 63,
+          "endLine": 2,
+          "start": 43,
+          "startColumn": 31,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:C",
+        "id": "C",
+        "label": "pair 😀 and 😀, lone 􏿿� �",
+        "markdown": true,
+        "range": {
+          "end": 141,
+          "endColumn": 66,
+          "endLine": 3,
+          "start": 78,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "shape": "rectangle"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 76,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 142,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 78,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    }
+  ]
+}

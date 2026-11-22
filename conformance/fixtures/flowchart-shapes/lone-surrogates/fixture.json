@@ -1,0 +1,11 @@
+{
+  "description": "A \\u or \\U escape that writes half a surrogate pair: Mermaid keeps the lone surrogate, merfolk writes U+FFFD in its place (a Swift string cannot hold one), in labels and icons alike; escapes that make a whole pair are kept. No mermaidDb stage, since its database would hold the lone surrogates.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

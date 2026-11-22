@@ -228,7 +228,7 @@ internal object ShapeDataYaml {
                         continue
                     }
                     c.i++
-                    return Quoted(out.toString(), null, null)
+                    return Quoted(withoutLoneSurrogates(out), null, null)
                 }
                 out.append(ch)
                 c.i++
@@ -236,7 +236,7 @@ internal object ShapeDataYaml {
             }
             if (ch == '"') {
                 c.i++
-                return Quoted(out.toString(), null, null)
+                return Quoted(withoutLoneSurrogates(out), null, null)
             }
             if (ch != '\\') {
                 out.append(ch)
@@ -293,6 +293,25 @@ internal object ShapeDataYaml {
                 out.append(code.toInt().toChar())
             }
         }
+    }
+
+    /**
+     * The decoded string with each surrogate that is not half of a pair replaced by U+FFFD. js-yaml
+     * keeps a lone surrogate that `\uD800` (or `\U0000DC00`) writes, but a Swift string cannot hold
+     * one, so both languages replace it as Swift's UTF-16 decoding does: one U+FFFD per lone unit.
+     */
+    private fun withoutLoneSurrogates(b: StringBuilder): String {
+        var i = 0
+        while (i < b.length) {
+            val u = b[i]
+            if (u in '\uD800'..'\uDBFF' && i + 1 < b.length && b[i + 1] in '\uDC00'..'\uDFFF') {
+                i += 2
+                continue
+            }
+            if (u in '\uD800'..'\uDFFF') b.setCharAt(i, '\uFFFD')
+            i++
+        }
+        return b.toString()
     }
 
     private fun hexValue(c: Char): Int? = when (c) {

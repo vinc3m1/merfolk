@@ -19,7 +19,7 @@ Tools used: Node 24.21, rustc 1.99.1, esbuild 0.28.2 from Pele's dev dependencie
 
 - `gen.mjs`, `seeds.mjs`, `depth.mjs`: generate the synthetic inputs (c500, c500b, c500c with mulberry32 seed 42 and seeds 1 to 5; random DAGs of 50, 500 and 5,000 nodes).
 - `extract.ts`: extracts real flowcharts from the Mermaid and Pele sources into graph JSON with fixed node sizes.
-- `run_pele.ts`, `run_elk.mjs`, `rust/`: one runner per engine (`rust/` holds the pele-rs, dugong and bad-input runners). The Kotlin port's runner is `PeleDiff` in `merfolk-core`'s test sources (`./gradlew :merfolk-core:peleDiff`).
+- `run_pele.ts`, `run_elk.mjs`, `rust/`: one runner per engine (`rust/` holds the pele-rs, dugong and bad-input runners). The Kotlin port's runner is `PeleDiff` in `merfolk-core`'s test sources (`./gradlew :merfolk-core:peleDiff`); the Swift port's is the `MerfolkPeleDiff` executable target (`swift run -c release MerfolkPeleDiff`).
 - `variants.mjs`: derives inputs with labels, edge lengths, group directions and styles, for the differential test.
 - `metrics.ts`, `compare.mjs`, `summary.mjs`: score the results and compare engines; `compare.mjs` also checks pele-rs against Pele coordinate by coordinate.
 - `badinput.ts`, `probe.mjs`: the bad-input probe.
@@ -29,7 +29,7 @@ The `.ts` files are bundled with esbuild, with the import alias `PELE` pointing 
 
 ## Differential test of the ports
 
-The Kotlin port of Pele (`kotlin/merfolk-core/.../layout/pele/`) is checked against Pele `3a2f075` with ε = 0. The [2026-11-21 port note](../../docs/research/2026-11-21-pele-kotlin-port.md) has the result: bit-identical on all 1,276 bake-off inputs, the 15 seeds and 6,450 variants. To rerun, with `<work>` set up as above:
+The Kotlin and Swift ports of Pele (`kotlin/merfolk-core/.../layout/pele/`, `swift/Sources/MerfolkCore/Layout/Pele/`) are checked against Pele `3a2f075` with ε = 0. The [2026-11-21 port note](../../docs/research/2026-11-21-pele-kotlin-port.md) has the Kotlin result: bit-identical on all 1,276 bake-off inputs, the 15 seeds and 6,450 variants. The Swift port gives the same on all of them. To rerun, with `<work>` set up as above:
 
 ```sh
 cd <work>
@@ -43,6 +43,11 @@ for s in syn seeds real var; do node build/run_pele_3a2f075.mjs out/res/pele/$s 
 # back in <work>:
 node harness/compare.mjs out/res/pele/syn out/res/kotlin/syn syn --strict
 node build/metrics.mjs out/inputs/syn out/res/kotlin/syn kotlin out/metrics/kotlin_syn.json
+# Swift: from the repo root, build once, then for each set:
+swift build -c release --product MerfolkPeleDiff
+.build/release/MerfolkPeleDiff <work>/out/res/swift/syn 0 <work>/out/inputs/syn
+# back in <work>:
+node harness/compare.mjs out/res/pele/syn out/res/swift/syn syn --strict
 ```
 
 - `variants.mjs` derives inputs with edge labels, edge lengths, per-group directions and the `tracks` and `straight` styles, which the bake-off inputs leave out. `run_pele.ts` and the Kotlin runner read those optional fields; on the bake-off inputs they behave as before.

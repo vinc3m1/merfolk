@@ -171,9 +171,32 @@ func memory(_ count: Int) {
     }
 }
 
+/// One-time costs: in a fresh process, the first parse and scene of each family's first corpus source
+/// that has a model, then the same again. Run it once per process.
+func cold() {
+    var seen = Set<String>()
+    var picks: [Case] = []
+    for c in cases() where !seen.contains(c.family) && merfolk.parse(c.source).model != nil {
+        seen.insert(c.family)
+        picks.append(c)
+    }
+    // The parses above warmed the parser: time scenes from here, then parse + scene of a fresh family.
+    print("family        first scene us   second scene us")
+    for c in picks {
+        guard let model = merfolk.parse(c.source).model else { continue }
+        let t0 = now()
+        sink &+= merfolk.scene(model, measurer).scene?.ops.count ?? 0
+        let t1 = now()
+        sink &+= merfolk.scene(model, measurer).scene?.ops.count ?? 0
+        let t2 = now()
+        print(pad(c.family, 12) + String(format: " %14.1f %17.1f", Double(t1 - t0) / 1000, Double(t2 - t1) / 1000))
+    }
+}
+
 let args = Array(CommandLine.arguments.dropFirst())
 switch args.first ?? "time" {
 case "memory": memory(args.count > 1 ? Int(args[1]) ?? 10 : 10)
+case "cold": cold()
 default: time(Array(args.dropFirst()))
 }
 if sink == -1 { print(sink) }

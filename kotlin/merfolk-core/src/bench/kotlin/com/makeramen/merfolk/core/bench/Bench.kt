@@ -39,6 +39,10 @@ internal object Bench {
             memory(dir, args.getOrNull(1)?.toInt() ?: 10)
             return
         }
+        if (mode == "cold") {
+            cold(dir)
+            return
+        }
         val out = args.getOrNull(1)?.takeIf { it != "-" }?.let(::File)
         val rounds = args.getOrNull(2)?.toInt() ?: 9
         val warmups = args.getOrNull(3)?.toInt() ?: 5
@@ -121,6 +125,23 @@ internal object Bench {
         println("slowest (scene + adaptive):")
         cases.indices.sortedByDescending { medians[it][1] + medians[it][2] }.take(8).forEach {
             println("  %-40s parse %8.1f  scene %8.1f  adaptive %8.1f".format("${cases[it].family}/${cases[it].name}", medians[it][0], medians[it][1], medians[it][2]))
+        }
+    }
+
+    // One-time costs: in a fresh process, the first scene of each family's first corpus source that
+    // has a model, then the same again. Run it once per process.
+    private fun cold(dir: File) {
+        val seen = HashSet<String>()
+        val picks = cases(dir).filter { c -> c.family !in seen && merfolk.parse(c.source).model != null && seen.add(c.family) }
+        println("family        first scene us   second scene us")
+        for (c in picks) {
+            val model = merfolk.parse(c.source).model ?: continue
+            val t0 = System.nanoTime()
+            sink += merfolk.scene(model, measurer).scene?.ops?.size ?: 0
+            val t1 = System.nanoTime()
+            sink += merfolk.scene(model, measurer).scene?.ops?.size ?: 0
+            val t2 = System.nanoTime()
+            println("%-12s %14.1f %17.1f".format(c.family, (t1 - t0) / 1000.0, (t2 - t1) / 1000.0))
         }
     }
 

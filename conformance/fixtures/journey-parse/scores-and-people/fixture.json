@@ -1,0 +1,12 @@
+{
+  "description": "Scores are JavaScript's Number() of the text (any number, 0x1F, 1e1, NaN for words); people are split at commas and trimmed; 'T: 3:' names a person with an empty name; more colons are ignored.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

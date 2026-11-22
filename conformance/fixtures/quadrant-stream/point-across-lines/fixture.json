@@ -1,0 +1,9 @@
+{
+  "description": "A point's ': [' may follow its label on the next line, after white space: the label line is held until it does.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

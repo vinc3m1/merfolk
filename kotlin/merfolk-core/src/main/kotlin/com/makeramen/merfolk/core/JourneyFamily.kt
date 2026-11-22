@@ -34,16 +34,32 @@ internal object JourneyFamily {
         viewport: Viewport,
         policy: LayoutPolicy,
         prior: AdaptationDecision?,
-    ): SceneResult = Families.notDrawnYet("User journeys")
+    ): SceneResult = JourneyScene.scene(model, measurer, theme, control, viewport, policy)
 
     /** [EstimatedSize.of] for [model], before it is fitted to a width: counts only, no text measured. */
     @Suppress("UNUSED_PARAMETER")
-    fun estimate(model: JourneyModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = EstimatedSize.ZERO
+    fun estimate(model: JourneyModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = JourneyScene.estimate(model, viewport, policy)
 
-    /** The element ids of [model]'s scene, in its element-table order. */
+    /**
+     * The element ids of [model]'s scene as authored, in its element-table order: the tasks, the
+     * actors of the legend, then a section box for each run of tasks of one section (`section:` and
+     * the run's number; tasks before the first section have none).
+     */
     fun elementIds(model: JourneyModel): List<String> {
         val ids = ArrayList<String>()
         for (t in model.tasks) ids.add(t.elementId)
+        for (a in model.actors) ids.add("actor:$a")
+        var last = ""
+        var number = 0
+        for (i in model.tasks.indices) {
+            val s = model.tasks[i].section
+            if (i > 0 && s == model.tasks[i - 1].section) continue
+            if (s != last) {
+                ids.add("section:$number")
+                number++
+                last = s
+            }
+        }
         return ids
     }
 }

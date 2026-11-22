@@ -1,0 +1,107 @@
+{
+  "model": {
+    "points": [
+      {
+        "elementId": "point:0",
+        "label": "A",
+        "range": {
+          "end": 71,
+          "endColumn": 18,
+          "endLine": 4,
+          "start": 56,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "x": 0.25,
+        "y": 0.75
+      },
+      {
+        "elementId": "point:1",
+        "label": "Off the chart",
+        "range": {
+          "end": 99,
+          "endColumn": 28,
+          "endLine": 5,
+          "start": 74,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "x": 5,
+        "y": 0.5
+      }
+    ],
+    "quadrants": [
+      "",
+      "",
+      "",
+      ""
+    ],
+    "type": "quadrant",
+    "xAxisLeft": "Only left",
+    "xAxisRight": "",
+    "yAxisBottom": "Only bottom",
+    "yAxisTop": ""
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 14,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 33,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 14,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 54,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 33,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 72,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 56,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 100,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 74,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    }
+  ]
+}

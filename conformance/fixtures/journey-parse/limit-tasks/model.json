@@ -1,0 +1,77 @@
+{
+  "model": {
+    "actors": [],
+    "sections": [],
+    "tasks": [
+      {
+        "elementId": "task:0",
+        "name": "A",
+        "people": [],
+        "range": {
+          "end": 14,
+          "endColumn": 7,
+          "endLine": 2,
+          "start": 10,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "score": 1,
+        "section": ""
+      },
+      {
+        "elementId": "task:1",
+        "name": "B",
+        "people": [],
+        "range": {
+          "end": 21,
+          "endColumn": 7,
+          "endLine": 3,
+          "start": 17,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "score": 2,
+        "section": ""
+      }
+    ],
+    "type": "journey"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 8,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 15,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 22,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 17,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    }
+  ]
+}

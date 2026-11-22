@@ -1,0 +1,212 @@
+{
+  "model": {
+    "actors": [
+      "Cat",
+      "Me"
+    ],
+    "sections": [
+      "Go to work",
+      "Go home"
+    ],
+    "tasks": [
+      {
+        "elementId": "task:0",
+        "name": "Make tea",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 71,
+          "endColumn": 20,
+          "endLine": 4,
+          "start": 56,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "score": 5,
+        "section": "Go to work"
+      },
+      {
+        "elementId": "task:1",
+        "name": "Go upstairs",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 94,
+          "endColumn": 23,
+          "endLine": 5,
+          "start": 76,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "score": 3,
+        "section": "Go to work"
+      },
+      {
+        "elementId": "task:2",
+        "name": "Do work",
+        "people": [
+          "Me",
+          "Cat"
+        ],
+        "range": {
+          "end": 118,
+          "endColumn": 24,
+          "endLine": 6,
+          "start": 99,
+          "startColumn": 5,
+          "startLine": 6
+        },
+        "score": 1,
+        "section": "Go to work"
+      },
+      {
+        "elementId": "task:3",
+        "name": "Go downstairs",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 161,
+          "endColumn": 25,
+          "endLine": 8,
+          "start": 141,
+          "startColumn": 5,
+          "startLine": 8
+        },
+        "score": 5,
+        "section": "Go home"
+      },
+      {
+        "elementId": "task:4",
+        "name": "Sit down",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 181,
+          "endColumn": 20,
+          "endLine": 9,
+          "start": 166,
+          "startColumn": 5,
+          "startLine": 9
+        },
+        "score": 5,
+        "section": "Go home"
+      }
+    ],
+    "title": "My working day",
+    "type": "journey"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 8,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 31,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 52,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 33,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 72,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 56,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 95,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 76,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 119,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 99,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 137,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 121,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 162,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 141,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 182,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 166,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    }
+  ]
+}

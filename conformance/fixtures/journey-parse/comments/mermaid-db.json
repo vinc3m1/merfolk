@@ -1,0 +1,28 @@
+{
+  "actors": [
+    "Me"
+  ],
+  "diagramType": "journey",
+  "sections": [
+    "A %% a comment"
+  ],
+  "tasks": [
+    {
+      "people": [
+        "Me"
+      ],
+      "score": 5,
+      "section": "A %% a comment",
+      "task": "Task"
+    },
+    {
+      "people": [
+        "Me"
+      ],
+      "score": 4,
+      "section": "A %% a comment",
+      "task": "Next"
+    }
+  ],
+  "title": "Comments "
+}

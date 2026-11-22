@@ -1,0 +1,80 @@
+{
+  "model": {
+    "actors": [
+      "Me"
+    ],
+    "sections": [
+      "A"
+    ],
+    "tasks": [
+      {
+        "elementId": "task:0",
+        "name": "Then",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 44,
+          "endColumn": 14,
+          "endLine": 4,
+          "start": 33,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "score": 5,
+        "section": "A"
+      }
+    ],
+    "type": "journey"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 8,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 20,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 31,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 22,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 45,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 33,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "model": {
+    "points": [
+      {
+        "elementId": "point:0",
+        "label": "A",
+        "range": {
+          "end": 189,
+          "endColumn": 36,
+          "endLine": 4,
+          "start": 156,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "strokeWidth": "2px",
+        "x": 0.75,
+        "y": 0.75
+      }
+    ],
+    "quadrants": [
+      "",
+      "",
+      "",
+      ""
+    ],
+    "themeVariables": [
+      {
+        "name": "quadrant1Fill",
+        "range": {
+          "end": 55,
+          "endColumn": 56,
+          "endLine": 1,
+          "start": 46,
+          "startColumn": 47,
+          "startLine": 1
+        },
+        "value": "#ffcccc"
+      },
+      {
+        "name": "quadrantPointFill",
+        "range": {
+          "end": 87,
+          "endColumn": 88,
+          "endLine": 1,
+          "start": 78,
+          "startColumn": 79,
+          "startLine": 1
+        },
+        "value": "#0000ff"
+      },
+      {
+        "name": "quadrantTitleFill",
+        "range": {
+          "end": 119,
+          "endColumn": 120,
+          "endLine": 1,
+          "start": 110,
+          "startColumn": 111,
+          "startLine": 1
+        },
+        "value": "#ff0000"
+      }
+    ],
+    "title": "Themed",
+    "type": "quadrant",
+    "xAxisLeft": "",
+    "xAxisRight": "",
+    "yAxisBottom": "",
+    "yAxisTop": ""
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 138,
+        "endColumn": 14,
+        "endLine": 2,
+        "start": 125,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 154,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 141,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 190,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 156,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    }
+  ]
+}

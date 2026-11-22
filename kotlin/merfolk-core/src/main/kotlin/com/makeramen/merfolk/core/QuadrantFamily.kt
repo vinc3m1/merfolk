@@ -40,16 +40,22 @@ internal object QuadrantFamily {
         viewport: Viewport,
         policy: LayoutPolicy,
         prior: AdaptationDecision?,
-    ): SceneResult = Families.notDrawnYet("Quadrant charts")
+    ): SceneResult = QuadrantScene.scene(model, measurer, theme, control, viewport, policy)
 
     /** [EstimatedSize.of] for [model], before it is fitted to a width. */
     @Suppress("UNUSED_PARAMETER")
-    fun estimate(model: QuadrantModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = EstimatedSize.ZERO
+    fun estimate(model: QuadrantModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = QuadrantScene.estimate(model, viewport, policy)
 
-    /** The element ids of [model]'s scene, in its element-table order. */
+    /**
+     * The element ids of [model]'s scene, in its element-table order: the points drawn (not those whose
+     * coordinates land off the chart), the x and y axes when they have labels, then the four quadrants.
+     */
     fun elementIds(model: QuadrantModel): List<String> {
         val ids = ArrayList<String>()
-        for (p in model.points) ids.add(p.elementId)
+        for (p in model.points) if (QuadrantScene.drawn(p)) ids.add(p.elementId)
+        if (model.xAxisLeft.isNotEmpty() || model.xAxisRight.isNotEmpty()) ids.add("axis:x")
+        if (model.yAxisBottom.isNotEmpty() || model.yAxisTop.isNotEmpty()) ids.add("axis:y")
+        for (k in 1..4) ids.add("quadrant:$k")
         return ids
     }
 }

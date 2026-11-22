@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "'journey' may only start the diagram",
+      "range": {
+        "end": 17,
+        "endColumn": 10,
+        "endLine": 2,
+        "start": 10,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "'journey' may only start the diagram",
+      "range": {
+        "end": 17,
+        "endColumn": 10,
+        "endLine": 2,
+        "start": 10,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

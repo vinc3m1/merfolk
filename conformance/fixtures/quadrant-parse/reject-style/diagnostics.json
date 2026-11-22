@@ -1,0 +1,58 @@
+{
+  "lenient": [
+    {
+      "code": "MF1601",
+      "message": "value for radius big is invalid, please use a valid number",
+      "range": {
+        "end": 41,
+        "endColumn": 28,
+        "endLine": 2,
+        "start": 16,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1601",
+      "message": "style named fill is not supported.",
+      "range": {
+        "end": 68,
+        "endColumn": 27,
+        "endLine": 3,
+        "start": 44,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1601",
+      "message": "value for color red is invalid, please use a valid hex code",
+      "range": {
+        "end": 92,
+        "endColumn": 24,
+        "endLine": 4,
+        "start": 71,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1601",
+      "message": "value for radius big is invalid, please use a valid number",
+      "range": {
+        "end": 41,
+        "endColumn": 28,
+        "endLine": 2,
+        "start": 16,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

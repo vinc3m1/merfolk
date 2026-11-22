@@ -1,0 +1,208 @@
+{
+  "model": {
+    "classDefs": [
+      {
+        "name": "class1",
+        "radius": 4
+      },
+      {
+        "color": "#908342",
+        "name": "class2",
+        "radius": 10,
+        "strokeColor": "#310085",
+        "strokeWidth": "10px"
+      }
+    ],
+    "points": [
+      {
+        "elementId": "point:0",
+        "label": "Point A",
+        "radius": 12,
+        "range": {
+          "end": 61,
+          "endColumn": 33,
+          "endLine": 3,
+          "start": 31,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "x": 0.9,
+        "y": 0
+      },
+      {
+        "className": "class1",
+        "color": "#ff3300",
+        "elementId": "point:1",
+        "label": "Point B",
+        "radius": 10,
+        "range": {
+          "end": 119,
+          "endColumn": 58,
+          "endLine": 4,
+          "start": 64,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "x": 0.8,
+        "y": 0.1
+      },
+      {
+        "color": "#00ff33",
+        "elementId": "point:2",
+        "label": "Point C",
+        "radius": 25,
+        "range": {
+          "end": 191,
+          "endColumn": 72,
+          "endLine": 5,
+          "start": 122,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "strokeColor": "#10f0f0",
+        "x": 0.7,
+        "y": 0.2
+      },
+      {
+        "className": "class2",
+        "color": "#ff33f0",
+        "elementId": "point:3",
+        "label": "Point D",
+        "range": {
+          "end": 279,
+          "endColumn": 88,
+          "endLine": 6,
+          "start": 194,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "strokeColor": "#00ff0f",
+        "strokeWidth": "5px",
+        "x": 0.6,
+        "y": 0.3
+      }
+    ],
+    "quadrants": [
+      "",
+      "",
+      "",
+      ""
+    ],
+    "title": "Styles",
+    "type": "quadrant",
+    "xAxisLeft": "",
+    "xAxisRight": "",
+    "yAxisBottom": "",
+    "yAxisTop": ""
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 14,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 29,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 16,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 62,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 31,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 120,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 64,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 192,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 122,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 280,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 194,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 313,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 282,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 402,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 315,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "style",
+      "range": {
+        "end": 430,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 404,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    }
+  ]
+}

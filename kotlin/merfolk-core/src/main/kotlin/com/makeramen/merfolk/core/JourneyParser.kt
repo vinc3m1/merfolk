@@ -378,8 +378,11 @@ internal class JourneyParser(private val ctx: ParseContext) {
             }
             JourneyTok.TASK_NAME -> {
                 if (type(i + 1) != JourneyTok.TASK_DATA) {
-                    val what = if (type(i + 1) == JourneyTok.COLON) "a score after ':'" else "':' and a score"
-                    return fail(i + 1, "Expected $what after the task '${ctx.quote(tokenText(i).trimEnd())}', found ${describe(i + 1)}")
+                    val task = ctx.quote(tokenText(i).trimEnd())
+                    if (type(i + 1) == JourneyTok.COLON) {
+                        return fail(i + 1, "Expected a score after '$task:', found ${describe(i + 2)}")
+                    }
+                    return fail(i + 1, "Expected ':' and a score after the task '$task', found ${describe(i + 1)}")
                 }
                 if (ctx.overLimit(tasks.size, ctx.limits.maxNodes, DiagnosticCode.TOO_MANY_NODES, "tasks", start(i), end(i + 1))) {
                     return -(i + 1)

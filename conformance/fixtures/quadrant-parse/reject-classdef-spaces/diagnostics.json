@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected a class name, found ' '",
+      "range": {
+        "end": 26,
+        "endColumn": 13,
+        "endLine": 2,
+        "start": 25,
+        "startColumn": 12,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected a class name, found ' '",
+      "range": {
+        "end": 26,
+        "endColumn": 13,
+        "endLine": 2,
+        "start": 25,
+        "startColumn": 12,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

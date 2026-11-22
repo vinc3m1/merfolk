@@ -1,0 +1,72 @@
+{
+  "model": {
+    "actors": [
+      "Al",
+      "Zed",
+      "#amp;co"
+    ],
+    "sections": [
+      "Fish #amp; chips"
+    ],
+    "tasks": [
+      {
+        "elementId": "task:0",
+        "name": "Cook #quot;fish#quot;",
+        "people": [
+          "Zed",
+          "#amp;co",
+          "Al"
+        ],
+        "range": {
+          "end": 79,
+          "endColumn": 45,
+          "endLine": 3,
+          "start": 37,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "score": 4,
+        "section": "Fish #amp; chips"
+      }
+    ],
+    "type": "journey"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 8,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 35,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 80,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 37,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    }
+  ]
+}

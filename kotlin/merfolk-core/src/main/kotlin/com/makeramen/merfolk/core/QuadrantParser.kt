@@ -123,7 +123,29 @@ internal class QuadrantParser(private val ctx: ParseContext) {
         QuadrantTok.EOF, QuadrantTok.END -> "the end of the input"
         QuadrantTok.ERROR -> "'" + unrecognized(i) + "'"
         QuadrantTok.STR -> "'\"" + ctx.quote(ClassEntityText.decode(raw(i))) + "\"'"
-        else -> "'" + ctx.quote(ClassEntityText.decode(raw(i))) + "'"
+        else -> "'" + ctx.quote(ClassEntityText.decode(if (spaced(type(i))) MermaidLexing.jsTrim(raw(i)) else raw(i))) + "'"
+    }
+
+    /** The keyword tokens whose rule takes the spaces around the word. */
+    private fun spaced(ty: Int): Boolean =
+        ty == QuadrantTok.X_AXIS || ty == QuadrantTok.Y_AXIS || ty == QuadrantTok.DELIMITER || ty == QuadrantTok.QUADRANT ||
+            (ty >= QuadrantTok.QUADRANT_1 && ty <= QuadrantTok.QUADRANT_4)
+
+    /** Token [i]'s range without the spaces a keyword token takes around its word (`x-axis`, `-->`). */
+    private fun trimmedStart(i: Int): Int {
+        var s = start(i)
+        if (!spaced(type(i))) return s
+        val e = end(i)
+        while (s < e && ctx.text[s] == ' ') s++
+        return s
+    }
+
+    private fun trimmedEnd(i: Int): Int {
+        if (!spaced(type(i))) return end(i)
+        val s = trimmedStart(i)
+        var e = end(i)
+        while (e > s && ctx.text[e - 1] == ' ') e--
+        return e
     }
 
     /** The character no rule reads at error token [i] (a surrogate pair whole). */
@@ -163,7 +185,7 @@ internal class QuadrantParser(private val ctx: ParseContext) {
             ctx.problem(DiagnosticCode.UNEXPECTED_TOKEN, message, ctx.virtualNewline, ctx.virtualNewline)
             return
         }
-        ctx.problem(DiagnosticCode.UNEXPECTED_TOKEN, message, start(i), end(i))
+        ctx.problem(DiagnosticCode.UNEXPECTED_TOKEN, message, trimmedStart(i), trimmedEnd(i))
     }
 
     /** Where the `accDescr` keyword before a multi-line value at [valueStart] starts. */

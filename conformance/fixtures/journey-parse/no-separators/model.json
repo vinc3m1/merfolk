@@ -1,0 +1,63 @@
+{
+  "model": {
+    "actors": [],
+    "sections": [],
+    "tasks": [
+      {
+        "elementId": "task:0",
+        "name": "Other task",
+        "people": [],
+        "range": {
+          "end": 53,
+          "endColumn": 14,
+          "endLine": 2,
+          "start": 40,
+          "startColumn": 1,
+          "startLine": 2
+        },
+        "score": 1,
+        "section": ""
+      }
+    ],
+    "title": "Day section A Task: 5: Me",
+    "type": "journey"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 7,
+        "endColumn": 8,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 40,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 8,
+        "startColumn": 9,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 54,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 40,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    }
+  ]
+}

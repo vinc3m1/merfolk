@@ -1,0 +1,80 @@
+{
+  "model": {
+    "accDescr": "Two lines\nof description",
+    "accTitle": "The journey",
+    "actors": [
+      "Me"
+    ],
+    "sections": [],
+    "tasks": [
+      {
+        "elementId": "task:0",
+        "name": "Task",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 95,
+          "endColumn": 14,
+          "endLine": 7,
+          "start": 84,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "score": 3,
+        "section": ""
+      }
+    ],
+    "type": "journey"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 8,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 32,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "accessibility",
+      "range": {
+        "end": 82,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 34,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 96,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 84,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    }
+  ]
+}

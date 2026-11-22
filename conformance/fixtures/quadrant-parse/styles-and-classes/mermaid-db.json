@@ -1,0 +1,62 @@
+{
+  "classDefs": [
+    {
+      "name": "class1",
+      "radius": 4
+    },
+    {
+      "color": "#908342",
+      "name": "class2",
+      "radius": 10,
+      "strokeColor": "#310085",
+      "strokeWidth": "10px"
+    }
+  ],
+  "diagramType": "quadrantChart",
+  "points": [
+    {
+      "className": "",
+      "radius": 12,
+      "text": "Point A",
+      "x": 0.9,
+      "y": 0
+    },
+    {
+      "className": "class1",
+      "color": "#ff3300",
+      "radius": 10,
+      "text": "Point B",
+      "x": 0.8,
+      "y": 0.1
+    },
+    {
+      "className": "",
+      "color": "#00ff33",
+      "radius": 25,
+      "strokeColor": "#10f0f0",
+      "text": "Point C",
+      "x": 0.7,
+      "y": 0.2
+    },
+    {
+      "className": "class2",
+      "color": "#ff33f0",
+      "strokeColor": "#00ff0f",
+      "strokeWidth": "5px",
+      "text": "Point D",
+      "x": 0.6,
+      "y": 0.3
+    }
+  ],
+  "quadrants": [
+    "",
+    "",
+    "",
+    ""
+  ],
+  "title": "Styles",
+  "xAxisLeft": "",
+  "xAxisRight": "",
+  "yAxisBottom": "",
+  "yAxisTop": ""
+}

@@ -1,0 +1,13 @@
+{
+  "description": "Mermaid's quadrant geometry: title band, quadrants, borders, points by d3's linear scale, x-axis labels at the bottom once there are points, y-axis labels turned -90.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

@@ -1,0 +1,291 @@
+{
+  "model": {
+    "actors": [
+      "",
+      "A",
+      "Al",
+      "B",
+      "Me",
+      "Zed"
+    ],
+    "sections": [],
+    "tasks": [
+      {
+        "elementId": "task:0",
+        "name": "Tea",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 22,
+          "endColumn": 15,
+          "endLine": 2,
+          "start": 10,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "score": 4.5,
+        "section": ""
+      },
+      {
+        "elementId": "task:1",
+        "name": "Hex",
+        "people": [
+          "A",
+          "B"
+        ],
+        "range": {
+          "end": 40,
+          "endColumn": 18,
+          "endLine": 3,
+          "start": 25,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "score": 31,
+        "section": ""
+      },
+      {
+        "elementId": "task:2",
+        "name": "Words",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 57,
+          "endColumn": 17,
+          "endLine": 4,
+          "start": 43,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "score": "NaN",
+        "section": ""
+      },
+      {
+        "elementId": "task:3",
+        "name": "Spaced",
+        "people": [
+          "Zed",
+          "Al"
+        ],
+        "range": {
+          "end": 82,
+          "endColumn": 25,
+          "endLine": 5,
+          "start": 60,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "score": 2,
+        "section": ""
+      },
+      {
+        "elementId": "task:4",
+        "name": "Empty person",
+        "people": [
+          ""
+        ],
+        "range": {
+          "end": 101,
+          "endColumn": 19,
+          "endLine": 6,
+          "start": 85,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "score": 3,
+        "section": ""
+      },
+      {
+        "elementId": "task:5",
+        "name": "No people",
+        "people": [],
+        "range": {
+          "end": 116,
+          "endColumn": 15,
+          "endLine": 7,
+          "start": 104,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "score": 2,
+        "section": ""
+      },
+      {
+        "elementId": "task:6",
+        "name": "Extra",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 145,
+          "endColumn": 29,
+          "endLine": 8,
+          "start": 119,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "score": 1,
+        "section": ""
+      },
+      {
+        "elementId": "task:7",
+        "name": "Signed",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 162,
+          "endColumn": 17,
+          "endLine": 9,
+          "start": 148,
+          "startColumn": 3,
+          "startLine": 9
+        },
+        "score": -1,
+        "section": ""
+      },
+      {
+        "elementId": "task:8",
+        "name": "Exponent",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 182,
+          "endColumn": 20,
+          "endLine": 10,
+          "start": 165,
+          "startColumn": 3,
+          "startLine": 10
+        },
+        "score": 10,
+        "section": ""
+      }
+    ],
+    "type": "journey"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 8,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 23,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 41,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 25,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 58,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 43,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 83,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 60,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 102,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 85,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 117,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 104,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 146,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 119,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 163,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 148,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 183,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 165,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    }
+  ]
+}

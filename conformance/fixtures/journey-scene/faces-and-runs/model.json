@@ -1,0 +1,305 @@
+{
+  "model": {
+    "actors": [
+      "Ann",
+      "Bob",
+      "Cy",
+      "Dee",
+      "Eve",
+      "Fay",
+      "Gus"
+    ],
+    "sections": [
+      "One",
+      "Two",
+      "One"
+    ],
+    "tasks": [
+      {
+        "elementId": "task:0",
+        "name": "Before any section",
+        "people": [
+          "Ann"
+        ],
+        "range": {
+          "end": 36,
+          "endColumn": 29,
+          "endLine": 2,
+          "start": 10,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "score": 4,
+        "section": ""
+      },
+      {
+        "elementId": "task:1",
+        "name": "Happy",
+        "people": [
+          "Ann",
+          "Bob",
+          "Cy"
+        ],
+        "range": {
+          "end": 77,
+          "endColumn": 27,
+          "endLine": 4,
+          "start": 55,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "score": 5,
+        "section": "One"
+      },
+      {
+        "elementId": "task:2",
+        "name": "Flat",
+        "people": [
+          "Bob"
+        ],
+        "range": {
+          "end": 94,
+          "endColumn": 17,
+          "endLine": 5,
+          "start": 82,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "score": 3,
+        "section": "One"
+      },
+      {
+        "elementId": "task:3",
+        "name": "Sad",
+        "people": [
+          "Cy"
+        ],
+        "range": {
+          "end": 123,
+          "endColumn": 15,
+          "endLine": 7,
+          "start": 113,
+          "startColumn": 5,
+          "startLine": 7
+        },
+        "score": 1,
+        "section": "Two"
+      },
+      {
+        "elementId": "task:4",
+        "name": "Off the scale",
+        "people": [
+          "Dee"
+        ],
+        "range": {
+          "end": 149,
+          "endColumn": 26,
+          "endLine": 8,
+          "start": 128,
+          "startColumn": 5,
+          "startLine": 8
+        },
+        "score": 7,
+        "section": "Two"
+      },
+      {
+        "elementId": "task:5",
+        "name": "Below",
+        "people": [
+          "Eve"
+        ],
+        "range": {
+          "end": 168,
+          "endColumn": 19,
+          "endLine": 9,
+          "start": 154,
+          "startColumn": 5,
+          "startLine": 9
+        },
+        "score": -2,
+        "section": "Two"
+      },
+      {
+        "elementId": "task:6",
+        "name": "No score",
+        "people": [
+          "Fay"
+        ],
+        "range": {
+          "end": 191,
+          "endColumn": 23,
+          "endLine": 10,
+          "start": 173,
+          "startColumn": 5,
+          "startLine": 10
+        },
+        "score": "NaN",
+        "section": "Two"
+      },
+      {
+        "elementId": "task:7",
+        "name": "Again",
+        "people": [
+          "Gus"
+        ],
+        "range": {
+          "end": 223,
+          "endColumn": 18,
+          "endLine": 12,
+          "start": 210,
+          "startColumn": 5,
+          "startLine": 12
+        },
+        "score": 2,
+        "section": "One"
+      }
+    ],
+    "type": "journey"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 8,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 37,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 51,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 39,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 78,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 55,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 95,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 82,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 109,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 97,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 124,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 113,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 150,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 128,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 169,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 154,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 192,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 173,
+        "startColumn": 5,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 206,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 194,
+        "startColumn": 3,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 224,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 210,
+        "startColumn": 5,
+        "startLine": 12
+      }
+    }
+  ]
+}

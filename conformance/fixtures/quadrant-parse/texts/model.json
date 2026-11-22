@@ -1,0 +1,143 @@
+{
+  "model": {
+    "points": [
+      {
+        "elementId": "point:0",
+        "label": "Quoted point",
+        "range": {
+          "end": 199,
+          "endColumn": 29,
+          "endLine": 7,
+          "start": 174,
+          "startColumn": 4,
+          "startLine": 7
+        },
+        "x": 0.1,
+        "y": 0.2
+      },
+      {
+        "elementId": "point:1",
+        "label": "Ünïcödé",
+        "range": {
+          "end": 217,
+          "endColumn": 18,
+          "endLine": 8,
+          "start": 202,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "x": 1,
+        "y": 1
+      }
+    ],
+    "quadrants": [
+      "Text with #amp; entity",
+      "a+b=c*d.e_f!g$h'i?j/k",
+      "日本語",
+      ""
+    ],
+    "type": "quadrant",
+    "xAxisLeft": "Quoted, with commas",
+    "xAxisRight": "Markdown",
+    "yAxisBottom": "Low-ish ⟶",
+    "yAxisTop": ""
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 14,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 62,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 14,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 83,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 62,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 119,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 83,
+        "startColumn": 1,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 154,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 119,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 171,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 154,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 200,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 174,
+        "startColumn": 4,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 218,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 202,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    }
+  ]
+}

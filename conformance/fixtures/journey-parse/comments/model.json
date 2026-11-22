@@ -1,0 +1,110 @@
+{
+  "model": {
+    "actors": [
+      "Me"
+    ],
+    "sections": [
+      "A %% a comment"
+    ],
+    "tasks": [
+      {
+        "elementId": "task:0",
+        "name": "Task",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 79,
+          "endColumn": 15,
+          "endLine": 4,
+          "start": 67,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "score": 5,
+        "section": "A %% a comment"
+      },
+      {
+        "elementId": "task:1",
+        "name": "Next",
+        "people": [
+          "Me"
+        ],
+        "range": {
+          "end": 203,
+          "endColumn": 14,
+          "endLine": 7,
+          "start": 192,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "score": 4,
+        "section": "A %% a comment"
+      }
+    ],
+    "title": "Comments ",
+    "type": "journey"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 8,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 40,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "divider",
+      "range": {
+        "end": 65,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 42,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 103,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 67,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 204,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 192,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    }
+  ]
+}

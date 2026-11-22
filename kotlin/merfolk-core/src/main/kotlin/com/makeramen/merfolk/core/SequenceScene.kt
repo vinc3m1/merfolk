@@ -86,7 +86,6 @@ internal object SequenceScene {
         val oy = g.originY
         fun sx(x: Double): Double = x - ox
         fun sy(y: Double): Double = y - oy
-        val geo = theme.geometry
         val shadow = tok(Tokens.SHADOW_COLOR)
         val background = tok(Tokens.BACKGROUND)
         val layers = Ops()
@@ -168,7 +167,8 @@ internal object SequenceScene {
             val e = model.events[n.event]
             val ops = ArrayList<DrawOp>()
             val r = Box(sx(n.startx), sy(n.starty), n.width, n.stopy - n.starty)
-            ops.add(DrawOp.Rect(r.x + geo.shadowOffsetX, r.y + geo.shadowOffsetY, r.width, r.height, 0.0, shadow, null))
+            // No offset shadow: Mermaid's `rect.note[data-look="neo"]` filter is the theme's unscoped
+            // `url(#drop-shadow)`, which names no filter in the diagram's SVG, so no shadow is drawn.
             ops.add(DrawOp.Rect(r.x, r.y, r.width, r.height, 0.0, tok(NOTE_BKG), Stroke(tok(NOTE_BORDER), 1.0, emptyList())))
             val req = n.textRequest
             val m = n.text

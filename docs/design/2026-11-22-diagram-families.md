@@ -4,6 +4,7 @@ How sequence, state, class and ER diagrams plug into merfolk, so the four famili
 
 - **Date**: 2026-11-22T03:50-08:00
 - **Status**: built in both cores (branch `families-prep`); the four families are stubs.
+- **Revised**: 2026-11-22T05:30-08:00 (state diagrams landed in both cores: parser, StateDB port, Pele's state layout and the scene; conformance/README.md, "State diagrams")
 
 ## What a source goes through
 

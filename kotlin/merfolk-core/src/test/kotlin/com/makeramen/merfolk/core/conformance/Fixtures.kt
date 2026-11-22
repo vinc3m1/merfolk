@@ -50,7 +50,8 @@ internal object Fixtures {
 
     /**
      * [mermaid] is Mermaid 12.2.0's verdict on `source.mmd` ("accept" or "reject"); [mermaidException]
-     * explains why strict mode disagrees with it on purpose.
+     * explains why strict mode disagrees with it on purpose. [pendingReason] is why a pending
+     * `mermaidDb` fixture fails (one of [MermaidOracle.CATEGORIES]).
      */
     class Fixture(
         val name: String,
@@ -60,6 +61,7 @@ internal object Fixtures {
         val mermaid: String?,
         val mermaidException: String?,
         val limits: Limits,
+        val pendingReason: String?,
     )
 
     enum class Outcome { PASSED, FAILED, PENDING, PENDING_BUT_PASSED }
@@ -97,7 +99,11 @@ internal object Fixtures {
         if (mermaid != null && mermaid != "accept" && mermaid != "reject") throw JsonException("mermaid must be \"accept\" or \"reject\"")
         if (mermaid == null && "diagnostics" in stages) throw JsonException("fixtures with a diagnostics stage need \"mermaid\"")
         val mermaidException = optionalString(meta, "mermaidException")
-        return Fixture(name, dir, stages, pendingIn, mermaid, mermaidException, readLimits(meta.members["limits"]))
+        if (mermaid == null && MermaidOracle.STAGE in stages) throw JsonException("fixtures with a ${MermaidOracle.STAGE} stage need \"mermaid\"")
+        val pendingReason = optionalString(meta, "pendingReason")
+        if (pendingReason != null && pendingReason !in MermaidOracle.CATEGORIES) throw JsonException("unknown pendingReason: $pendingReason")
+        if (pendingReason != null && pendingIn.isEmpty()) throw JsonException("pendingReason without pendingIn")
+        return Fixture(name, dir, stages, pendingIn, mermaid, mermaidException, readLimits(meta.members["limits"]), pendingReason)
     }
 
     private fun optionalString(meta: JsonObject, key: String): String? {
@@ -156,6 +162,14 @@ internal object Fixtures {
 
     /** Runs [stage] and compares it with `<stage>.json`. `maxDiff[0]` keeps the largest decimal difference seen. */
     fun runStage(fixture: Fixture, stage: String, maxDiff: LongArray): StageResult {
+        // Compared with Mermaid's recorded database, not with an expected file of its own: never regenerated.
+        if (stage == MermaidOracle.STAGE) {
+            return try {
+                StageResult(null, MermaidOracle.evaluate(fixture).problems)
+            } catch (e: Exception) {
+                StageResult(null, listOf("stage '$stage' threw: $e"))
+            }
+        }
         val tolerance = STAGE_TOLERANCE[stage] ?: return StageResult(null, listOf("stage '$stage' is not supported in $LANGUAGE yet"))
         val actual = try {
             produce(fixture, stage)

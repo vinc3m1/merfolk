@@ -559,7 +559,6 @@ enum Samples {
         ),
     ]
 
-    /// Every sample the demo shows, or only `-sample <id>` when the app is launched with it.
     /// A user journey (Mermaid's row of tasks; stacked as cards on a phone) and a quadrant chart (fitted
     /// to a phone's width), as in the Android demo. Shown after `er`; not in `all`, which the long list's
     /// rows and the UI tests index.
@@ -657,6 +656,7 @@ enum Samples {
         ),
     ]
 
+    /// Every sample the demo shows, or only `-sample <id>` when the app is launched with it.
     static var shown: [Sample] {
         let everything =
             all + styled + sequence + states + [wide] + classes + er + pie + gantt + mindmapsAndTimelines + git + charts + boards + [broken]

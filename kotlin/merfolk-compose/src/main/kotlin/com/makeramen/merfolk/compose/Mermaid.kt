@@ -104,6 +104,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
  *   ([MermaidAdaptation.Adaptive], the default: tighter spacing, narrower labels and a left-to-right
  *   flowchart turned to run down, only as far as needed to be readable at that width) or as the
  *   source asks. The width is read inside [modifier], so padding there is left out of it.
+ * @param now the time a Gantt chart's today line marks, in milliseconds since the epoch
+ *   (`System.currentTimeMillis()`), read in the device's time zone; null, the default, for no today
+ *   line ([MermaidLayoutTarget.withClock]). merfolk never reads the clock: pass a new time to move it.
  * @param viewportState reads and sets the zoom and pan from code ([MermaidViewportState.resetZoom],
  *   [MermaidViewportState.zoomTo]). By default `Mermaid()` keeps its own from
  *   [rememberMermaidViewportState], so the zoom and pan survive activity recreation (rotation, a
@@ -112,9 +115,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
  * @param tapTolerance how far outside an element a tap still counts, on screen.
  * @param placeholder shown before the first diagram, given an estimated height.
  * @param error shown when the source fails and there is no earlier diagram to keep.
- * @param now the time a Gantt chart's today line marks, in milliseconds since the epoch
- *   (`System.currentTimeMillis()`), read in the device's time zone; null, the default, for no today
- *   line ([MermaidLayoutTarget.withClock]). merfolk never reads the clock: pass a new time to move it.
  */
 @Composable
 public fun Mermaid(
@@ -124,13 +124,13 @@ public fun Mermaid(
     style: MermaidStyle = MermaidStyle(),
     zoom: MermaidZoom = MermaidZoom(),
     adaptation: MermaidAdaptation = MermaidAdaptation.Adaptive,
+    now: Long? = null,
     viewportState: MermaidViewportState = rememberMermaidViewportState(),
     onTap: ((MermaidTapEvent) -> Unit)? = null,
     onStateChange: ((MermaidState) -> Unit)? = null,
     tapTolerance: Dp = 12.dp,
     placeholder: @Composable (estimatedHeight: Dp) -> Unit = { Spacer(Modifier.fillMaxWidth().height(it)) },
     error: @Composable (MermaidState.Failed) -> Unit = { DefaultMermaidError(it, style) },
-    now: Long? = null,
 ) {
     // The layout is planned for the width this composable has, known only inside a subcomposition.
     // The box takes the host's modifier (so its padding, size and parent data apply as before) and

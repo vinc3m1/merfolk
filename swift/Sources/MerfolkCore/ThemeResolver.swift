@@ -28,6 +28,8 @@ package struct ResolvedColors: Hashable, Sendable {
     // `color`'s index: each name's first entry, as the scan it replaces found (performance note,
     // docs/research/2026-11-22-performance.md). Names by UTF-16 code units, as Kotlin compares them.
     // Lookup only, never iterated; derived from `entries`, so equality and hashing leave it out.
+    // Swift: built here, where Kotlin builds it on first lookup (a struct has no lazy stored value; the
+    // derivation that comes before it costs far more).
     private let index: [ThemeName: Rgba]
 
     package init(_ entries: [PaletteEntry], _ diagnostics: [Diagnostic]) {

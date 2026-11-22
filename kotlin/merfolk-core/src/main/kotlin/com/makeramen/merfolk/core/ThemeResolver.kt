@@ -25,9 +25,12 @@ public class ThemeOverride(
 @MerfolkInternal
 public class ResolvedColors(public val entries: List<PaletteEntry>, public val diagnostics: List<Diagnostic>) {
     // [color]'s index: each name's first entry, as the scan it replaces found (performance note,
-    // docs/research/2026-11-22-performance.md). Lookup only, never iterated.
-    private val index = HashMap<String, Rgba>(entries.size * 2).also { map ->
-        for (entry in entries) map.putIfAbsent(entry.name, entry.color)
+    // docs/research/2026-11-22-performance.md). Built on first lookup: the parser resolves only for
+    // the diagnostics. Lookup only, never iterated.
+    private val index by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        HashMap<String, Rgba>(entries.size * 2).also { map ->
+            for (entry in entries) map.putIfAbsent(entry.name, entry.color)
+        }
     }
 
     /** The colour of [name], or null if the theme has none. */

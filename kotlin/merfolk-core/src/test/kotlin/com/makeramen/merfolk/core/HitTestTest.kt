@@ -34,6 +34,26 @@ class HitTestTest {
     }
 
     @Test
+    fun marksAndInvisibleLinks() {
+        val s = scene("flowchart TD\n  A x--o B\n  A x--x C\n  A ~~~ D\n  A ~~~|hidden| E")
+        // A mark at each end: the hit shape reaches both ends, past where the line stops.
+        val line = (element(s, "edge:A->C#0").hitShape as HitShape.Polyline).points
+        val a = element(s, "node:A").bounds
+        val c = element(s, "node:C").bounds
+        assertTrue(line.first().y <= a.y + a.height + 0.001, "starts at A: ${line.first()}")
+        assertTrue(line.last().y >= c.y - 0.001, "ends at C: ${line.last()}")
+        assertEquals("A to C, crosses at both ends", element(s, "edge:A->C#0").accessibilityLabel)
+        // An invisible link is never hit, except on its label, which is drawn.
+        val hidden = element(s, "edge:A->D#0")
+        assertTrue((hidden.hitShape as HitShape.Polyline).points.isEmpty())
+        assertEquals("A to D, invisible link", hidden.accessibilityLabel)
+        val labelled = element(s, "edge:A->E#0")
+        val label = labelled.labelBounds ?: fail("no label")
+        assertEquals("edge:A->E#0", s.hitTest(label.x + 1.0, label.y + 1.0, 0.0))
+        assertEquals("A to E, invisible link: hidden", labelled.accessibilityLabel)
+    }
+
+    @Test
     fun toleranceWidensTheTarget() {
         val s = scene("flowchart TD\n  A")
         val a = element(s, "node:A").bounds

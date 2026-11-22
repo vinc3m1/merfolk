@@ -183,6 +183,28 @@ public class ThemeGeometry(
     public val arrowWidth: Double = 12.8,
     /** An edge line stops this far before the arrow tip (neo's `arrow_point` offset). */
     public val arrowLineInset: Double = 4.0,
+    /** An arrowhead at the start of an edge (`<-->`): neo's `pointStart-margin` marker, 11.5 × 14 at scale 1. */
+    public val startArrowLength: Double = 11.5,
+    public val startArrowWidth: Double = 14.0,
+    /**
+     * Circle ends (`--o`): neo's `circleEnd-margin` and `circleStart-margin` markers, a filled circle
+     * of radius 5 drawn at 1.4: radius 7, its centre 10.15 from the end at the end of an edge and
+     * 9.8 from it at the start.
+     */
+    public val circleRadius: Double = 7.0,
+    public val circleEndOffset: Double = 10.15,
+    public val circleStartOffset: Double = 9.8,
+    /**
+     * Cross ends (`--x`): neo's `crossEnd-margin` and `crossStart-margin` markers, two strokes 13 long
+     * drawn at 0.8: each reaches 5.2 along and 5.2 across from its centre, 2 wide (2.5 at 0.8), the
+     * centre 8.16 from the end at the end of an edge and 8.8 from it at the start.
+     */
+    public val crossHalf: Double = 5.2,
+    public val crossStrokeWidth: Double = 2.0,
+    public val crossEndOffset: Double = 8.16,
+    public val crossStartOffset: Double = 8.8,
+    /** An edge line stops this far before a cross or a circle end (neo's `arrow_cross`, `arrow_circle` offsets). */
+    public val markLineInset: Double = 12.5,
 )
 
 /** A complete theme: sizes shared by both schemes, and one palette per scheme. */

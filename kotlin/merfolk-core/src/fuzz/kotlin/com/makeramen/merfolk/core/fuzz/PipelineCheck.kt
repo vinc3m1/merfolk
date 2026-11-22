@@ -5,6 +5,7 @@ import com.makeramen.merfolk.core.ColorRef
 import com.makeramen.merfolk.core.Diagnostic
 import com.makeramen.merfolk.core.DiagnosticCode
 import com.makeramen.merfolk.core.DrawOp
+import com.makeramen.merfolk.core.EdgeStroke
 import com.makeramen.merfolk.core.ElementKind
 import com.makeramen.merfolk.core.FlowCluster
 import com.makeramen.merfolk.core.FlowNode
@@ -165,7 +166,7 @@ internal object PipelineCheck {
             out.append("scene: ").append(describe(d)).append('\n')
             return
         }
-        val dump = Dump(source)
+        val dump = Dump(source, model.edges.filter { it.stroke == EdgeStroke.INVISIBLE }.map { it.elementId }.toSet())
         dump.scene(scene)
         out.append(dump.out).append('\n')
 
@@ -231,7 +232,7 @@ internal object PipelineCheck {
     }
 
     /** Writes every number exactly and checks that it is finite. */
-    private class Dump(val source: String) {
+    private class Dump(val source: String, val invisible: Set<String> = emptySet()) {
         val out = StringBuilder()
 
         fun num(v: Double, what: String) {
@@ -336,7 +337,8 @@ internal object PipelineCheck {
                 is HitShape.Polygon -> { out.append("pg "); points(h.points, "$id hit polygon") }
                 is HitShape.Polyline -> {
                     out.append("pl ")
-                    if (h.points.size < 2) fail("scene: $id hit polyline has ${h.points.size} points", source)
+                    // An invisible link is hit only on its label: its polyline is empty.
+                    if (if (id in invisible) h.points.isNotEmpty() else h.points.size < 2) fail("scene: $id hit polyline has ${h.points.size} points", source)
                     points(h.points, "$id hit polyline"); num(h.halfWidth, "$id hit half width")
                 }
             }

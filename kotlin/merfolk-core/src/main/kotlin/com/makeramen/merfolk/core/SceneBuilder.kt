@@ -7,13 +7,15 @@ import com.makeramen.merfolk.core.layout.pele.LEAD
 import com.makeramen.merfolk.core.layout.pele.PathOp
 import com.makeramen.merfolk.core.layout.pele.loopPath
 import com.makeramen.merfolk.core.layout.pele.routePath
+import kotlin.math.sqrt
 
 // Builds the scene from a planned layout: internal tier. Port changes line by line to SceneBuilder.swift.
 // Arithmetic and sqrt only (tools/check-float-ops.sh).
 //
-// Edges are drawn as Pele draws them: `routePath` turns a route into curves, leaving room at the
-// end for the arrowhead, and `loopPath` draws a self-loop. The arrowhead is merfolk's (neo's
-// `pointEnd-margin` marker).
+// Edges are drawn as Pele draws them: `routePath` turns a route into curves (in the edge's `curve`),
+// leaving room at each end for its mark, and `loopPath` draws a self-loop. The marks are merfolk's
+// (neo's `-margin` markers: arrowheads, circles and crosses, at either end). Invisible links are
+// laid out but only their labels are drawn.
 
 @MerfolkInternal
 public object SceneBuilder {
@@ -109,15 +111,25 @@ public object SceneBuilder {
         }
 
         // How far from each side of each node and cluster its edges start to turn: as far as the
-        // largest arrowhead there needs, so that none turns sooner than its neighbour (Pele's sideReach).
+        // largest mark there needs, so that none turns sooner than its neighbour (Pele's sideReach).
+        // Invisible links take no part, as in Pele.
         val reach = HashMap<Int, Double>() // lookup only, never iterated
-        val arrowReach = g.arrowLength + LEAD
         for (e in model.edges.indices) {
             val edge = model.edges[e]
             val routed = layout.edges[e]
-            if (routed.loop >= 0 || routed.points.size < 2 || edge.head != EdgeHead.ARROW || routed.endSide < 0) continue
-            val key = (endIndex[edge.to] ?: continue) * 4 + routed.endSide
-            if (arrowReach > (reach[key] ?: 0.0)) reach[key] = arrowReach
+            if (routed.loop >= 0 || routed.points.size < 2 || edge.stroke == EdgeStroke.INVISIBLE) continue
+            val to = endIndex[edge.to]
+            if (edge.head != EdgeHead.NONE && routed.endSide >= 0 && to != null) {
+                val key = to * 4 + routed.endSide
+                val r = markReach(edge.head, false, g) + LEAD
+                if (r > (reach[key] ?: 0.0)) reach[key] = r
+            }
+            val from = endIndex[edge.from]
+            if (edge.startHead != EdgeHead.NONE && routed.startSide >= 0 && from != null) {
+                val key = from * 4 + routed.startSide
+                val r = markReach(edge.startHead, true, g) + LEAD
+                if (r > (reach[key] ?: 0.0)) reach[key] = r
+            }
         }
         fun reachOf(end: Int, side: Int): Double = if (side >= 0 && end >= 0) (reach[end * 4 + side] ?: 0.0) else 0.0
 
@@ -127,12 +139,16 @@ public object SceneBuilder {
             val routed = layout.edges[e]
             val width = if (edge.stroke == EdgeStroke.THICK) g.thickStrokeWidth else g.strokeWidth
             val dash = if (edge.stroke == EdgeStroke.DOTTED) listOf(g.dottedDash, g.dottedGap) else emptyList()
-            val arrow = edge.head == EdgeHead.ARROW
-            val trim = if (arrow) g.arrowLineInset else 0.0
+            val startTrim = markInset(edge.startHead, g)
+            val endTrim = markInset(edge.head, g)
             val from = endIndex[edge.from] ?: -1
             val to = endIndex[edge.to] ?: -1
-            val path: EdgePath? = if (routed.loop >= 0) {
-                loop(from, routed, layout, nn, theme, trim)
+            val path: EdgePath? = if (edge.stroke == EdgeStroke.INVISIBLE) {
+                // Laid out like any other edge, but not drawn (Mermaid's `edge-thickness-invisible`).
+                null
+            } else if (routed.loop >= 0) {
+                val looped = loop(from, routed, layout, nn, theme, endTrim)
+                if (looped == null || startTrim <= 0.0) looped else trimLoopStart(looped, startTrim)
             } else if (routed.points.size >= 2) {
                 val route = DoubleArray(routed.points.size * 3)
                 for (k in routed.points.indices) {
@@ -140,37 +156,24 @@ public object SceneBuilder {
                     route[3 * k + 1] = routed.points[k].y
                     route[3 * k + 2] = routed.axes[k].toDouble()
                 }
-                routePath(route, null, 0.0, trim, reachOf(from, routed.startSide), reachOf(to, routed.endSide))
+                routePath(route, edge.curve, startTrim, endTrim, reachOf(from, routed.startSide), reachOf(to, routed.endSide))
             } else {
                 null
             }
-            val ops = ArrayList<DrawOp>(2)
+            val ops = ArrayList<DrawOp>(3)
             val hitPoints = ArrayList<Point>()
             val boundsPoints = ArrayList<Point>()
             if (path != null) {
                 ops.add(DrawOp.Path(commands(path, hitPoints), null, Stroke(lineColor, width, dash)))
                 boundsPoints.addAll(hitPoints)
-                if (arrow) {
-                    val tipX = path.ex
-                    val tipY = path.ey
-                    val baseX = tipX - path.edx * g.arrowLength
-                    val baseY = tipY - path.edy * g.arrowLength
-                    val half = g.arrowWidth / 2.0
-                    val leftX = baseX - path.edy * half
-                    val leftY = baseY + path.edx * half
-                    val rightX = baseX + path.edy * half
-                    val rightY = baseY - path.edx * half
-                    val head = ArrayList<PathCommand>(4)
-                    head.add(PathCommand.MoveTo(tipX, tipY))
-                    head.add(PathCommand.LineTo(leftX, leftY))
-                    head.add(PathCommand.LineTo(rightX, rightY))
-                    head.add(PathCommand.Close)
-                    ops.add(DrawOp.Path(head, lineColor, null))
-                    // The line stops short of the tip, under the arrowhead; the hit shape reaches it.
-                    hitPoints.add(Point(tipX, tipY))
-                    boundsPoints.add(Point(tipX, tipY))
-                    boundsPoints.add(Point(leftX, leftY))
-                    boundsPoints.add(Point(rightX, rightY))
+                // The line stops short of a mark, under it; the hit shape reaches the end.
+                if (edge.startHead != EdgeHead.NONE) {
+                    mark(edge.startHead, true, path.sx, path.sy, path.sdx, path.sdy, g, lineColor, ops, boundsPoints)
+                    hitPoints.add(0, Point(path.sx, path.sy))
+                }
+                if (edge.head != EdgeHead.NONE) {
+                    mark(edge.head, false, path.ex, path.ey, path.edx, path.edy, g, lineColor, ops, boundsPoints)
+                    hitPoints.add(Point(path.ex, path.ey))
                 }
             }
             edgeOps.add(DrawOp.Group(edge.elementId, ops))
@@ -186,7 +189,7 @@ public object SceneBuilder {
                 boundsPoints.add(Point(label.x, label.y))
                 boundsPoints.add(Point(label.x + label.width, label.y + label.height))
             }
-            var spoken = endLabel(model, from) + " to " + endLabel(model, to)
+            var spoken = endLabel(model, from) + " to " + endLabel(model, to) + markWords(edge)
             if (edge.label != null) spoken = spoken + ": " + speakable(edge.label)
             edgeElements.add(
                 SceneElement(
@@ -290,6 +293,124 @@ public object SceneBuilder {
         }
         // The label was placed by the layout; this edge only carries the path.
         return loopPath(c, w, h, routed.loop, routed.loopSideways, theme.metrics.selfLoopSize, trim, CEdge(end, end))
+    }
+
+    // ---- Edge ends ----
+    //
+    // The marks are neo's `-margin` markers (Mermaid 12.2.0's markers.js), drawn as scene ops: each is
+    // placed from the end of the route ([x], [y]) and the way the route runs into its node there
+    // ([dx], [dy], a unit vector pointing into the node). An arrowhead's tip is on the outline; a
+    // circle or a cross sits a little away from it, as Mermaid draws them.
+
+    /** How far from the end of an edge its mark reaches back along it. */
+    private fun markReach(head: EdgeHead, atStart: Boolean, g: ThemeGeometry): Double = when (head) {
+        EdgeHead.NONE -> 0.0
+        EdgeHead.ARROW -> if (atStart) g.startArrowLength else g.arrowLength
+        EdgeHead.CIRCLE -> (if (atStart) g.circleStartOffset else g.circleEndOffset) + g.circleRadius
+        EdgeHead.CROSS -> (if (atStart) g.crossStartOffset else g.crossEndOffset) + g.crossHalf
+    }
+
+    /** How far from the end of an edge its line stops, for the mark there. */
+    private fun markInset(head: EdgeHead, g: ThemeGeometry): Double = when (head) {
+        EdgeHead.NONE -> 0.0
+        EdgeHead.ARROW -> g.arrowLineInset
+        EdgeHead.CIRCLE, EdgeHead.CROSS -> g.markLineInset
+    }
+
+    /** Adds the mark [head] at the end ([x], [y]) running into its node along ([dx], [dy]) to [ops], and its extent to [bounds]. */
+    private fun mark(
+        head: EdgeHead,
+        atStart: Boolean,
+        x: Double,
+        y: Double,
+        dx: Double,
+        dy: Double,
+        g: ThemeGeometry,
+        color: ColorRef,
+        ops: MutableList<DrawOp>,
+        bounds: MutableList<Point>,
+    ) {
+        when (head) {
+            EdgeHead.NONE -> {}
+            EdgeHead.ARROW -> {
+                val length = if (atStart) g.startArrowLength else g.arrowLength
+                val half = (if (atStart) g.startArrowWidth else g.arrowWidth) / 2.0
+                val baseX = x - dx * length
+                val baseY = y - dy * length
+                val leftX = baseX - dy * half
+                val leftY = baseY + dx * half
+                val rightX = baseX + dy * half
+                val rightY = baseY - dx * half
+                val commands = ArrayList<PathCommand>(4)
+                commands.add(PathCommand.MoveTo(x, y))
+                commands.add(PathCommand.LineTo(leftX, leftY))
+                commands.add(PathCommand.LineTo(rightX, rightY))
+                commands.add(PathCommand.Close)
+                ops.add(DrawOp.Path(commands, color, null))
+                bounds.add(Point(x, y))
+                bounds.add(Point(leftX, leftY))
+                bounds.add(Point(rightX, rightY))
+            }
+            EdgeHead.CIRCLE -> {
+                val offset = if (atStart) g.circleStartOffset else g.circleEndOffset
+                val cx = x - dx * offset
+                val cy = y - dy * offset
+                val r = g.circleRadius
+                ops.add(DrawOp.Ellipse(cx, cy, r, r, color, null))
+                bounds.add(Point(cx - r, cy - r))
+                bounds.add(Point(cx + r, cy + r))
+            }
+            EdgeHead.CROSS -> {
+                val offset = if (atStart) g.crossStartOffset else g.crossEndOffset
+                val cx = x - dx * offset
+                val cy = y - dy * offset
+                val a = g.crossHalf
+                // The two strokes run along (d + n) and (d − n), n = d turned a quarter.
+                val ux = (dx - dy) * a
+                val uy = (dy + dx) * a
+                val vx = (dx + dy) * a
+                val vy = (dy - dx) * a
+                val commands = ArrayList<PathCommand>(4)
+                commands.add(PathCommand.MoveTo(cx - ux, cy - uy))
+                commands.add(PathCommand.LineTo(cx + ux, cy + uy))
+                commands.add(PathCommand.MoveTo(cx - vx, cy - vy))
+                commands.add(PathCommand.LineTo(cx + vx, cy + vy))
+                ops.add(DrawOp.Path(commands, null, Stroke(color, g.crossStrokeWidth, emptyList())))
+                bounds.add(Point(cx - ux, cy - uy))
+                bounds.add(Point(cx + ux, cy + uy))
+                bounds.add(Point(cx - vx, cy - vy))
+                bounds.add(Point(cx + vx, cy + vy))
+            }
+        }
+    }
+
+    /**
+     * A self-loop ([loopPath], one cubic) with room left at its start for a mark, which Pele does not
+     * leave: the start moves [trim] towards the first control point, as Pele's own end moves towards
+     * the second, and the mark there points back along that line into the node.
+     */
+    private fun trimLoopStart(path: EdgePath, trim: Double): EdgePath {
+        val args = path.args.copyOf()
+        val dx = args[2] - args[0]
+        val dy = args[3] - args[1]
+        var len = sqrt(dx * dx + dy * dy)
+        if (len == 0.0) len = 1.0
+        val ux = dx / len
+        val uy = dy / len
+        args[0] = path.sx + ux * trim
+        args[1] = path.sy + uy * trim
+        return EdgePath(path.ops, args, path.sx, path.sy, -ux, -uy, path.ex, path.ey, path.edx, path.edy)
+    }
+
+    /** What an edge's marks add to its accessibility label: `, both ways` for `<-->`, and so on. */
+    private fun markWords(edge: FlowEdge): String = when {
+        edge.stroke == EdgeStroke.INVISIBLE -> ", invisible link"
+        edge.startHead == EdgeHead.ARROW -> ", both ways"
+        edge.startHead == EdgeHead.CROSS -> ", crosses at both ends"
+        edge.startHead == EdgeHead.CIRCLE -> ", circles at both ends"
+        edge.head == EdgeHead.CROSS -> ", ending in a cross"
+        edge.head == EdgeHead.CIRCLE -> ", ending in a circle"
+        else -> ""
     }
 
     /**

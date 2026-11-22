@@ -826,17 +826,27 @@ public final class com/makeramen/merfolk/core/Theme$Companion {
 
 public final class com/makeramen/merfolk/core/ThemeGeometry {
 	public fun <init> ()V
-	public fun <init> (DDDDDDDDDDD)V
-	public synthetic fun <init> (DDDDDDDDDDDILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (DDDDDDDDDDDDDDDDDDDDD)V
+	public synthetic fun <init> (DDDDDDDDDDDDDDDDDDDDDILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getArrowLength ()D
 	public final fun getArrowLineInset ()D
 	public final fun getArrowWidth ()D
+	public final fun getCircleEndOffset ()D
+	public final fun getCircleRadius ()D
+	public final fun getCircleStartOffset ()D
 	public final fun getClusterStrokeWidth ()D
 	public final fun getCornerRadius ()D
+	public final fun getCrossEndOffset ()D
+	public final fun getCrossHalf ()D
+	public final fun getCrossStartOffset ()D
+	public final fun getCrossStrokeWidth ()D
 	public final fun getDottedDash ()D
 	public final fun getDottedGap ()D
+	public final fun getMarkLineInset ()D
 	public final fun getShadowOffsetX ()D
 	public final fun getShadowOffsetY ()D
+	public final fun getStartArrowLength ()D
+	public final fun getStartArrowWidth ()D
 	public final fun getStrokeWidth ()D
 	public final fun getThickStrokeWidth ()D
 }

@@ -2,9 +2,7 @@
   "description": "The header with nothing after it: the grammar needs a statement.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "reject",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

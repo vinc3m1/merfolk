@@ -2,12 +2,6 @@
   "description": "Renders the full 7-event \"History of Social Media Platform\" timeline (no sections) under the `base` theme, one of a set of per-theme smoke-test siblings covering base/default/dark/forest/neutral.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/timeline/pr-check/6-should-render-a-simple-timeline-in-base-theme.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

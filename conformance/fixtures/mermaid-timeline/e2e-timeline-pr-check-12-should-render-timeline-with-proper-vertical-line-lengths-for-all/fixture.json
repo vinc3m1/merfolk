@@ -2,12 +2,6 @@
   "description": "Regression test for per-column vertical line lengths — a real-world \"Medical Device Lifecycle\" timeline with three sections (Planning, Realization, Post-Production) where most time periods carry several continuation-line events (blank-label `:` lines), so column heights vary widely and must stay proportioned correctly across all columns.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/timeline/pr-check/12-should-render-timeline-with-proper-vertical-line-lengths-for-all-columns.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

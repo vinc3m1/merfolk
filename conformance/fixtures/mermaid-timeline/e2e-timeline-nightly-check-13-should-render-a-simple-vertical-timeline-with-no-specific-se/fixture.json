@@ -2,12 +2,6 @@
   "description": "Renders the short \"History of Social Media Platform\" timeline (4 time periods, no sections) with the explicit `TD` direction keyword, testing the vertical timeline orientation with no sections present.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/timeline/nightly-check/13-should-render-a-simple-vertical-timeline-with-no-specific-sections.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

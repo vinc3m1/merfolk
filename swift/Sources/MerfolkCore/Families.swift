@@ -1,9 +1,10 @@
 // The one place that knows every diagram family: internal. Port changes line by line to Families.kt.
 //
 // Each family has its own entry points in its own file (FlowParser and the flowchart's planner and
-// scene for flowcharts; SequenceFamily.swift, StateFamily.swift, ClassFamily.swift and ErFamily.swift
-// for the others), and its model in its own file (FlowchartModel.swift, SequenceModel.swift,
-// StateModel.swift, ClassModel.swift, ErModel.swift). Everything is wired here and in DiagramModel
+// scene for flowcharts; SequenceFamily.swift, StateFamily.swift, ClassFamily.swift, ErFamily.swift,
+// MindmapFamily.swift and TimelineFamily.swift for the others), and its model in its own file
+// (FlowchartModel.swift, SequenceModel.swift, StateModel.swift, ClassModel.swift, ErModel.swift,
+// MindmapModel.swift, TimelineModel.swift). Everything is wired here and in DiagramModel
 // already, so a family adds code to its own files and never edits this one.
 
 enum Families {
@@ -36,6 +37,12 @@ enum Families {
         case .er:
             context = ParseContext(source, mode, limits, control, src, detected)
             result = ErFamily.parse(context)
+        case .mindmap:
+            context = ParseContext(source, mode, limits, control, src, detected)
+            result = MindmapFamily.parse(context)
+        case .timeline:
+            context = ParseContext(source, mode, limits, control, src, detected)
+            result = TimelineFamily.parse(context)
         case nil:
             // The type's own config key, if it has one, is where its settings would be.
             let id = detected.mermaidId
@@ -62,6 +69,8 @@ enum Families {
         case .state(let m): StateFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
         case .classDiagram(let m): ClassFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
         case .er(let m): ErFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
+        case .mindmap(let m): MindmapFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
+        case .timeline(let m): TimelineFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
         }
     }
 
@@ -73,6 +82,8 @@ enum Families {
         case .state(let m): StateFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
         case .classDiagram(let m): ClassFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
         case .er(let m): ErFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
+        case .mindmap(let m): MindmapFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
+        case .timeline(let m): TimelineFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
         }
     }
 
@@ -93,6 +104,8 @@ enum Families {
         case .state(let m): .state(StateFamily.withDirection(m, direction))
         case .classDiagram(let m): .classDiagram(ClassFamily.withDirection(m, direction))
         case .er(let m): .er(ErFamily.withDirection(m, direction))
+        case .mindmap(let m): .mindmap(MindmapFamily.withDirection(m, direction))
+        case .timeline(let m): .timeline(TimelineFamily.withDirection(m, direction))
         }
     }
 
@@ -104,12 +117,14 @@ enum Families {
         case .state: StateFamily.supported
         case .classDiagram: ClassFamily.supported
         case .er: ErFamily.supported
+        case .mindmap: MindmapFamily.supported
+        case .timeline: TimelineFamily.supported
         }
     }
 
     /// Every family's own diagnostic codes, in registry order (the shared ones are in `DiagnosticCode.all` first).
     static var familyCodes: [DiagnosticCode] {
-        SequenceFamily.codes + StateFamily.codes + ClassFamily.codes + ErFamily.codes
+        SequenceFamily.codes + StateFamily.codes + ClassFamily.codes + ErFamily.codes + MindmapFamily.codes + TimelineFamily.codes
     }
 
     /// The flowchart's stages 3 to 5: the planner, then the scene builder.

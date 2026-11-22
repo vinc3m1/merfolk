@@ -2,12 +2,7 @@
   "description": "The direction after a tab, in any case (the header word itself must be lower case for Mermaid to detect a timeline).",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

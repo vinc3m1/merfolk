@@ -2,12 +2,7 @@
   "description": "::icon and ::: decorate the node added last, wherever it is in the tree, and a later one replaces an earlier one.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

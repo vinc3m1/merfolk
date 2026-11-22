@@ -2,12 +2,7 @@
   "description": "On a phone the map does not fit spread to both sides, so it is drawn as an outline running down; wide and as authored it is not.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

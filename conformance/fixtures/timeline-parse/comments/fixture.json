@@ -2,12 +2,7 @@
   "description": "%% and # comments, a lone % starting a comment, a %% after an event's text kept in it, and #name; entity codes as text.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

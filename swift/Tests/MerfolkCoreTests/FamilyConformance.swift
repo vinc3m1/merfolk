@@ -29,6 +29,8 @@ enum FamilyConformanceHooks {
         case .state: StateConformance.hooks
         case .classDiagram: ClassConformance.hooks
         case .er: ErConformance.hooks
+        case .mindmap: MindmapConformance.hooks
+        case .timeline: TimelineConformance.hooks
         }
     }
 }

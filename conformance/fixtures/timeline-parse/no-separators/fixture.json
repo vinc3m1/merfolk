@@ -2,12 +2,7 @@
   "description": "Statements need no line breaks: a title runs to the end of its line, and an event takes the next line after a ':' that ends one.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

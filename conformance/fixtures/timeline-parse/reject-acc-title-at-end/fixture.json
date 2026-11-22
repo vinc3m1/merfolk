@@ -2,9 +2,7 @@
   "description": "accTitle: with nothing after it at the end: Mermaid's lexer then has no EOF token.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "reject",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

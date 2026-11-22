@@ -2,12 +2,6 @@
   "description": "Tidy-tree mindmap with a circular root written as top-level `((text))` shorthand (rather than `root(())`) and three branches, each with two grandchildren, testing deeper multi-level nesting than the other tidy-tree fixtures.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/mindmap/pr-check/4-tidy-tree-should-render-a-mindmap-with-children.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

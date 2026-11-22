@@ -2,9 +2,7 @@
   "description": "An icon before any node is a TypeError in Mermaid's MindmapDB; lenient mode leaves it out.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "reject",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

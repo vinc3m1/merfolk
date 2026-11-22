@@ -2,9 +2,7 @@
   "description": "A period runs to the first colon: 12:00 leaves :00, which no rule reads.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "reject",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

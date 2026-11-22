@@ -1,9 +1,7 @@
 {
   "description": "A timeline streamed: a line is drawn once the next line has begun, ids never change.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "stream"

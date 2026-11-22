@@ -2,12 +2,6 @@
   "description": "A rounded-rectangle root plus one child per remaining shape (square, rounded, circle, bang, cloud, hexagon, default), every node carrying the same `::icon(mdi:fire)` directive — the comprehensive shape x icon combination sweep.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/mindmap/nightly-check/all-shapes-with-mdi-fire-icon.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

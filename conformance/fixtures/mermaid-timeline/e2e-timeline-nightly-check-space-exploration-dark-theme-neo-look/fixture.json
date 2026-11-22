@@ -19,12 +19,6 @@
   "description": "Space Exploration Milestones timeline, rendered under the \"neo\" look with the classic \"dark\" theme — verifies the neo look renders correctly against mermaid's pre-existing themes, not just the new redux/neo theme set.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/timeline/nightly-check/space-exploration-dark-theme-neo-look.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

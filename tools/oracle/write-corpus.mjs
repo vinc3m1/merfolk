@@ -37,6 +37,7 @@ const NOUN = {
   gitgraph: 'Git graph',
   journey: 'User journey',
   quadrant: 'Quadrant chart',
+  block: 'Block diagram',
 }[family];
 const familyDir = path.join(path.resolve(opt.corpus), 'fixtures', FAMILY);
 fs.mkdirSync(familyDir, { recursive: true });

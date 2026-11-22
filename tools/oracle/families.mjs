@@ -595,6 +595,56 @@ function projectQuadrant(db, diagramType) {
   };
 }
 
+// ---- Block diagram ----
+
+/**
+ * The block DB: every block in `getBlocksFlat()` order (the database's map, root first, a space block
+ * and each of its copies `<id>-<k>`, blocks a `class` statement made), each with `id`, `type`, `label`,
+ * `widthInColumns`, `columns`, `width` (a space's count), `directions` (a block arrow's, as lexed),
+ * `classes`, `styles`, `colorIndex` (a composite's palette slot) and `children` (the ids of the blocks
+ * the hierarchy holds under it, null for a block whose id is undefined); `edges` (`getEdges()`: `id`
+ * (`<count>-<start>-<end>`), `start`, `end`, `label`, `arrowTypeStart`, `arrowTypeEnd`, `thickness`,
+ * `pattern`, `directions`); `classDefs` (`getClasses()`: `id`, `styles`, `textStyles`). Mermaid's
+ * made-up ids (`generateId`'s `id-<random>-<count>`, for space blocks and composites without an id)
+ * become `generated-<k>` in the order their blocks appear, wherever they appear (labels too).
+ */
+function projectBlock(db, diagramType) {
+  const flat = db.getBlocksFlat();
+  const names = new Map();
+  for (const b of flat) {
+    const m = typeof b?.id === 'string' ? /^id-[0-9a-z]{1,12}-\d+/.exec(b.id) : null;
+    if (m && !names.has(m[0])) names.set(m[0], 'generated-' + (names.size + 1));
+  }
+  const rename = (v) =>
+    v === undefined || v === null ? null : unencodeEntities(String(v)).replace(/id-[0-9a-z]{1,12}-\d+/g, (g) => names.get(g) ?? g);
+  const blocks = flat.map((b) => ({
+    children: Array.isArray(b.children) ? b.children.map((c) => rename(c?.id)) : [],
+    classes: strList(b.classes),
+    colorIndex: plain(b.colorIndex),
+    columns: plain(b.columns),
+    directions: strList(b.directions),
+    id: rename(b.id),
+    label: rename(b.label),
+    styles: strList(b.styles),
+    type: str(b.type),
+    width: plain(b.width),
+    widthInColumns: plain(b.widthInColumns),
+  }));
+  const edges = db.getEdges().map((e) => ({
+    arrowTypeEnd: str(e.arrowTypeEnd),
+    arrowTypeStart: str(e.arrowTypeStart),
+    directions: strList(e.directions),
+    end: rename(e.end),
+    id: rename(e.id),
+    label: rename(e.label),
+    pattern: str(e.pattern),
+    start: rename(e.start),
+    thickness: str(e.thickness),
+  }));
+  const classDefs = [...db.getClasses().values()].map((c) => ({ id: str(c.id), styles: strList(c.styles), textStyles: strList(c.textStyles) }));
+  return { ...common(db), blocks, classDefs, diagramType, edges };
+}
+
 const keep = (extra) => ['diagramType', ...extra];
 
 export const FAMILIES = {
@@ -696,6 +746,15 @@ export const FAMILIES = {
     compact: (p) =>
       strip(p, keep(['points', 'quadrants', 'xAxisLeft', 'xAxisRight', 'yAxisBottom', 'yAxisTop', 'text', 'x', 'y', 'name'])),
     specs: ['packages/mermaid/src/diagrams/quadrant-chart'],
+  },
+  block: {
+    diagramTypes: ['block'],
+    detectorIds: ['block'],
+    project: projectBlock,
+    // Every block keeps its id, type, label and children; an edge its id, start, end and arrow types.
+    compact: (p) =>
+      strip(p, keep(['blocks', 'edges', 'classDefs', 'id', 'type', 'label', 'children', 'start', 'end', 'arrowTypeStart', 'arrowTypeEnd'])),
+    specs: ['packages/mermaid/src/diagrams/block'],
   },
 };
 

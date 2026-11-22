@@ -2,7 +2,8 @@
 // docs corpus), de-duplicated.
 // Usage: node harvest.mjs --mermaid <mermaid checkout at mermaid@12.2.0> [--family <name>] [--pele <flowchart-docs.json>]
 //                         --work <scratch dir> --out <harvest.json>
-// --family is flowchart (the default), sequence, state, class, er, pie, gantt, mindmap, timeline or gitgraph (families.mjs).
+// --family is flowchart (the default), sequence, state, class, er, pie, gantt, mindmap, timeline, gitgraph,
+// journey, quadrant or block (families.mjs).
 // The output is [{name, text, origins: [..]}], in a stable order. See README.md.
 import fs from 'node:fs';
 import path from 'node:path';

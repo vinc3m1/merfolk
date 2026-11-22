@@ -75,6 +75,8 @@ public sealed interface DrawOp {
      * Measured text. [box] is the measured box; [lines] carry their own positions. [size] is the
      * design size the measurer was given; the measurer applied any font scaling. [weight],
      * [spans] and [direction] are the request's: renderers style runs with [TextSpan.styleRuns].
+     * [rotation] turns the whole text about the centre of [box], in degrees clockwise (SVG's
+     * `rotate`): a quadrant chart's y-axis labels are -90. [box] and [lines] are before the turn.
      */
     public class Text(
         public val text: String,
@@ -85,6 +87,7 @@ public sealed interface DrawOp {
         public val lines: List<TextLine>,
         public val spans: List<TextSpan> = emptyList(),
         public val direction: TextDirection = TextDirection.AUTO,
+        public val rotation: Double = 0.0,
     ) : DrawOp
 }
 

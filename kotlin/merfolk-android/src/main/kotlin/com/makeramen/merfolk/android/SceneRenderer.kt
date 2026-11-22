@@ -149,6 +149,12 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
                     if (alpha(c) == 0) continue
                     val paint = textPaint(op.text.size, op.text.weight)
                     paint.color = c
+                    val turned = op.text.rotation != 0.0
+                    if (turned) {
+                        val box = op.text.box
+                        canvas.save()
+                        canvas.rotate(op.text.rotation.toFloat(), (box.x + box.width / 2.0).toFloat(), (box.y + box.height / 2.0).toFloat())
+                    }
                     // Draw at the pixel size the measurer used, so advances match the measured widths.
                     canvas.withScale(1f / density, 1f / density) {
                         if (!op.styled) {
@@ -158,6 +164,7 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
                             for (i in op.text.lines.indices) drawLayout(this, layouts[i], op.text.lines[i], density)
                         }
                     }
+                    if (turned) canvas.restore()
                 }
             }
         }

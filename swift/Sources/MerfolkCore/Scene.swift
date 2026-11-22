@@ -134,10 +134,13 @@ package enum DrawOp: Hashable, Sendable {
         package let lines: [TextLine]
         package let spans: [TextSpan]
         package let direction: TextDirection
+        /// Turns the whole text about the centre of `box`, in degrees clockwise (SVG's `rotate`): a
+        /// quadrant chart's y-axis labels are -90. `box` and `lines` are before the turn.
+        package let rotation: Double
 
         package init(
             _ text: String, _ size: Double, _ weight: Int, _ color: ColorRef, _ box: Box, _ lines: [TextLine],
-            _ spans: [TextSpan] = [], _ direction: TextDirection = .auto
+            _ spans: [TextSpan] = [], _ direction: TextDirection = .auto, rotation: Double = 0
         ) {
             self.text = text
             self.size = size
@@ -147,6 +150,7 @@ package enum DrawOp: Hashable, Sendable {
             self.lines = lines
             self.spans = spans
             self.direction = direction
+            self.rotation = rotation
         }
     }
 }

@@ -164,12 +164,21 @@ public final class SceneRenderer {
             case .text(let label):
                 guard let color = color(label.color, palette, slotB), color.alpha > 0 else { continue }
                 context.setFillColor(color)
+                let turned = label.rotation != 0
+                if turned {
+                    // In a flipped (y down) context a positive angle turns clockwise, as SVG's rotate does.
+                    context.saveGState()
+                    context.translateBy(x: label.center.x, y: label.center.y)
+                    context.rotate(by: CGFloat(label.rotation * Double.pi / 180.0))
+                    context.translateBy(x: -label.center.x, y: -label.center.y)
+                }
                 // UIKit contexts are flipped; CoreText draws upright with a flipped text matrix.
                 context.textMatrix = CGAffineTransform(scaleX: 1, y: -1)
                 for line in label.lines {
                     context.textPosition = line.origin
                     CTLineDraw(line.line, context)
                 }
+                if turned { context.restoreGState() }
             }
         }
     }
@@ -310,7 +319,8 @@ public final class SceneRenderer {
             let ctLine = CTTypesetterCreateLine(typesetter, CFRange(location: start, length: end - start))
             lines.append(PreparedLine(line: ctLine, origin: CGPoint(x: line.x, y: line.baseline)))
         }
-        return PreparedText(color: text.color, lines: lines)
+        let center = CGPoint(x: text.box.x + text.box.width / 2.0, y: text.box.y + text.box.height / 2.0)
+        return PreparedText(color: text.color, lines: lines, rotation: text.rotation, center: center)
     }
 
     static func path(_ commands: [PathCommand]) -> CGPath {
@@ -354,6 +364,9 @@ public final class SceneRenderer {
     private struct PreparedText {
         let color: ColorRef
         let lines: [PreparedLine]
+        /// Degrees clockwise about `center` (`DrawOp.Text.rotation`); 0 for none.
+        let rotation: Double
+        let center: CGPoint
     }
 
     private enum PreparedOp {

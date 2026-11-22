@@ -214,7 +214,8 @@ internal object SceneJson {
 
     /**
      * A text op. `spans` is written only when there are some, `direction` only when it is not
-     * `auto` and a line's `rtl` only when true, so files from before these existed stay as they were.
+     * `auto`, a line's `rtl` only when true and `rotation` only when not 0, so files from before
+     * these existed stay as they were.
      */
     private fun text(op: DrawOp.Text): JsonValue {
         val members = LinkedHashMap<String, JsonValue>()
@@ -242,6 +243,7 @@ internal object SceneJson {
             TextDirection.LTR -> members["direction"] = JsonString("ltr")
             TextDirection.RTL -> members["direction"] = JsonString("rtl")
         }
+        if (op.rotation != 0.0) members["rotation"] = Json.decimal(op.rotation)
         return JsonObject(members)
     }
 

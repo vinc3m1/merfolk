@@ -140,6 +140,17 @@ internal object FlowchartGenerator {
         "quadrantChart",
         "journeyX",
         "quadrantChart title T",
+        "architecture-beta",
+        "architecture-beta",
+        "architecture",
+        "architecture-betax",
+        "architecture-beta service a(server)[A]",
+        "packet",
+        "packet-beta",
+        "packet",
+        "packetx",
+        "packet-beta0: \"a\"",
+        "packet title T",
     )
     private val familyStatements = listOf(
         "participant A as Alice",
@@ -416,6 +427,85 @@ internal object FlowchartGenerator {
         "",
     )
 
+    // An architecture diagram's statements: groups, services (icons, text, quoted titles), junctions, edges of every form, align hints, and Mermaid's rejects (ids that start with a side letter, keywords, `title` prefixes, letters outside ASCII).
+    private val architectureStatements = listOf(
+        "group api(cloud)[API]",
+        "group inner(server)[Inner] in api",
+        "group g",
+        "group q['quoted']",
+        "service db(database)[Database] in api",
+        "service s1(server)[Server 1]",
+        "service s2 \"Text icon\"[With text]",
+        "service s3(logos:aws-s3)[\"The \\\"Main\\\" API\"] in inner",
+        "service bare",
+        "service Box(server)[B]",
+        "service in(server)[I]",
+        "service titles(server)[T]",
+        "service café(server)[C]",
+        "junction j1",
+        "junction j2 in api",
+        "db:L -- R:s1",
+        "s1:R --> L:s2",
+        "s2:B <-[label]-> T:j1",
+        "j1:L <-- R:db",
+        "db{group}:B --> T:s1{group}",
+        "s1:T -- T:s2",
+        "s1:R-[no space]-L:db",
+        "ghost:L -- R:s1",
+        "api:R -- L:s1",
+        "db:X -- R:s1",
+        "align row s1 s2 db",
+        "align column s1 j1",
+        "align row s1",
+        "align column s1 s1",
+        "title System",
+        "title",
+        "titlex",
+        "accTitle: t",
+        "accDescr: d",
+        "accDescr {\n  a\n  b\n}",
+        "accDescr",
+        "[label only]",
+        "(icon)",
+        "{group}",
+        "---\nhidden\n---",
+        "%%{ \nservice x\n}%%",
+        "%% c",
+        "architecture-beta",
+        "service s4(server)[Four] %% after",
+        "",
+    )
+
+    // A packet diagram's statements: fields of every form, numbers Mermaid's INT rejects, labels, titles, accessibility, hidden blocks and Mermaid's rejects.
+    private val packetStatements = listOf(
+        "0-15: \"Source Port\"",
+        "16-31: \"Destination Port\"",
+        "0: \"bit\"",
+        "+8: \"byte\"",
+        "+16: \"word\"",
+        "+0: \"none\"",
+        "5-3: \"backwards\"",
+        "0-99999999999999999999: \"huge\"",
+        "0.5: \"half\"",
+        "01: \"octal\"",
+        "0-7:",
+        "0-7: label",
+        "0-7: \"unclosed",
+        "+4: 'single'",
+        "+1: \"esc\\\"aped\"",
+        "1 - 2 : \"spaced\"",
+        "title TCP",
+        "title",
+        "accTitle: t",
+        "accDescr {\n  a\n}",
+        "packet",
+        "packet-beta",
+        "---\nhidden\n---",
+        "%% c",
+        "+2: \"c\" %% after",
+        "",
+    )
+
     // A pie chart's statements: sections with every kind of number and label (escapes, line breaks, entity
     // codes, HTML attributes), titles, accessibility, the hidden YAML and directive blocks, Mermaid's rejects.
     private val pieStatements = listOf(
@@ -639,6 +729,8 @@ internal object FlowchartGenerator {
         val sequence = header == "sequenceDiagram"
         val pie = header.startsWith("pie")
         val git = header.startsWith("gitGraph")
+        val arch = header.startsWith("architecture")
+        val packet = header.startsWith("packet")
         if (c.int(4) == 0) sb.append(' ').append(c.pick(directions))
         sb.append(c.pick(separators))
         val count = c.int(40)
@@ -651,8 +743,20 @@ internal object FlowchartGenerator {
                     val line = if (git) c.pick(gitStatements) else c.pick(familyStatements)
                     val times = c.pick(smallRepeatCounts)
                     // A pie chart's sections, each its own label, towards the slice limit.
-                    if (pie) for (k in 0 until times) sb.append("\"s").append(k).append("\" : ").append(k).append('\n')
-                    else for (k in 0 until times) sb.append(line).append(k).append('\n')
+                    if (pie) {
+                        for (k in 0 until times) sb.append("\"s").append(k).append("\" : ").append(k).append('\n')
+                    } else if (packet) {
+                        // Packet fields one after another, towards the field limit.
+                        for (k in 0 until times) sb.append(k).append(": \"f").append(k).append("\"\n")
+                    } else if (arch) {
+                        // A chain of services, towards the node and edge limits.
+                        for (k in 0 until times) {
+                            sb.append("service s").append(k).append("(server)[S").append(k).append("]\n")
+                            if (k > 0) sb.append("s").append(k - 1).append(":R --> L:s").append(k).append('\n')
+                        }
+                    } else {
+                        for (k in 0 until times) sb.append(line).append(k).append('\n')
+                    }
                 }
                 3 -> if (sequence) sequenceBlock(c, sb, 0) else if (header == "mindmap") deepMindmap(c, sb) else deepStates(c, sb)
                 else -> sb.append(
@@ -662,6 +766,10 @@ internal object FlowchartGenerator {
                         c.pick(pieStatements)
                     } else if (git && c.int(4) != 0) {
                         c.pick(gitStatements)
+                    } else if (arch && c.int(4) != 0) {
+                        c.pick(architectureStatements)
+                    } else if (packet && c.int(4) != 0) {
+                        c.pick(packetStatements)
                     } else {
                         c.pick(familyStatements)
                     },

@@ -212,7 +212,8 @@ public struct C4Rel: C4Record, Hashable, Sendable, CustomStringConvertible {
 /// The `c4:` settings merfolk draws with, Mermaid 12.2.0's defaults unless the source's configuration
 /// sets them: the margins around the diagram (`diagramMarginX`, `diagramMarginY`), between elements
 /// (`shapeMargin`) and inside them (`shapePadding`), an element's `width` and `height`, the extra indent
-/// of a wrapped row (`nextLinePaddingX`), and `wrap` (an element's text wraps at its width).
+/// of a wrapped row (`nextLinePaddingX`), and `wrap` (an element's text wraps at its width). The
+/// `<type>_bg_color` and `<type>_border_color` keys set are in `colors`.
 @_spi(Preview)
 public struct C4Settings: Hashable, Sendable, CustomStringConvertible {
     public let diagramMarginX: Double
@@ -223,10 +224,13 @@ public struct C4Settings: Hashable, Sendable, CustomStringConvertible {
     public let height: Double
     public let nextLinePaddingX: Double
     public let wrap: Bool
+    /// The per-type colours the configuration sets: empty, or one slot per `elementTypes` entry and
+    /// key (`2 × type + 0` for `_bg_color`, `+ 1` for `_border_color`), nil where it is not set.
+    package let colors: [Rgba?]
 
     package init(
         diagramMarginX: Double = 50.0, diagramMarginY: Double = 10.0, shapeMargin: Double = 50.0, shapePadding: Double = 20.0,
-        width: Double = 216.0, height: Double = 60.0, nextLinePaddingX: Double = 0.0, wrap: Bool = true
+        width: Double = 216.0, height: Double = 60.0, nextLinePaddingX: Double = 0.0, wrap: Bool = true, colors: [Rgba?] = []
     ) {
         self.diagramMarginX = diagramMarginX
         self.diagramMarginY = diagramMarginY
@@ -236,11 +240,48 @@ public struct C4Settings: Hashable, Sendable, CustomStringConvertible {
         self.height = height
         self.nextLinePaddingX = nextLinePaddingX
         self.wrap = wrap
+        self.colors = colors
     }
 
     public var description: String { "C4Settings(width=\(width), height=\(height), wrap=\(wrap))" }
 
+    /// The configured `<kind>_bg_color` (`border` false) or `<kind>_border_color`, else nil.
+    package func color(_ kind: String, _ border: Bool) -> Rgba? {
+        if colors.isEmpty { return nil }
+        let units = Array(kind.utf16)
+        guard let k = C4Settings.elementTypes.firstIndex(where: { Array($0.utf16) == units }) else { return nil }
+        let slot = 2 * k + (border ? 1 : 0)
+        return slot < colors.count ? colors[slot] : nil
+    }
+
     static let standard = C4Settings()
+
+    /// Mermaid's C4_ELEMENT_TYPES (c4ShapeAdapter.ts), in its order: each type, then its `external_` one.
+    package static let elementTypes: [String] = [
+        "person", "external_person", "system", "external_system", "system_db", "external_system_db",
+        "system_queue", "external_system_queue", "container", "external_container", "container_db",
+        "external_container_db", "container_queue", "external_container_queue", "component",
+        "external_component", "component_db", "external_component_db", "component_queue",
+        "external_component_queue",
+    ]
+
+    /// The `colors` slot of config key `key` (`<type>_bg_color` or `<type>_border_color`), else -1.
+    static func colorSlot(_ key: String) -> Int {
+        let units = Array(key.utf16)
+        let borderSuffix = Array("_border_color".utf16)
+        let bgSuffix = Array("_bg_color".utf16)
+        let border = units.count >= borderSuffix.count && Array(units[(units.count - borderSuffix.count)...]) == borderSuffix
+        let type: [UInt16]
+        if border {
+            type = Array(units[0..<(units.count - borderSuffix.count)])
+        } else if units.count >= bgSuffix.count && Array(units[(units.count - bgSuffix.count)...]) == bgSuffix {
+            type = Array(units[0..<(units.count - bgSuffix.count)])
+        } else {
+            return -1
+        }
+        guard let k = elementTypes.firstIndex(where: { Array($0.utf16) == type }) else { return -1 }
+        return 2 * k + (border ? 1 : 0)
+    }
 }
 
 /// A C4 diagram (`C4Context`, `C4Container`, `C4Component`, `C4Dynamic` or `C4Deployment`, its

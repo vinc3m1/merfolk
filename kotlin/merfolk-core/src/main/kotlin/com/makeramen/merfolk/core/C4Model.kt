@@ -219,7 +219,8 @@ public class C4Rel internal constructor(
  * The `c4:` settings merfolk draws with, Mermaid 12.2.0's defaults unless the source's configuration
  * sets them: the margins around the diagram ([diagramMarginX], [diagramMarginY]), between elements
  * ([shapeMargin]) and inside them ([shapePadding]), an element's [width] and [height], the extra indent
- * of a wrapped row ([nextLinePaddingX]), and [wrap] (an element's text wraps at its width).
+ * of a wrapped row ([nextLinePaddingX]), and [wrap] (an element's text wraps at its width). The
+ * `<type>_bg_color` and `<type>_border_color` keys set are in [colors].
  */
 @MerfolkPreview
 public class C4Settings internal constructor(
@@ -231,11 +232,16 @@ public class C4Settings internal constructor(
     public val height: Double = 60.0,
     public val nextLinePaddingX: Double = 0.0,
     public val wrap: Boolean = true,
+    /**
+     * The per-type colours the configuration sets: empty, or one slot per [ELEMENT_TYPES] entry and
+     * key (`2 × type + 0` for `_bg_color`, `+ 1` for `_border_color`), null where it is not set.
+     */
+    internal val colors: List<Rgba?> = emptyList(),
 ) {
     override fun equals(other: Any?): Boolean =
         other is C4Settings && diagramMarginX == other.diagramMarginX && diagramMarginY == other.diagramMarginY &&
             shapeMargin == other.shapeMargin && shapePadding == other.shapePadding && width == other.width &&
-            height == other.height && nextLinePaddingX == other.nextLinePaddingX && wrap == other.wrap
+            height == other.height && nextLinePaddingX == other.nextLinePaddingX && wrap == other.wrap && colors == other.colors
 
     override fun hashCode(): Int {
         var result = diagramMarginX.hashCode()
@@ -246,13 +252,39 @@ public class C4Settings internal constructor(
         result = 31 * result + height.hashCode()
         result = 31 * result + nextLinePaddingX.hashCode()
         result = 31 * result + wrap.hashCode()
+        result = 31 * result + colors.hashCode()
         return result
     }
 
     override fun toString(): String = "C4Settings(width=$width, height=$height, wrap=$wrap)"
 
+    /** The configured `<kind>_bg_color` ([border] false) or `<kind>_border_color`, else null. */
+    internal fun color(kind: String, border: Boolean): Rgba? {
+        if (colors.isEmpty()) return null
+        val k = ELEMENT_TYPES.indexOf(kind)
+        if (k < 0) return null
+        return colors.getOrNull(2 * k + (if (border) 1 else 0))
+    }
+
     internal companion object {
         val DEFAULT = C4Settings()
+
+        /** Mermaid's C4_ELEMENT_TYPES (c4ShapeAdapter.ts), in its order: each type, then its `external_` one. */
+        val ELEMENT_TYPES: List<String> = listOf(
+            "person", "external_person", "system", "external_system", "system_db", "external_system_db",
+            "system_queue", "external_system_queue", "container", "external_container", "container_db",
+            "external_container_db", "container_queue", "external_container_queue", "component",
+            "external_component", "component_db", "external_component_db", "component_queue",
+            "external_component_queue",
+        )
+
+        /** The [colors] slot of config key [key] (`<type>_bg_color` or `<type>_border_color`), else -1. */
+        fun colorSlot(key: String): Int {
+            val border = key.endsWith("_border_color")
+            val type = if (border) key.substring(0, key.length - 13) else if (key.endsWith("_bg_color")) key.substring(0, key.length - 9) else return -1
+            val k = ELEMENT_TYPES.indexOf(type)
+            return if (k < 0) -1 else 2 * k + (if (border) 1 else 0)
+        }
     }
 }
 

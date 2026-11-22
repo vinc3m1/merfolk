@@ -3,6 +3,7 @@ package com.makeramen.merfolk.core.conformance
 import com.makeramen.merfolk.core.C4Family
 import com.makeramen.merfolk.core.C4Field
 import com.makeramen.merfolk.core.C4Model
+import com.makeramen.merfolk.core.C4Settings
 import com.makeramen.merfolk.core.C4ValueForm
 import com.makeramen.merfolk.core.DiagramModel
 import com.makeramen.merfolk.core.JsNumber
@@ -28,14 +29,21 @@ internal object C4Conformance : FamilyConformance {
         val s = m.settings
         val d = com.makeramen.merfolk.core.C4Model("C4Context", emptyList(), emptyList(), emptyList()).settings
         if (s != d) {
-            members["settings"] = JsonObject(
-                linkedMapOf(
-                    "diagramMarginX" to Conformance.number(s.diagramMarginX), "diagramMarginY" to Conformance.number(s.diagramMarginY),
-                    "shapeMargin" to Conformance.number(s.shapeMargin), "shapePadding" to Conformance.number(s.shapePadding),
-                    "width" to Conformance.number(s.width), "height" to Conformance.number(s.height),
-                    "nextLinePaddingX" to Conformance.number(s.nextLinePaddingX), "wrap" to JsonBool(s.wrap),
-                ),
+            val settings = linkedMapOf<String, JsonValue>(
+                "diagramMarginX" to Conformance.number(s.diagramMarginX), "diagramMarginY" to Conformance.number(s.diagramMarginY),
+                "shapeMargin" to Conformance.number(s.shapeMargin), "shapePadding" to Conformance.number(s.shapePadding),
+                "width" to Conformance.number(s.width), "height" to Conformance.number(s.height),
+                "nextLinePaddingX" to Conformance.number(s.nextLinePaddingX), "wrap" to JsonBool(s.wrap),
             )
+            // The per-type colours set, by config key.
+            val colors = LinkedHashMap<String, JsonValue>()
+            for (k in C4Settings.ELEMENT_TYPES.indices) {
+                val type = C4Settings.ELEMENT_TYPES[k]
+                s.color(type, false)?.let { colors[type + "_bg_color"] = JsonString(it.hex()) }
+                s.color(type, true)?.let { colors[type + "_border_color"] = JsonString(it.hex()) }
+            }
+            if (colors.isNotEmpty()) settings["colors"] = JsonObject(colors)
+            members["settings"] = JsonObject(settings)
         }
         m.frontmatterTitle?.let { members["frontmatterTitle"] = JsonString(it) }
         Conformance.themeVariables(m.themeVariables, members)

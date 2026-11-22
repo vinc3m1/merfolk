@@ -1131,9 +1131,12 @@ internal object C4Scene {
             val shape = l.shapes[s] ?: continue
             val x = shape.x
             val y = shape.y + dy
+            // `$bgColor` and `$borderColor`, then the config's `<type>_bg_color` and `<type>_border_color`.
             val colors = defaultColors(e.kind)
-            val fill: ColorRef? = color(e.string("bgColor"))?.let { ColorRef.Literal(it) } ?: colors?.let { ColorRef.Literal(it[0]) }
-            val strokeColor: ColorRef? = color(e.string("borderColor"))?.let { ColorRef.Literal(it) } ?: colors?.let { ColorRef.Literal(it[1]) }
+            val fillColor = color(e.string("bgColor")) ?: model.settings.color(e.kind, false) ?: colors?.get(0)
+            val borderColor = color(e.string("borderColor")) ?: model.settings.color(e.kind, true) ?: colors?.get(1)
+            val fill: ColorRef? = fillColor?.let { ColorRef.Literal(it) }
+            val strokeColor: ColorRef? = borderColor?.let { ColorRef.Literal(it) }
             val stroke = strokeColor?.let { Stroke(it, ELEMENT_STROKE, emptyList()) }
             val text = ColorRef.Literal(color(e.string("fontColor")) ?: WHITE)
             val group = ArrayList<DrawOp>()

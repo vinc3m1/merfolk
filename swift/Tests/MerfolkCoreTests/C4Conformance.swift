@@ -23,12 +23,20 @@ enum C4Conformance {
             members["rels"] = .array(m.rels.map { record($0.elementId, $0.fields, Fixtures.rangeJson($0.range)) })
             let s = m.settings
             if s != C4Settings.standard {
-                members["settings"] = .object([
+                var settings: [String: JsonValue] = [
                     "diagramMarginX": Conformance.number(s.diagramMarginX), "diagramMarginY": Conformance.number(s.diagramMarginY),
                     "shapeMargin": Conformance.number(s.shapeMargin), "shapePadding": Conformance.number(s.shapePadding),
                     "width": Conformance.number(s.width), "height": Conformance.number(s.height),
                     "nextLinePaddingX": Conformance.number(s.nextLinePaddingX), "wrap": .bool(s.wrap),
-                ])
+                ]
+                // The per-type colours set, by config key.
+                var colors: [String: JsonValue] = [:]
+                for type in C4Settings.elementTypes {
+                    if let c = s.color(type, false) { colors[type + "_bg_color"] = .string(c.hex()) }
+                    if let c = s.color(type, true) { colors[type + "_border_color"] = .string(c.hex()) }
+                }
+                if !colors.isEmpty { settings["colors"] = .object(colors) }
+                members["settings"] = .object(settings)
             }
             if let v = m.frontmatterTitle { members["frontmatterTitle"] = .string(v) }
             Conformance.themeVariables(m.themeVariables, &members)

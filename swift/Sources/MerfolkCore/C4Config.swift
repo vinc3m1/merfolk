@@ -2,17 +2,23 @@
 //
 // Mermaid 12.2.0's `c4:` config (schemas/config.schema.yaml, C4DiagramConfig) as its C4 renderer and
 // shapes read it, and the top-level `wrap`, which its database records on every element, boundary
-// and relationship (`setWrap` in the diagram's init).
+// and relationship (`setWrap` in the diagram's init). The per-type colours are c4ShapeAdapter.ts's
+// `elementCssStyles`: `<type>_bg_color` and `<type>_border_color` for each of its C4_ELEMENT_TYPES.
 
 /// The `c4:` object of the frontmatter `config:` and of directives (where Mermaid moves a directive's
 /// top-level `config`, the detected id `c4` being a config key): the margins, paddings and sizes the
-/// layout uses and `wrap`. The fonts are the host's; the per-type colours and anything else are `MF2008`.
+/// layout uses, `wrap`, and the per-type colours (`person_bg_color`, `external_system_border_color`, …)
+/// read as CSS colours. The fonts are the host's; a colour merfolk cannot read and anything else are
+/// `MF2008`.
 final class C4ConfigSection: ConfigSection {
     override var key: String { "c4" }
     override var directiveConfigKey: String { "c4" }
 
     private var numbers: [String: Double] = [:] // lookup only, never iterated
     private var wrap: Bool?
+
+    /// The per-type colours by `C4Settings.colorSlot`.
+    private var colors = [Rgba?](repeating: nil, count: 2 * C4Settings.elementTypes.count)
 
     /// The top-level `wrap` as written (a boolean, number or string), or nil.
     private var topWrap: C4Value?
@@ -22,6 +28,7 @@ final class C4ConfigSection: ConfigSection {
     override func clear() {
         numbers.removeAll()
         wrap = nil
+        for k in colors.indices { colors[k] = nil }
     }
 
     override func read(_ map: ConfigValue, _ clearOnNull: Bool, _ reader: ConfigReader) {
@@ -34,6 +41,19 @@ final class C4ConfigSection: ConfigSection {
                 if clearOnNull {
                     numbers[key] = nil
                     if key == "wrap" { wrap = nil }
+                    let slot = C4Settings.colorSlot(key)
+                    if slot >= 0 && slot < colors.count { colors[slot] = nil }
+                }
+                continue
+            }
+            let slot = C4Settings.colorSlot(key)
+            if slot >= 0 && slot < colors.count {
+                // elementCssStyles writes the value into the element's style: a CSS colour.
+                let c = v.kind == ConfigValue.string ? ThemeColor.parseOverride(utf16String(v.text))?.toRgba() : nil
+                if let c {
+                    colors[slot] = c
+                } else {
+                    reader.ignoredValue("c4." + key, "it is not a colour merfolk can read", ks, ke)
                 }
                 continue
             }
@@ -104,7 +124,8 @@ final class C4ConfigSection: ConfigSection {
             width: numbers["width"] ?? d.width,
             height: numbers["height"] ?? d.height,
             nextLinePaddingX: numbers["nextLinePaddingX"] ?? d.nextLinePaddingX,
-            wrap: wrap ?? d.wrap
+            wrap: wrap ?? d.wrap,
+            colors: colors.contains(where: { $0 != nil }) ? colors : []
         )
     }
 }

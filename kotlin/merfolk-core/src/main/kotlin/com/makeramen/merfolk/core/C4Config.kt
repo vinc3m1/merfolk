@@ -4,12 +4,15 @@ package com.makeramen.merfolk.core
 //
 // Mermaid 12.2.0's `c4:` config (schemas/config.schema.yaml, C4DiagramConfig) as its C4 renderer and
 // shapes read it, and the top-level `wrap`, which its database records on every element, boundary
-// and relationship (`setWrap` in the diagram's init).
+// and relationship (`setWrap` in the diagram's init). The per-type colours are c4ShapeAdapter.ts's
+// `elementCssStyles`: `<type>_bg_color` and `<type>_border_color` for each of its C4_ELEMENT_TYPES.
 
 /**
  * The `c4:` object of the frontmatter `config:` and of directives (where Mermaid moves a directive's
  * top-level `config`, the detected id `c4` being a config key): the margins, paddings and sizes the
- * layout uses and `wrap`. The fonts are the host's; the per-type colours and anything else are `MF2008`.
+ * layout uses, `wrap`, and the per-type colours (`person_bg_color`, `external_system_border_color`, …)
+ * read as CSS colours. The fonts are the host's; a colour merfolk cannot read and anything else are
+ * `MF2008`.
  */
 internal class C4ConfigSection : ConfigSection() {
     override val key: String get() = "c4"
@@ -17,6 +20,9 @@ internal class C4ConfigSection : ConfigSection() {
 
     private val numbers = HashMap<String, Double>() // lookup only, never iterated
     private var wrap: Boolean? = null
+
+    /** The per-type colours by [C4Settings.colorSlot]. */
+    private val colors = arrayOfNulls<Rgba>(2 * C4Settings.ELEMENT_TYPES.size)
 
     /** The top-level `wrap` as written (a boolean, number or string), or null. */
     private var topWrap: C4Value? = null
@@ -26,6 +32,7 @@ internal class C4ConfigSection : ConfigSection() {
     override fun clear() {
         numbers.clear()
         wrap = null
+        colors.fill(null)
     }
 
     override fun read(map: ConfigValue, clearOnNull: Boolean, reader: ConfigReader) {
@@ -36,6 +43,19 @@ internal class C4ConfigSection : ConfigSection() {
                 if (clearOnNull) {
                     numbers.remove(key)
                     if (key == "wrap") wrap = null
+                    val slot = C4Settings.colorSlot(key)
+                    if (slot >= 0) colors[slot] = null
+                }
+                continue
+            }
+            val slot = C4Settings.colorSlot(key)
+            if (slot >= 0) {
+                // elementCssStyles writes the value into the element's style: a CSS colour.
+                val c = if (v.kind == ConfigValue.STRING) ThemeColor.parseOverride(v.text)?.toRgba() else null
+                if (c != null) {
+                    colors[slot] = c
+                } else {
+                    reader.ignoredValue("c4.$key", "it is not a colour merfolk can read", map.keyStarts[i], map.keyEnds[i])
                 }
                 continue
             }
@@ -101,6 +121,7 @@ internal class C4ConfigSection : ConfigSection() {
             height = numbers["height"] ?: d.height,
             nextLinePaddingX = numbers["nextLinePaddingX"] ?: d.nextLinePaddingX,
             wrap = wrap ?: d.wrap,
+            colors = if (colors.any { it != null }) colors.toList() else emptyList(),
         )
     }
 }

@@ -1,0 +1,58 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'c4.external_system_border_color' is ignored: it is not a colour merfolk can read",
+      "range": {
+        "end": 145,
+        "endColumn": 33,
+        "endLine": 7,
+        "start": 117,
+        "startColumn": 5,
+        "startLine": 7
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'c4.container_bg_color' is ignored: it is not a colour merfolk can read",
+      "range": {
+        "end": 179,
+        "endColumn": 23,
+        "endLine": 8,
+        "start": 161,
+        "startColumn": 5,
+        "startLine": 8
+      },
+      "severity": "info"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'c4.external_system_border_color' is ignored: it is not a colour merfolk can read",
+      "range": {
+        "end": 145,
+        "endColumn": 33,
+        "endLine": 7,
+        "start": 117,
+        "startColumn": 5,
+        "startLine": 7
+      },
+      "severity": "info"
+    },
+    {
+      "code": "MF2008",
+      "message": "The value of 'c4.container_bg_color' is ignored: it is not a colour merfolk can read",
+      "range": {
+        "end": 179,
+        "endColumn": 23,
+        "endLine": 8,
+        "start": 161,
+        "startColumn": 5,
+        "startLine": 8
+      },
+      "severity": "info"
+    }
+  ]
+}

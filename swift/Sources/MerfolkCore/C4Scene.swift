@@ -1166,9 +1166,12 @@ enum C4Scene {
             guard let shape = l.shapes[s] else { continue }
             let x = shape.x
             let y = shape.y + dy
+            // `$bgColor` and `$borderColor`, then the config's `<type>_bg_color` and `<type>_border_color`.
             let colors = defaultColors(e.kind)
-            let fill: ColorRef? = color(e.string("bgColor")).map { ColorRef.literal($0) } ?? colors.map { ColorRef.literal($0[0]) }
-            let strokeColor: ColorRef? = color(e.string("borderColor")).map { ColorRef.literal($0) } ?? colors.map { ColorRef.literal($0[1]) }
+            let fillColor = color(e.string("bgColor")) ?? model.settings.color(e.kind, false) ?? colors.map { $0[0] }
+            let borderColor = color(e.string("borderColor")) ?? model.settings.color(e.kind, true) ?? colors.map { $0[1] }
+            let fill: ColorRef? = fillColor.map { ColorRef.literal($0) }
+            let strokeColor: ColorRef? = borderColor.map { ColorRef.literal($0) }
             let stroke = strokeColor.map { Stroke($0, elementStroke, []) }
             let text = ColorRef.literal(color(e.string("fontColor")) ?? white)
             var group: [DrawOp] = []

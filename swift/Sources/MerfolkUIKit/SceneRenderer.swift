@@ -213,7 +213,24 @@ public final class SceneRenderer {
                     context.addPath(shape.path)
                     context.fillPath()
                 }
-                if let stroke = shape.stroke, stroke.width > 0, let color = color(stroke.color, palette, slotB), color.alpha > 0 {
+                if let stroke = shape.stroke, stroke.width > 0, let gradient = stroke.gradient,
+                    let from = color(gradient.from, palette, slotB), let to = color(gradient.to, palette, slotB),
+                    let paint = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB), colors: [from, to] as CFArray, locations: [0, 1])
+                {
+                    // A gradient stroke (a Sankey diagram's link): the stroked outline as a clip, the
+                    // gradient across it, each end colour held past its end as SVG's gradient is.
+                    context.saveGState()
+                    context.setLineWidth(CGFloat(stroke.width))
+                    context.setLineDash(phase: 0, lengths: shape.dash)
+                    context.addPath(shape.path)
+                    context.replacePathWithStrokedPath()
+                    context.clip()
+                    context.drawLinearGradient(
+                        paint, start: CGPoint(x: gradient.x1, y: gradient.y1), end: CGPoint(x: gradient.x2, y: gradient.y2),
+                        options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
+                    )
+                    context.restoreGState()
+                } else if let stroke = shape.stroke, stroke.width > 0, let color = color(stroke.color, palette, slotB), color.alpha > 0 {
                     context.setStrokeColor(color)
                     context.setLineWidth(CGFloat(stroke.width))
                     context.setLineDash(phase: 0, lengths: shape.dash)

@@ -1,0 +1,19 @@
+{
+  "description": "Without sections each period takes its own colour.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "scene",
+    "estimate"
+  ]
+}

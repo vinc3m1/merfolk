@@ -1,0 +1,49 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "root",
+      "id": 0,
+      "level": 0,
+      "nodeId": "root",
+      "parent": null,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "trailing   ",
+      "id": 1,
+      "level": 2,
+      "nodeId": "trailing   ",
+      "parent": 0,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "with %% not a comment",
+      "id": 2,
+      "level": 2,
+      "nodeId": "with %% not a comment",
+      "parent": 0,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "mindmapper",
+      "id": 3,
+      "level": 2,
+      "nodeId": "mindmapper",
+      "parent": 0,
+      "section": 2,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "MindMapX",
+      "id": 4,
+      "level": 2,
+      "nodeId": "MindMapX",
+      "parent": 0,
+      "section": 3,
+      "type": "DEFAULT"
+    }
+  ]
+}

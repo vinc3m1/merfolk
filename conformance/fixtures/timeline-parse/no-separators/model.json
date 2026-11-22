@@ -1,0 +1,112 @@
+{
+  "model": {
+    "direction": "LR",
+    "periods": [
+      {
+        "elementId": "period:0",
+        "events": [
+          {
+            "elementId": "event:0.0",
+            "range": {
+              "end": 49,
+              "endColumn": 12,
+              "endLine": 4,
+              "start": 36,
+              "startColumn": 8,
+              "startLine": 3
+            },
+            "text": "  next line"
+          }
+        ],
+        "range": {
+          "end": 36,
+          "endColumn": 8,
+          "endLine": 3,
+          "start": 31,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "section": null,
+        "text": "2020 "
+      }
+    ],
+    "sections": [
+      {
+        "elementId": "section:0",
+        "name": "  named on the next line",
+        "range": {
+          "end": 84,
+          "endColumn": 25,
+          "endLine": 6,
+          "start": 52,
+          "startColumn": 3,
+          "startLine": 5
+        }
+      }
+    ],
+    "title": "a section b",
+    "type": "timeline"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 29,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 11,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 36,
+        "endColumn": 8,
+        "endLine": 3,
+        "start": 31,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 50,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 36,
+        "startColumn": 8,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 85,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 52,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    }
+  ]
+}

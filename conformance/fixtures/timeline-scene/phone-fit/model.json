@@ -1,0 +1,313 @@
+{
+  "model": {
+    "direction": "LR",
+    "periods": [
+      {
+        "elementId": "period:0",
+        "events": [
+          {
+            "elementId": "event:0.0",
+            "range": {
+              "end": 63,
+              "endColumn": 20,
+              "endLine": 4,
+              "start": 53,
+              "startColumn": 10,
+              "startLine": 4
+            },
+            "text": "Research"
+          }
+        ],
+        "range": {
+          "end": 53,
+          "endColumn": 10,
+          "endLine": 4,
+          "start": 50,
+          "startColumn": 7,
+          "startLine": 4
+        },
+        "section": 0,
+        "text": "Q1 "
+      },
+      {
+        "elementId": "period:1",
+        "events": [
+          {
+            "elementId": "event:1.0",
+            "range": {
+              "end": 85,
+              "endColumn": 22,
+              "endLine": 5,
+              "start": 73,
+              "startColumn": 10,
+              "startLine": 5
+            },
+            "text": "Prototype "
+          },
+          {
+            "elementId": "event:1.1",
+            "range": {
+              "end": 102,
+              "endColumn": 39,
+              "endLine": 5,
+              "start": 85,
+              "startColumn": 22,
+              "startLine": 5
+            },
+            "text": "Usability study"
+          }
+        ],
+        "range": {
+          "end": 73,
+          "endColumn": 10,
+          "endLine": 5,
+          "start": 70,
+          "startColumn": 7,
+          "startLine": 5
+        },
+        "section": 0,
+        "text": "Q2 "
+      },
+      {
+        "elementId": "period:2",
+        "events": [
+          {
+            "elementId": "event:2.0",
+            "range": {
+              "end": 137,
+              "endColumn": 18,
+              "endLine": 7,
+              "start": 129,
+              "startColumn": 10,
+              "startLine": 7
+            },
+            "text": "Launch"
+          }
+        ],
+        "range": {
+          "end": 129,
+          "endColumn": 10,
+          "endLine": 7,
+          "start": 126,
+          "startColumn": 7,
+          "startLine": 7
+        },
+        "section": 1,
+        "text": "Q1 "
+      },
+      {
+        "elementId": "period:3",
+        "events": [
+          {
+            "elementId": "event:3.0",
+            "range": {
+              "end": 155,
+              "endColumn": 18,
+              "endLine": 8,
+              "start": 147,
+              "startColumn": 10,
+              "startLine": 8
+            },
+            "text": "Growth"
+          }
+        ],
+        "range": {
+          "end": 147,
+          "endColumn": 10,
+          "endLine": 8,
+          "start": 144,
+          "startColumn": 7,
+          "startLine": 8
+        },
+        "section": 1,
+        "text": "Q3 "
+      }
+    ],
+    "sections": [
+      {
+        "elementId": "section:0",
+        "name": "2024",
+        "range": {
+          "end": 43,
+          "endColumn": 17,
+          "endLine": 3,
+          "start": 31,
+          "startColumn": 5,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "section:1",
+        "name": "2025",
+        "range": {
+          "end": 119,
+          "endColumn": 17,
+          "endLine": 6,
+          "start": 107,
+          "startColumn": 5,
+          "startLine": 6
+        }
+      }
+    ],
+    "title": "Product",
+    "type": "timeline"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 27,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 13,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 44,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 31,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 53,
+        "endColumn": 10,
+        "endLine": 4,
+        "start": 50,
+        "startColumn": 7,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 64,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 53,
+        "startColumn": 10,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 73,
+        "endColumn": 10,
+        "endLine": 5,
+        "start": 70,
+        "startColumn": 7,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 85,
+        "endColumn": 22,
+        "endLine": 5,
+        "start": 73,
+        "startColumn": 10,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 103,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 85,
+        "startColumn": 22,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 120,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 107,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 129,
+        "endColumn": 10,
+        "endLine": 7,
+        "start": 126,
+        "startColumn": 7,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 138,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 129,
+        "startColumn": 10,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 147,
+        "endColumn": 10,
+        "endLine": 8,
+        "start": 144,
+        "startColumn": 7,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 156,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 147,
+        "startColumn": 10,
+        "startLine": 8
+      }
+    }
+  ]
+}

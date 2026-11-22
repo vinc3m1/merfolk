@@ -1,0 +1,201 @@
+{
+  "model": {
+    "direction": "LR",
+    "disableMulticolor": true,
+    "periods": [
+      {
+        "elementId": "period:0",
+        "events": [
+          {
+            "elementId": "event:0.0",
+            "range": {
+              "end": 82,
+              "endColumn": 20,
+              "endLine": 3,
+              "start": 72,
+              "startColumn": 10,
+              "startLine": 3
+            },
+            "text": "LinkedIn"
+          }
+        ],
+        "range": {
+          "end": 72,
+          "endColumn": 10,
+          "endLine": 3,
+          "start": 67,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "section": null,
+        "text": "2002 "
+      },
+      {
+        "elementId": "period:1",
+        "events": [
+          {
+            "elementId": "event:1.0",
+            "range": {
+              "end": 103,
+              "endColumn": 21,
+              "endLine": 4,
+              "start": 92,
+              "startColumn": 10,
+              "startLine": 4
+            },
+            "text": "Facebook "
+          },
+          {
+            "elementId": "event:1.1",
+            "range": {
+              "end": 111,
+              "endColumn": 29,
+              "endLine": 4,
+              "start": 103,
+              "startColumn": 21,
+              "startLine": 4
+            },
+            "text": "Google"
+          }
+        ],
+        "range": {
+          "end": 92,
+          "endColumn": 10,
+          "endLine": 4,
+          "start": 87,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "section": null,
+        "text": "2004 "
+      },
+      {
+        "elementId": "period:2",
+        "events": [
+          {
+            "elementId": "event:2.0",
+            "range": {
+              "end": 130,
+              "endColumn": 19,
+              "endLine": 5,
+              "start": 121,
+              "startColumn": 10,
+              "startLine": 5
+            },
+            "text": "YouTube"
+          }
+        ],
+        "range": {
+          "end": 121,
+          "endColumn": 10,
+          "endLine": 5,
+          "start": 116,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "section": null,
+        "text": "2005 "
+      }
+    ],
+    "sections": [],
+    "type": "timeline"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 63,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 54,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 72,
+        "endColumn": 10,
+        "endLine": 3,
+        "start": 67,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 83,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 72,
+        "startColumn": 10,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 92,
+        "endColumn": 10,
+        "endLine": 4,
+        "start": 87,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 103,
+        "endColumn": 21,
+        "endLine": 4,
+        "start": 92,
+        "startColumn": 10,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 112,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 103,
+        "startColumn": 21,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 121,
+        "endColumn": 10,
+        "endLine": 5,
+        "start": 116,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 131,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 121,
+        "startColumn": 10,
+        "startLine": 5
+      }
+    }
+  ]
+}

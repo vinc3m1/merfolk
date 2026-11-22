@@ -1,0 +1,38 @@
+[
+  {
+    "cut": 13,
+    "diagnostics": [],
+    "direction": null,
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "node:root"
+    ],
+    "isFinal": false,
+    "statements": 2,
+    "step": "render"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "cut": 32,
+    "diagnostics": [],
+    "direction": null,
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "node:root",
+      "node:a",
+      "node:b",
+      "edge:root->a",
+      "edge:root->b"
+    ],
+    "isFinal": true,
+    "statements": 4,
+    "step": "render"
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "accDescr": "Two\nlines",
+  "accTitle": "The title",
+  "diagramType": "timeline",
+  "direction": "LR",
+  "sections": [],
+  "tasks": [
+    {
+      "events": [
+        "a"
+      ],
+      "section": "",
+      "task": "2020 "
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "model": {
+    "direction": "LR",
+    "periods": [],
+    "sections": [],
+    "type": "timeline"
+  },
+  "statements": [
+    {
+      "complete": false,
+      "kind": "header",
+      "range": {
+        "end": 8,
+        "endColumn": 9,
+        "endLine": 1,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    }
+  ]
+}

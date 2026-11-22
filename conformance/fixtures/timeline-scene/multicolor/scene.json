@@ -1,0 +1,1138 @@
+{
+  "accessibility": {
+    "description": null,
+    "title": "History of Social Media Platform"
+  },
+  "elements": [
+    {
+      "accessibilityLabel": "2002",
+      "accessibilityOrder": 0,
+      "bounds": {
+        "height": 37.000,
+        "width": 176.000,
+        "x": 8.000,
+        "y": 41.500
+      },
+      "hitShape": {
+        "box": {
+          "height": 37.000,
+          "width": 176.000,
+          "x": 8.000,
+          "y": 41.500
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "period:0",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 61,
+        "endColumn": 10,
+        "endLine": 3,
+        "start": 56,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "accessibilityLabel": "LinkedIn",
+      "accessibilityOrder": 1,
+      "bounds": {
+        "height": 34.000,
+        "width": 176.000,
+        "x": 8.000,
+        "y": 118.500
+      },
+      "hitShape": {
+        "box": {
+          "height": 34.000,
+          "width": 176.000,
+          "x": 8.000,
+          "y": 118.500
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "event:0.0",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 71,
+        "endColumn": 20,
+        "endLine": 3,
+        "start": 61,
+        "startColumn": 10,
+        "startLine": 3
+      }
+    },
+    {
+      "accessibilityLabel": "2004",
+      "accessibilityOrder": 2,
+      "bounds": {
+        "height": 37.000,
+        "width": 176.000,
+        "x": 204.000,
+        "y": 41.500
+      },
+      "hitShape": {
+        "box": {
+          "height": 37.000,
+          "width": 176.000,
+          "x": 204.000,
+          "y": 41.500
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "period:1",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 81,
+        "endColumn": 10,
+        "endLine": 4,
+        "start": 76,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "accessibilityLabel": "Facebook",
+      "accessibilityOrder": 3,
+      "bounds": {
+        "height": 34.000,
+        "width": 176.000,
+        "x": 204.000,
+        "y": 118.500
+      },
+      "hitShape": {
+        "box": {
+          "height": 34.000,
+          "width": 176.000,
+          "x": 204.000,
+          "y": 118.500
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "event:1.0",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 92,
+        "endColumn": 21,
+        "endLine": 4,
+        "start": 81,
+        "startColumn": 10,
+        "startLine": 4
+      }
+    },
+    {
+      "accessibilityLabel": "Google",
+      "accessibilityOrder": 4,
+      "bounds": {
+        "height": 34.000,
+        "width": 176.000,
+        "x": 204.000,
+        "y": 160.500
+      },
+      "hitShape": {
+        "box": {
+          "height": 34.000,
+          "width": 176.000,
+          "x": 204.000,
+          "y": 160.500
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "event:1.1",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 100,
+        "endColumn": 29,
+        "endLine": 4,
+        "start": 92,
+        "startColumn": 21,
+        "startLine": 4
+      }
+    },
+    {
+      "accessibilityLabel": "2005",
+      "accessibilityOrder": 5,
+      "bounds": {
+        "height": 37.000,
+        "width": 176.000,
+        "x": 400.000,
+        "y": 41.500
+      },
+      "hitShape": {
+        "box": {
+          "height": 37.000,
+          "width": 176.000,
+          "x": 400.000,
+          "y": 41.500
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "period:2",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 110,
+        "endColumn": 10,
+        "endLine": 5,
+        "start": 105,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "accessibilityLabel": "YouTube",
+      "accessibilityOrder": 6,
+      "bounds": {
+        "height": 34.000,
+        "width": 176.000,
+        "x": 400.000,
+        "y": 118.500
+      },
+      "hitShape": {
+        "box": {
+          "height": 34.000,
+          "width": 176.000,
+          "x": 400.000,
+          "y": 118.500
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "event:2.0",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 119,
+        "endColumn": 19,
+        "endLine": 5,
+        "start": 110,
+        "startColumn": 10,
+        "startLine": 5
+      }
+    },
+    {
+      "accessibilityLabel": "2006",
+      "accessibilityOrder": 7,
+      "bounds": {
+        "height": 37.000,
+        "width": 176.000,
+        "x": 596.000,
+        "y": 41.500
+      },
+      "hitShape": {
+        "box": {
+          "height": 37.000,
+          "width": 176.000,
+          "x": 596.000,
+          "y": 41.500
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "period:3",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 129,
+        "endColumn": 10,
+        "endLine": 6,
+        "start": 124,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "accessibilityLabel": "Twitter",
+      "accessibilityOrder": 8,
+      "bounds": {
+        "height": 34.000,
+        "width": 176.000,
+        "x": 596.000,
+        "y": 118.500
+      },
+      "hitShape": {
+        "box": {
+          "height": 34.000,
+          "width": 176.000,
+          "x": 596.000,
+          "y": 118.500
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "event:3.0",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 138,
+        "endColumn": 19,
+        "endLine": 6,
+        "start": 129,
+        "startColumn": 10,
+        "startLine": 6
+      }
+    }
+  ],
+  "height": 203.000,
+  "ops": [
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 8.000,
+          "y": 98.500
+        },
+        {
+          "cmd": "L",
+          "x": 785.000,
+          "y": 98.500
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "nodeBorder"
+        },
+        "dash": [],
+        "width": 2.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 792.000,
+          "y": 98.500
+        },
+        {
+          "cmd": "L",
+          "x": 784.000,
+          "y": 101.860
+        },
+        {
+          "cmd": "L",
+          "x": 784.000,
+          "y": 95.140
+        },
+        {
+          "cmd": "Z"
+        }
+      ],
+      "fill": {
+        "token": "nodeBorder"
+      },
+      "op": "path",
+      "stroke": null
+    },
+    {
+      "box": {
+        "height": 17.500,
+        "width": 277.200,
+        "x": 261.400,
+        "y": 8.000
+      },
+      "color": {
+        "token": "titleColor"
+      },
+      "lines": [
+        {
+          "baseline": 19.200,
+          "end": 32,
+          "start": 0,
+          "width": 277.200,
+          "x": 261.400
+        }
+      ],
+      "op": "text",
+      "size": 14.000,
+      "text": "History of Social Media Platform",
+      "weight": 700
+    },
+    {
+      "element": "period:0",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 96.000,
+              "y": 78.500
+            },
+            {
+              "cmd": "L",
+              "x": 96.000,
+              "y": 118.500
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "nodeBorder"
+            },
+            "dash": [
+              5.000,
+              5.000
+            ],
+            "width": 2.000
+          }
+        },
+        {
+          "centerX": 96.000,
+          "centerY": 98.500,
+          "fill": {
+            "token": "borderColorArray[0]"
+          },
+          "op": "ellipse",
+          "radiusX": 4.000,
+          "radiusY": 4.000,
+          "stroke": {
+            "color": {
+              "token": "background"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "timelineFill[0]"
+          },
+          "height": 37.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[0]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 176.000,
+          "x": 8.000,
+          "y": 41.500
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 36.960,
+            "x": 77.520,
+            "y": 51.250
+          },
+          "color": {
+            "token": "nodeBorder"
+          },
+          "lines": [
+            {
+              "baseline": 62.450,
+              "end": 4,
+              "start": 0,
+              "width": 36.960,
+              "x": 77.520
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "2002",
+          "weight": 600
+        }
+      ]
+    },
+    {
+      "element": "event:0.0",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "timelineEventFill[0]"
+          },
+          "height": 34.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "timelineEventStroke[0]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 176.000,
+          "x": 8.000,
+          "y": 118.500
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 63.360,
+            "x": 64.320,
+            "y": 128.000
+          },
+          "color": {
+            "token": "nodeBorder"
+          },
+          "lines": [
+            {
+              "baseline": 137.600,
+              "end": 8,
+              "start": 0,
+              "width": 63.360,
+              "x": 64.320
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "LinkedIn",
+          "weight": 600
+        }
+      ]
+    },
+    {
+      "element": "period:1",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 292.000,
+              "y": 78.500
+            },
+            {
+              "cmd": "L",
+              "x": 292.000,
+              "y": 118.500
+            },
+            {
+              "cmd": "M",
+              "x": 292.000,
+              "y": 152.500
+            },
+            {
+              "cmd": "L",
+              "x": 292.000,
+              "y": 160.500
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "nodeBorder"
+            },
+            "dash": [
+              5.000,
+              5.000
+            ],
+            "width": 2.000
+          }
+        },
+        {
+          "centerX": 292.000,
+          "centerY": 98.500,
+          "fill": {
+            "token": "borderColorArray[1]"
+          },
+          "op": "ellipse",
+          "radiusX": 4.000,
+          "radiusY": 4.000,
+          "stroke": {
+            "color": {
+              "token": "background"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "timelineFill[1]"
+          },
+          "height": 37.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[1]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 176.000,
+          "x": 204.000,
+          "y": 41.500
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 36.960,
+            "x": 273.520,
+            "y": 51.250
+          },
+          "color": {
+            "token": "nodeBorder"
+          },
+          "lines": [
+            {
+              "baseline": 62.450,
+              "end": 4,
+              "start": 0,
+              "width": 36.960,
+              "x": 273.520
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "2004",
+          "weight": 600
+        }
+      ]
+    },
+    {
+      "element": "event:1.0",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "timelineEventFill[1]"
+          },
+          "height": 34.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "timelineEventStroke[1]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 176.000,
+          "x": 204.000,
+          "y": 118.500
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 63.360,
+            "x": 260.320,
+            "y": 128.000
+          },
+          "color": {
+            "token": "nodeBorder"
+          },
+          "lines": [
+            {
+              "baseline": 137.600,
+              "end": 8,
+              "start": 0,
+              "width": 63.360,
+              "x": 260.320
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "Facebook",
+          "weight": 600
+        }
+      ]
+    },
+    {
+      "element": "event:1.1",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "timelineEventFill[1]"
+          },
+          "height": 34.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "timelineEventStroke[1]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 176.000,
+          "x": 204.000,
+          "y": 160.500
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 47.520,
+            "x": 268.240,
+            "y": 170.000
+          },
+          "color": {
+            "token": "nodeBorder"
+          },
+          "lines": [
+            {
+              "baseline": 179.600,
+              "end": 6,
+              "start": 0,
+              "width": 47.520,
+              "x": 268.240
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "Google",
+          "weight": 600
+        }
+      ]
+    },
+    {
+      "element": "period:2",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 488.000,
+              "y": 78.500
+            },
+            {
+              "cmd": "L",
+              "x": 488.000,
+              "y": 118.500
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "nodeBorder"
+            },
+            "dash": [
+              5.000,
+              5.000
+            ],
+            "width": 2.000
+          }
+        },
+        {
+          "centerX": 488.000,
+          "centerY": 98.500,
+          "fill": {
+            "token": "borderColorArray[2]"
+          },
+          "op": "ellipse",
+          "radiusX": 4.000,
+          "radiusY": 4.000,
+          "stroke": {
+            "color": {
+              "token": "background"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "timelineFill[2]"
+          },
+          "height": 37.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[2]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 176.000,
+          "x": 400.000,
+          "y": 41.500
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 36.960,
+            "x": 469.520,
+            "y": 51.250
+          },
+          "color": {
+            "token": "nodeBorder"
+          },
+          "lines": [
+            {
+              "baseline": 62.450,
+              "end": 4,
+              "start": 0,
+              "width": 36.960,
+              "x": 469.520
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "2005",
+          "weight": 600
+        }
+      ]
+    },
+    {
+      "element": "event:2.0",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "timelineEventFill[2]"
+          },
+          "height": 34.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "timelineEventStroke[2]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 176.000,
+          "x": 400.000,
+          "y": 118.500
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 55.440,
+            "x": 460.280,
+            "y": 128.000
+          },
+          "color": {
+            "token": "nodeBorder"
+          },
+          "lines": [
+            {
+              "baseline": 137.600,
+              "end": 7,
+              "start": 0,
+              "width": 55.440,
+              "x": 460.280
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "YouTube",
+          "weight": 600
+        }
+      ]
+    },
+    {
+      "element": "period:3",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 684.000,
+              "y": 78.500
+            },
+            {
+              "cmd": "L",
+              "x": 684.000,
+              "y": 118.500
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "nodeBorder"
+            },
+            "dash": [
+              5.000,
+              5.000
+            ],
+            "width": 2.000
+          }
+        },
+        {
+          "centerX": 684.000,
+          "centerY": 98.500,
+          "fill": {
+            "token": "borderColorArray[3]"
+          },
+          "op": "ellipse",
+          "radiusX": 4.000,
+          "radiusY": 4.000,
+          "stroke": {
+            "color": {
+              "token": "background"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "timelineFill[3]"
+          },
+          "height": 37.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[3]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 176.000,
+          "x": 596.000,
+          "y": 41.500
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 36.960,
+            "x": 665.520,
+            "y": 51.250
+          },
+          "color": {
+            "token": "nodeBorder"
+          },
+          "lines": [
+            {
+              "baseline": 62.450,
+              "end": 4,
+              "start": 0,
+              "width": 36.960,
+              "x": 665.520
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "2006",
+          "weight": 600
+        }
+      ]
+    },
+    {
+      "element": "event:3.0",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "timelineEventFill[3]"
+          },
+          "height": 34.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "timelineEventStroke[3]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 176.000,
+          "x": 596.000,
+          "y": 118.500
+        },
+        {
+          "box": {
+            "height": 15.000,
+            "width": 55.440,
+            "x": 656.280,
+            "y": 128.000
+          },
+          "color": {
+            "token": "nodeBorder"
+          },
+          "lines": [
+            {
+              "baseline": 137.600,
+              "end": 7,
+              "start": 0,
+              "width": 55.440,
+              "x": 656.280
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "Twitter",
+          "weight": 600
+        }
+      ]
+    }
+  ],
+  "palettes": {
+    "dark": {
+      "background": "#333333ff",
+      "bkgColorArray[0]": "#1e1a2eff",
+      "bkgColorArray[10]": "#1e1a2eff",
+      "bkgColorArray[11]": "#1e1a2eff",
+      "bkgColorArray[1]": "#1e1a2eff",
+      "bkgColorArray[2]": "#1e1a2eff",
+      "bkgColorArray[3]": "#1e1a2eff",
+      "bkgColorArray[4]": "#1e1a2eff",
+      "bkgColorArray[5]": "#1e1a2eff",
+      "bkgColorArray[6]": "#1e1a2eff",
+      "bkgColorArray[7]": "#1e1a2eff",
+      "bkgColorArray[8]": "#1e1a2eff",
+      "bkgColorArray[9]": "#1e1a2eff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#1e1a2eff",
+      "edgeLabelBackground": "#474949ff",
+      "erEdgeLabelBackground": "#16141fff",
+      "lineColor": "#ccccccff",
+      "mainBkg": "#111113ff",
+      "nodeBorder": "#ffffffff",
+      "nodeTextColor": "#e0dfdfff",
+      "shadowColor": "#0000003d",
+      "timelineEventFill[0]": "#141417ff",
+      "timelineEventFill[10]": "#141417ff",
+      "timelineEventFill[11]": "#141417ff",
+      "timelineEventFill[1]": "#141417ff",
+      "timelineEventFill[2]": "#141417ff",
+      "timelineEventFill[3]": "#141417ff",
+      "timelineEventFill[4]": "#141417ff",
+      "timelineEventFill[5]": "#141417ff",
+      "timelineEventFill[6]": "#141417ff",
+      "timelineEventFill[7]": "#141417ff",
+      "timelineEventFill[8]": "#141417ff",
+      "timelineEventFill[9]": "#141417ff",
+      "timelineEventStroke[0]": "#ff91ffff",
+      "timelineEventStroke[10]": "#43e3ffff",
+      "timelineEventStroke[11]": "#ff88a0ff",
+      "timelineEventStroke[1]": "#36fee5ff",
+      "timelineEventStroke[2]": "#ffaf48ff",
+      "timelineEventStroke[3]": "#29fdffff",
+      "timelineEventStroke[4]": "#59ff9aff",
+      "timelineEventStroke[5]": "#c8a7ffff",
+      "timelineEventStroke[6]": "#ff8888ff",
+      "timelineEventStroke[7]": "#fff519ff",
+      "timelineEventStroke[8]": "#9ba8ffff",
+      "timelineEventStroke[9]": "#c4ff40ff",
+      "timelineFill[0]": "#111113ff",
+      "timelineFill[10]": "#111113ff",
+      "timelineFill[11]": "#111113ff",
+      "timelineFill[1]": "#111113ff",
+      "timelineFill[2]": "#111113ff",
+      "timelineFill[3]": "#111113ff",
+      "timelineFill[4]": "#111113ff",
+      "timelineFill[5]": "#111113ff",
+      "timelineFill[6]": "#111113ff",
+      "timelineFill[7]": "#111113ff",
+      "timelineFill[8]": "#111113ff",
+      "timelineFill[9]": "#111113ff",
+      "titleColor": "#dfe0e0ff"
+    },
+    "light": {
+      "background": "#ffffffff",
+      "bkgColorArray[0]": "#fdf4ffff",
+      "bkgColorArray[10]": "#f0f9ffff",
+      "bkgColorArray[11]": "#fff1f2ff",
+      "bkgColorArray[1]": "#f0fdfaff",
+      "bkgColorArray[2]": "#fff7edff",
+      "bkgColorArray[3]": "#ecfeffff",
+      "bkgColorArray[4]": "#f0fdf4ff",
+      "bkgColorArray[5]": "#f5f3ffff",
+      "bkgColorArray[6]": "#fef2f2ff",
+      "bkgColorArray[7]": "#fefce8ff",
+      "bkgColorArray[8]": "#eef2ffff",
+      "bkgColorArray[9]": "#f7fee7ff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#f9f9fbff",
+      "edgeLabelBackground": "#ccccccff",
+      "erEdgeLabelBackground": "#ffffffff",
+      "lineColor": "#000000ff",
+      "mainBkg": "#ffffffff",
+      "nodeBorder": "#28253dff",
+      "nodeTextColor": "#28253dff",
+      "shadowColor": "#0000000f",
+      "timelineEventFill[0]": "#ff91ffff",
+      "timelineEventFill[10]": "#43e3ffff",
+      "timelineEventFill[11]": "#ff88a0ff",
+      "timelineEventFill[1]": "#36fee5ff",
+      "timelineEventFill[2]": "#ffaf48ff",
+      "timelineEventFill[3]": "#29fdffff",
+      "timelineEventFill[4]": "#59ff9aff",
+      "timelineEventFill[5]": "#c8a7ffff",
+      "timelineEventFill[6]": "#ff8888ff",
+      "timelineEventFill[7]": "#fff519ff",
+      "timelineEventFill[8]": "#9ba8ffff",
+      "timelineEventFill[9]": "#c4ff40ff",
+      "timelineEventStroke[0]": "#ff91ffff",
+      "timelineEventStroke[10]": "#43e3ffff",
+      "timelineEventStroke[11]": "#ff88a0ff",
+      "timelineEventStroke[1]": "#36fee5ff",
+      "timelineEventStroke[2]": "#ffaf48ff",
+      "timelineEventStroke[3]": "#29fdffff",
+      "timelineEventStroke[4]": "#59ff9aff",
+      "timelineEventStroke[5]": "#c8a7ffff",
+      "timelineEventStroke[6]": "#ff8888ff",
+      "timelineEventStroke[7]": "#fff519ff",
+      "timelineEventStroke[8]": "#9ba8ffff",
+      "timelineEventStroke[9]": "#c4ff40ff",
+      "timelineFill[0]": "#e879f9ff",
+      "timelineFill[10]": "#38bdf8ff",
+      "timelineFill[11]": "#fb7185ff",
+      "timelineFill[1]": "#2dd4bfff",
+      "timelineFill[2]": "#fb923cff",
+      "timelineFill[3]": "#22d3eeff",
+      "timelineFill[4]": "#4ade80ff",
+      "timelineFill[5]": "#a78bfaff",
+      "timelineFill[6]": "#f87171ff",
+      "timelineFill[7]": "#facc15ff",
+      "timelineFill[8]": "#818cf8ff",
+      "timelineFill[9]": "#a3e635ff",
+      "titleColor": "#000000ff"
+    }
+  },
+  "report": {
+    "adaptations": [],
+    "measurerFallback": false
+  },
+  "width": 800.000
+}

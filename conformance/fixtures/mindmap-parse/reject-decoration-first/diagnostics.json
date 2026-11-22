@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1502",
+      "message": "An icon needs a node before it",
+      "range": {
+        "end": 22,
+        "endColumn": 15,
+        "endLine": 2,
+        "start": 15,
+        "startColumn": 8,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1502",
+      "message": "An icon needs a node before it",
+      "range": {
+        "end": 22,
+        "endColumn": 15,
+        "endLine": 2,
+        "start": 15,
+        "startColumn": 8,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

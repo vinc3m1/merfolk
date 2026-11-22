@@ -1,0 +1,101 @@
+[
+  {
+    "cut": 0,
+    "diagnostics": [],
+    "direction": null,
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [],
+    "isFinal": false,
+    "statements": 0,
+    "step": "render"
+  },
+  {
+    "cut": 15,
+    "diagnostics": [],
+    "direction": null,
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "node:root"
+    ],
+    "isFinal": false,
+    "statements": 2,
+    "step": "render"
+  },
+  {
+    "cut": 21,
+    "diagnostics": [],
+    "direction": null,
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "node:root",
+      "node:A",
+      "edge:root->A"
+    ],
+    "isFinal": false,
+    "statements": 3,
+    "step": "render"
+  },
+  {
+    "cut": 30,
+    "diagnostics": [],
+    "direction": null,
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "node:root",
+      "node:A",
+      "node:A1",
+      "edge:root->A",
+      "edge:A->A1"
+    ],
+    "isFinal": false,
+    "statements": 4,
+    "step": "render"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "cut": 49,
+    "diagnostics": [],
+    "direction": null,
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "node:root",
+      "node:A",
+      "node:A1",
+      "node:B",
+      "edge:root->A",
+      "edge:A->A1",
+      "edge:root->B"
+    ],
+    "isFinal": false,
+    "statements": 5,
+    "step": "render"
+  },
+  {
+    "cut": 55,
+    "diagnostics": [],
+    "direction": null,
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "node:root",
+      "node:A",
+      "node:A1",
+      "node:B",
+      "node:C",
+      "edge:root->A",
+      "edge:A->A1",
+      "edge:root->B",
+      "edge:root->C"
+    ],
+    "isFinal": true,
+    "statements": 6,
+    "step": "render"
+  }
+]

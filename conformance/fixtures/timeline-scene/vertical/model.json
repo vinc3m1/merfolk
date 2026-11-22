@@ -1,0 +1,262 @@
+{
+  "model": {
+    "direction": "TB",
+    "periods": [
+      {
+        "elementId": "period:0",
+        "events": [
+          {
+            "elementId": "event:0.0",
+            "range": {
+              "end": 74,
+              "endColumn": 27,
+              "endLine": 4,
+              "start": 60,
+              "startColumn": 13,
+              "startLine": 4
+            },
+            "text": "Private beta"
+          }
+        ],
+        "range": {
+          "end": 60,
+          "endColumn": 13,
+          "endLine": 4,
+          "start": 54,
+          "startColumn": 7,
+          "startLine": 4
+        },
+        "section": 0,
+        "text": "March "
+      },
+      {
+        "elementId": "period:1",
+        "events": [
+          {
+            "elementId": "event:1.0",
+            "range": {
+              "end": 100,
+              "endColumn": 26,
+              "endLine": 5,
+              "start": 86,
+              "startColumn": 12,
+              "startLine": 5
+            },
+            "text": "Public beta "
+          },
+          {
+            "elementId": "event:1.1",
+            "range": {
+              "end": 116,
+              "endColumn": 42,
+              "endLine": 5,
+              "start": 100,
+              "startColumn": 26,
+              "startLine": 5
+            },
+            "text": "Feedback round"
+          }
+        ],
+        "range": {
+          "end": 86,
+          "endColumn": 12,
+          "endLine": 5,
+          "start": 81,
+          "startColumn": 7,
+          "startLine": 5
+        },
+        "section": 0,
+        "text": "June "
+      },
+      {
+        "elementId": "period:2",
+        "events": [
+          {
+            "elementId": "event:2.0",
+            "range": {
+              "end": 157,
+              "endColumn": 22,
+              "endLine": 7,
+              "start": 152,
+              "startColumn": 17,
+              "startLine": 7
+            },
+            "text": "1.0"
+          }
+        ],
+        "range": {
+          "end": 152,
+          "endColumn": 17,
+          "endLine": 7,
+          "start": 142,
+          "startColumn": 7,
+          "startLine": 7
+        },
+        "section": 1,
+        "text": "September "
+      }
+    ],
+    "sections": [
+      {
+        "elementId": "section:0",
+        "name": "Beta",
+        "range": {
+          "end": 47,
+          "endColumn": 17,
+          "endLine": 3,
+          "start": 35,
+          "startColumn": 5,
+          "startLine": 3
+        }
+      },
+      {
+        "elementId": "section:1",
+        "name": "Launch",
+        "range": {
+          "end": 135,
+          "endColumn": 19,
+          "endLine": 6,
+          "start": 121,
+          "startColumn": 5,
+          "startLine": 6
+        }
+      }
+    ],
+    "title": "Releases",
+    "type": "timeline"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 12,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 31,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 16,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 48,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 35,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 60,
+        "endColumn": 13,
+        "endLine": 4,
+        "start": 54,
+        "startColumn": 7,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 75,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 60,
+        "startColumn": 13,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 86,
+        "endColumn": 12,
+        "endLine": 5,
+        "start": 81,
+        "startColumn": 7,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 100,
+        "endColumn": 26,
+        "endLine": 5,
+        "start": 86,
+        "startColumn": 12,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 117,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 100,
+        "startColumn": 26,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 136,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 121,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 152,
+        "endColumn": 17,
+        "endLine": 7,
+        "start": 142,
+        "startColumn": 7,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 158,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 152,
+        "startColumn": 17,
+        "startLine": 7
+      }
+    }
+  ]
+}

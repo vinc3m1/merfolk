@@ -1,0 +1,198 @@
+{
+  "model": {
+    "direction": "LR",
+    "periods": [
+      {
+        "elementId": "period:0",
+        "events": [
+          {
+            "elementId": "event:0.0",
+            "range": {
+              "end": 23,
+              "endColumn": 8,
+              "endLine": 3,
+              "start": 20,
+              "startColumn": 5,
+              "startLine": 3
+            },
+            "text": "a"
+          },
+          {
+            "elementId": "event:0.1",
+            "range": {
+              "end": 31,
+              "endColumn": 8,
+              "endLine": 4,
+              "start": 28,
+              "startColumn": 5,
+              "startLine": 4
+            },
+            "text": "b"
+          },
+          {
+            "elementId": "event:0.2",
+            "range": {
+              "end": 55,
+              "endColumn": 8,
+              "endLine": 6,
+              "start": 52,
+              "startColumn": 5,
+              "startLine": 6
+            },
+            "text": "c"
+          }
+        ],
+        "range": {
+          "end": 15,
+          "endColumn": 7,
+          "endLine": 2,
+          "start": 11,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "section": null,
+        "text": "2020"
+      },
+      {
+        "elementId": "period:1",
+        "events": [
+          {
+            "elementId": "event:1.0",
+            "range": {
+              "end": 66,
+              "endColumn": 11,
+              "endLine": 7,
+              "start": 63,
+              "startColumn": 8,
+              "startLine": 7
+            },
+            "text": "d"
+          }
+        ],
+        "range": {
+          "end": 63,
+          "endColumn": 8,
+          "endLine": 7,
+          "start": 58,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "section": 0,
+        "text": "2021 "
+      }
+    ],
+    "sections": [
+      {
+        "elementId": "section:0",
+        "name": "Later",
+        "range": {
+          "end": 47,
+          "endColumn": 16,
+          "endLine": 5,
+          "start": 34,
+          "startColumn": 3,
+          "startLine": 5
+        }
+      }
+    ],
+    "type": "timeline"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 11,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 24,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 20,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 32,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 28,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 48,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 34,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 56,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 52,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 63,
+        "endColumn": 8,
+        "endLine": 7,
+        "start": 58,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 67,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 63,
+        "startColumn": 8,
+        "startLine": 7
+      }
+    }
+  ]
+}

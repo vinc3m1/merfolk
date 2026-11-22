@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "'timeline' only belongs on the first line",
+      "range": {
+        "end": 30,
+        "endColumn": 11,
+        "endLine": 3,
+        "start": 22,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "'timeline' only belongs on the first line",
+      "range": {
+        "end": 30,
+        "endColumn": 11,
+        "endLine": 3,
+        "start": 22,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

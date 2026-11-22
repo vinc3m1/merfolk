@@ -1,0 +1,128 @@
+{
+  "model": {
+    "nodes": [
+      {
+        "elementId": "node:root",
+        "id": "root",
+        "index": 0,
+        "label": "**Plan** _now_",
+        "level": 0,
+        "parent": null,
+        "range": {
+          "end": 34,
+          "endColumn": 27,
+          "endLine": 2,
+          "start": 10,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "section": null,
+        "shape": "rect",
+        "spans": [
+          {
+            "end": 4,
+            "italic": false,
+            "role": "body",
+            "start": 0,
+            "weight": 700
+          },
+          {
+            "end": 8,
+            "italic": true,
+            "role": "body",
+            "start": 5,
+            "weight": 400
+          }
+        ],
+        "text": "Plan now"
+      },
+      {
+        "elementId": "node:a",
+        "id": "a",
+        "index": 1,
+        "label": "one\ntwo",
+        "level": 2,
+        "parent": 0,
+        "range": {
+          "end": 53,
+          "endColumn": 7,
+          "endLine": 4,
+          "start": 39,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "section": 0,
+        "shape": "rect"
+      },
+      {
+        "elementId": "node:b",
+        "id": "b",
+        "index": 2,
+        "label": "A rather long label that wraps at the node width of two hundred points",
+        "level": 2,
+        "parent": 0,
+        "range": {
+          "end": 131,
+          "endColumn": 78,
+          "endLine": 5,
+          "start": 58,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "section": 1,
+        "shape": "rounded-rect"
+      }
+    ],
+    "type": "mindmap"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 8,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 35,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 8,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 54,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 35,
+        "startColumn": 1,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 132,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 54,
+        "startColumn": 1,
+        "startLine": 5
+      }
+    }
+  ]
+}

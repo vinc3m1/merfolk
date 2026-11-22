@@ -1,0 +1,1375 @@
+{
+  "accessibility": {
+    "description": null,
+    "title": "England's History Timeline"
+  },
+  "elements": [
+    {
+      "accessibilityLabel": "7600 BC",
+      "accessibilityOrder": 1,
+      "bounds": {
+        "height": 37.000,
+        "width": 176.000,
+        "x": 8.000,
+        "y": 86.500
+      },
+      "hitShape": {
+        "box": {
+          "height": 37.000,
+          "width": 176.000,
+          "x": 8.000,
+          "y": 86.500
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "period:0",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:0",
+      "sourceRange": {
+        "end": 82,
+        "endColumn": 15,
+        "endLine": 4,
+        "start": 74,
+        "startColumn": 7,
+        "startLine": 4
+      }
+    },
+    {
+      "accessibilityLabel": "Britain's oldest known house was built in Orkney, Scotland",
+      "accessibilityOrder": 2,
+      "bounds": {
+        "height": 76.000,
+        "width": 176.000,
+        "x": 8.000,
+        "y": 163.500
+      },
+      "hitShape": {
+        "box": {
+          "height": 76.000,
+          "width": 176.000,
+          "x": 8.000,
+          "y": 163.500
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "event:0.0",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:0",
+      "sourceRange": {
+        "end": 142,
+        "endColumn": 75,
+        "endLine": 4,
+        "start": 82,
+        "startColumn": 15,
+        "startLine": 4
+      }
+    },
+    {
+      "accessibilityLabel": "6000 BC",
+      "accessibilityOrder": 3,
+      "bounds": {
+        "height": 37.000,
+        "width": 176.000,
+        "x": 204.000,
+        "y": 86.500
+      },
+      "hitShape": {
+        "box": {
+          "height": 37.000,
+          "width": 176.000,
+          "x": 204.000,
+          "y": 86.500
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "period:1",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:0",
+      "sourceRange": {
+        "end": 157,
+        "endColumn": 15,
+        "endLine": 5,
+        "start": 149,
+        "startColumn": 7,
+        "startLine": 5
+      }
+    },
+    {
+      "accessibilityLabel": "Sea levels rise and Britain becomes an island.",
+      "accessibilityOrder": 4,
+      "bounds": {
+        "height": 61.000,
+        "width": 176.000,
+        "x": 204.000,
+        "y": 163.500
+      },
+      "hitShape": {
+        "box": {
+          "height": 61.000,
+          "width": 176.000,
+          "x": 204.000,
+          "y": 163.500
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "event:1.0",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:0",
+      "sourceRange": {
+        "end": 205,
+        "endColumn": 63,
+        "endLine": 5,
+        "start": 157,
+        "startColumn": 15,
+        "startLine": 5
+      }
+    },
+    {
+      "accessibilityLabel": "2300 BC",
+      "accessibilityOrder": 6,
+      "bounds": {
+        "height": 37.000,
+        "width": 176.000,
+        "x": 400.000,
+        "y": 86.500
+      },
+      "hitShape": {
+        "box": {
+          "height": 37.000,
+          "width": 176.000,
+          "x": 400.000,
+          "y": 86.500
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "period:2",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:1",
+      "sourceRange": {
+        "end": 243,
+        "endColumn": 15,
+        "endLine": 7,
+        "start": 235,
+        "startColumn": 7,
+        "startLine": 7
+      }
+    },
+    {
+      "accessibilityLabel": "People arrive from Europe and settle in Britain.",
+      "accessibilityOrder": 7,
+      "bounds": {
+        "height": 61.000,
+        "width": 176.000,
+        "x": 400.000,
+        "y": 163.500
+      },
+      "hitShape": {
+        "box": {
+          "height": 61.000,
+          "width": 176.000,
+          "x": 400.000,
+          "y": 163.500
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "event:2.0",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:1",
+      "sourceRange": {
+        "end": 293,
+        "endColumn": 65,
+        "endLine": 7,
+        "start": 243,
+        "startColumn": 15,
+        "startLine": 7
+      }
+    },
+    {
+      "accessibilityLabel": "They bring farming and metalworking.",
+      "accessibilityOrder": 8,
+      "bounds": {
+        "height": 46.000,
+        "width": 176.000,
+        "x": 400.000,
+        "y": 232.500
+      },
+      "hitShape": {
+        "box": {
+          "height": 46.000,
+          "width": 176.000,
+          "x": 400.000,
+          "y": 232.500
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "event:2.1",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:1",
+      "sourceRange": {
+        "end": 346,
+        "endColumn": 53,
+        "endLine": 8,
+        "start": 308,
+        "startColumn": 15,
+        "startLine": 8
+      }
+    },
+    {
+      "accessibilityLabel": "2200 BC",
+      "accessibilityOrder": 9,
+      "bounds": {
+        "height": 37.000,
+        "width": 176.000,
+        "x": 596.000,
+        "y": 86.500
+      },
+      "hitShape": {
+        "box": {
+          "height": 37.000,
+          "width": 176.000,
+          "x": 596.000,
+          "y": 86.500
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "period:3",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:1",
+      "sourceRange": {
+        "end": 361,
+        "endColumn": 15,
+        "endLine": 9,
+        "start": 353,
+        "startColumn": 7,
+        "startLine": 9
+      }
+    },
+    {
+      "accessibilityLabel": "The last major building works are completed at Stonehenge.",
+      "accessibilityOrder": 10,
+      "bounds": {
+        "height": 76.000,
+        "width": 176.000,
+        "x": 596.000,
+        "y": 163.500
+      },
+      "hitShape": {
+        "box": {
+          "height": 76.000,
+          "width": 176.000,
+          "x": 596.000,
+          "y": 163.500
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "event:3.0",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": "section:1",
+      "sourceRange": {
+        "end": 421,
+        "endColumn": 75,
+        "endLine": 9,
+        "start": 361,
+        "startColumn": 15,
+        "startLine": 9
+      }
+    },
+    {
+      "accessibilityLabel": "Stone Age",
+      "accessibilityOrder": 0,
+      "bounds": {
+        "height": 37.000,
+        "width": 372.000,
+        "x": 8.000,
+        "y": 41.500
+      },
+      "hitShape": {
+        "box": {
+          "height": 37.000,
+          "width": 372.000,
+          "x": 8.000,
+          "y": 41.500
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "section:0",
+      "kind": "cluster",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 67,
+        "endColumn": 22,
+        "endLine": 3,
+        "start": 50,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "accessibilityLabel": "Bronze Age",
+      "accessibilityOrder": 5,
+      "bounds": {
+        "height": 37.000,
+        "width": 372.000,
+        "x": 400.000,
+        "y": 41.500
+      },
+      "hitShape": {
+        "box": {
+          "height": 37.000,
+          "width": 372.000,
+          "x": 400.000,
+          "y": 41.500
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "section:1",
+      "kind": "cluster",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 228,
+        "endColumn": 23,
+        "endLine": 6,
+        "start": 210,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    }
+  ],
+  "height": 287.000,
+  "ops": [
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 8.000,
+          "y": 143.500
+        },
+        {
+          "cmd": "L",
+          "x": 785.000,
+          "y": 143.500
+        }
+      ],
+      "fill": null,
+      "op": "path",
+      "stroke": {
+        "color": {
+          "token": "nodeBorder"
+        },
+        "dash": [],
+        "width": 2.000
+      }
+    },
+    {
+      "commands": [
+        {
+          "cmd": "M",
+          "x": 792.000,
+          "y": 143.500
+        },
+        {
+          "cmd": "L",
+          "x": 784.000,
+          "y": 146.860
+        },
+        {
+          "cmd": "L",
+          "x": 784.000,
+          "y": 140.140
+        },
+        {
+          "cmd": "Z"
+        }
+      ],
+      "fill": {
+        "token": "nodeBorder"
+      },
+      "op": "path",
+      "stroke": null
+    },
+    {
+      "box": {
+        "height": 17.500,
+        "width": 231.000,
+        "x": 284.500,
+        "y": 8.000
+      },
+      "color": {
+        "token": "titleColor"
+      },
+      "lines": [
+        {
+          "baseline": 19.200,
+          "end": 26,
+          "start": 0,
+          "width": 231.000,
+          "x": 284.500
+        }
+      ],
+      "op": "text",
+      "size": 14.000,
+      "text": "England's History Timeline",
+      "weight": 700
+    },
+    {
+      "element": "section:0",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "timelineFill[0]"
+          },
+          "height": 37.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[0]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 372.000,
+          "x": 8.000,
+          "y": 41.500
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 78.540,
+            "x": 154.730,
+            "y": 51.250
+          },
+          "color": {
+            "token": "nodeBorder"
+          },
+          "lines": [
+            {
+              "baseline": 62.450,
+              "end": 9,
+              "start": 0,
+              "width": 78.540,
+              "x": 154.730
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Stone Age",
+          "weight": 600
+        }
+      ]
+    },
+    {
+      "element": "period:0",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 96.000,
+              "y": 123.500
+            },
+            {
+              "cmd": "L",
+              "x": 96.000,
+              "y": 163.500
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "nodeBorder"
+            },
+            "dash": [
+              5.000,
+              5.000
+            ],
+            "width": 2.000
+          }
+        },
+        {
+          "centerX": 96.000,
+          "centerY": 143.500,
+          "fill": {
+            "token": "borderColorArray[0]"
+          },
+          "op": "ellipse",
+          "radiusX": 4.000,
+          "radiusY": 4.000,
+          "stroke": {
+            "color": {
+              "token": "background"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "timelineFill[0]"
+          },
+          "height": 37.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[0]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 176.000,
+          "x": 8.000,
+          "y": 86.500
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 60.060,
+            "x": 65.970,
+            "y": 96.250
+          },
+          "color": {
+            "token": "nodeBorder"
+          },
+          "lines": [
+            {
+              "baseline": 107.450,
+              "end": 7,
+              "start": 0,
+              "width": 60.060,
+              "x": 65.970
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "7600 BC",
+          "weight": 600
+        }
+      ]
+    },
+    {
+      "element": "event:0.0",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "timelineEventFill[0]"
+          },
+          "height": 76.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "timelineEventStroke[0]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 176.000,
+          "x": 8.000,
+          "y": 163.500
+        },
+        {
+          "box": {
+            "height": 60.000,
+            "width": 122.760,
+            "x": 34.620,
+            "y": 171.500
+          },
+          "color": {
+            "token": "nodeBorder"
+          },
+          "lines": [
+            {
+              "baseline": 181.100,
+              "end": 17,
+              "start": 0,
+              "width": 122.760,
+              "x": 34.620
+            },
+            {
+              "baseline": 196.100,
+              "end": 33,
+              "start": 17,
+              "width": 110.880,
+              "x": 40.560
+            },
+            {
+              "baseline": 211.100,
+              "end": 50,
+              "start": 33,
+              "width": 118.800,
+              "x": 36.600
+            },
+            {
+              "baseline": 226.100,
+              "end": 58,
+              "start": 50,
+              "width": 63.360,
+              "x": 64.320
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "Britain's oldest known house was built in Orkney, Scotland",
+          "weight": 600
+        }
+      ]
+    },
+    {
+      "element": "period:1",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 292.000,
+              "y": 123.500
+            },
+            {
+              "cmd": "L",
+              "x": 292.000,
+              "y": 163.500
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "nodeBorder"
+            },
+            "dash": [
+              5.000,
+              5.000
+            ],
+            "width": 2.000
+          }
+        },
+        {
+          "centerX": 292.000,
+          "centerY": 143.500,
+          "fill": {
+            "token": "borderColorArray[0]"
+          },
+          "op": "ellipse",
+          "radiusX": 4.000,
+          "radiusY": 4.000,
+          "stroke": {
+            "color": {
+              "token": "background"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "timelineFill[0]"
+          },
+          "height": 37.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[0]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 176.000,
+          "x": 204.000,
+          "y": 86.500
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 60.060,
+            "x": 261.970,
+            "y": 96.250
+          },
+          "color": {
+            "token": "nodeBorder"
+          },
+          "lines": [
+            {
+              "baseline": 107.450,
+              "end": 7,
+              "start": 0,
+              "width": 60.060,
+              "x": 261.970
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "6000 BC",
+          "weight": 600
+        }
+      ]
+    },
+    {
+      "element": "event:1.0",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "timelineEventFill[0]"
+          },
+          "height": 61.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "timelineEventStroke[0]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 176.000,
+          "x": 204.000,
+          "y": 163.500
+        },
+        {
+          "box": {
+            "height": 45.000,
+            "width": 138.600,
+            "x": 222.700,
+            "y": 171.500
+          },
+          "color": {
+            "token": "nodeBorder"
+          },
+          "lines": [
+            {
+              "baseline": 181.100,
+              "end": 20,
+              "start": 0,
+              "width": 138.600,
+              "x": 222.700
+            },
+            {
+              "baseline": 196.100,
+              "end": 39,
+              "start": 20,
+              "width": 134.640,
+              "x": 224.680
+            },
+            {
+              "baseline": 211.100,
+              "end": 46,
+              "start": 39,
+              "width": 55.440,
+              "x": 264.280
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "Sea levels rise and Britain becomes an island.",
+          "weight": 600
+        }
+      ]
+    },
+    {
+      "element": "section:1",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "timelineFill[1]"
+          },
+          "height": 37.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[1]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 372.000,
+          "x": 400.000,
+          "y": 41.500
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 87.780,
+            "x": 542.110,
+            "y": 51.250
+          },
+          "color": {
+            "token": "nodeBorder"
+          },
+          "lines": [
+            {
+              "baseline": 62.450,
+              "end": 10,
+              "start": 0,
+              "width": 87.780,
+              "x": 542.110
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Bronze Age",
+          "weight": 600
+        }
+      ]
+    },
+    {
+      "element": "period:2",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 488.000,
+              "y": 123.500
+            },
+            {
+              "cmd": "L",
+              "x": 488.000,
+              "y": 163.500
+            },
+            {
+              "cmd": "M",
+              "x": 488.000,
+              "y": 224.500
+            },
+            {
+              "cmd": "L",
+              "x": 488.000,
+              "y": 232.500
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "nodeBorder"
+            },
+            "dash": [
+              5.000,
+              5.000
+            ],
+            "width": 2.000
+          }
+        },
+        {
+          "centerX": 488.000,
+          "centerY": 143.500,
+          "fill": {
+            "token": "borderColorArray[1]"
+          },
+          "op": "ellipse",
+          "radiusX": 4.000,
+          "radiusY": 4.000,
+          "stroke": {
+            "color": {
+              "token": "background"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "timelineFill[1]"
+          },
+          "height": 37.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[1]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 176.000,
+          "x": 400.000,
+          "y": 86.500
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 60.060,
+            "x": 457.970,
+            "y": 96.250
+          },
+          "color": {
+            "token": "nodeBorder"
+          },
+          "lines": [
+            {
+              "baseline": 107.450,
+              "end": 7,
+              "start": 0,
+              "width": 60.060,
+              "x": 457.970
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "2300 BC",
+          "weight": 600
+        }
+      ]
+    },
+    {
+      "element": "event:2.0",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "timelineEventFill[1]"
+          },
+          "height": 61.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "timelineEventStroke[1]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 176.000,
+          "x": 400.000,
+          "y": 163.500
+        },
+        {
+          "box": {
+            "height": 45.000,
+            "width": 146.520,
+            "x": 414.740,
+            "y": 171.500
+          },
+          "color": {
+            "token": "nodeBorder"
+          },
+          "lines": [
+            {
+              "baseline": 181.100,
+              "end": 19,
+              "start": 0,
+              "width": 134.640,
+              "x": 420.680
+            },
+            {
+              "baseline": 196.100,
+              "end": 40,
+              "start": 19,
+              "width": 146.520,
+              "x": 414.740
+            },
+            {
+              "baseline": 211.100,
+              "end": 48,
+              "start": 40,
+              "width": 63.360,
+              "x": 456.320
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "People arrive from Europe and settle in Britain.",
+          "weight": 600
+        }
+      ]
+    },
+    {
+      "element": "event:2.1",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "timelineEventFill[1]"
+          },
+          "height": 46.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "timelineEventStroke[1]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 176.000,
+          "x": 400.000,
+          "y": 232.500
+        },
+        {
+          "box": {
+            "height": 30.000,
+            "width": 134.640,
+            "x": 420.680,
+            "y": 240.500
+          },
+          "color": {
+            "token": "nodeBorder"
+          },
+          "lines": [
+            {
+              "baseline": 250.100,
+              "end": 19,
+              "start": 0,
+              "width": 134.640,
+              "x": 420.680
+            },
+            {
+              "baseline": 265.100,
+              "end": 36,
+              "start": 19,
+              "width": 130.680,
+              "x": 422.660
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "They bring farming and metalworking.",
+          "weight": 600
+        }
+      ]
+    },
+    {
+      "element": "period:3",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 684.000,
+              "y": 123.500
+            },
+            {
+              "cmd": "L",
+              "x": 684.000,
+              "y": 163.500
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "nodeBorder"
+            },
+            "dash": [
+              5.000,
+              5.000
+            ],
+            "width": 2.000
+          }
+        },
+        {
+          "centerX": 684.000,
+          "centerY": 143.500,
+          "fill": {
+            "token": "borderColorArray[1]"
+          },
+          "op": "ellipse",
+          "radiusX": 4.000,
+          "radiusY": 4.000,
+          "stroke": {
+            "color": {
+              "token": "background"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "timelineFill[1]"
+          },
+          "height": 37.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[1]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 176.000,
+          "x": 596.000,
+          "y": 86.500
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 60.060,
+            "x": 653.970,
+            "y": 96.250
+          },
+          "color": {
+            "token": "nodeBorder"
+          },
+          "lines": [
+            {
+              "baseline": 107.450,
+              "end": 7,
+              "start": 0,
+              "width": 60.060,
+              "x": 653.970
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "2200 BC",
+          "weight": 600
+        }
+      ]
+    },
+    {
+      "element": "event:3.0",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "timelineEventFill[1]"
+          },
+          "height": 76.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "timelineEventStroke[1]"
+            },
+            "dash": [],
+            "width": 2.000
+          },
+          "width": 176.000,
+          "x": 596.000,
+          "y": 163.500
+        },
+        {
+          "box": {
+            "height": 60.000,
+            "width": 134.640,
+            "x": 616.680,
+            "y": 171.500
+          },
+          "color": {
+            "token": "nodeBorder"
+          },
+          "lines": [
+            {
+              "baseline": 181.100,
+              "end": 15,
+              "start": 0,
+              "width": 102.960,
+              "x": 632.520
+            },
+            {
+              "baseline": 196.100,
+              "end": 34,
+              "start": 15,
+              "width": 134.640,
+              "x": 616.680
+            },
+            {
+              "baseline": 211.100,
+              "end": 47,
+              "start": 34,
+              "width": 91.080,
+              "x": 638.460
+            },
+            {
+              "baseline": 226.100,
+              "end": 58,
+              "start": 47,
+              "width": 87.120,
+              "x": 640.440
+            }
+          ],
+          "op": "text",
+          "size": 12.000,
+          "text": "The last major building works are completed at Stonehenge.",
+          "weight": 600
+        }
+      ]
+    }
+  ],
+  "palettes": {
+    "dark": {
+      "background": "#333333ff",
+      "bkgColorArray[0]": "#1e1a2eff",
+      "bkgColorArray[10]": "#1e1a2eff",
+      "bkgColorArray[11]": "#1e1a2eff",
+      "bkgColorArray[1]": "#1e1a2eff",
+      "bkgColorArray[2]": "#1e1a2eff",
+      "bkgColorArray[3]": "#1e1a2eff",
+      "bkgColorArray[4]": "#1e1a2eff",
+      "bkgColorArray[5]": "#1e1a2eff",
+      "bkgColorArray[6]": "#1e1a2eff",
+      "bkgColorArray[7]": "#1e1a2eff",
+      "bkgColorArray[8]": "#1e1a2eff",
+      "bkgColorArray[9]": "#1e1a2eff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#1e1a2eff",
+      "edgeLabelBackground": "#474949ff",
+      "erEdgeLabelBackground": "#16141fff",
+      "lineColor": "#ccccccff",
+      "mainBkg": "#111113ff",
+      "nodeBorder": "#ffffffff",
+      "nodeTextColor": "#e0dfdfff",
+      "shadowColor": "#0000003d",
+      "timelineEventFill[0]": "#141417ff",
+      "timelineEventFill[10]": "#141417ff",
+      "timelineEventFill[11]": "#141417ff",
+      "timelineEventFill[1]": "#141417ff",
+      "timelineEventFill[2]": "#141417ff",
+      "timelineEventFill[3]": "#141417ff",
+      "timelineEventFill[4]": "#141417ff",
+      "timelineEventFill[5]": "#141417ff",
+      "timelineEventFill[6]": "#141417ff",
+      "timelineEventFill[7]": "#141417ff",
+      "timelineEventFill[8]": "#141417ff",
+      "timelineEventFill[9]": "#141417ff",
+      "timelineEventStroke[0]": "#ff91ffff",
+      "timelineEventStroke[10]": "#43e3ffff",
+      "timelineEventStroke[11]": "#ff88a0ff",
+      "timelineEventStroke[1]": "#36fee5ff",
+      "timelineEventStroke[2]": "#ffaf48ff",
+      "timelineEventStroke[3]": "#29fdffff",
+      "timelineEventStroke[4]": "#59ff9aff",
+      "timelineEventStroke[5]": "#c8a7ffff",
+      "timelineEventStroke[6]": "#ff8888ff",
+      "timelineEventStroke[7]": "#fff519ff",
+      "timelineEventStroke[8]": "#9ba8ffff",
+      "timelineEventStroke[9]": "#c4ff40ff",
+      "timelineFill[0]": "#111113ff",
+      "timelineFill[10]": "#111113ff",
+      "timelineFill[11]": "#111113ff",
+      "timelineFill[1]": "#111113ff",
+      "timelineFill[2]": "#111113ff",
+      "timelineFill[3]": "#111113ff",
+      "timelineFill[4]": "#111113ff",
+      "timelineFill[5]": "#111113ff",
+      "timelineFill[6]": "#111113ff",
+      "timelineFill[7]": "#111113ff",
+      "timelineFill[8]": "#111113ff",
+      "timelineFill[9]": "#111113ff",
+      "titleColor": "#dfe0e0ff"
+    },
+    "light": {
+      "background": "#ffffffff",
+      "bkgColorArray[0]": "#fdf4ffff",
+      "bkgColorArray[10]": "#f0f9ffff",
+      "bkgColorArray[11]": "#fff1f2ff",
+      "bkgColorArray[1]": "#f0fdfaff",
+      "bkgColorArray[2]": "#fff7edff",
+      "bkgColorArray[3]": "#ecfeffff",
+      "bkgColorArray[4]": "#f0fdf4ff",
+      "bkgColorArray[5]": "#f5f3ffff",
+      "bkgColorArray[6]": "#fef2f2ff",
+      "bkgColorArray[7]": "#fefce8ff",
+      "bkgColorArray[8]": "#eef2ffff",
+      "bkgColorArray[9]": "#f7fee7ff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "clusterBkg": "#f9f9fbff",
+      "edgeLabelBackground": "#ccccccff",
+      "erEdgeLabelBackground": "#ffffffff",
+      "lineColor": "#000000ff",
+      "mainBkg": "#ffffffff",
+      "nodeBorder": "#28253dff",
+      "nodeTextColor": "#28253dff",
+      "shadowColor": "#0000000f",
+      "timelineEventFill[0]": "#ff91ffff",
+      "timelineEventFill[10]": "#43e3ffff",
+      "timelineEventFill[11]": "#ff88a0ff",
+      "timelineEventFill[1]": "#36fee5ff",
+      "timelineEventFill[2]": "#ffaf48ff",
+      "timelineEventFill[3]": "#29fdffff",
+      "timelineEventFill[4]": "#59ff9aff",
+      "timelineEventFill[5]": "#c8a7ffff",
+      "timelineEventFill[6]": "#ff8888ff",
+      "timelineEventFill[7]": "#fff519ff",
+      "timelineEventFill[8]": "#9ba8ffff",
+      "timelineEventFill[9]": "#c4ff40ff",
+      "timelineEventStroke[0]": "#ff91ffff",
+      "timelineEventStroke[10]": "#43e3ffff",
+      "timelineEventStroke[11]": "#ff88a0ff",
+      "timelineEventStroke[1]": "#36fee5ff",
+      "timelineEventStroke[2]": "#ffaf48ff",
+      "timelineEventStroke[3]": "#29fdffff",
+      "timelineEventStroke[4]": "#59ff9aff",
+      "timelineEventStroke[5]": "#c8a7ffff",
+      "timelineEventStroke[6]": "#ff8888ff",
+      "timelineEventStroke[7]": "#fff519ff",
+      "timelineEventStroke[8]": "#9ba8ffff",
+      "timelineEventStroke[9]": "#c4ff40ff",
+      "timelineFill[0]": "#e879f9ff",
+      "timelineFill[10]": "#38bdf8ff",
+      "timelineFill[11]": "#fb7185ff",
+      "timelineFill[1]": "#2dd4bfff",
+      "timelineFill[2]": "#fb923cff",
+      "timelineFill[3]": "#22d3eeff",
+      "timelineFill[4]": "#4ade80ff",
+      "timelineFill[5]": "#a78bfaff",
+      "timelineFill[6]": "#f87171ff",
+      "timelineFill[7]": "#facc15ff",
+      "timelineFill[8]": "#818cf8ff",
+      "timelineFill[9]": "#a3e635ff",
+      "titleColor": "#000000ff"
+    }
+  },
+  "report": {
+    "adaptations": [],
+    "measurerFallback": false
+  },
+  "width": 800.000
+}

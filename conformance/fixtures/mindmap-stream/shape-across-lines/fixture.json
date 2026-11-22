@@ -1,0 +1,11 @@
+{
+  "description": "A node whose brackets span a line break is incomplete until they close.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "description": "A blank line right after the header is a statement without a stop in Mermaid's grammar; lenient mode goes on.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

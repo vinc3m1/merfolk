@@ -1,0 +1,13 @@
+{
+  "description": "A ':' not followed by white space at the start of a token is text no rule reads.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

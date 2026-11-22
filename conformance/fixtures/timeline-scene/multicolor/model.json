@@ -1,0 +1,264 @@
+{
+  "model": {
+    "direction": "LR",
+    "periods": [
+      {
+        "elementId": "period:0",
+        "events": [
+          {
+            "elementId": "event:0.0",
+            "range": {
+              "end": 71,
+              "endColumn": 20,
+              "endLine": 3,
+              "start": 61,
+              "startColumn": 10,
+              "startLine": 3
+            },
+            "text": "LinkedIn"
+          }
+        ],
+        "range": {
+          "end": 61,
+          "endColumn": 10,
+          "endLine": 3,
+          "start": 56,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "section": null,
+        "text": "2002 "
+      },
+      {
+        "elementId": "period:1",
+        "events": [
+          {
+            "elementId": "event:1.0",
+            "range": {
+              "end": 92,
+              "endColumn": 21,
+              "endLine": 4,
+              "start": 81,
+              "startColumn": 10,
+              "startLine": 4
+            },
+            "text": "Facebook "
+          },
+          {
+            "elementId": "event:1.1",
+            "range": {
+              "end": 100,
+              "endColumn": 29,
+              "endLine": 4,
+              "start": 92,
+              "startColumn": 21,
+              "startLine": 4
+            },
+            "text": "Google"
+          }
+        ],
+        "range": {
+          "end": 81,
+          "endColumn": 10,
+          "endLine": 4,
+          "start": 76,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "section": null,
+        "text": "2004 "
+      },
+      {
+        "elementId": "period:2",
+        "events": [
+          {
+            "elementId": "event:2.0",
+            "range": {
+              "end": 119,
+              "endColumn": 19,
+              "endLine": 5,
+              "start": 110,
+              "startColumn": 10,
+              "startLine": 5
+            },
+            "text": "YouTube"
+          }
+        ],
+        "range": {
+          "end": 110,
+          "endColumn": 10,
+          "endLine": 5,
+          "start": 105,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "section": null,
+        "text": "2005 "
+      },
+      {
+        "elementId": "period:3",
+        "events": [
+          {
+            "elementId": "event:3.0",
+            "range": {
+              "end": 138,
+              "endColumn": 19,
+              "endLine": 6,
+              "start": 129,
+              "startColumn": 10,
+              "startLine": 6
+            },
+            "text": "Twitter"
+          }
+        ],
+        "range": {
+          "end": 129,
+          "endColumn": 10,
+          "endLine": 6,
+          "start": 124,
+          "startColumn": 5,
+          "startLine": 6
+        },
+        "section": null,
+        "text": "2006 "
+      }
+    ],
+    "sections": [],
+    "title": "History of Social Media Platform",
+    "type": "timeline"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 52,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 13,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 61,
+        "endColumn": 10,
+        "endLine": 3,
+        "start": 56,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 72,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 61,
+        "startColumn": 10,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 81,
+        "endColumn": 10,
+        "endLine": 4,
+        "start": 76,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 92,
+        "endColumn": 21,
+        "endLine": 4,
+        "start": 81,
+        "startColumn": 10,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 101,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 92,
+        "startColumn": 21,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 110,
+        "endColumn": 10,
+        "endLine": 5,
+        "start": 105,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 120,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 110,
+        "startColumn": 10,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 129,
+        "endColumn": 10,
+        "endLine": 6,
+        "start": 124,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 139,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 129,
+        "startColumn": 10,
+        "startLine": 6
+      }
+    }
+  ]
+}

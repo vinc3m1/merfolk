@@ -1,0 +1,35 @@
+{
+  "model": {
+    "direction": "LR",
+    "periods": [],
+    "sections": [],
+    "title": "  x : y",
+    "type": "timeline"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 9,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "title",
+      "range": {
+        "end": 25,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 11,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "The root",
+      "id": 0,
+      "level": 0,
+      "nodeId": "root",
+      "parent": null,
+      "type": "CIRCLE"
+    },
+    {
+      "descr": "Square",
+      "id": 1,
+      "level": 2,
+      "nodeId": "sq",
+      "parent": 0,
+      "section": 0,
+      "type": "RECT"
+    },
+    {
+      "descr": "Rounded",
+      "id": 2,
+      "level": 2,
+      "nodeId": "rd",
+      "parent": 0,
+      "section": 1,
+      "type": "ROUNDED_RECT"
+    },
+    {
+      "descr": "Cloud",
+      "id": 3,
+      "level": 2,
+      "nodeId": "cl",
+      "parent": 0,
+      "section": 2,
+      "type": "CLOUD"
+    },
+    {
+      "descr": "Bang",
+      "id": 4,
+      "level": 2,
+      "nodeId": "bg",
+      "parent": 0,
+      "section": 3,
+      "type": "BANG"
+    },
+    {
+      "descr": "Hexagon",
+      "id": 5,
+      "level": 2,
+      "nodeId": "hx",
+      "parent": 0,
+      "section": 4,
+      "type": "HEXAGON"
+    },
+    {
+      "descr": "Text only",
+      "id": 6,
+      "level": 2,
+      "nodeId": "Text only",
+      "parent": 0,
+      "section": 5,
+      "type": "ROUNDED_RECT"
+    },
+    {
+      "descr": "Cloud by closer",
+      "id": 7,
+      "level": 2,
+      "nodeId": "mix",
+      "parent": 0,
+      "section": 6,
+      "type": "CLOUD"
+    },
+    {
+      "descr": "Dashes-",
+      "id": 8,
+      "level": 2,
+      "nodeId": "dash",
+      "parent": 0,
+      "section": 7,
+      "type": "DEFAULT"
+    }
+  ]
+}

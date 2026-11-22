@@ -1,0 +1,21 @@
+{
+  "diagramType": "timeline",
+  "direction": "LR",
+  "sections": [],
+  "tasks": [
+    {
+      "events": [
+        "a"
+      ],
+      "section": "",
+      "task": "Supercalifragilisticexpialidocious and more "
+    },
+    {
+      "events": [
+        "c"
+      ],
+      "section": "",
+      "task": "b "
+    }
+  ]
+}

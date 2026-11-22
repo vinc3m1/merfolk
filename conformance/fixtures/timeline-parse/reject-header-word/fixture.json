@@ -1,0 +1,13 @@
+{
+  "description": "timelineX: Mermaid detects a timeline, its lexer reads a time period.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

@@ -10,11 +10,9 @@
   "licence": "MIT",
   "mermaid": "accept",
   "pendingIn": [
-    "kotlin",
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-family",
     "swift": "unsupported-family"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/er-diagram/nightly-check/should-render-entities-with-keys-and-comments.mmd (frontmatter removed)",

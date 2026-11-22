@@ -13,7 +13,7 @@ internal object ErFamily {
      * True once the family parses its diagrams. Until then its parser is the stub below, and the
      * conformance runners count its oracle fixtures as `unsupported-family`. Set it when the family lands.
      */
-    const val SUPPORTED: Boolean = false
+    const val SUPPORTED: Boolean = true
 
     /**
      * The family's own diagnostic codes, in registry order: they join [DiagnosticCode.ALL]. Its range
@@ -32,7 +32,7 @@ internal object ErFamily {
      * has the header word). Strict mode must accept and reject as Mermaid 12.2.0 does; lenient mode
      * skips bad statements with a warning.
      */
-    fun parse(context: ParseContext): ParseResult = context.unsupportedFamily(configSection())
+    fun parse(context: ParseContext): ParseResult = ErParser(context).parse()
 
     /** [Merfolk.scene] for [model]: measure, lay out and build the scene, or say why not. */
     @Suppress("UNUSED_PARAMETER")
@@ -49,6 +49,21 @@ internal object ErFamily {
     /** [EstimatedSize.of] for [model], before it is fitted to a width: counts only, no text measured. */
     @Suppress("UNUSED_PARAMETER")
     fun estimate(model: ErModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize = EstimatedSize.ZERO
+
+    /**
+     * The element ids of [model]'s scene, in its element-table order: the entities drawn (not those
+     * whose name a subgraph took), the relationships, then the subgraphs (one per id).
+     */
+    fun elementIds(model: ErModel): List<String> {
+        val ids = ArrayList<String>()
+        val subgraphIds = HashSet<String>() // lookup only, never iterated
+        for (s in model.subgraphs) subgraphIds.add(s.id)
+        for (e in model.entities) if (!subgraphIds.contains(e.name)) ids.add(e.elementId)
+        for (r in model.relationships) ids.add(r.elementId)
+        val seen = HashSet<String>() // lookup only, never iterated
+        for (s in model.subgraphs) if (seen.add(s.id)) ids.add(s.elementId)
+        return ids
+    }
 
     /** [model] drawn in [direction], for the streaming session's direction hold. */
     @Suppress("UNUSED_PARAMETER")

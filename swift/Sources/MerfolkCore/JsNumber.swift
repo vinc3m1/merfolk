@@ -92,6 +92,38 @@ enum JsNumber {
         return negative ? -v : v
     }
 
+    /// JavaScript's `parseInt(s)` with no radix (ECMAScript's parseInt): white space before it is
+    /// dropped, then an optional sign, then `0x` or `0X` for hexadecimal, then the longest run of digits
+    /// (anything after is ignored); NaN when there is none. `-0` is negative zero.
+    static func parseInt(_ string: String) -> Double {
+        let s = Array(string.utf16)
+        var i = 0
+        let n = s.count
+        while i < n && CharClasses.isJsSpace(s[i]) { i += 1 }
+        var negative = false
+        if i < n && (s[i] == ch("+") || s[i] == ch("-")) {
+            negative = s[i] == ch("-")
+            i += 1
+        }
+        var radix = 10
+        if i + 1 < n && s[i] == ch("0") && (s[i + 1] == ch("x") || s[i + 1] == ch("X")) {
+            radix = 16
+            i += 2
+        }
+        let start = i
+        while i < n {
+            let c = s[i]
+            let ok = radix == 10
+                ? CharClasses.isDigit(c)
+                : CharClasses.isDigit(c) || (c >= ch("a") && c <= ch("f")) || (c >= ch("A") && c <= ch("F"))
+            if !ok { break }
+            i += 1
+        }
+        if i == start { return Double.nan }
+        let v = radix == 10 ? parse(utf16String(s[start..<i])) : radixInteger(s, start, i, 16)
+        return negative ? -v : v
+    }
+
     /// The digits of `s` from `start` to `end` in `radix` (2, 8 or 16) as a double, rounded once to
     /// the nearest (ties to even), as JavaScript reads `0x…`; NaN when one is not a digit.
     private static func radixInteger(_ s: [UInt16], _ start: Int, _ end: Int, _ radix: Int) -> Double {

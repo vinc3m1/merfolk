@@ -189,7 +189,20 @@ The first diagram in a fresh process pays for class loading, the interpreter or 
 
 `speed-profile` with only the app's and androidx's profiles (before merfolk had one): cold total 48.6 ms, the same as interpreted (15 launches, not interleaved) [M].
 
-**The cheap fix**: `merfolk-android` now ships `baseline-prof.txt` with one wildcard rule over `com/makeramen/merfolk/**` (core, views and Compose), which AGP packs into the AAR and expands in the app's build (7,714 rules in the floor app). Apps installed from Play, or sideloaded once `androidx.profileinstaller` (already on the classpath through androidx.core and Compose) has run, get merfolk compiled ahead of time: the first diagram takes **19 ms instead of 45**, and every later parse is 5x faster until the JIT would have caught up. The cost is AOT code for all of merfolk in the app's odex (all of it is reachable from a render).
+**The cheap fix**: `merfolk-android` now ships `baseline-prof.txt` with one wildcard rule over `com/makeramen/merfolk/**` (core, views and Compose), which AGP packs into the AAR and expands in the app's build (7,714 rules in the floor app). Apps installed from Play, or sideloaded once `androidx.profileinstaller` (already on the classpath through androidx.core and Compose) has run, get merfolk compiled ahead of time: the first diagram takes **19 ms instead of 45**, and every later parse is 5x faster until the JIT would have caught up. The cost is AOT code for all of merfolk in the app's odex, measured below.
+
+**What the profile costs on the device** (the floor app, R8 release, APK 1.47 MB; installed, `androidx.profileinstaller` run by its broadcast, then `cmd package compile -f -m speed-profile`; sizes from `ls -l` on the app's `oat/` directory as root, on my own emulators) [M]:
+
+| Build of the floor app | API 36: `base.odex` | API 36: `base.art` | API 24: `base.odex` | API 24: `base.art` |
+|---|---|---|---|---|
+| merfolk without a profile (`baseline-prof.txt` deleted from the AAR; androidx's and Compose's profiles only) | 2.84 MB | 335 KB | 6.86 MB | 385 KB |
+| merfolk's wildcard profile (as shipped) | 5.70 MB (**+2.86**) | 435 KB (+100) | 12.29 MB (**+5.43**) | 516 KB (+131) |
+| a profile of only the merfolk methods that ran (see below) | 4.91 MB (+2.07) | 419 KB (+84) | 11.29 MB (+4.43) | 504 KB (+119) |
+| `speed`, everything compiled (the ceiling) | 7.49 MB | none | 13.85 MB | none |
+
+On API 36 the `base.vdex` (2.46 MB, the dex itself) is the same in every row; API 24 has no vdex, so its odex holds the dex as well. In the build, the two wildcard lines expand to 7,714 rules before R8 and add 2,880 to the app's final profile (9,282 against 6,402 without merfolk's).
+
+**Narrowing was measured and not taken.** I ran an unminified build of the floor app interpreted on the API 36 emulator, through all 12 families in the Compose list, the same in `MermaidView`s, and the cold activity, and dumped ART's profile (`cmd package dump-profiles --dump-classes-and-methods`): 4,107 of merfolk's 7,250 methods ran (57%; 3,632 in the core, 330 in the views, 145 in Compose). A profile of exactly those (4,728 rules with their classes) costs 2.07 MB instead of 2.86 on API 36, so it saves 0.78 MB, and it leaves interpreted whatever the 12 small samples do not reach: subgraphs, styles, notes, wrapping, most shapes and every family's less common statements, which real diagrams do use. Narrowing by package ("parser, layout, scene and renderer") removes nothing, because that is all merfolk's code is. The wildcard stays: about 2.9 MB of compiled code on a current device, for a first diagram in 19 ms instead of 45 and no interpreted merfolk code later. Nothing in merfolk depends on the profile being installed: without it the code runs interpreted, then JIT-compiled, as before.
 
 **iOS** (Release app on the iOS 26.0 simulator; Swift is compiled ahead of time, so there is no interpreter to remove):
 

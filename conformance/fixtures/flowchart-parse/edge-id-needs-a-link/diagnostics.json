@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected a link such as '-->' after the edge id 'e1@', found a space",
+      "range": {
+        "end": 21,
+        "endColumn": 9,
+        "endLine": 2,
+        "start": 20,
+        "startColumn": 8,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected a link such as '-->' after the edge id 'e1@', found a space",
+      "range": {
+        "end": 21,
+        "endColumn": 9,
+        "endLine": 2,
+        "start": 20,
+        "startColumn": 8,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

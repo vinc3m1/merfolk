@@ -1,0 +1,13 @@
+{
+  "description": "A node list needs a space after '&'; '&' right after an id is part of it; a line break after '&' ends the statement.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

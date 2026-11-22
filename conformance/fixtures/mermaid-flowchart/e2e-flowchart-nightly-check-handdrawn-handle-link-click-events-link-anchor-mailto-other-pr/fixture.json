@@ -10,7 +10,7 @@
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-node-list",
+    "kotlin": "unsupported-click",
     "swift": "unsupported-node-list"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/handle-link-click-events-link-anchor-mailto-other-protocol-script.mmd (frontmatter removed)",

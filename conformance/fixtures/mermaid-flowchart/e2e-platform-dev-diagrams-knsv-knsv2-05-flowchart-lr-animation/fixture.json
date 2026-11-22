@@ -3,11 +3,9 @@
   "licence": "MIT",
   "mermaid": "accept",
   "pendingIn": [
-    "kotlin",
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-edge",
     "swift": "unsupported-edge"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/platform/dev-diagrams/knsv/knsv2-05-flowchart-lr-animation.mmd",

@@ -1,0 +1,45 @@
+{
+  "lenient": [
+    {
+      "code": "MF2004",
+      "message": "This edge data is not supported yet; write entries such as 'animate: true'",
+      "range": {
+        "end": 49,
+        "endColumn": 24,
+        "endLine": 3,
+        "start": 30,
+        "startColumn": 5,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2003",
+      "message": "'e1' is an edge's id, so Mermaid makes no node for it; edges to it are not supported",
+      "range": {
+        "end": 54,
+        "endColumn": 5,
+        "endLine": 4,
+        "start": 52,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2004",
+      "message": "This edge data is not supported yet; write entries such as 'animate: true'",
+      "range": {
+        "end": 49,
+        "endColumn": 24,
+        "endLine": 3,
+        "start": 30,
+        "startColumn": 5,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

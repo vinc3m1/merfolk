@@ -7,7 +7,7 @@
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-edge",
+    "kotlin": "unsupported-linkStyle",
     "swift": "unsupported-edge"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/diagrams/flowchart/parser/flow-lines.spec.js parse call 5",

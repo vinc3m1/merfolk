@@ -3,6 +3,40 @@
     "direction": "LR",
     "edges": [
       {
+        "elementId": "edge:A->C#0",
+        "from": "A",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "range": {
+          "end": 26,
+          "endColumn": 14,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "stroke": "solid",
+        "to": "C"
+      },
+      {
+        "elementId": "edge:B->C#0",
+        "from": "B",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "range": {
+          "end": 26,
+          "endColumn": 14,
+          "endLine": 2,
+          "start": 19,
+          "startColumn": 7,
+          "startLine": 2
+        },
+        "stroke": "solid",
+        "to": "C"
+      },
+      {
         "elementId": "edge:J->K#0",
         "from": "J",
         "head": "arrow",
@@ -21,6 +55,48 @@
       }
     ],
     "nodes": [
+      {
+        "elementId": "node:A",
+        "id": "A",
+        "label": "A",
+        "range": {
+          "end": 16,
+          "endColumn": 4,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:B",
+        "id": "B",
+        "label": "B",
+        "range": {
+          "end": 20,
+          "endColumn": 8,
+          "endLine": 2,
+          "start": 19,
+          "startColumn": 7,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:C",
+        "id": "C",
+        "label": "C",
+        "range": {
+          "end": 26,
+          "endColumn": 14,
+          "endLine": 2,
+          "start": 25,
+          "startColumn": 13,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
       {
         "elementId": "node:J",
         "id": "J",
@@ -67,7 +143,7 @@
     },
     {
       "complete": true,
-      "kind": "skipped",
+      "kind": "graph",
       "range": {
         "end": 27,
         "endColumn": 1,

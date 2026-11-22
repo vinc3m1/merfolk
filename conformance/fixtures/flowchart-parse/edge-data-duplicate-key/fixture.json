@@ -1,0 +1,13 @@
+{
+  "description": "Edge data that gives a key twice, which js-yaml (and so Mermaid) rejects.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

@@ -1,0 +1,14 @@
+flowchart LR
+  A e1@--> B
+  B --> C
+  e1@{ animate: true }
+  L_B_C_0@{ animation: slow, curve: linear }
+  e1@{
+    curve: stepAfter
+    label: "not used for an edge"
+  }
+  L_B_C_0@{ animation: "fast" }
+  e1@{ }
+  C e2@--> D
+  e2@{ animate: true }
+  e2@{ animate: false, curve: null }

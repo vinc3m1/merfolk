@@ -170,6 +170,8 @@ public final class com/makeramen/merfolk/core/DrawOp$Text : com/makeramen/merfol
 
 public final class com/makeramen/merfolk/core/EdgeHead : java/lang/Enum {
 	public static final field ARROW Lcom/makeramen/merfolk/core/EdgeHead;
+	public static final field CIRCLE Lcom/makeramen/merfolk/core/EdgeHead;
+	public static final field CROSS Lcom/makeramen/merfolk/core/EdgeHead;
 	public static final field NONE Lcom/makeramen/merfolk/core/EdgeHead;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/makeramen/merfolk/core/EdgeHead;
@@ -178,6 +180,7 @@ public final class com/makeramen/merfolk/core/EdgeHead : java/lang/Enum {
 
 public final class com/makeramen/merfolk/core/EdgeStroke : java/lang/Enum {
 	public static final field DOTTED Lcom/makeramen/merfolk/core/EdgeStroke;
+	public static final field INVISIBLE Lcom/makeramen/merfolk/core/EdgeStroke;
 	public static final field SOLID Lcom/makeramen/merfolk/core/EdgeStroke;
 	public static final field THICK Lcom/makeramen/merfolk/core/EdgeStroke;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
@@ -235,14 +238,20 @@ public final class com/makeramen/merfolk/core/FlowDirection : java/lang/Enum {
 }
 
 public final class com/makeramen/merfolk/core/FlowEdge {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/makeramen/merfolk/core/EdgeStroke;Lcom/makeramen/merfolk/core/EdgeHead;ILjava/lang/String;Lcom/makeramen/merfolk/core/SourceRange;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/makeramen/merfolk/core/EdgeStroke;Lcom/makeramen/merfolk/core/EdgeHead;ILjava/lang/String;Lcom/makeramen/merfolk/core/SourceRange;Lcom/makeramen/merfolk/core/EdgeHead;Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/makeramen/merfolk/core/EdgeStroke;Lcom/makeramen/merfolk/core/EdgeHead;ILjava/lang/String;Lcom/makeramen/merfolk/core/SourceRange;Lcom/makeramen/merfolk/core/EdgeHead;Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAnimate ()Z
+	public final fun getAnimation ()Ljava/lang/String;
+	public final fun getCurve ()Ljava/lang/String;
 	public final fun getElementId ()Ljava/lang/String;
 	public final fun getFrom ()Ljava/lang/String;
 	public final fun getHead ()Lcom/makeramen/merfolk/core/EdgeHead;
+	public final fun getId ()Ljava/lang/String;
 	public final fun getLabel ()Ljava/lang/String;
 	public final fun getLength ()I
 	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getStartHead ()Lcom/makeramen/merfolk/core/EdgeHead;
 	public final fun getStroke ()Lcom/makeramen/merfolk/core/EdgeStroke;
 	public final fun getTo ()Ljava/lang/String;
 	public fun hashCode ()I

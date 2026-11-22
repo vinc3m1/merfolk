@@ -461,6 +461,13 @@ internal object Fixtures {
         },
     )
 
+    private fun headName(head: EdgeHead): String = when (head) {
+        EdgeHead.ARROW -> "arrow"
+        EdgeHead.NONE -> "none"
+        EdgeHead.CROSS -> "cross"
+        EdgeHead.CIRCLE -> "circle"
+    }
+
     /**
      * `model.json`: the lenient model (or null) and the statements. A model with clusters also has
      * `clusters`, and a `parent` on every node; one without is written as before clusters existed.
@@ -497,24 +504,25 @@ internal object Fixtures {
                         EdgeStroke.SOLID -> "solid"
                         EdgeStroke.DOTTED -> "dotted"
                         EdgeStroke.THICK -> "thick"
-                    }
-                    val head = when (edge.head) {
-                        EdgeHead.ARROW -> "arrow"
-                        EdgeHead.NONE -> "none"
+                        EdgeStroke.INVISIBLE -> "invisible"
                     }
                     val label = edge.label
-                    JsonObject(
-                        mapOf(
-                            "elementId" to JsonString(edge.elementId),
-                            "from" to JsonString(edge.from),
-                            "to" to JsonString(edge.to),
-                            "stroke" to JsonString(stroke),
-                            "head" to JsonString(head),
-                            "length" to Json.integer(edge.length),
-                            "label" to (if (label == null) JsonNull else JsonString(label)),
-                            "range" to rangeJson(edge.range),
-                        ),
-                    )
+                    val e = LinkedHashMap<String, JsonValue>()
+                    e["elementId"] = JsonString(edge.elementId)
+                    e["from"] = JsonString(edge.from)
+                    e["to"] = JsonString(edge.to)
+                    e["stroke"] = JsonString(stroke)
+                    e["head"] = JsonString(headName(edge.head))
+                    e["length"] = Json.integer(edge.length)
+                    e["label"] = if (label == null) JsonNull else JsonString(label)
+                    e["range"] = rangeJson(edge.range)
+                    // Written only when set, so edges without them read as before they existed.
+                    if (edge.startHead != EdgeHead.NONE) e["startHead"] = JsonString(headName(edge.startHead))
+                    edge.id?.let { e["id"] = JsonString(it) }
+                    if (edge.animate) e["animate"] = JsonBool(true)
+                    edge.animation?.let { e["animation"] = JsonString(it) }
+                    edge.curve?.let { e["curve"] = JsonString(it) }
+                    JsonObject(e)
                 },
             )
             if (hasClusters) {

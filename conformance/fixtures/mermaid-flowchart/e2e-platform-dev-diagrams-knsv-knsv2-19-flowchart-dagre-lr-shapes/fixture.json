@@ -7,7 +7,7 @@
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-node-list",
+    "kotlin": "unsupported-shape-data",
     "swift": "unsupported-node-list"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/platform/dev-diagrams/knsv/knsv2-19-flowchart-dagre-lr-shapes.mmd (frontmatter removed)",

@@ -132,6 +132,9 @@ internal object SankeyConformance : FamilyConformance {
             return
         }
         if (!kept.all { it }) c.bug("merfolk leaves out a link Mermaid draws")
+        // Where d3's arithmetic gives no number (a value that is not finite, every value 0), Mermaid
+        // draws nothing there; merfolk lays such values out as 0, a documented difference.
+        if (Json.write(d).contains("NaN")) return
         val s = m.settings
         val n = m.nodes.size
         val src = IntArray(m.links.size) { m.links[it].source }

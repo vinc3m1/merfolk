@@ -8,6 +8,7 @@ Fuzzers for the Kotlin and Swift cores. The core must never throw (Kotlin) or tr
 - **Revised**: 2026-11-21T19:30-08:00 (subgraphs: the Kotlin generator makes `subgraph` blocks and the checks cover clusters, Swift pending; a 5-minute Kotlin `structured` run after it, 61,580 inputs, found nothing)
 - **Revised**: 2026-11-21T19:33-08:00 (subgraphs in Swift: the Swift generator and checks match Kotlin's; a 5-minute Swift release `structured` run after it, 5,410,681 inputs, found nothing)
 - **Revised**: 2026-11-21T20:20-08:00 (the Pele layout: clusters are drawn, so the scene checks drop `MF2007` and check the element table, reading positions and children inside their clusters, in both languages; a 5-minute Swift release `structured` run after it, 6,117,689 inputs, found nothing)
+- **Revised**: 2026-11-21T22:55-08:00 (styles and metadata: both generators add frontmatter and directive preludes, good and bad, and `classDef`, `class`, `style`, `linkStyle`, `click`, `accTitle`, `accDescr` and Markdown statements; 3-minute runs after it, Kotlin `structured` 29,135 inputs and Swift release `both` 1,424,098 inputs, found nothing)
 
 Both fuzzers drive the whole pipeline on each input and check the same things (`PipelineCheck.kt` and `PipelineCheck.swift`, kept line by line):
 

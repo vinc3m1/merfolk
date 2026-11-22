@@ -112,7 +112,8 @@ internal object KanbanScene {
             return Plan(own, if (n < 1) 1 else n, false)
         }
         val room = viewport.widthClass.floor - PADDING * 2.0
-        var perRow = floor((room + GAP) / (own + GAP)).toInt()
+        val fit = floor((room + GAP) / (own + GAP))
+        var perRow = if (fit < 1.0) 0 else if (fit >= 1000000.0) 1000000 else fit.toInt()
         if (perRow < 1) perRow = 1
         if (perRow >= n) return Plan(own, n, false)
         var w = floor((room + GAP) / perRow) - GAP

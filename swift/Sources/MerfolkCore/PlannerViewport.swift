@@ -153,4 +153,7 @@ package enum Adaptations {
 
     /// A quadrant chart drawn as wide as the width class instead of Mermaid's 500 points, its text sizes kept.
     package static let fitChart = "fitChart"
+
+    /// A kanban board's columns folded into rows of as many as fit the width, each as wide as its row allows, instead of Mermaid's one row.
+    package static let stackColumns = "stackColumns"
 }

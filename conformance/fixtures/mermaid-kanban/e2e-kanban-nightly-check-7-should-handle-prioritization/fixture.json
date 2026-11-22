@@ -2,12 +2,6 @@
   "description": "Exercises every supported kanban `priority` metadata value (Very High, High, Low, Very Low) side by side with a default/unset-priority item, verifying each priority tier's distinct visual indicator renders correctly.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/kanban/nightly-check/7-should-handle-prioritization.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

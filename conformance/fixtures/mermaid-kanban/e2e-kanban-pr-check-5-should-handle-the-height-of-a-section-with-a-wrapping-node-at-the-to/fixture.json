@@ -2,12 +2,6 @@
   "description": "Three-section kanban board with the long (>100 char) wrapping title placed second, immediately after Todo, near the top of the list rather than at the end or middle.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/kanban/pr-check/5-should-handle-the-height-of-a-section-with-a-wrapping-node-at-the-top.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

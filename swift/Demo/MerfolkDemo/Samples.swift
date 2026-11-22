@@ -601,8 +601,57 @@ enum Samples {
         ),
     ]
 
+    /// Sankey diagrams, as in the Android demo: a household budget (three columns; on a phone drawn as
+    /// wide as the screen with its labels wrapped) and Mermaid's docs energy flow in part, with outlined
+    /// labels and a suffix (five columns; on a phone kept as authored, to pan and zoom). Shown after `charts`.
+    static let sankey: [Sample] = [
+        Sample(
+            id: "sankey", title: "Sankey: a monthly budget",
+            source: """
+                sankey
+                  Salary,Budget,4000
+                  Freelance,Budget,1200
+                  Budget,Housing,1500
+                  Budget,Food,600
+                  Budget,Transport,300
+                  Budget,Savings,1800
+                  Budget,Fun and games,1000
+                """
+        ),
+        Sample(
+            id: "sankey-energy", title: "Sankey: energy flows, outlined labels",
+            source: """
+                ---
+                config:
+                  sankey:
+                    labelStyle: outlined
+                    suffix: " TWh"
+                ---
+                sankey-beta
+                  Agricultural 'waste',Bio-conversion,124.729
+                  Bio-conversion,Liquid,0.597
+                  Bio-conversion,Losses,26.862
+                  Bio-conversion,Solid,280.322
+                  Bio-conversion,Gas,81.144
+                  Biofuel imports,Liquid,35
+                  Biomass imports,Solid,35
+                  Coal imports,Coal,11.606
+                  Coal reserves,Coal,63.965
+                  Coal,Solid,75.571
+                  District heating,Industry,10.639
+                  District heating,Heating and cooling - commercial,22.505
+                  District heating,Heating and cooling - homes,46.184
+                  Electricity grid,Over generation / exports,104.453
+                  Electricity grid,Heating and cooling - homes,113.726
+                  Electricity grid,H2 conversion,27.14
+                  Gas,Electricity grid,40
+                """
+        ),
+    ]
+
     static var shown: [Sample] {
-        let everything = all + styled + sequence + states + [wide] + classes + er + pie + gantt + mindmapsAndTimelines + git + charts + [broken]
+        let everything = all + styled + sequence + states + [wide] + classes + er + pie + gantt + mindmapsAndTimelines + git + charts + sankey
+            + [broken]
         guard let only = DemoSettings.onlySample else { return everything }
         return everything.filter { $0.id == only }
     }

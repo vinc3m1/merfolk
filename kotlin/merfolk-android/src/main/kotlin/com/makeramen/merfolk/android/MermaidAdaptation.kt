@@ -62,7 +62,10 @@ public enum class MermaidAdaptationKind(public val id: String) {
     /** A user journey's tasks stacked as cards down the width, each with its face and people. */
     StackTasks("stackTasks"),
 
-    /** A quadrant chart drawn as wide as the view, its plot square and its labels wrapped. */
+    /**
+     * A quadrant chart drawn as wide as the view, its plot square and its labels wrapped; a Sankey
+     * diagram drawn as wide as the view, its labels wrapped between the columns.
+     */
     FitChart("fitChart"),
     ;
 

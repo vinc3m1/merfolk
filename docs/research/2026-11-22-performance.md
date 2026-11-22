@@ -231,7 +231,11 @@ A unit (`SceneCache.weight`: each draw op, group, path command, text line and el
 
 **Xcode 26.6 is not installable here**: only Xcode 27.2 is on this Mac, there are no other toolchains, and Apple's downloads need an Apple ID sign-in. So the check ran with the oldest toolchain available, Xcode 27.2 (Swift 6.4.2). The README claimed "Xcode 16 or newer", which nothing has built with; it now says the package is checked with CI's Xcode (26.6) and that Xcode 16 is untested.
 
-**CI**: the Swift job pins `DEVELOPER_DIR` to the image's default Xcode, writes `xcodebuild -version` and `swift --version` to the run summary, and builds the whole package with `-c release` before testing, so code that only newer compilers accept fails there first (as the `self.width` shadowing fix of `0b0c8d5e` did).
+**CI**: the Swift job already built and tested with the image's Xcode 26.6 (Swift 6.3.3, build 17F113, in the run logs) before this track; that is the Debug iOS Simulator build that caught the `self.width` shadowing fixed in `0b0c8d5e` (in `MerfolkUIKit/CoreTextMeasurer.swift`). The job now pins `DEVELOPER_DIR` to that default Xcode and writes `xcodebuild -version` and `swift --version` to the run summary, and adds three steps:
+
+- `swift build -c release` on macOS: MerfolkCore and the tool targets (fuzzer, bench, Pele runner) with the optimiser on. MerfolkUIKit and MerfolkSwiftUI are behind `#if canImport(UIKit)` and build empty on macOS, so this step does not cover them.
+- `xcodebuild build -configuration Release` for the iOS Simulator: the UIKit and SwiftUI code (measurer, renderer, views) with the optimiser on. 70 s here [M].
+- `xcodebuild test -only-testing:MerfolkUIKitTests` on the image's first available iPhone simulator, so the UIKit tests (the scene cache's weight cap among them) run in CI; until now they ran only by hand, since the target is empty under `swift test` on macOS. 131 tests in 10 suites, 22 s here on my own iOS 26.0 simulator [M].
 
 ## Rerunning
 

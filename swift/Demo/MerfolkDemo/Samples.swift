@@ -258,6 +258,59 @@ enum Samples {
         ),
     ]
 
+    /// Mindmaps and timelines: a mindmap with every node shape, Markdown and an icon; a timeline with
+    /// sections across, and one running down. Shown after `er`, as in the Android demo; not in `all`.
+    static let mindmapsAndTimelines: [Sample] = [
+        Sample(
+            id: "mindmap", title: "Mindmap: branches both sides, every node shape",
+            source: """
+                mindmap
+                  root((Mobile app))
+                    Goals
+                      Ship 1.0
+                      Grow to **10k** users
+                    Risks
+                      Budget))tight((
+                      Timeline slips
+                      ::icon(fa fa-clock)
+                    People
+                      Design[Design]
+                      Engineering
+                        iOS
+                        Android
+                    Ideas)Cloud sync(
+                      {{Offline first}}
+                """
+        ),
+        Sample(
+            id: "timeline", title: "Timeline: sections, periods and their events",
+            source: """
+                timeline
+                  title England's History Timeline
+                  section Stone Age
+                    7600 BC : Britain's oldest known house was built in Orkney, Scotland
+                    6000 BC : Sea levels rise and Britain becomes an island.
+                  section Bronze Age
+                    2300 BC : People arrive from Europe and settle in Britain.
+                            : They bring farming and metalworking.
+                    2200 BC : The last major building works are completed at Stonehenge.
+                """
+        ),
+        Sample(
+            id: "timeline-td", title: "Timeline running down (timeline TD)",
+            source: """
+                timeline TD
+                  title Releases
+                  section Beta
+                    March : Private beta
+                    June : Public beta : Feedback round
+                  section Launch
+                    September : 1.0
+                    December : 1.1 : Widgets
+                """
+        ),
+    ]
+
     /// What the Stream button types out: `streaming`, or `broken` with `-streamSample broken`.
     static var streamed: Sample {
         DemoSettings.streamSample == "broken" ? Sample(id: "stream", title: "Streaming: not a diagram merfolk draws", source: broken.source + "\n") : streaming
@@ -373,7 +426,7 @@ enum Samples {
 
     /// Every sample the demo shows, or only `-sample <id>` when the app is launched with it.
     static var shown: [Sample] {
-        let everything = all + styled + sequence + states + [wide] + classes + er + [broken]
+        let everything = all + styled + sequence + states + [wide] + classes + er + mindmapsAndTimelines + [broken]
         guard let only = DemoSettings.onlySample else { return everything }
         return everything.filter { $0.id == only }
     }

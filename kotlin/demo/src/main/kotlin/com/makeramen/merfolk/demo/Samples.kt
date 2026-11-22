@@ -290,6 +290,62 @@ object Samples {
         ),
     )
 
+    /**
+     * Mindmaps and timelines: a mindmap with every node shape, Markdown and an icon; a timeline with
+     * sections across, and one running down. Shown after [er]; not in [all], which the list screen's
+     * rows and the tests index.
+     */
+    val mindmapsAndTimelines: List<Sample> = listOf(
+        Sample(
+            "mindmap", "Mindmap: branches both sides, every node shape",
+            """
+            mindmap
+              root((Mobile app))
+                Goals
+                  Ship 1.0
+                  Grow to **10k** users
+                Risks
+                  Budget))tight((
+                  Timeline slips
+                  ::icon(fa fa-clock)
+                People
+                  Design[Design]
+                  Engineering
+                    iOS
+                    Android
+                Ideas)Cloud sync(
+                  {{Offline first}}
+            """.trimIndent(),
+        ),
+        Sample(
+            "timeline", "Timeline: sections, periods and their events",
+            """
+            timeline
+              title England's History Timeline
+              section Stone Age
+                7600 BC : Britain's oldest known house was built in Orkney, Scotland
+                6000 BC : Sea levels rise and Britain becomes an island.
+              section Bronze Age
+                2300 BC : People arrive from Europe and settle in Britain.
+                        : They bring farming and metalworking.
+                2200 BC : The last major building works are completed at Stonehenge.
+            """.trimIndent(),
+        ),
+        Sample(
+            "timeline-td", "Timeline running down (timeline TD)",
+            """
+            timeline TD
+              title Releases
+              section Beta
+                March : Private beta
+                June : Public beta : Feedback round
+              section Launch
+                September : 1.0
+                December : 1.1 : Widgets
+            """.trimIndent(),
+        ),
+    )
+
     /** Typed out character by character by the demo's Stream button. */
     val streaming: Sample = Sample(
         "stream", "Streaming: typed out as a chat reply would arrive",

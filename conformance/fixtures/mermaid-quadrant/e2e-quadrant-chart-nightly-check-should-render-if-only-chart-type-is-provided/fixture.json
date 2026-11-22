@@ -5,12 +5,6 @@
   "description": "Minimal quadrant chart consisting of only the `quadrantChart` keyword with no title, axes, quadrant labels, or data points, verifying the diagram renders a valid empty chart frame from the bare declaration alone.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/quadrant-chart/nightly-check/should-render-if-only-chart-type-is-provided.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

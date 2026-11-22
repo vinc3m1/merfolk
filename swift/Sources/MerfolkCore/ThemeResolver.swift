@@ -61,7 +61,7 @@ package struct ResolvedColors: Hashable, Sendable {
     /// drops the source's `themeVariables` drops them there too. A palette without them is `palette`'s.
     package func scenePalette(_ base: Palette, dark: Bool) -> Palette {
         let p = palette(base)
-        let derived = SequenceScene.derived(self, dark)
+        let derived = SequenceScene.derived(self, dark) + QuadrantScene.derived(self)
         var out: [PaletteEntry] = []
         out.reserveCapacity(p.entries.count)
         for entry in p.entries {

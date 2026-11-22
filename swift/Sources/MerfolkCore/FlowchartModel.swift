@@ -9,9 +9,11 @@ public enum DiagramModel: Hashable, Sendable {
     case state(StateModel)
     case classDiagram(ClassModel)
     case er(ErModel)
+    case journey(JourneyModel)
+    case quadrant(QuadrantModel)
 
     /// The direction the diagram is drawn in (its header's or `direction` statement's), or nil for a
-    /// family that has none (sequence diagrams). Views key their scene cache on it, and the streaming
+    /// family that has none (sequence diagrams, user journeys, quadrant charts). Views key their scene cache on it, and the streaming
     /// session holds the first one until the final update.
     public var direction: FlowDirection? {
         switch self {
@@ -20,6 +22,8 @@ public enum DiagramModel: Hashable, Sendable {
         case .state(let m): m.direction
         case .classDiagram(let m): m.direction
         case .er(let m): m.direction
+        case .journey(let m): m.direction
+        case .quadrant(let m): m.direction
         }
     }
 
@@ -31,6 +35,8 @@ public enum DiagramModel: Hashable, Sendable {
         case .state(let m): m.isEmpty
         case .classDiagram(let m): m.isEmpty
         case .er(let m): m.isEmpty
+        case .journey(let m): m.isEmpty
+        case .quadrant(let m): m.isEmpty
         }
     }
 }

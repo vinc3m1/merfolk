@@ -3,12 +3,6 @@
   "licence": "MIT",
   "mermaid": "reject",
   "mermaidError": "style named fill is not supported.",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/diagrams/quadrant-chart/parser/quadrant.jison.spec.ts parse call 35",
   "stages": [
     "mermaidDb"

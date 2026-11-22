@@ -103,7 +103,10 @@ struct ConformanceRulesTests {
             #expect(seen.insert(code.code).inserted, "\(code.code) is in DiagnosticCode.all twice")
             #expect(doc.contains("| `\(code.code)` |"), "\(code.code) is not in conformance/diagnostics.md")
         }
-        let families: [([DiagnosticCode], Int)] = [(SequenceFamily.codes, 1), (StateFamily.codes, 2), (ClassFamily.codes, 3), (ErFamily.codes, 4)]
+        let families: [([DiagnosticCode], Int)] = [
+            (SequenceFamily.codes, 1), (StateFamily.codes, 2), (ClassFamily.codes, 3), (ErFamily.codes, 4), (JourneyFamily.codes, 5),
+            (QuadrantFamily.codes, 6),
+        ]
         for (codes, hundred) in families {
             for code in codes {
                 let n = Int(code.code.dropFirst(2)) ?? -1

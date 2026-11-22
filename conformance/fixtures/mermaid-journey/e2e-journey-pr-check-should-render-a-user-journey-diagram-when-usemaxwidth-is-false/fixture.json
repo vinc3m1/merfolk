@@ -2,12 +2,6 @@
   "description": "User-journey diagram with journey.useMaxWidth set to false via frontmatter config, so the SVG should not stretch to full container width.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/journey/pr-check/should-render-a-user-journey-diagram-when-usemaxwidth-is-false.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

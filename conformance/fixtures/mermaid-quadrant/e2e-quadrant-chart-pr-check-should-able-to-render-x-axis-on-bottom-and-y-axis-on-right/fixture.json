@@ -2,12 +2,6 @@
   "description": "Quadrant chart with both xAxisPosition set to \"bottom\" and yAxisPosition set to \"right\" via the init directive simultaneously, with no data points; combines the two single-axis-repositioning variants tested separately elsewhere into one diagram.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/quadrant-chart/pr-check/should-able-to-render-x-axis-on-bottom-and-y-axis-on-right.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

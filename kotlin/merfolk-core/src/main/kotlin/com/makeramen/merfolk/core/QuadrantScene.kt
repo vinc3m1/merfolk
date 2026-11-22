@@ -194,10 +194,8 @@ internal object QuadrantScene {
         // getQuadrants: 1 top right, 2 top left, 3 bottom left, 4 bottom right.
         val qx = doubleArrayOf(left + halfWidth, left, left, left + halfWidth)
         val qy = doubleArrayOf(top, top, top + halfHeight, top + halfHeight)
-        val quadrantBoxes = ArrayList<Box>(4)
         for (k in 0 until 4) {
             val box = Box(qx[k], qy[k], halfWidth, halfHeight)
-            quadrantBoxes.add(box)
             val req = requests[1 + k]
             val m = measured[1 + k]
             val cx = box.x + box.width / 2.0

@@ -2,12 +2,6 @@
   "description": "A three-section user journey rendered with journey.titleColor, titleFontFamily, and titleFontSize all overridden via frontmatter config — checks that the title text picks up the configured color, font, and size.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/journey/nightly-check/title-styling.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

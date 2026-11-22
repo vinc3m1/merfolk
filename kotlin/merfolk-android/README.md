@@ -81,25 +81,40 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
   pinch range, [min(fit, base), max(`maxZoom`, base)]; with gestures off the range is just the base
   zoom, so it does nothing. `resetZoom` always returns to the initial fit.
 - **Before the diagram is laid out**, a zoom (and a restore) waits and is applied, without
-  animation, once it is. A source that does not continue the last drops what is waiting.
+  animation, once it is. A source that does not continue the last drops what is waiting. A NaN
+  zoom does nothing (an infinite one clamps to the largest).
 - **What is saved** is the zoom and the diagram point at the centre of the view, nothing at the
   initial fit. Restoring puts that point back in the middle, clamped to the new view's edges and
   zoom range, so a rotated screen shows the same part of the diagram. Until the next gesture or
   call, every change of size or diagram puts the restored transform back (as the initial fit is put
   back before the first gesture): the view can still change size after the first layout. A restore
-  that lands on the initial fit leaves the view untransformed.
-- **`isTransformed`** is true once a gesture or a call moved the diagram, until `resetZoom` or a new
-  source (on iOS also a new `fit` or turning zoom off, which return to the initial fit there).
-- **Default unchanged.** With no holder passed, Compose and SwiftUI keep their own, not saved,
-  exactly as before.
+  that lands on the initial fit leaves the view untransformed. A zoom still waiting for the first
+  layout is not saved (it has no centre yet). A saved scale that is not above 0, or a centre that
+  is not finite (a corrupt Bundle, a hand-built or decoded snapshot), is dropped.
+- **`isTransformed`** is true once a gesture or a call moved the diagram, until `resetZoom`, a new
+  source, a new `fit`, or turning gestures (zoom) off: all four return to the initial fit, on
+  Android and iOS alike.
+- **Defaults.** With no holder passed, Compose and SwiftUI keep their own, not saved. Two changes
+  made the views agree: Compose keeps the zoom when a failed render shows the last good diagram
+  (it used to reset), and on Android a new `fit` returns to the initial fit (it used to keep the
+  zoom, clamped).
 - **When it is reported.** Compose's state is snapshot state, updated on every frame of a gesture
   (read it in a lambda or `derivedStateOf` to recompose less). SwiftUI's state is published when
   the diagram settles (as `onMermaidViewportChange`), never during a gesture, so a host view that
   shows it is not redrawn on every frame.
 - **Moving the holder.** A hoisted Compose state outlives its `Mermaid()`: a row that leaves a
-  `LazyColumn` and comes back keeps its zoom. The SwiftUI state does the same for a view SwiftUI
-  makes again, when the new view's source continues the old one's. One holder belongs to one view
-  at a time.
+  `LazyColumn` and comes back keeps its zoom, and so does a rotation while no `Mermaid()` shows
+  the state (its zoom waits as a restore, and is saved as one). The SwiftUI state does the same for
+  a view SwiftUI makes again. Either way, a source that does not continue the old one drops it.
+  One holder belongs to one view at a time.
+- **Known gap (2026-11-21), to close before 1.0.** The surfaces are not yet the same shape. The
+  Android `MermaidView` has `resetZoom()` but no zoom call, no `isTransformed` and no saved state;
+  Kotlin has no public snapshot type, so Compose saves only through `rememberSaveable` (a Bundle).
+  iOS has `viewportSnapshot` and `restoreViewport(_:)` on UIKit and `snapshot`, `restore(_:)` and
+  `init(restoring:)` on SwiftUI. Until Android matches, treat the iOS snapshot API as provisional:
+  its name and shape may change to match. The plan: `MermaidView.zoomTo(scale)`, `isTransformed`
+  and `onSaveInstanceState` with the same scale and centre, and a small Kotlin snapshot class with
+  `snapshot` and `restore` on the Compose state.
 
 ### Gestures
 

@@ -371,6 +371,7 @@ package enum SceneBuilder {
         }
         let hw = placed.width / 2.0
         let hh = placed.height / 2.0
+        if geometry.hitBox { return .roundedRect(HitShape.RoundedRect(Box(cx - hw, cy - hh, placed.width, placed.height), 0.0)) }
         switch input.boundary {
         case .polygon:
             var points: [Point] = []

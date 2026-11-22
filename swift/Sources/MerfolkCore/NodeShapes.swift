@@ -98,11 +98,15 @@ package struct NodeGeometry: Hashable, Sendable {
     package let spanDown: Double
     /// How much of the left and right sides edges may spread along (the flow runs across).
     package let spanAcross: Double
+    /// Taps are tested against the box instead of the outline: an outline that crosses itself at the
+    /// centre (the hourglass) would leave the centre on its boundary.
+    package let hitBox: Bool
 
     package init(
         _ parts: [ShapePart], _ outline: [Point], _ labelX: Double, _ labelY: Double, _ showLabel: Bool, _ spanDown: Double,
-        _ spanAcross: Double
+        _ spanAcross: Double, _ hitBox: Bool = false
     ) {
+        self.hitBox = hitBox
         self.parts = parts
         self.outline = outline
         self.labelX = labelX
@@ -331,7 +335,7 @@ final class ShapeBuilder {
 
     /// The geometry, moved so that the outline's bounding box is centred on (0, 0). `labelX` and
     /// `labelY` are the label's centre in the same coordinates as the parts.
-    func finish(_ labelX: Double, _ labelY: Double, _ showLabel: Bool, _ spanDown: Double, _ spanAcross: Double) -> ShapeResult {
+    func finish(_ labelX: Double, _ labelY: Double, _ showLabel: Bool, _ spanDown: Double, _ spanAcross: Double, _ hitBox: Bool = false) -> ShapeResult {
         var minX = 0.0
         var minY = 0.0
         var maxX = 0.0
@@ -355,7 +359,7 @@ final class ShapeBuilder {
         let h = maxY - minY
         return ShapeResult(
             width: w, height: h,
-            geometry: NodeGeometry(moved, points, labelX + dx, labelY + dy, showLabel, nonNegative(spanDown), nonNegative(spanAcross)))
+            geometry: NodeGeometry(moved, points, labelX + dx, labelY + dy, showLabel, nonNegative(spanDown), nonNegative(spanAcross), hitBox))
     }
 
     private func nonNegative(_ v: Double) -> Double { v > 0.0 ? v : 0.0 }
@@ -764,7 +768,8 @@ package enum NodeShapes {
             pen.close()
             b.path(pen, bodyPaint)
             b.outline(pen.points)
-            r = b.finish(0.0, 0.0, false, 0.0, 0.0)
+            // The triangles meet at the centre, which a tap must still hit: hit the box.
+            r = b.finish(0.0, 0.0, false, 0.0, 0.0, true)
         case .braceLeft, .braceRight, .braces:
             // curlyBraceLeft.ts, curlyBraceRight.ts, curlyBraces.ts under neo: 18 and 12 (each
             // side for the right and both), a brace of radius max(5, h / 10) reaching r above

@@ -102,6 +102,28 @@ struct HitTestTests {
         }
     }
 
+    @Test func anHourglassIsHitAtItsCentreWhereverItIs() throws {
+        // Planned for a phone, the hourglass sits at x = 498.137…, where its centre worked out from
+        // its bounds is an ulp off the point its triangles meet at (a Swift fuzzer finding): it is hit
+        // in its box, not on its outline.
+        guard case .flowchart(let model) = Merfolk().parse("flowchart LR\nA1@{ shape: bang, label: bang }\nA2@{ shape: notch-rect, label: notch-rect }\nA3@{ shape: cloud, label: cloud }\nA4@{ shape: hourglass, label: hourglass }\nA5@{ shape: bolt, label: bolt }\nA6@{ shape: brace, label: brace }\n", mode: .lenient).model else {
+            throw Failure(description: "no model")
+        }
+        let phone = Viewport(WidthClass.of(358.0))
+        guard let planned = Planner(Theme.neoLite).run(model, TestTextMeasurer(), viewport: phone, policy: .adaptive).planned else {
+            throw Failure(description: "no plan")
+        }
+        let s = SceneBuilder.build(planned, Theme.neoLite)
+        for el in s.elements {
+            let b = el.bounds
+            #expect(s.hitTest(b.x + b.width / 2.0, b.y + b.height / 2.0, 0.0) == el.id)
+        }
+        guard case .roundedRect = try element(s, "node:A4").hitShape else {
+            Issue.record("the hourglass is not hit in its box")
+            return
+        }
+    }
+
     /// One shape data name per shape (the ellipse has none: it is written `(- -)`).
     private static let shapeNames = [
         "rect", "rounded", "stadium", "diamond", "circle", "subroutine", "cylinder", "doublecircle", "odd", "hexagon",

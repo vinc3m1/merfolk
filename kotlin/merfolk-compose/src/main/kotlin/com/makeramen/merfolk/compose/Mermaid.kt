@@ -101,8 +101,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
  *   flowchart turned to run down, only as far as needed to be readable at that width) or as the
  *   source asks. The width is read inside [modifier], so padding there is left out of it.
  * @param viewportState reads and sets the zoom and pan from code ([MermaidViewportState.resetZoom],
- *   [MermaidViewportState.zoomTo]); [rememberMermaidViewportState] also keeps them across activity
- *   recreation. By default `Mermaid()` keeps its own, not saved.
+ *   [MermaidViewportState.zoomTo]). By default `Mermaid()` keeps its own from
+ *   [rememberMermaidViewportState], so the zoom and pan survive activity recreation (rotation, a
+ *   theme change, process death); pass `remember { MermaidViewportState() }` for one that is not saved.
  * @param onTap an element was tapped (or clicked through accessibility).
  * @param tapTolerance how far outside an element a tap still counts, on screen.
  * @param placeholder shown before the first diagram, given an estimated height.
@@ -116,7 +117,7 @@ public fun Mermaid(
     style: MermaidStyle = MermaidStyle(),
     zoom: MermaidZoom = MermaidZoom(),
     adaptation: MermaidAdaptation = MermaidAdaptation.Adaptive,
-    viewportState: MermaidViewportState = remember { MermaidViewportState() },
+    viewportState: MermaidViewportState = rememberMermaidViewportState(),
     onTap: ((MermaidTapEvent) -> Unit)? = null,
     onStateChange: ((MermaidState) -> Unit)? = null,
     tapTolerance: Dp = 12.dp,
@@ -149,7 +150,7 @@ public fun Mermaid(
     modifier: Modifier = Modifier,
     style: MermaidStyle = MermaidStyle(),
     zoom: MermaidZoom = MermaidZoom(),
-    viewportState: MermaidViewportState = remember { MermaidViewportState() },
+    viewportState: MermaidViewportState = rememberMermaidViewportState(),
     onTap: ((MermaidTapEvent) -> Unit)? = null,
     tapTolerance: Dp = 12.dp,
     placeholder: @Composable (estimatedHeight: Dp) -> Unit = { Spacer(Modifier.fillMaxWidth().height(it)) },

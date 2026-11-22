@@ -86,7 +86,7 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
 | Reset | `resetZoom()` | `resetZoom()` | `resetZoom(animated:)` | `resetZoom(animated:)` |
 | Zoom | (gestures only) | `zoomTo(scale)`, `animateZoomTo(scale)` | `setZoomScale(_:animated:)` | `zoom(to:animated:)` |
 | Read | `diagramFit()` | `scale`, `offset`, `minScale`, `maxScale`, `isTransformed` | `zoomScale`, `viewport`, `isTransformed` | `viewport`, `scale`, `isTransformed` (published) |
-| Keep across recreation | not saved | saved by `rememberSaveable` | `viewportSnapshot`, `restoreViewport(_:)` | `snapshot`, `init(restoring:)`, `restore(_:)` (`Codable`, for `@SceneStorage`) |
+| Keep across recreation | not saved | saved by `rememberSaveable`, also with no holder passed | `viewportSnapshot`, `restoreViewport(_:)` | `snapshot`, `init(restoring:)`, `restore(_:)` (`Codable`, for `@SceneStorage`) |
 
 - **Scale** is relative to the natural size (1 = one diagram point per dp or pt), the same number
   as the pinch range. A zoom from code goes about the centre of the view and is clamped to the
@@ -106,7 +106,9 @@ Decided 2026-11-21. All four views read and set the transform from code, never w
 - **`isTransformed`** is true once a gesture or a call moved the diagram, until `resetZoom`, a new
   source, a new `fit`, or turning gestures (zoom) off: all four return to the initial fit, on
   Android and iOS alike.
-- **Defaults.** With no holder passed, Compose and SwiftUI keep their own, not saved. Two changes
+- **Defaults.** With no holder passed, Compose keeps its own from `rememberMermaidViewportState()`,
+  so the zoom survives rotation (decided 2026-11-22), and SwiftUI keeps its own (SwiftUI keeps a
+  view across rotation; nothing is saved for a relaunch). Two changes
   made the views agree: Compose keeps the zoom when a failed render shows the last good diagram
   (it used to reset), and on Android a new `fit` returns to the initial fit (it used to keep the
   zoom, clamped).

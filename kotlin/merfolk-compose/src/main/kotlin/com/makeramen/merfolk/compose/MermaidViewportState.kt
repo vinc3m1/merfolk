@@ -32,7 +32,8 @@ public fun rememberMermaidViewportState(): MermaidViewportState =
 
 /**
  * The pan and zoom of one [Mermaid] composable, for hosts that read or set it. Pass it as
- * `Mermaid(..., viewportState = ...)`; with none, `Mermaid()` keeps its own, not saved.
+ * `Mermaid(..., viewportState = ...)`; with none, `Mermaid()` keeps its own from
+ * [rememberMermaidViewportState], saved across activity recreation.
  *
  * The rules are `MermaidView`'s (`kotlin/merfolk-android/README.md`, "Pan and zoom"): zoom and pan
  * are a view transform, so nothing here re-measures, re-lays out or rebuilds the scene. A new source

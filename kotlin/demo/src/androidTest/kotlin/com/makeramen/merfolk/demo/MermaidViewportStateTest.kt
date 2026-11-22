@@ -230,6 +230,35 @@ class MermaidViewportStateTest {
     }
 
     @Test
+    fun theDefaultStateIsSavedAcrossRecreation() {
+        // No state passed: Mermaid() keeps its own from rememberMermaidViewportState().
+        val tester = StateRestorationTester(rule)
+        tester.setContent {
+            Mermaid(
+                source = source,
+                style = MermaidStyle(colorScheme = MermaidColorScheme.Light),
+                adaptation = MermaidAdaptation.AsAuthored,
+                onStateChange = { state = it },
+                modifier = Modifier.fillMaxWidth().testTag("diagram"),
+            )
+        }
+        awaitReady()
+        val validate = widthOf("Validate")
+        val box = rule.onNodeWithContentDescription("Validate").fetchSemanticsNode().boundsInRoot
+        val root = diagramNode.fetchSemanticsNode().boundsInRoot
+        val c = Offset(box.center.x - root.left, box.center.y - root.top)
+        diagramNode.performTouchInput {
+            pinch(c - Offset(100f, 0f), c - Offset(250f, 0f), c + Offset(100f, 0f), c + Offset(250f, 0f))
+        }
+        rule.waitForIdle()
+        val zoomed = widthOf("Validate")
+        assertTrue("pinched: $validate to $zoomed", zoomed > validate * 2f)
+        tester.emulateSavedInstanceStateRestore()
+        rule.waitForIdle()
+        assertEquals(zoomed, widthOf("Validate"), 1f)
+    }
+
+    @Test
     fun theInitialFitIsNotSaved() {
         val tester = StateRestorationTester(rule)
         tester.setContent { Content() }

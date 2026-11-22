@@ -416,7 +416,9 @@ private fun MermaidDiagramContent(
                 vertical, Orientation.Vertical, enabled = gestures && holder.pansVertically,
                 overscrollEffect = overscroll,
             )
-            .pointerInput(gestures) {
+            // Keyed on the holder too: a new source makes a new one, and a handler that kept the old
+            // one would zoom a transform no longer on screen.
+            .pointerInput(holder, gestures) {
                 if (!gestures) return@pointerInput
                 // Two fingers: zoom about the point between them, and pan as they move together.
                 // Consumed, so neither the diagram's drags nor the parent list move meanwhile.
@@ -438,7 +440,7 @@ private fun MermaidDiagramContent(
                     } while (event.changes.any { it.pressed })
                 }
             }
-            .pointerInput(diagram, gestures) {
+            .pointerInput(holder, diagram, gestures) {
                 detectTapGestures(
                     onDoubleTap = if (gestures) { offset -> animateZoomTo(sync().doubleTapZoom(), offset) } else null,
                     onTap = { offset ->

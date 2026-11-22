@@ -169,6 +169,29 @@ class MermaidComposeZoomTest {
     }
 
     @Test
+    fun aNewSourceResetsTheZoomAndPinchStillWorks() {
+        source = Samples.all[1].source + "\n  A --> Z[Zed]"
+        setUp()
+        val validate = widthOf("Validate")
+        pinchAbout(centreOf("Validate"))
+        assertTrue(widthOf("Validate") > validate * 2f)
+        // A different chart (not a continuation) starts again from its own fit...
+        rule.runOnIdle { source = Samples.all[1].source }
+        rule.waitUntil(10_000) { runCatching { rule.onNodeWithContentDescription("Zed").fetchSemanticsNode() }.isFailure }
+        rule.waitForIdle()
+        assertEquals(validate, widthOf("Validate"), 1f)
+        // ...and the gestures drive the new transform, not the one before the reset.
+        val before = counters()
+        pinchAbout(centreOf("Validate"))
+        assertTrue("pinch after a reset: $validate -> ${widthOf("Validate")}", widthOf("Validate") > validate * 2f)
+        assertEquals("scene builds, height", before, counters())
+        diagramNode.performTouchInput { doubleClick(centreOf("Validate")) }
+        rule.mainClock.advanceTimeBy(1_000)
+        rule.waitForIdle()
+        assertEquals(0f, maxScrollX())
+    }
+
+    @Test
     fun zoomingALargeChartToTheMaximumKeepsEverySemanticsBoxInsideTheView() {
         // A fan of 60 nodes, a 55-node chain and an edge from the far end of the fan to the chain's
         // end: at 3x that edge is tens of thousands of pixels each way.

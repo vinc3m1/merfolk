@@ -28,8 +28,8 @@ import kotlin.math.ceil
 //   lines out).
 // - Relationships are Pele's routes (`routePath`), straight for each end's marker, with Mermaid's ER
 //   markers (SceneMarkers: ER_ONLY_ONE, ER_ZERO_OR_ONE, ER_ONE_OR_MORE, ER_ZERO_OR_MORE; none for
-//   MD_PARENT, as in Mermaid's renderer) drawn as wide as the line; non-identifying ones dashed 8 and 8
-//   (Mermaid's `edge-pattern-dashed`). A relationship of an entity with itself loops out of its right
+//   MD_PARENT, as in Mermaid's renderer) drawn as wide as the line; non-identifying ones dashed 2 and 2
+//   (the neo look's `edge-pattern-dashed`). A relationship of an entity with itself loops out of its right
 //   side (its bottom when the flow runs across) as Pele's ER renderer draws it, several stacked along
 //   the side.
 
@@ -46,8 +46,9 @@ internal object SceneEr {
     const val PORT_SPACING: Double = 24.0
     const val CLUSTER_PADDING: Double = 20.0
 
-    // A dashed (non-identifying) relationship: Mermaid's `stroke-dasharray: 8,8`.
-    const val DASH: Double = 8.0
+    // A dashed (non-identifying) relationship: 2 on, 2 off, as Mermaid 12.2.0's neo look draws dashed
+    // edges (`generateDashArray` in `edges.js`), over the stylesheet's `stroke-dasharray: 8,8`.
+    const val DASH: Double = 2.0
 
     // Self-relationships (Pele's ER renderer): how far the line runs out straight before it turns (the
     // longest marker), how far the turn reaches, the band each loop takes along the side, and the

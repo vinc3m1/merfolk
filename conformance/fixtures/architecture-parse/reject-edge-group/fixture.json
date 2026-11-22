@@ -1,0 +1,11 @@
+{
+  "description": "An edge to a group: Mermaid's database fails reading its parent (MF1742).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

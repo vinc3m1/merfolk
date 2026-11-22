@@ -1,0 +1,18 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/architecture/visual-check/should-render-a-linear-chain-with-default-fcose-knobs.mmd (frontmatter removed)"
+  ],
+  "description": "The same linear three-service chain (A→B→C) as the default-fcose-knobs fixture, but with architecture.idealEdgeLengthMultiplier set to 3 — visibly stretches the gap between successive nodes, chosen as a clean demonstration of the knob (unlike the 3-DB→MCP #6120 repro, whose spatial overlap comes from the BFS map collapsing siblings before fcose runs, which this knob cannot fix).",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/architecture/visual-check/should-render-a-linear-chain-with-an-increased-idealedgelengthmultiplier.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

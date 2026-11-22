@@ -1,0 +1,15 @@
+{
+  "description": "Five cloud groups (left, right, top, bottom, center), each holding a single disk service, connected via directed `{group}`-scoped edges (e.g.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/architecture/pr-check/should-render-an-architecture-diagram-with-group-edges.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

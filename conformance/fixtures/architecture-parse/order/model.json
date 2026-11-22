@@ -1,0 +1,131 @@
+{
+  "model": {
+    "edges": [
+      {
+        "elementId": "edge:a-j",
+        "lhsId": "a",
+        "lhsSide": "R",
+        "range": {
+          "end": 101,
+          "endColumn": 13,
+          "endLine": 5,
+          "start": 91,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "rhsId": "j",
+        "rhsSide": "L"
+      }
+    ],
+    "groups": [
+      {
+        "elementId": "cluster:late",
+        "id": "late",
+        "range": {
+          "end": 88,
+          "endColumn": 19,
+          "endLine": 4,
+          "start": 72,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "title": "Late"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:a",
+        "icon": "server",
+        "id": "a",
+        "kind": "service",
+        "parent": "late",
+        "range": {
+          "end": 48,
+          "endColumn": 31,
+          "endLine": 2,
+          "start": 20,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "title": "A"
+      },
+      {
+        "elementId": "node:j",
+        "id": "j",
+        "kind": "junction",
+        "parent": "late",
+        "range": {
+          "end": 69,
+          "endColumn": 21,
+          "endLine": 3,
+          "start": 51,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      }
+    ],
+    "type": "architecture"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 18,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 49,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 20,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 70,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 51,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 89,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 72,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 102,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 91,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "config": {
+    "fontSize": 16,
+    "iconSize": 80,
+    "padding": 40
+  },
+  "diagramType": "architecture",
+  "edges": [],
+  "groups": [
+    {
+      "icon": "logos:aws",
+      "id": "g"
+    }
+  ],
+  "nodes": [
+    {
+      "iconText": "Text icon",
+      "id": "a",
+      "title": "Spaced",
+      "type": "service"
+    },
+    {
+      "icon": "logos:aws-s3",
+      "id": "b",
+      "title": "The \"Main\" API",
+      "type": "service"
+    },
+    {
+      "id": "c",
+      "title": "John's",
+      "type": "service"
+    },
+    {
+      "id": "d",
+      "type": "service"
+    }
+  ]
+}

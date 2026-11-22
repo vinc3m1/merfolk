@@ -1,0 +1,16 @@
+{
+  "description": "Architecture diagram example, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "reject",
+  "mermaidError": "align row references [ghost], which is not a service or junction",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/diagrams/architecture/architecture.spec.ts parse call 14",
+  "stages": [
+    "mermaidDb"
+  ]
+}

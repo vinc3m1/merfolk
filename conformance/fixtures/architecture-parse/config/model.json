@@ -1,0 +1,108 @@
+{
+  "model": {
+    "edges": [
+      {
+        "elementId": "edge:a-b",
+        "lhsId": "a",
+        "lhsSide": "R",
+        "range": {
+          "end": 223,
+          "endColumn": 13,
+          "endLine": 14,
+          "start": 213,
+          "startColumn": 3,
+          "startLine": 14
+        },
+        "rhsId": "b",
+        "rhsSide": "L"
+      }
+    ],
+    "fontSize": "12",
+    "groups": [],
+    "iconSize": "60",
+    "nodes": [
+      {
+        "elementId": "node:a",
+        "icon": "server",
+        "id": "a",
+        "kind": "service",
+        "range": {
+          "end": 187,
+          "endColumn": 23,
+          "endLine": 12,
+          "start": 167,
+          "startColumn": 3,
+          "startLine": 12
+        },
+        "title": "A"
+      },
+      {
+        "elementId": "node:b",
+        "icon": "server",
+        "id": "b",
+        "kind": "service",
+        "range": {
+          "end": 210,
+          "endColumn": 23,
+          "endLine": 13,
+          "start": 190,
+          "startColumn": 3,
+          "startLine": 13
+        },
+        "title": "B"
+      }
+    ],
+    "padding": "20",
+    "type": "architecture"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 165,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 147,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 188,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 167,
+        "startColumn": 3,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 211,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 190,
+        "startColumn": 3,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 224,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 213,
+        "startColumn": 3,
+        "startLine": 14
+      }
+    }
+  ]
+}

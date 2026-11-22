@@ -1,0 +1,11 @@
+{
+  "description": "An id that starts with L, R, T or B reads as a side and the rest (Mermaid's lexer has no longer alternative for the side letters).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

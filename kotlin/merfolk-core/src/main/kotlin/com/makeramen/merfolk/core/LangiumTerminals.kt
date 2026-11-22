@@ -29,8 +29,9 @@ internal class LangiumTerminals(private val text: String, private val virtualNew
      */
     var heldFrom = -1
 
-    private val stringFailFrom = intArrayOf(-1, -1)
-    private val stringFailAt = intArrayOf(-1, -1)
+    private val quoteFrom = intArrayOf(-1, -1)
+    private val quoteTo = intArrayOf(-1, -1)
+    private val quoteResult = intArrayOf(-1, -1)
     private val lastBrace: Int = text.lastIndexOf('}')
     private var yamlNoCloseFrom = -1
     private var directiveNoCloseFrom = -1
@@ -110,15 +111,30 @@ internal class LangiumTerminals(private val text: String, private val virtualNew
     fun stringEnd(p: Int): Int {
         val q = text[p]
         if (q != '"' && q != '\'') return -1
+        return quotedEnd(p)
+    }
+
+    /**
+     * The end of a quoted text whose opening quote is at [p] (`"([^"\\]|\\.)*"` or the same with `'`),
+     * past its closing quote, or -1 (with [failure] set) when the text has none. Each search is kept: a
+     * quote of the same kind inside its stretch was escaped content there, so a search from it reads
+     * the same characters and ends the same way.
+     */
+    fun quotedEnd(p: Int): Int {
+        val q = text[p]
         val slot = if (q == '"') 0 else 1
-        if (p > stringFailFrom[slot] && p < stringFailAt[slot]) {
-            failure = if (slot == 0) UNCLOSED_DOUBLE else UNCLOSED_SINGLE
-            return -1
+        if (p > quoteFrom[slot] && p < quoteTo[slot]) {
+            if (quoteResult[slot] < 0) failure = if (slot == 0) UNCLOSED_DOUBLE else UNCLOSED_SINGLE
+            return quoteResult[slot]
         }
         var i = p + 1
+        var result = -1
         while (i < n) {
             val c = text[i]
-            if (c == q) return i + 1
+            if (c == q) {
+                result = i + 1
+                break
+            }
             if (c == '\\') {
                 if (i + 1 >= n || CharClasses.isDotLineEnd(text[i + 1])) break
                 i += 2
@@ -126,11 +142,11 @@ internal class LangiumTerminals(private val text: String, private val virtualNew
             }
             i++
         }
-        // A later quote inside this stretch was escaped content here, so its search ends the same way.
-        stringFailFrom[slot] = p
-        stringFailAt[slot] = i
-        failure = if (slot == 0) UNCLOSED_DOUBLE else UNCLOSED_SINGLE
-        return -1
+        quoteFrom[slot] = p
+        quoteTo[slot] = i
+        quoteResult[slot] = result
+        if (result < 0) failure = if (slot == 0) UNCLOSED_DOUBLE else UNCLOSED_SINGLE
+        return result
     }
 
     /**

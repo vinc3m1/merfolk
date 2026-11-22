@@ -1,0 +1,141 @@
+{
+  "model": {
+    "edges": [
+      {
+        "elementId": "edge:a-b",
+        "lhsId": "a",
+        "lhsSide": "R",
+        "range": {
+          "end": 127,
+          "endColumn": 13,
+          "endLine": 7,
+          "start": 117,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "rhsId": "b",
+        "rhsSide": "L"
+      }
+    ],
+    "groups": [],
+    "nodes": [
+      {
+        "elementId": "node:a",
+        "icon": "server",
+        "id": "a",
+        "kind": "service",
+        "range": {
+          "end": 40,
+          "endColumn": 23,
+          "endLine": 2,
+          "start": 20,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "title": "A"
+      },
+      {
+        "elementId": "node:b",
+        "icon": "server",
+        "id": "b",
+        "kind": "service",
+        "range": {
+          "end": 114,
+          "endColumn": 23,
+          "endLine": 6,
+          "start": 94,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "title": "B"
+      }
+    ],
+    "type": "architecture"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 18,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 41,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 20,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 50,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 43,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 67,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 52,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 92,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 69,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 115,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 94,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 128,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 117,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    }
+  ]
+}

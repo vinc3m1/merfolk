@@ -1,0 +1,16 @@
+{
+  "description": "Architecture diagram example, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "reject",
+  "mermaidError": "Parsing failed:  Parse error on line 2, column 11: Expecting token of type 'ID' but found `column`.",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/diagrams/architecture/architecture.spec.ts parse call 19",
+  "stages": [
+    "mermaidDb"
+  ]
+}

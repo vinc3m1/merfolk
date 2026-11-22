@@ -1,5 +1,6 @@
 package com.makeramen.merfolk.core.conformance
 
+import com.makeramen.merfolk.core.ArchitectureFamily
 import com.makeramen.merfolk.core.ClassFamily
 import com.makeramen.merfolk.core.DiagnosticCode
 import com.makeramen.merfolk.core.ErFamily
@@ -116,7 +117,8 @@ class ConformanceRulesTest {
      * range there (sequence `MFx1xx`, state `MFx2xx`, class `MFx3xx`, ER `MFx4xx`, then blocks of 20:
      * pie `MFx500` to `MFx519`, Gantt `MFx520` to `MFx539`, mindmap `MFx540` to `MFx559`, timeline
      * `MFx560` to `MFx579`, git graph `MFx580` to `MFx599`, quadrant chart `MFx600` to `MFx619`, user
-     * journey `MFx620` to `MFx639`, packet diagram `MFx760` to `MFx779`).
+     * journey `MFx620` to `MFx639`, architecture diagram `MFx740` to `MFx759`,
+     * packet diagram `MFx760` to `MFx779`).
      */
     @Test
     fun everyCodeIsRegistered() {
@@ -140,6 +142,7 @@ class ConformanceRulesTest {
             Triple(GitGraphFamily.CODES, 580, 20),
             Triple(QuadrantFamily.CODES, 600, 20),
             Triple(JourneyFamily.CODES, 620, 20),
+            Triple(ArchitectureFamily.CODES, 740, 20),
             Triple(PacketFamily.CODES, 760, 20),
         )
         for ((codes, first, size) in families) {

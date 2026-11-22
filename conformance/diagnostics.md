@@ -107,6 +107,7 @@ The codes above are shared by every family: a sequence, state, class or ER parse
 | git graph | `MF1580` to `MF1599` | `MF2580` to `MF2599` | `MF3580` to `MF3599` | `MF4580` to `MF4599` |
 | quadrant chart | `MF1600` to `MF1619` | `MF2600` to `MF2619` | `MF3600` to `MF3619` | `MF4600` to `MF4619` |
 | user journey | `MF1620` to `MF1639` | `MF2620` to `MF2639` | `MF3620` to `MF3639` | `MF4620` to `MF4639` |
+| architecture diagram | `MF1740` to `MF1759` | `MF2740` to `MF2759` | `MF3740` to `MF3759` | `MF4740` to `MF4759` |
 | packet diagram | `MF1760` to `MF1779` | `MF2760` to `MF2779` | `MF3760` to `MF3779` | `MF4760` to `MF4779` |
 
 The severities by mode follow the shared rows: a family's `MF1xxx` and `MF2001`-like codes are strict-mode errors and lenient warnings, and so on; a family code with other rules says so in its row.
@@ -236,6 +237,16 @@ The quadrant parser (`QuadrantLexer.kt`, `QuadrantParser.kt` and the Swift files
 | Code | Constant | Meaning | Range |
 |---|---|---|---|
 | `MF1601` | `QuadrantFamily.INVALID_POINT_STYLE` | A point's or a `classDef`'s style that Mermaid's quadrant database throws on while parsing: `radius` that is not digits, `color` or `stroke-color` that is not a hex colour (`#` optional), `stroke-width` that is not digits and `px`, or any other style name. Messages are Mermaid's: `value for radius x is invalid, please use a valid number`, `style named fill is not supported.`. Lenient mode skips the statement. | the statement |
+
+### Architecture diagrams
+
+The architecture parser (`ArchitectureParser.kt`, `ArchitectureParser.swift`, on Mermaid 12.2.0's Langium grammar `architecture.langium` and `arch.langium` and the checks of `architectureDb.ts`) reports the shared codes for syntax: `MF1003` for a token the grammar does not allow (`Expected an id after 'service', found 'align'` for a keyword used as an id, `Expected a statement, found 'B' (an id may not start with L, R, T or B, which Mermaid reads as a side)`, `Expected '--' or '-[label]-', …`, `Expected 'architecture-beta', found 'architecture'`: Mermaid's detector takes `architecture` but its grammar only `architecture-beta`), `MF1004` for text no lexer rule reads (a character outside ASCII outside a label or a string, `{` that does not start `{group}`), `MF1005` for a quoted text or an accessibility block the input ends inside, `MF2008` for `architecture:` settings merfolk does not use (`randomize`, `seed`, `nodeSeparation`, `idealEdgeLengthMultiplier`, `edgeElasticity`, `numIter`: Mermaid's force-directed layout's, which merfolk does not run; `useMaxWidth`), `MF3002` for services and junctions past `maxNodes`, `MF3003` for edges past `maxEdges`, `MF3007` and `MF3008` for groups nested past `maxSubgraphDepth` or past `maxSubgraphs` (Mermaid has none of these limits). The architecture range was picked on its branch while other families were being added, so it may move when they merge.
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF1741` | `ArchitectureParser.INVALID_ID` | An id or a parent Mermaid's database throws on, with Mermaid's message: an id used twice (`The service id [a] is already in use by another node`), a parent that is the statement itself, not defined before it (groups are added in source order, then services, then junctions, so a service may name a group written after it but a group may not), or not a group. Lenient mode leaves a repeated id's statement out and draws a statement with a bad parent at the top level. | the statement |
+| `MF1742` | `ArchitectureParser.INVALID_EDGE` | An edge Mermaid's database throws on: an end it does not have (`The left-hand id [x] does not yet exist. …`), an end that is a group (Mermaid fails with a TypeError reading the group's parent), or a `{group}` on an edge between two nodes of the same group (`… is modified to traverse the group boundary, but the edge does not pass through two groups.`). Lenient mode leaves the edge out. | the edge |
+| `MF1743` | `ArchitectureParser.INVALID_ALIGNMENT` | An `align` hint Mermaid's database throws on: a member that is not a service or junction (`align row references [ghost], which is not a service or junction`) or one named twice (`align row lists [a] more than once`). Lenient mode leaves the hint out. | the hint |
 
 ### Packet diagrams
 

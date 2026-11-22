@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1741",
+      "message": "The service id [a] is already in use by another group",
+      "range": {
+        "end": 53,
+        "endColumn": 23,
+        "endLine": 3,
+        "start": 33,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1741",
+      "message": "The service id [a] is already in use by another group",
+      "range": {
+        "end": 53,
+        "endColumn": 23,
+        "endLine": 3,
+        "start": 33,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

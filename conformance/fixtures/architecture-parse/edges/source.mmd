@@ -1,0 +1,11 @@
+architecture-beta
+  group g1[One]
+  group g2[Two]
+  service a(server)[A] in g1
+  service b(server)[B] in g2
+  service c(disk)[C]
+  a{group}:R --> L:b{group}
+  a:B <-- T:c
+  b:T <-[two way]-> R:c
+  c:L -- L:a
+  c:B-[no spaces]-T:b

@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1741",
+      "message": "The service [b]'s parent is not a group",
+      "range": {
+        "end": 68,
+        "endColumn": 28,
+        "endLine": 3,
+        "start": 43,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1741",
+      "message": "The service [b]'s parent is not a group",
+      "range": {
+        "end": 68,
+        "endColumn": 28,
+        "endLine": 3,
+        "start": 43,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

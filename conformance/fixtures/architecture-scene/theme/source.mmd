@@ -1,0 +1,14 @@
+---
+config:
+  themeVariables:
+    archEdgeColor: "#ff0000"
+    archEdgeArrowColor: "#0000ff"
+    archGroupBorderColor: "#008000"
+    archEdgeWidth: "5"
+    archGroupBorderWidth: 4px
+---
+architecture-beta
+  group g[G]
+  service a(server)[A] in g
+  service b(server)[B]
+  a:R --> L:b

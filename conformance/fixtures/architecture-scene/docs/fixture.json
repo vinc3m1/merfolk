@@ -1,0 +1,13 @@
+{
+  "description": "Mermaid's documentation example on the grid: a dashed group with its icon and title, Mermaid's built-in icons, labels under the icons, square-cornered edges.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

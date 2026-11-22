@@ -1,0 +1,106 @@
+{
+  "config": {
+    "fontSize": 16,
+    "iconSize": 80,
+    "padding": 40
+  },
+  "diagramType": "architecture",
+  "edges": [
+    {
+      "lhsDir": "R",
+      "lhsId": "left_disk",
+      "rhsDir": "L",
+      "rhsId": "juncC"
+    },
+    {
+      "lhsDir": "B",
+      "lhsId": "top_disk",
+      "rhsDir": "T",
+      "rhsId": "juncC"
+    },
+    {
+      "lhsDir": "T",
+      "lhsId": "bottom_disk",
+      "rhsDir": "B",
+      "rhsId": "juncC"
+    },
+    {
+      "lhsDir": "B",
+      "lhsId": "top_gateway",
+      "lhsInto": true,
+      "rhsDir": "T",
+      "rhsId": "juncR"
+    },
+    {
+      "lhsDir": "T",
+      "lhsId": "bottom_gateway",
+      "lhsInto": true,
+      "rhsDir": "B",
+      "rhsId": "juncR"
+    },
+    {
+      "lhsDir": "R",
+      "lhsGroup": true,
+      "lhsId": "juncC",
+      "rhsDir": "L",
+      "rhsGroup": true,
+      "rhsId": "juncR",
+      "rhsInto": true
+    }
+  ],
+  "groups": [
+    {
+      "id": "left"
+    },
+    {
+      "id": "right"
+    }
+  ],
+  "nodes": [
+    {
+      "icon": "disk",
+      "id": "left_disk",
+      "in": "left",
+      "title": "Disk",
+      "type": "service"
+    },
+    {
+      "icon": "disk",
+      "id": "top_disk",
+      "in": "left",
+      "title": "Disk",
+      "type": "service"
+    },
+    {
+      "icon": "disk",
+      "id": "bottom_disk",
+      "in": "left",
+      "title": "Disk",
+      "type": "service"
+    },
+    {
+      "icon": "internet",
+      "id": "top_gateway",
+      "in": "right",
+      "title": "Gateway",
+      "type": "service"
+    },
+    {
+      "icon": "internet",
+      "id": "bottom_gateway",
+      "in": "right",
+      "title": "Gateway",
+      "type": "service"
+    },
+    {
+      "id": "juncC",
+      "in": "left",
+      "type": "junction"
+    },
+    {
+      "id": "juncR",
+      "in": "right",
+      "type": "junction"
+    }
+  ]
+}

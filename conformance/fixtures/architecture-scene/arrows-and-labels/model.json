@@ -1,0 +1,192 @@
+{
+  "model": {
+    "edges": [
+      {
+        "elementId": "edge:a-b",
+        "lhsId": "a",
+        "lhsSide": "R",
+        "range": {
+          "end": 112,
+          "endColumn": 24,
+          "endLine": 5,
+          "start": 91,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "rhsId": "b",
+        "rhsInto": true,
+        "rhsSide": "L",
+        "title": "requests"
+      },
+      {
+        "elementId": "edge:b-c",
+        "lhsId": "b",
+        "lhsInto": true,
+        "lhsSide": "B",
+        "range": {
+          "end": 145,
+          "endColumn": 33,
+          "endLine": 6,
+          "start": 115,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "rhsId": "c",
+        "rhsInto": true,
+        "rhsSide": "T",
+        "title": "reads and writes"
+      },
+      {
+        "elementId": "edge:a-c",
+        "lhsId": "a",
+        "lhsSide": "B",
+        "range": {
+          "end": 159,
+          "endColumn": 14,
+          "endLine": 7,
+          "start": 148,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "rhsId": "c",
+        "rhsInto": true,
+        "rhsSide": "L"
+      }
+    ],
+    "groups": [],
+    "nodes": [
+      {
+        "elementId": "node:a",
+        "icon": "server",
+        "id": "a",
+        "kind": "service",
+        "range": {
+          "end": 40,
+          "endColumn": 23,
+          "endLine": 2,
+          "start": 20,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "title": "A"
+      },
+      {
+        "elementId": "node:b",
+        "icon": "server",
+        "id": "b",
+        "kind": "service",
+        "range": {
+          "end": 63,
+          "endColumn": 23,
+          "endLine": 3,
+          "start": 43,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "title": "B"
+      },
+      {
+        "elementId": "node:c",
+        "icon": "database",
+        "id": "c",
+        "kind": "service",
+        "range": {
+          "end": 88,
+          "endColumn": 25,
+          "endLine": 4,
+          "start": 66,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "title": "C"
+      }
+    ],
+    "type": "architecture"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 18,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 41,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 20,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 64,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 43,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 89,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 66,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 113,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 91,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 146,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 115,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 160,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 148,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    }
+  ]
+}

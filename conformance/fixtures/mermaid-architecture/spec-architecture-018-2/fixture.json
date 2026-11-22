@@ -1,0 +1,16 @@
+{
+  "description": "Architecture diagram parser unit test input, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "reject",
+  "mermaidError": "The service [api]'s parent does not exist. Please make sure the parent is created before this service",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 packages/parser/tests/architecture.test.ts parse call 18",
+  "stages": [
+    "mermaidDb"
+  ]
+}

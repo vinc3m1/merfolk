@@ -1,0 +1,12 @@
+{
+  "description": "Titles in brackets, in double or single quotes (their escapes removed), trimmed; a service's text in place of an icon; an icon name with a pack prefix.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

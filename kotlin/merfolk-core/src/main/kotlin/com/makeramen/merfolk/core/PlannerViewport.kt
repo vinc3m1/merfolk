@@ -205,4 +205,10 @@ public object Adaptations {
 
     /** A packet diagram's fields packed into rows of fewer bits (a whole fraction of `bitsPerRow`), so the rows fit the width. */
     public const val SPLIT_ROWS: String = "splitRows"
+
+    /**
+     * An architecture diagram's grid turned across its diagonal, so a row of services runs down: each
+     * edge keeps the sides it joins, turned with the grid (left and top swap, right and bottom).
+     */
+    public const val TURN_GRID: String = "turnGrid"
 }

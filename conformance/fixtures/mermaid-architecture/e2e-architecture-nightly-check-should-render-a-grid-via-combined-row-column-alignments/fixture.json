@@ -1,0 +1,15 @@
+{
+  "description": "Two tiers of three services each, aligned into a 2x3 grid using both `align row` (one per tier) and `align column` (pairing each tier-1 node with its tier-2 counterpart) together — verifying combined row+column alignment directives.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/architecture/nightly-check/should-render-a-grid-via-combined-row-column-alignments.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

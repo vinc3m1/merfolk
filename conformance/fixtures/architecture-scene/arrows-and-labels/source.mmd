@@ -1,0 +1,7 @@
+architecture-beta
+  service a(server)[A]
+  service b(server)[B]
+  service c(database)[C]
+  a:R -[requests]-> L:b
+  b:B <-[reads and writes]-> T:c
+  a:B --> L:c

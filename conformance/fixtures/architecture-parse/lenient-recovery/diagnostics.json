@@ -1,0 +1,58 @@
+{
+  "lenient": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text '!'",
+      "range": {
+        "end": 49,
+        "endColumn": 9,
+        "endLine": 3,
+        "start": 48,
+        "startColumn": 8,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1741",
+      "message": "The service id [a] is already in use by another node",
+      "range": {
+        "end": 91,
+        "endColumn": 25,
+        "endLine": 5,
+        "start": 69,
+        "startColumn": 3,
+        "startLine": 5
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1742",
+      "message": "The right-hand id [ghost] does not yet exist. Please create the service/group before declaring an edge to it.",
+      "range": {
+        "end": 66,
+        "endColumn": 17,
+        "endLine": 4,
+        "start": 52,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text '!'",
+      "range": {
+        "end": 49,
+        "endColumn": 9,
+        "endLine": 3,
+        "start": 48,
+        "startColumn": 8,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

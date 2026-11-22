@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1742",
+      "message": "The right-hand id [ghost] does not yet exist. Please create the service/group before declaring an edge to it.",
+      "range": {
+        "end": 57,
+        "endColumn": 17,
+        "endLine": 3,
+        "start": 43,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1742",
+      "message": "The right-hand id [ghost] does not yet exist. Please create the service/group before declaring an edge to it.",
+      "range": {
+        "end": 57,
+        "endColumn": 17,
+        "endLine": 3,
+        "start": 43,
+        "startColumn": 3,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

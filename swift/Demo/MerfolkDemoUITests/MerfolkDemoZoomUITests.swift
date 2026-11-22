@@ -97,6 +97,28 @@ final class MerfolkDemoZoomUITests: XCTestCase {
         app.descendants(matching: .any)["diagram:\(key)"].firstMatch
     }
 
+    /// The SwiftUI sample's buttons zoom and reset through its MermaidViewportState, with no new layout.
+    @MainActor
+    func testTheSwiftUIViewportStateZoomsAndResetsFromCode() throws {
+        let app = launch(["-variant", "swiftui", "-sample", "wide"])
+        let zoom = app.staticTexts["zoom:swiftui:wide"]
+        XCTAssertTrue(wait(zoom, label: "label CONTAINS 'rest yes'", []), "no viewport: \(zoom.label)")
+        let reset = app.buttons["reset:swiftui:wide"]
+        XCTAssertFalse(reset.isEnabled, "nothing to reset at the initial fit")
+        sleep(1)
+        let before = try builds(app)
+        app.buttons["zoom-2x:swiftui:wide"].tap()
+        XCTAssertTrue(wait(zoom, label: "label BEGINSWITH 'scale 2.00'", []), "did not zoom: \(zoom.label)")
+        XCTAssertTrue(wait(reset, label: "enabled == true", []))
+        shoot(app, "swiftui-wide-2x")
+        reset.tap()
+        XCTAssertTrue(wait(zoom, label: "label CONTAINS 'rest yes'", []), "did not reset: \(zoom.label)")
+        XCTAssertEqual(try XCTUnwrap(viewport(zoom.label)).x, 0)
+        XCTAssertTrue(wait(reset, label: "enabled == false", []))
+        XCTAssertEqual(try builds(app), before, "zoom from code re-ran layout")
+        app.terminate()
+    }
+
     @MainActor
     func testTheWideSampleRestsReadableAndPansSideways() throws {
         for (variant, title) in [("uikit", "UIKit"), ("swiftui", "SwiftUI")] {

@@ -491,10 +491,15 @@ final class SankeyConfigSection: ConfigSection {
                     suffix = text
                 }
             case "linkColor":
-                if v.kind == ConfigValue.string && (text == "gradient" || text == "source" || text == "target" || ThemeColor.parse(text) != nil) {
-                    linkColor = text
-                } else {
+                // Mermaid hands any other text to SVG as the links' stroke: one SVG cannot paint
+                // leaves them unstroked, and merfolk keeps it to draw them so.
+                if v.kind != ConfigValue.string {
                     reader.ignoredValue("sankey.\(key)", "it is not gradient, source, target or a colour", ks, ke)
+                } else {
+                    if text != "gradient" && text != "source" && text != "target" && ThemeColor.parseOverride(text) == nil {
+                        reader.ignoredValue("sankey.\(key)", "it is not gradient, source, target or a colour, so the links have no stroke, as in Mermaid", ks, ke)
+                    }
+                    linkColor = text
                 }
             case "nodeColors":
                 if v.kind != ConfigValue.map {
@@ -505,9 +510,17 @@ final class SankeyConfigSection: ConfigSection {
                         if c.kind == ConfigValue.null { continue }
                         let id = utf16String(v.keys[j])
                         let colour = utf16String(c.text)
-                        if c.kind != ConfigValue.string || ThemeColor.parse(colour) == nil {
+                        if c.kind != ConfigValue.string {
                             reader.ignoredValue("sankey.nodeColors." + id, "it is not a colour", v.keyStarts.checkedValue(j), v.keyEnds.checkedValue(j))
                             continue
+                        }
+                        // Text SVG cannot paint is kept, as Mermaid keeps it: the node takes no
+                        // palette slot and is drawn in the colour SVG falls back to.
+                        if ThemeColor.parseOverride(colour) == nil {
+                            reader.ignoredValue(
+                                "sankey.nodeColors." + id, "it is not a colour, so the node is drawn in the text colour, as in Mermaid",
+                                v.keyStarts.checkedValue(j), v.keyEnds.checkedValue(j)
+                            )
                         }
                         let units = Array(id.utf16)
                         if let at = colorIds.firstIndex(where: { Array($0.utf16) == units }) {

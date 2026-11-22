@@ -121,6 +121,34 @@ struct SankeySceneTests {
         #expect(custom.first?.color == .literal(Rgba(0xff, 0, 0, 128)))
     }
 
+    @Test func colourTextIsDrawnAsABrowserDrawsIt() throws {
+        func ops(_ source: String) throws -> ([DrawOp.Rect], [Stroke]) {
+            var rects: [DrawOp.Rect] = []
+            var strokes: [Stroke] = []
+            for op in try scene(source, 1000.0).ops {
+                guard case .group(let g) = op, let inner = g.ops.first else { continue }
+                if g.elementId.hasPrefix("node:"), case .rect(let r) = inner { rects.append(r) }
+                if g.elementId.hasPrefix("link:"), case .path(let p) = inner, let stroke = p.stroke { strokes.append(stroke) }
+            }
+            return (rects, strokes)
+        }
+        // CSS names khroma's table lacks are colours a browser paints.
+        let (named, tomato) = try ops("---\nconfig:\n  sankey:\n    linkColor: tomato\n    nodeColors:\n      A: steelblue\n---\nsankey\nA,B,10\n")
+        #expect(named.first?.fill == .literal(Rgba(70, 130, 180, 0xff)))
+        #expect(tomato.count == 1)
+        #expect(tomato.first?.color == .literal(Rgba(255, 99, 71, 128)))
+        // Text that is not a colour: the node in the text colour and taking no slot, a gradient stop black.
+        let (rects, strokes) = try ops("---\nconfig:\n  sankey:\n    nodeColors:\n      A: nope\n---\nsankey\nA,B,10\n")
+        #expect(rects.map { $0.fill } == [.token("textColor"), .token("sankeyNode0")])
+        #expect(strokes.count == 1)
+        #expect(strokes.first?.gradient?.from == .literal(Rgba(0, 0, 0, 128)))
+        #expect(strokes.first?.gradient?.to == .token("sankeyLink[0]"))
+        // A stroke SVG cannot paint is none.
+        let (_, none) = try ops("---\nconfig:\n  sankey:\n    linkColor: nope\n---\nsankey\nA,B,10\n")
+        #expect(none.count == 1)
+        #expect(none.first?.color == .literal(Rgba(0, 0, 0, 0)))
+    }
+
     @Test func valuesThatAreNotNumbersStillDraw() throws {
         // Every value 0, NaN or infinite: d3's arithmetic gives no numbers; merfolk lays them out as 0.
         for source in ["sankey\nA,B,0\n", "sankey\nA,B,abc\nB,C,1e400\n"] {

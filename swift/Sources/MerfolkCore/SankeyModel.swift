@@ -44,8 +44,9 @@ public struct SankeyNodeColor: Hashable, Sendable, CustomStringConvertible {
 /// `height` (the extent d3-sankey lays the nodes out in; labels may reach past it), `nodeWidth`,
 /// `nodePadding` (the gap between the nodes of a column, 15 more with `showValues`), `alignment`,
 /// `showValues` (a node's label adds its value, rounded to two decimals, between `prefix` and
-/// `suffix`), `labelStyle`, `linkColor` as written (`gradient`, `source`, `target`, or a colour), and
-/// `nodeColors` (each id once, the last colour given for it).
+/// `suffix`), `labelStyle`, `linkColor` as written (`gradient`, `source`, `target`, a colour, or other
+/// text, which leaves the links unstroked as SVG does), and `nodeColors` (each id once, the last text
+/// given for it; a node whose text is not a colour is drawn in the text colour, as SVG falls back).
 @_spi(Preview)
 public struct SankeySettings: Hashable, Sendable, CustomStringConvertible {
     public let width: Double

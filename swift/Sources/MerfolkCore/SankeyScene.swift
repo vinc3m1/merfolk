@@ -54,6 +54,14 @@ enum SankeyScene {
     ]
     private static let slots = 10
 
+    /// A node colour's slot for a `nodeColors` colour, and for `nodeColors` text that is not a colour.
+    private static let literalSlot = -1
+    private static let unpainted = -2
+
+    /// What SVG paints where a colour is not one: a gradient stop black, a stroke nothing.
+    private static let black = Rgba(0, 0, 0, 0xff)
+    private static let noPaint = Rgba(0, 0, 0, 0)
+
     /// A link that would close a loop, which d3-sankey cannot lay out: left out, with this warning.
     static var circularLink: DiagnosticCode { DiagnosticCode.family("MF2741") }
 
@@ -386,13 +394,19 @@ enum SankeyScene {
     }
 
     /// Each node's colour: its `nodeColors` colour (as a literal), else the next Tableau 10 slot (only
-    /// nodes without one take a slot), with the slot (-1 for a literal).
+    /// nodes without one take a slot), with the slot. A `nodeColors` text that is not a colour takes no
+    /// slot either (Mermaid's lookup finds it) and SVG ignores it as a fill: the rectangle inherits the
+    /// diagram's fill, the text colour.
     private static func nodeColors(_ model: SankeyModel) -> [(ColorRef, Int)] {
         var slot = 0
         var out: [(ColorRef, Int)] = []
         for node in model.nodes {
-            if let written = model.settings.colorOf(node.id), let custom = ThemeColor.parse(written) {
-                out.append((.literal(custom.toRgba()), -1))
+            let written = model.settings.colorOf(node.id)
+            let custom = written.flatMap { ThemeColor.parseOverride($0) }
+            if let custom {
+                out.append((.literal(custom.toRgba()), literalSlot))
+            } else if written != nil {
+                out.append((.token(text), unpainted))
             } else {
                 out.append((.token(nodeColor(slot % slots)), slot % slots))
                 slot += 1
@@ -401,25 +415,31 @@ enum SankeyScene {
         return out
     }
 
-    /// A node colour at the links' half opacity.
-    private static func linkPaint(_ c: (ColorRef, Int)) -> ColorRef {
+    /// A node colour at the links' half opacity, as a gradient's stop (`stop`) or a stroke takes it.
+    /// For a node SVG cannot paint: a stop's colour falls back to black (`stop-color` is not
+    /// inherited), a stroke to none (nothing above the links sets one).
+    private static func linkPaint(_ c: (ColorRef, Int), _ stop: Bool) -> ColorRef {
+        if c.1 == unpainted { return .literal(stop ? faded(black) : noPaint) }
         switch c.0 {
         case .literal(let rgba): return .literal(faded(rgba))
-        default: return .token(linkColor(c.1 < 0 ? 0 : c.1))
+        default: return .token(linkColor(c.1))
         }
     }
 
     private static func linkStroke(_ model: SankeyModel, _ link: SankeyLink, _ colors: [(ColorRef, Int)], _ sx: Double, _ tx: Double, _ width: Double) -> Stroke {
-        let from = linkPaint(colors[link.source])
-        let to = linkPaint(colors[link.target])
+        let source = colors[link.source]
+        let target = colors[link.target]
         let mode = model.settings.linkColor
         switch mode {
-        case "gradient": return Stroke(from, width, [], StrokeGradient(sx, 0.0, tx, 0.0, from, to))
-        case "source": return Stroke(from, width, [])
-        case "target": return Stroke(to, width, [])
+        case "gradient":
+            let from = linkPaint(source, true)
+            return Stroke(from, width, [], StrokeGradient(sx, 0.0, tx, 0.0, from, linkPaint(target, true)))
+        case "source": return Stroke(linkPaint(source, false), width, [])
+        case "target": return Stroke(linkPaint(target, false), width, [])
         default:
-            let c = ThemeColor.parse(mode)
-            return Stroke(c.map { .literal(faded($0.toRgba())) } ?? from, width, [])
+            // Any other text is the stroke itself: a colour, or text SVG ignores (no stroke).
+            let c = ThemeColor.parseOverride(mode)
+            return Stroke(.literal(c.map { faded($0.toRgba()) } ?? noPaint), width, [])
         }
     }
 

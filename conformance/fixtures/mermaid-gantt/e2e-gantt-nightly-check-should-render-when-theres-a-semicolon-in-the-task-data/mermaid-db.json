@@ -1,0 +1,50 @@
+{
+  "axisFormat": "",
+  "dateFormat": " YYYY-MM-DD",
+  "diagramType": "gantt",
+  "sections": [
+    "Section",
+    "Another"
+  ],
+  "tasks": [
+    {
+      "endTime": 1391126400000,
+      "id": "a1",
+      "order": 0,
+      "processed": true,
+      "section": "Section",
+      "startTime": 1388534400000,
+      "task": ";A task with a semicolon           "
+    },
+    {
+      "endTime": 1392854400000,
+      "id": "task1",
+      "order": 1,
+      "processed": true,
+      "section": "Section",
+      "startTime": 1391126400000,
+      "task": "Another task     "
+    },
+    {
+      "endTime": 1390521600000,
+      "id": "task2",
+      "order": 2,
+      "processed": true,
+      "section": "Another",
+      "startTime": 1389484800000,
+      "task": "Task in sec      "
+    },
+    {
+      "endTime": 1392595200000,
+      "id": "task3",
+      "order": 3,
+      "processed": true,
+      "section": "Another",
+      "startTime": 1390521600000,
+      "task": "another task      "
+    }
+  ],
+  "title": "Gantt Digram",
+  "todayMarker": "",
+  "weekday": "sunday"
+}

@@ -1,0 +1,17 @@
+{
+  "description": "Same two-section task layout as the sibling tick-interval fixtures, with tickInterval set to 1week so axis ticks are spaced weekly (no custom weekday start, unlike the \"with-the-day-starting-on-monday\" variant).",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/nightly-check/should-render-a-gantt-diagram-with-tick-is-1-week.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

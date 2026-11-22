@@ -1,0 +1,48 @@
+{
+  "axisFormat": "",
+  "dateFormat": "",
+  "diagramType": "gantt",
+  "sections": [],
+  "tasks": [
+    {
+      "endTime": 1501113600000,
+      "id": "a",
+      "order": 0,
+      "processed": true,
+      "section": "",
+      "startTime": 1500508800000,
+      "task": "apple "
+    },
+    {
+      "crit": true,
+      "endTime": 1500854400000,
+      "id": "b",
+      "order": 1,
+      "processed": true,
+      "section": "",
+      "startTime": 1500768000000,
+      "task": "banana "
+    },
+    {
+      "active": true,
+      "endTime": 1501200000000,
+      "id": "c",
+      "order": 2,
+      "processed": true,
+      "section": "",
+      "startTime": 1501113600000,
+      "task": "cherry "
+    },
+    {
+      "endTime": 1500768000000,
+      "id": "d",
+      "order": 3,
+      "processed": true,
+      "section": "",
+      "startTime": 1500508800000,
+      "task": "kiwi   "
+    }
+  ],
+  "todayMarker": "",
+  "weekday": "sunday"
+}

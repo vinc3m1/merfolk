@@ -1,0 +1,17 @@
+{
+  "description": "Task name begins with a literal \"#\" character (\"#A task with a hashtag\"), verifying the hashtag in task text is rendered literally rather than treated as a comment.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/nightly-check/should-render-when-theres-a-hashtag-in-the-task-data.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

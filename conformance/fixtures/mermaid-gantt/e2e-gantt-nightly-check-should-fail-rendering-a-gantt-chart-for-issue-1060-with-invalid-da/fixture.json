@@ -1,0 +1,17 @@
+{
+  "description": "Regression test for issue #1060 — includes a task with a malformed date (\"2019-09-1\", missing zero-padding) among many otherwise valid tasks, to check parsing/rendering behavior when an invalid date is encountered.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/nightly-check/should-fail-rendering-a-gantt-chart-for-issue-1060-with-invalid-date.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "axisFormat": "",
+  "dateFormat": "YYYY-MM-DD",
+  "diagramType": "gantt",
+  "excludes": [
+    "weekends",
+    "2019-02-06",
+    "friday"
+  ],
+  "sections": [
+    "weekends skip test",
+    "full ending task on last day"
+  ],
+  "tasks": [
+    {
+      "endTime": 1549238400000,
+      "id": "id1",
+      "order": 0,
+      "processed": true,
+      "renderEndTime": 1549065600000,
+      "section": "weekends skip test",
+      "startTime": 1548979200000,
+      "task": "test1 "
+    },
+    {
+      "endTime": 1549497600000,
+      "id": "id2",
+      "order": 1,
+      "processed": true,
+      "renderEndTime": 1549411200000,
+      "section": "weekends skip test",
+      "startTime": 1549238400000,
+      "task": "test2 "
+    },
+    {
+      "endTime": 1550620800000,
+      "id": "id3",
+      "order": 2,
+      "processed": true,
+      "renderEndTime": 1550620800000,
+      "section": "weekends skip test",
+      "startTime": 1549497600000,
+      "task": "test3 "
+    },
+    {
+      "endTime": 1550620800000,
+      "id": "id4",
+      "manualEndTime": true,
+      "order": 3,
+      "processed": true,
+      "section": "weekends skip test",
+      "startTime": 1548979200000,
+      "task": "test4 "
+    },
+    {
+      "endTime": 1550707200000,
+      "id": "id5",
+      "order": 4,
+      "processed": true,
+      "renderEndTime": 1550707200000,
+      "section": "weekends skip test",
+      "startTime": 1550620800000,
+      "task": "test5 "
+    },
+    {
+      "endTime": 1550448000000,
+      "id": "id6",
+      "order": 5,
+      "processed": true,
+      "renderEndTime": 1550188800000,
+      "section": "full ending task on last day",
+      "startTime": 1550016000000,
+      "task": "test6 "
+    },
+    {
+      "endTime": 1550534400000,
+      "id": "id7",
+      "order": 6,
+      "processed": true,
+      "renderEndTime": 1550534400000,
+      "section": "full ending task on last day",
+      "startTime": 1550448000000,
+      "task": "test7 "
+    }
+  ],
+  "todayMarker": "",
+  "weekday": "sunday"
+}

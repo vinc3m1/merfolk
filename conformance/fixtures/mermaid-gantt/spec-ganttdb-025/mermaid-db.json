@@ -1,0 +1,21 @@
+{
+  "axisFormat": "",
+  "dateFormat": "YYYY-MM-DD",
+  "diagramType": "gantt",
+  "sections": [
+    "Task handles 25 hour day"
+  ],
+  "tasks": [
+    {
+      "endTime": 1604275200000,
+      "id": "id1",
+      "order": 0,
+      "processed": true,
+      "section": "Task handles 25 hour day",
+      "startTime": 1604188800000,
+      "task": "daylight savings day "
+    }
+  ],
+  "todayMarker": "",
+  "weekday": "sunday"
+}

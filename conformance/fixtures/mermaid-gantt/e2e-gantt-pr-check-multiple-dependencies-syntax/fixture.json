@@ -1,0 +1,17 @@
+{
+  "description": "Gantt chart where a task depends on two predecessors at once via \"after b a\" (multiple space-separated IDs), alongside a crit task and an active task, with a single excluded weekday.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/pr-check/multiple-dependencies-syntax.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/visual-check/default-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/visual-check/forest-theme.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/visual-check/neutral-theme.mmd (frontmatter removed)"
+  ],
+  "description": "Four-section gantt chart (A section / Critical tasks / Documentation / Last section) covering done/active/crit task states, cross-task \"after\" dependencies, and an accTitle/accDescr pair, rendered under the \"dark\" theme via config (no in-body directive).",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/visual-check/dark-theme.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

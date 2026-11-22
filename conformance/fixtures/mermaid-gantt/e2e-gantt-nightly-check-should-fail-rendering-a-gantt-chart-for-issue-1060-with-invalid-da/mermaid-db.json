@@ -1,0 +1,185 @@
+{
+  "axisFormat": "",
+  "dateFormat": "",
+  "diagramType": "gantt",
+  "excludes": [
+    "weekdays",
+    "2017-01-10"
+  ],
+  "sections": [
+    "asdf",
+    "CEL",
+    "DEX",
+    "Events",
+    "Plasma Calls & updates"
+  ],
+  "tasks": [
+    {
+      "done": true,
+      "endTime": 1561766400000,
+      "id": ":ps",
+      "order": 0,
+      "processed": true,
+      "renderEndTime": 1561766400000,
+      "section": "asdf",
+      "startTime": 1557446400000,
+      "task": "specs "
+    },
+    {
+      "endTime": 1566172800000,
+      "id": "pc",
+      "order": 1,
+      "processed": true,
+      "renderEndTime": 1566172800000,
+      "section": "asdf",
+      "startTime": 1560988800000,
+      "task": "Plasma      "
+    },
+    {
+      "endTime": 1570579200000,
+      "id": "or",
+      "order": 2,
+      "processed": true,
+      "renderEndTime": 1570579200000,
+      "section": "asdf",
+      "startTime": 1566259200000,
+      "task": "Rollup  "
+    },
+    {
+      "done": true,
+      "endTime": 1563494400000,
+      "id": ":pc",
+      "order": 3,
+      "processed": true,
+      "renderEndTime": 1563494400000,
+      "section": "CEL",
+      "startTime": 1558310400000,
+      "task": "plasma-chamber      "
+    },
+    {
+      "endTime": 1571356800000,
+      "id": "por",
+      "order": 4,
+      "processed": true,
+      "renderEndTime": 1571356800000,
+      "section": "CEL",
+      "startTime": 1560988800000,
+      "task": "Plasma Implementation (Rust)      "
+    },
+    {
+      "endTime": 1568764800000,
+      "id": "pred",
+      "order": 5,
+      "processed": true,
+      "renderEndTime": 1568764800000,
+      "section": "CEL",
+      "startTime": 1563580800000,
+      "task": "Predicates (Atomic Swap)      "
+    },
+    {
+      "endTime": 1568851200000,
+      "id": "hs",
+      "order": 6,
+      "processed": true,
+      "renderEndTime": 1568851200000,
+      "section": "DEX",
+      "startTime": 1565395200000,
+      "task": "History zkSNARK  "
+    },
+    {
+      "endTime": 1574035200000,
+      "id": "vs",
+      "order": 7,
+      "processed": true,
+      "renderEndTime": 1574035200000,
+      "section": "DEX",
+      "startTime": 1568851200000,
+      "task": "Exit           "
+    },
+    {
+      "endTime": 1569024000000,
+      "id": "ps",
+      "order": 8,
+      "processed": true,
+      "renderEndTime": 1569024000000,
+      "section": "DEX",
+      "startTime": 1567296000000,
+      "task": "PredicateSpec          "
+    },
+    {
+      "endTime": 1572480000000,
+      "id": "pi",
+      "order": 9,
+      "processed": true,
+      "renderEndTime": 1572480000000,
+      "section": "DEX",
+      "startTime": 1569024000000,
+      "task": "PlasmaIntegration     "
+    },
+    {
+      "done": true,
+      "endTime": 1568160000000,
+      "id": ":eb",
+      "order": 10,
+      "processed": true,
+      "renderEndTime": 1568160000000,
+      "section": "Events",
+      "startTime": 1567900800000,
+      "task": "ETHBoston "
+    },
+    {
+      "active": true,
+      "endTime": 1570752000000,
+      "id": ":dc",
+      "order": 11,
+      "processed": true,
+      "renderEndTime": 1570752000000,
+      "section": "Events",
+      "startTime": 1570492800000,
+      "task": "DevCon "
+    },
+    {
+      "endTime": 1573257600000,
+      "id": "ovm",
+      "order": 12,
+      "processed": true,
+      "renderEndTime": 1573257600000,
+      "section": "Plasma Calls & updates",
+      "startTime": 1562889600000,
+      "task": "OVM      "
+    },
+    {
+      "endTime": 1566432000000,
+      "id": "pc26",
+      "order": 13,
+      "processed": true,
+      "renderEndTime": 1566432000000,
+      "section": "Plasma Calls & updates",
+      "startTime": 1566345600000,
+      "task": "Plasma call 26 "
+    },
+    {
+      "endTime": 1567555200000,
+      "id": "pc27",
+      "order": 14,
+      "processed": true,
+      "renderEndTime": 1567555200000,
+      "section": "Plasma Calls & updates",
+      "startTime": 1567468800000,
+      "task": "Plasma call 27 "
+    },
+    {
+      "endTime": 1568764800000,
+      "id": "pc28",
+      "order": 15,
+      "processed": true,
+      "renderEndTime": 1568764800000,
+      "section": "Plasma Calls & updates",
+      "startTime": 1568678400000,
+      "task": "Plasma call 28 "
+    }
+  ],
+  "title": "Projects Timeline",
+  "todayMarker": "",
+  "weekday": "sunday"
+}

@@ -1,0 +1,54 @@
+{
+  "axisFormat": "  %H:%M",
+  "dateFormat": "  YYYY-MM-DD",
+  "diagramType": "gantt",
+  "excludes": [
+    "weekends"
+  ],
+  "sections": [
+    "Section",
+    "Another"
+  ],
+  "tasks": [
+    {
+      "endTime": 1664776800000,
+      "id": "a1",
+      "order": 0,
+      "processed": true,
+      "section": "Section",
+      "startTime": 1664755200000,
+      "task": "A task           "
+    },
+    {
+      "endTime": 1664798400000,
+      "id": "task1",
+      "order": 1,
+      "processed": true,
+      "section": "Section",
+      "startTime": 1664776800000,
+      "task": "Another task     "
+    },
+    {
+      "endTime": 1664766000000,
+      "id": "task2",
+      "order": 2,
+      "processed": true,
+      "section": "Another",
+      "startTime": 1664755200000,
+      "task": "Task in sec      "
+    },
+    {
+      "endTime": 1664776800000,
+      "id": "task3",
+      "order": 3,
+      "processed": true,
+      "section": "Another",
+      "startTime": 1664766000000,
+      "task": "another task     "
+    }
+  ],
+  "tickInterval": "15minute",
+  "title": "A Gantt Diagram",
+  "todayMarker": "",
+  "weekday": "sunday"
+}

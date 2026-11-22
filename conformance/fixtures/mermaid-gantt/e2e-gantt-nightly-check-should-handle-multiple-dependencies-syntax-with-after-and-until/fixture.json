@@ -1,0 +1,17 @@
+{
+  "description": "Exercises the \"after X Y\" and \"until X Y\" multi-dependency syntax together — tasks scheduled after multiple predecessors and bounded by multiple named milestones/tasks — with the today marker turned off.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/nightly-check/should-handle-multiple-dependencies-syntax-with-after-and-until.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

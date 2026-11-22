@@ -1,0 +1,17 @@
+{
+  "description": "Sets displayMode: compact in frontmatter with many time-overlapping tasks across two sections, verifying that compact mode packs non-overlapping tasks onto shared rows instead of giving every task its own row.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/nightly-check/should-render-when-compact-is-true.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

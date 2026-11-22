@@ -1,0 +1,17 @@
+{
+  "description": "Regression test for issue #7433 — dark theme readability of task labels that are too long to fit inside their bar and so render outside it, for both \"done\" and \"crit done\" tasks.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/nightly-check/should-render-done-task-outside-text-readable-in-dark-mode-regression-7433.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

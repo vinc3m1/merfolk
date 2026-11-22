@@ -1,0 +1,74 @@
+{
+  "axisFormat": "%m-%d %a",
+  "dateFormat": "YYYY-MM-DD",
+  "diagramType": "gantt",
+  "excludes": [
+    "weekends",
+    "2021-10-01",
+    "2021-10-04",
+    "2021-10-05",
+    "2021-10-06",
+    "2021-10-07"
+  ],
+  "includes": [
+    "2021-10-09"
+  ],
+  "sections": [
+    "Airworks 3.4.1",
+    "Airworks 3.4.2"
+  ],
+  "tasks": [
+    {
+      "endTime": 1634083200000,
+      "id": "b",
+      "order": 0,
+      "processed": true,
+      "renderEndTime": 1634083200000,
+      "section": "Airworks 3.4.1",
+      "startTime": 1633564800000,
+      "task": "开发\t"
+    },
+    {
+      "endTime": 1634601600000,
+      "id": "task1",
+      "order": 1,
+      "processed": true,
+      "renderEndTime": 1634601600000,
+      "section": "Airworks 3.4.1",
+      "startTime": 1634083200000,
+      "task": "测试\t"
+    },
+    {
+      "endTime": 1634601600000,
+      "id": "task2",
+      "order": 2,
+      "processed": true,
+      "section": "Airworks 3.4.1",
+      "startTime": 1634601600000,
+      "task": "OK  "
+    },
+    {
+      "endTime": 1634169600000,
+      "id": "a",
+      "order": 3,
+      "processed": true,
+      "renderEndTime": 1634169600000,
+      "section": "Airworks 3.4.2",
+      "startTime": 1633737600000,
+      "task": "开发\t"
+    },
+    {
+      "endTime": 1634688000000,
+      "id": "task3",
+      "order": 4,
+      "processed": true,
+      "renderEndTime": 1634688000000,
+      "section": "Airworks 3.4.2",
+      "startTime": 1634169600000,
+      "task": "测试\t"
+    }
+  ],
+  "title": "Airworks roadmap",
+  "todayMarker": "",
+  "weekday": "sunday"
+}

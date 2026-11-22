@@ -1,0 +1,17 @@
+{
+  "description": "Applies custom CSS styling to the today marker via \"todayMarker stroke-width:5px,stroke:#00f,opacity:0.5\", verifying the marker's stroke width, color, and opacity can be overridden.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/nightly-check/should-style-today-marker.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

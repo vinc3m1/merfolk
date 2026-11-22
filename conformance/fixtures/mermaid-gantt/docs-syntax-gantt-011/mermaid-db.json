@@ -1,0 +1,81 @@
+{
+  "axisFormat": "%y",
+  "dateFormat": "YYYY",
+  "diagramType": "gantt",
+  "sections": [
+    "Issue19062",
+    "Issue19401",
+    "Issue1300"
+  ],
+  "tasks": [
+    {
+      "endTime": -1262304000000,
+      "id": "item71",
+      "order": 0,
+      "processed": true,
+      "section": "Issue19062",
+      "startTime": -2208988800000,
+      "task": "71   "
+    },
+    {
+      "endTime": -1104537600000,
+      "id": "item36",
+      "order": 1,
+      "processed": true,
+      "section": "Issue19401",
+      "startTime": -1798761600000,
+      "task": "36   "
+    },
+    {
+      "endTime": -1735689600000,
+      "id": "item94",
+      "order": 2,
+      "processed": true,
+      "section": "Issue1300",
+      "startTime": -1893456000000,
+      "task": "94   "
+    },
+    {
+      "endTime": -1420070400000,
+      "id": "item5",
+      "order": 3,
+      "processed": true,
+      "section": "Issue1300",
+      "startTime": -1577923200000,
+      "task": "5    "
+    },
+    {
+      "endTime": -1640995199000,
+      "id": "item0",
+      "milestone": true,
+      "order": 4,
+      "processed": true,
+      "section": "Issue1300",
+      "startTime": -1640995200000,
+      "task": "0    "
+    },
+    {
+      "endTime": -2019686400000,
+      "id": "task1",
+      "order": -1,
+      "processed": true,
+      "section": "Issue1300",
+      "startTime": -2019686400000,
+      "task": "9    ",
+      "vert": true
+    },
+    {
+      "endTime": -1483228800000,
+      "id": "workaround",
+      "order": 5,
+      "processed": true,
+      "section": "Issue1300",
+      "startTime": -1483228800000,
+      "task": "64   "
+    }
+  ],
+  "tickInterval": "1decade",
+  "title": "Timeline - Gantt Sampler",
+  "todayMarker": "",
+  "weekday": "sunday"
+}

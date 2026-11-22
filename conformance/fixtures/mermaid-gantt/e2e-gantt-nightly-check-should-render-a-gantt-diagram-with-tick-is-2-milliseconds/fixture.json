@@ -1,0 +1,17 @@
+{
+  "description": "Millisecond-resolution scheduling using dateFormat SSS and tickInterval 2millisecond, verifying sub-second tick spacing and formatting.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/nightly-check/should-render-a-gantt-diagram-with-tick-is-2-milliseconds.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

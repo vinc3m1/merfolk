@@ -1,0 +1,17 @@
+{
+  "description": "Gantt chart parser unit test input, as Mermaid 12.2.0 parses it.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/diagrams/gantt/parser/gantt.spec.js parse call 3",
+  "stages": [
+    "mermaidDb"
+  ]
+}

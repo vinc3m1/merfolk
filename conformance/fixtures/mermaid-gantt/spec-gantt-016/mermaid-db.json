@@ -1,0 +1,51 @@
+{
+  "axisFormat": "",
+  "dateFormat": "YYYY-MM-DD",
+  "diagramType": "gantt",
+  "sections": [
+    "Documentation"
+  ],
+  "tasks": [
+    {
+      "endTime": 1706400000000,
+      "id": "a",
+      "manualEndTime": true,
+      "order": 0,
+      "processed": true,
+      "section": "Documentation",
+      "startTime": 1706313600000,
+      "task": "task A"
+    },
+    {
+      "endTime": 1706572800000,
+      "id": "b",
+      "manualEndTime": true,
+      "order": 1,
+      "processed": true,
+      "section": "Documentation",
+      "startTime": 1706400000000,
+      "task": "task B"
+    },
+    {
+      "endTime": 1706313600000,
+      "id": "c",
+      "order": 2,
+      "processed": true,
+      "section": "Documentation",
+      "startTime": 1705708800000,
+      "task": "task C"
+    },
+    {
+      "endTime": 1706400000000,
+      "id": "d",
+      "order": 3,
+      "processed": true,
+      "section": "Documentation",
+      "startTime": 1706313600000,
+      "task": "task D"
+    }
+  ],
+  "title": "Adding gantt diagram functionality to mermaid",
+  "todayMarker": "",
+  "weekday": "sunday"
+}

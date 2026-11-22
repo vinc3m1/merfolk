@@ -1,0 +1,16 @@
+{
+  "axisFormat": "",
+  "dateFormat": "yyyy-mm-dd",
+  "diagramType": "gantt",
+  "excludes": [
+    "weekdays",
+    "2019-02-01"
+  ],
+  "sections": [
+    ";Documentation"
+  ],
+  "tasks": [],
+  "title": "Adding gantt diagram functionality to mermaid",
+  "todayMarker": "",
+  "weekday": "sunday"
+}

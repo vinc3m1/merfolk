@@ -1,0 +1,17 @@
+{
+  "description": "Diagram title begins with a literal \";\" character, verifying the semicolon is rendered literally in the title rather than being treated as a separator.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/nightly-check/should-render-when-theres-a-semicolon-in-the-title.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

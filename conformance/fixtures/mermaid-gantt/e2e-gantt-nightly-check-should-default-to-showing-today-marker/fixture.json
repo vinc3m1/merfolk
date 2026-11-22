@@ -1,0 +1,17 @@
+{
+  "description": "Verifies the today marker is shown by default (no explicit todayMarker directive) with a task ending exactly on the test-clock \"today\" date.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/nightly-check/should-default-to-showing-today-marker.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

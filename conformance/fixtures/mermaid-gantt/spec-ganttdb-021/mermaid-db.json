@@ -1,0 +1,20 @@
+{
+  "axisFormat": "",
+  "dateFormat": "YYYY-MM-DD",
+  "diagramType": "gantt",
+  "excludes": [
+    "weekends",
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday"
+  ],
+  "sections": [
+    "weekends skip test"
+  ],
+  "tasks": [],
+  "tasksError": "Failed to find a valid date that was not excluded by `excludes` after 10,000 iterations.",
+  "todayMarker": "",
+  "weekday": "sunday"
+}

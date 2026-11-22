@@ -1,0 +1,22 @@
+{
+  "axisFormat": "%d/%m",
+  "dateFormat": "Z",
+  "diagramType": "gantt",
+  "sections": [
+    "Section1"
+  ],
+  "tasks": [
+    {
+      "endTime": 1249693200000,
+      "id": "1",
+      "order": 0,
+      "processed": true,
+      "section": "Section1",
+      "startTime": 1249693200000,
+      "task": "Today"
+    }
+  ],
+  "title": "Style today marker (vertical line should be 5px wide and half-transparent blue)",
+  "todayMarker": "stroke-width:5px,stroke:#00f,opacity:0.5",
+  "weekday": "sunday"
+}

@@ -1,0 +1,25 @@
+{
+  "axisFormat": "",
+  "dateFormat": "YYYY-MM-DD",
+  "diagramType": "gantt",
+  "excludes": [
+    "weekends"
+  ],
+  "sections": [
+    "friday-saturday weekends skip test"
+  ],
+  "tasks": [
+    {
+      "endTime": 1709510400000,
+      "id": "id1",
+      "order": 0,
+      "processed": true,
+      "renderEndTime": 1709510400000,
+      "section": "friday-saturday weekends skip test",
+      "startTime": 1709078400000,
+      "task": "test1 "
+    }
+  ],
+  "todayMarker": "",
+  "weekday": "sunday"
+}

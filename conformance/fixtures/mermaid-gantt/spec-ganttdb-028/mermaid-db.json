@@ -1,0 +1,21 @@
+{
+  "axisFormat": "",
+  "dateFormat": "ss",
+  "diagramType": "gantt",
+  "sections": [
+    "Network Request"
+  ],
+  "tasks": [
+    {
+      "endTime": 1715817620000,
+      "id": "rtt",
+      "order": 0,
+      "processed": true,
+      "section": "Network Request",
+      "startTime": 946684800000,
+      "task": "RTT "
+    }
+  ],
+  "todayMarker": "",
+  "weekday": "sunday"
+}

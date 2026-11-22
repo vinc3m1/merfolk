@@ -1,0 +1,48 @@
+{
+  "axisFormat": "%H:%M",
+  "dateFormat": "HH:mm",
+  "diagramType": "gantt",
+  "sections": [],
+  "tasks": [
+    {
+      "endTime": 1715881860000,
+      "id": "m1",
+      "milestone": true,
+      "order": 0,
+      "processed": true,
+      "section": "",
+      "startTime": 1715881740000,
+      "task": "Initial milestone "
+    },
+    {
+      "endTime": 1715882460000,
+      "id": "task1",
+      "order": 1,
+      "processed": true,
+      "section": "",
+      "startTime": 1715881860000,
+      "task": "Task A "
+    },
+    {
+      "endTime": 1715882760000,
+      "id": "task2",
+      "order": 2,
+      "processed": true,
+      "section": "",
+      "startTime": 1715882460000,
+      "task": "Task B "
+    },
+    {
+      "endTime": 1715883120000,
+      "id": "m2",
+      "milestone": true,
+      "order": 3,
+      "processed": true,
+      "section": "",
+      "startTime": 1715882880000,
+      "task": "Final milestone "
+    }
+  ],
+  "todayMarker": "",
+  "weekday": "sunday"
+}

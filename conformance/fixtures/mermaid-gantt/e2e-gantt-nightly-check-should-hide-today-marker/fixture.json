@@ -1,0 +1,17 @@
+{
+  "description": "Explicitly disables the today marker via \"todayMarker off\", verifying no vertical \"today\" line is drawn even though a task falls on the test-clock \"today\" date.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "kotlin",
+    "swift"
+  ],
+  "pendingReason": {
+    "kotlin": "unsupported-family",
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/nightly-check/should-hide-today-marker.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

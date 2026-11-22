@@ -222,37 +222,14 @@
     "step": "unchanged"
   },
   {
-    "step": "unchanged"
-  },
-  {
-    "step": "unchanged"
-  },
-  {
-    "step": "unchanged"
-  },
-  {
-    "step": "unchanged"
-  },
-  {
-    "step": "unchanged"
-  },
-  {
-    "step": "unchanged"
-  },
-  {
-    "cut": 74,
+    "cut": 68,
     "diagnostics": [],
     "direction": null,
     "directionHeld": false,
-    "heldBack": [
-      {
-        "code": "MF2004",
-        "end": 73,
-        "start": 32
-      }
-    ],
+    "heldBack": [],
     "ids": [
-      "column:todo"
+      "column:todo",
+      "card:a"
     ],
     "isFinal": false,
     "statements": 3,
@@ -298,19 +275,14 @@
     "step": "unchanged"
   },
   {
-    "cut": 88,
+    "cut": 82,
     "diagnostics": [],
     "direction": null,
     "directionHeld": false,
-    "heldBack": [
-      {
-        "code": "MF2004",
-        "end": 73,
-        "start": 32
-      }
-    ],
+    "heldBack": [],
     "ids": [
-      "column:todo"
+      "column:todo",
+      "card:a"
     ],
     "isFinal": false,
     "statements": 4,
@@ -353,19 +325,14 @@
     "step": "unchanged"
   },
   {
-    "cut": 101,
+    "cut": 95,
     "diagnostics": [],
     "direction": null,
     "directionHeld": false,
-    "heldBack": [
-      {
-        "code": "MF2004",
-        "end": 73,
-        "start": 32
-      }
-    ],
+    "heldBack": [],
     "ids": [
       "column:todo",
+      "card:a",
       "column:done"
     ],
     "isFinal": false,
@@ -388,19 +355,14 @@
     "step": "unchanged"
   },
   {
-    "cut": 107,
+    "cut": 101,
     "diagnostics": [],
     "direction": null,
     "directionHeld": false,
-    "heldBack": [
-      {
-        "code": "MF2004",
-        "end": 73,
-        "start": 32
-      }
-    ],
+    "heldBack": [],
     "ids": [
       "column:todo",
+      "card:a",
       "column:done",
       "card:b"
     ],
@@ -409,19 +371,14 @@
     "step": "render"
   },
   {
-    "cut": 107,
-    "diagnostics": [
-      {
-        "code": "MF2004",
-        "end": 73,
-        "start": 32
-      }
-    ],
+    "cut": 101,
+    "diagnostics": [],
     "direction": null,
     "directionHeld": false,
     "heldBack": [],
     "ids": [
       "column:todo",
+      "card:a",
       "column:done",
       "card:b"
     ],

@@ -1,0 +1,9 @@
+{
+  "host": {},
+  "scheme": "light",
+  "source": {
+    "lineColor": "rgb(127.5, 127.49999999999, 0.5)",
+    "mainBkg": "hsl(0, 0%, 99.99999999995%)",
+    "primaryColor": "hsl(359.99999999999, 100%, 50%)"
+  }
+}

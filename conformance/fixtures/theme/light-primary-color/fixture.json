@@ -1,0 +1,11 @@
+{
+  "description": "primaryColor seeds secondaryColor (hue -120), tertiaryBorderColor and the other derived colours; mainBkg stays white.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk; theme.json tokens recorded from Mermaid 12.2.0 (redux-color / redux-dark-color)",
+  "stages": [
+    "theme"
+  ]
+}

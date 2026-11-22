@@ -1,0 +1,10 @@
+{
+  "host": {},
+  "scheme": "light",
+  "source": {
+    "bkgColorArray[0]": "#fafafa",
+    "borderColorArray[2]": "#000000",
+    "xyChart.backgroundColor": "#eeeeee",
+    "xyChart.titleColor": "red"
+  }
+}

@@ -119,6 +119,22 @@ struct PeleLayoutTests {
         }
     }
 
+    @Test func strayEdgeInFlatLayout() {
+        // Group G {a, b} and node c, with c -> a, c -> b and G -> a: the edge from G to its own member
+        // has no route yet when the flat layout counts crossings. Pele gives 250 x 190.
+        let nodes = [cnode(0, 0, -1), cnode(80, 40, 0), cnode(80, 40, 0), cnode(80, 40, -1)]
+        nodes[0].isGroup = true
+        nodes[0].padX = 20
+        nodes[0].padTop = 20
+        nodes[0].padBottom = 20
+        nodes[0].span = Double.infinity
+        for i in 1..<4 { nodes[i].span = 56 }
+        for (i, c) in nodes.enumerated() { c.seq = Double(i) }
+        let out = Self.layout(nodes, [CEdge(3, 1), CEdge(3, 2), CEdge(0, 1)])
+        #expect(out.error == nil)
+        #expect(out.result?.width == 250 && out.result?.height == 190)
+    }
+
     @Test func validation() {
         func invalid(_ nodes: [CNode], _ edges: [CEdge], _ opt: LayeredOptions = PeleLayoutTests.opt) -> Bool {
             PeleLayout.layout(nodes, edges, .TB, opt, Control()).error?.hasPrefix("invalid layout input") == true

@@ -320,6 +320,9 @@ package func routeCrossings(_ nodes: [CNode], _ edges: [CEdge], _ style: Int, _ 
                 length(k + 3) >= 0.01 &&
                 ((r[k] - r[k - 3]).magnitude < 0.01) != ((r[k + 3] - r[k]).magnitude < 0.01)
         }
+        // Swift: an edge between a group and its own member ("stray") has no route yet when a flat
+        // layout counts crossings; upstream reads undefined from it and adds no segment. Skip it.
+        if r.count < 3 { continue }
         var atX = r[0]
         var atY = r[1]
         var k = 3

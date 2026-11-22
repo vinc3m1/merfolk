@@ -237,6 +237,9 @@ internal fun routeCrossings(nodes: List<CNode>, edges: List<CEdge>, style: Int, 
                 length(k) >= 0.01 &&
                 length(k + 3) >= 0.01 &&
                 (abs(r[k] - r[k - 3]) < 0.01) != (abs(r[k + 3] - r[k]) < 0.01)
+        // An edge between a group and its own member ("stray") has no route yet when a flat layout
+        // counts crossings; upstream reads undefined from it and adds no segment. Skip it.
+        if (r.size < 3) continue
         var atX = r[0]
         var atY = r[1]
         var k = 3

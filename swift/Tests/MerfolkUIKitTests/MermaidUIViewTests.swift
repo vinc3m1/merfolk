@@ -240,6 +240,8 @@ struct MermaidUIViewTests {
         #expect(await waitUntil { isReady(first) })
         let second = MermaidUIView()
         second.setSource(source)
+        // Laid out for its width, it is ready as soon as it knows the width, before it is in a window.
+        _ = second.sizeThatFits(CGSize(width: first.bounds.width, height: .infinity))
         #expect(isReady(second), "ready before it is in a window")
         #expect(second.renderCount == 0)
         #expect(second.diagram?.scene == first.diagram?.scene)

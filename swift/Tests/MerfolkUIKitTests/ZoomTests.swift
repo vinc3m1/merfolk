@@ -180,8 +180,10 @@ struct ZoomViewTests {
         return true
     }
 
+    /// As authored: these tests need diagrams wider than the view, to pan and zoom.
     func ready(_ source: String, fit: MermaidFit = .readable) async throws -> (MermaidUIView, UIWindow) {
         let view = MermaidUIView()
+        view.adaptation = .asAuthored
         view.fit = fit
         view.setSource(source)
         let window = host(view)

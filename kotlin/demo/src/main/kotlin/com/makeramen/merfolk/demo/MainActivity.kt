@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -31,6 +32,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,7 +46,10 @@ import com.makeramen.merfolk.android.MermaidStyle
 import com.makeramen.merfolk.android.MermaidView
 import com.makeramen.merfolk.android.MermaidZoom
 import com.makeramen.merfolk.compose.Mermaid
+import com.makeramen.merfolk.compose.MermaidViewportState
+import com.makeramen.merfolk.compose.rememberMermaidViewportState
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** Which variant the demo shows. */
 enum class Variant { Both, View, Compose }
@@ -156,11 +161,14 @@ class MainActivity : ComponentActivity() {
             )
         }
         if (variant != Variant.View) {
-            Caption("Mermaid()")
+            // Hoisted and saved: the zoom survives rotation, and the bar zooms and resets from code.
+            val viewport = rememberMermaidViewportState()
+            ViewportBar(sample.id, viewport, zoom.gestures)
             Mermaid(
                 source = sample.source,
                 style = style,
                 zoom = zoom,
+                viewportState = viewport,
                 onTap = { lastTap = "Compose: ${it.id} (${it.label})" },
                 modifier = Modifier.fillMaxWidth().testTag(composeTag(sample.id)),
             )
@@ -209,6 +217,30 @@ class MainActivity : ComponentActivity() {
                 onStateChange = { streamComposeStates.add(it to streamComplete) },
                 modifier = Modifier.fillMaxWidth().testTag(composeTag(sample.id)),
             )
+        }
+    }
+
+    /**
+     * The Compose caption, the current zoom and two buttons that set it from code. Its own
+     * composable, so only it recomposes while a pinch changes the scale.
+     */
+    @Composable
+    private fun ViewportBar(id: String, viewport: MermaidViewportState, gestures: Boolean) {
+        val scope = rememberCoroutineScope()
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Caption("Mermaid()")
+            Spacer(Modifier.weight(1f))
+            Text(
+                "%.2fx".format(viewport.scale),
+                style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier.testTag("scale:$id"),
+            )
+            TextButton(onClick = { scope.launch { viewport.animateZoomTo(2f) } }, enabled = gestures) { Text("2x") }
+            TextButton(
+                onClick = { viewport.resetZoom() },
+                enabled = viewport.isTransformed,
+                modifier = Modifier.testTag("reset:$id"),
+            ) { Text("Reset") }
         }
     }
 

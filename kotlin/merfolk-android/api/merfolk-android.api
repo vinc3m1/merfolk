@@ -86,6 +86,7 @@ public final class com/makeramen/merfolk/android/MermaidAdaptationKind : java/la
 	public static final field FlipDirection Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
 	public static final field HideFooter Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
 	public static final field NarrowNodes Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
+	public static final field PinnedColumn Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
 	public static final field WrapLabels Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public final fun getId ()Ljava/lang/String;
@@ -148,6 +149,7 @@ public final class com/makeramen/merfolk/android/MermaidDiagram {
 	public final fun getContentDescription ()Ljava/lang/String;
 	public final fun getDiagnostics ()Ljava/util/List;
 	public final fun getElements ()Ljava/util/List;
+	public final fun getHasStickyColumn ()Z
 	public final fun getHasStickyHeader ()Z
 	public final fun getHeight ()D
 	public final fun getScene ()Lcom/makeramen/merfolk/core/Scene;
@@ -223,6 +225,9 @@ public final class com/makeramen/merfolk/android/MermaidLayoutTarget {
 	public static final fun of (DLcom/makeramen/merfolk/android/MermaidAdaptation;)Lcom/makeramen/merfolk/android/MermaidLayoutTarget;
 	public static final fun of (DLcom/makeramen/merfolk/android/MermaidAdaptation;D)Lcom/makeramen/merfolk/android/MermaidLayoutTarget;
 	public fun toString ()Ljava/lang/String;
+	public final fun withClock (Ljava/lang/Long;)Lcom/makeramen/merfolk/android/MermaidLayoutTarget;
+	public final fun withClock (Ljava/lang/Long;Ljava/util/TimeZone;)Lcom/makeramen/merfolk/android/MermaidLayoutTarget;
+	public static synthetic fun withClock$default (Lcom/makeramen/merfolk/android/MermaidLayoutTarget;Ljava/lang/Long;Ljava/util/TimeZone;ILjava/lang/Object;)Lcom/makeramen/merfolk/android/MermaidLayoutTarget;
 }
 
 public final class com/makeramen/merfolk/android/MermaidLayoutTarget$Companion {
@@ -389,6 +394,7 @@ public final class com/makeramen/merfolk/android/MermaidView : android/view/View
 	public final fun getAdaptation ()Lcom/makeramen/merfolk/android/MermaidAdaptation;
 	public final fun getDiagram ()Lcom/makeramen/merfolk/android/MermaidDiagram;
 	public final fun getDrawCount ()I
+	public final fun getNow ()Ljava/lang/Long;
 	public final fun getOnStateChange ()Lkotlin/jvm/functions/Function1;
 	public final fun getOnTap ()Lkotlin/jvm/functions/Function1;
 	public final fun getRenderCount ()I
@@ -404,6 +410,7 @@ public final class com/makeramen/merfolk/android/MermaidView : android/view/View
 	public fun performClick ()Z
 	public final fun resetZoom ()V
 	public final fun setAdaptation (Lcom/makeramen/merfolk/android/MermaidAdaptation;)V
+	public final fun setNow (Ljava/lang/Long;)V
 	public final fun setOnStateChange (Lkotlin/jvm/functions/Function1;)V
 	public final fun setOnTap (Lkotlin/jvm/functions/Function1;)V
 	public final fun setSource (Ljava/lang/String;)V
@@ -452,6 +459,7 @@ public final class com/makeramen/merfolk/android/SceneRenderer {
 	public final fun drawBackground (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/android/MermaidStyle;Lcom/makeramen/merfolk/android/MermaidDiagram;ZFF)V
 	public final fun drawBackground (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/android/MermaidStyle;ZFF)V
 	public final fun drawBackground (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/core/Palette;FF)V
+	public final fun drawStickyColumn (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/android/MermaidDiagram;Lcom/makeramen/merfolk/android/MermaidStyle;ZLcom/makeramen/merfolk/android/DiagramFit;FFF)V
 	public final fun drawStickyHeader (Landroid/graphics/Canvas;Lcom/makeramen/merfolk/android/MermaidDiagram;Lcom/makeramen/merfolk/android/MermaidStyle;ZLcom/makeramen/merfolk/android/DiagramFit;FF)V
 	public final fun getDrawCount ()I
 	public final fun getPrepareCount ()I

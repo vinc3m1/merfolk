@@ -95,7 +95,7 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
      */
     public fun drawStickyHeader(canvas: Canvas, diagram: MermaidDiagram, style: MermaidStyle, dark: Boolean, fit: DiagramFit, visibleTop: Float, width: Float) {
         val sticky = diagram.scene.stickyHeader ?: return
-        val dy = StickyHeaderPin.shift(sticky.top, sticky.bottom, diagram.scene.height, fit.offsetY, fit.scale, visibleTop)
+        val dy = StickyPin.shift(sticky.top, sticky.bottom, diagram.scene.height, fit.offsetY, fit.scale, visibleTop)
         if (dy <= 0f) return
         val left = -fit.offsetX / fit.scale
         val right = (width - fit.offsetX) / fit.scale
@@ -119,6 +119,58 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
             canvas.drawRect(left, sticky.top.toFloat(), right, sticky.bottom.toFloat(), fill)
         }
         drawPrepared(canvas, ops, palette)
+    }
+
+    /**
+     * Draws [diagram]'s pinned column (a Gantt chart's task names on a phone) when [fit] has moved it
+     * left of [visibleLeft]: drawn again at [visibleLeft] over a band of the background colour as tall
+     * as the content box ([height]), moving up and down with the diagram, until the diagram's right
+     * edge comes up to it; then the corner where it meets the pinned header, so call it after
+     * [drawStickyHeader] with the same [visibleTop]. The canvas is at the content box's top-left
+     * corner; [visibleLeft], [visibleTop] and [height] are content-box pixels ([visibleLeft] is 0, or
+     * more once a scrolling parent has moved part of the view out of sight). Nothing for a diagram
+     * without one ([MermaidDiagram.hasStickyColumn]).
+     */
+    public fun drawStickyColumn(
+        canvas: Canvas,
+        diagram: MermaidDiagram,
+        style: MermaidStyle,
+        dark: Boolean,
+        fit: DiagramFit,
+        visibleLeft: Float,
+        visibleTop: Float,
+        height: Float,
+    ) {
+        val scene = diagram.scene
+        val column = scene.stickyColumn ?: return
+        val dx = StickyPin.shift(column.left, column.right, scene.width, fit.offsetX, fit.scale, visibleLeft)
+        if (dx <= 0f) return
+        val header = scene.stickyHeader
+        val dy = if (header == null) 0f else StickyPin.shift(header.top, header.bottom, scene.height, fit.offsetY, fit.scale, visibleTop)
+        val top = -fit.offsetY / fit.scale
+        val bottom = (height - fit.offsetY) / fit.scale
+        val palette = style.palette(dark, diagram)
+        val p = prepare(scene)
+        val ops = p.column ?: ArrayList<Prepared>().also {
+            flatten(column.ops, it)
+            p.column = it
+        }
+        val corner = p.corner ?: ArrayList<Prepared>().also {
+            flatten(column.corner, it)
+            p.corner = it
+        }
+        canvas.withTranslation(fit.offsetX, fit.offsetY) {
+            scale(fit.scale, fit.scale)
+            withTranslation(dx, 0f) {
+                val c = backgroundColor(palette)
+                if (alpha(c) != 0) {
+                    fill.color = c
+                    drawRect(column.left.toFloat(), top, column.right.toFloat(), bottom, fill)
+                }
+                drawPrepared(this, ops, palette)
+            }
+            withTranslation(dx, dy) { drawPrepared(this, corner, palette) }
+        }
     }
 
     private fun drawPrepared(canvas: Canvas, ops: List<Prepared>, palette: Palette) {
@@ -318,6 +370,10 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
     private class PreparedScene(val scene: Scene, val ops: List<Prepared>) {
         /** The sticky header's ops, prepared on first use. */
         var sticky: List<Prepared>? = null
+
+        /** The sticky column's ops and its corner's, prepared on first use. */
+        var column: List<Prepared>? = null
+        var corner: List<Prepared>? = null
     }
 
     internal companion object {

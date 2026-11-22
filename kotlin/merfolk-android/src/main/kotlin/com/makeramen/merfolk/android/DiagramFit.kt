@@ -108,15 +108,19 @@ public class DiagramFit(public val scale: Float, public val zoom: Float, public 
 
 /**
  * Where a scene's sticky header ([com.makeramen.merfolk.core.Scene.stickyHeader], a sequence diagram's
- * participant row) is drawn once the diagram has scrolled up past it, inside the view (zoomed and
- * panned) or with a scrolling parent: pinned to the top of what shows, until the diagram's bottom
- * comes up to it. Shared by MermaidView and the Compose `Mermaid`.
+ * participant row, a Gantt chart's axis on a phone) is drawn once the diagram has scrolled up past it,
+ * inside the view (zoomed and panned) or with a scrolling parent: pinned to the top of what shows,
+ * until the diagram's bottom comes up to it. The same sum, sideways, pins a sticky column
+ * ([com.makeramen.merfolk.core.Scene.stickyColumn], a Gantt chart's task names) to the left of what
+ * shows. Shared by MermaidView and the Compose `Mermaid`.
  */
-internal object StickyHeaderPin {
+internal object StickyPin {
     /**
-     * How far down, in diagram points, to draw the header so it shows at [visibleTop], or 0 when
-     * its own place is in sight. [originY] is where the diagram's top is drawn and [visibleTop] the
-     * top of what shows, both in the same pixels, and [scale] pixels per diagram point.
+     * How far down (or right), in diagram points, to draw the band from [top] to [bottom] (or from
+     * left to right) so it shows at [visibleTop] (or the left of what shows), or 0 when its own place
+     * is in sight. [originY] is where the diagram's top (or left) is drawn and [visibleTop] the top
+     * (or left) of what shows, both in the same pixels, [sceneHeight] the scene's height (or width) and
+     * [scale] pixels per diagram point.
      */
     @JvmStatic
     fun shift(top: Double, bottom: Double, sceneHeight: Double, originY: Float, scale: Float, visibleTop: Float): Float {

@@ -368,6 +368,30 @@ struct ZoomViewTests {
         window.isHidden = true
     }
 
+    @Test func voiceOverCanZoomInAndOut() async throws {
+        let (view, window) = try await ready(Self.wide)
+        let renders = view.renderCount
+        let children = try #require(view.accessibilityElements as? [UIAccessibilityElement])
+        let child = try #require(children.first)
+        let actions = try #require(child.accessibilityCustomActions)
+        #expect(actions.map(\.name) == ["Zoom in", "Zoom out"])
+        let zoomIn = try #require(actions[0].actionHandler)
+        let zoomOut = try #require(actions[1].actionHandler)
+        let rest = view.zoomScale
+        #expect(zoomIn(actions[0]))
+        #expect(abs(view.zoomScale - rest * 1.5) < 0.001)
+        #expect(view.bounds.contains(child.accessibilityFrameInContainerSpace), "the focused element stays on screen")
+        var steps = 0
+        while zoomOut(actions[1]) && steps < 10 { steps += 1 }
+        #expect(steps >= 2)
+        #expect(abs(view.zoomScale - (view.viewport?.levels.minimum ?? 0)) < 0.001, "clamped to the whole diagram")
+        #expect(!zoomOut(actions[1]), "at the end of the range: false")
+        #expect(view.renderCount == renders, "no re-layout")
+        view.isZoomEnabled = false
+        #expect(child.accessibilityCustomActions == nil, "no zoom actions with zoom off")
+        window.isHidden = true
+    }
+
     @Test func viewportReportsAreDeferredAndCoalesced() async throws {
         let (view, window) = try await ready(Self.wide)
         var viewports: [MermaidViewport] = []

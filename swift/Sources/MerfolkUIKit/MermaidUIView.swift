@@ -71,7 +71,7 @@ public final class MermaidUIView: UIView {
         didSet { if minimumTextSize != oldValue { zoomOptionsChanged() } }
     }
 
-    /// Pinch and double-tap zoom. Panning a diagram wider than the
+    /// Pinch and double-tap zoom, and the VoiceOver zoom actions. Panning a diagram wider than the
     /// view works either way. Turning it off returns to the initial fit. Default true.
     public var isZoomEnabled = true {
         didSet {
@@ -561,16 +561,45 @@ public final class MermaidUIView: UIView {
         UIAccessibility.post(notification: .layoutChanged, argument: nil)
         return true
     }
+
+    /// The VoiceOver actions on every element: "Zoom in" and "Zoom out" by 1.5 about the centre of
+    /// the view, within the pinch range, as on Android. None when zoom is off.
+    fileprivate func zoomActions(for child: MermaidAccessibilityElement) -> [UIAccessibilityCustomAction]? {
+        guard isZoomEnabled, diagram != nil else { return nil }
+        let step = MermaidZoomLevels.accessibilityZoomStep
+        return [
+            UIAccessibilityCustomAction(name: "Zoom in") { [weak self, weak child] _ in
+                MainActor.assumeIsolated { self?.accessibilityZoom(by: step, keeping: child) ?? false }
+            },
+            UIAccessibilityCustomAction(name: "Zoom out") { [weak self, weak child] _ in
+                MainActor.assumeIsolated { self?.accessibilityZoom(by: 1 / step, keeping: child) ?? false }
+            },
+        ]
+    }
+
+    /// Zooms by `factor` about the centre; false at the end of the range. The focused element is
+    /// scrolled back into view if the zoom moved it off screen, and keeps the focus.
+    func accessibilityZoom(by factor: CGFloat, keeping child: MermaidAccessibilityElement? = nil) -> Bool {
+        guard isZoomEnabled, zoom.setZoom(zoomScale * factor, animated: false) else { return false }
+        if let child { zoom.scrollToVisible(child.diagramFrame) }
+        UIAccessibility.post(notification: .layoutChanged, argument: child)
+        return true
+    }
 }
 
 /// A diagram element for VoiceOver; activating it is a tap. Its frame follows zoom and scroll.
-private final class MermaidAccessibilityElement: UIAccessibilityElement {
+final class MermaidAccessibilityElement: UIAccessibilityElement {
     var activate: (() -> Bool)?
     weak var owner: MermaidUIView?
     /// The element's frame in diagram points.
     var diagramFrame = CGRect.zero
 
     override func accessibilityActivate() -> Bool { activate?() ?? false }
+
+    override var accessibilityCustomActions: [UIAccessibilityCustomAction]? {
+        get { owner?.zoomActions(for: self) }
+        set {}
+    }
 
     override var accessibilityFrameInContainerSpace: CGRect {
         get { owner?.accessibilityFrame(forDiagram: diagramFrame) ?? .zero }

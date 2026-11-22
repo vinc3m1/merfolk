@@ -212,9 +212,8 @@ internal object JourneyScene {
         val text = ColorRef.Token(TEXT_COLOR)
         val actors = model.actors
         val nodeElements = ArrayList<SceneElement>()
-        val actorElements = ArrayList<SceneElement>()
+        val actorBoxes = ArrayList<Box>()
         val clusterElements = ArrayList<SceneElement>()
-        val order = HashMap<String, Int>() // lookup only, never iterated
         var right = 0.0
         var bottom = 0.0
 
@@ -245,9 +244,8 @@ internal object JourneyScene {
                 if (op.box.y < top) top = op.box.y
                 if (op.box.y + op.box.height > b) b = op.box.y + op.box.height
             }
-            val box = Box(left, top, r - left, b - top)
+            actorBoxes.add(Box(left, top, r - left, b - top))
             legendGroups.add(DrawOp.Group("actor:$person", groupOps))
-            actorElements.add(SceneElement("actor:$person", ElementKind.NODE, box, HitShape.RoundedRect(box, 0.0), null, "Actor: $person", 0, null, actorRange(model, person)))
             if (r > right) right = r
             if (b > bottom) bottom = b
             yPos += if (lines.size * 20.0 > 20.0) lines.size * 20.0 else 20.0
@@ -261,7 +259,7 @@ internal object JourneyScene {
         val taskY = TASK_HEIGHT * 2.0 + MARGIN_Y
         val lineBottom = 300.0 + 5.0 * 30.0
         val taskRequests = ArrayList<TextRequest>(tasks.size)
-        for (t in tasks) taskRequests.add(TextRequest(t.name.trim(), fontSize, TASK_WIDTH))
+        for (t in tasks) taskRequests.add(TextRequest(MermaidLexing.jsTrim(t.name), fontSize, TASK_WIDTH))
         val sectionRequests = ArrayList<TextRequest>(runs.size)
         for (run in runs) {
             if (run.number < 0) continue
@@ -285,9 +283,8 @@ internal object JourneyScene {
                 val labelOp = middle(sectionRequests[sectionAt - tasks.size], label, box, text)
                 sectionAt++
                 ops.add(DrawOp.Group(id, listOf(DrawOp.Rect(box.x, box.y, box.width, box.height, 3.0, fill, Stroke(GREY, 1.0, emptyList())), labelOp)))
-                order[id] = readingOrder++
                 clusterElements.add(
-                    SceneElement(id, ElementKind.CLUSTER, box, HitShape.RoundedRect(box, 3.0), null, "Section: ${run.section}", 0, null, tasks[run.first].range),
+                    SceneElement(id, ElementKind.CLUSTER, box, HitShape.RoundedRect(box, 3.0), null, "Section: ${run.section}", readingOrder++, null, tasks[run.first].range),
                 )
                 parent = id
                 if (box.x + box.width > right) right = box.x + box.width
@@ -315,7 +312,6 @@ internal object JourneyScene {
                 }
                 groupOps.add(middle(taskRequests[i], measured[i], box, text))
                 ops.add(DrawOp.Group(t.elementId, groupOps))
-                order[t.elementId] = readingOrder++
                 var b = lineBottom + TOP
                 if (!t.score.isNaN()) {
                     val fy = faceY(t.score) + TOP + FACE_RADIUS + 1.0
@@ -323,12 +319,19 @@ internal object JourneyScene {
                 }
                 val top = box.y - 8.0
                 val bounds = Box(x, top, TASK_WIDTH, b - top)
-                nodeElements.add(SceneElement(t.elementId, ElementKind.NODE, bounds, HitShape.RoundedRect(box, 3.0), null, spoken(t), 0, parent, t.range))
+                nodeElements.add(SceneElement(t.elementId, ElementKind.NODE, bounds, HitShape.RoundedRect(box, 3.0), null, spoken(t), readingOrder++, parent, t.range))
                 if (b > bottom) bottom = b
                 if (x + TASK_WIDTH > right) right = x + TASK_WIDTH
             }
         }
-        for (e in actorElements) order[e.id] = readingOrder++
+        // The legend is read after the tasks.
+        val actorElements = ArrayList<SceneElement>(actors.size)
+        for (a in actors.indices) {
+            val box = actorBoxes[a]
+            actorElements.add(
+                SceneElement("actor:${actors[a]}", ElementKind.NODE, box, HitShape.RoundedRect(box, 0.0), null, "Actor: ${actors[a]}", readingOrder++, null, actorRange(model, actors[a])),
+            )
+        }
 
         // The title at the left margin, baseline 25.
         val title = model.drawnTitle
@@ -366,20 +369,16 @@ internal object JourneyScene {
         elements.addAll(nodeElements)
         elements.addAll(actorElements)
         elements.addAll(clusterElements)
-        val ordered = ArrayList<SceneElement>(elements.size)
-        for (e in elements) ordered.add(withOrder(e, order[e.id] ?: 0))
-        return Built(right + MARGIN_Y, bottom + MARGIN_Y, ops, ordered)
+        return Built(right + MARGIN_Y, bottom + MARGIN_Y, ops, elements)
     }
-
-    private fun withOrder(e: SceneElement, order: Int): SceneElement =
-        SceneElement(e.id, e.kind, e.bounds, e.hitShape, e.labelBounds, e.accessibilityLabel, order, e.parent, e.sourceRange)
 
     /** The range of the first task that names [person]. */
     private fun actorRange(model: JourneyModel, person: String): SourceRange {
-        for (t in model.tasks) if (person in t.people) return t.range
+        for (t in model.tasks) for (p in t.people) if (p == person) return t.range
         return model.tasks[0].range
     }
 
+    /** [name]'s place in the sorted [actors]: its colour slot. */
     private fun actorIndex(actors: List<String>, name: String): Int {
         for (k in actors.indices) if (actors[k] == name) return k
         return 0
@@ -409,7 +408,7 @@ internal object JourneyScene {
             if (p.isEmpty()) continue
             people.append(if (people.isEmpty()) ", " else " and ").append(p)
         }
-        return t.name.trim() + ", " + score + people
+        return MermaidLexing.jsTrim(t.name) + ", " + score + people
     }
 
     /**
@@ -472,7 +471,6 @@ internal object JourneyScene {
         val ops = ArrayList<DrawOp>()
         val nodeElements = ArrayList<SceneElement>()
         val clusterElements = ArrayList<SceneElement>()
-        val order = HashMap<String, Int>() // lookup only, never iterated
         var readingOrder = 0
         val actors = model.actors
         var y = PAD
@@ -499,14 +497,13 @@ internal object JourneyScene {
                 val box = Box(PAD, y, room, m.height + 12.0)
                 val id = "section:${run.number}"
                 ops.add(DrawOp.Group(id, listOf(DrawOp.Rect(box.x, box.y, box.width, box.height, 3.0, fill, Stroke(GREY, 1.0, emptyList())), middle(req, m, box, text))))
-                order[id] = readingOrder++
-                clusterElements.add(SceneElement(id, ElementKind.CLUSTER, box, HitShape.RoundedRect(box, 3.0), null, "Section: ${run.section}", 0, null, tasks[run.first].range))
+                clusterElements.add(SceneElement(id, ElementKind.CLUSTER, box, HitShape.RoundedRect(box, 3.0), null, "Section: ${run.section}", readingOrder++, null, tasks[run.first].range))
                 parent = id
                 y += box.height + 8.0
             }
             for (i in run.first until run.first + run.count) {
                 val t = tasks[i]
-                val labelReq = TextRequest(t.name.trim(), fontSize, room - 2.0 * CARD_PAD_X - FACE_COLUMN)
+                val labelReq = TextRequest(MermaidLexing.jsTrim(t.name), fontSize, room - 2.0 * CARD_PAD_X - FACE_COLUMN)
                 val label = measure.one(labelReq)
                 val names = ArrayList<TextRequest>()
                 for (p in t.people) if (p.isNotEmpty()) names.add(TextRequest(p, SMALL, room - 2.0 * CARD_PAD_X - 20.0))
@@ -538,8 +535,7 @@ internal object JourneyScene {
                     k++
                 }
                 ops.add(DrawOp.Group(t.elementId, groupOps))
-                order[t.elementId] = readingOrder++
-                nodeElements.add(SceneElement(t.elementId, ElementKind.NODE, box, HitShape.RoundedRect(box, 3.0), null, spoken(t), 0, parent, t.range))
+                nodeElements.add(SceneElement(t.elementId, ElementKind.NODE, box, HitShape.RoundedRect(box, 3.0), null, spoken(t), readingOrder++, parent, t.range))
                 y += h
                 if (i + 1 < tasks.size) {
                     // The timeline, from card to card.
@@ -549,8 +545,8 @@ internal object JourneyScene {
             }
         }
         val elements = ArrayList<SceneElement>(nodeElements.size + clusterElements.size)
-        for (e in nodeElements) elements.add(withOrder(e, order[e.id] ?: 0))
-        for (e in clusterElements) elements.add(withOrder(e, order[e.id] ?: 0))
+        elements.addAll(nodeElements)
+        elements.addAll(clusterElements)
         return Built(room + 2.0 * PAD, y + PAD, ops, elements)
     }
 

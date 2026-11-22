@@ -378,7 +378,7 @@ internal class JourneyParser(private val ctx: ParseContext) {
             }
             JourneyTok.TASK_NAME -> {
                 if (type(i + 1) != JourneyTok.TASK_DATA) {
-                    val task = ctx.quote(tokenText(i).trimEnd())
+                    val task = ctx.quote(MermaidLexing.jsTrim(tokenText(i)))
                     if (type(i + 1) == JourneyTok.COLON) {
                         return fail(i + 1, "Expected a score after '$task:', found ${describe(i + 2)}")
                     }

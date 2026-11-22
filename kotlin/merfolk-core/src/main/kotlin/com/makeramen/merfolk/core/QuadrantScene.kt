@@ -173,6 +173,24 @@ internal object QuadrantScene {
         // Quadrants and axes have no statement of their own in the model: the start of the source.
         val headerRange = SourceRange(0, 0, 1, 1, 1, 1)
 
+        // Reading order: the axes, then each quadrant with the points in it (1 top right, 2 top left,
+        // 3 bottom left, 4 bottom right; a point on a middle line is in the quadrant above or right).
+        val quadrantOf = IntArray(model.points.size)
+        for (i in model.points.indices) {
+            val p = model.points[i]
+            if (!drawn(p)) continue
+            quadrantOf[i] = if (p.y >= 0.5) (if (p.x >= 0.5) 1 else 2) else (if (p.x >= 0.5) 4 else 3)
+        }
+        var next = 0
+        val xOrder = if (showX) next++ else 0
+        val yOrder = if (showY) next++ else 0
+        val quadrantOrder = IntArray(4)
+        val pointOrder = IntArray(model.points.size)
+        for (k in 1..4) {
+            quadrantOrder[k - 1] = next++
+            for (i in model.points.indices) if (quadrantOf[i] == k) pointOrder[i] = next++
+        }
+
         // getQuadrants: 1 top right, 2 top left, 3 bottom left, 4 bottom right.
         val qx = doubleArrayOf(left + halfWidth, left, left, left + halfWidth)
         val qy = doubleArrayOf(top, top, top + halfHeight, top + halfHeight)
@@ -194,7 +212,7 @@ internal object QuadrantScene {
             val id = "quadrant:${k + 1}"
             ops.add(DrawOp.Group(id, groupOps))
             val spoken = "Quadrant ${k + 1}" + if (model.quadrants[k].isEmpty()) "" else ": " + model.quadrants[k]
-            quadrantElements.add(SceneElement(id, ElementKind.CLUSTER, box, HitShape.RoundedRect(box, 0.0), null, spoken, 0, null, headerRange))
+            quadrantElements.add(SceneElement(id, ElementKind.CLUSTER, box, HitShape.RoundedRect(box, 0.0), null, spoken, quadrantOrder[k], null, headerRange))
         }
 
         // getBorders.
@@ -210,7 +228,6 @@ internal object QuadrantScene {
 
         // getQuadrantPoints, drawn newest first as Mermaid's builder holds them (so the first is on top).
         val pointOps = arrayOfNulls<DrawOp>(model.points.size)
-        val parentOf = arrayOfNulls<String>(model.points.size)
         for (i in model.points.indices) {
             val p = model.points[i]
             if (!drawn(p)) continue
@@ -236,10 +253,10 @@ internal object QuadrantScene {
                 if (label.box.y + label.box.height > by1) by1 = label.box.y + label.box.height
             }
             val bounds = Box(bx0, y - reach, bx1 - bx0, by1 - (y - reach))
-            val q = if (p.y >= 0.5) (if (p.x >= 0.5) 1 else 2) else (if (p.x >= 0.5) 4 else 3)
-            parentOf[i] = "quadrant:$q"
             val spoken = p.label + ", x " + JsNumber.string(p.x) + ", y " + JsNumber.string(p.y)
-            pointElements.add(SceneElement(p.elementId, ElementKind.NODE, bounds, HitShape.RoundedRect(bounds, 0.0), null, spoken, 0, parentOf[i], p.range))
+            pointElements.add(
+                SceneElement(p.elementId, ElementKind.NODE, bounds, HitShape.RoundedRect(bounds, 0.0), null, spoken, pointOrder[i], "quadrant:${quadrantOf[i]}", p.range),
+            )
         }
         for (i in model.points.indices.reversed()) pointOps[i]?.let { ops.add(it) }
 
@@ -263,7 +280,7 @@ internal object QuadrantScene {
             }
             if (box != null) {
                 axisOps.add(DrawOp.Group("axis:x", parts))
-                axisElements.add(SceneElement("axis:x", ElementKind.NODE, box, HitShape.RoundedRect(box, 0.0), null, axisSpoken("x-axis", model.xAxisLeft, model.xAxisRight), 0, null, headerRange))
+                axisElements.add(SceneElement("axis:x", ElementKind.NODE, box, HitShape.RoundedRect(box, 0.0), null, axisSpoken("x-axis", model.xAxisLeft, model.xAxisRight), xOrder, null, headerRange))
             }
         }
         if (showY) {
@@ -283,7 +300,7 @@ internal object QuadrantScene {
             }
             if (box != null) {
                 axisOps.add(DrawOp.Group("axis:y", parts))
-                axisElements.add(SceneElement("axis:y", ElementKind.NODE, box, HitShape.RoundedRect(box, 0.0), null, axisSpoken("y-axis", model.yAxisBottom, model.yAxisTop), 0, null, headerRange))
+                axisElements.add(SceneElement("axis:y", ElementKind.NODE, box, HitShape.RoundedRect(box, 0.0), null, axisSpoken("y-axis", model.yAxisBottom, model.yAxisTop), yOrder, null, headerRange))
             }
         }
         ops.addAll(axisOps)
@@ -294,18 +311,10 @@ internal object QuadrantScene {
             ops.add(SceneText.placed(requests[0], m, chart / 2.0 - m.width / 2.0, TITLE_PADDING, m.width, TextAlign.CENTER, ColorRef.Token(TITLE)))
         }
 
-        // Reading order: the axes, then each quadrant with the points in it.
-        val order = HashMap<String, Int>() // lookup only, never iterated
-        var next = 0
-        for (e in axisElements) order[e.id] = next++
-        for (k in 1..4) {
-            order["quadrant:$k"] = next++
-            for (i in model.points.indices) if (parentOf[i] == "quadrant:$k") order[model.points[i].elementId] = next++
-        }
         val elements = ArrayList<SceneElement>(pointElements.size + axisElements.size + 4)
-        for (e in pointElements) elements.add(withOrder(e, order[e.id] ?: 0))
-        for (e in axisElements) elements.add(withOrder(e, order[e.id] ?: 0))
-        for (e in quadrantElements) elements.add(withOrder(e, order[e.id] ?: 0))
+        elements.addAll(pointElements)
+        elements.addAll(axisElements)
+        elements.addAll(quadrantElements)
 
         val source = ArrayList<ThemeOverride>(model.themeVariables.size)
         for (v in model.themeVariables) source.add(ThemeOverride(v.name, v.value, v.range))
@@ -321,9 +330,6 @@ internal object QuadrantScene {
         )
         return Scene(chart, sceneHeight, light, dark, ops, elements, report, model.accTitle ?: model.drawnTitle, model.accDescr, source)
     }
-
-    private fun withOrder(e: SceneElement, order: Int): SceneElement =
-        SceneElement(e.id, e.kind, e.bounds, e.hitShape, e.labelBounds, e.accessibilityLabel, order, e.parent, e.sourceRange)
 
     private fun axisSpoken(axis: String, from: String, to: String): String =
         if (to.isEmpty()) "$axis: $from" else if (from.isEmpty()) "$axis: $to" else "$axis: $from to $to"

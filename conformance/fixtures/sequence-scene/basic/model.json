@@ -1,0 +1,285 @@
+{
+  "model": {
+    "events": [
+      {
+        "elementId": "message:0",
+        "from": "Alice",
+        "index": 0,
+        "kind": "SOLID",
+        "range": {
+          "end": 57,
+          "endColumn": 1,
+          "endLine": 3,
+          "start": 18,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "text": "Hello John, how are you?",
+        "to": "John"
+      },
+      {
+        "elementId": "block:1",
+        "index": 1,
+        "kind": "LOOP_START",
+        "range": {
+          "end": 75,
+          "endColumn": 19,
+          "endLine": 3,
+          "start": 59,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "text": "Healthcheck"
+      },
+      {
+        "elementId": "message:2",
+        "from": "John",
+        "index": 2,
+        "kind": "SOLID",
+        "range": {
+          "end": 120,
+          "endColumn": 1,
+          "endLine": 5,
+          "start": 80,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "text": "Fight against hypochondria",
+        "to": "John"
+      },
+      {
+        "index": 3,
+        "kind": "LOOP_END",
+        "range": {
+          "end": 125,
+          "endColumn": 6,
+          "endLine": 5,
+          "start": 122,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "text": ""
+      },
+      {
+        "elementId": "note:4",
+        "from": "John",
+        "index": 4,
+        "kind": "NOTE",
+        "placement": "RIGHTOF",
+        "range": {
+          "end": 167,
+          "endColumn": 1,
+          "endLine": 7,
+          "start": 128,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "text": "Rational thoughts!",
+        "to": "John"
+      },
+      {
+        "elementId": "message:5",
+        "from": "John",
+        "index": 5,
+        "kind": "DOTTED",
+        "range": {
+          "end": 191,
+          "endColumn": 1,
+          "endLine": 8,
+          "start": 169,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "text": "Great!",
+        "to": "Alice"
+      },
+      {
+        "elementId": "message:6",
+        "from": "John",
+        "index": 6,
+        "kind": "SOLID",
+        "range": {
+          "end": 220,
+          "endColumn": 1,
+          "endLine": 9,
+          "start": 193,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "text": "How about you?",
+        "to": "Bob"
+      },
+      {
+        "elementId": "message:7",
+        "from": "Bob",
+        "index": 7,
+        "kind": "DOTTED",
+        "range": {
+          "end": 247,
+          "endColumn": 1,
+          "endLine": 10,
+          "start": 222,
+          "startColumn": 3,
+          "startLine": 9
+        },
+        "text": "Jolly good!",
+        "to": "John"
+      }
+    ],
+    "participants": [
+      {
+        "elementId": "participant:Alice",
+        "id": "Alice",
+        "label": "Alice",
+        "range": {
+          "end": 57,
+          "endColumn": 1,
+          "endLine": 3,
+          "start": 18,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "type": "participant"
+      },
+      {
+        "elementId": "participant:John",
+        "id": "John",
+        "label": "John",
+        "range": {
+          "end": 57,
+          "endColumn": 1,
+          "endLine": 3,
+          "start": 18,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "type": "participant"
+      },
+      {
+        "elementId": "participant:Bob",
+        "id": "Bob",
+        "label": "Bob",
+        "range": {
+          "end": 220,
+          "endColumn": 1,
+          "endLine": 9,
+          "start": 193,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "type": "participant"
+      }
+    ],
+    "type": "sequence"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 57,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 18,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 76,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 59,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 120,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 80,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 126,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 122,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "note",
+      "range": {
+        "end": 167,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 128,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 191,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 169,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 220,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 193,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 247,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 222,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    }
+  ]
+}

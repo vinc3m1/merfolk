@@ -1,0 +1,208 @@
+{
+  "model": {
+    "events": [
+      {
+        "elementId": "message:0",
+        "from": "A",
+        "index": 0,
+        "kind": "SOLID",
+        "range": {
+          "end": 246,
+          "endColumn": 1,
+          "endLine": 9,
+          "start": 236,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "text": "hi",
+        "to": "f"
+      }
+    ],
+    "participants": [
+      {
+        "elementId": "participant:A",
+        "id": "A",
+        "label": "Alice",
+        "range": {
+          "end": 41,
+          "endColumn": 1,
+          "endLine": 3,
+          "start": 18,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "type": "participant"
+      },
+      {
+        "elementId": "participant:B",
+        "id": "B",
+        "label": "Bob the builder",
+        "range": {
+          "end": 76,
+          "endColumn": 1,
+          "endLine": 4,
+          "start": 43,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "type": "actor",
+        "wrap": true
+      },
+      {
+        "elementId": "participant:C",
+        "id": "C",
+        "label": "C",
+        "range": {
+          "end": 115,
+          "endColumn": 1,
+          "endLine": 5,
+          "start": 78,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "type": "database"
+      },
+      {
+        "elementId": "participant:D",
+        "id": "D",
+        "label": "The queue",
+        "range": {
+          "end": 173,
+          "endColumn": 1,
+          "endLine": 6,
+          "start": 117,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "type": "queue"
+      },
+      {
+        "elementId": "participant:E",
+        "id": "E",
+        "label": "Entity E",
+        "range": {
+          "end": 218,
+          "endColumn": 1,
+          "endLine": 7,
+          "start": 175,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "type": "entity"
+      },
+      {
+        "elementId": "participant:f",
+        "id": "f",
+        "label": "f",
+        "range": {
+          "end": 234,
+          "endColumn": 1,
+          "endLine": 8,
+          "start": 220,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "type": "participant"
+      }
+    ],
+    "type": "sequence"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 41,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 18,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 76,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 43,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 115,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 78,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 173,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 117,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 218,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 175,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 234,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 220,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 246,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 236,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    }
+  ]
+}

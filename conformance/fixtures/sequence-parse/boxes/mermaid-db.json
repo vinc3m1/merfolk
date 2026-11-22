@@ -1,0 +1,67 @@
+{
+  "actors": [
+    {
+      "box": 0,
+      "description": "A",
+      "id": "A",
+      "name": "A",
+      "type": "participant"
+    },
+    {
+      "box": 0,
+      "description": "B",
+      "id": "B",
+      "name": "B",
+      "type": "participant"
+    },
+    {
+      "box": 1,
+      "description": "C",
+      "id": "C",
+      "name": "C",
+      "type": "actor"
+    },
+    {
+      "box": 2,
+      "description": "Dee",
+      "id": "D",
+      "name": "D",
+      "type": "participant"
+    }
+  ],
+  "boxes": [
+    {
+      "actorKeys": [
+        "A",
+        "B"
+      ],
+      "fill": "Aqua",
+      "name": "Front end"
+    },
+    {
+      "actorKeys": [
+        "C"
+      ],
+      "fill": "transparent",
+      "name": "Group without colour"
+    },
+    {
+      "actorKeys": [
+        "D",
+        "D"
+      ],
+      "fill": "rgb(10, 20, 30)",
+      "name": "Back"
+    }
+  ],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "A",
+      "id": "0",
+      "message": "hi",
+      "to": "D",
+      "type": "SOLID"
+    }
+  ]
+}

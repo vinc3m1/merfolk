@@ -1,0 +1,1907 @@
+{
+  "elements": [
+    {
+      "accessibilityLabel": "User",
+      "accessibilityOrder": 0,
+      "bounds": {
+        "height": 73.500,
+        "width": 150.000,
+        "x": 55.000,
+        "y": 40.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 73.500,
+          "width": 150.000,
+          "x": 55.000,
+          "y": 40.000
+        },
+        "cornerRadius": 6.000,
+        "type": "roundedRect"
+      },
+      "id": "participant:U",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 55,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 39,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "accessibilityLabel": "App",
+      "accessibilityOrder": 1,
+      "bounds": {
+        "height": 73.500,
+        "width": 150.000,
+        "x": 255.000,
+        "y": 40.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 73.500,
+          "width": 150.000,
+          "x": 255.000,
+          "y": 40.000
+        },
+        "cornerRadius": 6.000,
+        "type": "roundedRect"
+      },
+      "id": "participant:App",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 75,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 59,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "accessibilityLabel": "API",
+      "accessibilityOrder": 2,
+      "bounds": {
+        "height": 73.500,
+        "width": 150.000,
+        "x": 475.000,
+        "y": 40.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 73.500,
+          "width": 150.000,
+          "x": 475.000,
+          "y": 40.000
+        },
+        "cornerRadius": 6.000,
+        "type": "roundedRect"
+      },
+      "id": "participant:API",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 134,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 118,
+        "startColumn": 5,
+        "startLine": 7
+      }
+    },
+    {
+      "accessibilityLabel": "Cache",
+      "accessibilityOrder": 3,
+      "bounds": {
+        "height": 73.500,
+        "width": 150.000,
+        "x": 765.000,
+        "y": 176.750
+      },
+      "hitShape": {
+        "box": {
+          "height": 73.500,
+          "width": 150.000,
+          "x": 765.000,
+          "y": 176.750
+        },
+        "cornerRadius": 6.000,
+        "type": "roundedRect"
+      },
+      "id": "participant:Cache",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 183,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 158,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    },
+    {
+      "accessibilityLabel": "User to App: open",
+      "accessibilityOrder": 4,
+      "bounds": {
+        "height": 45.000,
+        "width": 192.000,
+        "x": 131.000,
+        "y": 118.500
+      },
+      "hitShape": {
+        "halfWidth": 6.000,
+        "points": [
+          {
+            "x": 131.000,
+            "y": 163.500
+          },
+          {
+            "x": 323.000,
+            "y": 163.500
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "message:0",
+      "kind": "edge",
+      "labelBounds": {
+        "height": 20.000,
+        "width": 38.400,
+        "x": 207.800,
+        "y": 118.500
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 156,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 142,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    },
+    {
+      "accessibilityLabel": "App to Cache: warm up",
+      "accessibilityOrder": 5,
+      "bounds": {
+        "height": 45.000,
+        "width": 424.000,
+        "x": 331.000,
+        "y": 168.500
+      },
+      "hitShape": {
+        "halfWidth": 6.000,
+        "points": [
+          {
+            "x": 331.000,
+            "y": 213.500
+          },
+          {
+            "x": 755.000,
+            "y": 213.500
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "message:1",
+      "kind": "edge",
+      "labelBounds": {
+        "height": 20.000,
+        "width": 62.400,
+        "x": 511.800,
+        "y": 168.500
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 206,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 185,
+        "startColumn": 3,
+        "startLine": 11
+      }
+    },
+    {
+      "accessibilityLabel": "App to API: fetch",
+      "accessibilityOrder": 6,
+      "bounds": {
+        "height": 45.000,
+        "width": 212.000,
+        "x": 331.000,
+        "y": 255.250
+      },
+      "hitShape": {
+        "halfWidth": 6.000,
+        "points": [
+          {
+            "x": 331.000,
+            "y": 300.250
+          },
+          {
+            "x": 543.000,
+            "y": 300.250
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "message:2",
+      "kind": "edge",
+      "labelBounds": {
+        "height": 20.000,
+        "width": 48.000,
+        "x": 413.000,
+        "y": 255.250
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 225,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 208,
+        "startColumn": 3,
+        "startLine": 12
+      }
+    },
+    {
+      "accessibilityLabel": "API to Cache: evict",
+      "accessibilityOrder": 7,
+      "bounds": {
+        "height": 45.000,
+        "width": 204.000,
+        "x": 551.000,
+        "y": 305.250
+      },
+      "hitShape": {
+        "halfWidth": 6.000,
+        "points": [
+          {
+            "x": 551.000,
+            "y": 350.250
+          },
+          {
+            "x": 755.000,
+            "y": 350.250
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "message:3",
+      "kind": "edge",
+      "labelBounds": {
+        "height": 20.000,
+        "width": 48.000,
+        "x": 629.000,
+        "y": 305.250
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 261,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 243,
+        "startColumn": 3,
+        "startLine": 14
+      }
+    },
+    {
+      "accessibilityLabel": "Clients",
+      "accessibilityOrder": 8,
+      "bounds": {
+        "height": 495.500,
+        "width": 400.000,
+        "x": 30.000,
+        "y": 5.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 495.500,
+          "width": 400.000,
+          "x": 30.000,
+          "y": 5.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "box:0",
+      "kind": "cluster",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 34,
+        "endColumn": 19,
+        "endLine": 2,
+        "start": 18,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "accessibilityLabel": "Servers",
+      "accessibilityOrder": 9,
+      "bounds": {
+        "height": 495.500,
+        "width": 200.000,
+        "x": 450.000,
+        "y": 5.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 495.500,
+          "width": 200.000,
+          "x": 450.000,
+          "y": 5.000
+        },
+        "cornerRadius": 0.000,
+        "type": "roundedRect"
+      },
+      "id": "box:1",
+      "kind": "cluster",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 113,
+        "endColumn": 33,
+        "endLine": 6,
+        "start": 83,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    }
+  ],
+  "height": 531.500,
+  "ops": [
+    {
+      "element": "box:0",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "literal": "#00ffffff"
+          },
+          "height": 495.500,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "literal": "#00000080"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 400.000,
+          "x": 30.000,
+          "y": 5.000
+        },
+        {
+          "box": {
+            "height": 20.000,
+            "width": 67.200,
+            "x": 196.400,
+            "y": 15.000
+          },
+          "color": {
+            "token": "labelTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 27.800,
+              "end": 7,
+              "start": 0,
+              "width": 67.200,
+              "x": 196.400
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "Clients",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "box:1",
+      "op": "group",
+      "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "literal": "#fff0dcff"
+          },
+          "height": 495.500,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "literal": "#00000080"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 200.000,
+          "x": 450.000,
+          "y": 5.000
+        },
+        {
+          "box": {
+            "height": 20.000,
+            "width": 67.200,
+            "x": 516.400,
+            "y": 15.000
+          },
+          "color": {
+            "token": "labelTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 27.800,
+              "end": 7,
+              "start": 0,
+              "width": 67.200,
+              "x": 516.400
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "Servers",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "participant:U",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 130.000,
+              "y": 113.500
+            },
+            {
+              "cmd": "L",
+              "x": 130.000,
+              "y": 407.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "actorLineColor"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 130.000,
+              "y": 60.308
+            },
+            {
+              "cmd": "L",
+              "x": 130.000,
+              "y": 73.846
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[0]"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 117.815,
+              "y": 65.723
+            },
+            {
+              "cmd": "L",
+              "x": 142.185,
+              "y": 65.723
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[0]"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 117.815,
+              "y": 84.000
+            },
+            {
+              "cmd": "L",
+              "x": 130.000,
+              "y": 73.846
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[0]"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 130.000,
+              "y": 73.846
+            },
+            {
+              "cmd": "L",
+              "x": 140.831,
+              "y": 84.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[0]"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "centerX": 130.000,
+          "centerY": 50.154,
+          "fill": {
+            "token": "actorFill[0]"
+          },
+          "op": "ellipse",
+          "radiusX": 10.154,
+          "radiusY": 10.154,
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[0]"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 33.600,
+            "x": 113.200,
+            "y": 90.000
+          },
+          "color": {
+            "token": "actorTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 101.200,
+              "end": 4,
+              "start": 0,
+              "width": 33.600,
+              "x": 113.200
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "User",
+          "weight": 400
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 130.000,
+              "y": 433.308
+            },
+            {
+              "cmd": "L",
+              "x": 130.000,
+              "y": 446.846
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[0]"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 117.815,
+              "y": 438.723
+            },
+            {
+              "cmd": "L",
+              "x": 142.185,
+              "y": 438.723
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[0]"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 117.815,
+              "y": 457.000
+            },
+            {
+              "cmd": "L",
+              "x": 130.000,
+              "y": 446.846
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[0]"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 130.000,
+              "y": 446.846
+            },
+            {
+              "cmd": "L",
+              "x": 140.831,
+              "y": 457.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[0]"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "centerX": 130.000,
+          "centerY": 423.154,
+          "fill": {
+            "token": "actorFill[0]"
+          },
+          "op": "ellipse",
+          "radiusX": 10.154,
+          "radiusY": 10.154,
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[0]"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 33.600,
+            "x": 113.200,
+            "y": 463.000
+          },
+          "color": {
+            "token": "actorTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 474.200,
+              "end": 4,
+              "start": 0,
+              "width": 33.600,
+              "x": 113.200
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "User",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "participant:App",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 330.000,
+              "y": 113.500
+            },
+            {
+              "cmd": "L",
+              "x": 330.000,
+              "y": 407.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "actorLineColor"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "cornerRadius": 6.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 73.500,
+          "op": "rect",
+          "stroke": null,
+          "width": 150.000,
+          "x": 259.000,
+          "y": 44.000
+        },
+        {
+          "cornerRadius": 6.000,
+          "fill": {
+            "token": "actorFill[1]"
+          },
+          "height": 73.500,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[1]"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 150.000,
+          "x": 255.000,
+          "y": 40.000
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 25.200,
+            "x": 317.400,
+            "y": 68.000
+          },
+          "color": {
+            "token": "actorTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 79.200,
+              "end": 3,
+              "start": 0,
+              "width": 25.200,
+              "x": 317.400
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "App",
+          "weight": 400
+        },
+        {
+          "cornerRadius": 6.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 73.500,
+          "op": "rect",
+          "stroke": null,
+          "width": 150.000,
+          "x": 259.000,
+          "y": 411.000
+        },
+        {
+          "cornerRadius": 6.000,
+          "fill": {
+            "token": "actorFill[1]"
+          },
+          "height": 73.500,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[1]"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 150.000,
+          "x": 255.000,
+          "y": 407.000
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 25.200,
+            "x": 317.400,
+            "y": 435.000
+          },
+          "color": {
+            "token": "actorTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 446.200,
+              "end": 3,
+              "start": 0,
+              "width": 25.200,
+              "x": 317.400
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "App",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "participant:API",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 550.000,
+              "y": 113.500
+            },
+            {
+              "cmd": "L",
+              "x": 550.000,
+              "y": 407.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "actorLineColor"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "cornerRadius": 6.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 73.500,
+          "op": "rect",
+          "stroke": null,
+          "width": 150.000,
+          "x": 479.000,
+          "y": 44.000
+        },
+        {
+          "cornerRadius": 6.000,
+          "fill": {
+            "token": "actorFill[2]"
+          },
+          "height": 73.500,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[2]"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 150.000,
+          "x": 475.000,
+          "y": 40.000
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 25.200,
+            "x": 537.400,
+            "y": 68.000
+          },
+          "color": {
+            "token": "actorTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 79.200,
+              "end": 3,
+              "start": 0,
+              "width": 25.200,
+              "x": 537.400
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "API",
+          "weight": 400
+        },
+        {
+          "cornerRadius": 6.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 73.500,
+          "op": "rect",
+          "stroke": null,
+          "width": 150.000,
+          "x": 479.000,
+          "y": 411.000
+        },
+        {
+          "cornerRadius": 6.000,
+          "fill": {
+            "token": "actorFill[2]"
+          },
+          "height": 73.500,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[2]"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 150.000,
+          "x": 475.000,
+          "y": 407.000
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 25.200,
+            "x": 537.400,
+            "y": 435.000
+          },
+          "color": {
+            "token": "actorTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 446.200,
+              "end": 3,
+              "start": 0,
+              "width": 25.200,
+              "x": 537.400
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "API",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "participant:Cache",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 840.000,
+              "y": 250.250
+            },
+            {
+              "cmd": "L",
+              "x": 840.000,
+              "y": 313.500
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "actorLineColor"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "cornerRadius": 6.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 73.500,
+          "op": "rect",
+          "stroke": null,
+          "width": 150.000,
+          "x": 769.000,
+          "y": 180.750
+        },
+        {
+          "cornerRadius": 6.000,
+          "fill": {
+            "token": "actorFill[3]"
+          },
+          "height": 73.500,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[3]"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 150.000,
+          "x": 765.000,
+          "y": 176.750
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 42.000,
+            "x": 819.000,
+            "y": 204.750
+          },
+          "color": {
+            "token": "actorTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 215.950,
+              "end": 5,
+              "start": 0,
+              "width": 42.000,
+              "x": 819.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Cache",
+          "weight": 400
+        },
+        {
+          "cornerRadius": 6.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 73.500,
+          "op": "rect",
+          "stroke": null,
+          "width": 150.000,
+          "x": 769.000,
+          "y": 317.500
+        },
+        {
+          "cornerRadius": 6.000,
+          "fill": {
+            "token": "actorFill[3]"
+          },
+          "height": 73.500,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[3]"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 150.000,
+          "x": 765.000,
+          "y": 313.500
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 42.000,
+            "x": 819.000,
+            "y": 341.500
+          },
+          "color": {
+            "token": "actorTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 352.700,
+              "end": 5,
+              "start": 0,
+              "width": 42.000,
+              "x": 819.000
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "Cache",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "message:0",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 131.000,
+              "y": 163.500
+            },
+            {
+              "cmd": "L",
+              "x": 323.000,
+              "y": 163.500
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "signalColor"
+            },
+            "dash": [],
+            "width": 1.500
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 314.100,
+              "y": 158.500
+            },
+            {
+              "cmd": "L",
+              "x": 325.100,
+              "y": 163.500
+            },
+            {
+              "cmd": "L",
+              "x": 315.100,
+              "y": 168.500
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "signalColor"
+          },
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "signalColor"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "box": {
+            "height": 20.000,
+            "width": 38.400,
+            "x": 207.800,
+            "y": 118.500
+          },
+          "color": {
+            "token": "signalTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 131.300,
+              "end": 4,
+              "start": 0,
+              "width": 38.400,
+              "x": 207.800
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "open",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "message:1",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 331.000,
+              "y": 213.500
+            },
+            {
+              "cmd": "L",
+              "x": 755.000,
+              "y": 213.500
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "signalColor"
+            },
+            "dash": [],
+            "width": 1.500
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 746.100,
+              "y": 208.500
+            },
+            {
+              "cmd": "L",
+              "x": 757.100,
+              "y": 213.500
+            },
+            {
+              "cmd": "L",
+              "x": 747.100,
+              "y": 218.500
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "signalColor"
+          },
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "signalColor"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "box": {
+            "height": 20.000,
+            "width": 62.400,
+            "x": 511.800,
+            "y": 168.500
+          },
+          "color": {
+            "token": "signalTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 181.300,
+              "end": 7,
+              "start": 0,
+              "width": 62.400,
+              "x": 511.800
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "warm up",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "message:2",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 331.000,
+              "y": 300.250
+            },
+            {
+              "cmd": "L",
+              "x": 543.000,
+              "y": 300.250
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "signalColor"
+            },
+            "dash": [],
+            "width": 1.500
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 534.100,
+              "y": 295.250
+            },
+            {
+              "cmd": "L",
+              "x": 545.100,
+              "y": 300.250
+            },
+            {
+              "cmd": "L",
+              "x": 535.100,
+              "y": 305.250
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "signalColor"
+          },
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "signalColor"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "box": {
+            "height": 20.000,
+            "width": 48.000,
+            "x": 413.000,
+            "y": 255.250
+          },
+          "color": {
+            "token": "signalTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 268.050,
+              "end": 5,
+              "start": 0,
+              "width": 48.000,
+              "x": 413.000
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "fetch",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "message:3",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 551.000,
+              "y": 350.250
+            },
+            {
+              "cmd": "L",
+              "x": 755.000,
+              "y": 350.250
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "signalColor"
+            },
+            "dash": [],
+            "width": 1.500
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 750.500,
+              "y": 346.500
+            },
+            {
+              "cmd": "L",
+              "x": 758.000,
+              "y": 354.000
+            },
+            {
+              "cmd": "M",
+              "x": 758.000,
+              "y": 346.500
+            },
+            {
+              "cmd": "L",
+              "x": 750.500,
+              "y": 354.000
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "signalColor"
+            },
+            "dash": [],
+            "width": 2.000
+          }
+        },
+        {
+          "box": {
+            "height": 20.000,
+            "width": 48.000,
+            "x": 629.000,
+            "y": 305.250
+          },
+          "color": {
+            "token": "signalTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 318.050,
+              "end": 5,
+              "start": 0,
+              "width": 48.000,
+              "x": 629.000
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "evict",
+          "weight": 400
+        }
+      ]
+    }
+  ],
+  "palettes": {
+    "dark": {
+      "activationFill[0]": "#111113ff",
+      "activationFill[10]": "#111113ff",
+      "activationFill[11]": "#111113ff",
+      "activationFill[1]": "#111113ff",
+      "activationFill[2]": "#111113ff",
+      "activationFill[3]": "#111113ff",
+      "activationFill[4]": "#111113ff",
+      "activationFill[5]": "#111113ff",
+      "activationFill[6]": "#111113ff",
+      "activationFill[7]": "#111113ff",
+      "activationFill[8]": "#111113ff",
+      "activationFill[9]": "#111113ff",
+      "actorBorder": "#ffffffff",
+      "actorFill[0]": "#111113ff",
+      "actorFill[10]": "#111113ff",
+      "actorFill[11]": "#111113ff",
+      "actorFill[1]": "#111113ff",
+      "actorFill[2]": "#111113ff",
+      "actorFill[3]": "#111113ff",
+      "actorFill[4]": "#111113ff",
+      "actorFill[5]": "#111113ff",
+      "actorFill[6]": "#111113ff",
+      "actorFill[7]": "#111113ff",
+      "actorFill[8]": "#111113ff",
+      "actorFill[9]": "#111113ff",
+      "actorLineColor": "#ffffffff",
+      "actorTextColor": "#e0dfdfff",
+      "background": "#333333ff",
+      "bkgColorArray[0]": "#1e1a2eff",
+      "bkgColorArray[10]": "#1e1a2eff",
+      "bkgColorArray[11]": "#1e1a2eff",
+      "bkgColorArray[1]": "#1e1a2eff",
+      "bkgColorArray[2]": "#1e1a2eff",
+      "bkgColorArray[3]": "#1e1a2eff",
+      "bkgColorArray[4]": "#1e1a2eff",
+      "bkgColorArray[5]": "#1e1a2eff",
+      "bkgColorArray[6]": "#1e1a2eff",
+      "bkgColorArray[7]": "#1e1a2eff",
+      "bkgColorArray[8]": "#1e1a2eff",
+      "bkgColorArray[9]": "#1e1a2eff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "edgeLabelBackground": "#474949ff",
+      "labelBoxBkgColor": "#111113ff",
+      "labelBoxBorderColor": "#bdbcccff",
+      "labelTextColor": "#e0dfdfff",
+      "lineColor": "#ccccccff",
+      "loopTextColor": "#e0dfdfff",
+      "mainBkg": "#111113ff",
+      "nodeBorder": "#ffffffff",
+      "nodeTextColor": "#e0dfdfff",
+      "noteBkgColor": "#fef9c3ff",
+      "noteBorderColor": "#facc15ff",
+      "noteTextColor": "#28253dff",
+      "rectBkgColor": "#201f1fff",
+      "sequenceNumberColor": "#333333ff",
+      "shadowColor": "#0000003d",
+      "signalColor": "#ffffffff",
+      "signalTextColor": "#ccccccff",
+      "titleColor": "#dfe0e0ff"
+    },
+    "light": {
+      "activationFill[0]": "#fdf4ffff",
+      "activationFill[10]": "#f0f9ffff",
+      "activationFill[11]": "#fff1f2ff",
+      "activationFill[1]": "#f0fdfaff",
+      "activationFill[2]": "#fff7edff",
+      "activationFill[3]": "#ecfeffff",
+      "activationFill[4]": "#f0fdf4ff",
+      "activationFill[5]": "#f5f3ffff",
+      "activationFill[6]": "#fef2f2ff",
+      "activationFill[7]": "#fefce8ff",
+      "activationFill[8]": "#eef2ffff",
+      "activationFill[9]": "#f7fee7ff",
+      "actorBorder": "#28253dff",
+      "actorFill[0]": "#fdf4ffff",
+      "actorFill[10]": "#f0f9ffff",
+      "actorFill[11]": "#fff1f2ff",
+      "actorFill[1]": "#f0fdfaff",
+      "actorFill[2]": "#fff7edff",
+      "actorFill[3]": "#ecfeffff",
+      "actorFill[4]": "#f0fdf4ff",
+      "actorFill[5]": "#f5f3ffff",
+      "actorFill[6]": "#fef2f2ff",
+      "actorFill[7]": "#fefce8ff",
+      "actorFill[8]": "#eef2ffff",
+      "actorFill[9]": "#f7fee7ff",
+      "actorLineColor": "#28253dff",
+      "actorTextColor": "#28253dff",
+      "background": "#ffffffff",
+      "bkgColorArray[0]": "#fdf4ffff",
+      "bkgColorArray[10]": "#f0f9ffff",
+      "bkgColorArray[11]": "#fff1f2ff",
+      "bkgColorArray[1]": "#f0fdfaff",
+      "bkgColorArray[2]": "#fff7edff",
+      "bkgColorArray[3]": "#ecfeffff",
+      "bkgColorArray[4]": "#f0fdf4ff",
+      "bkgColorArray[5]": "#f5f3ffff",
+      "bkgColorArray[6]": "#fef2f2ff",
+      "bkgColorArray[7]": "#fefce8ff",
+      "bkgColorArray[8]": "#eef2ffff",
+      "bkgColorArray[9]": "#f7fee7ff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "edgeLabelBackground": "#ccccccff",
+      "labelBoxBkgColor": "#ffffffff",
+      "labelBoxBorderColor": "#28253dff",
+      "labelTextColor": "#28253dff",
+      "lineColor": "#000000ff",
+      "loopTextColor": "#28253dff",
+      "mainBkg": "#ffffffff",
+      "nodeBorder": "#28253dff",
+      "nodeTextColor": "#28253dff",
+      "noteBkgColor": "#fff5adff",
+      "noteBorderColor": "#facc15ff",
+      "noteTextColor": "#28253dff",
+      "rectBkgColor": "#f5f5f5ff",
+      "sequenceNumberColor": "#ffffffff",
+      "shadowColor": "#0000000f",
+      "signalColor": "#28253dff",
+      "signalTextColor": "#28253dff",
+      "titleColor": "#000000ff"
+    }
+  },
+  "report": {
+    "adaptations": [],
+    "measurerFallback": false
+  },
+  "stickyHeader": {
+    "bottom": 123.500,
+    "ops": [
+      {
+        "commands": [
+          {
+            "cmd": "M",
+            "x": 130.000,
+            "y": 60.308
+          },
+          {
+            "cmd": "L",
+            "x": 130.000,
+            "y": 73.846
+          }
+        ],
+        "fill": null,
+        "op": "path",
+        "stroke": {
+          "color": {
+            "token": "borderColorArray[0]"
+          },
+          "dash": [],
+          "width": 2.000
+        }
+      },
+      {
+        "commands": [
+          {
+            "cmd": "M",
+            "x": 117.815,
+            "y": 65.723
+          },
+          {
+            "cmd": "L",
+            "x": 142.185,
+            "y": 65.723
+          }
+        ],
+        "fill": null,
+        "op": "path",
+        "stroke": {
+          "color": {
+            "token": "borderColorArray[0]"
+          },
+          "dash": [],
+          "width": 2.000
+        }
+      },
+      {
+        "commands": [
+          {
+            "cmd": "M",
+            "x": 117.815,
+            "y": 84.000
+          },
+          {
+            "cmd": "L",
+            "x": 130.000,
+            "y": 73.846
+          }
+        ],
+        "fill": null,
+        "op": "path",
+        "stroke": {
+          "color": {
+            "token": "borderColorArray[0]"
+          },
+          "dash": [],
+          "width": 2.000
+        }
+      },
+      {
+        "commands": [
+          {
+            "cmd": "M",
+            "x": 130.000,
+            "y": 73.846
+          },
+          {
+            "cmd": "L",
+            "x": 140.831,
+            "y": 84.000
+          }
+        ],
+        "fill": null,
+        "op": "path",
+        "stroke": {
+          "color": {
+            "token": "borderColorArray[0]"
+          },
+          "dash": [],
+          "width": 2.000
+        }
+      },
+      {
+        "centerX": 130.000,
+        "centerY": 50.154,
+        "fill": {
+          "token": "actorFill[0]"
+        },
+        "op": "ellipse",
+        "radiusX": 10.154,
+        "radiusY": 10.154,
+        "stroke": {
+          "color": {
+            "token": "borderColorArray[0]"
+          },
+          "dash": [],
+          "width": 2.000
+        }
+      },
+      {
+        "box": {
+          "height": 17.500,
+          "width": 33.600,
+          "x": 113.200,
+          "y": 90.000
+        },
+        "color": {
+          "token": "actorTextColor"
+        },
+        "lines": [
+          {
+            "baseline": 101.200,
+            "end": 4,
+            "start": 0,
+            "width": 33.600,
+            "x": 113.200
+          }
+        ],
+        "op": "text",
+        "size": 14.000,
+        "text": "User",
+        "weight": 400
+      },
+      {
+        "cornerRadius": 6.000,
+        "fill": {
+          "token": "shadowColor"
+        },
+        "height": 73.500,
+        "op": "rect",
+        "stroke": null,
+        "width": 150.000,
+        "x": 259.000,
+        "y": 44.000
+      },
+      {
+        "cornerRadius": 6.000,
+        "fill": {
+          "token": "actorFill[1]"
+        },
+        "height": 73.500,
+        "op": "rect",
+        "stroke": {
+          "color": {
+            "token": "borderColorArray[1]"
+          },
+          "dash": [],
+          "width": 1.000
+        },
+        "width": 150.000,
+        "x": 255.000,
+        "y": 40.000
+      },
+      {
+        "box": {
+          "height": 17.500,
+          "width": 25.200,
+          "x": 317.400,
+          "y": 68.000
+        },
+        "color": {
+          "token": "actorTextColor"
+        },
+        "lines": [
+          {
+            "baseline": 79.200,
+            "end": 3,
+            "start": 0,
+            "width": 25.200,
+            "x": 317.400
+          }
+        ],
+        "op": "text",
+        "size": 14.000,
+        "text": "App",
+        "weight": 400
+      },
+      {
+        "cornerRadius": 6.000,
+        "fill": {
+          "token": "shadowColor"
+        },
+        "height": 73.500,
+        "op": "rect",
+        "stroke": null,
+        "width": 150.000,
+        "x": 479.000,
+        "y": 44.000
+      },
+      {
+        "cornerRadius": 6.000,
+        "fill": {
+          "token": "actorFill[2]"
+        },
+        "height": 73.500,
+        "op": "rect",
+        "stroke": {
+          "color": {
+            "token": "borderColorArray[2]"
+          },
+          "dash": [],
+          "width": 1.000
+        },
+        "width": 150.000,
+        "x": 475.000,
+        "y": 40.000
+      },
+      {
+        "box": {
+          "height": 17.500,
+          "width": 25.200,
+          "x": 537.400,
+          "y": 68.000
+        },
+        "color": {
+          "token": "actorTextColor"
+        },
+        "lines": [
+          {
+            "baseline": 79.200,
+            "end": 3,
+            "start": 0,
+            "width": 25.200,
+            "x": 537.400
+          }
+        ],
+        "op": "text",
+        "size": 14.000,
+        "text": "API",
+        "weight": 400
+      }
+    ],
+    "top": 0.000
+  },
+  "width": 965.000
+}

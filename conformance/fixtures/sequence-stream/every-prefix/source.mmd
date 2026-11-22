@@ -1,0 +1,8 @@
+sequenceDiagram
+  participant A as Alice
+  A->>B: Hello
+  loop again
+    B-->>A: Hi
+    Note over A,B: talking
+  end
+  A->>C: bye

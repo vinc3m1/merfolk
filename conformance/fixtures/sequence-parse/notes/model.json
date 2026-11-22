@@ -1,0 +1,221 @@
+{
+  "model": {
+    "events": [
+      {
+        "elementId": "note:0",
+        "from": "A",
+        "index": 0,
+        "kind": "NOTE",
+        "placement": "LEFTOF",
+        "range": {
+          "end": 71,
+          "endColumn": 1,
+          "endLine": 5,
+          "start": 50,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "text": "left",
+        "to": "A"
+      },
+      {
+        "elementId": "note:1",
+        "from": "B",
+        "index": 1,
+        "kind": "NOTE",
+        "placement": "RIGHTOF",
+        "range": {
+          "end": 96,
+          "endColumn": 1,
+          "endLine": 6,
+          "start": 73,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "text": "right",
+        "to": "B"
+      },
+      {
+        "elementId": "note:2",
+        "from": "A",
+        "index": 2,
+        "kind": "NOTE",
+        "placement": "OVER",
+        "range": {
+          "end": 120,
+          "endColumn": 1,
+          "endLine": 7,
+          "start": 98,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "text": "over one",
+        "to": "A"
+      },
+      {
+        "elementId": "note:3",
+        "from": "A",
+        "index": 3,
+        "kind": "NOTE",
+        "placement": "OVER",
+        "range": {
+          "end": 195,
+          "endColumn": 1,
+          "endLine": 8,
+          "start": 122,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "text": "over two, and long enough to wrap at Mermaid's width",
+        "to": "B",
+        "wrap": true
+      },
+      {
+        "elementId": "note:4",
+        "from": "B",
+        "index": 4,
+        "kind": "NOTE",
+        "placement": "OVER",
+        "range": {
+          "end": 224,
+          "endColumn": 1,
+          "endLine": 9,
+          "start": 197,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "text": "reversed",
+        "to": "A"
+      }
+    ],
+    "participants": [
+      {
+        "elementId": "participant:A",
+        "id": "A",
+        "label": "A",
+        "range": {
+          "end": 32,
+          "endColumn": 1,
+          "endLine": 3,
+          "start": 18,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "type": "participant"
+      },
+      {
+        "elementId": "participant:B",
+        "id": "B",
+        "label": "B",
+        "range": {
+          "end": 48,
+          "endColumn": 1,
+          "endLine": 4,
+          "start": 34,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "type": "participant"
+      }
+    ],
+    "type": "sequence"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 32,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 18,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 48,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 34,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "note",
+      "range": {
+        "end": 71,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 50,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "note",
+      "range": {
+        "end": 96,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 73,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "note",
+      "range": {
+        "end": 120,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 98,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "note",
+      "range": {
+        "end": 195,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 122,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "note",
+      "range": {
+        "end": 224,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 197,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    }
+  ]
+}

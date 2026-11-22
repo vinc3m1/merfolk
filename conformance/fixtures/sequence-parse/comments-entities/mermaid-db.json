@@ -1,0 +1,48 @@
+{
+  "actors": [
+    {
+      "description": "A # a comment that ends the id",
+      "id": "A # a comment that ends the id",
+      "name": "A # a comment that ends the id",
+      "type": "participant"
+    },
+    {
+      "description": "A",
+      "id": "A",
+      "name": "A",
+      "type": "participant"
+    },
+    {
+      "description": "B",
+      "id": "B",
+      "name": "B",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "A",
+      "id": "0",
+      "message": "I #9829; you",
+      "to": "B",
+      "type": "SOLID"
+    },
+    {
+      "from": "B",
+      "id": "1",
+      "message": "back",
+      "to": "A",
+      "type": "SOLID"
+    },
+    {
+      "from": "A",
+      "id": "2",
+      "message": "#35; is a hash",
+      "placement": "OVER",
+      "to": "A",
+      "type": "NOTE"
+    }
+  ]
+}

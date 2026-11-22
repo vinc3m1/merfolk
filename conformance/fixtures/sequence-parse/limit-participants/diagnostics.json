@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF3002",
+      "message": "More than 3 participants",
+      "range": {
+        "end": 34,
+        "endColumn": 8,
+        "endLine": 3,
+        "start": 33,
+        "startColumn": 7,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF3002",
+      "message": "More than 3 participants",
+      "range": {
+        "end": 34,
+        "endColumn": 8,
+        "endLine": 3,
+        "start": 33,
+        "startColumn": 7,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

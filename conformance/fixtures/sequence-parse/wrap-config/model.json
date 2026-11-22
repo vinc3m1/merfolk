@@ -1,0 +1,87 @@
+{
+  "model": {
+    "config": {
+      "actorMargin": 80.000,
+      "mirrorActors": false,
+      "wrap": true
+    },
+    "events": [
+      {
+        "elementId": "message:0",
+        "from": "A",
+        "index": 0,
+        "kind": "SOLID",
+        "range": {
+          "end": 139,
+          "endColumn": 1,
+          "endLine": 11,
+          "start": 129,
+          "startColumn": 3,
+          "startLine": 10
+        },
+        "text": "hi",
+        "to": "B",
+        "wrap": true
+      }
+    ],
+    "participants": [
+      {
+        "elementId": "participant:A",
+        "id": "A",
+        "label": "A",
+        "range": {
+          "end": 139,
+          "endColumn": 1,
+          "endLine": 11,
+          "start": 129,
+          "startColumn": 3,
+          "startLine": 10
+        },
+        "type": "participant",
+        "wrap": true
+      },
+      {
+        "elementId": "participant:B",
+        "id": "B",
+        "label": "B",
+        "range": {
+          "end": 139,
+          "endColumn": 1,
+          "endLine": 11,
+          "start": 129,
+          "startColumn": 3,
+          "startLine": 10
+        },
+        "type": "participant",
+        "wrap": true
+      }
+    ],
+    "type": "sequence"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 127,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 111,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 139,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 129,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    }
+  ]
+}

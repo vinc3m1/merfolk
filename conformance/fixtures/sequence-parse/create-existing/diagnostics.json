@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1102",
+      "message": "'B' is already a participant; Mermaid cannot create it again (use 'as' aliases)",
+      "range": {
+        "end": 50,
+        "endColumn": 23,
+        "endLine": 3,
+        "start": 49,
+        "startColumn": 22,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1102",
+      "message": "'B' is already a participant; Mermaid cannot create it again (use 'as' aliases)",
+      "range": {
+        "end": 50,
+        "endColumn": 23,
+        "endLine": 3,
+        "start": 49,
+        "startColumn": 22,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

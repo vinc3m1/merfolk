@@ -1,0 +1,947 @@
+{
+  "accessibility": {
+    "description": null,
+    "title": "Square loops"
+  },
+  "elements": [
+    {
+      "accessibilityLabel": "A",
+      "accessibilityOrder": 0,
+      "bounds": {
+        "height": 73.500,
+        "width": 150.000,
+        "x": 50.000,
+        "y": 50.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 73.500,
+          "width": 150.000,
+          "x": 50.000,
+          "y": 50.000
+        },
+        "cornerRadius": 6.000,
+        "type": "roundedRect"
+      },
+      "id": "participant:A",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 126,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 113,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    },
+    {
+      "accessibilityLabel": "B",
+      "accessibilityOrder": 1,
+      "bounds": {
+        "height": 73.500,
+        "width": 150.000,
+        "x": 250.000,
+        "y": 50.000
+      },
+      "hitShape": {
+        "box": {
+          "height": 73.500,
+          "width": 150.000,
+          "x": 250.000,
+          "y": 50.000
+        },
+        "cornerRadius": 6.000,
+        "type": "roundedRect"
+      },
+      "id": "participant:B",
+      "kind": "node",
+      "labelBounds": null,
+      "parent": null,
+      "sourceRange": {
+        "end": 140,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 128,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    },
+    {
+      "accessibilityLabel": "A to A: think",
+      "accessibilityOrder": 2,
+      "bounds": {
+        "height": 60.000,
+        "width": 99.000,
+        "x": 102.000,
+        "y": 128.500
+      },
+      "hitShape": {
+        "halfWidth": 6.000,
+        "points": [
+          {
+            "x": 126.000,
+            "y": 163.500
+          },
+          {
+            "x": 201.000,
+            "y": 163.500
+          },
+          {
+            "x": 201.000,
+            "y": 188.500
+          },
+          {
+            "x": 126.000,
+            "y": 188.500
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "message:0",
+      "kind": "edge",
+      "labelBounds": {
+        "height": 20.000,
+        "width": 48.000,
+        "x": 102.000,
+        "y": 128.500
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 126,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 113,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    },
+    {
+      "accessibilityLabel": "A to B: tell",
+      "accessibilityOrder": 3,
+      "bounds": {
+        "height": 45.000,
+        "width": 192.000,
+        "x": 126.000,
+        "y": 198.500
+      },
+      "hitShape": {
+        "halfWidth": 6.000,
+        "points": [
+          {
+            "x": 126.000,
+            "y": 243.500
+          },
+          {
+            "x": 318.000,
+            "y": 243.500
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "message:1",
+      "kind": "edge",
+      "labelBounds": {
+        "height": 20.000,
+        "width": 38.400,
+        "x": 202.800,
+        "y": 198.500
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 140,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 128,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    },
+    {
+      "accessibilityLabel": "B to B: think too",
+      "accessibilityOrder": 4,
+      "bounds": {
+        "height": 60.000,
+        "width": 115.800,
+        "x": 285.200,
+        "y": 248.500
+      },
+      "hitShape": {
+        "halfWidth": 6.000,
+        "points": [
+          {
+            "x": 326.000,
+            "y": 283.500
+          },
+          {
+            "x": 401.000,
+            "y": 283.500
+          },
+          {
+            "x": 401.000,
+            "y": 308.500
+          },
+          {
+            "x": 326.000,
+            "y": 308.500
+          }
+        ],
+        "type": "polyline"
+      },
+      "id": "message:2",
+      "kind": "edge",
+      "labelBounds": {
+        "height": 20.000,
+        "width": 81.600,
+        "x": 285.200,
+        "y": 248.500
+      },
+      "parent": null,
+      "sourceRange": {
+        "end": 159,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 142,
+        "startColumn": 3,
+        "startLine": 11
+      }
+    }
+  ],
+  "height": 383.500,
+  "ops": [
+    {
+      "element": "participant:A",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 125.000,
+              "y": 123.500
+            },
+            {
+              "cmd": "L",
+              "x": 125.000,
+              "y": 343.500
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "actorLineColor"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "cornerRadius": 6.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 73.500,
+          "op": "rect",
+          "stroke": null,
+          "width": 150.000,
+          "x": 54.000,
+          "y": 54.000
+        },
+        {
+          "cornerRadius": 6.000,
+          "fill": {
+            "token": "actorFill[0]"
+          },
+          "height": 73.500,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[0]"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 150.000,
+          "x": 50.000,
+          "y": 50.000
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 8.400,
+            "x": 120.800,
+            "y": 78.000
+          },
+          "color": {
+            "token": "actorTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 89.200,
+              "end": 1,
+              "start": 0,
+              "width": 8.400,
+              "x": 120.800
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "A",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "participant:B",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 325.000,
+              "y": 123.500
+            },
+            {
+              "cmd": "L",
+              "x": 325.000,
+              "y": 343.500
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "actorLineColor"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "cornerRadius": 6.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 73.500,
+          "op": "rect",
+          "stroke": null,
+          "width": 150.000,
+          "x": 254.000,
+          "y": 54.000
+        },
+        {
+          "cornerRadius": 6.000,
+          "fill": {
+            "token": "actorFill[1]"
+          },
+          "height": 73.500,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "borderColorArray[1]"
+            },
+            "dash": [],
+            "width": 1.000
+          },
+          "width": 150.000,
+          "x": 250.000,
+          "y": 50.000
+        },
+        {
+          "box": {
+            "height": 17.500,
+            "width": 8.400,
+            "x": 320.800,
+            "y": 78.000
+          },
+          "color": {
+            "token": "actorTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 89.200,
+              "end": 1,
+              "start": 0,
+              "width": 8.400,
+              "x": 320.800
+            }
+          ],
+          "op": "text",
+          "size": 14.000,
+          "text": "B",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "message:0",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 126.000,
+              "y": 163.500
+            },
+            {
+              "cmd": "L",
+              "x": 201.000,
+              "y": 163.500
+            },
+            {
+              "cmd": "L",
+              "x": 201.000,
+              "y": 188.500
+            },
+            {
+              "cmd": "L",
+              "x": 126.000,
+              "y": 188.500
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "signalColor"
+            },
+            "dash": [],
+            "width": 1.500
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 134.900,
+              "y": 193.500
+            },
+            {
+              "cmd": "L",
+              "x": 123.900,
+              "y": 188.500
+            },
+            {
+              "cmd": "L",
+              "x": 133.900,
+              "y": 183.500
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "signalColor"
+          },
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "signalColor"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "box": {
+            "height": 20.000,
+            "width": 48.000,
+            "x": 102.000,
+            "y": 128.500
+          },
+          "color": {
+            "token": "signalTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 141.300,
+              "end": 5,
+              "start": 0,
+              "width": 48.000,
+              "x": 102.000
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "think",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "message:1",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 126.000,
+              "y": 243.500
+            },
+            {
+              "cmd": "L",
+              "x": 318.000,
+              "y": 243.500
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "signalColor"
+            },
+            "dash": [],
+            "width": 1.500
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 309.100,
+              "y": 238.500
+            },
+            {
+              "cmd": "L",
+              "x": 320.100,
+              "y": 243.500
+            },
+            {
+              "cmd": "L",
+              "x": 310.100,
+              "y": 248.500
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "signalColor"
+          },
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "signalColor"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "box": {
+            "height": 20.000,
+            "width": 38.400,
+            "x": 202.800,
+            "y": 198.500
+          },
+          "color": {
+            "token": "signalTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 211.300,
+              "end": 4,
+              "start": 0,
+              "width": 38.400,
+              "x": 202.800
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "tell",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "element": "message:2",
+      "op": "group",
+      "ops": [
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 326.000,
+              "y": 283.500
+            },
+            {
+              "cmd": "L",
+              "x": 401.000,
+              "y": 283.500
+            },
+            {
+              "cmd": "L",
+              "x": 401.000,
+              "y": 308.500
+            },
+            {
+              "cmd": "L",
+              "x": 326.000,
+              "y": 308.500
+            }
+          ],
+          "fill": null,
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "signalColor"
+            },
+            "dash": [],
+            "width": 1.500
+          }
+        },
+        {
+          "commands": [
+            {
+              "cmd": "M",
+              "x": 334.900,
+              "y": 313.500
+            },
+            {
+              "cmd": "L",
+              "x": 323.900,
+              "y": 308.500
+            },
+            {
+              "cmd": "L",
+              "x": 333.900,
+              "y": 303.500
+            },
+            {
+              "cmd": "Z"
+            }
+          ],
+          "fill": {
+            "token": "signalColor"
+          },
+          "op": "path",
+          "stroke": {
+            "color": {
+              "token": "signalColor"
+            },
+            "dash": [],
+            "width": 1.000
+          }
+        },
+        {
+          "box": {
+            "height": 20.000,
+            "width": 81.600,
+            "x": 285.200,
+            "y": 248.500
+          },
+          "color": {
+            "token": "signalTextColor"
+          },
+          "lines": [
+            {
+              "baseline": 261.300,
+              "end": 9,
+              "start": 0,
+              "width": 81.600,
+              "x": 285.200
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "think too",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "box": {
+        "height": 20.000,
+        "width": 110.400,
+        "x": 170.300,
+        "y": 5.000
+      },
+      "color": {
+        "token": "titleColor"
+      },
+      "lines": [
+        {
+          "baseline": 17.800,
+          "end": 12,
+          "start": 0,
+          "width": 110.400,
+          "x": 170.300
+        }
+      ],
+      "op": "text",
+      "size": 16.000,
+      "text": "Square loops",
+      "weight": 400
+    }
+  ],
+  "palettes": {
+    "dark": {
+      "activationFill[0]": "#111113ff",
+      "activationFill[10]": "#111113ff",
+      "activationFill[11]": "#111113ff",
+      "activationFill[1]": "#111113ff",
+      "activationFill[2]": "#111113ff",
+      "activationFill[3]": "#111113ff",
+      "activationFill[4]": "#111113ff",
+      "activationFill[5]": "#111113ff",
+      "activationFill[6]": "#111113ff",
+      "activationFill[7]": "#111113ff",
+      "activationFill[8]": "#111113ff",
+      "activationFill[9]": "#111113ff",
+      "actorBorder": "#ffffffff",
+      "actorFill[0]": "#111113ff",
+      "actorFill[10]": "#111113ff",
+      "actorFill[11]": "#111113ff",
+      "actorFill[1]": "#111113ff",
+      "actorFill[2]": "#111113ff",
+      "actorFill[3]": "#111113ff",
+      "actorFill[4]": "#111113ff",
+      "actorFill[5]": "#111113ff",
+      "actorFill[6]": "#111113ff",
+      "actorFill[7]": "#111113ff",
+      "actorFill[8]": "#111113ff",
+      "actorFill[9]": "#111113ff",
+      "actorLineColor": "#ffffffff",
+      "actorTextColor": "#e0dfdfff",
+      "background": "#333333ff",
+      "bkgColorArray[0]": "#1e1a2eff",
+      "bkgColorArray[10]": "#1e1a2eff",
+      "bkgColorArray[11]": "#1e1a2eff",
+      "bkgColorArray[1]": "#1e1a2eff",
+      "bkgColorArray[2]": "#1e1a2eff",
+      "bkgColorArray[3]": "#1e1a2eff",
+      "bkgColorArray[4]": "#1e1a2eff",
+      "bkgColorArray[5]": "#1e1a2eff",
+      "bkgColorArray[6]": "#1e1a2eff",
+      "bkgColorArray[7]": "#1e1a2eff",
+      "bkgColorArray[8]": "#1e1a2eff",
+      "bkgColorArray[9]": "#1e1a2eff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "edgeLabelBackground": "#474949ff",
+      "labelBoxBkgColor": "#111113ff",
+      "labelBoxBorderColor": "#bdbcccff",
+      "labelTextColor": "#e0dfdfff",
+      "lineColor": "#ccccccff",
+      "loopTextColor": "#e0dfdfff",
+      "mainBkg": "#111113ff",
+      "nodeBorder": "#ffffffff",
+      "nodeTextColor": "#e0dfdfff",
+      "noteBkgColor": "#fef9c3ff",
+      "noteBorderColor": "#facc15ff",
+      "noteTextColor": "#28253dff",
+      "rectBkgColor": "#201f1fff",
+      "sequenceNumberColor": "#333333ff",
+      "shadowColor": "#0000003d",
+      "signalColor": "#ffffffff",
+      "signalTextColor": "#ccccccff",
+      "titleColor": "#dfe0e0ff"
+    },
+    "light": {
+      "activationFill[0]": "#fdf4ffff",
+      "activationFill[10]": "#f0f9ffff",
+      "activationFill[11]": "#fff1f2ff",
+      "activationFill[1]": "#f0fdfaff",
+      "activationFill[2]": "#fff7edff",
+      "activationFill[3]": "#ecfeffff",
+      "activationFill[4]": "#f0fdf4ff",
+      "activationFill[5]": "#f5f3ffff",
+      "activationFill[6]": "#fef2f2ff",
+      "activationFill[7]": "#fefce8ff",
+      "activationFill[8]": "#eef2ffff",
+      "activationFill[9]": "#f7fee7ff",
+      "actorBorder": "#28253dff",
+      "actorFill[0]": "#fdf4ffff",
+      "actorFill[10]": "#f0f9ffff",
+      "actorFill[11]": "#fff1f2ff",
+      "actorFill[1]": "#f0fdfaff",
+      "actorFill[2]": "#fff7edff",
+      "actorFill[3]": "#ecfeffff",
+      "actorFill[4]": "#f0fdf4ff",
+      "actorFill[5]": "#f5f3ffff",
+      "actorFill[6]": "#fef2f2ff",
+      "actorFill[7]": "#fefce8ff",
+      "actorFill[8]": "#eef2ffff",
+      "actorFill[9]": "#f7fee7ff",
+      "actorLineColor": "#28253dff",
+      "actorTextColor": "#28253dff",
+      "background": "#ffffffff",
+      "bkgColorArray[0]": "#fdf4ffff",
+      "bkgColorArray[10]": "#f0f9ffff",
+      "bkgColorArray[11]": "#fff1f2ff",
+      "bkgColorArray[1]": "#f0fdfaff",
+      "bkgColorArray[2]": "#fff7edff",
+      "bkgColorArray[3]": "#ecfeffff",
+      "bkgColorArray[4]": "#f0fdf4ff",
+      "bkgColorArray[5]": "#f5f3ffff",
+      "bkgColorArray[6]": "#fef2f2ff",
+      "bkgColorArray[7]": "#fefce8ff",
+      "bkgColorArray[8]": "#eef2ffff",
+      "bkgColorArray[9]": "#f7fee7ff",
+      "borderColorArray[0]": "#e879f9ff",
+      "borderColorArray[10]": "#38bdf8ff",
+      "borderColorArray[11]": "#fb7185ff",
+      "borderColorArray[1]": "#2dd4bfff",
+      "borderColorArray[2]": "#fb923cff",
+      "borderColorArray[3]": "#22d3eeff",
+      "borderColorArray[4]": "#4ade80ff",
+      "borderColorArray[5]": "#a78bfaff",
+      "borderColorArray[6]": "#f87171ff",
+      "borderColorArray[7]": "#facc15ff",
+      "borderColorArray[8]": "#818cf8ff",
+      "borderColorArray[9]": "#a3e635ff",
+      "edgeLabelBackground": "#ccccccff",
+      "labelBoxBkgColor": "#ffffffff",
+      "labelBoxBorderColor": "#28253dff",
+      "labelTextColor": "#28253dff",
+      "lineColor": "#000000ff",
+      "loopTextColor": "#28253dff",
+      "mainBkg": "#ffffffff",
+      "nodeBorder": "#28253dff",
+      "nodeTextColor": "#28253dff",
+      "noteBkgColor": "#fff5adff",
+      "noteBorderColor": "#facc15ff",
+      "noteTextColor": "#28253dff",
+      "rectBkgColor": "#f5f5f5ff",
+      "sequenceNumberColor": "#ffffffff",
+      "shadowColor": "#0000000f",
+      "signalColor": "#28253dff",
+      "signalTextColor": "#28253dff",
+      "titleColor": "#000000ff"
+    }
+  },
+  "report": {
+    "adaptations": [],
+    "measurerFallback": false
+  },
+  "stickyHeader": {
+    "bottom": 133.500,
+    "ops": [
+      {
+        "cornerRadius": 6.000,
+        "fill": {
+          "token": "shadowColor"
+        },
+        "height": 73.500,
+        "op": "rect",
+        "stroke": null,
+        "width": 150.000,
+        "x": 54.000,
+        "y": 54.000
+      },
+      {
+        "cornerRadius": 6.000,
+        "fill": {
+          "token": "actorFill[0]"
+        },
+        "height": 73.500,
+        "op": "rect",
+        "stroke": {
+          "color": {
+            "token": "borderColorArray[0]"
+          },
+          "dash": [],
+          "width": 1.000
+        },
+        "width": 150.000,
+        "x": 50.000,
+        "y": 50.000
+      },
+      {
+        "box": {
+          "height": 17.500,
+          "width": 8.400,
+          "x": 120.800,
+          "y": 78.000
+        },
+        "color": {
+          "token": "actorTextColor"
+        },
+        "lines": [
+          {
+            "baseline": 89.200,
+            "end": 1,
+            "start": 0,
+            "width": 8.400,
+            "x": 120.800
+          }
+        ],
+        "op": "text",
+        "size": 14.000,
+        "text": "A",
+        "weight": 400
+      },
+      {
+        "cornerRadius": 6.000,
+        "fill": {
+          "token": "shadowColor"
+        },
+        "height": 73.500,
+        "op": "rect",
+        "stroke": null,
+        "width": 150.000,
+        "x": 254.000,
+        "y": 54.000
+      },
+      {
+        "cornerRadius": 6.000,
+        "fill": {
+          "token": "actorFill[1]"
+        },
+        "height": 73.500,
+        "op": "rect",
+        "stroke": {
+          "color": {
+            "token": "borderColorArray[1]"
+          },
+          "dash": [],
+          "width": 1.000
+        },
+        "width": 150.000,
+        "x": 250.000,
+        "y": 50.000
+      },
+      {
+        "box": {
+          "height": 17.500,
+          "width": 8.400,
+          "x": 320.800,
+          "y": 78.000
+        },
+        "color": {
+          "token": "actorTextColor"
+        },
+        "lines": [
+          {
+            "baseline": 89.200,
+            "end": 1,
+            "start": 0,
+            "width": 8.400,
+            "x": 320.800
+          }
+        ],
+        "op": "text",
+        "size": 14.000,
+        "text": "B",
+        "weight": 400
+      }
+    ],
+    "top": 0.000
+  },
+  "width": 451.000
+}

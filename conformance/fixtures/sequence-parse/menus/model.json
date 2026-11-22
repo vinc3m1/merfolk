@@ -1,0 +1,217 @@
+{
+  "model": {
+    "events": [
+      {
+        "elementId": "message:0",
+        "from": "A",
+        "index": 0,
+        "kind": "SOLID",
+        "range": {
+          "end": 391,
+          "endColumn": 1,
+          "endLine": 11,
+          "start": 381,
+          "startColumn": 3,
+          "startLine": 10
+        },
+        "text": "hi",
+        "to": "B"
+      }
+    ],
+    "participants": [
+      {
+        "elementId": "participant:A",
+        "id": "A",
+        "label": "A",
+        "links": [
+          {
+            "key": "Dashboard",
+            "value": "https://dashboard.example.com/a"
+          },
+          {
+            "key": "Wiki",
+            "value": "https://wiki.example.com/a"
+          }
+        ],
+        "properties": [
+          {
+            "key": "class",
+            "value": "internal"
+          },
+          {
+            "key": "n",
+            "value": "1.5"
+          },
+          {
+            "key": "list",
+            "value": [
+              "1",
+              true,
+              null
+            ]
+          }
+        ],
+        "range": {
+          "end": 32,
+          "endColumn": 1,
+          "endLine": 3,
+          "start": 18,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "type": "participant"
+      },
+      {
+        "elementId": "participant:B",
+        "id": "B",
+        "label": "B",
+        "links": [
+          {
+            "key": "1",
+            "value": "https://example.com/one"
+          },
+          {
+            "key": "2",
+            "value": "https://example.com/two"
+          },
+          {
+            "key": "Repo",
+            "value": "https://git.example.com/b"
+          }
+        ],
+        "range": {
+          "end": 48,
+          "endColumn": 1,
+          "endLine": 4,
+          "start": 34,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "type": "participant"
+      }
+    ],
+    "type": "sequence"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 32,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 18,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 48,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 34,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 102,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 50,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 146,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 104,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 259,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 148,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 279,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 261,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 352,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 281,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "click",
+      "range": {
+        "end": 379,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 354,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 391,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 381,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    }
+  ]
+}

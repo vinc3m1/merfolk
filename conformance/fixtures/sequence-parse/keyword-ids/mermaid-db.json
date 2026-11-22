@@ -1,0 +1,53 @@
+{
+  "actors": [
+    {
+      "description": "Channel",
+      "id": "Link",
+      "name": "Link",
+      "type": "participant"
+    },
+    {
+      "description": "A",
+      "id": "A",
+      "name": "A",
+      "type": "participant"
+    },
+    {
+      "description": "link",
+      "id": "link",
+      "name": "link",
+      "type": "participant"
+    },
+    {
+      "description": "options",
+      "id": "options",
+      "name": "options",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "A",
+      "id": "0",
+      "message": "message",
+      "to": "Link",
+      "type": "SOLID"
+    },
+    {
+      "from": "link",
+      "id": "1",
+      "message": "back",
+      "to": "A",
+      "type": "SOLID"
+    },
+    {
+      "from": "options",
+      "id": "2",
+      "message": "fine",
+      "to": "A",
+      "type": "SOLID"
+    }
+  ]
+}

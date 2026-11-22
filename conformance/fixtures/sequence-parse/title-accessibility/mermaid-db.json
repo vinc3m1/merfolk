@@ -1,0 +1,30 @@
+{
+  "accDescr": "A customer orders\nand waits",
+  "accTitle": "Pizza order",
+  "actors": [
+    {
+      "description": "Customer",
+      "id": "Customer",
+      "name": "Customer",
+      "type": "participant"
+    },
+    {
+      "description": "Shop",
+      "id": "Shop",
+      "name": "Shop",
+      "type": "participant"
+    }
+  ],
+  "boxes": [],
+  "diagramType": "sequence",
+  "messages": [
+    {
+      "from": "Customer",
+      "id": "0",
+      "message": "One pizza",
+      "to": "Shop",
+      "type": "SOLID"
+    }
+  ],
+  "title": "Ordering a pizza"
+}

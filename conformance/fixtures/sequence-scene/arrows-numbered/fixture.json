@@ -1,0 +1,14 @@
+{
+  "description": "Every arrow head with autonumber: heads, half heads, crosses, the async head, both-way heads.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

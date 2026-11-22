@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1103",
+      "message": "The created participant 'C' must receive the next message",
+      "range": {
+        "end": 69,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 53,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1103",
+      "message": "The created participant 'C' must receive the next message",
+      "range": {
+        "end": 69,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 53,
+        "startColumn": 3,
+        "startLine": 4
+      },
+      "severity": "error"
+    }
+  ]
+}

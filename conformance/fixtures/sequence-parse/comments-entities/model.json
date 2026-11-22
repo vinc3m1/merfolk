@@ -1,0 +1,162 @@
+{
+  "model": {
+    "events": [
+      {
+        "elementId": "message:0",
+        "from": "A",
+        "index": 0,
+        "kind": "SOLID",
+        "range": {
+          "end": 98,
+          "endColumn": 23,
+          "endLine": 4,
+          "start": 78,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "text": "I #9829; you",
+        "to": "B"
+      },
+      {
+        "elementId": "message:1",
+        "from": "B",
+        "index": 1,
+        "kind": "SOLID",
+        "range": {
+          "end": 127,
+          "endColumn": 1,
+          "endLine": 5,
+          "start": 99,
+          "startColumn": 24,
+          "startLine": 4
+        },
+        "text": "back",
+        "to": "A"
+      },
+      {
+        "elementId": "note:2",
+        "from": "A",
+        "index": 2,
+        "kind": "NOTE",
+        "placement": "OVER",
+        "range": {
+          "end": 157,
+          "endColumn": 1,
+          "endLine": 6,
+          "start": 129,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "text": "#35; is a hash",
+        "to": "A"
+      }
+    ],
+    "participants": [
+      {
+        "elementId": "participant:A # a comment that ends the id",
+        "id": "A # a comment that ends the id",
+        "label": "A # a comment that ends the id",
+        "range": {
+          "end": 76,
+          "endColumn": 1,
+          "endLine": 4,
+          "start": 33,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "type": "participant"
+      },
+      {
+        "elementId": "participant:A",
+        "id": "A",
+        "label": "A",
+        "range": {
+          "end": 98,
+          "endColumn": 23,
+          "endLine": 4,
+          "start": 78,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "type": "participant"
+      },
+      {
+        "elementId": "participant:B",
+        "id": "B",
+        "label": "B",
+        "range": {
+          "end": 98,
+          "endColumn": 23,
+          "endLine": 4,
+          "start": 78,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "type": "participant"
+      }
+    ],
+    "type": "sequence"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 16,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 76,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 33,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 98,
+        "endColumn": 23,
+        "endLine": 4,
+        "start": 78,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 127,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 99,
+        "startColumn": 24,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "note",
+      "range": {
+        "end": 157,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 129,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    }
+  ]
+}

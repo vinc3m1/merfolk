@@ -1,0 +1,21 @@
+{
+  "description": "The message limit (MF3009); Mermaid has none.",
+  "licence": "MIT OR Apache-2.0",
+  "limits": {
+    "maxMessages": 2
+  },
+  "mermaid": "accept",
+  "mermaidException": "Mermaid has no message limit",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

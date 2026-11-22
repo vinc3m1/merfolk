@@ -1,0 +1,115 @@
+{
+  "model": {
+    "config": {
+      "wrap": true
+    },
+    "events": [
+      {
+        "elementId": "message:0",
+        "from": "A",
+        "index": 0,
+        "kind": "SOLID",
+        "range": {
+          "end": 46,
+          "endColumn": 1,
+          "endLine": 4,
+          "start": 29,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "text": "a message",
+        "to": "B",
+        "wrap": true
+      },
+      {
+        "elementId": "note:1",
+        "from": "A",
+        "index": 1,
+        "kind": "NOTE",
+        "placement": "OVER",
+        "range": {
+          "end": 68,
+          "endColumn": 1,
+          "endLine": 5,
+          "start": 48,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "text": "a note",
+        "to": "A",
+        "wrap": true
+      }
+    ],
+    "participants": [
+      {
+        "elementId": "participant:A",
+        "id": "A",
+        "label": "A",
+        "range": {
+          "end": 46,
+          "endColumn": 1,
+          "endLine": 4,
+          "start": 29,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "type": "participant",
+        "wrap": true
+      },
+      {
+        "elementId": "participant:B",
+        "id": "B",
+        "label": "B",
+        "range": {
+          "end": 46,
+          "endColumn": 1,
+          "endLine": 4,
+          "start": 29,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "type": "participant",
+        "wrap": true
+      }
+    ],
+    "type": "sequence"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 27,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 11,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "message",
+      "range": {
+        "end": 46,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 29,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "note",
+      "range": {
+        "end": 68,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 48,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    }
+  ]
+}

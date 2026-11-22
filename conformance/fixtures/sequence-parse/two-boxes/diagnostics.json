@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1104",
+      "message": "A participant can only be in one box: 'A' is in 'One' and in 'Two'",
+      "range": {
+        "end": 77,
+        "endColumn": 18,
+        "endLine": 6,
+        "start": 76,
+        "startColumn": 17,
+        "startLine": 6
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1104",
+      "message": "A participant can only be in one box: 'A' is in 'One' and in 'Two'",
+      "range": {
+        "end": 77,
+        "endColumn": 18,
+        "endLine": 6,
+        "start": 76,
+        "startColumn": 17,
+        "startLine": 6
+      },
+      "severity": "error"
+    }
+  ]
+}

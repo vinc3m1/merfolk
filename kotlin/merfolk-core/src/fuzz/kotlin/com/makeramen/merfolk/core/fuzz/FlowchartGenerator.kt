@@ -115,6 +115,14 @@ internal object FlowchartGenerator {
         "info",
         "erdiagram",
         "  stateDiagram",
+        "mindmap",
+        "mindmap",
+        "timeline",
+        "timeline TD",
+        "timeline LR",
+        "mindmapX",
+        "timelineX",
+        "MindMap",
     )
     private val familyStatements = listOf(
         "participant A as Alice",
@@ -266,6 +274,41 @@ internal object FlowchartGenerator {
         "accDescr {",
         "%% comment",
         "%%{init: {\"theme\": \"dark\"}}%%",
+        // Mindmaps: indentation, every bracket shape, strings, decorations, a blank line, a lone brace.
+        "root((The root))",
+        "  child",
+        "    grand(child)",
+        "  sq[Square]",
+        "  cl)Cloud(",
+        "  bg))Bang((",
+        "  hx{{Hexagon}}",
+        "  (Text only)",
+        "  mix(Cloud by closer]",
+        "  q[\"`**md** _x_`\"]",
+        "  s(\"quoted (text)\")",
+        "  ::icon(fa fa-book)",
+        "  :::urgent large",
+        "::icon(x",
+        "a}b",
+        "  {",
+        "\t\ttab",
+        "x %% kept in the id",
+        "mindmap",
+        // Timelines: periods, events, sections, titles, comments, colons, entity codes.
+        "2002 : LinkedIn",
+        "2004 : Facebook : Google",
+        ": event",
+        "    : more",
+        "section Stone Age",
+        "section",
+        "title History",
+        "title",
+        "12:00 : lunch",
+        "a : b: c : d:e",
+        "100% done",
+        "Tom #amp; Jerry : #35;1",
+        "x :",
+        "timeline",
         "",
     )
 
@@ -398,7 +441,7 @@ internal object FlowchartGenerator {
                     val line = c.pick(familyStatements)
                     for (k in 0 until c.pick(smallRepeatCounts)) sb.append(line).append(k).append('\n')
                 }
-                3 -> if (sequence) sequenceBlock(c, sb, 0) else deepStates(c, sb)
+                3 -> if (sequence) sequenceBlock(c, sb, 0) else if (header == "mindmap") deepMindmap(c, sb) else deepStates(c, sb)
                 else -> sb.append(if (sequence && c.bool()) c.pick(sequenceStatements) else c.pick(familyStatements))
             }
             sb.append(c.pick(separators))
@@ -474,6 +517,17 @@ internal object FlowchartGenerator {
      * source), or composites written inside each other, some with regions, with a note, a
      * self-transition or a start innermost.
      */
+    /** A mindmap nested by indentation, one level a line (or a wide fan of one level), towards the node limits. */
+    private fun deepMindmap(c: Choices, sb: StringBuilder) {
+        val n = c.pick(deepCounts)
+        val wide = c.bool()
+        for (i in 0 until n) {
+            for (k in 0 until (if (wide) 2 else i + 1)) sb.append(' ')
+            if (c.int(3) == 0) sb.append("n((").append(i).append("))") else sb.append('n').append(i)
+            sb.append('\n')
+        }
+    }
+
     private fun deepStates(c: Choices, sb: StringBuilder) {
         val n = c.pick(deepCounts)
         if (c.bool()) {

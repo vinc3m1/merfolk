@@ -1,0 +1,187 @@
+// Records what mermaid@12.2.0 does with a flowchart source: mermaid.parse's verdict and a
+// projection of its flowchart database. See README.md for the JSON shape.
+//
+// mermaid and jsdom are not installed here: pass the directory that holds their node_modules
+// (the scratch install described in README.md).
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+export const MERMAID_VERSION = '12.2.0';
+
+let mermaid = null;
+
+/** Loads jsdom and mermaid from `<modulesDir>/node_modules` and installs a jsdom window. */
+export async function setup(modulesDir) {
+  if (mermaid) return mermaid;
+  const require = createRequire(path.join(path.resolve(modulesDir), 'package.json'));
+  const { JSDOM } = require('jsdom');
+  const dom = new JSDOM('<!doctype html><html><body></body></html>', { pretendToBeVisual: true });
+  // DOMPurify and the renderers need a window; Node 21+ already has navigator.
+  for (const key of ['window', 'document', 'DOMParser', 'Element', 'HTMLElement', 'SVGElement', 'Node', 'MutationObserver']) {
+    if (!(key in globalThis) || key === 'window' || key === 'document') {
+      Object.defineProperty(globalThis, key, { value: key === 'window' ? dom.window : dom.window[key], configurable: true, writable: true });
+    }
+  }
+  const pkg = require('mermaid/package.json');
+  if (pkg.version !== MERMAID_VERSION) throw new Error(`mermaid ${pkg.version} is installed; the oracle needs ${MERMAID_VERSION}`);
+  const entry = path.join(path.dirname(require.resolve('mermaid/package.json')), 'dist', 'mermaid.core.mjs');
+  mermaid = (await import(pathToFileURL(entry).href)).default;
+  return mermaid;
+}
+
+/** Mermaid's parse runs on entity-encoded text; this turns `ﬂ°°35¶ß` and `ﬂ°amp¶ß` back into `#35;` and `#amp;`. */
+export function unencodeEntities(text) {
+  if (typeof text !== 'string') return text;
+  return text.replace(/ﬂ°°(\+?\d+)¶ß/g, '#$1;').replace(/ﬂ°(\w+)¶ß/g, '#$1;');
+}
+
+const str = (v) => (v === undefined || v === null ? null : unencodeEntities(String(v)));
+const strList = (v) => (Array.isArray(v) ? v.map((s) => unencodeEntities(String(s))) : []);
+const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+
+/** The stable projection of a FlowDB (README.md, "mermaid-db.json"). */
+export function projectFlowDb(db, diagramType) {
+  const vertices = [];
+  for (const v of db.getVertices().values()) {
+    vertices.push({
+      assetHeight: num(v.assetHeight),
+      assetWidth: num(v.assetWidth),
+      classes: strList(v.classes),
+      constraint: str(v.constraint),
+      dir: str(v.dir),
+      form: str(v.form),
+      haveCallback: v.haveCallback === true,
+      icon: str(v.icon),
+      id: unencodeEntities(v.id),
+      img: str(v.img),
+      label: str(v.text),
+      labelType: str(v.labelType),
+      link: str(v.link),
+      linkTarget: str(v.linkTarget),
+      pos: str(v.pos),
+      shape: str(v.type),
+      styles: strList(v.styles),
+      tooltip: str(db.getTooltip(v.id)),
+    });
+  }
+  const edges = db.getEdges().map((e) => ({
+    animate: e.animate === undefined ? null : e.animate === true,
+    animation: str(e.animation),
+    classes: strList(e.classes),
+    end: unencodeEntities(e.end),
+    id: str(e.id),
+    interpolate: str(e.interpolate),
+    isUserDefinedId: e.isUserDefinedId === true,
+    label: str(e.text),
+    labelType: str(e.labelType),
+    length: num(e.length),
+    start: unencodeEntities(e.start),
+    stroke: str(e.stroke),
+    style: strList(e.style),
+    type: str(e.type),
+  }));
+  const subgraphs = db.getSubGraphs().map((s) => ({
+    classes: strList(s.classes),
+    dir: str(s.dir),
+    id: unencodeEntities(s.id),
+    labelType: str(s.labelType),
+    nodes: strList(s.nodes),
+    title: str(s.title),
+  }));
+  const classDefs = [];
+  for (const c of db.getClasses().values()) {
+    classDefs.push({ id: unencodeEntities(c.id), styles: strList(c.styles), textStyles: strList(c.textStyles) });
+  }
+  return {
+    accDescr: str(db.getAccDescription?.() || null),
+    accTitle: str(db.getAccTitle?.() || null),
+    classDefs,
+    diagramType,
+    direction: str(db.getDirection()),
+    edgeDefaults: {
+      interpolate: str(db.getEdges().defaultInterpolate),
+      style: strList(db.getEdges().defaultStyle),
+    },
+    edges,
+    subgraphs,
+    title: str(db.getDiagramTitle?.() || null),
+    vertices,
+  };
+}
+
+/** Mermaid's verdict on `source` and, for an accepted flowchart, its database projection. */
+export async function record(source, { maxEdges = 500 } = {}) {
+  mermaid.initialize({ startOnLoad: false, maxEdges });
+  let diagramType;
+  try {
+    ({ diagramType } = await mermaid.parse(source));
+  } catch (e) {
+    return { verdict: 'reject', diagramType: null, error: firstLine(e), db: null };
+  }
+  let db = null;
+  if (diagramType === 'flowchart' || diagramType === 'flowchart-v2' || diagramType === 'flowchart-elk') {
+    mermaid.initialize({ startOnLoad: false, maxEdges });
+    const diagram = await mermaid.mermaidAPI.getDiagramFromText(source);
+    db = projectFlowDb(diagram.db, diagramType);
+  }
+  return { verdict: 'accept', diagramType, error: null, db };
+}
+
+/** Renders `source` to an SVG string, for looking at only (never stored in the repo). */
+export async function renderSvg(source, id) {
+  mermaid.initialize({ startOnLoad: false, deterministicIds: true });
+  const { svg } = await mermaid.render(id, source);
+  return svg;
+}
+
+function firstLine(e) {
+  const text = String(e?.message ?? e);
+  return text.split('\n')[0].slice(0, 200);
+}
+
+/**
+ * The projection with default values left out (README.md): vertices keep id, label, labelType and shape;
+ * edges keep id, start, end, type, stroke, length, label and labelType; subgraphs keep id, title,
+ * labelType, nodes and dir; anything else appears only when it is not null, false or empty.
+ */
+export function compactProjection(db) {
+  const keep = {
+    vertex: ['id', 'label', 'labelType', 'shape'],
+    edge: ['id', 'start', 'end', 'type', 'stroke', 'length', 'label', 'labelType'],
+    subgraph: ['id', 'title', 'labelType', 'nodes', 'dir'],
+  };
+  const strip = (obj, always) => {
+    const out = {};
+    for (const [k, v] of Object.entries(obj)) {
+      const empty = v === null || v === false || (Array.isArray(v) && v.length === 0);
+      if (always.includes(k) || !empty) out[k] = v;
+    }
+    return out;
+  };
+  const out = {
+    classDefs: db.classDefs,
+    diagramType: db.diagramType,
+    direction: db.direction,
+    edges: db.edges.map((e) => strip(e, keep.edge)),
+    subgraphs: db.subgraphs.map((s) => strip(s, keep.subgraph)),
+    vertices: db.vertices.map((v) => strip(v, keep.vertex)),
+  };
+  for (const k of ['accTitle', 'accDescr', 'title']) if (db[k] !== null) out[k] = db[k];
+  if (db.edgeDefaults.interpolate !== null || db.edgeDefaults.style.length) out.edgeDefaults = db.edgeDefaults;
+  return out;
+}
+
+/** JSON with keys sorted by UTF-16 code units, two-space indent and a final newline (conformance/README.md). */
+export function canonicalJson(value) {
+  const sort = (v) => {
+    if (Array.isArray(v)) return v.map(sort);
+    if (v && typeof v === 'object') {
+      const out = {};
+      for (const k of Object.keys(v).sort()) out[k] = sort(v[k]);
+      return out;
+    }
+    return v;
+  };
+  return JSON.stringify(sort(value), null, 2) + '\n';
+}

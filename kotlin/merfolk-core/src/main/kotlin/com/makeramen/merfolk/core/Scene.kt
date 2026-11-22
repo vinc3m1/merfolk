@@ -75,6 +75,7 @@ public sealed interface DrawOp {
      * Measured text. [box] is the measured box; [lines] carry their own positions. [size] is the
      * design size the measurer was given; the measurer applied any font scaling. [weight],
      * [spans] and [direction] are the request's: renderers style runs with [TextSpan.styleRuns].
+     * [rotation], when set, turns the text as laid out about a point (a git graph's commit labels).
      */
     public class Text(
         public val text: String,
@@ -85,8 +86,17 @@ public sealed interface DrawOp {
         public val lines: List<TextLine>,
         public val spans: List<TextSpan> = emptyList(),
         public val direction: TextDirection = TextDirection.AUTO,
+        public val rotation: TextRotation? = null,
     ) : DrawOp
 }
+
+/**
+ * A turn of a [DrawOp.Text] by [degrees] about ([pivotX], [pivotY]), in diagram points: positive turns
+ * clockwise on screen (y grows downwards), as SVG's `rotate()` does. Renderers turn the canvas about
+ * the pivot, then draw the text as laid out.
+ */
+@MerfolkInternal
+public class TextRotation(public val degrees: Double, public val pivotX: Double, public val pivotY: Double)
 
 @MerfolkInternal
 public enum class ElementKind { NODE, EDGE, CLUSTER }

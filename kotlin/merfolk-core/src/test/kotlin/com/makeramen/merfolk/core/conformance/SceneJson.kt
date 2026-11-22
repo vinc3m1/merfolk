@@ -242,6 +242,12 @@ internal object SceneJson {
             TextDirection.LTR -> members["direction"] = JsonString("ltr")
             TextDirection.RTL -> members["direction"] = JsonString("rtl")
         }
+        val r = op.rotation
+        if (r != null) {
+            members["rotation"] = JsonObject(
+                mapOf("degrees" to Json.decimal(r.degrees), "x" to Json.decimal(r.pivotX), "y" to Json.decimal(r.pivotY)),
+            )
+        }
         return JsonObject(members)
     }
 

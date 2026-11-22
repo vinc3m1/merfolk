@@ -149,6 +149,10 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
                     if (alpha(c) == 0) continue
                     val paint = textPaint(op.text.size, op.text.weight)
                     paint.color = c
+                    // A turned label (a git graph's commit ids): turn the canvas about its pivot first.
+                    val turn = op.text.rotation
+                    val saved = if (turn != null) canvas.save() else -1
+                    if (turn != null) canvas.rotate(turn.degrees.toFloat(), turn.pivotX.toFloat(), turn.pivotY.toFloat())
                     // Draw at the pixel size the measurer used, so advances match the measured widths.
                     canvas.withScale(1f / density, 1f / density) {
                         if (!op.styled) {
@@ -158,6 +162,7 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
                             for (i in op.text.lines.indices) drawLayout(this, layouts[i], op.text.lines[i], density)
                         }
                     }
+                    if (saved >= 0) canvas.restoreToCount(saved)
                 }
             }
         }

@@ -209,12 +209,13 @@ public final class com/makeramen/merfolk/core/DrawOp$Rect : com/makeramen/merfol
 }
 
 public final class com/makeramen/merfolk/core/DrawOp$Text : com/makeramen/merfolk/core/DrawOp {
-	public fun <init> (Ljava/lang/String;DILcom/makeramen/merfolk/core/ColorRef;Lcom/makeramen/merfolk/core/Box;Ljava/util/List;Ljava/util/List;Lcom/makeramen/merfolk/core/TextDirection;)V
-	public synthetic fun <init> (Ljava/lang/String;DILcom/makeramen/merfolk/core/ColorRef;Lcom/makeramen/merfolk/core/Box;Ljava/util/List;Ljava/util/List;Lcom/makeramen/merfolk/core/TextDirection;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;DILcom/makeramen/merfolk/core/ColorRef;Lcom/makeramen/merfolk/core/Box;Ljava/util/List;Ljava/util/List;Lcom/makeramen/merfolk/core/TextDirection;Lcom/makeramen/merfolk/core/TextRotation;)V
+	public synthetic fun <init> (Ljava/lang/String;DILcom/makeramen/merfolk/core/ColorRef;Lcom/makeramen/merfolk/core/Box;Ljava/util/List;Ljava/util/List;Lcom/makeramen/merfolk/core/TextDirection;Lcom/makeramen/merfolk/core/TextRotation;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getBox ()Lcom/makeramen/merfolk/core/Box;
 	public final fun getColor ()Lcom/makeramen/merfolk/core/ColorRef;
 	public final fun getDirection ()Lcom/makeramen/merfolk/core/TextDirection;
 	public final fun getLines ()Ljava/util/List;
+	public final fun getRotation ()Lcom/makeramen/merfolk/core/TextRotation;
 	public final fun getSize ()D
 	public final fun getSpans ()Ljava/util/List;
 	public final fun getText ()Ljava/lang/String;
@@ -1494,6 +1495,13 @@ public final class com/makeramen/merfolk/core/TextRequest {
 	public fun hashCode ()I
 	public final fun styleRuns ()Ljava/util/List;
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/TextRotation {
+	public fun <init> (DDD)V
+	public final fun getDegrees ()D
+	public final fun getPivotX ()D
+	public final fun getPivotY ()D
 }
 
 public final class com/makeramen/merfolk/core/TextSpan {

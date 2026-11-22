@@ -2,12 +2,6 @@
   "description": "Quoted fields with commas and doubled quotes, spaces around fields kept and then trimmed by the database, blank lines and comment lines, a value with text after its number.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

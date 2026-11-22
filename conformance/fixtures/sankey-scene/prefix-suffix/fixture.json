@@ -1,9 +1,6 @@
 {
   "description": "prefix and suffix around each value, rounded to two decimals.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "scene"

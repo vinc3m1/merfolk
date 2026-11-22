@@ -2,9 +2,6 @@
   "description": "Settings merfolk does not draw with keep their defaults, each with an MF2008: useMaxWidth, a key Mermaid does not have, values of the wrong kind or out of range.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

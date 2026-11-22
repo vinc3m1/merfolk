@@ -6,9 +6,6 @@
   },
   "mermaid": "accept",
   "mermaidException": "Mermaid has no node limit",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

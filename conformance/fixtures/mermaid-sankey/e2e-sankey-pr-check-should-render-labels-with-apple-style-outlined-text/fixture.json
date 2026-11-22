@@ -2,12 +2,6 @@
   "description": "Sankey diagram of the same Apple-style financial flow data as should- render-complete-financial-flow-with-custom-colors.mmd, but only setting width/height and labelStyle: outlined (no showValues, prefix/suffix, or per-node colors), isolating the outlined-label-text rendering path.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sankey/pr-check/should-render-labels-with-apple-style-outlined-text.mmd (frontmatter's config kept, its test metadata removed)",
   "stages": [
     "mermaidDb"

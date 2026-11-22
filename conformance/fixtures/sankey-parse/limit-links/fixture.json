@@ -6,9 +6,6 @@
   },
   "mermaid": "accept",
   "mermaidException": "Mermaid's maxEdges is not checked for sankey diagrams",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

@@ -2,12 +2,6 @@
   "description": "A two-link sankey chain (a->b->c) with sankey.nodeColors set only for node a — node b (and c) are expected to fall back to the default palette rather than reuse a's colour.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sankey/nightly-check/fallback-colors-for-unspecified-nodes.mmd (frontmatter's config kept, its test metadata removed)",
   "stages": [
     "mermaidDb"

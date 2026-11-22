@@ -2,12 +2,6 @@
   "description": "A single a->b sankey link, with sankey.linkColor set to \"gradient\" — the link is expected to be painted with a linear gradient from source to target colour.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sankey/nightly-check/links-are-gradient.mmd (frontmatter's config kept, its test metadata removed)",
   "stages": [
     "mermaidDb"

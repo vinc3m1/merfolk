@@ -2,12 +2,6 @@
   "description": "Values as JavaScript's parseFloat reads them: NaN, infinities, -0, exponents, hex, a quoted value with a comma, points at either end.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

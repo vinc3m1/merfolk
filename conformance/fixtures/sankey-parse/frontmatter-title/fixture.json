@@ -2,12 +2,6 @@
   "description": "A frontmatter title: Mermaid's renderer does not draw it; merfolk reads it out as the accessibility title.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

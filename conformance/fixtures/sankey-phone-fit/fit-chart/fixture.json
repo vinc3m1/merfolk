@@ -2,9 +2,6 @@
   "description": "A three-column budget on a phone: drawn as wide as the width, every label right of its node and wrapped before the next column, the chart taller to hold them (fitChart).",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

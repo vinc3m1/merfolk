@@ -2,12 +2,6 @@
   "description": "A single a->b sankey link with no explicit nodeWidth (defaults to 10) and useMaxWidth disabled — baseline companion to custom-node-width.mmd.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sankey/nightly-check/default-node-width.mmd (frontmatter's config kept, its test metadata removed)",
   "stages": [
     "mermaidDb"

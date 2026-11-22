@@ -601,8 +601,49 @@ enum Samples {
         ),
     ]
 
+    /// Block diagrams, as in the Android demo: a service map with spans, a space row, a composite, a
+    /// block arrow and links; and the block shapes with every link kind. Shown after `charts`; not in `all`.
+    static let blocks: [Sample] = [
+        Sample(
+            id: "block", title: "Block diagram: columns, spans, a composite and links",
+            source: """
+                block-beta
+                  columns 3
+                  Frontend["Web app"]:2 Mobile(["Mobile app"])
+                  space:3
+                  block:services:3
+                    columns 3
+                    Gateway{{"API gateway"}} Auth["Auth"] Billing["Billing"]
+                  end
+                  space arrow<[" "]>(down) space
+                  Users[("Users")] Orders[("Orders")] Invoices[("Invoices")]
+                  Frontend --> Gateway
+                  Mobile --> Gateway
+                  Gateway --> Auth
+                  Billing -- "charges" --> Invoices
+                  classDef store fill:#ecfeff,stroke:#0891b2
+                  class Users,Orders,Invoices store
+                """
+        ),
+        Sample(
+            id: "block-shapes", title: "Block diagram: shapes, arrows and link kinds",
+            source: """
+                block-beta
+                  columns 4
+                  a["Square"] b("Round") c(("Circle")) d>"Flag"]
+                  e[/"Lean"/] f{"Choice"} g[["Subroutine"]] h(["Stadium"])
+                  i<["Next"]>(right) j<["Both"]>(x) space k((("Done")))
+                  a --> b
+                  b -.-> c
+                  c ==> d
+                  g --x h
+                  style k fill:#dcfce7,stroke:#16a34a
+                """
+        ),
+    ]
+
     static var shown: [Sample] {
-        let everything = all + styled + sequence + states + [wide] + classes + er + pie + gantt + mindmapsAndTimelines + git + charts + [broken]
+        let everything = all + styled + sequence + states + [wide] + classes + er + pie + gantt + mindmapsAndTimelines + git + charts + blocks + [broken]
         guard let only = DemoSettings.onlySample else { return everything }
         return everything.filter { $0.id == only }
     }

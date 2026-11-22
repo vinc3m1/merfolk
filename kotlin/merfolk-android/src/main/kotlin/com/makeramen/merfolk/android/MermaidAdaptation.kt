@@ -64,6 +64,9 @@ public enum class MermaidAdaptationKind(public val id: String) {
 
     /** A quadrant chart drawn as wide as the view, its plot square and its labels wrapped. */
     FitChart("fitChart"),
+
+    /** A block diagram's grids laid out fewer columns wide, down to one, so its blocks stack down the view. */
+    ReflowColumns("reflowColumns"),
     ;
 
     public companion object {

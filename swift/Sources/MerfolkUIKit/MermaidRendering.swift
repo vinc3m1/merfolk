@@ -80,6 +80,8 @@ public enum MermaidAdaptationKind: String, Hashable, Sendable, CaseIterable {
     case stackTasks
     /// A quadrant chart drawn as wide as the view, its plot square and its labels wrapped.
     case fitChart
+    /// A block diagram's grids laid out fewer columns wide, down to one, so its blocks stack down the view.
+    case reflowColumns
 }
 
 /// What a view's width asks of the layout: its width class, the adaptation and the readable fit's

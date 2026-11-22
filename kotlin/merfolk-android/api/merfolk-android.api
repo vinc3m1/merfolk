@@ -89,6 +89,7 @@ public final class com/makeramen/merfolk/android/MermaidAdaptationKind : java/la
 	public static final field LegendBelow Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
 	public static final field NarrowNodes Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
 	public static final field PinnedColumn Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
+	public static final field ReflowColumns Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
 	public static final field StackTasks Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
 	public static final field WrapLabels Lcom/makeramen/merfolk/android/MermaidAdaptationKind;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;

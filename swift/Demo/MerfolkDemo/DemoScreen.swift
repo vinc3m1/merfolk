@@ -33,9 +33,6 @@ struct DemoScreen: View {
             HStack {
                 Text("merfolk").font(.title2.bold())
                 Spacer()
-                Toggle("Adapt", isOn: adaptationBinding)
-                    .fixedSize()
-                    .accessibilityIdentifier("adaptation-switch")
                 Toggle("List", isOn: $model.showsList)
                     .fixedSize()
                     .accessibilityIdentifier("list-switch")
@@ -43,11 +40,17 @@ struct DemoScreen: View {
                     .fixedSize()
                     .accessibilityIdentifier("dark-switch")
             }
-            Picker("Variant", selection: $model.variant) {
-                ForEach(Variant.allCases) { Text($0.title).tag($0) }
+            HStack {
+                Picker("Variant", selection: $model.variant) {
+                    ForEach(Variant.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("variant")
+                // On this row, not the title's: the title row has no room left on a phone.
+                Toggle("Adapt", isOn: adaptationBinding)
+                    .fixedSize()
+                    .accessibilityIdentifier("adaptation-switch")
             }
-            .pickerStyle(.segmented)
-            .accessibilityIdentifier("variant")
             Text(model.lastTap)
                 .font(.footnote)
                 .accessibilityIdentifier("last-tap")

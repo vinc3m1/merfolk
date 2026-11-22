@@ -42,6 +42,7 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-22T04:55-08:00 (entity relationship diagrams: the ER family parses, lays out and draws in both languages; `mermaid-er` agrees on all 671 fixtures; new fixture folders `er-parse`, `er-scene` and `er-stream`; the ER `model.json` and `mermaidDb` comparison. See [the ER design](../docs/design/2026-11-22-er-diagrams.md))
 - **Revised**: 2026-11-22T05:25-08:00 (ER review fixes: `er-scene/hyphen-names` and `er-scene/markdown`, `er-stream/direction-across-lines` and `er-stream/accessibility-across-lines`; the runners check that scene ids are unique and that stream ids only grow; `clusterBkg` and `erEdgeLabelBackground` in the palettes, so every `scene.json` lists two more colours)
 - **Revised**: 2026-11-22T07:10-08:00 (the four families merged: another family's `adapt.json` holds its whole scene (the class form; the sequence phone-fit fixture regenerated); every scene's palettes carry the ER tokens `clusterBkg` and `erEdgeLabelBackground`; `transcript` draws every family but sequence as `adaptive`; the agreement of every corpus under "The Mermaid oracle")
+- **Revised**: 2026-11-22T09:50-08:00 (Gantt charts: the family parses, schedules, lays out and draws in both languages; the `mermaid-gantt` corpus (129, recorded under a fixed clock in UTC), 128 agree and one `mermaidException`; new fixture folders `gantt-parse`, `gantt-dates`, `gantt-scene`, `gantt-phone-fit` and `gantt-stream`; the Gantt `model.json` with the scheduled times, and `GanttConformance.compareDb`; `stickyColumn` in `scene.json`. See [the Gantt design](../docs/design/2026-11-22-gantt-charts.md))
 
 ## Running
 
@@ -231,7 +232,7 @@ Current exceptions:
 
 ## The Mermaid oracle
 
-Each diagram family has a harvested corpus, `fixtures/mermaid-<family>/`: `mermaid-flowchart`, `mermaid-sequence` (400 sources), `mermaid-state` (305), `mermaid-class` (602) and `mermaid-er` (671), built the same way (`harvest.mjs --family`, `write-corpus.mjs --family`), each with its family's database projection in `mermaid-db.json` (the shapes are in tools/oracle/README.md). A family that does not parse yet has every fixture pending in both languages with the reason `unsupported-family`; when it lands, its `<Family>Conformance.compareDb` compares the strict model with the database, and the regenerators take the markers off as fixtures agree. The rest of this section is about the flowchart corpus, and the rules carry over.
+Each diagram family has a harvested corpus, `fixtures/mermaid-<family>/`: `mermaid-flowchart`, `mermaid-sequence` (400 sources), `mermaid-state` (305), `mermaid-class` (602), `mermaid-er` (671) and `mermaid-gantt` (129), built the same way (`harvest.mjs --family`, `write-corpus.mjs --family`), each with its family's database projection in `mermaid-db.json` (the shapes are in tools/oracle/README.md). A family that does not parse yet has every fixture pending in both languages with the reason `unsupported-family`; when it lands, its `<Family>Conformance.compareDb` compares the strict model with the database, and the regenerators take the markers off as fixtures agree. The rest of this section is about the flowchart corpus, and the rules carry over.
 
 After the four families were merged (2026-11-22T07:10-08:00), both runners agree with Mermaid 12.2.0 on:
 
@@ -242,6 +243,7 @@ After the four families were merged (2026-11-22T07:10-08:00), both runners agree
 | `mermaid-state` | 305 | 299 | 299 | 6 |
 | `mermaid-class` | 602 | 599 | 599 | 3 |
 | `mermaid-er` | 671 | 671 | 671 | 0 |
+| `mermaid-gantt` (2026-11-22T09:50-08:00) | 129 | 128 | 128 | 0 (1 `mermaidException`) |
 
 `fixtures/mermaid-flowchart/` holds 1,500 flowchart sources taken from Mermaid's own repository at `mermaid@12.2.0`: its end-to-end `.mmd` fixtures, documentation examples, demo pages and parser unit tests. `tools/oracle/` harvests them, de-duplicates them and records Mermaid's behaviour; [its README](../tools/oracle/README.md) says how, and gives the shape of `mermaid-db.json`. Each fixture has `source.mmd`, `fixture.json` (the `mermaid` verdict, `provenance` naming the repository, path and block, `licence` `MIT`, `stages: ["mermaidDb"]`) and, when Mermaid accepts it, `mermaid-db.json`, a projection of Mermaid's flowchart database. These fixtures measure milestone 3's goal, "accept and reject agree with Mermaid 12.2.0 on all flowchart fixtures except listed exceptions".
 
@@ -344,6 +346,21 @@ There is no CI job for the oracle: the recorded verdicts and databases are in th
 | nothing | any other key | must be absent |
 
 A difference in a string with `<`, `>` or `&` on either side is `html-label`, as for flowcharts.
+
+### The Gantt corpus
+
+`mermaid-gantt` holds 129 sources (Mermaid accepts all of them): Mermaid's e2e tests (52 sources), docs (14), demo pages (10), platform pages (10), and its gantt database spec, whose `ganttDb` calls the harvest writes back as sources (59); 145 in all, 129 once de-duplicated. Mermaid's gantt code reads the clock and the time zone, so the oracle records each source in a fresh Node process with `TZ=UTC` and `Date` fixed at 2024-05-16T12:34:56.789Z (`tools/oracle/isolated.mjs`), and `GanttConformance` schedules with the same clock. 128 agree in both languages. `docs-syntax-gantt-011` is a `mermaidException`: its frontmatter has multi-line quoted scalars, which merfolk's frontmatter reader does not read yet (`MF2004`). `GanttConformance.compareDb` (Kotlin and Swift) compares the strict `GanttModel`, and the tasks as `GanttSchedule` places them, with `mermaid-db.json`:
+
+| merfolk | Mermaid | Rule |
+|---|---|---|
+| `dateFormat`, `axisFormat`, `tickInterval`, `todayMarker`, `weekday`, `includes`, `excludes`, `inclusiveEndDates`, `sections` | the same names | equal (`tickInterval` absent for none) |
+| `diagramTitle`, `accTitle`, `accDescr` | `title`, `accTitle`, `accDescr` | equal, empty as none |
+| the `click … href` links, in order | `links` | `id` and `url` equal |
+| tasks, in order | `tasks` (from `getTasks()`) | same count; `id`, `task` (the name), `section`, `order`, the tags `active`, `done`, `crit`, `milestone`, `vert`, `classes`; `startTime`, `endTime` and `renderEndTime` as JavaScript's number (or `Invalid Date`); `processed`, `manualEndTime` |
+| the schedule's error | `tasksError` | both fail or neither does; an `Invalid date:` or `Failed to find` message equal; a TypeError (Mermaid's message names a JavaScript property) only as a TypeError |
+| nothing | any other key | must be absent |
+
+Mermaid's entity placeholders are turned back into `#name;` first, as for ER.
 
 ### Attribution
 
@@ -660,6 +677,21 @@ The ER family (`ErLexer`, `ErParser`, `ErModel`, `SceneEr` and `ErFamily` in eac
 - `er-stream/` (5): streaming every prefix (an attribute block draws once its line ends), a direction that arrives later, a subgraph, and lines ending in `direction`, `accTitle` or `accDescr`, which the next line may turn into one token. The stream runners check that each render keeps every id the one before had (a node may become the cluster with its id).
 
 `model.json` for an ER model is `{"type": "er", "direction", "entities", "relationships"}`, plus `subgraphs`, `classDefs`, `accTitle`, `accDescr`, `title` and `themeVariables` when set. Each entity: `name`, `elementId` (`node:` + name), `alias` when set, `attributes` (each `type`, `name`, and `keys` and `comment` when set), `classes` and `styles` when set, `range`. Each relationship: `elementId` (`edge:A--B#n`, n raised past an id an earlier relationship has, as `A-` with `B` and `A` with `-B` join to the same text), `entityA`, `entityB`, `role`, `cardA`, `cardB` (Mermaid's names), `identifying`, `range`. Each subgraph: `id`, `elementId` (`cluster:` + id), `title`, `members`, `direction` (or `null`), `classes` and `styles` when set, `range`. The `stream.json` ids are the scene's elements: the entities drawn (not one whose name a subgraph took), the relationships, then each subgraph id once.
+
+## Gantt charts
+
+The Gantt family (`GanttLexer`, `GanttParser`, `GanttModel`, `GanttConfig`, `GanttDates`, `GanttAxis`, `GanttSchedule`, `GanttLayout`, `GanttScene` and `GanttFamily` in each language, the same line by line) is described in [the Gantt design](../docs/design/2026-11-22-gantt-charts.md), which records the choices made where Mermaid and Pele were open. Its fixtures:
+
+- `mermaid-gantt/` (129, harvested; see [the Gantt corpus](#the-gantt-corpus));
+- `gantt-parse/` (28): the settings, tags and ids (duplicates and `__proto__` too), `click` (also across lines), accessibility, comments, `#` and `;` in a task's data, keyword lines, CRLF, frontmatter configuration, the header word, and each rejection (`MF1501`, `MF1502`, the shared codes: a date at a line's start, a task without data, unterminated links, calls and descriptions, …) with its lenient recovery, and the task limit; each with Mermaid's verdict and, when it accepts, its database (with scheduling failures such as a first task with no start, more than three fields or an invalid date);
+- `gantt-dates/` (17): dayjs's format tokens (12-hour, localized, month names, offsets, times, timestamps, lower case), strict parsing, JavaScript's `Date.parse` fallback, no `dateFormat`, durations, `after` and `until`, a chain that takes all eleven passes, excluded days (every day excluded too), `inclusiveEndDates`, and the week token Mermaid fails on; each with Mermaid's database and scheduled times;
+- `gantt-scene/` (9): the scene under the test measurer (bands, ticks, a chart by the hour, `tickInterval`, every task state, milestones and their labels, `vert` markers, multi-line section names, compact display, `themeVariables`, an empty chart, accessibility labels and reading order);
+- `gantt-phone-fit/release-plan`: the pinned layout at 360 points (`adapt.json` with `stickyHeader` and `stickyColumn`), as authored, at 800, and as a transcript (drawn as adaptive), with the size estimate;
+- `gantt-stream/` (2): every prefix of a chart, and keywords whose rules take the next line.
+
+`model.json` for a Gantt model is `{"type": "gantt", "dateFormat", "tasks"}`, plus `axisFormat`, `tickInterval`, `todayMarker`, `includes`, `excludes`, `inclusiveEndDates`, `weekday` (not `sunday`), `weekend` (not `saturday`), `sections`, `scheduleError`, `diagramTitle`, `accTitle`, `accDescr`, `title` and `themeVariables` when set. Each task: `id` (or `null`), `elementId` (`task:` + id, or `task:@` + index), `label`, `section`, `tags` when set, `order`, `start` and `end` (the source's fields, or `null`), `classes` and `click` when set, `startTime`, `endTime` and `renderEndTime` as scheduled under the oracle's clock, `range`. The `stream.json` ids are the scene's elements: the tasks, then each named section once.
+
+`stickyColumn` in `scene.json` (Gantt scenes on a phone only): the column's `left` and `right`, the ops that draw it (its part of the section bands and its names), and `corner`, the ops where it meets `stickyHeader` (the header's background and rule over the column), which views draw after the column, moved down with the header.
 
 ## Not here yet
 

@@ -64,6 +64,9 @@ public enum class MermaidAdaptationKind(public val id: String) {
 
     /** A quadrant chart drawn as wide as the view, its plot square and its labels wrapped. */
     FitChart("fitChart"),
+
+    /** A C4 diagram's elements wrapped into rows as wide as the view, its boundaries one to a row with tighter margins. */
+    WrapRows("wrapRows"),
     ;
 
     public companion object {

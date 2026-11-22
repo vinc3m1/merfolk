@@ -9,7 +9,8 @@ package com.makeramen.merfolk.core
 //   1. as authored                          kept if it fits
 //   2. compact spacing                      kept if it fits
 //   3. compact spacing + labels wrapped     kept if it fits; a second, narrower wrap if not
-//   4. flipped + compact spacing            only an LR or RL top level; kept if it fits
+//   4. flipped + compact spacing            only an LR or RL top level whose clusters' own
+//                                           directions all stay; kept if it fits
 //   5. flipped + compact + labels wrapped   kept if it fits
 //   otherwise the narrowest of 1 to 3: a flip is made only when it makes the diagram fit.
 //
@@ -60,7 +61,7 @@ internal class PlannerAdapt(
         val natural = LabelSet.of(model, batch, measured)
         val normal = LayoutSpacing.of(metrics)
         val compact = normal.compact()
-        val canFlip = model.direction == FlowDirection.LR || model.direction == FlowDirection.RL
+        val canFlip = canFlip()
         val priorFlipped = canFlip && prior != null && prior.flipped
         val hold = priorFlipped && viewport.streaming
         // The bars: an unflipped rung must clear `stay` to be kept, a flipped one `flip`.
@@ -149,6 +150,15 @@ internal class PlannerAdapt(
     private fun minLabelWidth(wrap: Wrap?): Double {
         val min = metrics.nodeLabelMinWidth
         return if (wrap != null && wrap.width < min) wrap.width else min
+    }
+
+    /**
+     * Whether the top level may turn: it runs across (LR or RL), and no cluster's own `direction`
+     * would turn with it (one an edge crosses is drawn as the top level, Mermaid's rule).
+     */
+    private fun canFlip(): Boolean {
+        if (model.direction != FlowDirection.LR && model.direction != FlowDirection.RL) return false
+        return !LayoutFlowchart.ownDirectionFollowsTop(model)
     }
 
     /** The top-level direction of a rung: LR turns to TB and RL to BT. */

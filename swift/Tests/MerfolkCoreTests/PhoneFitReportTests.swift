@@ -126,8 +126,9 @@ enum PhoneFit {
         if seen.count == 4 && (seen[1] != seen[2] || seen[2] != seen[3]) {
             failures.append("\(name): flip-flops between \(viewport.widthClass) and \(wider.widthClass): \(seen)")
         }
-        // While streaming, a flip holds.
-        if model.direction == .lr || model.direction == .rl {
+        // While streaming, a flip holds (on a diagram that may turn: none of its clusters' own
+        // directions is drawn as the top level).
+        if (model.direction == .lr || model.direction == .rl) && !LayoutFlowchart.ownDirectionFollowsTop(model) {
             let streaming = Viewport(WidthClass.of(2048.0), minTextSize: viewport.minTextSize, streaming: true)
             let held = merfolk.scene(.flowchart(model), TestTextMeasurer(), viewport: streaming, policy: .adaptive, prior: .flippedDecision).scene
             if held == nil || !(held?.report.decision.flipped ?? false) { failures.append("\(name): a flip did not hold while streaming") }

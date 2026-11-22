@@ -390,6 +390,56 @@ package enum LayoutFlowchart {
         return s > 0.0 ? s : 0.0
     }
 
+    /// Whether a cluster's own `direction` is drawn as the top level's: an edge crosses the cluster
+    /// (one end inside, one outside), so the layout drops its direction (Mermaid's rule,
+    /// `inheritCrossedDirections`, run on the graph `layout` builds), and no cluster around it keeps
+    /// one of its own. Turning the top level would then turn a direction the source wrote.
+    package static func ownDirectionFollowsTop(_ model: FlowchartModel) -> Bool {
+        let nc = model.clusters.count
+        let nn = model.nodes.count
+        // The layout's graph, without sizes: cluster j at j, node i at nc + i. Ids map as in
+        // `layout`, clusters first and then nodes, so a node that shares a cluster's id wins.
+        var cnodes: [CNode] = []
+        cnodes.reserveCapacity(nc + nn)
+        var index: [[UInt16]: Int] = [:] // lookup only, never iterated
+        for j in 0..<nc {
+            let c = cnode(0.0, 0.0)
+            c.isGroup = true
+            c.dir = model.clusters[j].direction.map { dir($0) }
+            index[Array(model.clusters[j].id.utf16)] = j
+            cnodes.append(c)
+        }
+        for i in 0..<nn {
+            index[Array(model.nodes[i].id.utf16)] = nc + i
+            cnodes.append(cnode(0.0, 0.0))
+        }
+        for j in 0..<nc {
+            let parent = model.clusters[j].parent
+            cnodes[j].parent = parent.map { index[Array($0.utf16)] ?? -1 } ?? -1
+        }
+        for i in 0..<nn {
+            let parent = model.nodes[i].parent
+            cnodes[nc + i].parent = parent.map { index[Array($0.utf16)] ?? -1 } ?? -1
+        }
+        var ends: [[Int]] = []
+        ends.reserveCapacity(model.edges.count)
+        for edge in model.edges { ends.append([index[Array(edge.from.utf16)] ?? -1, index[Array(edge.to.utf16)] ?? -1]) }
+        inheritCrossedDirections(cnodes, ends)
+        for j in 0..<nc where model.clusters[j].direction != nil {
+            // Its own direction, else the nearest one kept around it; none is the top level's.
+            var kept = cnodes[j].dir != nil
+            var p = cnodes[j].parent
+            var hops = 0
+            while !kept && p >= 0 && hops < nc + nn {
+                kept = cnodes[p].dir != nil
+                p = cnodes[p].parent
+                hops += 1
+            }
+            if !kept { return true }
+        }
+        return false
+    }
+
     private static func dir(_ d: FlowDirection) -> Dir {
         switch d {
         case .tb: .TB

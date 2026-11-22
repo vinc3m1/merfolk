@@ -387,6 +387,57 @@ internal object LayoutFlowchart {
         return if (s > 0.0) s else 0.0
     }
 
+    /**
+     * Whether a cluster's own `direction` is drawn as the top level's: an edge crosses the cluster
+     * (one end inside, one outside), so the layout drops its direction (Mermaid's rule,
+     * [inheritCrossedDirections], run on the graph [layout] builds), and no cluster around it keeps
+     * one of its own. Turning the top level would then turn a direction the source wrote.
+     */
+    fun ownDirectionFollowsTop(model: FlowchartModel): Boolean {
+        val nc = model.clusters.size
+        val nn = model.nodes.size
+        // The layout's graph, without sizes: cluster j at j, node i at nc + i. Ids map as in
+        // [layout], clusters first and then nodes, so a node that shares a cluster's id wins.
+        val cnodes = ArrayList<CNode>(nc + nn)
+        val index = HashMap<String, Int>() // lookup only, never iterated
+        for (j in 0 until nc) {
+            val c = cnode(0.0, 0.0)
+            c.isGroup = true
+            c.dir = model.clusters[j].direction?.let { dir(it) }
+            index[model.clusters[j].id] = j
+            cnodes.add(c)
+        }
+        for (i in 0 until nn) {
+            index[model.nodes[i].id] = nc + i
+            cnodes.add(cnode(0.0, 0.0))
+        }
+        for (j in 0 until nc) {
+            val parent = model.clusters[j].parent
+            cnodes[j].parent = if (parent == null) -1 else (index[parent] ?: -1)
+        }
+        for (i in 0 until nn) {
+            val parent = model.nodes[i].parent
+            cnodes[nc + i].parent = if (parent == null) -1 else (index[parent] ?: -1)
+        }
+        val ends = ArrayList<IntArray>(model.edges.size)
+        for (edge in model.edges) ends.add(intArrayOf(index[edge.from] ?: -1, index[edge.to] ?: -1))
+        inheritCrossedDirections(cnodes, ends)
+        for (j in 0 until nc) {
+            if (model.clusters[j].direction == null) continue
+            // Its own direction, else the nearest one kept around it; none is the top level's.
+            var kept = cnodes[j].dir != null
+            var p = cnodes[j].parent
+            var hops = 0
+            while (!kept && p >= 0 && hops < nc + nn) {
+                kept = cnodes[p].dir != null
+                p = cnodes[p].parent
+                hops++
+            }
+            if (!kept) return true
+        }
+        return false
+    }
+
     private fun dir(d: FlowDirection): Dir = when (d) {
         FlowDirection.TB -> Dir.TB
         FlowDirection.BT -> Dir.BT

@@ -4,6 +4,7 @@ import com.makeramen.merfolk.core.AdaptationDecision
 import com.makeramen.merfolk.core.Adaptations
 import com.makeramen.merfolk.core.FlowDirection
 import com.makeramen.merfolk.core.FlowchartModel
+import com.makeramen.merfolk.core.LayoutFlowchart
 import com.makeramen.merfolk.core.LayoutPolicy
 import com.makeramen.merfolk.core.Merfolk
 import com.makeramen.merfolk.core.ParseMode
@@ -119,8 +120,9 @@ internal object PhoneFit {
             seen.add(decision)
         }
         if (seen.size == 4 && (seen[1] != seen[2] || seen[2] != seen[3])) failures.add("$name: flip-flops between ${viewport.widthClass} and ${wider.widthClass}: $seen")
-        // While streaming, a flip holds.
-        if (model.direction == FlowDirection.LR || model.direction == FlowDirection.RL) {
+        // While streaming, a flip holds (on a diagram that may turn: none of its clusters' own
+        // directions is drawn as the top level).
+        if ((model.direction == FlowDirection.LR || model.direction == FlowDirection.RL) && !LayoutFlowchart.ownDirectionFollowsTop(model)) {
             val streaming = Viewport(WidthClass.of(2048.0), viewport.minTextSize, streaming = true)
             val held = merfolk.scene(model, TestTextMeasurer(), viewport = streaming, policy = LayoutPolicy.ADAPTIVE, prior = AdaptationDecision.FLIPPED).scene
             if (held == null || !held.report.decision.flipped) failures.add("$name: a flip did not hold while streaming")

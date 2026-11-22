@@ -7,7 +7,8 @@
 //   1. as authored                          kept if it fits
 //   2. compact spacing                      kept if it fits
 //   3. compact spacing + labels wrapped     kept if it fits; a second, narrower wrap if not
-//   4. flipped + compact spacing            only an LR or RL top level; kept if it fits
+//   4. flipped + compact spacing            only an LR or RL top level whose clusters' own
+//                                           directions all stay; kept if it fits
 //   5. flipped + compact + labels wrapped   kept if it fits
 //   otherwise the narrowest of 1 to 3: a flip is made only when it makes the diagram fit.
 //
@@ -70,7 +71,7 @@ struct PlannerAdapt {
         let natural = LabelSet.of(model, batch, measured)
         let normal = LayoutSpacing.of(metrics)
         let compact = normal.compact()
-        let canFlip = model.direction == .lr || model.direction == .rl
+        let canFlip = canFlip()
         let priorFlipped = canFlip && prior != nil && (prior?.flipped ?? false)
         let hold = priorFlipped && viewport.streaming
         // The bars: an unflipped rung must clear `stay` to be kept, a flipped one `flip`.
@@ -149,6 +150,13 @@ struct PlannerAdapt {
         let min = metrics.nodeLabelMinWidth
         if let wrap, wrap.width < min { return wrap.width }
         return min
+    }
+
+    /// Whether the top level may turn: it runs across (LR or RL), and no cluster's own `direction`
+    /// would turn with it (one an edge crosses is drawn as the top level, Mermaid's rule).
+    private func canFlip() -> Bool {
+        if model.direction != .lr && model.direction != .rl { return false }
+        return !LayoutFlowchart.ownDirectionFollowsTop(model)
     }
 
     /// The top-level direction of a rung: LR turns to TB and RL to BT.

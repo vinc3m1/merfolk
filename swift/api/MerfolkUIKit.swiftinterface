@@ -105,6 +105,21 @@ public struct MermaidElement : Swift::Hashable, Swift::Sendable, Swift::Identifi
   public let labelFrame: CoreFoundation::CGRect?
   public let order: Swift::Int
   public let sourceRange: MerfolkCore::SourceRange
+  public var link: Swift::String? {
+    get
+  }
+  public var linkTarget: Swift::String? {
+    get
+  }
+  public var tooltip: Swift::String? {
+    get
+  }
+  public var callback: Swift::String? {
+    get
+  }
+  public var callbackArguments: [Swift::String] {
+    get
+  }
   public var description: Swift::String {
     get
   }
@@ -122,6 +137,11 @@ public struct MermaidTapEvent : Swift::Hashable, Swift::Sendable, Swift::CustomS
   public let sourceRange: MerfolkCore::SourceRange
   public let frame: CoreFoundation::CGRect
   public let labelFrame: CoreFoundation::CGRect?
+  public let link: Swift::String?
+  public let linkTarget: Swift::String?
+  public let tooltip: Swift::String?
+  public let callback: Swift::String?
+  public let callbackArguments: [Swift::String]
   public init(_ element: MerfolkUIKit::MermaidElement)
   public var description: Swift::String {
     get
@@ -146,6 +166,15 @@ public struct MermaidTapEvent : Swift::Hashable, Swift::Sendable, Swift::CustomS
     get
   }
   final public func hitTest(x: Swift::Double, y: Swift::Double, tolerance: Swift::Double) -> MerfolkUIKit::MermaidElement?
+  final public var accessibilityTitle: Swift::String? {
+    get
+  }
+  final public var accessibilityDescription: Swift::String? {
+    get
+  }
+  final public var accessibilityLabel: Swift::String {
+    get
+  }
   final public var summary: Swift::String {
     get
   }
@@ -289,13 +318,23 @@ public struct MermaidColor : Swift::Hashable, Swift::Sendable {
     get
   }
 }
+public enum MermaidSourceTheme : Swift::Hashable, Swift::Sendable {
+  case honor
+  case ignore
+  public static func == (a: MerfolkUIKit::MermaidSourceTheme, b: MerfolkUIKit::MermaidSourceTheme) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
 public struct MermaidStyle : Swift::Hashable, Swift::Sendable {
   public var colorScheme: MerfolkUIKit::MermaidColorScheme
   public var font: MerfolkUIKit::MermaidFont
   public var fontSize: Swift::Double
   public var drawBackground: Swift::Bool
   public var colors: [MerfolkUIKit::MermaidToken : MerfolkUIKit::MermaidColor]
-  public init(colorScheme: MerfolkUIKit::MermaidColorScheme = .automatic, font: MerfolkUIKit::MermaidFont = .system, fontSize: Swift::Double = 14.0, drawBackground: Swift::Bool = true, colors: [MerfolkUIKit::MermaidToken : MerfolkUIKit::MermaidColor] = [:])
+  public var sourceTheme: MerfolkUIKit::MermaidSourceTheme
+  public init(colorScheme: MerfolkUIKit::MermaidColorScheme = .automatic, font: MerfolkUIKit::MermaidFont = .system, fontSize: Swift::Double = 14.0, drawBackground: Swift::Bool = true, colors: [MerfolkUIKit::MermaidToken : MerfolkUIKit::MermaidColor] = [:], sourceTheme: MerfolkUIKit::MermaidSourceTheme = .honor)
   public static let automatic: MerfolkUIKit::MermaidStyle
   public static let light: MerfolkUIKit::MermaidStyle
   public static let dark: MerfolkUIKit::MermaidStyle
@@ -402,5 +441,6 @@ final public class SceneRenderer {
   final public func backgroundColor(_ style: MerfolkUIKit::MermaidStyle, dark: Swift::Bool) -> CoreGraphics::CGColor?
   final public func drawBackground(_ diagram: MerfolkUIKit::MermaidDiagram, in context: CoreGraphics::CGContext, dark: Swift::Bool, rect: CoreFoundation::CGRect)
   final public func drawBackground(_ style: MerfolkUIKit::MermaidStyle, in context: CoreGraphics::CGContext, dark: Swift::Bool, rect: CoreFoundation::CGRect)
+  final public func drawBackground(_ style: MerfolkUIKit::MermaidStyle, _ diagram: MerfolkUIKit::MermaidDiagram, in context: CoreGraphics::CGContext, dark: Swift::Bool, rect: CoreFoundation::CGRect)
   @objc deinit
 }

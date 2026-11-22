@@ -26,11 +26,22 @@ public struct MermaidElement: Hashable, Sendable, Identifiable, CustomStringConv
     /// Reading position, 0 first.
     public let order: Int
     public let sourceRange: SourceRange
+    /// A node's `click` link (after Mermaid's URL sanitising), or nil. merfolk never opens it.
+    public fileprivate(set) var link: String? = nil
+    /// The link's target as written (`_blank`, `_self`, …), or nil.
+    public fileprivate(set) var linkTarget: String? = nil
+    /// A node's `click` tooltip, or nil.
+    public fileprivate(set) var tooltip: String? = nil
+    /// The callback a node's `click` names, or nil. merfolk never calls it.
+    public fileprivate(set) var callback: String? = nil
+    /// The callback's arguments as Mermaid passes them (the node id when there are none).
+    public fileprivate(set) var callbackArguments: [String] = []
 
     public var description: String { "MermaidElement(\(id), \(kind), \"\(label)\")" }
 }
 
-/// A tap on a diagram element. merfolk never acts on it; the host decides.
+/// A tap on a diagram element. merfolk never acts on it; the host decides, and a `click` link or
+/// callback in the source is only data here: merfolk never opens the link or runs anything.
 public struct MermaidTapEvent: Hashable, Sendable, CustomStringConvertible {
     public let id: String
     public let kind: MermaidElementKind
@@ -40,6 +51,16 @@ public struct MermaidTapEvent: Hashable, Sendable, CustomStringConvertible {
     public let frame: CGRect
     /// An edge's label box in diagram points, or nil.
     public let labelFrame: CGRect?
+    /// The node's `click` link (Mermaid sanitises it: `javascript:` becomes `about:blank`), or nil.
+    public let link: String?
+    /// The link's target as written (`_blank`, `_self`, `_parent`, `_top`), or nil.
+    public let linkTarget: String?
+    /// The node's `click` tooltip, or nil.
+    public let tooltip: String?
+    /// The callback the node's `click` names, or nil.
+    public let callback: String?
+    /// The callback's arguments, as Mermaid would pass them.
+    public let callbackArguments: [String]
 
     public init(_ element: MermaidElement) {
         id = element.id
@@ -48,9 +69,17 @@ public struct MermaidTapEvent: Hashable, Sendable, CustomStringConvertible {
         sourceRange = element.sourceRange
         frame = element.frame
         labelFrame = element.labelFrame
+        link = element.link
+        linkTarget = element.linkTarget
+        tooltip = element.tooltip
+        callback = element.callback
+        callbackArguments = element.callbackArguments
     }
 
-    public var description: String { "MermaidTapEvent(\(id), \(kind), \"\(label)\")" }
+    public var description: String {
+        "MermaidTapEvent(\(id), \(kind), \"\(label)\"" + (link.map { ", link=\($0)" } ?? "")
+            + (callback.map { ", callback=\($0)" } ?? "") + ")"
+    }
 }
 
 /// A rendered diagram: the core's scene plus what a view needs to show it. Immutable; one diagram
@@ -85,6 +114,15 @@ public final class MermaidDiagram: Hashable, Sendable {
         return elements.first { $0.id.utf16.elementsEqual(id.utf16) }
     }
 
+    /// The source's accessibility title: `accTitle`, else the frontmatter `title`; nil when it has none.
+    public var accessibilityTitle: String? { scene.accessibilityTitle }
+
+    /// The source's accessibility description (`accDescr`), or nil. Views give it as the accessibility hint.
+    public var accessibilityDescription: String? { scene.accessibilityDescription }
+
+    /// What VoiceOver says for the whole diagram: its `accessibilityTitle`, else the `summary`.
+    public var accessibilityLabel: String { scene.accessibilityTitle ?? summary }
+
     /// A short description of the whole diagram, for the container's accessibility label.
     public var summary: String {
         var nodes = 0
@@ -114,7 +152,12 @@ public final class MermaidDiagram: Hashable, Sendable {
                 frame: rect(e.bounds),
                 labelFrame: e.labelBounds.map(rect),
                 order: e.accessibilityOrder,
-                sourceRange: e.sourceRange
+                sourceRange: e.sourceRange,
+                link: e.click?.link,
+                linkTarget: e.click?.target,
+                tooltip: e.tooltip,
+                callback: e.click?.callback,
+                callbackArguments: e.click?.callbackArgs ?? []
             )
         }
     }

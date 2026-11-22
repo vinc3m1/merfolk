@@ -1073,6 +1073,7 @@ internal object C4Scene {
         }
         drawBoundaries(model, r, l, dy, orderOfBoundary, sheet)
         drawElements(model, r, l, dy, orderOfShape, sheet)
+        enclose(model, r, sheet)
         drawRels(model, r, l, dy, adaptive, requests, measured, order, sheet)
         drawTitle(title, plan, l, dy, adaptive, requests[requests.size - 1], titleM, sheet)
         val elements = ArrayList<SceneElement>(sheet.shapeElements.size + sheet.boundaryElements.size + sheet.relElements.size)
@@ -1162,6 +1163,30 @@ internal object C4Scene {
                 HitShape.RoundedRect(box, 0.0)
             }
             sheet.shapeElements.add(SceneElement(e.elementId, ElementKind.NODE, union(box, labelBounds), hit, labelBounds, elementSpoken(e), orderOfShape[s], parentId, e.range))
+            sheet.hold(box)
+        }
+    }
+
+    /**
+     * Each boundary's bounds grown to hold what is inside it: a name wider than its box (an empty
+     * boundary's box has no size, as in Mermaid) or an element's word wider than the element.
+     */
+    private fun enclose(model: C4Model, r: Reach, sheet: Sheet) {
+        val bounds = HashMap<String, Box>() // lookup only, never iterated
+        for (e in sheet.shapeElements) bounds[e.id] = e.bounds
+        for (e in sheet.boundaryElements) bounds[e.id] = e.bounds
+        for (i in r.boundaries.indices.reversed()) {
+            val b = r.boundaries[i]
+            val id = model.boundaries[b].elementId
+            var box = bounds[id] ?: continue
+            for (s in r.members[b]) bounds[model.elements[s].elementId]?.let { box = union(box, it) }
+            for (c in r.children[b]) bounds[model.boundaries[c].elementId]?.let { box = union(box, it) }
+            bounds[id] = box
+        }
+        for (k in sheet.boundaryElements.indices) {
+            val e = sheet.boundaryElements[k]
+            val box = bounds[e.id] ?: continue
+            sheet.boundaryElements[k] = SceneElement(e.id, e.kind, box, e.hitShape, e.labelBounds, e.accessibilityLabel, e.accessibilityOrder, e.parent, e.sourceRange)
             sheet.hold(box)
         }
     }

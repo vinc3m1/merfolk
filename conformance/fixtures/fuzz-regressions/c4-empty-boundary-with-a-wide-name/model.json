@@ -1,0 +1,157 @@
+{
+  "model": {
+    "boundaries": [
+      {
+        "elementId": "boundary:global",
+        "fields": {
+          "alias": "global",
+          "label": {
+            "text": "global"
+          },
+          "parentBoundary": "",
+          "type": {
+            "text": "global"
+          }
+        },
+        "range": {
+          "end": 0,
+          "endColumn": 1,
+          "endLine": 1,
+          "start": 0,
+          "startColumn": 1,
+          "startLine": 1
+        }
+      },
+      {
+        "elementId": "boundary:cloud",
+        "fields": {
+          "alias": "cloud",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "Cloud"
+          },
+          "nodeType": "node",
+          "parentBoundary": "global",
+          "type": {
+            "text": "AWS"
+          }
+        },
+        "range": {
+          "end": 52,
+          "endColumn": 40,
+          "endLine": 2,
+          "start": 13,
+          "startColumn": 1,
+          "startLine": 2
+        }
+      },
+      {
+        "elementId": "boundary:a",
+        "fields": {
+          "alias": "a",
+          "descr": {
+            "text": ""
+          },
+          "label": {
+            "text": "A node with a long name and nothing in it"
+          },
+          "nodeType": "node",
+          "parentBoundary": "cloud",
+          "type": {
+            "text": "node"
+          }
+        },
+        "range": {
+          "end": 109,
+          "endColumn": 56,
+          "endLine": 3,
+          "start": 56,
+          "startColumn": 3,
+          "startLine": 3
+        }
+      }
+    ],
+    "boundaryInRow": "2",
+    "c4Type": "C4Deployment",
+    "elements": [],
+    "rels": [],
+    "shapeInRow": "4",
+    "type": "c4"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 54,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 13,
+        "startColumn": 1,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 111,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 56,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 137,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 115,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 141,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 139,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 143,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 141,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    }
+  ]
+}

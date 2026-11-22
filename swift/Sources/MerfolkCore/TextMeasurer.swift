@@ -79,12 +79,20 @@ public struct TextSpan: Hashable, Sendable {
             runs.append(TextSpan(0, n, base))
             return runs
         }
-        // The span that styles each UTF-16 unit, or -1 for the base style.
+        // The span that styles each UTF-16 unit, or -1 for the base style. Spans are applied
+        // last first and each unit is set once, so the later span wins: next[i] is the first
+        // unset unit at or after i (path halving keeps this near O(n + spans)).
         var owner = [Int](repeating: -1, count: n)
-        for k in spans.indices {
+        var next = Array(0...n)
+        for k in spans.indices.reversed() {
             let s = clamp(spans[k].start, n)
             let e = clamp(spans[k].end, n)
-            for i in stride(from: s, to: e, by: 1) { owner[i] = k }
+            var i = firstUnset(&next, s)
+            while i < e {
+                owner[i] = k
+                next[i] = i + 1
+                i = firstUnset(&next, i + 1)
+            }
         }
         // A low surrogate after a high one belongs to the scalar that starts at the high one.
         for i in 1..<n where UTF16.isTrailSurrogate(units[i]) && UTF16.isLeadSurrogate(units[i - 1]) {
@@ -104,6 +112,16 @@ public struct TextSpan: Hashable, Sendable {
     }
 
     private static func clamp(_ offset: Int, _ length: Int) -> Int { offset < 0 ? 0 : (offset > length ? length : offset) }
+
+    /// The first unset unit at or after `i` in `next` (see ``styleRuns(_:weight:spans:)``), halving the path it walks.
+    private static func firstUnset(_ next: inout [Int], _ i: Int) -> Int {
+        var x = i
+        while next[x] != x {
+            next[x] = next[next[x]]
+            x = next[x]
+        }
+        return x
+    }
 }
 
 /// One piece of text to measure.

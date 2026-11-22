@@ -206,6 +206,41 @@ struct TestTextMeasurerTests {
         #expect(measurer.measure(TextRequest("abcdefghij", size: 10, spans: [TextSpan(0, 10, TextStyle(weight: -5))])).width == 60)
     }
 
+    /// Many overlapping spans resolve as a unit-by-unit "later span wins" would, and fast.
+    @Test func manySpansResolveLaterFirst() {
+        let styles = [TextStyle(), TextStyle(weight: 700), TextStyle(weight: 400, italic: true), TextStyle(weight: 400, italic: false, role: .monospace)]
+        var seed: UInt64 = 7
+        func next(_ bound: Int) -> Int {
+            seed = seed &* 6364136223846793005 &+ 1442695040888963407
+            return Int((seed >> 33) % UInt64(bound))
+        }
+        for c in 0..<200 {
+            let text = String(repeating: "ab\u{1F600}c d", count: 1 + next(4))
+            let units = Array(text.utf16)
+            let n = units.count
+            var spans: [TextSpan] = []
+            for _ in 0..<next(8) {
+                let start = next(n + 2) - 1
+                let end = next(n + 2) - 1
+                spans.append(TextSpan(start, end, styles[next(styles.count)]))
+            }
+            var expected = [TextStyle](repeating: TextStyle(), count: n)
+            for span in spans {
+                for i in stride(from: max(span.start, 0), to: min(span.end, n), by: 1) { expected[i] = span.style }
+            }
+            for i in stride(from: 1, to: n, by: 1) where UTF16.isTrailSurrogate(units[i]) { expected[i] = expected[i - 1] }
+            var actual = [TextStyle](repeating: TextStyle(), count: n)
+            for run in TextSpan.styleRuns(text, weight: 400, spans: spans) {
+                for i in run.start..<run.end { actual[i] = run.style }
+            }
+            #expect(actual == expected, "case \(c)")
+        }
+        // 20 000 spans over a 20 000-unit label: linear, not 400 million steps.
+        let long = String(repeating: "a", count: 20_000)
+        let all = (0..<20_000).map { TextSpan(0, 20_000, styles[1 + $0 % 3]) }
+        #expect(TextSpan.styleRuns(long, weight: 400, spans: all) == [TextSpan(0, 20_000, styles[1 + 19_999 % 3])])
+    }
+
     @Test func strongDirectionTable() {
         let rtl = [
             0x05D0, 0x0627, 0x0710, 0x0780, 0x07CA, 0x0800, 0x08FF, 0x200F, 0xFB1D, 0xFDFF, 0xFE70, 0xFEFE,

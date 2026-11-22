@@ -105,12 +105,20 @@ public class TextSpan(
                 runs.add(TextSpan(0, n, base))
                 return runs
             }
-            // The span that styles each UTF-16 unit, or -1 for the base style.
+            // The span that styles each UTF-16 unit, or -1 for the base style. Spans are applied
+            // last first and each unit is set once, so the later span wins: next[i] is the first
+            // unset unit at or after i (path halving keeps this near O(n + spans)).
             val owner = IntArray(n) { -1 }
-            for (k in spans.indices) {
+            val next = IntArray(n + 1) { it }
+            for (k in spans.indices.reversed()) {
                 val s = clamp(spans[k].start, n)
                 val e = clamp(spans[k].end, n)
-                for (i in s until e) owner[i] = k
+                var i = firstUnset(next, s)
+                while (i < e) {
+                    owner[i] = k
+                    next[i] = i + 1
+                    i = firstUnset(next, i + 1)
+                }
             }
             // A low surrogate after a high one belongs to the scalar that starts at the high one.
             for (i in 1 until n) {
@@ -130,6 +138,16 @@ public class TextSpan(
         }
 
         private fun clamp(offset: Int, length: Int): Int = if (offset < 0) 0 else if (offset > length) length else offset
+
+        /** The first unset unit at or after [i] in [next] (see [styleRuns]), halving the path it walks. */
+        private fun firstUnset(next: IntArray, i: Int): Int {
+            var x = i
+            while (next[x] != x) {
+                next[x] = next[next[x]]
+                x = next[x]
+            }
+            return x
+        }
     }
 }
 

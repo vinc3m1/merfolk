@@ -198,6 +198,31 @@ class TestTextMeasurerTest {
         assertEquals(60.0, measurer.measure(TextRequest("abcdefghij", 10.0, spans = listOf(TextSpan(0, 10, TextStyle(-5))))).width)
     }
 
+    /** Many overlapping spans resolve as a unit-by-unit "later span wins" would, and fast. */
+    @Test
+    fun manySpansResolveLaterFirst() {
+        val styles = listOf(TextStyle(), TextStyle(700), TextStyle(400, true), TextStyle(400, false, FontRole.MONOSPACE))
+        var seed = 7L
+        fun next(bound: Int): Int {
+            seed = seed * 6364136223846793005L + 1442695040888963407L
+            return ((seed ushr 33) % bound).toInt()
+        }
+        for (case in 0 until 200) {
+            val text = "ab😀c d".repeat(1 + next(4))
+            val spans = List(next(8)) { TextSpan(next(text.length + 2) - 1, next(text.length + 2) - 1, styles[next(styles.size)]) }
+            val expected = arrayOfNulls<TextStyle>(text.length)
+            for (span in spans) for (i in span.start.coerceAtLeast(0) until span.end.coerceAtMost(text.length)) expected[i] = span.style
+            for (i in 1 until text.length) if (Character.isLowSurrogate(text[i])) expected[i] = expected[i - 1]
+            val actual = arrayOfNulls<TextStyle>(text.length)
+            for (run in TextSpan.styleRuns(text, 400, spans)) for (i in run.start until run.end) actual[i] = run.style
+            assertEquals(expected.map { it ?: TextStyle() }, actual.toList(), "case $case")
+        }
+        // 20 000 spans over a 20 000-unit label: linear, not 400 million steps.
+        val long = "a".repeat(20_000)
+        val all = List(20_000) { TextSpan(0, long.length, styles[1 + it % 3]) }
+        assertEquals(listOf(TextSpan(0, long.length, styles[1 + 19_999 % 3])), TextSpan.styleRuns(long, 400, all))
+    }
+
     @Test
     fun strongDirectionTable() {
         val rtl = listOf(

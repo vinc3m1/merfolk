@@ -1,0 +1,200 @@
+package com.makeramen.merfolk.core
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+// The adaptive planner's tier 1 (PlannerAdapt.kt) and its inputs (PlannerViewport.kt).
+// Port changes line by line to swift/Tests/MerfolkCoreTests/PlannerAdaptTests.swift.
+class PlannerAdaptTest {
+    private val wide = "flowchart LR\n  A[Write the code] --> B[Open a pull request] --> C{Review passes?}\n" +
+        "  C -->|yes| D[Merge to main] --> E([Build the release]) --> F[Ship to the store]\n" +
+        "  C -->|no| G(Fix the comments) --> B\n  F --> H((Done))\n"
+    private val fanOut = "flowchart TD\n  A[Collect the requirements] --> B[Design the database schema]\n" +
+        "  A --> C[Sketch the user interface]\n  A --> D[Plan the deployment pipeline]\n"
+    private val phone = Viewport(WidthClass.of(358.0))
+
+    private fun model(source: String): FlowchartModel = Merfolk().parse(source).model as FlowchartModel
+
+    private fun plan(source: String, measurer: TextMeasurer = TestTextMeasurer(), viewport: Viewport = phone, prior: AdaptationDecision? = null, control: Control = Control()): PlanOutcome =
+        Planner(Theme.NEO_LITE).run(model(source), measurer, control, viewport = viewport, policy = LayoutPolicy.ADAPTIVE, prior = prior)
+
+    /** Counts calls and requests, and can fail the [failOn]th call. */
+    private class CountingMeasurer(private val failOn: Int = 0) : TextMeasurer {
+        var calls = 0
+        val sizes = ArrayList<Int>()
+        override val fingerprint: String get() = "counting"
+
+        override fun measure(batch: List<TextRequest>): List<TextMeasurement> {
+            calls++
+            sizes.add(batch.size)
+            if (calls == failOn) throw IllegalStateException("measurer failed")
+            return TestTextMeasurer().measure(batch)
+        }
+    }
+
+    @Test
+    fun widthClassesAreBandsNamedByTheirFloor() {
+        assertEquals("w320", WidthClass.of(358.0).name)
+        assertEquals(320.0, WidthClass.of(358.0).floor)
+        assertEquals("w360", WidthClass.of(360.0).name)
+        assertEquals("w160", WidthClass.of(10.0).name)
+        assertEquals("w160", WidthClass.of(-5.0).name)
+        assertEquals("w2048", WidthClass.of(5000.0).name)
+        assertEquals(WidthClass.UNBOUNDED, WidthClass.of(Double.POSITIVE_INFINITY))
+        assertEquals(WidthClass.UNBOUNDED, WidthClass.of(Double.NaN))
+        assertEquals("unbounded", WidthClass.UNBOUNDED.name)
+        // A small resize stays in its class: the same cache key.
+        assertEquals(WidthClass.of(390.0), WidthClass.of(399.5))
+        val all = WidthClass.all()
+        for (i in 1 until all.size) assertTrue(all[i].floor > all[i - 1].floor)
+        for (c in all) assertEquals(c, WidthClass.of(c.floor))
+    }
+
+    @Test
+    fun theBudgetIsTheFloorOverTheReadableZoom() {
+        assertEquals(320.0 * 14.0 / 11.0, phone.budget(14.0), 1e-9)
+        assertEquals(320.0, Viewport(WidthClass.of(358.0), 20.0).budget(14.0))
+        assertEquals(Double.POSITIVE_INFINITY, Viewport(WidthClass.of(358.0), 0.0).budget(14.0))
+        assertEquals(Double.POSITIVE_INFINITY, Viewport.UNBOUNDED.budget(14.0))
+    }
+
+    @Test
+    fun lineArithmeticMatchesTheTestMeasurer() {
+        val texts = listOf(
+            "A node label that is long enough to wrap onto more lines",
+            "Short",
+            "one-two-three four  five",
+            "First line\nsecond line that is longer\n\nfourth",
+            "日本語のラベルを折り返す",
+            "Supercalifragilistic expialidocious words",
+        )
+        val measurer = TestTextMeasurer()
+        for (text in texts) {
+            val natural = measurer.measure(TextRequest(text, 14.0, 120.0, reportBreaks = true))
+            val breaks = assertNotNull(natural.breaks)
+            var width = 30.0
+            while (width <= 400.0) {
+                val real = measurer.measure(TextRequest(text, 14.0, width))
+                val lines = LabelWrap.lines(breaks, width)
+                assertEquals(real.lines.size, lines.count, "$text at $width")
+                assertEquals(real.width, lines.width, 1e-9, "$text at $width")
+                assertEquals(real.overflowed, lines.overflowed, "$text at $width")
+                width += 7.5
+            }
+        }
+    }
+
+    @Test
+    fun balancedLinesKeepTheCountAndNarrowTheWidest() {
+        val text = "A node label that is long enough to wrap onto more lines"
+        val m = TestTextMeasurer().measure(TextRequest(text, 14.0, 120.0, reportBreaks = true))
+        val breaks = assertNotNull(m.breaks)
+        val greedy = LabelWrap.lines(breaks, 100.0)
+        val at = LabelWrap.balanced(breaks, 100.0)
+        val balanced = LabelWrap.lines(breaks, at)
+        assertTrue(at <= 100.0)
+        assertEquals(greedy.count, balanced.count)
+        assertTrue(balanced.width <= greedy.width)
+    }
+
+    @Test
+    fun aDiagramThatFitsIsLeftAsAuthored() {
+        val measurer = CountingMeasurer()
+        val planned = assertNotNull(plan("flowchart LR\n  A --> B\n", measurer).planned)
+        assertEquals(emptyList(), planned.report.adaptations)
+        assertEquals(1, measurer.calls)
+        assertEquals(1, planned.report.layouts)
+        assertTrue(planned.report.fits)
+        assertEquals(LayoutPolicy.ADAPTIVE, planned.report.policy)
+    }
+
+    @Test
+    fun flippingNeedsNoSecondMeasureRound() {
+        val measurer = CountingMeasurer()
+        val planned = assertNotNull(plan(wide, measurer).planned)
+        assertEquals(listOf(Adaptations.COMPACT_SPACING, Adaptations.FLIP_DIRECTION), planned.report.adaptations)
+        assertEquals(FlowDirection.TB, planned.direction)
+        assertEquals(FlowDirection.LR, planned.model.direction) // the model is never changed
+        assertEquals(1, measurer.calls)
+        assertTrue(planned.report.decision.flipped)
+        assertTrue(planned.layout.width <= phone.budget(14.0))
+    }
+
+    @Test
+    fun wrappedLabelsAreMeasuredOnceMoreOnlyThemselves() {
+        val measurer = CountingMeasurer()
+        val planned = assertNotNull(plan(fanOut, measurer).planned)
+        assertTrue(Adaptations.WRAP_LABELS in planned.report.adaptations)
+        assertEquals(2, measurer.calls)
+        assertEquals(planned.report.wrappedLabels, measurer.sizes[1])
+        assertEquals(2, planned.report.measureRounds)
+        // The drawn labels are the measurer's, at the new wrap widths.
+        for (i in planned.model.nodes.indices) {
+            val request = planned.labels.requests[planned.labels.nodeRequest[i]]
+            assertEquals(TestTextMeasurer().measure(request).width, planned.nodeLabels[i].width)
+        }
+        assertTrue(planned.layout.width <= phone.budget(14.0))
+    }
+
+    @Test
+    fun aFailedSecondRoundMeasuresEverythingWithTheTestMeasurer() {
+        val planned = assertNotNull(plan(fanOut, CountingMeasurer(failOn = 2)).planned)
+        assertTrue(planned.report.measurerFallback)
+        assertTrue(Adaptations.WRAP_LABELS in planned.report.adaptations)
+    }
+
+    @Test
+    fun aTopDownDiagramIsNeverFlipped() {
+        val planned = assertNotNull(plan(fanOut, viewport = Viewport(WidthClass.of(160.0))).planned)
+        assertFalse(Adaptations.FLIP_DIRECTION in planned.report.adaptations)
+        assertFalse(planned.report.fits)
+        assertEquals(FlowDirection.TB, planned.direction)
+    }
+
+    @Test
+    fun theFlipHoldsWithThePriorAndWhileStreaming() {
+        val roomy = Viewport(WidthClass.of(1000.0))
+        assertFalse(assertNotNull(plan(wide, viewport = roomy).planned).report.decision.flipped)
+        assertTrue(assertNotNull(plan(wide, viewport = roomy, prior = AdaptationDecision.FLIPPED).planned).report.decision.flipped)
+        val huge = Viewport(WidthClass.of(4000.0), streaming = true)
+        val held = assertNotNull(plan(wide, viewport = huge, prior = AdaptationDecision.FLIPPED).planned)
+        assertTrue(held.report.decision.flipped)
+        assertEquals(1, held.report.layouts)
+        // Complete: it settles once, back as authored.
+        val settled = assertNotNull(plan(wide, viewport = Viewport(WidthClass.of(4000.0)), prior = AdaptationDecision.FLIPPED).planned)
+        assertEquals(emptyList(), settled.report.adaptations)
+    }
+
+    @Test
+    fun theReadingOrderFollowsTheDrawnFlow() {
+        val source = "flowchart LR\n  A[Write the code] --> B[Open a pull request] --> C[Merge to main] --> D[Build the release] --> E[Ship it]\n"
+        val scene = assertNotNull(Merfolk().scene(model(source), TestTextMeasurer(), viewport = phone, policy = LayoutPolicy.ADAPTIVE).scene)
+        assertTrue(scene.report.decision.flipped)
+        assertEquals(listOf("node:A", "node:B", "node:C", "node:D", "node:E"), scene.accessibilityOrder().take(5).map { it.id })
+    }
+
+    @Test
+    fun cancellingStopsTheAdaptivePlan() {
+        var checks = 0
+        val outcome = plan(wide, control = Control(isCancelled = { ++checks > 3 }))
+        assertNull(outcome.planned)
+        assertEquals("stopped", outcome.error)
+    }
+
+    @Test
+    fun asAuthoredIgnoresTheViewport() {
+        val m = model(wide)
+        val authored = assertNotNull(Planner(Theme.NEO_LITE).run(m, TestTextMeasurer(), viewport = phone).planned)
+        val unbounded = assertNotNull(Planner(Theme.NEO_LITE).run(m, TestTextMeasurer()).planned)
+        assertEquals(emptyList(), authored.report.adaptations)
+        assertEquals(unbounded.layout.width, authored.layout.width)
+        assertFalse(authored.report.fits)
+        assertTrue(unbounded.report.fits)
+        // No break widths are asked for when nothing can adapt.
+        assertTrue(authored.labels.requests.none { it.reportBreaks })
+    }
+}

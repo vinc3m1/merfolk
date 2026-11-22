@@ -25,6 +25,37 @@ import kotlin.math.ceil
 /** A layout, or why there is none ("stopped" when the [Control] said stop). */
 internal class FlowLayoutOutcome(val layout: PositionedLayout?, val error: String?)
 
+/**
+ * The spacing the layout uses: the theme's ([of]), or Pele's tight variant of it ([compact]) when
+ * the planner tightens a diagram to fit a phone (layout strategy doc, section 4.2, tier 1).
+ */
+@MerfolkInternal
+public class LayoutSpacing(
+    public val nodeSpacing: Double,
+    public val rankSpacing: Double,
+    public val edgeSpacing: Double,
+    public val portSpacing: Double,
+    public val clusterPadding: Double,
+) {
+    /**
+     * Pele's tight flowchart (`src/diagrams/flowchart/render.ts` at 3a2f075): half the node spacing,
+     * three quarters of the rank spacing, and clusters padded 12 instead of 20. Edge and port
+     * spacing stay.
+     */
+    public fun compact(): LayoutSpacing =
+        LayoutSpacing(nodeSpacing * 0.5, rankSpacing * 0.75, edgeSpacing, portSpacing, COMPACT_CLUSTER_PADDING)
+
+    public companion object {
+        /** Pele's tight cluster padding. */
+        public const val COMPACT_CLUSTER_PADDING: Double = 12.0
+
+        /** The theme's spacing. */
+        @JvmStatic
+        public fun of(metrics: ThemeMetrics): LayoutSpacing =
+            LayoutSpacing(metrics.nodeSpacing, metrics.rankSpacing, metrics.edgeSpacing, metrics.portSpacing, metrics.clusterPadding)
+    }
+}
+
 internal object LayoutFlowchart {
     // Pele's flowchart renderer: the title's room above a cluster's contents is its height plus
     // this, and the title's centre sits this far below the cluster's top plus half its height.
@@ -51,6 +82,8 @@ internal object LayoutFlowchart {
     /**
      * Lays out [model]. [shapes], [nodeLabels], [edgeLabels] and [titles] are per node, edge and
      * cluster, in model order. Charges [control] at loop level; returns "stopped" when it says stop.
+     * [spacing] and [direction] (the top level's; a cluster's own stays) are the theme's and the
+     * model's unless the planner adapts them.
      */
     fun layout(
         model: FlowchartModel,
@@ -59,11 +92,13 @@ internal object LayoutFlowchart {
         titles: List<TextMeasurement?>,
         theme: Theme,
         control: Control,
+        spacing: LayoutSpacing = LayoutSpacing.of(theme.metrics),
+        direction: FlowDirection = model.direction,
     ): FlowLayoutOutcome {
         val m = theme.metrics
         val nc = model.clusters.size
         val nn = model.nodes.size
-        val pad = m.clusterPadding
+        val pad = spacing.clusterPadding
 
         // Layout nodes: the clusters, last closed first (Pele's order: outer before inner), then the
         // nodes. `seq` is that order; a cluster takes the smallest of its members' in the layout.
@@ -106,7 +141,7 @@ internal object LayoutFlowchart {
         for (edge in model.edges) ends.add(intArrayOf(index[edge.from] ?: -1, index[edge.to] ?: -1))
         inheritCrossedDirections(cnodes, ends)
 
-        val rootDir = dir(model.direction)
+        val rootDir = dir(direction)
         // The direction a node's or cluster's contents flow in: its own, else its nearest ancestor's.
         fun flowOf(i: Int): Dir {
             var d: Dir? = cnodes[i].dir
@@ -166,10 +201,10 @@ internal object LayoutFlowchart {
         }
 
         val options = LayeredOptions(
-            nodeSep = m.nodeSpacing,
-            edgeSep = m.edgeSpacing,
-            rankSep = m.rankSpacing,
-            portSep = m.portSpacing,
+            nodeSep = spacing.nodeSpacing,
+            edgeSep = spacing.edgeSpacing,
+            rankSep = spacing.rankSpacing,
+            portSep = spacing.portSpacing,
             headRoom = theme.geometry.arrowLength,
         )
         val outcome = PeleLayout.layout(cnodes, cedges, rootDir, options, control)

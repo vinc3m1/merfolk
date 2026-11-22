@@ -7,12 +7,13 @@ import kotlin.math.sqrt
 //
 // The planner sits above measurement (native architecture doc, section 5): it builds one batch of
 // text requests, calls the measurer once, sizes the nodes, and runs the layout (the Pele port,
-// through LayoutFlowchart). No adaptations are applied yet; the slot where they go is marked below.
+// through LayoutFlowchart). Under LayoutPolicy.ADAPTIVE it may then adapt the layout to the
+// viewport (PlannerAdapt.kt), measuring once more at most.
 
 /** What the planner changed to fit the viewport, for the host and for tests. */
 @MerfolkInternal
 public class AdaptationReport(
-    /** Adaptations applied, in order. Always empty so far. */
+    /** Adaptations applied, in the order of [Adaptations]; empty when the layout is as authored. */
     public val adaptations: List<String>,
     /**
      * True when the host's measurer threw, returned the wrong count or a non-finite or negative size,
@@ -20,6 +21,29 @@ public class AdaptationReport(
      * systems in one layout).
      */
     public val measurerFallback: Boolean,
+    /** The policy planned with. */
+    public val policy: LayoutPolicy = LayoutPolicy.AS_AUTHORED,
+    /** The width class planned for. */
+    public val widthClass: WidthClass = WidthClass.UNBOUNDED,
+    /** The top-level direction drawn: the model's, or the flipped one. Null only in reports made by hand. */
+    public val direction: FlowDirection? = null,
+    /** The width long labels were wrapped to, in points, or null when none were. */
+    public val wrapWidth: Double? = null,
+    /** How many node and edge labels were wrapped narrower. */
+    public val wrappedLabels: Int = 0,
+    /** The layout fits the width class at readable size ([Viewport.budget]); always true when unbounded. */
+    public val fits: Boolean = true,
+    /**
+     * Body text size, in points, when the whole diagram is scaled to the class's floor width:
+     * the font size times the fit scale (at most 1). The font size itself when unbounded.
+     */
+    public val fitTextSize: Double = 0.0,
+    /** How many times the measurer was called: 1, or 2 when wrapped labels were measured again. */
+    public val measureRounds: Int = 1,
+    /** How many layouts the planner ran, the one kept included. */
+    public val layouts: Int = 1,
+    /** What the view passes back as the prior decision next time. */
+    public val decision: AdaptationDecision = AdaptationDecision.NONE,
 )
 
 /** One batch of measure requests and which request each label uses. */
@@ -73,7 +97,43 @@ public class PlannedLayout(
     public val report: AdaptationReport,
     /** The requests the labels were measured with; the scene draws their spans and direction. */
     public val labels: LabelBatch,
+    /** The top-level direction the layout flows in: the model's, unless the planner flipped it. */
+    public val direction: FlowDirection = model.direction,
 )
+
+/** The measured labels of one layout, per node, edge and cluster, in model order. */
+internal class LabelSet(
+    val nodes: List<TextMeasurement>,
+    /** Null for an edge without a label. */
+    val edges: List<TextMeasurement?>,
+    /** Null for a cluster with an empty title. */
+    val titles: List<TextMeasurement?>,
+) {
+    companion object {
+        /** The labels of [model] from [measured], which answers [batch]'s requests in order. */
+        fun of(model: FlowchartModel, batch: LabelBatch, measured: List<TextMeasurement>): LabelSet {
+            val nodes = ArrayList<TextMeasurement>(model.nodes.size)
+            for (i in model.nodes.indices) nodes.add(measured[batch.nodeRequest[i]])
+            val edges = ArrayList<TextMeasurement?>(model.edges.size)
+            for (e in model.edges.indices) {
+                val r = batch.edgeRequest[e]
+                edges.add(if (r < 0) null else measured[r])
+            }
+            val titles = ArrayList<TextMeasurement?>(model.clusters.size)
+            for (j in model.clusters.indices) {
+                val r = batch.clusterRequest[j]
+                titles.add(if (r < 0) null else measured[r])
+            }
+            return LabelSet(nodes, edges, titles)
+        }
+    }
+}
+
+/** One layout of measured labels: the shapes sized from them, and where everything went. */
+internal class Attempt(val labels: LabelSet, val shapes: List<LayoutNodeInput>, val layout: PositionedLayout)
+
+/** An [Attempt], or why there is none ("stopped" when the [Control] said stop). */
+internal class AttemptOutcome(val attempt: Attempt?, val error: String?)
 
 /**
  * A plan, or why there is none. [tooLarge] is set when the diagram is over the layout's size cap
@@ -86,14 +146,19 @@ public class PlanOutcome(public val planned: PlannedLayout?, public val error: S
 @MerfolkInternal
 public class Planner(public val theme: Theme) {
     /**
-     * Measures, sizes and lays out [model], its labels styled by [styles]. Calls [measurer] at most
-     * once. When [control] stops the work, the outcome has no plan and [Control.stopReason] says why.
+     * Measures, sizes and lays out [model], its labels styled by [styles]. Calls [measurer] once, or
+     * twice when [policy] is [LayoutPolicy.ADAPTIVE] and labels are wrapped narrower to fit
+     * [viewport] (PlannerAdapt.kt; [prior] is the view's last [AdaptationReport.decision]). When
+     * [control] stops the work, the outcome has no plan and [Control.stopReason] says why.
      */
     public fun run(
         model: FlowchartModel,
         measurer: TextMeasurer,
         control: Control = Control(),
         styles: LabelStyles = LabelStyles.NONE,
+        viewport: Viewport = Viewport.UNBOUNDED,
+        policy: LayoutPolicy = LayoutPolicy.AS_AUTHORED,
+        prior: AdaptationDecision? = null,
     ): PlanOutcome {
         // The layout's size cap counts nodes, clusters and edges, so it is checked before anything
         // is measured: a diagram too large to lay out costs no measuring.
@@ -101,7 +166,10 @@ public class Planner(public val theme: Theme) {
         if (items > PeleLayout.MAX_ITEMS.toLong()) {
             return PlanOutcome(null, "too many nodes, clusters and edges to lay out ($items)", TooLarge(items, PeleLayout.MAX_ITEMS))
         }
-        val batch = labelBatch(model, theme.metrics, styles)
+        val budget = viewport.budget(theme.metrics.fontSize)
+        // Adapting needs a width to fit; it asks for break widths, to re-wrap labels by arithmetic.
+        val adaptive = policy == LayoutPolicy.ADAPTIVE && budget != Double.POSITIVE_INFINITY
+        val batch = labelBatch(model, theme.metrics, styles, adaptive)
         if (!control.charge(batch.requests.size.toLong())) return PlanOutcome(null, "stopped")
         var fallback = false
         var measurements = measureOnce(measurer, batch.requests)
@@ -111,39 +179,58 @@ public class Planner(public val theme: Theme) {
             fallback = true
             measurements = TestTextMeasurer().measure(batch.requests)
         }
+        if (adaptive) return PlannerAdapt(this, model, measurer, control, viewport, prior).plan(batch, measurements, fallback)
 
-        // Planner slot. No adaptations yet. Later rules (fit to width, re-wrapping labels from their
-        // break widths, a narrower wrap width measured once more, direction by fit) go here,
-        // re-measuring at most twice more, and are listed in the report.
-        val adaptations = ArrayList<String>()
+        val outcome = attempt(model, LabelSet.of(model, batch, measurements), LayoutSpacing.of(theme.metrics), theme.metrics.nodeLabelMinWidth, model.direction, control)
+        val a = outcome.attempt ?: return PlanOutcome(null, outcome.error ?: "layout failed")
+        val report = AdaptationReport(
+            emptyList(), fallback, policy, viewport.widthClass, model.direction, null, 0,
+            a.layout.width <= budget, fitTextSize(viewport, a.layout.width), 1, 1, AdaptationDecision.NONE,
+        )
+        return PlanOutcome(PlannedLayout(model, a.labels.nodes, a.labels.edges, a.labels.titles, a.shapes, a.layout, report, batch), null)
+    }
 
-        val nodeLabels = ArrayList<TextMeasurement>(model.nodes.size)
-        for (i in model.nodes.indices) nodeLabels.add(measurements[batch.nodeRequest[i]])
-        val edgeLabels = ArrayList<TextMeasurement?>(model.edges.size)
-        for (e in model.edges.indices) {
-            val r = batch.edgeRequest[e]
-            edgeLabels.add(if (r < 0) null else measurements[r])
-        }
-        val titles = ArrayList<TextMeasurement?>(model.clusters.size)
-        for (j in model.clusters.indices) {
-            val r = batch.clusterRequest[j]
-            titles.add(if (r < 0) null else measurements[r])
-        }
+    /**
+     * Sizes the nodes from [labels], each at least [minLabelWidth] wide inside, and lays out [model]
+     * with [spacing], its top level flowing in [direction].
+     */
+    internal fun attempt(
+        model: FlowchartModel,
+        labels: LabelSet,
+        spacing: LayoutSpacing,
+        minLabelWidth: Double,
+        direction: FlowDirection,
+        control: Control,
+    ): AttemptOutcome {
         val shapes = ArrayList<LayoutNodeInput>(model.nodes.size)
         for (i in model.nodes.indices) {
-            shapes.add(nodeInput(model.nodes[i].shape, nodeLabels[i].width, nodeLabels[i].height, theme))
+            shapes.add(nodeInput(model.nodes[i].shape, labels.nodes[i].width, labels.nodes[i].height, theme, minLabelWidth))
         }
-        val outcome = LayoutFlowchart.layout(model, shapes, edgeLabels, titles, theme, control)
-        val layout = outcome.layout ?: return PlanOutcome(null, outcome.error ?: "layout failed")
-        return PlanOutcome(PlannedLayout(model, nodeLabels, edgeLabels, titles, shapes, layout, AdaptationReport(adaptations, fallback), batch), null)
+        val outcome = LayoutFlowchart.layout(model, shapes, labels.edges, labels.titles, theme, control, spacing, direction)
+        val layout = outcome.layout ?: return AttemptOutcome(null, outcome.error ?: "layout failed")
+        return AttemptOutcome(Attempt(labels, shapes, layout), null)
+    }
+
+    /** Body text size when a layout [width] wide is scaled to [viewport]'s floor (never up). */
+    internal fun fitTextSize(viewport: Viewport, width: Double): Double {
+        val size = theme.metrics.fontSize
+        val floor = viewport.widthClass.floor
+        if (!viewport.widthClass.isBounded || !(width > floor)) return size
+        return size * (floor / width)
     }
 
     public companion object {
         /**
          * The measure batch: one request per distinct (text, wrap width, spans), size from the theme.
-         * Cluster titles do not wrap (Pele and Mermaid give them the room they need).
+         * Cluster titles do not wrap (Pele and Mermaid give them the room they need). [reportBreaks]
+         * asks for break widths, which the adaptive planner re-wraps labels from.
          */
-        public fun labelBatch(model: FlowchartModel, metrics: ThemeMetrics, styles: LabelStyles = LabelStyles.NONE): LabelBatch {
+        public fun labelBatch(
+            model: FlowchartModel,
+            metrics: ThemeMetrics,
+            styles: LabelStyles = LabelStyles.NONE,
+            reportBreaks: Boolean = false,
+        ): LabelBatch {
             val requests = ArrayList<TextRequest>()
             val index = HashMap<TextRequest, Int>() // lookup only, never iterated
             fun add(request: TextRequest): Int {
@@ -156,13 +243,13 @@ public class Planner(public val theme: Theme) {
             }
             val nodeRequest = ArrayList<Int>(model.nodes.size)
             for (i in model.nodes.indices) {
-                val request = TextRequest(model.nodes[i].label, metrics.fontSize, metrics.nodeLabelMaxWidth, SceneBuilder.LABEL_WEIGHT, styles.node(i))
+                val request = TextRequest(model.nodes[i].label, metrics.fontSize, metrics.nodeLabelMaxWidth, SceneBuilder.LABEL_WEIGHT, styles.node(i), reportBreaks = reportBreaks)
                 nodeRequest.add(add(request))
             }
             val edgeRequest = ArrayList<Int>(model.edges.size)
             for (e in model.edges.indices) {
                 val label = model.edges[e].label
-                val request = if (label == null) null else TextRequest(label, metrics.fontSize, metrics.edgeLabelMaxWidth, SceneBuilder.LABEL_WEIGHT, styles.edge(e))
+                val request = if (label == null) null else TextRequest(label, metrics.fontSize, metrics.edgeLabelMaxWidth, SceneBuilder.LABEL_WEIGHT, styles.edge(e), reportBreaks = reportBreaks)
                 edgeRequest.add(if (request == null) -1 else add(request))
             }
             val clusterRequest = ArrayList<Int>(model.clusters.size)
@@ -174,7 +261,7 @@ public class Planner(public val theme: Theme) {
         }
 
         /** The measurer's answer, or null if it is unusable (all or nothing). */
-        private fun measureOnce(measurer: TextMeasurer, requests: List<TextRequest>): List<TextMeasurement>? {
+        internal fun measureOnce(measurer: TextMeasurer, requests: List<TextRequest>): List<TextMeasurement>? {
             if (requests.isEmpty()) return emptyList()
             val result = try {
                 measurer.measure(requests)
@@ -198,9 +285,15 @@ public class Planner(public val theme: Theme) {
          * The stadium uses an exact circle where Mermaid uses a 49-segment polygon (its
          * cosine-of-π/98 factor), so stadiums can be up to 0.05% narrower than Mermaid's.
          */
-        public fun nodeInput(shape: NodeShape, labelWidth: Double, labelHeight: Double, theme: Theme): LayoutNodeInput {
+        public fun nodeInput(
+            shape: NodeShape,
+            labelWidth: Double,
+            labelHeight: Double,
+            theme: Theme,
+            minLabelWidth: Double = theme.metrics.nodeLabelMinWidth,
+        ): LayoutNodeInput {
             val m = theme.metrics
-            val boxWidth = if (labelWidth < m.nodeLabelMinWidth) m.nodeLabelMinWidth else labelWidth
+            val boxWidth = if (labelWidth < minLabelWidth) minLabelWidth else labelWidth
             return when (shape) {
                 NodeShape.RECTANGLE ->
                     LayoutNodeInput(boxWidth + m.rectPaddingX * 2.0, labelHeight + m.rectPaddingY * 2.0, Boundary.BOX, 0.0)

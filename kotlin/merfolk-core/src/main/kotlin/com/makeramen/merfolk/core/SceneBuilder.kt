@@ -57,7 +57,8 @@ public object SceneBuilder {
         val nodeElements = ArrayList<SceneElement>()
         val edgeElements = ArrayList<SceneElement>()
         val clusterElements = ArrayList<SceneElement>()
-        val reading = readingOrder(model, layout)
+        // The flow drawn, which the planner may have flipped from the model's.
+        val reading = readingOrder(model, layout, planned.direction)
 
         // Clusters, outer before inner: by depth, then last closed first (Pele's order).
         val slot = colorSlots(model)
@@ -399,9 +400,10 @@ public object SceneBuilder {
      * is read in rows along its flow: items whose extents along the flow overlap share a row (a rank,
      * for nodes), rows go first to last in the flow's direction, and within a row items go left to
      * right (top to bottom when the flow runs across); ties go to model order, nodes before clusters.
-     * Edges come after every node and cluster, in model order.
+     * Edges come after every node and cluster, in model order. [direction] is the top level's flow
+     * as laid out.
      */
-    public fun readingOrder(model: FlowchartModel, layout: PositionedLayout): IntArray {
+    public fun readingOrder(model: FlowchartModel, layout: PositionedLayout, direction: FlowDirection = model.direction): IntArray {
         val nn = model.nodes.size
         val nc = model.clusters.size
         val clusterIndex = HashMap<String, Int>() // lookup only, never iterated
@@ -465,7 +467,7 @@ public object SceneBuilder {
         val ordered = ArrayList<List<Int>>(nc + 1)
         for (level in 0..nc) {
             val items = levels[level]
-            val dir = if (level == nc) model.direction else layout.clusters[level].direction
+            val dir = if (level == nc) direction else layout.clusters[level].direction
             for (item in items) measure(item, dir)
             val byLead = items.sortedWith(Comparator { a, b -> if (lead[a] != lead[b]) lead[a].compareTo(lead[b]) else a.compareTo(b) })
             val result = ArrayList<Int>(items.size)

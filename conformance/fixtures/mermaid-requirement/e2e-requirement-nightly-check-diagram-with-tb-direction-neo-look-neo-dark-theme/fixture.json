@@ -9,12 +9,6 @@
   "description": "Requirement diagram covering an explicit `direction TB` statement, rendered under the \"neo\" look with the \"neo-dark\" theme.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/diagram-with-tb-direction-neo-look-neo-dark-theme.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

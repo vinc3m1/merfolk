@@ -3,10 +3,10 @@
 // Each family has its own entry points in its own file (FlowParser and the flowchart's planner and
 // scene for flowcharts; SequenceFamily.swift, StateFamily.swift, ClassFamily.swift, ErFamily.swift,
 // PieFamily.swift, GanttFamily.swift, MindmapFamily.swift, TimelineFamily.swift, GitGraphFamily.swift,
-// JourneyFamily.swift, QuadrantFamily.swift and KanbanFamily.swift for the others), and its model in its own file
+// JourneyFamily.swift, QuadrantFamily.swift, KanbanFamily.swift and RequirementFamily.swift for the others), and its model in its own file
 // (FlowchartModel.swift, SequenceModel.swift, StateModel.swift, ClassModel.swift, ErModel.swift,
 // PieModel.swift, GanttModel.swift, MindmapModel.swift, TimelineModel.swift, GitGraphModel.swift,
-// JourneyModel.swift, QuadrantModel.swift, KanbanModel.swift). Everything is wired here and in DiagramModel, so a family adds
+// JourneyModel.swift, QuadrantModel.swift, KanbanModel.swift, RequirementModel.swift). Everything is wired here and in DiagramModel, so a family adds
 // code to its own files and a line here.
 
 enum Families {
@@ -63,6 +63,9 @@ enum Families {
         case .kanban:
             context = ParseContext(source, mode, limits, control, src, detected)
             result = KanbanFamily.parse(context)
+        case .requirement:
+            context = ParseContext(source, mode, limits, control, src, detected)
+            result = RequirementFamily.parse(context)
         case nil:
             // The type's own config key, if it has one, is where its settings would be.
             let id = detected.mermaidId
@@ -98,6 +101,8 @@ enum Families {
         case .journey(let m): JourneyFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
         case .quadrant(let m): QuadrantFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
         case .kanban(let m): KanbanFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
+        case .requirement(let m):
+            RequirementFamily.scene(m, measurer, theme, control, viewport: viewport, policy: noTranscript(policy), prior: prior)
         }
     }
 
@@ -117,6 +122,7 @@ enum Families {
         case .journey(let m): JourneyFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
         case .quadrant(let m): QuadrantFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
         case .kanban(let m): KanbanFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
+        case .requirement(let m): RequirementFamily.estimate(m, viewport: viewport, policy: noTranscript(policy))
         }
     }
 
@@ -147,6 +153,7 @@ enum Families {
         case .journey: model
         case .quadrant: model
         case .kanban: model
+        case .requirement(let m): .requirement(RequirementFamily.withDirection(m, direction))
         }
     }
 
@@ -166,6 +173,7 @@ enum Families {
         case .journey: JourneyFamily.supported
         case .quadrant: QuadrantFamily.supported
         case .kanban: KanbanFamily.supported
+        case .requirement: RequirementFamily.supported
         }
     }
 
@@ -173,7 +181,7 @@ enum Families {
     static var familyCodes: [DiagnosticCode] {
         SequenceFamily.codes + StateFamily.codes + ClassFamily.codes + ErFamily.codes + PieFamily.codes
             + GanttFamily.codes + MindmapFamily.codes + TimelineFamily.codes + GitGraphFamily.codes + JourneyFamily.codes
-            + QuadrantFamily.codes + KanbanFamily.codes
+            + QuadrantFamily.codes + KanbanFamily.codes + RequirementFamily.codes
     }
 
     /// The flowchart's stages 3 to 5: the planner, then the scene builder.

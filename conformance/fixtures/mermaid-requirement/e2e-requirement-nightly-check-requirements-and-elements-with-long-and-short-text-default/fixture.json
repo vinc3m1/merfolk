@@ -9,12 +9,6 @@
   "description": "A requirement with long body text next to an element with an extra-long name but no body.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/requirements-and-elements-with-long-and-short-text-default.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

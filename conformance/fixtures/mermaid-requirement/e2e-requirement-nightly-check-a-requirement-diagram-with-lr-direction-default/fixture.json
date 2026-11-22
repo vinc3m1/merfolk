@@ -6,12 +6,6 @@
   "description": "An explicit `direction LR` statement.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/nightly-check/a-requirement-diagram-with-lr-direction-default.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

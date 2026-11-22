@@ -2,12 +2,6 @@
   "description": "Minimal requirementDiagram with a single requirement, a single element, and one satisfies relationship, rendered with look: classic and theme: default.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/requirement/pr-check/should-render-a-basic-requirement-diagram-with-relationship-in-classic-look-and-default-theme.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

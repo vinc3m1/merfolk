@@ -98,7 +98,7 @@ struct ConformanceRulesTests {
     /// range there (sequence `MFx1xx`, state `MFx2xx`, class `MFx3xx`, ER `MFx4xx`, then blocks of 20:
     /// pie `MFx500` to `MFx519`, Gantt `MFx520` to `MFx539`, mindmap `MFx540` to `MFx559`, timeline
     /// `MFx560` to `MFx579`, git graph `MFx580` to `MFx599`, quadrant chart `MFx600` to `MFx619`, user
-    /// journey `MFx620` to `MFx639`, kanban board `MFx640` to `MFx659`).
+    /// journey `MFx620` to `MFx639`, kanban board `MFx640` to `MFx659`, requirement diagram `MFx660` to `MFx679`).
     @Test func everyCodeIsRegistered() throws {
         let doc = try String(contentsOf: ConformanceTests.conformanceDir().appendingPathComponent("diagnostics.md"), encoding: .utf8)
         var seen = Set<String>()
@@ -120,6 +120,7 @@ struct ConformanceRulesTests {
             (QuadrantFamily.codes, 600, 20),
             (JourneyFamily.codes, 620, 20),
             (KanbanFamily.codes, 640, 20),
+            (RequirementFamily.codes, 660, 20),
         ]
         for (codes, first, size) in families {
             for code in codes {

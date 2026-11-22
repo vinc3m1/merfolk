@@ -825,7 +825,8 @@ internal object SceneEr {
                 // Dividers: under the header, between the rows (Mermaid outlines each row's rectangle,
                 // `row-rect-odd` and `row-rect-even`) and between the columns drawn.
                 if (borderColor != null) {
-                    val divider = Stroke(borderColor, g.clusterStrokeWidth, emptyList())
+                    // As wide as the outline: each row rectangle takes the entity's stroke width.
+                    val divider = Stroke(borderColor, border?.width ?: g.strokeWidth, emptyList())
                     val top = y + b.headerHeight
                     val bottom = y + b.height
                     val lines = ArrayList<PathCommand>()

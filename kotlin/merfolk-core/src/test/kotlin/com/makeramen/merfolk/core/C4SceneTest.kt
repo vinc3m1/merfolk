@@ -3,6 +3,7 @@ package com.makeramen.merfolk.core
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 // The C4 diagram scene, where a fixture alone would not say what is wrong. Same cases, in the same
 // order, as swift/Tests/MerfolkCoreTests/C4SceneTests.swift.
@@ -11,6 +12,49 @@ class C4SceneTest {
         val model = assertNotNull(Merfolk().parse(source).model)
         val viewport = if (width == null) Viewport.UNBOUNDED else Viewport(WidthClass.of(width))
         return assertNotNull(Merfolk().scene(model, TestTextMeasurer(), viewport = viewport, policy = policy).scene)
+    }
+
+    /** Every text op's box, with the element whose group holds it. */
+    private fun texts(s: Scene): List<Pair<String, Box>> {
+        val out = ArrayList<Pair<String, Box>>()
+        for (op in s.ops) {
+            when (op) {
+                is DrawOp.Group -> for (inner in op.ops) if (inner is DrawOp.Text) out.add(op.elementId to inner.box)
+                is DrawOp.Text -> out.add("" to op.box)
+                else -> {}
+            }
+        }
+        return out
+    }
+
+    private fun crosses(a: Box, b: Box): Boolean = a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+
+    private fun inside(a: Box, b: Box): Boolean {
+        val e = 1e-9
+        return a.x >= b.x - e && a.y >= b.y - e && a.x + a.width <= b.x + b.width + e && a.y + a.height <= b.y + b.height + e
+    }
+
+    /** Every text on the canvas; adaptive, each boundary's texts inside its box and no label over another element's text. */
+    private fun checkTexts(s: Scene, what: String) {
+        val canvas = Box(0.0, 0.0, s.width, s.height)
+        val all = texts(s)
+        for ((id, b) in all) assertTrue(inside(b, canvas), "$what: a text of '$id' $b is off the ${s.width} × ${s.height} canvas")
+        if (s.report.adaptations.isEmpty()) return
+        val covered = ArrayList<Pair<String, Box>>()
+        for (e in s.elements) {
+            if (e.kind == ElementKind.EDGE) continue
+            val label = e.labelBounds ?: continue
+            covered.add(e.id to label)
+            if (e.kind == ElementKind.CLUSTER) {
+                val rect = (e.hitShape as HitShape.RoundedRect).box
+                assertTrue(inside(label, rect), "$what: the texts of ${e.id} $label reach out of its box $rect")
+            }
+        }
+        val edges = s.elements.filter { it.kind == ElementKind.EDGE }.map { it.id }.toSet()
+        for ((id, b) in all) {
+            if (id !in edges) continue
+            for ((other, label) in covered) assertTrue(!crosses(b, label), "$what: the label of $id $b covers the text of $other $label")
+        }
     }
 
     private val context = """
@@ -28,6 +72,14 @@ class C4SceneTest {
           Rel_Back(customer, mail, "Sends e-mails to")
           UpdateRelStyle(customer, banking, ${'$'}textColor="blue", ${'$'}lineColor="blue")
     """.trimIndent()
+
+    @Test
+    fun aBoundaryTextWiderThanItsContentsStaysInItsBox() {
+        val source = "C4Context\nSystemQueue_Ext(e0, \"beta\", \"Café\")\n" +
+            "Node_R(b1, \"a very long boundary name that should wrap across several lines here\", \"HTTPS/JSON\", " +
+            "\"a very long description that should wrap across several lines here\") {\n  SystemDb(e2, \"Orders\")\n}\n"
+        checkTexts(scene(source, 320.0), "adaptive at 320")
+    }
 
     @Test
     fun aRelBackIsReadTheWayItsArrowPoints() {

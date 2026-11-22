@@ -34,9 +34,9 @@ import kotlin.math.sqrt
 // Adaptive, for a bounded width the authored layout does not fit at readable size
 // (Adaptations.WRAP_ROWS): the same grid with the width limit at the width class's floor less the
 // margins each nesting level adds, one boundary to a row, the margins 12 instead of 50, each element at
-// most as wide as its level leaves, boundary texts wrapped at their room and the elements below them,
-// relationship labels centred on their lines and wrapped. A layout that is still too wide (very deep
-// nesting) is drawn anyway, for the view to pan.
+// most as wide as its level leaves, boundary texts wrapped at their room and the elements below them
+// (the box at least as wide as its texts), relationship labels centred on their lines and wrapped. A
+// layout that is still too wide (very deep nesting) is drawn anyway, for the view to pan.
 
 internal object C4Scene {
     // Mermaid 12.2.0's `c4` defaults and the fonts its styles give.
@@ -708,6 +708,12 @@ internal object C4Scene {
                 continue
             }
             // Back from the boundaries inside it: its box, then its parent grows to hold it.
+            if (plan.fit > 0.0 && !isGlobal(model, b)) {
+                // Adaptive: at least as wide as its texts, which are centred on it, and the margins.
+                var textWidth = 0.0
+                for (m in boundaryText[b]) if (m.width > textWidth) textWidth = m.width
+                if (textWidth > 0.0) current.stopx = maxD(current.stopx, current.startx + textWidth + 2.0 * plan.margin)
+            }
             if (!isGlobal(model, b)) {
                 boxes[b] = Box(current.startx, current.starty, current.stopx - current.startx, current.stopy - current.starty)
             }
@@ -1072,7 +1078,7 @@ internal object C4Scene {
                 si++
             }
         }
-        drawBoundaries(model, r, l, dy, orderOfBoundary, sheet)
+        drawBoundaries(model, r, l, dy, adaptive, orderOfBoundary, sheet)
         drawElements(model, r, l, dy, orderOfShape, sheet)
         enclose(model, r, sheet)
         drawRels(model, r, l, dy, adaptive, requests, measured, order, sheet)
@@ -1087,9 +1093,10 @@ internal object C4Scene {
 
     /**
      * Boundaries first, under what is inside them (Mermaid draws a boundary's box after its contents,
-     * over them; with a fill, that hides them).
+     * over them; with a fill, that hides them). Each text is centred on its line's `y` as Mermaid's
+     * byTspan centres it; adaptive, it hangs from it, inside the box's top.
      */
-    private fun drawBoundaries(model: C4Model, r: Reach, l: Layout, dy: Double, orderOfBoundary: IntArray, sheet: Sheet) {
+    private fun drawBoundaries(model: C4Model, r: Reach, l: Layout, dy: Double, adaptive: Boolean, orderOfBoundary: IntArray, sheet: Sheet) {
         for (b in r.boundaries) {
             val box = l.boxes[b] ?: continue
             val rec = model.boundaries[b]
@@ -1109,7 +1116,8 @@ internal object C4Scene {
             var textBounds: Box? = null
             for (k in 0 until 3) {
                 if (k >= treq.size || k >= tm.size || treq[k].text.isEmpty()) continue
-                val op = SceneText.centered(treq[k], tm[k], moved.x + moved.width / 2.0, moved.y + ys[k], textColor)
+                val ty = if (adaptive) moved.y + ys[k] + tm[k].height / 2.0 else moved.y + ys[k]
+                val op = SceneText.centered(treq[k], tm[k], moved.x + moved.width / 2.0, ty, textColor)
                 group.add(op)
                 textBounds = union(textBounds, op.box)
             }

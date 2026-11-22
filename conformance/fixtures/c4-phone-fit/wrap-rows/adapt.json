@@ -226,10 +226,10 @@
           "accessibilityLabel": "Boundary: Enterprise [ENTERPRISE]",
           "accessibilityOrder": 1,
           "bounds": {
-            "height": 651.650,
+            "height": 649.650,
             "width": 267.403,
             "x": 36.000,
-            "y": 192.975
+            "y": 194.975
           },
           "hitShape": {
             "box": {
@@ -244,10 +244,10 @@
           "id": "boundary:e",
           "kind": "cluster",
           "labelBounds": {
-            "height": 43.750,
+            "height": 42.500,
             "width": 105.600,
             "x": 116.902,
-            "y": 192.975
+            "y": 202.975
           },
           "parent": null,
           "sourceRange": {
@@ -263,10 +263,10 @@
           "accessibilityLabel": "Boundary: Back office [SYSTEM]",
           "accessibilityOrder": 4,
           "bounds": {
-            "height": 261.254,
+            "height": 259.254,
             "width": 243.403,
             "x": 48.000,
-            "y": 571.371
+            "y": 573.371
           },
           "hitShape": {
             "box": {
@@ -281,10 +281,10 @@
           "id": "boundary:s",
           "kind": "cluster",
           "labelBounds": {
-            "height": 43.750,
+            "height": 42.500,
             "width": 110.880,
             "x": 114.262,
-            "y": 571.371
+            "y": 581.371
           },
           "parent": "boundary:e",
           "sourceRange": {
@@ -506,14 +506,14 @@
                 "height": 20.000,
                 "width": 105.600,
                 "x": 116.902,
-                "y": 192.975
+                "y": 202.975
               },
               "color": {
                 "token": "c4BoundaryText"
               },
               "lines": [
                 {
-                  "baseline": 205.775,
+                  "baseline": 215.775,
                   "end": 10,
                   "start": 0,
                   "width": 105.600,
@@ -530,14 +530,14 @@
                 "height": 17.500,
                 "width": 100.800,
                 "x": 119.302,
-                "y": 219.225
+                "y": 227.975
               },
               "color": {
                 "token": "c4BoundaryText"
               },
               "lines": [
                 {
-                  "baseline": 230.425,
+                  "baseline": 239.175,
                   "end": 12,
                   "start": 0,
                   "width": 100.800,
@@ -579,14 +579,14 @@
                 "height": 20.000,
                 "width": 110.880,
                 "x": 114.262,
-                "y": 571.371
+                "y": 581.371
               },
               "color": {
                 "token": "c4BoundaryText"
               },
               "lines": [
                 {
-                  "baseline": 584.171,
+                  "baseline": 594.171,
                   "end": 11,
                   "start": 0,
                   "width": 110.880,
@@ -603,14 +603,14 @@
                 "height": 17.500,
                 "width": 67.200,
                 "x": 136.102,
-                "y": 597.621
+                "y": 606.371
               },
               "color": {
                 "token": "c4BoundaryText"
               },
               "lines": [
                 {
-                  "baseline": 608.821,
+                  "baseline": 617.571,
                   "end": 8,
                   "start": 0,
                   "width": 67.200,

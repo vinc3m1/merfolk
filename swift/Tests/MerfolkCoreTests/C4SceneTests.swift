@@ -17,6 +17,53 @@ struct C4SceneTests {
         return scene
     }
 
+    /// Every text op's box, with the element whose group holds it.
+    private func texts(_ s: Scene) -> [(String, Box)] {
+        var out: [(String, Box)] = []
+        for op in s.ops {
+            switch op {
+            case .group(let g):
+                for inner in g.ops {
+                    if case .text(let t) = inner { out.append((g.elementId, t.box)) }
+                }
+            case .text(let t): out.append(("", t.box))
+            default: break
+            }
+        }
+        return out
+    }
+
+    private func crosses(_ a: Box, _ b: Box) -> Bool {
+        a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+    }
+
+    private func inside(_ a: Box, _ b: Box) -> Bool {
+        let e = 1e-9
+        return a.x >= b.x - e && a.y >= b.y - e && a.x + a.width <= b.x + b.width + e && a.y + a.height <= b.y + b.height + e
+    }
+
+    /// Every text on the canvas; adaptive, each boundary's texts inside its box and no label over another element's text.
+    private func checkTexts(_ s: Scene, _ what: String) {
+        let canvas = Box(0.0, 0.0, s.width, s.height)
+        let all = texts(s)
+        for (id, b) in all { #expect(inside(b, canvas), "\(what): a text of '\(id)' \(b) is off the \(s.width) × \(s.height) canvas") }
+        if s.report.adaptations.isEmpty { return }
+        var covered: [(String, Box)] = []
+        for e in s.elements where e.kind != .edge {
+            guard let label = e.labelBounds else { continue }
+            covered.append((e.id, label))
+            if e.kind == .cluster, case .roundedRect(let r) = e.hitShape {
+                #expect(inside(label, r.box), "\(what): the texts of \(e.id) \(label) reach out of its box \(r.box)")
+            }
+        }
+        let edges = Set(s.elements.filter { $0.kind == .edge }.map { $0.id })
+        for (id, b) in all where edges.contains(id) {
+            for (other, label) in covered {
+                #expect(!crosses(b, label), "\(what): the label of \(id) \(b) covers the text of \(other) \(label)")
+            }
+        }
+    }
+
     private let context = """
         C4Context
           title System Context diagram for Internet Banking System
@@ -32,6 +79,13 @@ struct C4SceneTests {
           Rel_Back(customer, mail, "Sends e-mails to")
           UpdateRelStyle(customer, banking, $textColor="blue", $lineColor="blue")
         """
+
+    @Test func aBoundaryTextWiderThanItsContentsStaysInItsBox() throws {
+        let source = "C4Context\nSystemQueue_Ext(e0, \"beta\", \"Café\")\n"
+            + "Node_R(b1, \"a very long boundary name that should wrap across several lines here\", \"HTTPS/JSON\", "
+            + "\"a very long description that should wrap across several lines here\") {\n  SystemDb(e2, \"Orders\")\n}\n"
+        checkTexts(try scene(source, 320.0), "adaptive at 320")
+    }
 
     @Test func aRelBackIsReadTheWayItsArrowPoints() throws {
         let s = try scene(context, nil, .asAuthored)

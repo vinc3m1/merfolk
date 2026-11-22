@@ -63,15 +63,26 @@ public struct MermaidZoomLevels: Hashable, Sendable {
         return result
     }
 
-    /// The stop a double-tap at `current` goes to: the next one up, or back to the smallest.
+    /// The stop a double-tap at `current` goes to: the first at least ``doubleTapStep`` times
+    /// `current`, or else back to the smallest. So it steps fit, readable, zoomed, and from any
+    /// pinched-in zoom returns to the whole diagram.
     public func nextStop(after current: CGFloat) -> CGFloat {
         let all = stops
-        for s in all where s > current * Self.sameScale { return s }
+        for s in all where s >= current * Self.doubleTapStep { return s }
         return all.first ?? rest
     }
 
     /// Scales within 1% count as the same stop.
     static let sameScale: CGFloat = 1.01
+
+    /// A double-tap that would zoom in by less than this goes back to the whole diagram instead.
+    public static let doubleTapStep: CGFloat = 1.2
+
+    /// The largest pinch zoom by default, relative to the natural size. The same on Android.
+    public static let defaultMaximumZoom: CGFloat = 3
+
+    /// The factor of the VoiceOver "Zoom in" and "Zoom out" actions. The same on Android.
+    public static let accessibilityZoomStep: CGFloat = 1.5
 }
 
 extension DiagramFit {
@@ -102,6 +113,23 @@ extension DiagramFit {
         let x = content.width < bounds.width ? (bounds.width - content.width) / 2 : 0
         let y = content.height < bounds.height ? (bounds.height - content.height) / 2 : 0
         return UIEdgeInsets(top: y, left: x, bottom: y, right: x)
+    }
+
+    /// The scroll offset (a `UIScrollView` content offset) that puts diagram point `anchor` at the
+    /// centre of a `bounds`-sized view at `scale`, clamped so no empty space shows past an edge the
+    /// diagram overflows. `insets` are the centring insets (``centeringInsets(content:bounds:)``).
+    /// The view opens centred on its first element in reading order, so a chart opens where it
+    /// starts: the left end of a left-to-right chart, the right end of a right-to-left one.
+    public static func initialOffset(anchor: CGPoint, scale: CGFloat, content: CGSize, insets: UIEdgeInsets, in bounds: CGSize) -> CGPoint {
+        let wanted = CGPoint(x: anchor.x * scale - bounds.width / 2, y: anchor.y * scale - bounds.height / 2)
+        return clampedOffset(wanted, content: content, insets: insets, in: bounds)
+    }
+
+    /// `offset` clamped to where a scroll view of `bounds` with `content` and `insets` rests.
+    public static func clampedOffset(_ offset: CGPoint, content: CGSize, insets: UIEdgeInsets, in bounds: CGSize) -> CGPoint {
+        let maxX = max(-insets.left, content.width + insets.right - bounds.width)
+        let maxY = max(-insets.top, content.height + insets.bottom - bounds.height)
+        return CGPoint(x: min(max(offset.x, -insets.left), maxX), y: min(max(offset.y, -insets.top), maxY))
     }
 
     /// The diagram rectangle to zoom to so that diagram point `anchor`, now under view point `at`,

@@ -32,6 +32,31 @@ struct ZoomMathsTests {
         // From a pinch between stops, the next one up.
         #expect(close(lv.nextStop(after: 0.5), floor))
         #expect(close(lv.nextStop(after: 3.5), 0.39))
+        // A step of less than 1.2x is skipped, as on Android: just under readable goes to the close-up.
+        #expect(close(lv.nextStop(after: 0.7), floor * 2))
+    }
+
+    @Test func theDefaultsMatchAndroid() {
+        #expect(MermaidZoomLevels.defaultMaximumZoom == 3)
+        #expect(MermaidZoomLevels.doubleTapStep == 1.2)
+        #expect(MermaidZoomLevels.accessibilityZoomStep == 1.5)
+    }
+
+    @Test func theInitialOffsetCentresOnTheAnchorClamped() {
+        let bounds = CGSize(width: 390, height: 160)
+        let content = CGSize(width: 1000, height: 160)
+        let none = UIEdgeInsets.zero
+        // Near the left end: clamped to the left edge.
+        #expect(DiagramFit.initialOffset(anchor: CGPoint(x: 60, y: 80), scale: 1, content: content, insets: none, in: bounds) == CGPoint(x: 0, y: 0))
+        // Near the right end (a right-to-left chart's first node): clamped to the right edge.
+        #expect(DiagramFit.initialOffset(anchor: CGPoint(x: 940, y: 80), scale: 1, content: content, insets: none, in: bounds) == CGPoint(x: 610, y: 0))
+        // In the middle (a wide tree's root): centred.
+        #expect(DiagramFit.initialOffset(anchor: CGPoint(x: 250, y: 40), scale: 2, content: CGSize(width: 2000, height: 320), insets: none, in: bounds)
+            == CGPoint(x: 305, y: 0))
+        // An axis that fits is centred by the insets, whatever the anchor.
+        let small = CGSize(width: 200, height: 100)
+        let insets = DiagramFit.centeringInsets(content: small, bounds: bounds)
+        #expect(DiagramFit.initialOffset(anchor: CGPoint(x: 190, y: 90), scale: 1, content: small, insets: insets, in: bounds) == CGPoint(x: -95, y: -30))
     }
 
     @Test func fitWidthRestsAtTheFit() {

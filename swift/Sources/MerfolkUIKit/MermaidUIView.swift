@@ -13,10 +13,19 @@ import UIKit
 /// window. States are `.placeholder`, `.ready` and `.failed`; a failed render keeps drawing the last
 /// good diagram.
 ///
-/// The view's intrinsic size is the diagram's own size, scaled down to fit the width it is given
-/// (never up); `sizeThatFits(_:)` answers the same for a proposed width. A colour-scheme change
-/// (style or trait collection) is a repaint only: the scene holds both palettes. A Dynamic Type
-/// change measures and lays out again.
+/// The view's intrinsic size is the diagram's own size at the scale it rests at (``fit``): scaled
+/// down to fit the width it is given, never up, and with `.readable` (the default) never below
+/// ``minimumTextSize``; `sizeThatFits(_:)` answers the same for a proposed width. A colour-scheme
+/// change (style or trait collection) is a repaint only: the scene holds both palettes. A Dynamic
+/// Type change measures and lays out again.
+///
+/// Pan and zoom: the diagram sits in a scroll view inside this view. A diagram wider than the view
+/// at its rest scale pans sideways, with deceleration; pinch zooms (from the whole diagram in view up
+/// to ``maximumZoom``) and double-tap steps through fit, readable and a close-up. A drag the inner
+/// scroll view cannot scroll, such as a vertical drag while the diagram fits the view's height,
+/// goes to an enclosing scroll view, so the view sits in a list with no gesture fights. Zoom and pan
+/// are view transforms: they never measure, lay out or rebuild the scene. Taps and VoiceOver follow
+/// the transform.
 @MainActor
 public final class MermaidUIView: UIView {
     /// The look. Changing `font` or `fontSize` re-renders; anything else repaints.
@@ -27,7 +36,7 @@ public final class MermaidUIView: UIView {
                 replaceMeasurer(makeMeasurer())
                 restartRender()
             } else {
-                setNeedsDisplay()
+                repaint()
             }
         }
     }
@@ -42,6 +51,45 @@ public final class MermaidUIView: UIView {
 
     /// How far outside an element a tap still counts, in points on screen (not in the diagram).
     public var tapTolerance: CGFloat = 12
+
+    /// How the diagram is first scaled into the view. Default `.readable`. A change is a new view
+    /// transform and intrinsic size, never a re-layout.
+    public var fit: MermaidFit = .readable {
+        didSet {
+            guard fit != oldValue else { return }
+            zoom.followsRest = true
+            zoomOptionsChanged()
+        }
+    }
+
+    /// With `fit = .readable`, the smallest label size on screen at rest, in points at the default
+    /// text size: labels never rest smaller than this. Dynamic Type scales it with the labels, so the
+    /// floor is `minimumTextSize / style.fontSize` of the natural size whatever the text size. Default
+    /// 11, the smallest size Apple's interface guidelines use for body text.
+    public var minimumTextSize: CGFloat = 11 {
+        didSet { if minimumTextSize != oldValue { zoomOptionsChanged() } }
+    }
+
+    /// Pinch and double-tap zoom. Panning a diagram wider than the view works either way. Default true.
+    public var isZoomEnabled = true {
+        didSet { if isZoomEnabled != oldValue { zoomOptionsChanged() } }
+    }
+
+    /// The largest pinch zoom, in view points per diagram point (1 is the diagram's natural size).
+    /// Default 4.
+    public var maximumZoom: CGFloat = 4 {
+        didSet { if maximumZoom != oldValue { zoomOptionsChanged() } }
+    }
+
+    /// Called on the main thread when the diagram settles at a new scale or scroll position: after a
+    /// pinch, double-tap, pan or a new diagram.
+    public var onViewportChange: ((MermaidViewport) -> Void)?
+
+    /// Where the diagram is now, or nil before one is on screen.
+    public var viewport: MermaidViewport? { zoom.viewport }
+
+    /// View points per diagram point now (1 before a diagram is on screen).
+    public var zoomScale: CGFloat { zoom.levels == nil ? 1 : zoom.scrollView.zoomScale }
 
     /// Draw the default error message when a render fails with no earlier diagram to keep. The
     /// SwiftUI view turns this off when the host supplies its own error view.
@@ -80,6 +128,8 @@ public final class MermaidUIView: UIView {
 
     private var measurer: CoreTextMeasurer
     private var renderer: SceneRenderer
+    /// The inner scroll view, drawing views and gestures.
+    private lazy var zoom = DiagramViewport(owner: self)
     private let stream = MermaidStream()
 
     /// The newest request, and the sequence number of the one whose result is on screen.
@@ -113,11 +163,11 @@ public final class MermaidUIView: UIView {
         setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         isAccessibilityElement = false
         accessibilityContainerType = .semanticGroup
-        addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(handleTap(_:))))
+        addSubview(zoom.scrollView)
         if #available(iOS 17.0, *) {
             registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: MermaidUIView, _: UITraitCollection) in
                 // The scene holds both palettes: a repaint, no new layout.
-                view.setNeedsDisplay()
+                view.repaint()
             }
             registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: MermaidUIView, _: UITraitCollection) in
                 view.refreshMeasurer()
@@ -138,6 +188,11 @@ public final class MermaidUIView: UIView {
     /// are complete are drawn, the drawing changes only when one completes, and errors are held back
     /// with the last good diagram on screen (section 7). Call it with the whole text so far each time.
     public func setSource(_ source: String, isComplete: Bool = true) {
+        // Text that does not continue the last (not a stream growing) is a new diagram: start at rest.
+        if !source.utf16.starts(with: self.source.utf16) {
+            zoom.followsRest = true
+            zoom.resetsOffset = true
+        }
         self.source = source
         self.isComplete = isComplete
         guard let next = stream.update(source, isComplete: isComplete) else { return }
@@ -145,10 +200,22 @@ public final class MermaidUIView: UIView {
         submit()
     }
 
-    /// The diagram's placement in the view's bounds, or nil before one is ready.
+    /// The diagram's placement in the view's bounds now, zoom and scroll included, or nil before one
+    /// is ready. Maps view points to diagram points and back.
     public func diagramFit() -> DiagramFit? {
         guard let d = diagram else { return nil }
+        if let placed = zoom.placement { return placed }
         return DiagramFit.of(width: d.width, height: d.height, in: bounds.size)
+    }
+
+    /// Zooms to `scale` view points per diagram point, clamped to the pinch range, about the centre.
+    public func setZoomScale(_ scale: CGFloat, animated: Bool) {
+        zoom.setZoom(scale, animated: animated)
+    }
+
+    /// Back to the rest scale (``fit``), scrolled to the diagram's top leading corner.
+    public func resetZoom(animated: Bool) {
+        zoom.reset(animated: animated)
     }
 
     /// True when the view draws with the dark palette now.
@@ -213,6 +280,7 @@ public final class MermaidUIView: UIView {
         updateAccessibility()
         if sizeChanged { invalidateIntrinsicContentSize() }
         setNeedsDisplay()
+        zoom.update()
         if window != nil { UIAccessibility.post(notification: .layoutChanged, argument: nil) }
         onStateChange?(newState)
     }
@@ -243,7 +311,20 @@ public final class MermaidUIView: UIView {
         } else {
             refreshMeasurer()
             submit()
+            zoom.updateBacking()  // the screen scale may differ
         }
+    }
+
+    /// The zoom options changed: a new rest scale and intrinsic size; no layout of the diagram.
+    private func zoomOptionsChanged() {
+        invalidateIntrinsicContentSize()
+        zoom.update()
+    }
+
+    /// The smallest scale the diagram rests at, whatever the width: the readable floor with
+    /// `.readable`, else none.
+    private var restFloor: CGFloat {
+        fit == .readable ? MermaidZoomLevels.readableFloor(minimumTextSize: Double(minimumTextSize), fontSize: style.fontSize) : 0
     }
 
     // MARK: Sizing
@@ -253,7 +334,7 @@ public final class MermaidUIView: UIView {
     public override var intrinsicContentSize: CGSize {
         if let d = diagram {
             let available = bounds.width > 0 ? bounds.width : nil
-            let size = DiagramFit.desiredSize(width: d.width, height: d.height, maxWidth: available)
+            let size = DiagramFit.desiredSize(width: d.width, height: d.height, maxWidth: available, minimumScale: restFloor)
             return CGSize(width: d.width, height: size.height)
         }
         switch state {
@@ -268,7 +349,7 @@ public final class MermaidUIView: UIView {
 
     public override func sizeThatFits(_ size: CGSize) -> CGSize {
         let maxWidth: CGFloat? = size.width.isFinite && size.width > 0 ? size.width : nil
-        if let d = diagram { return DiagramFit.desiredSize(width: d.width, height: d.height, maxWidth: maxWidth) }
+        if let d = diagram { return DiagramFit.desiredSize(width: d.width, height: d.height, maxWidth: maxWidth, minimumScale: restFloor) }
         let width = maxWidth ?? 0
         switch state {
         case .placeholder(let estimate):
@@ -284,25 +365,49 @@ public final class MermaidUIView: UIView {
         lastLayoutSize = bounds.size
         // The height follows the width when the diagram (or the placeholder's estimate) is scaled down to fit.
         if widthChanged && (diagram != nil || state.estimatedHeight() != nil) { invalidateIntrinsicContentSize() }
-        accessibilityChildren = nil
+        zoom.update()
     }
 
     // MARK: Drawing
 
+    /// The background, or the error message; the diagram itself is drawn by the inner scroll view's views.
     public override func draw(_ rect: CGRect) {
         guard let context = UIGraphicsGetCurrentContext() else { return }
         let dark = isDark
-        if let d = diagram, let fit = diagramFit() {
+        if let d = diagram {
             if style.drawBackground { renderer.drawBackground(d, in: context, dark: dark, rect: bounds) }
-            context.saveGState()
-            context.translateBy(x: fit.offsetX, y: fit.offsetY)
-            context.scaleBy(x: fit.scale, y: fit.scale)
-            renderer.draw(d, in: context, dark: dark)
-            context.restoreGState()
         } else if case .failed = state, showsErrorMessage {
             drawError(context, dark: dark)
         }
     }
+
+    /// Draws `diagram` in diagram points into `context`, for the inner scroll view's views.
+    func drawDiagram(_ diagram: MermaidDiagram, in context: CGContext) {
+        renderer.draw(diagram, in: context, dark: isDark)
+    }
+
+    /// Paints everything again: a colour change.
+    private func repaint() {
+        setNeedsDisplay()
+        zoom.repaint()
+    }
+
+    /// Lays out and draws every pending layer now, for tests.
+    package func displayNow() {
+        layoutIfNeeded()
+        layer.displayIfNeeded()
+        zoom.contentView.layer.displayIfNeeded()
+        zoom.detailView.layer.displayIfNeeded()
+    }
+
+    /// The inner scroll view, for tests.
+    package var scrollView: UIScrollView { zoom.scrollView }
+
+    /// The detail view is showing (the zoomed view is past its pixel budget), for tests.
+    package var showsDetail: Bool { !zoom.detailView.isHidden }
+
+    /// The zoomed view's backing scale (pixels per diagram point), for tests.
+    package var backingScale: CGFloat { zoom.contentView.contentScaleFactor }
 
     /// The default error UI: the first error and the source line it points at.
     private func drawError(_ context: CGContext, dark: Bool) {
@@ -338,16 +443,25 @@ public final class MermaidUIView: UIView {
 
     // MARK: Taps
 
-    @objc private func handleTap(_ recognizer: UITapGestureRecognizer) {
-        guard recognizer.state == .ended, let element = element(at: recognizer.location(in: self), tolerance: tapTolerance) else { return }
+    /// A tap at view point `point`, from the inner scroll view's tap gesture.
+    func handleTap(at point: CGPoint) {
+        guard let element = element(at: point, tolerance: tapTolerance) else { return }
         fireTap(element)
     }
 
-    /// The element under view point `point`, with `tolerance` points of slack on screen.
+    /// The diagram settled at a new scale or scroll position.
+    func viewportDidSettle(_ viewport: MermaidViewport) {
+        if window != nil && UIAccessibility.isVoiceOverRunning { UIAccessibility.post(notification: .layoutChanged, argument: nil) }
+        onViewportChange?(viewport)
+    }
+
+    /// The element under view point `point` (zoom and scroll included), with `tolerance` points of
+    /// slack on screen. Only what is inside the view's bounds can be hit.
     public func element(at point: CGPoint, tolerance: CGFloat) -> MermaidElement? {
         guard let d = diagram, let fit = diagramFit() else { return nil }
+        guard bounds.contains(point) else { return nil }
         let p = fit.toDiagram(point)
-        // Screen points to diagram points: divide by the fit scale.
+        // Screen points to diagram points: divide by the zoom scale.
         let t = fit.scale > 0 ? tolerance / fit.scale : tolerance
         return d.hitTest(x: Double(p.x), y: Double(p.y), tolerance: Double(t))
     }
@@ -385,23 +499,19 @@ public final class MermaidUIView: UIView {
         set {}
     }
 
-    /// One element per row of the scene's element table, in reading order.
+    /// One element per row of the scene's element table, in reading order. Frames are worked out
+    /// when asked, so they follow zoom and scroll.
     private func buildAccessibilityChildren() -> [UIAccessibilityElement] {
-        guard let d = diagram, let fit = diagramFit() else { return [] }
-        let minSize = fit.scale > 0 ? Self.minAccessibilitySize / fit.scale : Self.minAccessibilitySize
+        guard let d = diagram else { return [] }
         var children: [UIAccessibilityElement] = []
         children.reserveCapacity(d.elements.count)
         for element in d.elements {
             let child = MermaidAccessibilityElement(accessibilityContainer: self)
+            child.owner = self
+            child.diagramFrame = element.frame
             child.accessibilityLabel = element.label
             child.accessibilityIdentifier = element.id
             child.accessibilityTraits = onTap != nil ? .button : .none
-            // Straight edges have no height or width; give every element a findable size.
-            let frame = element.frame.insetBy(
-                dx: element.frame.width < minSize ? -(minSize - element.frame.width) / 2 : 0,
-                dy: element.frame.height < minSize ? -(minSize - element.frame.height) / 2 : 0
-            )
-            child.accessibilityFrameInContainerSpace = fit.toView(frame)
             child.activate = { [weak self] in
                 guard let self, self.onTap != nil else { return false }
                 self.fireTap(element)
@@ -411,12 +521,67 @@ public final class MermaidUIView: UIView {
         }
         return children
     }
+
+    /// `frame` (diagram points) in view points now, at least 12 points each way so a straight edge
+    /// with no height or width can still be found.
+    fileprivate func accessibilityFrame(forDiagram frame: CGRect) -> CGRect {
+        guard let fit = diagramFit() else { return .zero }
+        let r = fit.toView(frame)
+        let minSize = Self.minAccessibilitySize
+        return r.insetBy(dx: r.width < minSize ? -(minSize - r.width) / 2 : 0, dy: r.height < minSize ? -(minSize - r.height) / 2 : 0)
+    }
+
+    /// VoiceOver moved to an element: scroll it on screen if it is not.
+    fileprivate func accessibilityFocused(_ child: MermaidAccessibilityElement) {
+        guard zoom.scrollToVisible(child.diagramFrame) else { return }
+        UIAccessibility.post(notification: .layoutChanged, argument: child)
+    }
+
+    /// A three-finger swipe pans the diagram by most of a screen when it is larger than the view;
+    /// false at the edge, so an enclosing scroll view scrolls instead.
+    public override func accessibilityScroll(_ direction: UIAccessibilityScrollDirection) -> Bool {
+        guard zoom.scrollPage(direction), let v = viewport, let d = diagram else { return false }
+        let across = d.width > 0 ? Int((Double(v.visibleRect.maxX) / d.width * 100).rounded()) : 100
+        UIAccessibility.post(notification: .pageScrolled, argument: "Showing the diagram up to \(across)% across")
+        return true
+    }
+
+    /// The VoiceOver escape gesture (two-finger scrub) returns a zoomed or scrolled diagram to rest;
+    /// at rest it does nothing, so the escape reaches the screen.
+    public override func accessibilityPerformEscape() -> Bool {
+        guard let v = viewport else { return false }
+        let atStart = v.visibleRect.minX <= 0.5 && v.visibleRect.minY <= 0.5
+        guard !v.isAtRest || !atStart else { return false }
+        resetZoom(animated: false)
+        UIAccessibility.post(notification: .layoutChanged, argument: nil)
+        return true
+    }
 }
 
-/// A diagram element for VoiceOver; activating it is a tap.
+/// A diagram element for VoiceOver; activating it is a tap. Its frame follows zoom and scroll.
 private final class MermaidAccessibilityElement: UIAccessibilityElement {
     var activate: (() -> Bool)?
+    weak var owner: MermaidUIView?
+    /// The element's frame in diagram points.
+    var diagramFrame = CGRect.zero
 
     override func accessibilityActivate() -> Bool { activate?() ?? false }
+
+    override var accessibilityFrameInContainerSpace: CGRect {
+        get { owner?.accessibilityFrame(forDiagram: diagramFrame) ?? .zero }
+        set {}
+    }
+
+    override var accessibilityFrame: CGRect {
+        get {
+            guard let owner else { return .zero }
+            return UIAccessibility.convertToScreenCoordinates(owner.accessibilityFrame(forDiagram: diagramFrame), in: owner)
+        }
+        set {}
+    }
+
+    override func accessibilityElementDidBecomeFocused() {
+        owner?.accessibilityFocused(self)
+    }
 }
 #endif

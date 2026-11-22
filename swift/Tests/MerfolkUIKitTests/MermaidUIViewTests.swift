@@ -55,7 +55,7 @@ struct MermaidUIViewTests {
             if case .placeholder(let estimate) = states.first { #expect(estimate.height > 0) } else { Issue.record("\(sample.id): no placeholder first") }
             #expect(d.isPartial == false)
             window.layoutIfNeeded()
-            let expected = DiagramFit.desiredSize(width: d.width, height: d.height, maxWidth: 390)
+            let expected = DiagramFit.desiredSize(width: d.width, height: d.height, maxWidth: 390, minimumScale: 11.0 / 14.0)
             #expect(abs(view.bounds.height - expected.height) < 0.5, "\(sample.id): height \(view.bounds.height) vs \(expected.height)")
             #expect(view.sizeThatFits(CGSize(width: 100, height: CGFloat.infinity)).width <= 100)
             window.isHidden = true
@@ -110,21 +110,21 @@ struct MermaidUIViewTests {
         let window = host(view)
         #expect(await waitUntil { isReady(view) })
         window.layoutIfNeeded()
-        view.layer.displayIfNeeded()
+        view.displayNow()
         let builds = MermaidDebug.sceneBuilds
         let renders = view.renderCount
         let draws = view.drawCount
         #expect(view.isDark == false)
         window.overrideUserInterfaceStyle = .dark
         window.layoutIfNeeded()
-        view.layer.displayIfNeeded()
+        view.displayNow()
         #expect(view.isDark)
         #expect(view.drawCount > draws, "repainted")
         window.overrideUserInterfaceStyle = .light
         window.layoutIfNeeded()
-        view.layer.displayIfNeeded()
+        view.displayNow()
         view.style = .dark
-        view.layer.displayIfNeeded()
+        view.displayNow()
         #expect(view.isDark)
         #expect(MermaidDebug.sceneBuilds == builds, "no re-layout")
         #expect(view.renderCount == renders, "no new render")
@@ -229,7 +229,7 @@ struct MermaidUIViewTests {
         controller.view.layoutIfNeeded()
         let view = try #require(findMermaidView(in: controller.view))
         let d = try #require(view.diagram)
-        let expected = DiagramFit.desiredSize(width: d.width, height: d.height, maxWidth: 390)
+        let expected = DiagramFit.desiredSize(width: d.width, height: d.height, maxWidth: 390, minimumScale: 11.0 / 14.0)
         #expect(abs(view.bounds.height - expected.height) < 1, "SwiftUI height \(view.bounds.height) vs \(expected.height)")
         window.isHidden = true
     }

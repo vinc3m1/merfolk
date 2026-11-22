@@ -7,9 +7,11 @@
 // the axis and its events stacked below, a dot where it meets the axis, the axis ending in an arrow.
 // Down (`timeline TD`, and the adaptive policy's turn for a narrow view, Pele's `turnToFit`): the
 // periods in a column on the left, the axis to their right, each period's events in a column right
-// of it on a spine, section headers across the whole width. Differences from Pele: a label too wide
-// for its column widens the column instead of being cut between characters; texts are drawn at
-// Mermaid's redux weight (600).
+// of it on a spine, section headers across the whole width; in a view of bounded width the two
+// columns share the width the view has at its smallest text, each narrowed to its widest label (at
+// least 72), so the timeline fits a phone. Differences from Pele: a label too wide for its column
+// widens the column instead of being cut between characters; texts are drawn at Mermaid's redux
+// weight (600).
 //
 // Differences from Mermaid's own renderer, besides the geometry: Mermaid groups periods by section
 // name (two sections of one name both draw every period of that name) and draws no period declared
@@ -39,6 +41,7 @@ enum TimelineScene {
     private static let tail = 12.0
     private static let arrowSize = 8.0
     private static let dotRadius = 4.0
+    private static let minFit = 72.0
 
     /// Mermaid's redux `fontWeight`.
     private static let weight = 600
@@ -268,8 +271,8 @@ enum TimelineScene {
         if !leading.periods.isEmpty { groups.insert(leading, at: 0) }
 
         // Columns widen, up to a point, for a word that would not fit. Running down, the two columns
-        // share the width the view has.
-        let room = vertical && budget != Double.infinity ? budget - 2.0 * pad : Double.infinity
+        // share the width the view has, in whole points so that the rounded-up width stays in it.
+        let room = vertical && budget != Double.infinity ? budget.rounded(.down) - 2.0 * pad : Double.infinity
         let taken = axisGap + spine * 2.0 + 4.0 * padX
         let periodText = mn(minText, mx(80.0, round((room - taken) * 0.38)))
         var eventText = mn(eventTextTD, mx(110.0, room - taken - periodText))
@@ -300,6 +303,24 @@ enum TimelineScene {
             for k in 0..<periods.count where k < measured.count { textW = mx(textW, measured[k].width) }
             if !vertical { for k in periods.count..<max(measured.count, periods.count) { textW = mx(textW, measured[k].width) } }
             if vertical { for k in periods.count..<max(measured.count, periods.count) { eventText = mx(eventText, measured[k].width) } }
+        }
+        // Running down in a view of bounded width, each column narrows to its widest text (at least
+        // 72), so short labels make a narrow timeline, measured again at the narrower widths.
+        if room != Double.infinity {
+            var longestPeriod = 0.0
+            var longestEvent = 0.0
+            for k in 0..<periods.count where k < measured.count { longestPeriod = mx(longestPeriod, measured[k].width) }
+            for k in periods.count..<max(measured.count, periods.count) { longestEvent = mx(longestEvent, measured[k].width) }
+            let narrowPeriod = mn(textW, mx(longestPeriod.rounded(.up), minFit))
+            let narrowEvent = mn(eventText, mx(longestEvent.rounded(.up), minFit))
+            if narrowPeriod < textW || narrowEvent < eventText {
+                textW = narrowPeriod
+                eventText = narrowEvent
+                guard let again = measureTexts() else { return nil }
+                measured = again
+                for k in 0..<periods.count where k < measured.count { textW = mx(textW, measured[k].width) }
+                for k in periods.count..<max(measured.count, periods.count) { eventText = mx(eventText, measured[k].width) }
+            }
         }
         let expected = periods.count + periods.reduce(0) { $0 + $1.events.count }
         if measured.count != expected { return nil }

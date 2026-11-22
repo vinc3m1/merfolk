@@ -173,13 +173,26 @@ internal object SceneJson {
 
     private fun stroke(s: Stroke?): JsonValue {
         if (s == null) return JsonNull
-        return JsonObject(
-            mapOf(
-                "color" to color(s.color),
-                "width" to Json.decimal(s.width),
-                "dash" to JsonArray(s.dash.map { Json.decimal(it) }),
-            ),
+        val members = linkedMapOf(
+            "color" to color(s.color),
+            "width" to Json.decimal(s.width),
+            "dash" to JsonArray(s.dash.map { Json.decimal(it) }),
         )
+        // Only a gradient stroke has the key, so scenes from before gradients are unchanged.
+        val g = s.gradient
+        if (g != null) {
+            members["gradient"] = JsonObject(
+                mapOf(
+                    "x1" to Json.decimal(g.x1),
+                    "y1" to Json.decimal(g.y1),
+                    "x2" to Json.decimal(g.x2),
+                    "y2" to Json.decimal(g.y2),
+                    "from" to color(g.from),
+                    "to" to color(g.to),
+                ),
+            )
+        }
+        return JsonObject(members)
     }
 
     private fun op(op: DrawOp): JsonValue = when (op) {

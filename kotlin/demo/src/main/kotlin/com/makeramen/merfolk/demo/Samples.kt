@@ -508,6 +508,96 @@ object Samples {
         ),
     )
 
+    /**
+     * Sankey diagrams: a household budget (three columns; on a phone drawn as wide as the screen with
+     * its labels wrapped) and Mermaid's docs energy flow in part, with outlined labels and a suffix
+     * (five columns; on a phone kept as authored, to pan and zoom), then `nodeColors` colours (a CSS
+     * name khroma lacks among them) with gradient links and with links in their target's colour. Shown
+     * after [charts].
+     */
+    val sankey: List<Sample> = listOf(
+        Sample(
+            "sankey", "Sankey: a monthly budget",
+            """
+            sankey
+              Salary,Budget,4000
+              Freelance,Budget,1200
+              Budget,Housing,1500
+              Budget,Food,600
+              Budget,Transport,300
+              Budget,Savings,1800
+              Budget,Fun and games,1000
+            """.trimIndent(),
+        ),
+        Sample(
+            "sankey-energy", "Sankey: energy flows, outlined labels",
+            """
+            ---
+            config:
+              sankey:
+                labelStyle: outlined
+                suffix: " TWh"
+            ---
+            sankey-beta
+              Agricultural 'waste',Bio-conversion,124.729
+              Bio-conversion,Liquid,0.597
+              Bio-conversion,Losses,26.862
+              Bio-conversion,Solid,280.322
+              Bio-conversion,Gas,81.144
+              Biofuel imports,Liquid,35
+              Biomass imports,Solid,35
+              Coal imports,Coal,11.606
+              Coal reserves,Coal,63.965
+              Coal,Solid,75.571
+              District heating,Industry,10.639
+              District heating,Heating and cooling - commercial,22.505
+              District heating,Heating and cooling - homes,46.184
+              Electricity grid,Over generation / exports,104.453
+              Electricity grid,Heating and cooling - homes,113.726
+              Electricity grid,H2 conversion,27.14
+              Gas,Electricity grid,40
+            """.trimIndent(),
+        ),
+        Sample(
+            "sankey-node-colors", "Sankey: node colours, gradient links",
+            """
+            ---
+            config:
+              sankey:
+                nodeColors:
+                  Salary: "#2e7d32"
+                  Budget: steelblue
+                  Savings: tomato
+            ---
+            sankey
+              Salary,Budget,4000
+              Freelance,Budget,1200
+              Budget,Housing,1500
+              Budget,Food,600
+              Budget,Savings,1800
+            """.trimIndent(),
+        ),
+        Sample(
+            "sankey-link-target", "Sankey: links in their target's colour",
+            """
+            ---
+            config:
+              sankey:
+                linkColor: target
+                nodeColors:
+                  Housing: "#6a1b9a"
+                  Savings: tomato
+            ---
+            sankey
+              Salary,Budget,4000
+              Freelance,Budget,1200
+              Budget,Housing,1500
+              Budget,Food,600
+              Budget,Savings,1800
+            """.trimIndent(),
+        ),
+    )
+
     /** Typed out character by character by the demo's Stream button. */
     val streaming: Sample = Sample(
         "stream", "Streaming: typed out as a chat reply would arrive",

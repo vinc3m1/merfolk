@@ -79,7 +79,8 @@ public enum MermaidAdaptationKind: String, Hashable, Sendable, CaseIterable {
     /// A user journey's tasks stacked as cards down the width, each with its face and people.
     case stackTasks
     /// A chart drawn as wide as the view: a quadrant chart with its plot square and its labels wrapped, an
-    /// XY chart with crowded x-axis labels turned, a radar chart with its radius fitted to its labels.
+    /// XY chart with crowded x-axis labels turned, a radar chart with its radius fitted to its labels, a
+    /// Sankey diagram with its labels wrapped between the columns.
     case fitChart
 }
 

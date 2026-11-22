@@ -55,7 +55,8 @@ public class ResolvedColors(public val entries: List<PaletteEntry>, public val d
      * colours a family derives from others in it derived again from this table: a sequence diagram's
      * participant and activation fills and its `rect` fill, a pie chart's slice fills and outline at
      * its opacity, a Gantt chart's section bands and grid, a timeline's fills, a git graph's branch
-     * label fills, a quadrant chart's point fill and outline, a radar chart's curve and ring fills. So host colours reach them, and a view
+     * label fills, a quadrant chart's point fill and outline, a radar chart's curve and ring fills, a
+     * Sankey diagram's link colours. So host colours reach them, and a view
      * that drops the source's `themeVariables` drops them there too. A palette without them is
      * [palette]'s.
      */
@@ -63,7 +64,7 @@ public class ResolvedColors(public val entries: List<PaletteEntry>, public val d
         val p = palette(base)
         val derived = SequenceScene.derived(this, dark) + PieScene.derived(this, base) + GanttScene.derived(this) +
             TimelineScene.derived(this, dark) + GitGraphScene.derived(this, dark) + QuadrantScene.derived(this) +
-            RadarScene.derived(this, base)
+            RadarScene.derived(this, base) + SankeyScene.derived(this, base)
         val out = ArrayList<PaletteEntry>(p.entries.size)
         for (entry in p.entries) {
             var c = entry.color

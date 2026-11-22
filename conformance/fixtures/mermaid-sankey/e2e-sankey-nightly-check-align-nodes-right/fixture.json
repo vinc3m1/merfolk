@@ -1,0 +1,9 @@
+{
+  "description": "Two parallel paths (a->b->c->d->e and x->c->y) sharing node c, at a fixed width of 410 with useMaxWidth disabled, so node x-positions are deterministic.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/sankey/nightly-check/align-nodes-right.mmd (frontmatter's config kept, its test metadata removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

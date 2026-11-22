@@ -1,0 +1,510 @@
+{
+  "config": {
+    "height": 500,
+    "labelStyle": "outlined",
+    "linkColor": "gradient",
+    "nodeAlignment": "justify",
+    "nodePadding": 12,
+    "nodeWidth": 10,
+    "prefix": "",
+    "showValues": true,
+    "suffix": "",
+    "useMaxWidth": true,
+    "width": 800
+  },
+  "diagramType": "sankey",
+  "drawn": {
+    "labels": [
+      {
+        "anchor": "end",
+        "class": "sankey-label-bg",
+        "dy": "0em",
+        "text": "iPhone\n205",
+        "x": "-6",
+        "y": "102.23918575063611"
+      },
+      {
+        "anchor": "end",
+        "class": "sankey-label-bg",
+        "dy": "0em",
+        "text": "Products\n315",
+        "x": "152",
+        "y": "175.1137053007557"
+      },
+      {
+        "anchor": "end",
+        "class": "sankey-label-bg",
+        "dy": "0em",
+        "text": "Mac\n40",
+        "x": "-6",
+        "y": "251.4274809160305"
+      },
+      {
+        "anchor": "end",
+        "class": "sankey-label-bg",
+        "dy": "0em",
+        "text": "iPad\n29",
+        "x": "-6",
+        "y": "312.83969465648846"
+      },
+      {
+        "anchor": "end",
+        "class": "sankey-label-bg",
+        "dy": "0em",
+        "text": "Wearables\n41",
+        "x": "-6",
+        "y": "374.7506361323154"
+      },
+      {
+        "anchor": "start",
+        "class": "sankey-label-bg",
+        "dy": "0em",
+        "text": "Revenue\n393",
+        "x": "332",
+        "y": "241.94828518750165"
+      },
+      {
+        "anchor": "end",
+        "class": "sankey-label-bg",
+        "dy": "0em",
+        "text": "Services\n78",
+        "x": "-6",
+        "y": "461.0992366412212"
+      },
+      {
+        "anchor": "start",
+        "class": "sankey-label-bg",
+        "dy": "0em",
+        "text": "Cost of Revenue\n223",
+        "x": "806",
+        "y": "115.60442480229804"
+      },
+      {
+        "anchor": "start",
+        "class": "sankey-label-bg",
+        "dy": "0em",
+        "text": "Gross Profit\n170",
+        "x": "490",
+        "y": "366.1427428138285"
+      },
+      {
+        "anchor": "start",
+        "class": "sankey-label-bg",
+        "dy": "0em",
+        "text": "Op Expenses\n51",
+        "x": "806",
+        "y": "279.25582429339215"
+      },
+      {
+        "anchor": "start",
+        "class": "sankey-label-bg",
+        "dy": "0em",
+        "text": "Op Profit\n119",
+        "x": "648",
+        "y": "404.99183616215305"
+      },
+      {
+        "anchor": "start",
+        "class": "sankey-label-bg",
+        "dy": "0em",
+        "text": "Tax\n19",
+        "x": "806",
+        "y": "341.1667657692191"
+      },
+      {
+        "anchor": "start",
+        "class": "sankey-label-bg",
+        "dy": "0em",
+        "text": "Net Profit\n100",
+        "x": "806",
+        "y": "427.515366278125"
+      },
+      {
+        "anchor": "end",
+        "class": "sankey-label-fg",
+        "dy": "0em",
+        "text": "iPhone\n205",
+        "x": "-6",
+        "y": "102.23918575063611"
+      },
+      {
+        "anchor": "end",
+        "class": "sankey-label-fg",
+        "dy": "0em",
+        "text": "Products\n315",
+        "x": "152",
+        "y": "175.1137053007557"
+      },
+      {
+        "anchor": "end",
+        "class": "sankey-label-fg",
+        "dy": "0em",
+        "text": "Mac\n40",
+        "x": "-6",
+        "y": "251.4274809160305"
+      },
+      {
+        "anchor": "end",
+        "class": "sankey-label-fg",
+        "dy": "0em",
+        "text": "iPad\n29",
+        "x": "-6",
+        "y": "312.83969465648846"
+      },
+      {
+        "anchor": "end",
+        "class": "sankey-label-fg",
+        "dy": "0em",
+        "text": "Wearables\n41",
+        "x": "-6",
+        "y": "374.7506361323154"
+      },
+      {
+        "anchor": "start",
+        "class": "sankey-label-fg",
+        "dy": "0em",
+        "text": "Revenue\n393",
+        "x": "332",
+        "y": "241.94828518750165"
+      },
+      {
+        "anchor": "end",
+        "class": "sankey-label-fg",
+        "dy": "0em",
+        "text": "Services\n78",
+        "x": "-6",
+        "y": "461.0992366412212"
+      },
+      {
+        "anchor": "start",
+        "class": "sankey-label-fg",
+        "dy": "0em",
+        "text": "Cost of Revenue\n223",
+        "x": "806",
+        "y": "115.60442480229804"
+      },
+      {
+        "anchor": "start",
+        "class": "sankey-label-fg",
+        "dy": "0em",
+        "text": "Gross Profit\n170",
+        "x": "490",
+        "y": "366.1427428138285"
+      },
+      {
+        "anchor": "start",
+        "class": "sankey-label-fg",
+        "dy": "0em",
+        "text": "Op Expenses\n51",
+        "x": "806",
+        "y": "279.25582429339215"
+      },
+      {
+        "anchor": "start",
+        "class": "sankey-label-fg",
+        "dy": "0em",
+        "text": "Op Profit\n119",
+        "x": "648",
+        "y": "404.99183616215305"
+      },
+      {
+        "anchor": "start",
+        "class": "sankey-label-fg",
+        "dy": "0em",
+        "text": "Tax\n19",
+        "x": "806",
+        "y": "341.1667657692191"
+      },
+      {
+        "anchor": "start",
+        "class": "sankey-label-fg",
+        "dy": "0em",
+        "text": "Net Profit\n100",
+        "x": "806",
+        "y": "427.515366278125"
+      }
+    ],
+    "links": [
+      {
+        "d": "M10,102.23918575063614C84,102.23918575063614,84,120.2536544101704,158,120.2536544101704",
+        "stroke": "gradient:#4e79a7>#f28e2c",
+        "strokeWidth": "204.47837150127228",
+        "x1": "10",
+        "x2": "158"
+      },
+      {
+        "d": "M10,251.4274809160305C84,251.4274809160305,84,242.44194957556482,158,242.44194957556482",
+        "stroke": "gradient:#e15759>#f28e2c",
+        "strokeWidth": "39.89821882951654",
+        "x1": "10",
+        "x2": "158"
+      },
+      {
+        "d": "M10,312.8396946564885C84,312.8396946564885,84,276.85416331602283,158,276.85416331602283",
+        "stroke": "gradient:#76b7b2>#f28e2c",
+        "strokeWidth": "28.92620865139949",
+        "x1": "10",
+        "x2": "158"
+      },
+      {
+        "d": "M10,374.7506361323154C84,374.7506361323154,84,311.76510479184975,158,311.76510479184975",
+        "stroke": "gradient:#59a14f>#f28e2c",
+        "strokeWidth": "40.895674300254456",
+        "x1": "10",
+        "x2": "158"
+      },
+      {
+        "d": "M168,175.11370530075564C242,175.11370530075564,242,203.04752182872295,316,203.04752182872295",
+        "stroke": "gradient:#f28e2c>#edc949",
+        "strokeWidth": "314.19847328244276",
+        "x1": "168",
+        "x2": "316"
+      },
+      {
+        "d": "M10,461.09923664122124C163,461.09923664122124,163,399.047521828723,316,399.047521828723",
+        "stroke": "gradient:#af7aa1>#edc949",
+        "strokeWidth": "77.80152671755725",
+        "x1": "10",
+        "x2": "316"
+      },
+      {
+        "d": "M326,157.16457017477893C558,157.16457017477893,558,115.60442480229804,790,115.60442480229804",
+        "stroke": "gradient:#edc949>#ff9da7",
+        "strokeWidth": "222.43256997455472",
+        "x1": "326",
+        "x2": "790"
+      },
+      {
+        "d": "M326,353.164570174779C400,353.164570174779,400,366.14274281382853,474,366.14274281382853",
+        "stroke": "gradient:#edc949>#9c755f",
+        "strokeWidth": "169.5674300254453",
+        "x1": "326",
+        "x2": "474"
+      },
+      {
+        "d": "M484,306.7941423049227C637,306.7941423049227,637,279.2558242933922,790,279.2558242933922",
+        "stroke": "gradient:#9c755f>#bab0ab",
+        "strokeWidth": "50.87022900763359",
+        "x1": "484",
+        "x2": "790"
+      },
+      {
+        "d": "M484,391.57785731764534C558,391.57785731764534,558,404.99183616215305,632,404.99183616215305",
+        "stroke": "gradient:#9c755f>#4e79a7",
+        "strokeWidth": "118.69720101781171",
+        "x1": "484",
+        "x2": "632"
+      },
+      {
+        "d": "M642,355.11906262525736C716,355.11906262525736,716,341.1667657692191,790,341.1667657692191",
+        "stroke": "gradient:#4e79a7>#f28e2c",
+        "strokeWidth": "18.951653944020357",
+        "x1": "642",
+        "x2": "790"
+      },
+      {
+        "d": "M642,414.4676631341632C716,414.4676631341632,716,427.515366278125,790,427.515366278125",
+        "stroke": "gradient:#4e79a7>#e15759",
+        "strokeWidth": "99.74554707379136",
+        "x1": "642",
+        "x2": "790"
+      }
+    ],
+    "nodes": [
+      {
+        "fill": "#4e79a7",
+        "height": "204.47837150127222",
+        "width": "10",
+        "x": "0",
+        "y": "0"
+      },
+      {
+        "fill": "#f28e2c",
+        "height": "314.1984732824429",
+        "width": "10",
+        "x": "158",
+        "y": "18.014468659534256"
+      },
+      {
+        "fill": "#e15759",
+        "height": "39.89821882951654",
+        "width": "10",
+        "x": "0",
+        "y": "231.47837150127222"
+      },
+      {
+        "fill": "#76b7b2",
+        "height": "28.926208651399406",
+        "width": "10",
+        "x": "0",
+        "y": "298.37659033078876"
+      },
+      {
+        "fill": "#59a14f",
+        "height": "40.89567430025443",
+        "width": "10",
+        "x": "0",
+        "y": "354.30279898218816"
+      },
+      {
+        "fill": "#edc949",
+        "height": "392.0000000000001",
+        "width": "10",
+        "x": "316",
+        "y": "45.94828518750158"
+      },
+      {
+        "fill": "#af7aa1",
+        "height": "77.80152671755718",
+        "width": "10",
+        "x": "0",
+        "y": "422.1984732824426"
+      },
+      {
+        "fill": "#ff9da7",
+        "height": "222.43256997455472",
+        "width": "10",
+        "x": "790",
+        "y": "4.388139815020679"
+      },
+      {
+        "fill": "#9c755f",
+        "height": "169.56743002544528",
+        "width": "10",
+        "x": "474",
+        "y": "281.35902780110587"
+      },
+      {
+        "fill": "#bab0ab",
+        "height": "50.870229007633554",
+        "width": "10",
+        "x": "790",
+        "y": "253.8207097895754"
+      },
+      {
+        "fill": "#4e79a7",
+        "height": "118.69720101781172",
+        "width": "10",
+        "x": "632",
+        "y": "345.6432356532472"
+      },
+      {
+        "fill": "#f28e2c",
+        "height": "18.951653944020336",
+        "width": "10",
+        "x": "790",
+        "y": "331.69093879720896"
+      },
+      {
+        "fill": "#e15759",
+        "height": "99.74554707379139",
+        "width": "10",
+        "x": "790",
+        "y": "377.6425927412293"
+      }
+    ]
+  },
+  "links": [
+    {
+      "source": "iPhone",
+      "target": "Products",
+      "value": "205"
+    },
+    {
+      "source": "Mac",
+      "target": "Products",
+      "value": "40"
+    },
+    {
+      "source": "iPad",
+      "target": "Products",
+      "value": "29"
+    },
+    {
+      "source": "Wearables",
+      "target": "Products",
+      "value": "41"
+    },
+    {
+      "source": "Products",
+      "target": "Revenue",
+      "value": "315"
+    },
+    {
+      "source": "Services",
+      "target": "Revenue",
+      "value": "78"
+    },
+    {
+      "source": "Revenue",
+      "target": "Cost of Revenue",
+      "value": "223"
+    },
+    {
+      "source": "Revenue",
+      "target": "Gross Profit",
+      "value": "170"
+    },
+    {
+      "source": "Gross Profit",
+      "target": "Op Expenses",
+      "value": "51"
+    },
+    {
+      "source": "Gross Profit",
+      "target": "Op Profit",
+      "value": "119"
+    },
+    {
+      "source": "Op Profit",
+      "target": "Tax",
+      "value": "19"
+    },
+    {
+      "source": "Op Profit",
+      "target": "Net Profit",
+      "value": "100"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "iPhone"
+    },
+    {
+      "id": "Products"
+    },
+    {
+      "id": "Mac"
+    },
+    {
+      "id": "iPad"
+    },
+    {
+      "id": "Wearables"
+    },
+    {
+      "id": "Revenue"
+    },
+    {
+      "id": "Services"
+    },
+    {
+      "id": "Cost of Revenue"
+    },
+    {
+      "id": "Gross Profit"
+    },
+    {
+      "id": "Op Expenses"
+    },
+    {
+      "id": "Op Profit"
+    },
+    {
+      "id": "Tax"
+    },
+    {
+      "id": "Net Profit"
+    }
+  ]
+}

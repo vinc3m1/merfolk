@@ -92,6 +92,67 @@ enum JsNumber {
         return negative ? -v : v
     }
 
+    /// JavaScript's `parseFloat(s)`: white space at the start is skipped, then the longest prefix that
+    /// is `Infinity` or a decimal (an optional sign, digits with an optional point, `.` and digits, an
+    /// optional exponent) is read as `parse` reads it, and the rest ignored: `12abc` is 12, `1e` is 1,
+    /// `1.5.5` is 1.5, `0x10` is 0. NaN when no prefix is a number (`abc`, `.`, `-`, empty).
+    static func parseFloat(_ string: String) -> Double {
+        let s = Array(string.utf16)
+        let n = s.count
+        var i = 0
+        while i < n && CharClasses.isJsSpace(s[i]) { i += 1 }
+        var negative = false
+        if i < n && (s[i] == ch("+") || s[i] == ch("-")) {
+            negative = s[i] == ch("-")
+            i += 1
+        }
+        let infinity = Array("Infinity".utf16)
+        if i + 8 <= n && Array(s[i..<(i + 8)]) == infinity { return negative ? -Double.infinity : Double.infinity }
+        let intStart = i
+        while i < n && CharClasses.isDigit(s[i]) { i += 1 }
+        let intEnd = i
+        var fracStart = i
+        var fracEnd = i
+        if i < n && s[i] == ch(".") {
+            var j = i + 1
+            while j < n && CharClasses.isDigit(s[j]) { j += 1 }
+            // `1.` is a decimal; `.` alone is not.
+            if j > i + 1 || intEnd > intStart {
+                fracStart = i + 1
+                fracEnd = j
+                i = j
+            }
+        }
+        if intEnd == intStart && fracEnd == fracStart { return Double.nan }
+        var exponent = 0
+        if i < n && (s[i] == ch("e") || s[i] == ch("E")) {
+            var j = i + 1
+            var expNegative = false
+            if j < n && (s[j] == ch("+") || s[j] == ch("-")) {
+                expNegative = s[j] == ch("-")
+                j += 1
+            }
+            let d = j
+            var e = 0
+            while j < n && CharClasses.isDigit(s[j]) {
+                if e < 99999 { e = e * 10 + Int(s[j] - ch("0")) }
+                if e > 99999 { e = 99999 }
+                j += 1
+            }
+            // An exponent with no digits is not part of the number.
+            if j > d { exponent = expNegative ? -e : e }
+        }
+        var fixed: [UInt16] = []
+        fixed.reserveCapacity(n + 12)
+        if intEnd > intStart { fixed.append(contentsOf: s[intStart..<intEnd]) } else { fixed.append(ch("0")) }
+        fixed.append(ch("."))
+        if fracEnd > fracStart { fixed.append(contentsOf: s[fracStart..<fracEnd]) } else { fixed.append(ch("0")) }
+        fixed.append(ch("e"))
+        fixed.append(contentsOf: String(exponent).utf16)
+        let v = Double(utf16String(fixed)) ?? Double.nan
+        return negative ? -v : v
+    }
+
     /// The digits of `s` from `start` to `end` in `radix` (2, 8 or 16) as a double, rounded once to
     /// the nearest (ties to even), as JavaScript reads `0x…`; NaN when one is not a digit.
     private static func radixInteger(_ s: [UInt16], _ start: Int, _ end: Int, _ radix: Int) -> Double {

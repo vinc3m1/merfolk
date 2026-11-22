@@ -77,4 +77,17 @@ struct JsNumberTests {
             #expect((d.isNaN ? nil : d) == expected, "\(text)")
         }
     }
+
+    /// `parseFloat` as V8 reads each text (recorded with Node 24).
+    @Test func parseFloatReadsTheLongestNumberPrefix() {
+        let cases: [(String, String)] = [
+            ("12abc", "12"), ("1e", "1"), ("1e+", "1"), ("1.5.5", "1.5"), ("0x10", "0"), ("abc", "NaN"), (".", "NaN"),
+            ("-", "NaN"), ("", "NaN"), ("  -.5e-1x", "-0.05"), ("+Infinityx", "Infinity"), ("Infinity", "Infinity"),
+            ("-0", "0"), ("1e400", "Infinity"), ("1.", "1"), (".5", "0.5"), ("\t\n 7", "7"), (" 1e-400", "0"),
+            ("123456789012345678901234567890", "1.2345678901234568e+29"), ("0.1e1e2", "1"), ("-Infinity", "-Infinity"),
+            ("infinity", "NaN"), ("+.e1", "NaN"), ("5e-324", "5e-324"),
+        ]
+        for (text, expected) in cases { #expect(JsNumber.string(JsNumber.parseFloat(text)) == expected, "\(text)") }
+        #expect(1.0 / JsNumber.parseFloat("-0") < 0.0)
+    }
 }

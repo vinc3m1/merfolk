@@ -1,0 +1,8 @@
+{
+  "description": "Mermaid's defaults: justify, values shown 15 further apart, gradient links, legacy labels towards the middle.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "scene"
+  ]
+}

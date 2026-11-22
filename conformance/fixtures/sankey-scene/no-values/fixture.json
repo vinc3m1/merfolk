@@ -1,0 +1,8 @@
+{
+  "description": "showValues false: the name alone, its baseline 0.35 em below the node's middle, nodes 12 apart.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "scene"
+  ]
+}

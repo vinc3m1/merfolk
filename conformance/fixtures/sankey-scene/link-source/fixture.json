@@ -1,0 +1,8 @@
+{
+  "description": "linkColor source: each link in its source's colour.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "scene"
+  ]
+}

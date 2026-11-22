@@ -1,0 +1,8 @@
+{
+  "description": "The docs' energy example: many columns and crossings.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "scene"
+  ]
+}

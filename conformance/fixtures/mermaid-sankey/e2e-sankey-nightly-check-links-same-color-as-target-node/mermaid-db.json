@@ -1,0 +1,72 @@
+{
+  "config": {
+    "height": 400,
+    "labelStyle": "legacy",
+    "linkColor": "target",
+    "nodeAlignment": "justify",
+    "nodePadding": 12,
+    "nodeWidth": 10,
+    "prefix": "",
+    "showValues": true,
+    "suffix": "",
+    "useMaxWidth": true,
+    "width": 600
+  },
+  "diagramType": "sankey",
+  "drawn": {
+    "labels": [
+      {
+        "anchor": "start",
+        "dy": "0em",
+        "text": "a\n10",
+        "x": "16",
+        "y": "200"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "b\n10",
+        "x": "584",
+        "y": "200"
+      }
+    ],
+    "links": [
+      {
+        "d": "M10,200C300,200,300,200,590,200",
+        "stroke": "#f28e2c",
+        "strokeWidth": "400"
+      }
+    ],
+    "nodes": [
+      {
+        "fill": "#4e79a7",
+        "height": "400",
+        "width": "10",
+        "x": "0",
+        "y": "0"
+      },
+      {
+        "fill": "#f28e2c",
+        "height": "400",
+        "width": "10",
+        "x": "590",
+        "y": "0"
+      }
+    ]
+  },
+  "links": [
+    {
+      "source": "a",
+      "target": "b",
+      "value": "10"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a"
+    },
+    {
+      "id": "b"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "description": "A character outside printable ASCII in a field: Jison's empty text token fails the parse. Lenient mode skips the record.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "mermaidError": "Parse error on line 2:",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

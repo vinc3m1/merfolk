@@ -1,0 +1,132 @@
+{
+  "config": {
+    "height": 400,
+    "labelStyle": "legacy",
+    "linkColor": "gradient",
+    "nodeAlignment": "justify",
+    "nodePadding": 12,
+    "nodeWidth": 10,
+    "prefix": "",
+    "showValues": true,
+    "suffix": "",
+    "useMaxWidth": true,
+    "width": 600
+  },
+  "diagramType": "sankey",
+  "drawn": {
+    "labels": [
+      {
+        "anchor": "start",
+        "dy": "0em",
+        "text": "Bio, conversion\n0.6",
+        "x": "16",
+        "y": "8.564653846153846"
+      },
+      {
+        "anchor": "start",
+        "dy": "0em",
+        "text": "Liquid\n13",
+        "x": "311",
+        "y": "186.50000000000006"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "Say \"hi\"\n12",
+        "x": "584",
+        "y": "172.1538461538461"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "Gas\n1",
+        "x": "584",
+        "y": "385.6538461538461"
+      }
+    ],
+    "links": [
+      {
+        "d": "M10,8.564653846153846C152.5,8.564653846153846,152.5,8.564653846153846,295,8.564653846153846",
+        "stroke": "gradient:#4e79a7>#f28e2c",
+        "strokeWidth": "17.12930769230769",
+        "x1": "10",
+        "x2": "295"
+      },
+      {
+        "d": "M305,172.15384615384616C447.5,172.15384615384616,447.5,172.15384615384616,590,172.15384615384616",
+        "stroke": "gradient:#f28e2c>#e15759",
+        "strokeWidth": "344.3076923076923",
+        "x1": "305",
+        "x2": "590"
+      },
+      {
+        "d": "M305,358.6538461538462C447.5,358.6538461538462,447.5,385.6538461538461,590,385.6538461538461",
+        "stroke": "gradient:#f28e2c>#76b7b2",
+        "strokeWidth": "28.692307692307693",
+        "x1": "305",
+        "x2": "590"
+      }
+    ],
+    "nodes": [
+      {
+        "fill": "#4e79a7",
+        "height": "17.12930769230769",
+        "width": "10",
+        "x": "0",
+        "y": "0"
+      },
+      {
+        "fill": "#f28e2c",
+        "height": "373.0000000000001",
+        "width": "10",
+        "x": "295",
+        "y": "0"
+      },
+      {
+        "fill": "#e15759",
+        "height": "344.3076923076922",
+        "width": "10",
+        "x": "590",
+        "y": "0"
+      },
+      {
+        "fill": "#76b7b2",
+        "height": "28.692307692307736",
+        "width": "10",
+        "x": "590",
+        "y": "371.3076923076922"
+      }
+    ]
+  },
+  "links": [
+    {
+      "source": "Bio, conversion",
+      "target": "Liquid",
+      "value": "0.597"
+    },
+    {
+      "source": "Liquid",
+      "target": "Say \"hi\"",
+      "value": "12"
+    },
+    {
+      "source": "Liquid",
+      "target": "Gas",
+      "value": "1"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "Bio, conversion"
+    },
+    {
+      "id": "Liquid"
+    },
+    {
+      "id": "Say \"hi\""
+    },
+    {
+      "id": "Gas"
+    }
+  ]
+}

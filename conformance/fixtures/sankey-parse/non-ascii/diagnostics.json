@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text 'é': a Sankey field holds printable ASCII only",
+      "range": {
+        "end": 11,
+        "endColumn": 5,
+        "endLine": 2,
+        "start": 10,
+        "startColumn": 4,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1004",
+      "message": "Unrecognized text 'é': a Sankey field holds printable ASCII only",
+      "range": {
+        "end": 11,
+        "endColumn": 5,
+        "endLine": 2,
+        "start": 10,
+        "startColumn": 4,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

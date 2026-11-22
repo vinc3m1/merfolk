@@ -633,6 +633,71 @@ function projectRadar(db, diagramType) {
   const options = { graticule: str(o.graticule), max: plain(o.max), min: plain(o.min), showLegend: o.showLegend === true, ticks: plain(o.ticks) };
   return { ...common(db), axes, curves, diagramType, options };
 }
+// ---- Sankey ----
+
+/**
+ * The sankey DB (sankeyDB.ts): `nodes` in first-mention order (each `id`, after Mermaid's
+ * sanitizeText), `links` in source order (`source`, `target`, and `value`, JavaScript's `parseFloat` of
+ * the third field as `String()` writes it: `NaN`, `Infinity`, `-0` is `0`), and `config`, the sankey
+ * settings the renderer reads (`getConfig().sankey`, after the source's frontmatter and directives:
+ * `width`, `height`, `linkColor`, `nodeAlignment`, `showValues`, `prefix`, `suffix`, `nodeWidth`,
+ * `nodePadding`, `labelStyle`, `nodeColors`, `useMaxWidth`), each as Mermaid holds it.
+ */
+function projectSankey(db, diagramType) {
+  const graph = db.getGraph();
+  const cfg = db.getConfig?.() ?? {};
+  const config = {};
+  for (const k of SANKEY_SETTINGS) config[k] = cfg[k] === undefined ? null : plain(cfg[k]);
+  return {
+    ...common(db),
+    config,
+    diagramType,
+    links: graph.links.map((l) => ({ source: str(l.source), target: str(l.target), value: String(l.value) })),
+    nodes: graph.nodes.map((n) => ({ id: str(n.id) })),
+  };
+}
+
+/**
+ * What Mermaid's sankey renderer drew, read off its SVG (rendered under jsdom: d3-sankey's layout
+ * needs no text measurement, so every number but the view box is Mermaid's own): `nodes` in the
+ * database's order (`x`, `y` from the group's `translate`, `width`, `height`, `fill`), `links` in
+ * order (`d`, `stroke` (a gradient as `gradient:<from>><to>` from its two stops), `strokeWidth`, and
+ * the gradient's `x1` and `x2`), and `labels` (`x`, `y`, `dy`, `anchor`, `class`, `text`). Numbers are
+ * as the attributes hold them: JavaScript's `String()` of the doubles.
+ */
+export function drawnSankey(svg) {
+  const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+  const nodes = [...doc.querySelectorAll('g.nodes > g.node')].map((g) => {
+    const m = /^translate\(([^,]*),([^)]*)\)$/.exec(g.getAttribute('transform') ?? '');
+    const r = g.querySelector('rect');
+    return { fill: r?.getAttribute('fill') ?? null, height: r?.getAttribute('height') ?? null, width: r?.getAttribute('width') ?? null, x: m ? m[1] : null, y: m ? m[2] : null };
+  });
+  const links = [...doc.querySelectorAll('g.links > g.link')].map((g) => {
+    const p = g.querySelector('path');
+    const grad = g.querySelector('linearGradient');
+    let stroke = p?.getAttribute('stroke') ?? null;
+    const out = { d: p?.getAttribute('d') ?? null, strokeWidth: p?.getAttribute('stroke-width') ?? null };
+    if (grad) {
+      const stops = [...grad.querySelectorAll('stop')].map((s) => s.getAttribute('stop-color'));
+      stroke = `gradient:${stops[0]}>${stops[1]}`;
+      out.x1 = grad.getAttribute('x1');
+      out.x2 = grad.getAttribute('x2');
+    }
+    out.stroke = stroke;
+    return out;
+  });
+  const labels = [...doc.querySelectorAll('g.node-labels > text')].map((t) => ({
+    anchor: t.getAttribute('text-anchor'),
+    class: t.getAttribute('class'),
+    dy: t.getAttribute('dy'),
+    text: unencodeEntities(t.textContent),
+    x: t.getAttribute('x'),
+    y: t.getAttribute('y'),
+  }));
+  return { labels, links, nodes };
+}
+
+const SANKEY_SETTINGS = ['width', 'height', 'linkColor', 'nodeAlignment', 'showValues', 'prefix', 'suffix', 'nodeWidth', 'nodePadding', 'labelStyle', 'nodeColors', 'useMaxWidth'];
 
 const keep = (extra) => ['diagramType', ...extra];
 
@@ -754,6 +819,20 @@ export const FAMILIES = {
     // The Langium grammar's own tests, which call the parser package's `radarParse` helper.
     tests: ['packages/parser/tests/radar.test.ts'],
     recordCalls: ['radarParse'],
+  },
+  sankey: {
+    diagramTypes: ['sankey'],
+    detectorIds: ['sankey'],
+    project: projectSankey,
+    // Every node keeps its id; every link its ends and value; the settings all of theirs but nodeColors.
+    compact: (p) => strip(p, keep(['nodes', 'links', 'config', 'id', 'source', 'target', 'value', ...SANKEY_SETTINGS.filter((k) => k !== 'nodeColors')])),
+    specs: ['packages/mermaid/src/diagrams/sankey'],
+    // The spec prepares its texts with the diagram's own helper before it calls the grammar directly.
+    passThrough: ['prepareTextForParsing'],
+    // Its e2e fixtures set what they test (alignment, colours, widths) in the frontmatter's config.
+    e2eConfig: true,
+    // What the renderer drew is recorded too (`drawn`): the layout is d3-sankey's, without text.
+    drawn: drawnSankey,
   },
 };
 

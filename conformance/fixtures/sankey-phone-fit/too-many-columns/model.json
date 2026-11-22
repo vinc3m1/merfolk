@@ -1,0 +1,2370 @@
+{
+  "model": {
+    "links": [
+      {
+        "elementId": "link:0",
+        "range": {
+          "end": 99,
+          "endColumn": 44,
+          "endLine": 8,
+          "start": 56,
+          "startColumn": 1,
+          "startLine": 8
+        },
+        "source": "Agricultural 'waste'",
+        "target": "Bio-conversion",
+        "value": "124.729"
+      },
+      {
+        "elementId": "link:1",
+        "range": {
+          "end": 127,
+          "endColumn": 28,
+          "endLine": 9,
+          "start": 100,
+          "startColumn": 1,
+          "startLine": 9
+        },
+        "source": "Bio-conversion",
+        "target": "Liquid",
+        "value": "0.597"
+      },
+      {
+        "elementId": "link:2",
+        "range": {
+          "end": 156,
+          "endColumn": 29,
+          "endLine": 10,
+          "start": 128,
+          "startColumn": 1,
+          "startLine": 10
+        },
+        "source": "Bio-conversion",
+        "target": "Losses",
+        "value": "26.862"
+      },
+      {
+        "elementId": "link:3",
+        "range": {
+          "end": 185,
+          "endColumn": 29,
+          "endLine": 11,
+          "start": 157,
+          "startColumn": 1,
+          "startLine": 11
+        },
+        "source": "Bio-conversion",
+        "target": "Solid",
+        "value": "280.322"
+      },
+      {
+        "elementId": "link:4",
+        "range": {
+          "end": 211,
+          "endColumn": 26,
+          "endLine": 12,
+          "start": 186,
+          "startColumn": 1,
+          "startLine": 12
+        },
+        "source": "Bio-conversion",
+        "target": "Gas",
+        "value": "81.144"
+      },
+      {
+        "elementId": "link:5",
+        "range": {
+          "end": 237,
+          "endColumn": 26,
+          "endLine": 13,
+          "start": 212,
+          "startColumn": 1,
+          "startLine": 13
+        },
+        "source": "Biofuel imports",
+        "target": "Liquid",
+        "value": "35"
+      },
+      {
+        "elementId": "link:6",
+        "range": {
+          "end": 262,
+          "endColumn": 25,
+          "endLine": 14,
+          "start": 238,
+          "startColumn": 1,
+          "startLine": 14
+        },
+        "source": "Biomass imports",
+        "target": "Solid",
+        "value": "35"
+      },
+      {
+        "elementId": "link:7",
+        "range": {
+          "end": 287,
+          "endColumn": 25,
+          "endLine": 15,
+          "start": 263,
+          "startColumn": 1,
+          "startLine": 15
+        },
+        "source": "Coal imports",
+        "target": "Coal",
+        "value": "11.606"
+      },
+      {
+        "elementId": "link:8",
+        "range": {
+          "end": 313,
+          "endColumn": 26,
+          "endLine": 16,
+          "start": 288,
+          "startColumn": 1,
+          "startLine": 16
+        },
+        "source": "Coal reserves",
+        "target": "Coal",
+        "value": "63.965"
+      },
+      {
+        "elementId": "link:9",
+        "range": {
+          "end": 331,
+          "endColumn": 18,
+          "endLine": 17,
+          "start": 314,
+          "startColumn": 1,
+          "startLine": 17
+        },
+        "source": "Coal",
+        "target": "Solid",
+        "value": "75.571"
+      },
+      {
+        "elementId": "link:10",
+        "range": {
+          "end": 364,
+          "endColumn": 33,
+          "endLine": 18,
+          "start": 332,
+          "startColumn": 1,
+          "startLine": 18
+        },
+        "source": "District heating",
+        "target": "Industry",
+        "value": "10.639"
+      },
+      {
+        "elementId": "link:11",
+        "range": {
+          "end": 421,
+          "endColumn": 57,
+          "endLine": 19,
+          "start": 365,
+          "startColumn": 1,
+          "startLine": 19
+        },
+        "source": "District heating",
+        "target": "Heating and cooling - commercial",
+        "value": "22.505"
+      },
+      {
+        "elementId": "link:12",
+        "range": {
+          "end": 473,
+          "endColumn": 52,
+          "endLine": 20,
+          "start": 422,
+          "startColumn": 1,
+          "startLine": 20
+        },
+        "source": "District heating",
+        "target": "Heating and cooling - homes",
+        "value": "46.184"
+      },
+      {
+        "elementId": "link:13",
+        "range": {
+          "end": 524,
+          "endColumn": 51,
+          "endLine": 21,
+          "start": 474,
+          "startColumn": 1,
+          "startLine": 21
+        },
+        "source": "Electricity grid",
+        "target": "Over generation / exports",
+        "value": "104.453"
+      },
+      {
+        "elementId": "link:14",
+        "range": {
+          "end": 577,
+          "endColumn": 53,
+          "endLine": 22,
+          "start": 525,
+          "startColumn": 1,
+          "startLine": 22
+        },
+        "source": "Electricity grid",
+        "target": "Heating and cooling - homes",
+        "value": "113.726"
+      },
+      {
+        "elementId": "link:15",
+        "range": {
+          "end": 614,
+          "endColumn": 37,
+          "endLine": 23,
+          "start": 578,
+          "startColumn": 1,
+          "startLine": 23
+        },
+        "source": "Electricity grid",
+        "target": "H2 conversion",
+        "value": "27.14"
+      },
+      {
+        "elementId": "link:16",
+        "range": {
+          "end": 648,
+          "endColumn": 34,
+          "endLine": 24,
+          "start": 615,
+          "startColumn": 1,
+          "startLine": 24
+        },
+        "source": "Electricity grid",
+        "target": "Industry",
+        "value": "342.165"
+      },
+      {
+        "elementId": "link:17",
+        "range": {
+          "end": 687,
+          "endColumn": 39,
+          "endLine": 25,
+          "start": 649,
+          "startColumn": 1,
+          "startLine": 25
+        },
+        "source": "Electricity grid",
+        "target": "Road transport",
+        "value": "37.797"
+      },
+      {
+        "elementId": "link:18",
+        "range": {
+          "end": 722,
+          "endColumn": 35,
+          "endLine": 26,
+          "start": 688,
+          "startColumn": 1,
+          "startLine": 26
+        },
+        "source": "Electricity grid",
+        "target": "Agriculture",
+        "value": "4.412"
+      },
+      {
+        "elementId": "link:19",
+        "range": {
+          "end": 779,
+          "endColumn": 57,
+          "endLine": 27,
+          "start": 723,
+          "startColumn": 1,
+          "startLine": 27
+        },
+        "source": "Electricity grid",
+        "target": "Heating and cooling - commercial",
+        "value": "40.858"
+      },
+      {
+        "elementId": "link:20",
+        "range": {
+          "end": 810,
+          "endColumn": 31,
+          "endLine": 28,
+          "start": 780,
+          "startColumn": 1,
+          "startLine": 28
+        },
+        "source": "Electricity grid",
+        "target": "Losses",
+        "value": "56.691"
+      },
+      {
+        "elementId": "link:21",
+        "range": {
+          "end": 848,
+          "endColumn": 38,
+          "endLine": 29,
+          "start": 811,
+          "startColumn": 1,
+          "startLine": 29
+        },
+        "source": "Electricity grid",
+        "target": "Rail transport",
+        "value": "7.863"
+      },
+      {
+        "elementId": "link:22",
+        "range": {
+          "end": 907,
+          "endColumn": 59,
+          "endLine": 30,
+          "start": 849,
+          "startColumn": 1,
+          "startLine": 30
+        },
+        "source": "Electricity grid",
+        "target": "Lighting & appliances - commercial",
+        "value": "90.008"
+      },
+      {
+        "elementId": "link:23",
+        "range": {
+          "end": 961,
+          "endColumn": 54,
+          "endLine": 31,
+          "start": 908,
+          "startColumn": 1,
+          "startLine": 31
+        },
+        "source": "Electricity grid",
+        "target": "Lighting & appliances - homes",
+        "value": "93.494"
+      },
+      {
+        "elementId": "link:24",
+        "range": {
+          "end": 985,
+          "endColumn": 24,
+          "endLine": 32,
+          "start": 962,
+          "startColumn": 1,
+          "startLine": 32
+        },
+        "source": "Gas imports",
+        "target": "Ngas",
+        "value": "40.719"
+      },
+      {
+        "elementId": "link:25",
+        "range": {
+          "end": 1010,
+          "endColumn": 25,
+          "endLine": 33,
+          "start": 986,
+          "startColumn": 1,
+          "startLine": 33
+        },
+        "source": "Gas reserves",
+        "target": "Ngas",
+        "value": "82.233"
+      },
+      {
+        "elementId": "link:26",
+        "range": {
+          "end": 1053,
+          "endColumn": 43,
+          "endLine": 34,
+          "start": 1011,
+          "startColumn": 1,
+          "startLine": 34
+        },
+        "source": "Gas",
+        "target": "Heating and cooling - commercial",
+        "value": "0.129"
+      },
+      {
+        "elementId": "link:27",
+        "range": {
+          "end": 1070,
+          "endColumn": 17,
+          "endLine": 35,
+          "start": 1054,
+          "startColumn": 1,
+          "startLine": 35
+        },
+        "source": "Gas",
+        "target": "Losses",
+        "value": "1.401"
+      },
+      {
+        "elementId": "link:28",
+        "range": {
+          "end": 1101,
+          "endColumn": 31,
+          "endLine": 36,
+          "start": 1071,
+          "startColumn": 1,
+          "startLine": 36
+        },
+        "source": "Gas",
+        "target": "Thermal generation",
+        "value": "151.891"
+      },
+      {
+        "elementId": "link:29",
+        "range": {
+          "end": 1123,
+          "endColumn": 22,
+          "endLine": 37,
+          "start": 1102,
+          "startColumn": 1,
+          "startLine": 37
+        },
+        "source": "Gas",
+        "target": "Agriculture",
+        "value": "2.096"
+      },
+      {
+        "elementId": "link:30",
+        "range": {
+          "end": 1142,
+          "endColumn": 19,
+          "endLine": 38,
+          "start": 1124,
+          "startColumn": 1,
+          "startLine": 38
+        },
+        "source": "Gas",
+        "target": "Industry",
+        "value": "48.58"
+      },
+      {
+        "elementId": "link:31",
+        "range": {
+          "end": 1176,
+          "endColumn": 34,
+          "endLine": 39,
+          "start": 1143,
+          "startColumn": 1,
+          "startLine": 39
+        },
+        "source": "Geothermal",
+        "target": "Electricity grid",
+        "value": "7.013"
+      },
+      {
+        "elementId": "link:32",
+        "range": {
+          "end": 1200,
+          "endColumn": 24,
+          "endLine": 40,
+          "start": 1177,
+          "startColumn": 1,
+          "startLine": 40
+        },
+        "source": "H2 conversion",
+        "target": "H2",
+        "value": "20.897"
+      },
+      {
+        "elementId": "link:33",
+        "range": {
+          "end": 1227,
+          "endColumn": 27,
+          "endLine": 41,
+          "start": 1201,
+          "startColumn": 1,
+          "startLine": 41
+        },
+        "source": "H2 conversion",
+        "target": "Losses",
+        "value": "6.242"
+      },
+      {
+        "elementId": "link:34",
+        "range": {
+          "end": 1252,
+          "endColumn": 25,
+          "endLine": 42,
+          "start": 1228,
+          "startColumn": 1,
+          "startLine": 42
+        },
+        "source": "H2",
+        "target": "Road transport",
+        "value": "20.897"
+      },
+      {
+        "elementId": "link:35",
+        "range": {
+          "end": 1281,
+          "endColumn": 29,
+          "endLine": 43,
+          "start": 1253,
+          "startColumn": 1,
+          "startLine": 43
+        },
+        "source": "Hydro",
+        "target": "Electricity grid",
+        "value": "6.995"
+      },
+      {
+        "elementId": "link:36",
+        "range": {
+          "end": 1305,
+          "endColumn": 24,
+          "endLine": 44,
+          "start": 1282,
+          "startColumn": 1,
+          "startLine": 44
+        },
+        "source": "Liquid",
+        "target": "Industry",
+        "value": "121.066"
+      },
+      {
+        "elementId": "link:37",
+        "range": {
+          "end": 1342,
+          "endColumn": 37,
+          "endLine": 45,
+          "start": 1306,
+          "startColumn": 1,
+          "startLine": 45
+        },
+        "source": "Liquid",
+        "target": "International shipping",
+        "value": "128.69"
+      },
+      {
+        "elementId": "link:38",
+        "range": {
+          "end": 1372,
+          "endColumn": 30,
+          "endLine": 46,
+          "start": 1343,
+          "startColumn": 1,
+          "startLine": 46
+        },
+        "source": "Liquid",
+        "target": "Road transport",
+        "value": "135.835"
+      },
+      {
+        "elementId": "link:39",
+        "range": {
+          "end": 1404,
+          "endColumn": 32,
+          "endLine": 47,
+          "start": 1373,
+          "startColumn": 1,
+          "startLine": 47
+        },
+        "source": "Liquid",
+        "target": "Domestic aviation",
+        "value": "14.458"
+      },
+      {
+        "elementId": "link:40",
+        "range": {
+          "end": 1442,
+          "endColumn": 38,
+          "endLine": 48,
+          "start": 1405,
+          "startColumn": 1,
+          "startLine": 48
+        },
+        "source": "Liquid",
+        "target": "International aviation",
+        "value": "206.267"
+      },
+      {
+        "elementId": "link:41",
+        "range": {
+          "end": 1466,
+          "endColumn": 24,
+          "endLine": 49,
+          "start": 1443,
+          "startColumn": 1,
+          "startLine": 49
+        },
+        "source": "Liquid",
+        "target": "Agriculture",
+        "value": "3.64"
+      },
+      {
+        "elementId": "link:42",
+        "range": {
+          "end": 1500,
+          "endColumn": 34,
+          "endLine": 50,
+          "start": 1467,
+          "startColumn": 1,
+          "startLine": 50
+        },
+        "source": "Liquid",
+        "target": "National navigation",
+        "value": "33.218"
+      },
+      {
+        "elementId": "link:43",
+        "range": {
+          "end": 1528,
+          "endColumn": 28,
+          "endLine": 51,
+          "start": 1501,
+          "startColumn": 1,
+          "startLine": 51
+        },
+        "source": "Liquid",
+        "target": "Rail transport",
+        "value": "4.413"
+      },
+      {
+        "elementId": "link:44",
+        "range": {
+          "end": 1562,
+          "endColumn": 34,
+          "endLine": 52,
+          "start": 1529,
+          "startColumn": 1,
+          "startLine": 52
+        },
+        "source": "Marine algae",
+        "target": "Bio-conversion",
+        "value": "4.375"
+      },
+      {
+        "elementId": "link:45",
+        "range": {
+          "end": 1579,
+          "endColumn": 17,
+          "endLine": 53,
+          "start": 1563,
+          "startColumn": 1,
+          "startLine": 53
+        },
+        "source": "Ngas",
+        "target": "Gas",
+        "value": "122.952"
+      },
+      {
+        "elementId": "link:46",
+        "range": {
+          "end": 1614,
+          "endColumn": 35,
+          "endLine": 54,
+          "start": 1580,
+          "startColumn": 1,
+          "startLine": 54
+        },
+        "source": "Nuclear",
+        "target": "Thermal generation",
+        "value": "839.978"
+      },
+      {
+        "elementId": "link:47",
+        "range": {
+          "end": 1638,
+          "endColumn": 24,
+          "endLine": 55,
+          "start": 1615,
+          "startColumn": 1,
+          "startLine": 55
+        },
+        "source": "Oil imports",
+        "target": "Oil",
+        "value": "504.287"
+      },
+      {
+        "elementId": "link:48",
+        "range": {
+          "end": 1663,
+          "endColumn": 25,
+          "endLine": 56,
+          "start": 1639,
+          "startColumn": 1,
+          "startLine": 56
+        },
+        "source": "Oil reserves",
+        "target": "Oil",
+        "value": "107.703"
+      },
+      {
+        "elementId": "link:49",
+        "range": {
+          "end": 1681,
+          "endColumn": 18,
+          "endLine": 57,
+          "start": 1664,
+          "startColumn": 1,
+          "startLine": 57
+        },
+        "source": "Oil",
+        "target": "Liquid",
+        "value": "611.99"
+      },
+      {
+        "elementId": "link:50",
+        "range": {
+          "end": 1706,
+          "endColumn": 25,
+          "endLine": 58,
+          "start": 1682,
+          "startColumn": 1,
+          "startLine": 58
+        },
+        "source": "Other waste",
+        "target": "Solid",
+        "value": "56.587"
+      },
+      {
+        "elementId": "link:51",
+        "range": {
+          "end": 1739,
+          "endColumn": 33,
+          "endLine": 59,
+          "start": 1707,
+          "startColumn": 1,
+          "startLine": 59
+        },
+        "source": "Other waste",
+        "target": "Bio-conversion",
+        "value": "77.81"
+      },
+      {
+        "elementId": "link:52",
+        "range": {
+          "end": 1787,
+          "endColumn": 48,
+          "endLine": 60,
+          "start": 1740,
+          "startColumn": 1,
+          "startLine": 60
+        },
+        "source": "Pumped heat",
+        "target": "Heating and cooling - homes",
+        "value": "193.026"
+      },
+      {
+        "elementId": "link:53",
+        "range": {
+          "end": 1839,
+          "endColumn": 52,
+          "endLine": 61,
+          "start": 1788,
+          "startColumn": 1,
+          "startLine": 61
+        },
+        "source": "Pumped heat",
+        "target": "Heating and cooling - commercial",
+        "value": "70.672"
+      },
+      {
+        "elementId": "link:54",
+        "range": {
+          "end": 1872,
+          "endColumn": 33,
+          "endLine": 62,
+          "start": 1840,
+          "startColumn": 1,
+          "startLine": 62
+        },
+        "source": "Solar PV",
+        "target": "Electricity grid",
+        "value": "59.901"
+      },
+      {
+        "elementId": "link:55",
+        "range": {
+          "end": 1921,
+          "endColumn": 49,
+          "endLine": 63,
+          "start": 1873,
+          "startColumn": 1,
+          "startLine": 63
+        },
+        "source": "Solar Thermal",
+        "target": "Heating and cooling - homes",
+        "value": "19.263"
+      },
+      {
+        "elementId": "link:56",
+        "range": {
+          "end": 1948,
+          "endColumn": 27,
+          "endLine": 64,
+          "start": 1922,
+          "startColumn": 1,
+          "startLine": 64
+        },
+        "source": "Solar",
+        "target": "Solar Thermal",
+        "value": "19.263"
+      },
+      {
+        "elementId": "link:57",
+        "range": {
+          "end": 1970,
+          "endColumn": 22,
+          "endLine": 65,
+          "start": 1949,
+          "startColumn": 1,
+          "startLine": 65
+        },
+        "source": "Solar",
+        "target": "Solar PV",
+        "value": "59.901"
+      },
+      {
+        "elementId": "link:58",
+        "range": {
+          "end": 1994,
+          "endColumn": 24,
+          "endLine": 66,
+          "start": 1971,
+          "startColumn": 1,
+          "startLine": 66
+        },
+        "source": "Solid",
+        "target": "Agriculture",
+        "value": "0.882"
+      },
+      {
+        "elementId": "link:59",
+        "range": {
+          "end": 2026,
+          "endColumn": 32,
+          "endLine": 67,
+          "start": 1995,
+          "startColumn": 1,
+          "startLine": 67
+        },
+        "source": "Solid",
+        "target": "Thermal generation",
+        "value": "400.12"
+      },
+      {
+        "elementId": "link:60",
+        "range": {
+          "end": 2048,
+          "endColumn": 22,
+          "endLine": 68,
+          "start": 2027,
+          "startColumn": 1,
+          "startLine": 68
+        },
+        "source": "Solid",
+        "target": "Industry",
+        "value": "46.477"
+      },
+      {
+        "elementId": "link:61",
+        "range": {
+          "end": 2092,
+          "endColumn": 44,
+          "endLine": 69,
+          "start": 2049,
+          "startColumn": 1,
+          "startLine": 69
+        },
+        "source": "Thermal generation",
+        "target": "Electricity grid",
+        "value": "525.531"
+      },
+      {
+        "elementId": "link:62",
+        "range": {
+          "end": 2126,
+          "endColumn": 34,
+          "endLine": 70,
+          "start": 2093,
+          "startColumn": 1,
+          "startLine": 70
+        },
+        "source": "Thermal generation",
+        "target": "Losses",
+        "value": "787.129"
+      },
+      {
+        "elementId": "link:63",
+        "range": {
+          "end": 2169,
+          "endColumn": 43,
+          "endLine": 71,
+          "start": 2127,
+          "startColumn": 1,
+          "startLine": 71
+        },
+        "source": "Thermal generation",
+        "target": "District heating",
+        "value": "79.329"
+      },
+      {
+        "elementId": "link:64",
+        "range": {
+          "end": 2198,
+          "endColumn": 29,
+          "endLine": 72,
+          "start": 2170,
+          "startColumn": 1,
+          "startLine": 72
+        },
+        "source": "Tidal",
+        "target": "Electricity grid",
+        "value": "9.452"
+      },
+      {
+        "elementId": "link:65",
+        "range": {
+          "end": 2244,
+          "endColumn": 46,
+          "endLine": 73,
+          "start": 2199,
+          "startColumn": 1,
+          "startLine": 73
+        },
+        "source": "UK land based bioenergy",
+        "target": "Bio-conversion",
+        "value": "182.01"
+      },
+      {
+        "elementId": "link:66",
+        "range": {
+          "end": 2273,
+          "endColumn": 29,
+          "endLine": 74,
+          "start": 2245,
+          "startColumn": 1,
+          "startLine": 74
+        },
+        "source": "Wave",
+        "target": "Electricity grid",
+        "value": "19.013"
+      },
+      {
+        "elementId": "link:67",
+        "range": {
+          "end": 2303,
+          "endColumn": 30,
+          "endLine": 75,
+          "start": 2274,
+          "startColumn": 1,
+          "startLine": 75
+        },
+        "source": "Wind",
+        "target": "Electricity grid",
+        "value": "289.366"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:Agricultural 'waste'",
+        "id": "Agricultural 'waste'",
+        "range": {
+          "end": 76,
+          "endColumn": 21,
+          "endLine": 8,
+          "start": 56,
+          "startColumn": 1,
+          "startLine": 8
+        }
+      },
+      {
+        "elementId": "node:Bio-conversion",
+        "id": "Bio-conversion",
+        "range": {
+          "end": 91,
+          "endColumn": 36,
+          "endLine": 8,
+          "start": 77,
+          "startColumn": 22,
+          "startLine": 8
+        }
+      },
+      {
+        "elementId": "node:Liquid",
+        "id": "Liquid",
+        "range": {
+          "end": 121,
+          "endColumn": 22,
+          "endLine": 9,
+          "start": 115,
+          "startColumn": 16,
+          "startLine": 9
+        }
+      },
+      {
+        "elementId": "node:Losses",
+        "id": "Losses",
+        "range": {
+          "end": 149,
+          "endColumn": 22,
+          "endLine": 10,
+          "start": 143,
+          "startColumn": 16,
+          "startLine": 10
+        }
+      },
+      {
+        "elementId": "node:Solid",
+        "id": "Solid",
+        "range": {
+          "end": 177,
+          "endColumn": 21,
+          "endLine": 11,
+          "start": 172,
+          "startColumn": 16,
+          "startLine": 11
+        }
+      },
+      {
+        "elementId": "node:Gas",
+        "id": "Gas",
+        "range": {
+          "end": 204,
+          "endColumn": 19,
+          "endLine": 12,
+          "start": 201,
+          "startColumn": 16,
+          "startLine": 12
+        }
+      },
+      {
+        "elementId": "node:Biofuel imports",
+        "id": "Biofuel imports",
+        "range": {
+          "end": 227,
+          "endColumn": 16,
+          "endLine": 13,
+          "start": 212,
+          "startColumn": 1,
+          "startLine": 13
+        }
+      },
+      {
+        "elementId": "node:Biomass imports",
+        "id": "Biomass imports",
+        "range": {
+          "end": 253,
+          "endColumn": 16,
+          "endLine": 14,
+          "start": 238,
+          "startColumn": 1,
+          "startLine": 14
+        }
+      },
+      {
+        "elementId": "node:Coal imports",
+        "id": "Coal imports",
+        "range": {
+          "end": 275,
+          "endColumn": 13,
+          "endLine": 15,
+          "start": 263,
+          "startColumn": 1,
+          "startLine": 15
+        }
+      },
+      {
+        "elementId": "node:Coal",
+        "id": "Coal",
+        "range": {
+          "end": 280,
+          "endColumn": 18,
+          "endLine": 15,
+          "start": 276,
+          "startColumn": 14,
+          "startLine": 15
+        }
+      },
+      {
+        "elementId": "node:Coal reserves",
+        "id": "Coal reserves",
+        "range": {
+          "end": 301,
+          "endColumn": 14,
+          "endLine": 16,
+          "start": 288,
+          "startColumn": 1,
+          "startLine": 16
+        }
+      },
+      {
+        "elementId": "node:District heating",
+        "id": "District heating",
+        "range": {
+          "end": 348,
+          "endColumn": 17,
+          "endLine": 18,
+          "start": 332,
+          "startColumn": 1,
+          "startLine": 18
+        }
+      },
+      {
+        "elementId": "node:Industry",
+        "id": "Industry",
+        "range": {
+          "end": 357,
+          "endColumn": 26,
+          "endLine": 18,
+          "start": 349,
+          "startColumn": 18,
+          "startLine": 18
+        }
+      },
+      {
+        "elementId": "node:Heating and cooling - commercial",
+        "id": "Heating and cooling - commercial",
+        "range": {
+          "end": 414,
+          "endColumn": 50,
+          "endLine": 19,
+          "start": 382,
+          "startColumn": 18,
+          "startLine": 19
+        }
+      },
+      {
+        "elementId": "node:Heating and cooling - homes",
+        "id": "Heating and cooling - homes",
+        "range": {
+          "end": 466,
+          "endColumn": 45,
+          "endLine": 20,
+          "start": 439,
+          "startColumn": 18,
+          "startLine": 20
+        }
+      },
+      {
+        "elementId": "node:Electricity grid",
+        "id": "Electricity grid",
+        "range": {
+          "end": 490,
+          "endColumn": 17,
+          "endLine": 21,
+          "start": 474,
+          "startColumn": 1,
+          "startLine": 21
+        }
+      },
+      {
+        "elementId": "node:Over generation / exports",
+        "id": "Over generation / exports",
+        "range": {
+          "end": 516,
+          "endColumn": 43,
+          "endLine": 21,
+          "start": 491,
+          "startColumn": 18,
+          "startLine": 21
+        }
+      },
+      {
+        "elementId": "node:H2 conversion",
+        "id": "H2 conversion",
+        "range": {
+          "end": 608,
+          "endColumn": 31,
+          "endLine": 23,
+          "start": 595,
+          "startColumn": 18,
+          "startLine": 23
+        }
+      },
+      {
+        "elementId": "node:Road transport",
+        "id": "Road transport",
+        "range": {
+          "end": 680,
+          "endColumn": 32,
+          "endLine": 25,
+          "start": 666,
+          "startColumn": 18,
+          "startLine": 25
+        }
+      },
+      {
+        "elementId": "node:Agriculture",
+        "id": "Agriculture",
+        "range": {
+          "end": 716,
+          "endColumn": 29,
+          "endLine": 26,
+          "start": 705,
+          "startColumn": 18,
+          "startLine": 26
+        }
+      },
+      {
+        "elementId": "node:Rail transport",
+        "id": "Rail transport",
+        "range": {
+          "end": 842,
+          "endColumn": 32,
+          "endLine": 29,
+          "start": 828,
+          "startColumn": 18,
+          "startLine": 29
+        }
+      },
+      {
+        "elementId": "node:Lighting & appliances - commercial",
+        "id": "Lighting & appliances - commercial",
+        "range": {
+          "end": 900,
+          "endColumn": 52,
+          "endLine": 30,
+          "start": 866,
+          "startColumn": 18,
+          "startLine": 30
+        }
+      },
+      {
+        "elementId": "node:Lighting & appliances - homes",
+        "id": "Lighting & appliances - homes",
+        "range": {
+          "end": 954,
+          "endColumn": 47,
+          "endLine": 31,
+          "start": 925,
+          "startColumn": 18,
+          "startLine": 31
+        }
+      },
+      {
+        "elementId": "node:Gas imports",
+        "id": "Gas imports",
+        "range": {
+          "end": 973,
+          "endColumn": 12,
+          "endLine": 32,
+          "start": 962,
+          "startColumn": 1,
+          "startLine": 32
+        }
+      },
+      {
+        "elementId": "node:Ngas",
+        "id": "Ngas",
+        "range": {
+          "end": 978,
+          "endColumn": 17,
+          "endLine": 32,
+          "start": 974,
+          "startColumn": 13,
+          "startLine": 32
+        }
+      },
+      {
+        "elementId": "node:Gas reserves",
+        "id": "Gas reserves",
+        "range": {
+          "end": 998,
+          "endColumn": 13,
+          "endLine": 33,
+          "start": 986,
+          "startColumn": 1,
+          "startLine": 33
+        }
+      },
+      {
+        "elementId": "node:Thermal generation",
+        "id": "Thermal generation",
+        "range": {
+          "end": 1093,
+          "endColumn": 23,
+          "endLine": 36,
+          "start": 1075,
+          "startColumn": 5,
+          "startLine": 36
+        }
+      },
+      {
+        "elementId": "node:Geothermal",
+        "id": "Geothermal",
+        "range": {
+          "end": 1153,
+          "endColumn": 11,
+          "endLine": 39,
+          "start": 1143,
+          "startColumn": 1,
+          "startLine": 39
+        }
+      },
+      {
+        "elementId": "node:H2",
+        "id": "H2",
+        "range": {
+          "end": 1193,
+          "endColumn": 17,
+          "endLine": 40,
+          "start": 1191,
+          "startColumn": 15,
+          "startLine": 40
+        }
+      },
+      {
+        "elementId": "node:Hydro",
+        "id": "Hydro",
+        "range": {
+          "end": 1258,
+          "endColumn": 6,
+          "endLine": 43,
+          "start": 1253,
+          "startColumn": 1,
+          "startLine": 43
+        }
+      },
+      {
+        "elementId": "node:International shipping",
+        "id": "International shipping",
+        "range": {
+          "end": 1335,
+          "endColumn": 30,
+          "endLine": 45,
+          "start": 1313,
+          "startColumn": 8,
+          "startLine": 45
+        }
+      },
+      {
+        "elementId": "node:Domestic aviation",
+        "id": "Domestic aviation",
+        "range": {
+          "end": 1397,
+          "endColumn": 25,
+          "endLine": 47,
+          "start": 1380,
+          "startColumn": 8,
+          "startLine": 47
+        }
+      },
+      {
+        "elementId": "node:International aviation",
+        "id": "International aviation",
+        "range": {
+          "end": 1434,
+          "endColumn": 30,
+          "endLine": 48,
+          "start": 1412,
+          "startColumn": 8,
+          "startLine": 48
+        }
+      },
+      {
+        "elementId": "node:National navigation",
+        "id": "National navigation",
+        "range": {
+          "end": 1493,
+          "endColumn": 27,
+          "endLine": 50,
+          "start": 1474,
+          "startColumn": 8,
+          "startLine": 50
+        }
+      },
+      {
+        "elementId": "node:Marine algae",
+        "id": "Marine algae",
+        "range": {
+          "end": 1541,
+          "endColumn": 13,
+          "endLine": 52,
+          "start": 1529,
+          "startColumn": 1,
+          "startLine": 52
+        }
+      },
+      {
+        "elementId": "node:Nuclear",
+        "id": "Nuclear",
+        "range": {
+          "end": 1587,
+          "endColumn": 8,
+          "endLine": 54,
+          "start": 1580,
+          "startColumn": 1,
+          "startLine": 54
+        }
+      },
+      {
+        "elementId": "node:Oil imports",
+        "id": "Oil imports",
+        "range": {
+          "end": 1626,
+          "endColumn": 12,
+          "endLine": 55,
+          "start": 1615,
+          "startColumn": 1,
+          "startLine": 55
+        }
+      },
+      {
+        "elementId": "node:Oil",
+        "id": "Oil",
+        "range": {
+          "end": 1630,
+          "endColumn": 16,
+          "endLine": 55,
+          "start": 1627,
+          "startColumn": 13,
+          "startLine": 55
+        }
+      },
+      {
+        "elementId": "node:Oil reserves",
+        "id": "Oil reserves",
+        "range": {
+          "end": 1651,
+          "endColumn": 13,
+          "endLine": 56,
+          "start": 1639,
+          "startColumn": 1,
+          "startLine": 56
+        }
+      },
+      {
+        "elementId": "node:Other waste",
+        "id": "Other waste",
+        "range": {
+          "end": 1693,
+          "endColumn": 12,
+          "endLine": 58,
+          "start": 1682,
+          "startColumn": 1,
+          "startLine": 58
+        }
+      },
+      {
+        "elementId": "node:Pumped heat",
+        "id": "Pumped heat",
+        "range": {
+          "end": 1751,
+          "endColumn": 12,
+          "endLine": 60,
+          "start": 1740,
+          "startColumn": 1,
+          "startLine": 60
+        }
+      },
+      {
+        "elementId": "node:Solar PV",
+        "id": "Solar PV",
+        "range": {
+          "end": 1848,
+          "endColumn": 9,
+          "endLine": 62,
+          "start": 1840,
+          "startColumn": 1,
+          "startLine": 62
+        }
+      },
+      {
+        "elementId": "node:Solar Thermal",
+        "id": "Solar Thermal",
+        "range": {
+          "end": 1886,
+          "endColumn": 14,
+          "endLine": 63,
+          "start": 1873,
+          "startColumn": 1,
+          "startLine": 63
+        }
+      },
+      {
+        "elementId": "node:Solar",
+        "id": "Solar",
+        "range": {
+          "end": 1927,
+          "endColumn": 6,
+          "endLine": 64,
+          "start": 1922,
+          "startColumn": 1,
+          "startLine": 64
+        }
+      },
+      {
+        "elementId": "node:Tidal",
+        "id": "Tidal",
+        "range": {
+          "end": 2175,
+          "endColumn": 6,
+          "endLine": 72,
+          "start": 2170,
+          "startColumn": 1,
+          "startLine": 72
+        }
+      },
+      {
+        "elementId": "node:UK land based bioenergy",
+        "id": "UK land based bioenergy",
+        "range": {
+          "end": 2222,
+          "endColumn": 24,
+          "endLine": 73,
+          "start": 2199,
+          "startColumn": 1,
+          "startLine": 73
+        }
+      },
+      {
+        "elementId": "node:Wave",
+        "id": "Wave",
+        "range": {
+          "end": 2249,
+          "endColumn": 5,
+          "endLine": 74,
+          "start": 2245,
+          "startColumn": 1,
+          "startLine": 74
+        }
+      },
+      {
+        "elementId": "node:Wind",
+        "id": "Wind",
+        "range": {
+          "end": 2278,
+          "endColumn": 5,
+          "endLine": 75,
+          "start": 2274,
+          "startColumn": 1,
+          "startLine": 75
+        }
+      }
+    ],
+    "settings": {
+      "showValues": false
+    },
+    "type": "sankey"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 55,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 48,
+        "startColumn": 1,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 100,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 56,
+        "startColumn": 1,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 128,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 100,
+        "startColumn": 1,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 157,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 128,
+        "startColumn": 1,
+        "startLine": 10
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 186,
+        "endColumn": 1,
+        "endLine": 12,
+        "start": 157,
+        "startColumn": 1,
+        "startLine": 11
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 212,
+        "endColumn": 1,
+        "endLine": 13,
+        "start": 186,
+        "startColumn": 1,
+        "startLine": 12
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 238,
+        "endColumn": 1,
+        "endLine": 14,
+        "start": 212,
+        "startColumn": 1,
+        "startLine": 13
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 263,
+        "endColumn": 1,
+        "endLine": 15,
+        "start": 238,
+        "startColumn": 1,
+        "startLine": 14
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 288,
+        "endColumn": 1,
+        "endLine": 16,
+        "start": 263,
+        "startColumn": 1,
+        "startLine": 15
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 314,
+        "endColumn": 1,
+        "endLine": 17,
+        "start": 288,
+        "startColumn": 1,
+        "startLine": 16
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 332,
+        "endColumn": 1,
+        "endLine": 18,
+        "start": 314,
+        "startColumn": 1,
+        "startLine": 17
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 365,
+        "endColumn": 1,
+        "endLine": 19,
+        "start": 332,
+        "startColumn": 1,
+        "startLine": 18
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 422,
+        "endColumn": 1,
+        "endLine": 20,
+        "start": 365,
+        "startColumn": 1,
+        "startLine": 19
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 474,
+        "endColumn": 1,
+        "endLine": 21,
+        "start": 422,
+        "startColumn": 1,
+        "startLine": 20
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 525,
+        "endColumn": 1,
+        "endLine": 22,
+        "start": 474,
+        "startColumn": 1,
+        "startLine": 21
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 578,
+        "endColumn": 1,
+        "endLine": 23,
+        "start": 525,
+        "startColumn": 1,
+        "startLine": 22
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 615,
+        "endColumn": 1,
+        "endLine": 24,
+        "start": 578,
+        "startColumn": 1,
+        "startLine": 23
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 649,
+        "endColumn": 1,
+        "endLine": 25,
+        "start": 615,
+        "startColumn": 1,
+        "startLine": 24
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 688,
+        "endColumn": 1,
+        "endLine": 26,
+        "start": 649,
+        "startColumn": 1,
+        "startLine": 25
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 723,
+        "endColumn": 1,
+        "endLine": 27,
+        "start": 688,
+        "startColumn": 1,
+        "startLine": 26
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 780,
+        "endColumn": 1,
+        "endLine": 28,
+        "start": 723,
+        "startColumn": 1,
+        "startLine": 27
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 811,
+        "endColumn": 1,
+        "endLine": 29,
+        "start": 780,
+        "startColumn": 1,
+        "startLine": 28
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 849,
+        "endColumn": 1,
+        "endLine": 30,
+        "start": 811,
+        "startColumn": 1,
+        "startLine": 29
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 908,
+        "endColumn": 1,
+        "endLine": 31,
+        "start": 849,
+        "startColumn": 1,
+        "startLine": 30
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 962,
+        "endColumn": 1,
+        "endLine": 32,
+        "start": 908,
+        "startColumn": 1,
+        "startLine": 31
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 986,
+        "endColumn": 1,
+        "endLine": 33,
+        "start": 962,
+        "startColumn": 1,
+        "startLine": 32
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1011,
+        "endColumn": 1,
+        "endLine": 34,
+        "start": 986,
+        "startColumn": 1,
+        "startLine": 33
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1054,
+        "endColumn": 1,
+        "endLine": 35,
+        "start": 1011,
+        "startColumn": 1,
+        "startLine": 34
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1071,
+        "endColumn": 1,
+        "endLine": 36,
+        "start": 1054,
+        "startColumn": 1,
+        "startLine": 35
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1102,
+        "endColumn": 1,
+        "endLine": 37,
+        "start": 1071,
+        "startColumn": 1,
+        "startLine": 36
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1124,
+        "endColumn": 1,
+        "endLine": 38,
+        "start": 1102,
+        "startColumn": 1,
+        "startLine": 37
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1143,
+        "endColumn": 1,
+        "endLine": 39,
+        "start": 1124,
+        "startColumn": 1,
+        "startLine": 38
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1177,
+        "endColumn": 1,
+        "endLine": 40,
+        "start": 1143,
+        "startColumn": 1,
+        "startLine": 39
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1201,
+        "endColumn": 1,
+        "endLine": 41,
+        "start": 1177,
+        "startColumn": 1,
+        "startLine": 40
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1228,
+        "endColumn": 1,
+        "endLine": 42,
+        "start": 1201,
+        "startColumn": 1,
+        "startLine": 41
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1253,
+        "endColumn": 1,
+        "endLine": 43,
+        "start": 1228,
+        "startColumn": 1,
+        "startLine": 42
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1282,
+        "endColumn": 1,
+        "endLine": 44,
+        "start": 1253,
+        "startColumn": 1,
+        "startLine": 43
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1306,
+        "endColumn": 1,
+        "endLine": 45,
+        "start": 1282,
+        "startColumn": 1,
+        "startLine": 44
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1343,
+        "endColumn": 1,
+        "endLine": 46,
+        "start": 1306,
+        "startColumn": 1,
+        "startLine": 45
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1373,
+        "endColumn": 1,
+        "endLine": 47,
+        "start": 1343,
+        "startColumn": 1,
+        "startLine": 46
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1405,
+        "endColumn": 1,
+        "endLine": 48,
+        "start": 1373,
+        "startColumn": 1,
+        "startLine": 47
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1443,
+        "endColumn": 1,
+        "endLine": 49,
+        "start": 1405,
+        "startColumn": 1,
+        "startLine": 48
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1467,
+        "endColumn": 1,
+        "endLine": 50,
+        "start": 1443,
+        "startColumn": 1,
+        "startLine": 49
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1501,
+        "endColumn": 1,
+        "endLine": 51,
+        "start": 1467,
+        "startColumn": 1,
+        "startLine": 50
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1529,
+        "endColumn": 1,
+        "endLine": 52,
+        "start": 1501,
+        "startColumn": 1,
+        "startLine": 51
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1563,
+        "endColumn": 1,
+        "endLine": 53,
+        "start": 1529,
+        "startColumn": 1,
+        "startLine": 52
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1580,
+        "endColumn": 1,
+        "endLine": 54,
+        "start": 1563,
+        "startColumn": 1,
+        "startLine": 53
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1615,
+        "endColumn": 1,
+        "endLine": 55,
+        "start": 1580,
+        "startColumn": 1,
+        "startLine": 54
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1639,
+        "endColumn": 1,
+        "endLine": 56,
+        "start": 1615,
+        "startColumn": 1,
+        "startLine": 55
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1664,
+        "endColumn": 1,
+        "endLine": 57,
+        "start": 1639,
+        "startColumn": 1,
+        "startLine": 56
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1682,
+        "endColumn": 1,
+        "endLine": 58,
+        "start": 1664,
+        "startColumn": 1,
+        "startLine": 57
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1707,
+        "endColumn": 1,
+        "endLine": 59,
+        "start": 1682,
+        "startColumn": 1,
+        "startLine": 58
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1740,
+        "endColumn": 1,
+        "endLine": 60,
+        "start": 1707,
+        "startColumn": 1,
+        "startLine": 59
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1788,
+        "endColumn": 1,
+        "endLine": 61,
+        "start": 1740,
+        "startColumn": 1,
+        "startLine": 60
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1840,
+        "endColumn": 1,
+        "endLine": 62,
+        "start": 1788,
+        "startColumn": 1,
+        "startLine": 61
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1873,
+        "endColumn": 1,
+        "endLine": 63,
+        "start": 1840,
+        "startColumn": 1,
+        "startLine": 62
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1922,
+        "endColumn": 1,
+        "endLine": 64,
+        "start": 1873,
+        "startColumn": 1,
+        "startLine": 63
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1949,
+        "endColumn": 1,
+        "endLine": 65,
+        "start": 1922,
+        "startColumn": 1,
+        "startLine": 64
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1971,
+        "endColumn": 1,
+        "endLine": 66,
+        "start": 1949,
+        "startColumn": 1,
+        "startLine": 65
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 1995,
+        "endColumn": 1,
+        "endLine": 67,
+        "start": 1971,
+        "startColumn": 1,
+        "startLine": 66
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 2027,
+        "endColumn": 1,
+        "endLine": 68,
+        "start": 1995,
+        "startColumn": 1,
+        "startLine": 67
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 2049,
+        "endColumn": 1,
+        "endLine": 69,
+        "start": 2027,
+        "startColumn": 1,
+        "startLine": 68
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 2093,
+        "endColumn": 1,
+        "endLine": 70,
+        "start": 2049,
+        "startColumn": 1,
+        "startLine": 69
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 2127,
+        "endColumn": 1,
+        "endLine": 71,
+        "start": 2093,
+        "startColumn": 1,
+        "startLine": 70
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 2170,
+        "endColumn": 1,
+        "endLine": 72,
+        "start": 2127,
+        "startColumn": 1,
+        "startLine": 71
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 2199,
+        "endColumn": 1,
+        "endLine": 73,
+        "start": 2170,
+        "startColumn": 1,
+        "startLine": 72
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 2245,
+        "endColumn": 1,
+        "endLine": 74,
+        "start": 2199,
+        "startColumn": 1,
+        "startLine": 73
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 2274,
+        "endColumn": 1,
+        "endLine": 75,
+        "start": 2245,
+        "startColumn": 1,
+        "startLine": 74
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 2304,
+        "endColumn": 1,
+        "endLine": 76,
+        "start": 2274,
+        "startColumn": 1,
+        "startLine": 75
+      }
+    }
+  ]
+}

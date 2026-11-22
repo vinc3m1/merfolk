@@ -52,9 +52,10 @@ SOFTWARE.
   - quadrant charts: the grammar of `diagrams/quadrant-chart/parser/quadrant.jison` and the rules of `quadrantDb.ts` and `utils.ts` (through Pele's port, above), in `QuadrantLexer` and `QuadrantParser`; the geometry of `quadrantBuilder.ts` and the drawing of `quadrantRenderer.ts`, in `QuadrantScene`, in each language;
   - XY charts: the lexer rules and grammar of `diagrams/xychart/parser/xychart.jison` (as jison compiles them) and the rules of `xychartDb.ts`, in `XyChartLexer` and `XyChartParser`; the chart builder (`chartBuilder/orchestrator.ts`, `components/chartTitle.ts`, `legend.ts`, `axis/baseAxis.ts`, `bandAxis.ts`, `linearAxis.ts`, `plot/barPlot.ts`, `linePlot.ts`) and the bar values of `xychartRenderer.ts`, in `XyChartScene`, in each language;
   - radar charts: the Langium grammar of `packages/parser/src/language/radar/radar.langium` with `common/common.langium` (in the token order of Mermaid's generated lexer) and the rules of `diagrams/radar/db.ts`, in `RadarParser`; the geometry of `diagrams/radar/renderer.ts` and the colours of `styles.ts`, in `RadarScene`, in each language;
+  - Sankey diagrams: the lexer and grammar of `diagrams/sankey/parser/sankey.jison` (as jison compiles them), `prepareTextForParsing` of `sankeyUtils.ts` and the rules of `sankeyDB.ts`, ported to `SankeyParser` in each language; the drawing of `sankeyRenderer.ts` (how it runs d3-sankey, node colours, label sides and text, link colour modes) and the styles of `styles.js`, ported to `SankeyScene` in each language;
   - the theme derivation: `theme-redux-color.js` and `theme-redux-dark-color.js`, ported to `ThemeDerivation.kt` and `ThemeDerivation.swift`, and the neo look's colours and sizes (`Theme.kt`, `Theme.swift`);
   - the source configuration: `preprocess.ts`, `detectInit`, `removeDirectives`, `sanitizeDirective` and `markdownToHTML`'s token mapping, ported to `MermaidSource`, `FlowConfig` and `MarkdownLabel` in each language, and the names of Mermaid's config keys (`configKeys`), in `conformance/tables/mermaid-config-keys.txt` and `MermaidTables.kt` / `MermaidTables.swift`;
-  - conformance sources: `conformance/fixtures/mermaid-flowchart/`, `mermaid-sequence/`, `mermaid-state/`, `mermaid-class/`, `mermaid-er/`, `mermaid-pie/`, `mermaid-gantt/`, `mermaid-mindmap/`, `mermaid-timeline/`, `mermaid-gitgraph/`, `mermaid-journey/`, `mermaid-quadrant/`, `mermaid-xychart/` and `mermaid-radar/`, and the fixtures whose `provenance` names a Mermaid test, taken from Mermaid's tests, docs and demo pages, with Mermaid's recorded output (`mermaid-db.json`, `theme.json`).
+  - conformance sources: `conformance/fixtures/mermaid-flowchart/`, `mermaid-sequence/`, `mermaid-state/`, `mermaid-class/`, `mermaid-er/`, `mermaid-pie/`, `mermaid-gantt/`, `mermaid-mindmap/`, `mermaid-timeline/`, `mermaid-gitgraph/`, `mermaid-journey/`, `mermaid-quadrant/`, `mermaid-xychart/`, `mermaid-radar/` and `mermaid-sankey/`, and the fixtures whose `provenance` names a Mermaid test, taken from Mermaid's tests, docs and demo pages, with Mermaid's recorded output (`mermaid-db.json`, `theme.json`).
 - License: MIT
 
 ```
@@ -251,6 +252,42 @@ INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
 OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
+```
+
+## d3-sankey
+
+- Source: https://github.com/d3/d3-sankey (0.12.3, the version Mermaid 12.2.0 uses), `src/sankey.js`, `src/align.js` and `src/sankeyLinkHorizontal.js`; the license text below is the `LICENSE` file of the `d3-sankey@0.12.3` npm package
+- Used for: the Sankey layout (node values, depths and heights, columns by alignment, the initial breadths and the six relaxation passes with their collision resolution, link breadths) and the horizontal link curve, ported to `SankeyLayout.kt` and `SankeyLayout.swift` and used in `SankeyScene` in each language; d3's `schemeTableau10` colours (d3-scale-chromatic, ISC, as d3 above) are the Sankey node colours in `SankeyScene`.
+- License: BSD-3-Clause
+
+```
+Copyright 2015, Mike Bostock
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the author nor the names of contributors may be used to
+  endorse or promote products derived from this software without specific prior
+  written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
 ## V8

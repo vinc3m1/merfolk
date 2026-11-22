@@ -30,6 +30,8 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-11-22T09:34-08:00 (git graphs: an `MF2008` for a `mainBranchName` or `mainBranchOrder` value says the value is ignored, not the key; a numeric `mainBranchOrder` string, a boolean and an infinite number are now used; no new codes; both languages)
 - **Revised**: 2026-11-22T09:40-08:00 (user journeys and quadrant charts: their sections below, ranges `MFx620` to `MFx639` (journey) and `MFx600` to `MFx619` (quadrant; `MFx5xx` and `MFx6xx` on the branch); new `MF1601` for a point style Mermaid's quadrant database throws on; Kotlin first, then Swift)
 - **Revised**: 2026-11-22T13:40-08:00 (XY charts and radar charts: their sections below, ranges `MFx640` to `MFx659` (XY chart, no codes of its own) and `MFx660` to `MFx679` (radar chart); new `MF1661` and `MF1662` for what Mermaid's radar database throws on; Kotlin first, then Swift)
+- **Revised**: 2026-11-22T13:05-08:00 (Sankey diagrams: their section below, the range `MFx680` to `MFx699` (`MFx740` to `MFx759` on the branch), new `MF2681` (written `MF2741` on the branch) for a link that would close a loop; Kotlin first, then Swift)
+- **Revised**: 2026-11-22T14:16-08:00 (Sankey review: `linkColor` and `nodeColors` text that is not a colour is kept and drawn as SVG draws it, CSS names khroma lacks are colours; the layout's sorts are charged to the work budget)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Diagnostics.swift`, with the same constants in lower camel case (`NOT_A_FLOWCHART` is `.notAFlowchart`).
 
 ## Severity by mode
@@ -110,6 +112,7 @@ The codes above are shared by every family: a sequence, state, class or ER parse
 | user journey | `MF1620` to `MF1639` | `MF2620` to `MF2639` | `MF3620` to `MF3639` | `MF4620` to `MF4639` |
 | XY chart | `MF1640` to `MF1659` | `MF2640` to `MF2659` | `MF3640` to `MF3659` | `MF4640` to `MF4659` |
 | radar chart | `MF1660` to `MF1679` | `MF2660` to `MF2679` | `MF3660` to `MF3679` | `MF4660` to `MF4679` |
+| Sankey diagram | `MF1680` to `MF1699` | `MF2680` to `MF2699` | `MF3680` to `MF3699` | `MF4680` to `MF4699` |
 
 The severities by mode follow the shared rows: a family's `MF1xxx` and `MF2001`-like codes are strict-mode errors and lenient warnings, and so on; a family code with other rules says so in its row.
 
@@ -259,3 +262,20 @@ The radar parser (`RadarParser.kt`, `RadarParser.swift`, on Mermaid 12.2.0's Lan
 |---|---|---|---|
 | `MF1661` | `RadarParser.MISSING_ENTRY` | A curve written with axis names lacks an entry for an axis: Mermaid's database throws `Missing entry for axis <label>`. Lenient mode leaves the curve out. | the curve |
 | `MF1662` | `RadarParser.NO_AXES` | A curve written with axis names when there are no axes at all: Mermaid's database throws `Axes must be populated before curves for reference entries`. Lenient mode leaves the curve out. | the curve |
+### Sankey diagrams
+
+The Sankey parser (`SankeyParser.kt`, `SankeyParser.swift`, on Mermaid 12.2.0's `sankey.jison`, `sankeyUtils.ts` and `sankeyDB.ts`) reports the shared codes for syntax, with messages of its own. Strict mode accepts and rejects what Mermaid does (agreement on all 35 `mermaid-sankey` fixtures and on generated sources); lenient mode skips a bad record through its line break and goes on. Mermaid's `parse` accepts links that run in a loop, which its renderer (d3-sankey) then cannot lay out: strict mode accepts them too, and the scene reports `MF2681`.
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF2681` | `SankeyScene.CIRCULAR_LINK` | From `Merfolk.scene`, a warning with the scene: a link that would close a loop (to its own source, or to a node that already reaches its source through the links before it). d3-sankey throws `circular link` on such a diagram, so Mermaid draws its error picture; merfolk leaves the link out, as it is met in record order, and draws the rest. Message: `The link from '<source>' to '<target>' closes a loop, which Mermaid's layout (d3-sankey) cannot draw; merfolk leaves it out` (`… from '<source>' to itself …` for a self-link). | the record |
+
+| Code | When, in a Sankey diagram |
+|---|---|
+| `MF1003` | A token the grammar does not allow there: `Expected a line break and a link such as 'A,B,10' after 'sankey', found the end of the input` (a header alone: Mermaid's grammar needs a record), `Expected a line break after 'sankey-beta', found …`, `Expected a source node, found ','` (an empty field, a blank row of spaces between records reads as a field with no comma after it), `Expected ',' and the target after the source, found a line break`, `Expected ',' and the value after the target, …`, `Expected a line break after the value, found ','` (a fourth field), `A quoted field needs text between its quotes` (`""`). |
+| `MF1004` | A character no rule of Mermaid's sankey lexer reads, where Jison's empty text token fails the parse: `Unrecognized text a tab: a Sankey field holds printable ASCII only` (any character outside printable ASCII, in a field or between quotes: `é`, a tab, a no-break space), and an entity code Mermaid encodes into such characters: `Unrecognized text '#amp;': Mermaid encodes an entity code as characters a Sankey field cannot hold`. |
+| `MF1005` | `A quoted field is not closed with '"'`. |
+| `MF2008` | A `sankey:` setting merfolk does not draw with: `useMaxWidth` (the views fit the diagram to their width), any other key, or a value of the wrong kind or out of range: `width` or `height` outside 1 to 10,000, `nodeWidth` or `nodePadding` outside 0 to 1,000, a `nodeAlignment` other than `justify`, `left`, `right` or `center` (Mermaid's renderer then fails), a `labelStyle` other than `legacy` or `outlined` (Mermaid draws it as legacy, and so does merfolk), a `linkColor` or `nodeColors` entry that is not text, `showValues` that is not true or false, a `prefix` or `suffix` that is not text. The setting keeps its default. A `linkColor` text that is not `gradient`, `source`, `target` or a colour (`…, so the links have no stroke, as in Mermaid`) and a `nodeColors` text that is not a colour (`…, so the node is drawn in the text colour, as in Mermaid`) are `MF2008` too but kept, as Mermaid keeps them, and drawn as SVG draws an invalid paint. A colour is what khroma's parser or the CSS colour names it lacks read (`steelblue`, `tomato`, `cyan` are colours). |
+| `MF3004` | The relaxation's sorts are charged too (the length of each list sorted, plus one), so a diagram with high-degree nodes under raised limits stops at `Control.workBudget`. |
+| `MF3002` | Nodes past `maxNodes` (`More than <limit> nodes`). |
+| `MF3003` | Links past `maxEdges` (`More than <limit> links`). |

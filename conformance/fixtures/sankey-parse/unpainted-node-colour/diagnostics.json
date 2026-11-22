@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'sankey.nodeColors.A' is ignored: it is not a colour, so the node is drawn in the text colour, as in Mermaid",
+      "range": {
+        "end": 45,
+        "endColumn": 8,
+        "endLine": 5,
+        "start": 44,
+        "startColumn": 7,
+        "startLine": 5
+      },
+      "severity": "info"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'sankey.nodeColors.A' is ignored: it is not a colour, so the node is drawn in the text colour, as in Mermaid",
+      "range": {
+        "end": 45,
+        "endColumn": 8,
+        "endLine": 5,
+        "start": 44,
+        "startColumn": 7,
+        "startLine": 5
+      },
+      "severity": "info"
+    }
+  ]
+}

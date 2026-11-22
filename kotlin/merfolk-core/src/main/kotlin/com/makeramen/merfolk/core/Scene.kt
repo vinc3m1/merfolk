@@ -3,9 +3,33 @@ package com.makeramen.merfolk.core
 // The scene: an immutable draw list plus the element table. Internal tier (ElementId strings are
 // stable). Port changes line by line to Scene.swift.
 
-/** A stroke. An empty [dash] is solid; otherwise dash and gap lengths, repeating from the path start. */
+/**
+ * A stroke. An empty [dash] is solid; otherwise dash and gap lengths, repeating from the path start.
+ * With a [gradient] the line is painted with it instead of [color], which stays the colour a renderer
+ * without gradients draws (a Sankey diagram's links).
+ */
 @MerfolkInternal
-public class Stroke(public val color: ColorRef, public val width: Double, public val dash: List<Double>)
+public class Stroke(
+    public val color: ColorRef,
+    public val width: Double,
+    public val dash: List<Double>,
+    public val gradient: StrokeGradient? = null,
+)
+
+/**
+ * A linear gradient across a stroke, in diagram points: [from] at ([x1], [y1]) to [to] at ([x2], [y2]),
+ * each held past its end, as SVG's `linearGradient` with `gradientUnits="userSpaceOnUse"` and stops at
+ * 0% and 100% paints it.
+ */
+@MerfolkInternal
+public class StrokeGradient(
+    public val x1: Double,
+    public val y1: Double,
+    public val x2: Double,
+    public val y2: Double,
+    public val from: ColorRef,
+    public val to: ColorRef,
+)
 
 /** One path command. Coordinates are diagram points. */
 @MerfolkInternal

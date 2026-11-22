@@ -1,0 +1,8 @@
+{
+  "description": "linkColor: source from a node whose nodeColors text is not a colour: SVG strokes those links with nothing, the others with their source's colour.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "scene"
+  ]
+}

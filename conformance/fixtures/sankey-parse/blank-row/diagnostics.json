@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected ',' and the target after the source, found a line break",
+      "range": {
+        "end": 17,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 16,
+        "startColumn": 4,
+        "startLine": 3
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected ',' and the target after the source, found a line break",
+      "range": {
+        "end": 17,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 16,
+        "startColumn": 4,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

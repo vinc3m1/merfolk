@@ -224,8 +224,9 @@ internal object PipelineCheck {
             if (d.code == DiagnosticCode.INTERNAL_ERROR) fail("scene: internal error: ${d.message}", source)
         }
         val scene = result.scene
-        // A scene comes with no diagnostics, but a Gantt chart Mermaid cannot schedule (MF2521, a warning).
-        if (scene != null && result.diagnostics.any { it.code.code != "MF2521" || it.severity != Severity.WARNING }) {
+        // A scene comes with no diagnostics, but a Gantt chart Mermaid cannot schedule (MF2521, a warning)
+        // and a Sankey link left out because it closes a loop (MF2681, a warning).
+        if (scene != null && result.diagnostics.any { (it.code.code != "MF2521" && it.code.code != "MF2681") || it.severity != Severity.WARNING }) {
             fail("scene: diagnostics ${result.diagnostics} with a scene", source)
         }
         if (scene != null) for (d in result.diagnostics) checkRange(source, d.range, "scene: diagnostic ${d.code}")
@@ -396,6 +397,15 @@ internal object PipelineCheck {
                 color(stroke.color)
                 num(stroke.width, "stroke width")
                 for (d in stroke.dash) num(d, "dash")
+                val g = stroke.gradient
+                if (g != null) {
+                    color(g.from)
+                    color(g.to)
+                    num(g.x1, "gradient x1")
+                    num(g.y1, "gradient y1")
+                    num(g.x2, "gradient x2")
+                    num(g.y2, "gradient y2")
+                }
             }
         }
 

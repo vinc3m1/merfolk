@@ -1,0 +1,103 @@
+{
+  "config": {
+    "height": 400,
+    "labelStyle": "legacy",
+    "linkColor": "gradient",
+    "nodeAlignment": "justify",
+    "nodePadding": 12,
+    "nodeWidth": 10,
+    "prefix": "",
+    "showValues": true,
+    "suffix": "",
+    "useMaxWidth": true,
+    "width": 600
+  },
+  "diagramType": "sankey",
+  "drawn": {
+    "labels": [
+      {
+        "anchor": "start",
+        "dy": "0em",
+        "text": "Line one\nline two\n10",
+        "x": "16",
+        "y": "199.99999999999997"
+      },
+      {
+        "anchor": "start",
+        "dy": "0em",
+        "text": "B\n10",
+        "x": "311",
+        "y": "199.99999999999997"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "x\ny\n4",
+        "x": "584",
+        "y": "80.00051973459578"
+      }
+    ],
+    "links": [
+      {
+        "d": "M10,199.99999999999994C152.5,199.99999999999994,152.5,199.99999999999994,295,199.99999999999994",
+        "stroke": "gradient:#4e79a7>#f28e2c",
+        "strokeWidth": "400",
+        "x1": "10",
+        "x2": "295"
+      },
+      {
+        "d": "M305,79.99999999999996C447.5,79.99999999999996,447.5,80.00051973459578,590,80.00051973459578",
+        "stroke": "gradient:#f28e2c>#e15759",
+        "strokeWidth": "160",
+        "x1": "305",
+        "x2": "590"
+      }
+    ],
+    "nodes": [
+      {
+        "fill": "#4e79a7",
+        "height": "400.00000000000006",
+        "width": "10",
+        "x": "0",
+        "y": "-4.4748926786297716e-14"
+      },
+      {
+        "fill": "#f28e2c",
+        "height": "400.00000000000006",
+        "width": "10",
+        "x": "295",
+        "y": "-4.419052389248307e-14"
+      },
+      {
+        "fill": "#e15759",
+        "height": "160.00000000000003",
+        "width": "10",
+        "x": "590",
+        "y": "0.0005197345957806774"
+      }
+    ]
+  },
+  "links": [
+    {
+      "source": "Line one\nline two",
+      "target": "B",
+      "value": "10"
+    },
+    {
+      "source": "B",
+      "target": "x\ny",
+      "value": "4"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "Line one\nline two"
+    },
+    {
+      "id": "B"
+    },
+    {
+      "id": "x\ny"
+    }
+  ]
+}

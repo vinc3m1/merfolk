@@ -11,6 +11,7 @@ import com.makeramen.merfolk.core.MindmapModel
 import com.makeramen.merfolk.core.PieModel
 import com.makeramen.merfolk.core.QuadrantModel
 import com.makeramen.merfolk.core.RadarModel
+import com.makeramen.merfolk.core.SankeyModel
 import com.makeramen.merfolk.core.SequenceModel
 import com.makeramen.merfolk.core.StateModel
 import com.makeramen.merfolk.core.TimelineModel
@@ -25,6 +26,7 @@ import com.makeramen.merfolk.core.XyChartModel
 /** One family's conformance hooks. */
 internal interface FamilyConformance {
     /** The family's `model` object in `model.json` (its `type` first: `sequence`, `state`, `class`, `er`, `pie`, `gantt`, `mindmap`, `timeline`, `gitGraph`, `journey`, `quadrant`, `xychart`, `radar`). */
+    /** The family's `model` object in `model.json` (its `type` first: `sequence`, `state`, `class`, `er`, `pie`, `gantt`, `mindmap`, `timeline`, `gitGraph`, `journey`, `quadrant`, `sankey`). */
     fun modelJson(model: DiagramModel): JsonValue
 
     /** The model's element ids in `stream.json`, in the scene's element-table order. */
@@ -54,6 +56,7 @@ internal interface FamilyConformance {
             is QuadrantModel -> QuadrantConformance
             is XyChartModel -> XyChartConformance
             is RadarModel -> RadarConformance
+            is SankeyModel -> SankeyConformance
         }
     }
 }

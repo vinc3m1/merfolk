@@ -89,7 +89,8 @@ internal object RadarScene {
     private const val H_RIGHT = 2
     private const val V_TOP = 0
     private const val V_MIDDLE = 1
-    private const val V_BOTTOM = 2
+    /** `dominant-baseline: auto`: the first line's baseline at y. */
+    private const val V_BASELINE = 2
 
     /** The settings and theme values a source sets, over Mermaid's defaults. */
     private class Style(model: RadarModel) {
@@ -240,7 +241,11 @@ internal object RadarScene {
             return when (v) {
                 V_TOP -> y
                 V_MIDDLE -> y - hh / 2.0
-                else -> y - hh
+                else -> {
+                    // `dominant-baseline: auto`: the first line's baseline at y, its descenders below.
+                    val lines = m?.lines
+                    if (lines.isNullOrEmpty()) y - hh else y - lines[0].baseline
+                }
             }
         }
     }
@@ -349,7 +354,7 @@ internal object RadarScene {
             axisEnds.add(Point(x2, y2))
             extent.add(x2, y2)
             val h = if (cosA[k] > 0.01) H_LEFT else if (cosA[k] < -0.01) H_RIGHT else H_CENTER
-            val v = if (sinA[k] > 0.01) V_TOP else if (sinA[k] < -0.01) V_BOTTOM else V_MIDDLE
+            val v = if (sinA[k] > 0.01) V_TOP else if (sinA[k] < -0.01) V_BASELINE else V_MIDDLE
             val label = Label(
                 model.axes[k].label, style.axisLabelSize, radius * style.axisLabel * cosA[k] + LABEL_PAD * cosA[k],
                 radius * style.axisLabel * sinA[k] + LABEL_PAD * sinA[k], h, v,

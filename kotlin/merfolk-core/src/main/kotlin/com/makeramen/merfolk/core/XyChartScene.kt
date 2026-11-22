@@ -59,7 +59,8 @@ internal object XyChartScene {
     private const val H_RIGHT = 2
     private const val V_TOP = 0
     private const val V_MIDDLE = 1
-    private const val V_BOTTOM = 2
+    /** `dominant-baseline: auto`: the first line's baseline at y. */
+    private const val V_BASELINE = 2
 
     private const val BAR_WIDTH_TO_TICK_WIDTH_RATIO = 0.7
     private const val MAX_OUTER_PADDING_PERCENT_FOR_WRT_LABEL = 0.2
@@ -914,12 +915,15 @@ internal object XyChartScene {
                 H_CENTER -> it.x - m.width / 2.0
                 else -> it.x - m.width
             }
-            val ty = if (it.v == V_TOP) it.y else if (it.v == V_BOTTOM) it.y - m.height else it.y - m.height / 2.0
+            val ty = if (it.v == V_TOP) it.y else if (it.v == V_BASELINE) it.y - firstBaseline(m) else it.y - m.height / 2.0
             val op = SceneText.placed(texts.request(it.text, it.size), m, lx, ty, m.width, TextAlign.CENTER, it.color)
             out.add(if (it.rotation == 0.0) op else DrawOp.Text(op.text, op.size, op.weight, op.color, op.box, op.lines, op.spans, op.direction, TextRotation(it.rotation, it.x, it.y)))
         }
         items.clear()
     }
+
+    /** Where [m]'s first line's baseline is below its top; its height when it has no lines. */
+    private fun firstBaseline(m: TextMeasurement): Double = if (m.lines.isEmpty()) m.height else m.lines[0].baseline
 
     /**
      * The renderer's bar values (`showDataLabel`) for one bar series: each drawn bar's value (the first
@@ -956,8 +960,8 @@ internal object XyChartScene {
                         TextItem(label, uniform, b.x + b.width - 10.0, b.y + b.height / 2.0, H_RIGHT, V_MIDDLE, color, 0.0)
                     }
                 } else if (cfg.showDataLabelOutsideBar) {
-                    // `dominant-baseline: auto`: the text stands on y.
-                    TextItem(label, uniform, b.x + b.width / 2.0, b.y - 10.0, H_CENTER, V_BOTTOM, color, 0.0)
+                    // `dominant-baseline: auto`: the text stands on y, its descenders below.
+                    TextItem(label, uniform, b.x + b.width / 2.0, b.y - 10.0, H_CENTER, V_BASELINE, color, 0.0)
                 } else {
                     TextItem(label, uniform, b.x + b.width / 2.0, b.y + 10.0, H_CENTER, V_TOP, color, 0.0)
                 },

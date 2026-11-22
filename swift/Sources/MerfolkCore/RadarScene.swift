@@ -87,7 +87,8 @@ enum RadarScene {
     private static let hRight = 2
     private static let vTop = 0
     private static let vMiddle = 1
-    private static let vBottom = 2
+    /// `dominant-baseline: auto`: the first line's baseline at y.
+    private static let vBaseline = 2
 
     /// The settings and theme values a source sets, over Mermaid's defaults.
     private struct Style {
@@ -239,7 +240,8 @@ enum RadarScene {
 
         func top() -> Double {
             let hh = m.height
-            return v == RadarScene.vTop ? y : v == RadarScene.vMiddle ? y - hh / 2.0 : y - hh
+            // `dominant-baseline: auto`: the first line's baseline at y, its descenders below.
+            return v == RadarScene.vTop ? y : v == RadarScene.vMiddle ? y - hh / 2.0 : y - (m.lines.first?.baseline ?? hh)
         }
     }
 
@@ -342,7 +344,7 @@ enum RadarScene {
             axisEnds.append(Point(x2, y2))
             extent.add(x2, y2)
             let h = cosA[k] > 0.01 ? hLeft : cosA[k] < -0.01 ? hRight : hCenter
-            let v = sinA[k] > 0.01 ? vTop : sinA[k] < -0.01 ? vBottom : vMiddle
+            let v = sinA[k] > 0.01 ? vTop : sinA[k] < -0.01 ? vBaseline : vMiddle
             let label = Label(
                 req: requests[k], m: measured[k], x: radius * style.axisLabel * cosA[k] + labelPad * cosA[k],
                 y: radius * style.axisLabel * sinA[k] + labelPad * sinA[k], h: h, v: v

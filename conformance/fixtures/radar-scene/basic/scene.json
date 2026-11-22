@@ -11,14 +11,14 @@
         "height": 15.000,
         "width": 28.800,
         "x": 335.600,
-        "y": 16.000
+        "y": 21.400
       },
       "hitShape": {
         "box": {
           "height": 15.000,
           "width": 28.800,
           "x": 335.600,
-          "y": 16.000
+          "y": 21.400
         },
         "cornerRadius": 0.000,
         "type": "roundedRect"
@@ -43,14 +43,14 @@
         "height": 15.000,
         "width": 50.400,
         "x": 626.262,
-        "y": 175.500
+        "y": 180.900
       },
       "hitShape": {
         "box": {
           "height": 15.000,
           "width": 50.400,
           "x": 626.262,
-          "y": 175.500
+          "y": 180.900
         },
         "cornerRadius": 0.000,
         "type": "roundedRect"
@@ -171,14 +171,14 @@
         "height": 15.000,
         "width": 21.600,
         "x": 52.138,
-        "y": 175.500
+        "y": 180.900
       },
       "hitShape": {
         "box": {
           "height": 15.000,
           "width": 21.600,
           "x": 52.138,
-          "y": 175.500
+          "y": 180.900
         },
         "cornerRadius": 0.000,
         "type": "roundedRect"
@@ -428,14 +428,14 @@
             "height": 15.000,
             "width": 28.800,
             "x": 335.600,
-            "y": 16.000
+            "y": 21.400
           },
           "color": {
             "token": "textColor"
           },
           "lines": [
             {
-              "baseline": 25.600,
+              "baseline": 31.000,
               "end": 4,
               "start": 0,
               "width": 28.800,
@@ -481,14 +481,14 @@
             "height": 15.000,
             "width": 50.400,
             "x": 626.262,
-            "y": 175.500
+            "y": 180.900
           },
           "color": {
             "token": "textColor"
           },
           "lines": [
             {
-              "baseline": 185.100,
+              "baseline": 190.500,
               "end": 7,
               "start": 0,
               "width": 50.400,
@@ -693,14 +693,14 @@
             "height": 15.000,
             "width": 21.600,
             "x": 52.138,
-            "y": 175.500
+            "y": 180.900
           },
           "color": {
             "token": "textColor"
           },
           "lines": [
             {
-              "baseline": 185.100,
+              "baseline": 190.500,
               "end": 3,
               "start": 0,
               "width": 21.600,

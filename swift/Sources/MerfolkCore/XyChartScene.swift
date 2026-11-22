@@ -53,7 +53,8 @@ enum XyChartScene {
     private static let hRight = 2
     private static let vTop = 0
     private static let vMiddle = 1
-    private static let vBottom = 2
+    /// `dominant-baseline: auto`: the first line's baseline at y.
+    private static let vBaseline = 2
 
     private static let barWidthToTickWidthRatio = 0.7
     private static let maxOuterPaddingPercentForWrtLabel = 0.2
@@ -972,7 +973,7 @@ enum XyChartScene {
         for it in items {
             let m = texts.get(it.text, it.size)
             let lx = it.h == hLeft ? it.x : it.h == hCenter ? it.x - m.width / 2.0 : it.x - m.width
-            let ty = it.v == vTop ? it.y : it.v == vBottom ? it.y - m.height : it.y - m.height / 2.0
+            let ty = it.v == vTop ? it.y : it.v == vBaseline ? it.y - firstBaseline(m) : it.y - m.height / 2.0
             let op = SceneText.placed(texts.request(it.text, it.size), m, left: lx, top: ty, width: m.width, align: .center, color: it.color)
             if it.rotation == 0.0 {
                 out.append(.text(op))
@@ -985,6 +986,9 @@ enum XyChartScene {
         }
         items.removeAll()
     }
+
+    /// Where `m`'s first line's baseline is below its top; its height when it has no lines.
+    private static func firstBaseline(_ m: TextMeasurement) -> Double { m.lines.first?.baseline ?? m.height }
 
     /// The renderer's bar values (`showDataLabel`) for one bar series: each drawn bar's value (the first
     /// series', as Mermaid reads it for every bar series) at one size for the series, the largest whole
@@ -1021,8 +1025,8 @@ enum XyChartScene {
                                           rotation: 0.0))
                 }
             } else if cfg.showDataLabelOutsideBar {
-                // `dominant-baseline: auto`: the text stands on y.
-                items.append(TextItem(text: label, size: uniform, x: b.x + b.width / 2.0, y: b.y - 10.0, h: hCenter, v: vBottom, color: color, rotation: 0.0))
+                // `dominant-baseline: auto`: the text stands on y, its descenders below.
+                items.append(TextItem(text: label, size: uniform, x: b.x + b.width / 2.0, y: b.y - 10.0, h: hCenter, v: vBaseline, color: color, rotation: 0.0))
             } else {
                 items.append(TextItem(text: label, size: uniform, x: b.x + b.width / 2.0, y: b.y + 10.0, h: hCenter, v: vTop, color: color, rotation: 0.0))
             }

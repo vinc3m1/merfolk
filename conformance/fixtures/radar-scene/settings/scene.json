@@ -7,14 +7,14 @@
         "height": 15.000,
         "width": 7.200,
         "x": 156.400,
-        "y": 1.000
+        "y": 6.400
       },
       "hitShape": {
         "box": {
           "height": 15.000,
           "width": 7.200,
           "x": 156.400,
-          "y": 1.000
+          "y": 6.400
         },
         "cornerRadius": 0.000,
         "type": "roundedRect"
@@ -39,14 +39,14 @@
         "height": 15.000,
         "width": 7.200,
         "x": 276.047,
-        "y": 68.000
+        "y": 73.400
       },
       "hitShape": {
         "box": {
           "height": 15.000,
           "width": 7.200,
           "x": 276.047,
-          "y": 68.000
+          "y": 73.400
         },
         "cornerRadius": 0.000,
         "type": "roundedRect"
@@ -167,14 +167,14 @@
         "height": 15.000,
         "width": 7.200,
         "x": 36.753,
-        "y": 68.000
+        "y": 73.400
       },
       "hitShape": {
         "box": {
           "height": 15.000,
           "width": 7.200,
           "x": 36.753,
-          "y": 68.000
+          "y": 73.400
         },
         "cornerRadius": 0.000,
         "type": "roundedRect"
@@ -363,14 +363,14 @@
             "height": 15.000,
             "width": 7.200,
             "x": 156.400,
-            "y": 1.000
+            "y": 6.400
           },
           "color": {
             "token": "textColor"
           },
           "lines": [
             {
-              "baseline": 10.600,
+              "baseline": 16.000,
               "end": 1,
               "start": 0,
               "width": 7.200,
@@ -416,14 +416,14 @@
             "height": 15.000,
             "width": 7.200,
             "x": 276.047,
-            "y": 68.000
+            "y": 73.400
           },
           "color": {
             "token": "textColor"
           },
           "lines": [
             {
-              "baseline": 77.600,
+              "baseline": 83.000,
               "end": 1,
               "start": 0,
               "width": 7.200,
@@ -628,14 +628,14 @@
             "height": 15.000,
             "width": 7.200,
             "x": 36.753,
-            "y": 68.000
+            "y": 73.400
           },
           "color": {
             "token": "textColor"
           },
           "lines": [
             {
-              "baseline": 77.600,
+              "baseline": 83.000,
               "end": 1,
               "start": 0,
               "width": 7.200,

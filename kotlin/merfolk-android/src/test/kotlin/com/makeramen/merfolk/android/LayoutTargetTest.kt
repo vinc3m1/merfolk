@@ -35,6 +35,21 @@ class LayoutTargetTest {
     }
 
     @Test
+    fun anUnboundedWidthRendersAsAuthoredAndNoWidthWaits() {
+        // MeasureSpec.UNSPECIFIED (a horizontal scroll view, wrap_content in a row): as authored.
+        val unbounded = availableWidth(true, 0, 2.625)
+        assertEquals(Double.POSITIVE_INFINITY, unbounded!!, 0.0)
+        val target = MermaidLayoutTarget.of(unbounded, MermaidAdaptation.Adaptive)
+        assertEquals(MermaidLayoutTarget.AsAuthored, target)
+        val d = ready(RenderPipeline.renderComplete(wide, measurer, style, target = target))
+        assertTrue(d.adaptations.isEmpty())
+        // A 0dp pass is no width at all, not the narrowest class.
+        assertNull(availableWidth(false, 0, 2.625))
+        assertNull(availableWidth(false, -8, 2.625))
+        assertEquals(358.0, availableWidth(false, 1074, 3.0)!!, 1e-9)
+    }
+
+    @Test
     fun theWideSampleRunsDownOnAPhoneAndIsReadable() {
         val adapted = ready(RenderPipeline.renderComplete(wide, measurer, style, target = phone))
         val authored = ready(RenderPipeline.renderComplete(wide, measurer, style))

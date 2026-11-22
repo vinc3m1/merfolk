@@ -339,7 +339,13 @@ public class MermaidView @JvmOverloads constructor(
         if (sizeChanged && !measuring) requestLayout()
         invalidate()
         accessibility.invalidateRoot()
-        onStateChange?.invoke(newState)
+        if (measuring) {
+            // Not from inside a measure pass: the host hears of it once the pass is over, if it is
+            // still the state then (a later one reports itself).
+            post { if (state === newState) onStateChange?.invoke(newState) }
+        } else {
+            onStateChange?.invoke(newState)
+        }
     }
 
     private fun replaceMeasurer(m: StaticLayoutTextMeasurer) {
@@ -391,13 +397,9 @@ public class MermaidView @JvmOverloads constructor(
         val vertical = paddingTop + paddingBottom
         val density = measurer.density
         // The width the layout is planned for. A new width class re-plans now, so a cached diagram
-        // for it is measured in this pass.
-        val available = if (widthMode == MeasureSpec.UNSPECIFIED) {
-            Double.POSITIVE_INFINITY
-        } else {
-            (widthSize - horizontal).coerceAtLeast(0) / density.toDouble()
-        }
-        if (!(available == availableWidthDp)) {
+        // for it is measured in this pass. No width (a 0dp weight pass) says nothing about it.
+        val available = availableWidth(widthMode == MeasureSpec.UNSPECIFIED, widthSize - horizontal, density.toDouble())
+        if (available != null && !(available == availableWidthDp)) {
             val before = target()
             availableWidthDp = available
             if (target() != before) {
@@ -1018,4 +1020,16 @@ public class MermaidView @JvmOverloads constructor(
         const val ZOOM_IN_LABEL = "Zoom in"
         const val ZOOM_OUT_LABEL = "Zoom out"
     }
+}
+
+/**
+ * The width in dp a view plans its layout for, from its measure spec: infinite when the parent lets
+ * it grow sideways ([unbounded], `MeasureSpec.UNSPECIFIED`: laid out as authored), else its content
+ * width; null when that is 0 or less (a `0dp` weight pass, or padding wider than the view), which
+ * says nothing about the width it will have. MerfolkUIKit's `planWidth` reads widths the same way.
+ */
+internal fun availableWidth(unbounded: Boolean, contentPx: Int, density: Double): Double? = when {
+    unbounded -> Double.POSITIVE_INFINITY
+    contentPx <= 0 -> null
+    else -> contentPx / density
 }

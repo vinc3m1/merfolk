@@ -18,11 +18,11 @@ package com.makeramen.merfolk.core
 // Text is drawn as SVG lays it out: the label `name\nvalue` reads as one line, `name value`.
 //
 // Adaptive, for a bounded width the chart does not fit at readable size (14-point labels): the
-// chart is drawn as wide as the width class, each label on the side towards the middle and wrapped
-// at the room between its column and the next (half of it where labels from both sides share it), the
-// gap between nodes as tall as the tallest label, and the chart taller to keep half of its height for
-// the flows (Adaptations.FIT_CHART). A room under 40 points or a word wider than its room keeps the
-// chart as authored.
+// drawing is as wide as the width class, every label right of its node and wrapped at the room before
+// the next column (the last column's labels past the chart, its extent narrowed so they have the same
+// room), the gap between nodes as tall as the tallest label, and the chart taller to keep half of its
+// height for the flows (Adaptations.FIT_CHART). A room under 40 points or a word wider than its room
+// keeps the chart as authored, for the view to pan.
 
 internal object SankeyScene {
     const val LABEL_SIZE = 14.0
@@ -30,9 +30,8 @@ internal object SankeyScene {
     private const val VALUE_PADDING = 15.0
     private const val BASELINE_SHIFT = 0.35
 
-    /** Fitted, the narrowest room a label may wrap in, and the gap between two labels sharing one. */
+    /** Fitted, the narrowest room a label may wrap in. */
     private const val MIN_ROOM = 40.0
-    private const val LABEL_SEPARATION = 6.0
     private const val LABEL_CLEARANCE = 4.0
 
     /** The outlined label's halo: Mermaid's 4-point `mainBkg` stroke behind the text, as a patch. */
@@ -209,9 +208,10 @@ internal object SankeyScene {
     /** A layout and, for each of its links, the model's link index. */
     private class Laid(val layout: SankeyLayout, val modelLink: IntArray)
 
-    /** Whether node [i]'s label goes right of it (`start`), else left (`end`). */
+    /** Whether node [i]'s label goes right of it (`start`), else left (`end`); fitted, always right. */
     private fun labelRight(model: SankeyModel, l: SankeyLayout, i: Int, width: Double, central: Int, fitted: Boolean): Boolean {
-        if (model.settings.labelStyle == SankeyLabelStyle.OUTLINED && !fitted) return l.layer[i] >= central
+        if (fitted) return true
+        if (model.settings.labelStyle == SankeyLabelStyle.OUTLINED) return l.layer[i] >= central
         return l.nx0[i] < width / 2.0
     }
 
@@ -520,10 +520,11 @@ internal object SankeyScene {
     private class Fit(val laid: Laid, val requests: ArrayList<TextRequest>, val measured: List<TextMeasurement>)
 
     /**
-     * The chart fitted to [width] points: labels on the side towards the middle, wrapped at the room
-     * beside their column, the node gap as tall as the tallest label and the chart tall enough for the
-     * gaps to take at most half of its most crowded column. Null when a room is under [MIN_ROOM] or a
-     * label does not fit its room.
+     * The chart fitted to [width] points: every label right of its node, wrapped at the room before the
+     * next column (the last column's before the canvas's edge, the chart's extent narrowed to leave it
+     * as much), the node gap as tall as the tallest label and the chart tall enough for the gaps to take
+     * at most half of its most crowded column. Null when the room is under [MIN_ROOM] or a label does
+     * not fit it.
      */
     private fun fit(
         model: SankeyModel,
@@ -535,31 +536,18 @@ internal object SankeyScene {
         measuredAgain: BooleanArray,
     ): Fit? {
         val s = model.settings
-        if (s.nodeWidth >= width) return null
         val n = model.nodes.size
-        // The columns' places depend only on the width: a first layout gives them.
+        // The number of columns depends only on the links: a first layout gives it.
         val first = layout(model, kept, width, s.height, padding).layout
         val columns = first.columns.size
-        val step = if (columns > 1) (width - s.nodeWidth) / (columns - 1).toDouble() else 0.0
-        val gap = if (columns > 1) step - s.nodeWidth else width - s.nodeWidth
-        // Which columns label to the right (left half), and so which gaps two columns' labels share.
-        val rightOf = BooleanArray(columns)
-        for (c in 0 until columns) rightOf[c] = c.toDouble() * step < width / 2.0
+        // Every label right of its column, the last column's past the chart, all rooms the same: the
+        // chart's extent leaves the last column's labels as much room as a gap leaves the others.
+        val step = (width + LABEL_GAP) / columns.toDouble()
+        val extent = if (columns > 1) width + LABEL_GAP - step + s.nodeWidth else s.nodeWidth
+        val room = if (columns > 1) step - s.nodeWidth - LABEL_GAP * 2.0 else width - s.nodeWidth - LABEL_GAP * 2.0
+        if (room < MIN_ROOM || extent > width) return null
         val requests = ArrayList<TextRequest>(n)
-        for (i in 0 until n) {
-            val c = first.layer[i]
-            val right = rightOf[c]
-            val shared = if (right) c + 1 < columns && !rightOf[c + 1] else c > 0 && rightOf[c - 1]
-            val room = if (columns == 1) {
-                gap - LABEL_GAP * 2.0
-            } else if (shared) {
-                (gap - LABEL_GAP * 2.0 - LABEL_SEPARATION) / 2.0
-            } else {
-                gap - LABEL_GAP * 2.0
-            }
-            if (room < MIN_ROOM) return null
-            requests.add(TextRequest(texts[i], LABEL_SIZE, room))
-        }
+        for (i in 0 until n) requests.add(TextRequest(texts[i], LABEL_SIZE, room))
         val measured = Planner.measureOnce(measurer, requests) ?: throw MeasurerFailed()
         measuredAgain[0] = true
         var tallest = 0.0
@@ -573,7 +561,7 @@ internal object SankeyScene {
         for (c in first.columns) if (c.size > crowded) crowded = c.size
         val needed = 2.0 * (crowded - 1).toDouble() * fittedPadding
         val height = if (needed > s.height) needed else s.height
-        return Fit(layout(model, kept, width, height, fittedPadding), requests, measured)
+        return Fit(layout(model, kept, extent, height, fittedPadding), requests, measured)
     }
 
     /**

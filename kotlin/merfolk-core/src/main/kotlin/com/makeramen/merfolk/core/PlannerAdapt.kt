@@ -496,8 +496,28 @@ internal object LabelWrap {
 
     class Lines(val count: Int, val width: Double, val overflowed: Boolean)
 
-    /** The lines [breaks] fill at [maxWidth]: how many, the widest, and whether one is wider. */
+    /**
+     * The widest word in [breaks]: the widest run from one break (or a paragraph start) to the
+     * next, without its trailing spaces.
+     */
+    fun widestWord(breaks: List<Break>): Double {
+        var widest = 0.0
+        var start = 0.0
+        for (b in breaks) {
+            val w = b.widthBefore - start
+            if (w > widest) widest = w
+            start = if (b.forced) 0.0 else b.widthBefore + b.trailingSpace
+        }
+        return widest
+    }
+
+    /**
+     * The lines [breaks] fill at [maxWidth]: how many, the widest, and whether one is wider. As a
+     * request that does not break words, they fill to the widest word when that is wider.
+     */
     fun lines(breaks: List<Break>, maxWidth: Double): Lines {
+        val longest = widestWord(breaks)
+        val fill = if (longest > maxWidth) longest else maxWidth
         var count = 0
         var widest = 0.0
         var overflowed = false
@@ -506,7 +526,7 @@ internal object LabelWrap {
         var endWidth = 0.0
         var nextStart = 0.0
         for (b in breaks) {
-            if (open && b.widthBefore - start > maxWidth) {
+            if (open && b.widthBefore - start > fill) {
                 val w = endWidth - start
                 count++
                 if (w > widest) widest = w

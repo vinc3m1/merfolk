@@ -233,6 +233,7 @@ internal object SceneJson {
                 l["baseline"] = Json.decimal(line.baseline)
                 l["width"] = Json.decimal(line.width)
                 if (line.rtl) l["rtl"] = JsonBool(true)
+                if (line.hyphen) l["hyphen"] = JsonBool(true)
                 JsonObject(l)
             },
         )

@@ -900,10 +900,15 @@ internal object Fixtures {
             is JsonBool -> value.value
             else -> throw JsonException("request.json: breaks must be a boolean")
         }
-        return TextRequest(text, size, maxWidth, weight, spans, direction, breaks)
+        val breakWords = when (val value = json.members["breakWords"]) {
+            null -> false
+            is JsonBool -> value.value
+            else -> throw JsonException("request.json: breakWords must be a boolean")
+        }
+        return TextRequest(text, size, maxWidth, weight, spans, direction, breaks, breakWords)
     }
 
-    private val REQUEST_KEYS = setOf("text", "size", "maxWidth", "weight", "spans", "direction", "breaks")
+    private val REQUEST_KEYS = setOf("text", "size", "maxWidth", "weight", "spans", "direction", "breaks", "breakWords")
     private val SPAN_KEYS = setOf("start", "end", "weight", "italic", "role")
 
     /** A list of spans, each `{"start", "end", "weight", "italic", "role"}`; the last three default to 400, false and "body". */
@@ -956,6 +961,7 @@ internal object Fixtures {
                 l["descent"] = Json.decimal(line.descent)
                 l["baseline"] = Json.decimal(line.baseline)
                 if (line.rtl) l["rtl"] = JsonBool(true)
+                if (line.hyphen) l["hyphen"] = JsonBool(true)
                 JsonObject(l)
             },
         )

@@ -776,7 +776,7 @@ public object SceneBuilder {
         val box = Box(centerX - measured.width / 2.0, centerY - measured.height / 2.0, measured.width, measured.height)
         val lines = ArrayList<TextLine>(measured.lines.size)
         for (line in measured.lines) {
-            lines.add(TextLine(line.start, line.end, box.x + (box.width - line.width) / 2.0, box.y + line.baseline, line.width, line.rtl))
+            lines.add(TextLine(line.start, line.end, box.x + (box.width - line.width) / 2.0, box.y + line.baseline, line.width, line.rtl, line.hyphen))
         }
         val spans = request?.spans ?: emptyList()
         val direction = request?.direction ?: TextDirection.AUTO

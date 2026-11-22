@@ -41,6 +41,8 @@ public class TextLine(
     public val width: Double,
     /** The line's paragraph runs right to left, as measured: draw it in that direction from [x]. */
     public val rtl: Boolean = false,
+    /** The line ends inside a word too wide for a line of its own: draw a hyphen after its text ([Line.hyphen]). */
+    public val hyphen: Boolean = false,
 )
 
 /** A draw operation. Fill before stroke; a null paint is not drawn. */

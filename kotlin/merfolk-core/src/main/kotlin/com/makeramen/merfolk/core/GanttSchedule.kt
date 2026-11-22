@@ -39,6 +39,7 @@ internal class GanttSchedule private constructor(private val model: GanttModel, 
     private val index = HashMap<String, Int>() // lookup only, never iterated
     private val template = MermaidLexing.jsTrim(model.dateFormat)
     private var work = 0L
+    private var walked = 0L
 
     /** Thrown by the scheduling, as getTasks throws. */
     private class Failure(val text: String, val typeError: Boolean) : RuntimeException(text)
@@ -70,7 +71,7 @@ internal class GanttSchedule private constructor(private val model: GanttModel, 
 
     private fun spend(units: Long) {
         work += units
-        if (work > WORK_LIMIT) throw Failure("The Gantt chart takes too much work to schedule", false)
+        if (work > WORK_LIMIT) throw Failure(TOO_MUCH_WORK, false)
     }
 
     /** Today at midnight, by the clock given: Mermaid's `new Date()` with `setHours(0, 0, 0, 0)`. */
@@ -234,8 +235,15 @@ internal class GanttSchedule private constructor(private val model: GanttModel, 
         val maxEnd = GanttDates.add(endTime, 10000.0, "d")
         var invalid = false
         var render = Double.NaN
+        var days = 0L
         while (cursor <= endTime) {
-            spend(DAY_STEP)
+            // Mermaid's walk is bounded only by the task's span and its 10,000 days past the end.
+            if (days >= TASK_WALK_DAYS || walked >= (if (tolerant) TOLERANT_WALK_DAYS else WALK_DAYS)) {
+                if (tolerant) break
+                throw Failure(TOO_MUCH_WORK, false)
+            }
+            days++
+            walked++
             if (!invalid) render = endTime
             invalid = if (tolerant) isInvalidDateTolerant(cursor) else isInvalidDate(model, template, cursor)
             if (invalid) {
@@ -261,10 +269,28 @@ internal class GanttSchedule private constructor(private val model: GanttModel, 
         /** JavaScript's `undefined` for a time: a task not scheduled (yet). Never a real time, which is finite or NaN. */
         const val UNSET = Double.NEGATIVE_INFINITY
 
-        /** A bound on the work of one schedule, in rough steps, so a hostile chart fails instead of hanging. */
+        /** A bound on the work of one schedule (parsing dates, passes), in rough steps, so a hostile chart fails instead of hanging. */
         private const val WORK_LIMIT = 400_000_000L
-        /** A day of the excluded-day walk: about 200,000 days in all, a few tenths of a second. */
-        private const val DAY_STEP = 2_000L
+
+        /**
+         * The excluded-day walk's bound for one task: 200,000 days, past Mermaid's own (the task's span
+         * and 10,000 days) only for a task of more than about 520 years, which Mermaid walks for seconds.
+         */
+        private const val TASK_WALK_DAYS = 200_000L
+
+        /**
+         * The walk's bound for the whole chart, five tasks at the bound (a few tenths of a second; Mermaid
+         * takes seconds): a backstop for many long tasks.
+         */
+        private const val WALK_DAYS = 1_000_000L
+
+        /**
+         * The bound when drawing a chart Mermaid cannot schedule (tolerant): the tasks after it are drawn
+         * without the days the walk would add.
+         */
+        private const val TOLERANT_WALK_DAYS = 200_000L
+
+        private const val TOO_MUCH_WORK = "The Gantt chart takes too much work to schedule"
 
         /**
          * `getTasks()` for [model] with the clock at [now] (wall-clock milliseconds). [tolerant] goes on

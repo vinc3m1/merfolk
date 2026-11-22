@@ -1,5 +1,5 @@
 {
-  "description": "With anything in excludes, Mermaid walks a task day by day: here 8,000,005 days, which takes Mermaid seconds. merfolk's schedule stops after about 200,000 days of walking and the scene says so (MF2501), drawing the tasks it can place, in a few tenths of a second.",
+  "description": "With anything in excludes, Mermaid walks a task day by day: here 8,000,005 days, which takes Mermaid seconds. merfolk's schedule stops after 200,000 days of walking one task and the scene says so (MF2501), drawing the tasks it can place, in a few tenths of a second.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
   "provenance": "hand-written for merfolk, from a Swift fuzzer finding",

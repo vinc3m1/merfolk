@@ -44,6 +44,7 @@ final class GanttSchedule {
     private let includes: [[UInt16]]
     private let excludes: [[UInt16]]
     private var work: Int64 = 0
+    private var walked: Int64 = 0
 
     /// Thrown by the scheduling, as getTasks throws.
     private struct Failure: Error {
@@ -94,7 +95,7 @@ final class GanttSchedule {
 
     private func spend(_ units: Int64) throws {
         work += units
-        if work > GanttSchedule.workLimit { throw Failure(text: "The Gantt chart takes too much work to schedule", typeError: false) }
+        if work > GanttSchedule.workLimit { throw Failure(text: GanttSchedule.tooMuchWork, typeError: false) }
     }
 
     /// Today at midnight, by the clock given: Mermaid's `new Date()` with `setHours(0, 0, 0, 0)`.
@@ -268,8 +269,15 @@ final class GanttSchedule {
         let maxEnd = GanttDates.add(endTime, 10000.0, "d")
         var invalid = false
         var render = Double.nan
+        var days: Int64 = 0
         while cursor <= endTime {
-            try spend(GanttSchedule.dayStep)
+            // Mermaid's walk is bounded only by the task's span and its 10,000 days past the end.
+            if days >= GanttSchedule.taskWalkDays || walked >= (tolerant ? GanttSchedule.tolerantWalkDays : GanttSchedule.walkDays) {
+                if tolerant { break }
+                throw Failure(text: GanttSchedule.tooMuchWork, typeError: false)
+            }
+            days += 1
+            walked += 1
             if !invalid { render = endTime }
             invalid = tolerant ? isInvalidDateTolerant(cursor) : try GanttSchedule.isInvalidDate(template, includes, excludes, model.weekend, cursor)
             if invalid {
@@ -292,10 +300,22 @@ final class GanttSchedule {
     /// JavaScript's `undefined` for a time: a task not scheduled (yet). Never a real time, which is finite or NaN.
     static let unset = -Double.infinity
 
-    /// A bound on the work of one schedule, in rough steps, so a hostile chart fails instead of hanging.
+    /// A bound on the work of one schedule (parsing dates, passes), in rough steps, so a hostile chart fails instead of hanging.
     private static let workLimit: Int64 = 400_000_000
-    /// A day of the excluded-day walk: about 200,000 days in all, a few tenths of a second.
-    private static let dayStep: Int64 = 2_000
+
+    /// The excluded-day walk's bound for one task: 200,000 days, past Mermaid's own (the task's span
+    /// and 10,000 days) only for a task of more than about 520 years, which Mermaid walks for seconds.
+    private static let taskWalkDays: Int64 = 200_000
+
+    /// The walk's bound for the whole chart, five tasks at the bound (a few tenths of a second; Mermaid
+    /// takes seconds): a backstop for many long tasks.
+    private static let walkDays: Int64 = 1_000_000
+
+    /// The bound when drawing a chart Mermaid cannot schedule (tolerant): the tasks after it are drawn
+    /// without the days the walk would add.
+    private static let tolerantWalkDays: Int64 = 200_000
+
+    private static let tooMuchWork = "The Gantt chart takes too much work to schedule"
 
     /// `getTasks()` for `model` with the clock at `now` (wall-clock milliseconds). `tolerant` goes on
     /// where Mermaid fails, for drawing: a first task with no start starts today, and a task Mermaid

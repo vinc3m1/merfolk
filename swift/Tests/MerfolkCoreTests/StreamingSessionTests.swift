@@ -224,10 +224,10 @@ struct StreamingSessionTests {
 
     @Test func anotherDiagramTypeFailsOnlyWhenFinal() throws {
         let session = StreamingSession()
-        let r = try render(session.update("gantt\n  title Plan\n", isFinal: false))
+        let r = try render(session.update("requirementDiagram\n", isFinal: false))
         #expect(r.model == nil)
         #expect(r.diagnostics.isEmpty && r.heldBack.isEmpty)
-        let final = try render(session.update("gantt\n  title Plan\n", isFinal: true))
+        let final = try render(session.update("requirementDiagram\n", isFinal: true))
         #expect(final.model == nil)
         #expect(final.diagnostics.map(\.code) == [.notAFlowchart])
     }

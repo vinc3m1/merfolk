@@ -246,7 +246,7 @@ struct MermaidUIViewTests {
         #expect(await waitUntil { isReady(view) })
         let good = try #require(view.diagram)
         view.setSource("flowchart TD\n  X1 --> X2\n%% \(UUID().uuidString)")
-        view.setSource("gantt\n  title Plan\n")
+        view.setSource("requirementDiagram\n")
         #expect(await waitUntil {
             if case .failed = view.state { return true }
             return false

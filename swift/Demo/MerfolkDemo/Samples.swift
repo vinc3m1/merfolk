@@ -406,7 +406,7 @@ enum Samples {
     static let ganttNow = Date(timeIntervalSince1970: 1_795_003_200)
 
     /// A source with an error, for the failed state.
-    static let broken = Sample(id: "broken", title: "Failed state: not a diagram merfolk draws", source: "gantt\n  title Plan\n  section Build\n  Lay out :a1, 2024-01-01, 3d")
+    static let broken = Sample(id: "broken", title: "Failed state: not a diagram merfolk draws", source: "requirementDiagram\n  requirement test_req {\n    id: 1\n    text: the test text.\n    risk: high\n    verifymethod: test\n  }")
 
     /// Class diagrams: classes with members and methods, generics, annotations, every relation marker,
     /// cardinalities, a namespace, a note and a lollipop interface. The Android demo's `classes`; not in

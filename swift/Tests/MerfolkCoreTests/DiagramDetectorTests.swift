@@ -65,15 +65,15 @@ struct DiagramDetectorTests {
     }
 
     @Test func unsupportedFamiliesAreNamed() throws {
-        let result = Merfolk().parse("gantt\n  title Plan\n", mode: .lenient)
+        let result = Merfolk().parse("requirementDiagram\n", mode: .lenient)
         #expect(result.model == nil)
         #expect(result.diagnostics.count == 1)
         let d = try #require(result.diagnostics.first)
         #expect(d.code == .notAFlowchart)
         #expect(d.severity == .error)
-        #expect(d.message == "Gantt charts are not supported yet (Mermaid diagram type 'gantt')")
+        #expect(d.message == "Requirement diagrams are not supported yet (Mermaid diagram type 'requirement')")
         #expect(d.range.start == 0)
-        #expect(d.range.end == 5)
+        #expect(d.range.end == 18)
         // No detector: the flowchart parser's message, as before families.
         #expect(Merfolk().parse("flow TD\nA").diagnostics.first?.message == "Expected a 'flowchart' or 'graph' header; found 'flow TD'")
     }

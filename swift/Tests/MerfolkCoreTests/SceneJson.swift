@@ -103,6 +103,11 @@ enum SceneJson {
                 "top": try Json.decimal(sticky.top), "bottom": try Json.decimal(sticky.bottom), "ops": .array(try sticky.ops.map { try op($0) }),
             ])
         }
+        if let column = scene.stickyColumn {
+            members["stickyColumn"] = .object([
+                "left": try Json.decimal(column.left), "right": try Json.decimal(column.right), "ops": .array(try column.ops.map { try op($0) }),
+            ])
+        }
         if scene.accessibilityTitle != nil || scene.accessibilityDescription != nil {
             members["accessibility"] = .object([
                 "title": scene.accessibilityTitle.map { .string($0) } ?? .null,

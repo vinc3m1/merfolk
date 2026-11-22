@@ -266,6 +266,25 @@ package struct StickyHeader: Hashable, Sendable {
     }
 }
 
+/// The part of a scene a view pins to the left of what it shows once the scene's own copy has scrolled
+/// out of sight sideways: the ops between `left` and `right` (diagram points), drawn again over a band
+/// of the `background` colour that spans the scene's height, moved right by how far the scene has
+/// scrolled past `left` (and up and down with it), at most until `right` reaches the scene's right
+/// edge. The ops are the column's: its labels as in `Scene.ops`, over its part of the row bands, so
+/// the band looks like the column it repeats. A Gantt chart's task names on a phone (layout strategy
+/// doc, section 4.4).
+package struct StickyColumn: Hashable, Sendable {
+    package let left: Double
+    package let right: Double
+    package let ops: [DrawOp]
+
+    package init(_ left: Double, _ right: Double, _ ops: [DrawOp]) {
+        self.left = left
+        self.right = right
+        self.ops = ops
+    }
+}
+
 package struct Scene: Hashable, Sendable {
     package let width: Double
     package let height: Double
@@ -289,13 +308,17 @@ package struct Scene: Hashable, Sendable {
     /// A band at the top that a view keeps in sight while the diagram scrolls up (a sequence diagram's
     /// participant row), or nil. Layout strategy doc, section 4.4.
     package let stickyHeader: StickyHeader?
+    /// A band at the left that a view keeps in sight while the diagram scrolls sideways (a Gantt chart's
+    /// task names on a phone), or nil. Drawn over `stickyHeader` where the two meet.
+    package let stickyColumn: StickyColumn?
 
     package init(
         _ width: Double, _ height: Double, _ light: Palette, _ dark: Palette, _ ops: [DrawOp], _ elements: [SceneElement],
         _ report: AdaptationReport, accessibilityTitle: String? = nil, accessibilityDescription: String? = nil,
-        sourceTheme: [ThemeOverride] = [], stickyHeader: StickyHeader? = nil
+        sourceTheme: [ThemeOverride] = [], stickyHeader: StickyHeader? = nil, stickyColumn: StickyColumn? = nil
     ) {
         self.stickyHeader = stickyHeader
+        self.stickyColumn = stickyColumn
         self.width = width
         self.height = height
         self.light = light

@@ -2,12 +2,6 @@
   "description": "Diagram title begins with a literal \"#\" character, verifying the hashtag in the title is rendered literally rather than treated as a comment.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/nightly-check/should-render-when-theres-a-hashtag-in-the-title.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

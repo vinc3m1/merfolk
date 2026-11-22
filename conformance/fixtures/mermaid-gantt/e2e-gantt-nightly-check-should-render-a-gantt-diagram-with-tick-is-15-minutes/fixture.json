@@ -2,12 +2,6 @@
   "description": "Sub-day scheduling with tickInterval set to 15minute and an %H:%M axis format, tasks measured in hours, verifying fine-grained minute-level tick spacing.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/nightly-check/should-render-a-gantt-diagram-with-tick-is-15-minutes.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

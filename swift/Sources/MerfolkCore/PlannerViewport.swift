@@ -138,4 +138,9 @@ package enum Adaptations {
     /// A sequence diagram drawn without the participants' bottom row (Mermaid's `mirrorActors`): the
     /// view keeps the top row in sight instead (``Scene/stickyHeader``).
     package static let hideFooter = "hideFooter"
+
+    /// A Gantt chart drawn for a phone: the task names in a column at the left that the view keeps in
+    /// sight while the timeline scrolls sideways (``Scene/stickyColumn``), the time axis at the top
+    /// (``Scene/stickyHeader``) and a section's name on a row of its own.
+    package static let pinnedColumn = "pinnedColumn"
 }

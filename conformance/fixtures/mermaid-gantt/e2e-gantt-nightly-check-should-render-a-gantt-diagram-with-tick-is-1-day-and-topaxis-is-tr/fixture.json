@@ -5,12 +5,6 @@
   "description": "Sets tickInterval to 1day with excludes weekends, and via frontmatter config.gantt.topAxis: true renders the date axis labels at the top instead of the default bottom position.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/nightly-check/should-render-a-gantt-diagram-with-tick-is-1-day-and-topaxis-is-true.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

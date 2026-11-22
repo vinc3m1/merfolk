@@ -2,9 +2,7 @@
   "description": "`click id` takes white space with it, line breaks too, so its `href` may be on the next line.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

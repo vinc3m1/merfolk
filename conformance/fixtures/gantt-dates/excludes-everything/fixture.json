@@ -2,9 +2,7 @@
   "description": "Every day excluded: fixTaskDates gives up after 10,000 days and getTasks throws (MF2501 in the scene).",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

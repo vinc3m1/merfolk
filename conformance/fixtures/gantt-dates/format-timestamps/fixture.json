@@ -2,9 +2,7 @@
   "description": "dateFormat x and X: a start of digits is milliseconds either way (Mermaid's quirk), other starts parsed by dayjs.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

@@ -2,12 +2,6 @@
   "description": "Section title begins with a literal \";\" character (\";Section With a Semicolon\"), verifying the semicolon is rendered literally in section text rather than being treated as a separator.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/nightly-check/should-render-when-theres-a-semicolon-in-a-section-is-true.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

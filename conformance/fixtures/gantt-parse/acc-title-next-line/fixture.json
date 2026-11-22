@@ -2,9 +2,7 @@
   "description": "`accTitle:` takes the white space after it, line breaks too: the title is on the next line.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

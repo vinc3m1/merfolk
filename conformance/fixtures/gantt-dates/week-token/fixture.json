@@ -2,9 +2,7 @@
   "description": "A week token (ww) in the date format: a week number dayjs cannot apply (week 5) makes the date invalid, so JavaScript's parser gets it; week 0 parses, and formatting it back needs a plugin Mermaid does not load, so getTasks throws.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

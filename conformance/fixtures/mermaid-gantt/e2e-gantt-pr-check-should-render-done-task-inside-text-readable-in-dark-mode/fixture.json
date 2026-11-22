@@ -2,12 +2,6 @@
   "description": "Dark theme regression test verifying that text rendered inside \"done\" and \"crit done\" task bars stays readable against the dark background.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/pr-check/should-render-done-task-inside-text-readable-in-dark-mode.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

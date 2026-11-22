@@ -2,9 +2,7 @@
   "description": "An hour-scale chart: d3's automatic ticks at 15 minutes.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

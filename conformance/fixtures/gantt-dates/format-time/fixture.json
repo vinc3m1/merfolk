@@ -2,9 +2,7 @@
   "description": "dateFormat HH:mm: the date comes from the clock (the oracle's day), and durations in minutes and hours.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

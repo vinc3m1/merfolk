@@ -2,12 +2,6 @@
   "description": "Uses a bare \"dateFormat D\" (day-of-month only, no month/year) for a single one-day task, verifying the minimal day-only date format is parsed correctly.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/nightly-check/should-render-only-the-day-when-using-dateformat-d.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

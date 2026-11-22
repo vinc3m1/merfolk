@@ -14,7 +14,7 @@ enum MermaidOracle {
 
     /// The harvested corpora, one folder per family (tools/oracle/): their categories make the summary
     /// tables, and the regenerators manage their markers. A family adds its folder here.
-    static let families = [family, "mermaid-sequence", "mermaid-state", "mermaid-class", "mermaid-er"]
+    static let families = [family, "mermaid-sequence", "mermaid-state", "mermaid-class", "mermaid-er", "mermaid-gantt"]
 
     /// The harvested corpus fixture `name` is in, or nil for a fixture in no oracle folder.
     static func familyOf(_ name: String) -> String? {

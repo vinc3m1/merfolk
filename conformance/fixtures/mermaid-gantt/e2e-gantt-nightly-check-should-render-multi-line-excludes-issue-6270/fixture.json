@@ -2,12 +2,6 @@
   "description": "Regression test for issue #6270 — verifies that multiple separate excludes lines (weekends, plus two additional specific-date exclusions) accumulate rather than later lines overwriting earlier ones.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/nightly-check/should-render-multi-line-excludes-issue-6270.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

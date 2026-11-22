@@ -2,12 +2,6 @@
   "description": "Sets tickInterval to 1week together with \"weekday monday\" so weekly axis ticks align to Monday, combined with excludes weekends.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/pr-check/should-render-a-gantt-diagram-with-tick-is-1-week-with-the-day-starting-on-monday.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

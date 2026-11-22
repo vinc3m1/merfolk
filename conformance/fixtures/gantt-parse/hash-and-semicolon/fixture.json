@@ -2,9 +2,7 @@
   "description": "`#` and `;` end a task's data but are not comments: what follows starts the next statement (an entity code such as `#35;` does not).",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

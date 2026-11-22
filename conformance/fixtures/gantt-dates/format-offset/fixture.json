@@ -2,9 +2,7 @@
   "description": "dateFormat with a zone offset (Z): the time moves to UTC.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

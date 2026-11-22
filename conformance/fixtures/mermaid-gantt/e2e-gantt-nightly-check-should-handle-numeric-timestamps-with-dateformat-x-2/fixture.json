@@ -2,12 +2,6 @@
   "description": "Numeric-timestamp variant using an uppercase \"dateFormat X\" (Unix seconds), the counterpart to the sibling fixture that uses lowercase \"dateFormat x\" (Unix milliseconds) for the same pipeline task.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/nightly-check/should-handle-numeric-timestamps-with-dateformat-x-2.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

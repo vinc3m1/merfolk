@@ -2,12 +2,6 @@
   "description": "Exercises \"vert\" milestone markers declared multiple times with the same id (v1, v3, v2) interleaved with regular tasks, verifying that repeated markers collapse to a single visual marker without adding extra rows while still showing their labels.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/pr-check/should-render-vertical-markers-without-creating-extra-rows-and-show-their-labels.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

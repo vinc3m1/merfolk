@@ -7,12 +7,6 @@
   "description": "Four-section gantt chart under the \"redux-color\" redux colour theme.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/visual-check/redux-color-theme.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -2,14 +2,7 @@
   "description": "Gantt chart documentation example, as Mermaid 12.2.0 parses it.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "kotlin",
-    "swift"
-  ],
-  "pendingReason": {
-    "kotlin": "unsupported-frontmatter",
-    "swift": "unsupported-family"
-  },
+  "mermaidException": "frontmatter with multi-line quoted scalars, which merfolk's frontmatter reader does not read yet (MF2004)",
   "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/docs/syntax/gantt.md block 11",
   "stages": [
     "mermaidDb"

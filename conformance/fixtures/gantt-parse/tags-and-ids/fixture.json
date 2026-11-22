@@ -2,9 +2,7 @@
   "description": "Tags in any order before the fields, ids from the first of three fields or Mermaid's task counter, and the orders (a vert marker takes none).",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

@@ -7,12 +7,6 @@
   "description": "Four-section gantt chart (A section / Critical tasks / Documentation / Last section) covering done/active/crit task states, cross-task \"after\" dependencies, and an accTitle/accDescr pair, rendered under the \"dark\" theme via config (no in-body directive).",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/visual-check/dark-theme.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

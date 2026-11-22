@@ -2,12 +2,6 @@
   "description": "Combines \"excludes weekends\" with a \"weekend saturday\" directive (redefining the weekend start day to Saturday) using the YYYY-MM-DD HH:mm:ss dateFormat, exercising custom weekend-day exclusion together with time-of-day timestamps.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/gantt/pr-check/should-render-a-gantt-diagram-excluding-saturday-and-sunday-in-yyyy-mm-dd-hh-mm-ss-format.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

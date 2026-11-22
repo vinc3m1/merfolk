@@ -133,6 +133,15 @@ internal object BlockScene {
     /** A block's label as drawn: `<br>` as a line break, nothing for none. */
     private fun labelText(node: BlockNode): String = MermaidLexing.breakLines(node.label ?: "")
 
+    /**
+     * Whether a label is HTML's white space only (space, tab, line feed, form feed, carriage return),
+     * which Mermaid's HTML label collapses to a box of 0 × 0: such a label is no label.
+     */
+    private fun blank(s: String): Boolean {
+        for (c in s) if (c != ' ' && c != '\t' && c != '\n' && c != '\u000C' && c != '\r') return false
+        return true
+    }
+
     private fun request(text: String, style: ResolvedStyle, fontSize: Double, maxWidth: Double): TextRequest {
         val weight = style.fontWeight ?: 400
         return TextRequest(text, style.fontSize ?: fontSize, maxWidth, weight, Planner.labelSpans(text, emptyList(), weight, style.italic == true))
@@ -163,7 +172,7 @@ internal object BlockScene {
             styles[i] = ElementStyles.resolve(declarations(model, node))
             if (!shown(model, mapped, i)) continue
             val text = labelText(node)
-            if (text.isEmpty()) continue
+            if (text.isEmpty() || blank(node.label ?: "")) continue
             val r = request(text, styles[i], fontSize, Double.POSITIVE_INFINITY)
             requests[i] = r
             slot[i] = batch.size
@@ -173,7 +182,7 @@ internal object BlockScene {
         val edgeSlot = IntArray(model.edges.size) { -1 }
         for (k in model.edges.indices) {
             val text = MermaidLexing.breakLines(model.edges[k].label)
-            if (text.isEmpty()) continue
+            if (text.isEmpty() || blank(model.edges[k].label)) continue
             val r = TextRequest(text, fontSize, EDGE_LABEL_WIDTH)
             edgeRequests[k] = r
             edgeSlot[k] = batch.size

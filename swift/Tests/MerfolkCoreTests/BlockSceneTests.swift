@@ -58,4 +58,24 @@ struct BlockSceneTests {
             try expectLinksPointIn(source, s, "\(width)")
         }
     }
+
+    @Test func aWhiteSpaceLabelTakesNoRoom() throws {
+        // Mermaid's HTML label collapses `<p> </p>` to 0 × 0: its arrow down is the polygon
+        // `12,0 0,-4 8,-4 8,-12 16,-12 16,-4 24,-4`, 24 by 12, with no text drawn.
+        let s = try scene("block-beta\n  a<[\" \"]>(down)\n  b[\" \"] -- \" \" --> c\n", nil)
+        guard let a = s.elements.first(where: { $0.id == "block:a" })?.bounds else { throw Failure(description: "no block:a") }
+        #expect(abs(a.width - 24.0) < 1e-9, "\(a.width)")
+        #expect(abs(a.height - 12.0) < 1e-9, "\(a.height)")
+        var texts: [String] = []
+        var stack = Array(s.ops.reversed())
+        while let op = stack.popLast() {
+            switch op {
+            case .group(let g): stack.append(contentsOf: g.ops.reversed())
+            case .text(let t): texts.append(t.text)
+            default: break
+            }
+        }
+        #expect(texts == ["c"])
+        #expect(s.elements.first(where: { $0.kind == .edge })?.labelBounds == nil)
+    }
 }

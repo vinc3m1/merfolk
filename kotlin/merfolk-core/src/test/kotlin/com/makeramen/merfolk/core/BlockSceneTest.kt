@@ -56,4 +56,24 @@ class BlockSceneTest {
             assertLinksPointIn(source, s, "$width")
         }
     }
+
+    @Test
+    fun aWhiteSpaceLabelTakesNoRoom() {
+        // Mermaid's HTML label collapses `<p> </p>` to 0 × 0: its arrow down is the polygon
+        // `12,0 0,-4 8,-4 8,-12 16,-12 16,-4 24,-4`, 24 by 12, with no text drawn.
+        val s = scene("block-beta\n  a<[\" \"]>(down)\n  b[\" \"] -- \" \" --> c\n", null)
+        val a = s.elements.first { it.id == "block:a" }.bounds
+        assertEquals(24.0, a.width, 1e-9)
+        assertEquals(12.0, a.height, 1e-9)
+        val texts = ArrayList<String>()
+        fun walk(ops: List<DrawOp>) {
+            for (op in ops) {
+                if (op is DrawOp.Group) walk(op.ops)
+                if (op is DrawOp.Text) texts.add(op.text)
+            }
+        }
+        walk(s.ops)
+        assertEquals(listOf("c"), texts)
+        assertEquals(null, s.elements.first { it.kind == ElementKind.EDGE }.labelBounds)
+    }
 }

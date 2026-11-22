@@ -154,6 +154,13 @@ enum BlockScene {
     /// A block's label as drawn: `<br>` as a line break, nothing for none.
     private static func labelText(_ node: BlockNode) -> String { MermaidLexing.breakLines(node.label ?? "") }
 
+    /// Whether a label is HTML's white space only (space, tab, line feed, form feed, carriage return),
+    /// which Mermaid's HTML label collapses to a box of 0 × 0: such a label is no label.
+    private static func blank(_ s: String) -> Bool {
+        for c in s.utf16 where c != 0x20 && c != 0x09 && c != 0x0A && c != 0x0C && c != 0x0D { return false }
+        return true
+    }
+
     private static func request(_ text: String, _ style: ResolvedStyle, _ fontSize: Double, _ maxWidth: Double) -> TextRequest {
         let weight = style.fontWeight ?? 400
         return TextRequest(
@@ -187,7 +194,7 @@ enum BlockScene {
             styles[i] = ElementStyles.resolve(declarations(model, node))
             if !shown(model, mapped, i) { continue }
             let text = labelText(node)
-            if text.isEmpty { continue }
+            if text.isEmpty || blank(node.label ?? "") { continue }
             let r = request(text, styles[i], fontSize, Double.infinity)
             requests[i] = r
             slot[i] = batch.count
@@ -197,7 +204,7 @@ enum BlockScene {
         var edgeSlot = [Int](repeating: -1, count: model.edges.count)
         for (k, e) in model.edges.enumerated() {
             let text = MermaidLexing.breakLines(e.label)
-            if text.isEmpty { continue }
+            if text.isEmpty || blank(e.label) { continue }
             let r = TextRequest(text, size: fontSize, maxWidth: edgeLabelWidth)
             edgeRequests[k] = r
             edgeSlot[k] = batch.count

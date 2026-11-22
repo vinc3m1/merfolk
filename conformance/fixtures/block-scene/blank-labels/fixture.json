@@ -1,0 +1,13 @@
+{
+  "description": "Labels of white space only (a space, a tab), which Mermaid's HTML label collapses to 0 × 0: no label, the shapes as small as their padding makes them, and no link label box.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene",
+    "estimate"
+  ]
+}

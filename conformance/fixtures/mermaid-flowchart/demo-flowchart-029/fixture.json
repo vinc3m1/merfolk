@@ -10,8 +10,8 @@
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-node-list",
-    "swift": "unsupported-node-list"
+    "kotlin": "unsupported-click",
+    "swift": "unsupported-click"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 demos/flowchart.html block 29",
   "stages": [

@@ -1,0 +1,12 @@
+{
+  "description": "Edge data outside the part of YAML merfolk reads (a list, and a number of more digits than JavaScript writes back as they are), and edge data followed by a link, which would make an edge with no node at its start.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "mermaidException": "merfolk reads only plain edge data, and does not support an edge from an id only an edge has",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

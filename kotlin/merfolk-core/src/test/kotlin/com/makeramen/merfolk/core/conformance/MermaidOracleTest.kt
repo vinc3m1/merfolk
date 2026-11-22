@@ -36,9 +36,62 @@ class MermaidOracleTest {
         assertEquals(emptyList(), compare(base).problems)
         assertEquals(listOf("direction: Mermaid TB, merfolk LR"), compare(base.replace("\"LR\"", "\"TB\"")).problems)
         assertEquals(listOf("vertices[1].shape: Mermaid doublecircle, merfolk circle"), compare(base.replace("\"circle\"", "\"doublecircle\"")).problems)
-        assertEquals(listOf("edges[0].type: Mermaid arrow_cross, merfolk head arrow"), compare(base.replace("arrow_point", "arrow_cross")).problems)
+        assertEquals(listOf("edges[0].type: Mermaid arrow_cross, merfolk heads none and arrow"), compare(base.replace("arrow_point", "arrow_cross")).problems)
         assertEquals(listOf("edges[0].length: Mermaid 2, merfolk 1"), compare(base.replace("\"length\": 1", "\"length\": 2")).problems)
         assertEquals(listOf("edges[0].label: Mermaid none, merfolk \"go\""), compare(base.replace("\"go\"", "\"\"")).problems)
+        assertEquals(listOf("edges[0].id: Mermaid \"L_A_B_2\", merfolk \"L_A_B_0\""), compare(base.replace("L_A_B_0", "L_A_B_2")).problems)
+        assertEquals(listOf("edges[0].stroke: Mermaid invisible, merfolk solid"), compare(base.replace("normal", "invisible")).problems)
+    }
+
+    private val marked = Merfolk().parse(
+        "graph LR\nA e1@<-.-> B\nA x--x B\nA --o B\ne1@{ animate: true, curve: linear }\n", ParseMode.STRICT,
+    ).model as FlowchartModel
+    private val markedDb = """{"classDefs": [], "diagramType": "flowchart-v2", "direction": "LR", "edges": [""" +
+        """{"animate": true, "end": "B", "id": "e1", "interpolate": "linear", "isUserDefinedId": true, "label": "", "labelType": "text", "length": 1, "start": "A", "stroke": "dotted", "type": "double_arrow_point"}, """ +
+        """{"end": "B", "id": "L_A_B_2", "label": "", "labelType": "text", "length": 1, "start": "A", "stroke": "normal", "type": "double_arrow_cross"}, """ +
+        """{"end": "B", "id": "L_A_B_3", "label": "", "labelType": "text", "length": 1, "start": "A", "stroke": "normal", "type": "arrow_circle"}], """ +
+        """"subgraphs": [], "vertices": [{"id": "A", "label": "A", "labelType": "text", "shape": null}, {"id": "B", "label": "B", "labelType": "text", "shape": null}]}"""
+
+    private fun compareMarked(db: String): List<String> {
+        val c = MermaidOracle.Comparison()
+        MermaidOracle.compareModel(Json.parse(db) as JsonObject, marked, c)
+        return c.problems
+    }
+
+    @Test
+    fun comparesEdgeMarksIdsAndData() {
+        assertEquals(emptyList(), compareMarked(markedDb))
+        assertEquals(
+            listOf("edges[1].type: Mermaid double_arrow_circle, merfolk heads cross and cross"),
+            compareMarked(markedDb.replace("double_arrow_cross", "double_arrow_circle")),
+        )
+        assertEquals(
+            listOf("edges[0].isUserDefinedId: Mermaid false, merfolk true"),
+            compareMarked(markedDb.replace("\"isUserDefinedId\": true, ", "")),
+        )
+        assertEquals(listOf("edges[0].animate: Mermaid false, merfolk true"), compareMarked(markedDb.replace("\"animate\": true, ", "")))
+        assertEquals(
+            listOf("edges[0].interpolate: Mermaid basis, merfolk curve linear"),
+            compareMarked(markedDb.replace("\"linear\"", "\"basis\"")),
+        )
+        assertEquals(
+            listOf("edges[2].animation: Mermaid fast, merfolk null"),
+            compareMarked(markedDb.replace("\"id\": \"L_A_B_3\"", "\"animation\": \"fast\", \"id\": \"L_A_B_3\"")),
+        )
+        // Values as FlowDB holds them: JavaScript's truthiness and String() decide.
+        assertEquals(emptyList(), compareMarked(markedDb.replace("\"animate\": true", "\"animate\": \"yes\"")))
+        assertEquals(listOf("edges[0].animate: Mermaid false, merfolk true"), compareMarked(markedDb.replace("\"animate\": true", "\"animate\": 0")))
+        for (falsy in listOf("0", "false", "\"\"", "null")) {
+            assertEquals(emptyList(), compareMarked(markedDb.replace("\"id\": \"L_A_B_3\"", "\"animation\": $falsy, \"id\": \"L_A_B_3\"")))
+        }
+        assertEquals(
+            listOf("edges[2].animation: Mermaid 1e+21, merfolk null"),
+            compareMarked(markedDb.replace("\"id\": \"L_A_B_3\"", "\"animation\": 1e+21, \"id\": \"L_A_B_3\"")),
+        )
+        assertEquals(
+            listOf("edges[0].interpolate: Mermaid a,,b, merfolk curve linear"),
+            compareMarked(markedDb.replace("\"linear\"", "[\"a\", null, \"b\"]")),
+        )
     }
 
     @Test
@@ -102,8 +155,7 @@ class MermaidOracleTest {
         assertEquals("unsupported-classDef", category("graph TD\nclassDef c fill:#f00\n"))
         assertEquals("unsupported-style", category("graph TD\nA\nstyle A fill:#f00\n"))
         assertEquals("unsupported-shape", category("graph TD\nA[[x]]\n"))
-        assertEquals("unsupported-edge", category("graph TD\nA --x B\n"))
-        assertEquals("unsupported-node-list", category("graph TD\nA & B --> C\n"))
+        assertEquals("unsupported-edge", category("graph TD\nA x-- t --> B\n"))
         assertEquals("unsupported-class", category("graph TD\nA:::c\n"))
         assertEquals("unsupported-shape-data", category("graph TD\nA@{ shape: rect }\n"))
         assertEquals("unsupported-frontmatter", category("---\ntitle: t\n---\ngraph TD\nA\n"))

@@ -7,8 +7,8 @@
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-edge",
-    "swift": "unsupported-edge"
+    "kotlin": "unsupported-shape",
+    "swift": "unsupported-shape"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 demos/flowchart.html block 38",
   "stages": [

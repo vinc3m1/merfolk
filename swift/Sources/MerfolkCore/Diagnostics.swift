@@ -48,10 +48,10 @@ public struct DiagnosticCode: Hashable, Sendable, CustomStringConvertible {
     /// A node shape merfolk does not support yet, such as `[[ ]]`.
     public static let unsupportedShape = DiagnosticCode("MF2002")
 
-    /// An edge merfolk does not support yet, such as `--x`, `<-->` or `~~~`.
+    /// An edge merfolk does not support yet: an edge label whose ends do not match (`x-- a -->`), or an edge to an id only an edge has.
     public static let unsupportedEdge = DiagnosticCode("MF2003")
 
-    /// Other syntax merfolk does not support yet, such as `&`, `:::` or frontmatter.
+    /// Other syntax merfolk does not support yet, such as `:::`, shape data or frontmatter.
     public static let unsupportedSyntax = DiagnosticCode("MF2004")
 
     /// Syntax Mermaid 12.2.0 rejects but lenient mode keeps: a `.` in an unquoted dotted edge label,

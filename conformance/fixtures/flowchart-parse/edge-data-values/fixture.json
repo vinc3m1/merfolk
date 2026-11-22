@@ -1,0 +1,11 @@
+{
+  "description": "Edge data values that FlowDB keeps as they are: a string where a boolean is usual (animate: yes), falsy numbers, booleans and strings (no animation, the default curve), and a 15-digit number.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

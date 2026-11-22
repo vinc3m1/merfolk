@@ -1,0 +1,367 @@
+{
+  "classDefs": [],
+  "diagramType": "flowchart-v2",
+  "direction": "TB",
+  "edges": [
+    {
+      "end": "C",
+      "id": "L_A_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "L_A_D_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_B_C_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "L_B_D_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "E",
+      "id": "L_C_E_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "C",
+      "stroke": "dotted",
+      "type": "arrow_open"
+    },
+    {
+      "end": "E",
+      "id": "L_D_E_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "D",
+      "stroke": "dotted",
+      "type": "arrow_open"
+    },
+    {
+      "end": "F",
+      "id": "L_E_F_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "E",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "G",
+      "id": "L_E_G_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "E",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "H",
+      "id": "L_E_H_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "E",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "I",
+      "id": "L_F_I_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "F",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "I",
+      "id": "L_G_I_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "G",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "J",
+      "id": "L_I_J_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "I",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "K",
+      "id": "L_I_K_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "I",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "M",
+      "id": "L_L_M_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "L",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "M",
+      "id": "L_L_M_2",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "L",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "P",
+      "id": "L_N_P_0",
+      "label": "text",
+      "labelType": "text",
+      "length": 1,
+      "start": "N",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "P",
+      "id": "L_O_P_0",
+      "label": "text",
+      "labelType": "text",
+      "length": 1,
+      "start": "O",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "S",
+      "id": "L_Q_S_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "Q",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "S",
+      "id": "L_R_S_0",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "R",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "L_A_C_2",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "L_A_D_2",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "A",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "C",
+      "id": "e1",
+      "isUserDefinedId": true,
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    },
+    {
+      "end": "D",
+      "id": "L_B_D_2",
+      "label": "",
+      "labelType": "text",
+      "length": 1,
+      "start": "B",
+      "stroke": "normal",
+      "type": "arrow_point"
+    }
+  ],
+  "subgraphs": [],
+  "vertices": [
+    {
+      "id": "A",
+      "label": "A",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "B",
+      "label": "B",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "C",
+      "label": "C",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "D",
+      "label": "D",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "E",
+      "label": "E",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "F",
+      "label": "F",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "G",
+      "label": "G",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "H",
+      "label": "H",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "I",
+      "label": "I",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "J",
+      "label": "J",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "K",
+      "label": "K",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "L",
+      "label": "L",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "M",
+      "label": "M",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "N",
+      "label": "N",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "O",
+      "label": "O",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "P",
+      "label": "P",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "Q",
+      "label": "Q1",
+      "labelType": "text",
+      "shape": "square"
+    },
+    {
+      "id": "R",
+      "label": "R1",
+      "labelType": "text",
+      "shape": "circle"
+    },
+    {
+      "id": "S",
+      "label": "S1",
+      "labelType": "text",
+      "shape": "diamond"
+    },
+    {
+      "id": "T",
+      "label": "T",
+      "labelType": "text",
+      "shape": null
+    },
+    {
+      "id": "U",
+      "label": "U",
+      "labelType": "text",
+      "shape": null
+    }
+  ]
+}

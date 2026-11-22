@@ -1,0 +1,11 @@
+{
+  "description": "Invisible links of every length (capped at 10), with a label, in a chain.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

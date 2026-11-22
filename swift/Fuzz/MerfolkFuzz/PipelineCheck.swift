@@ -221,7 +221,7 @@ enum PipelineCheck {
             out.sceneDiagnostics.append(d)
             return
         }
-        let walk = Walk(source: source)
+        let walk = Walk(source: source, invisible: Set(flowchart.edges.filter { $0.stroke == .invisible }.map(\.elementId)))
         try walk.scene(scene)
         out.scenes.append(scene)
 
@@ -233,7 +233,8 @@ enum PipelineCheck {
         // code units, as Kotlin compares them.
         var expectedIds: [[UInt16]] = []
         for n in flowchart.nodes { expectedIds.append(Array(n.elementId.utf16)) }
-        for e in flowchart.edges { expectedIds.append(Array(e.elementId.utf16)) }
+        // An invisible link without a label has no element (scene choice 12).
+        for e in flowchart.edges where e.stroke != .invisible || e.label != nil { expectedIds.append(Array(e.elementId.utf16)) }
         for c in flowchart.clusters { expectedIds.append(Array(c.elementId.utf16)) }
         if scene.elements.map({ Array($0.id.utf16) }) != expectedIds {
             throw finding(
@@ -306,6 +307,7 @@ enum PipelineCheck {
     /// Checks that every number in a scene is finite and every size is not negative.
     private struct Walk {
         let source: String
+        var invisible: Set<String> = []
 
         func num(_ v: Double, _ what: String) throws {
             if !v.isFinite { throw finding("scene: \(what) is \(v)", source) }
@@ -407,7 +409,10 @@ enum PipelineCheck {
             case .polygon(let p):
                 try points(p.points, "\(id) hit polygon")
             case .polyline(let p):
-                if p.points.count < 2 { throw finding("scene: \(id) hit polyline has \(p.points.count) points", source) }
+                // An invisible link is hit only on its label: its polyline is empty.
+                if invisible.contains(id) ? !p.points.isEmpty : p.points.count < 2 {
+                    throw finding("scene: \(id) hit polyline has \(p.points.count) points", source)
+                }
                 try points(p.points, "\(id) hit polyline")
                 try num(p.halfWidth, "\(id) hit half width")
             }

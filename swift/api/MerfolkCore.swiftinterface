@@ -155,6 +155,7 @@ public struct EstimatedSize : Swift::Hashable, Swift::Sendable, Swift::CustomStr
   @_spi(Preview) case solid
   @_spi(Preview) case dotted
   @_spi(Preview) case thick
+  @_spi(Preview) case invisible
   @_spi(Preview) public static func == (a: MerfolkCore::EdgeStroke, b: MerfolkCore::EdgeStroke) -> Swift::Bool
   @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
   @_spi(Preview) public var hashValue: Swift::Int {
@@ -164,6 +165,8 @@ public struct EstimatedSize : Swift::Hashable, Swift::Sendable, Swift::CustomStr
 @_spi(Preview) public enum EdgeHead : Swift::Hashable, Swift::Sendable {
   @_spi(Preview) case none
   @_spi(Preview) case arrow
+  @_spi(Preview) case cross
+  @_spi(Preview) case circle
   @_spi(Preview) public static func == (a: MerfolkCore::EdgeHead, b: MerfolkCore::EdgeHead) -> Swift::Bool
   @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
   @_spi(Preview) public var hashValue: Swift::Int {
@@ -196,7 +199,13 @@ public struct EstimatedSize : Swift::Hashable, Swift::Sendable, Swift::CustomStr
   @_spi(Preview) public let length: Swift::Int
   @_spi(Preview) public let label: Swift::String?
   @_spi(Preview) public let range: MerfolkCore::SourceRange
-  @_spi(Preview) public init(elementId: Swift::String, from: Swift::String, to: Swift::String, stroke: MerfolkCore::EdgeStroke, head: MerfolkCore::EdgeHead, length: Swift::Int, label: Swift::String?, range: MerfolkCore::SourceRange)
+  @_spi(Preview) public let mermaidId: Swift::String
+  @_spi(Preview) public let startHead: MerfolkCore::EdgeHead
+  @_spi(Preview) public let userId: Swift::String?
+  @_spi(Preview) public let animate: Swift::Bool
+  @_spi(Preview) public let animation: Swift::String?
+  @_spi(Preview) public let curve: Swift::String?
+  @_spi(Preview) public init(elementId: Swift::String, from: Swift::String, to: Swift::String, stroke: MerfolkCore::EdgeStroke, head: MerfolkCore::EdgeHead, length: Swift::Int, label: Swift::String?, range: MerfolkCore::SourceRange, mermaidId: Swift::String, startHead: MerfolkCore::EdgeHead = .none, userId: Swift::String? = nil, animate: Swift::Bool = false, animation: Swift::String? = nil, curve: Swift::String? = nil)
   @_spi(Preview) public var description: Swift::String {
     @_spi(Preview) get
   }

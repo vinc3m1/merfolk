@@ -1,8 +1,8 @@
 {
-  "description": "Node lists, class shorthand, shape data and markdown strings, which merfolk does not support yet.",
+  "description": "Class shorthand, shape data and markdown strings, which merfolk does not support yet, after a node list, which it does.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "mermaidException": "merfolk does not support &, :::, @{ } or markdown strings yet",
+  "mermaidException": "merfolk does not support :::, @{ } or markdown strings yet",
   "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [

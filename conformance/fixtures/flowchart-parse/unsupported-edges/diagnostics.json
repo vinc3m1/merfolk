@@ -2,10 +2,10 @@
   "lenient": [
     {
       "code": "MF2003",
-      "message": "Cross arrow heads (--x) are not supported yet",
+      "message": "Edges whose two ends do not match are not supported yet",
       "range": {
-        "end": 20,
-        "endColumn": 8,
+        "end": 26,
+        "endColumn": 14,
         "endLine": 2,
         "start": 17,
         "startColumn": 5,
@@ -15,12 +15,12 @@
     },
     {
       "code": "MF2003",
-      "message": "Circle arrow heads (--o) are not supported yet",
+      "message": "Edges whose two ends do not match are not supported yet",
       "range": {
-        "end": 30,
-        "endColumn": 8,
+        "end": 42,
+        "endColumn": 14,
         "endLine": 3,
-        "start": 27,
+        "start": 33,
         "startColumn": 5,
         "startLine": 3
       },
@@ -28,40 +28,14 @@
     },
     {
       "code": "MF2003",
-      "message": "Arrows at both ends (<-->) are not supported yet",
+      "message": "'L_A_D_0' is an edge's id, so Mermaid makes no node for it; edges to it are not supported",
       "range": {
-        "end": 41,
-        "endColumn": 9,
-        "endLine": 4,
-        "start": 37,
-        "startColumn": 5,
-        "startLine": 4
-      },
-      "severity": "warning"
-    },
-    {
-      "code": "MF2003",
-      "message": "Invisible links (~~~) are not supported yet",
-      "range": {
-        "end": 51,
-        "endColumn": 8,
+        "end": 64,
+        "endColumn": 10,
         "endLine": 5,
-        "start": 48,
-        "startColumn": 5,
+        "start": 57,
+        "startColumn": 3,
         "startLine": 5
-      },
-      "severity": "warning"
-    },
-    {
-      "code": "MF2003",
-      "message": "Edge ids such as 'e1@' are not supported yet",
-      "range": {
-        "end": 61,
-        "endColumn": 8,
-        "endLine": 6,
-        "start": 58,
-        "startColumn": 5,
-        "startLine": 6
       },
       "severity": "warning"
     }
@@ -69,10 +43,10 @@
   "strict": [
     {
       "code": "MF2003",
-      "message": "Cross arrow heads (--x) are not supported yet",
+      "message": "Edges whose two ends do not match are not supported yet",
       "range": {
-        "end": 20,
-        "endColumn": 8,
+        "end": 26,
+        "endColumn": 14,
         "endLine": 2,
         "start": 17,
         "startColumn": 5,

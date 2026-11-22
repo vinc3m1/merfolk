@@ -1,8 +1,8 @@
 {
-  "description": "Edges merfolk does not support yet: cross and circle heads, both ends, invisible, edge ids.",
+  "description": "Edges merfolk does not support yet: an edge label whose two ends do not match, and an edge from an id only an edge has.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "mermaidException": "merfolk does not support these edge types yet",
+  "mermaidException": "merfolk does not support these edge forms yet",
   "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [

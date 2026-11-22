@@ -1,0 +1,11 @@
+{
+  "description": "Edge ids on every kind of link and label; an id already taken; Mermaid removing only the first '@'; an id with a space before the link.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

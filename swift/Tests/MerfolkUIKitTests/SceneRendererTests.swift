@@ -159,6 +159,84 @@ struct SceneRendererTests {
         }
     }
 
+    // The mark tests draw at 4 px per point and sample at diagram points × 4, the same cases and
+    // points as SceneRendererTest.kt.
+
+    /// The pixel at diagram point (`x`, `y`) of an image drawn at 4 px per point.
+    private func at4(_ pixels: Pixels, _ x: Double, _ y: Double) -> (Int, Int, Int) { pixels.at(Int(x * 4), Int(y * 4)) }
+
+    private func far(_ expected: (Int, Int, Int), _ actual: (Int, Int, Int), _ distance: Int = 100) -> Bool {
+        max(abs(expected.0 - actual.0), abs(expected.1 - actual.1), abs(expected.2 - actual.2)) > distance
+    }
+
+    @Test func circleAndCrossEnds() throws {
+        let d = try #require(TestSupport.diagram("flowchart TD\n  A[x] o--o B[y]\n  C[x] x--x D[y]\n"))
+        let a = try #require(d.elements.first { $0.id == "node:A" })
+        let d2 = try #require(d.elements.first { $0.id == "node:D" })
+        let pixels = try #require(Pixels(TestSupport.draw(d, dark: false, scale: 4)))
+        let line = rgb(Theme.neoLite.light.color(Tokens.lineColor))
+        // The filled circle at A's end (centre 9.8 out, radius 7) is wider than the line.
+        let ax = Double(a.frame.midX)
+        let circle = at4(pixels, ax + 4, Double(a.frame.maxY) + 9.8)
+        #expect(near(line, circle, 60), "circle: \(circle)")
+        // The cross at D's end (centre 8.16 out): its strokes meet at the centre and reach 5.2 to each side.
+        let dx = Double(d2.frame.midX)
+        let crossY = Double(d2.frame.minY) - 8.16
+        #expect(near(line, at4(pixels, dx, crossY), 60), "cross centre: \(at4(pixels, dx, crossY))")
+        #expect(near(line, at4(pixels, dx + 4, crossY - 4), 80), "cross arm: \(at4(pixels, dx + 4, crossY - 4))")
+    }
+
+    @Test func startAndEndArrowheadsPointIntoTheirNodes() throws {
+        let d = try #require(TestSupport.diagram("flowchart TD\n  A[x] <--> B[y]\n"))
+        let a = try #require(d.elements.first { $0.id == "node:A" })
+        let b = try #require(d.elements.first { $0.id == "node:B" })
+        let pixels = try #require(Pixels(TestSupport.draw(d, dark: false, scale: 4)))
+        let line = rgb(Theme.neoLite.light.color(Tokens.lineColor))
+        // The start arrowhead (11.5 long, 14 wide) has its tip on A and its base 11.5 out: 7.7 out it
+        // is 9.4 wide, so 3 to the side of the line is inside it; 2 out it is 2.4 wide, so 3 to the
+        // side is outside it (on A's shadow). Pointing the other way, both would be inside.
+        let ax = Double(a.frame.midX)
+        let aBottom = Double(a.frame.maxY)
+        #expect(near(line, at4(pixels, ax + 3, aBottom + 7.7), 80), "start inside: \(at4(pixels, ax + 3, aBottom + 7.7))")
+        #expect(far(line, at4(pixels, ax + 3, aBottom + 2)), "start outside: \(at4(pixels, ax + 3, aBottom + 2))")
+        // The end arrowhead (10.5 long, 12.8 wide), tip on B: inside 7.7 out, outside 1.5 out.
+        let bx = Double(b.frame.midX)
+        let bTop = Double(b.frame.minY)
+        #expect(near(line, at4(pixels, bx + 3, bTop - 7.7), 80), "end inside: \(at4(pixels, bx + 3, bTop - 7.7))")
+        #expect(far(line, at4(pixels, bx + 3, bTop - 1.5)), "end outside: \(at4(pixels, bx + 3, bTop - 1.5))")
+    }
+
+    @Test func anInvisibleLinkDrawsNothingAlongItsRoute() throws {
+        guard case .flowchart(let model) = Merfolk().parse("flowchart TD\n  A[x] ~~~ B[y]\n").model else {
+            Issue.record("no model")
+            return
+        }
+        let planned = try #require(Planner(Theme.neoLite).run(model, TestSupport.measurer).planned)
+        let d = MermaidDiagram(SceneBuilder.build(planned, Theme.neoLite), [])
+        let pixels = try #require(Pixels(TestSupport.draw(d, dark: false)))
+        let bg = rgb(Theme.neoLite.light.color(Tokens.background))
+        // Points along the laid-out route, clear of the nodes' shadows at its ends.
+        let route = planned.layout.edges[0].points
+        #expect(route.count >= 2)
+        var length = 0.0
+        for k in 1..<route.count { length += hypot(route[k].x - route[k - 1].x, route[k].y - route[k - 1].y) }
+        for f in [0.3, 0.4, 0.5, 0.6, 0.7] {
+            // The point a share f of the way along the route.
+            var left = length * f
+            var k = 1
+            while k < route.count - 1 && left > hypot(route[k].x - route[k - 1].x, route[k].y - route[k - 1].y) {
+                left -= hypot(route[k].x - route[k - 1].x, route[k].y - route[k - 1].y)
+                k += 1
+            }
+            let p = route[k - 1]
+            let q = route[k]
+            let seg = hypot(q.x - p.x, q.y - p.y)
+            let t = seg > 0.0 ? min(1.0, left / seg) : 0.0
+            let px = pixels.at(Int(p.x + (q.x - p.x) * t), Int(p.y + (q.y - p.y) * t))
+            #expect(near(bg, px, 1), "invisible link at \(f): \(px)")
+        }
+    }
+
     @Test func dottedEdgesHaveGaps() throws {
         let d = try #require(TestSupport.diagram("flowchart TD\n  A[x] -.- B[y]\n"))
         let a = try #require(d.elements.first { $0.id == "node:A" })

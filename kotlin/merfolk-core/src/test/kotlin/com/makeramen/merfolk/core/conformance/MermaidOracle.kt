@@ -136,7 +136,9 @@ internal object MermaidOracle {
 
     private val TOP_KEYS = listOf("classDefs", "diagramType", "direction", "edges", "subgraphs", "vertices")
     private val VERTEX_KEYS = listOf("id", "label", "labelType", "shape")
-    private val EDGE_KEYS = listOf("end", "id", "label", "labelType", "length", "start", "stroke", "type")
+    private val EDGE_KEYS = listOf(
+        "animate", "animation", "end", "id", "interpolate", "isUserDefinedId", "label", "labelType", "length", "start", "stroke", "type",
+    )
     private val SUBGRAPH_KEYS = listOf("dir", "id", "labelType", "nodes", "title")
 
     /** The fields merfolk models; any other field Mermaid recorded is a difference. */
@@ -208,21 +210,33 @@ internal object MermaidOracle {
             if (start != edge.from || end != edge.to) {
                 c.bug("$path: Mermaid ${quote(start)} to ${quote(end)}, merfolk ${quote(edge.from)} to ${quote(edge.to)}")
             }
+            val id = string(e, "id")
+            if (id != edge.mermaidId) c.bug("$path.id: Mermaid ${quote(id)}, merfolk ${quote(edge.mermaidId)}")
+            val userDefined = e.members["isUserDefinedId"] == JsonBool(true)
+            if (userDefined != (edge.userId != null)) c.bug("$path.isUserDefinedId: Mermaid $userDefined, merfolk ${edge.userId != null}")
             val type = optionalString(e, "type")
-            val head = when (type) {
-                "arrow_point" -> EdgeHead.ARROW
-                "arrow_open" -> EdgeHead.NONE
-                else -> null
+            val ourType = when {
+                edge.startHead != EdgeHead.NONE -> "double_" + mermaidHead(edge.startHead)
+                else -> mermaidHead(edge.head)
             }
-            if (head != edge.head) c.bug("$path.type: Mermaid ${type ?: "null"}, merfolk head ${edge.head.name.lowercase()}")
+            if (type != ourType) {
+                c.bug("$path.type: Mermaid ${type ?: "null"}, merfolk heads ${edge.startHead.name.lowercase()} and ${edge.head.name.lowercase()}")
+            }
             val strokeName = optionalString(e, "stroke")
             val stroke = when (strokeName) {
                 "normal" -> EdgeStroke.SOLID
                 "dotted" -> EdgeStroke.DOTTED
                 "thick" -> EdgeStroke.THICK
+                "invisible" -> EdgeStroke.INVISIBLE
                 else -> null
             }
             if (stroke != edge.stroke) c.bug("$path.stroke: Mermaid ${strokeName ?: "null"}, merfolk ${edge.stroke.name.lowercase()}")
+            val animate = truthy(e.members["animate"])
+            if (animate != edge.animate) c.bug("$path.animate: Mermaid $animate, merfolk ${edge.animate}")
+            val animation = scalarText(e.members["animation"])
+            if (animation != edge.animation) c.bug("$path.animation: Mermaid ${animation ?: "null"}, merfolk ${edge.animation ?: "null"}")
+            val curve = scalarText(e.members["interpolate"])
+            if (curve != edge.curve) c.bug("$path.interpolate: Mermaid ${curve ?: "null"}, merfolk curve ${edge.curve ?: "null"}")
             val length = (e.members["length"] as? JsonNumber)?.token
             if (length != edge.length.toString()) c.bug("$path.length: Mermaid ${length ?: "null"}, merfolk ${edge.length}")
             val label = string(e, "label")
@@ -291,6 +305,40 @@ internal object MermaidOracle {
         if (lineBreaks(mermaid) == ours) return
         val problem = "$field: Mermaid ${quote(mermaid)}, merfolk ${quote(ours)}"
         if (hasHtml(mermaid) || hasHtml(ours)) c.html(problem) else c.bug(problem)
+    }
+
+    /** Mermaid's name for a mark at the end of an edge: `arrow_open` for none. */
+    private fun mermaidHead(head: EdgeHead): String = when (head) {
+        EdgeHead.NONE -> "arrow_open"
+        EdgeHead.ARROW -> "arrow_point"
+        EdgeHead.CROSS -> "arrow_cross"
+        EdgeHead.CIRCLE -> "arrow_circle"
+    }
+
+    // `animate`, `animation` and `interpolate` are recorded as FlowDB holds them (whatever edge data
+    // gave), and merfolk keeps what Mermaid's renderer reads: `animate`'s truthiness, and the others'
+    // String() when truthy (a falsy curve falls back to the default).
+
+    /** JavaScript's truthiness of a recorded value; a missing one is false. */
+    private fun truthy(v: JsonValue?): Boolean = when (v) {
+        null, JsonNull -> false
+        is JsonBool -> v.value
+        is JsonString -> v.value.isNotEmpty()
+        is JsonNumber -> v.token.any { it in '1'..'9' }
+        else -> true
+    }
+
+    /** A recorded value as merfolk keeps it: its text when truthy, else null. */
+    private fun scalarText(v: JsonValue?): String? = if (!truthy(v)) null else jsString(v)
+
+    /** JavaScript's String() of a recorded value (a number's JSON token is already what String() gives). */
+    private fun jsString(v: JsonValue?): String = when (v) {
+        null, JsonNull -> "null"
+        is JsonString -> v.value
+        is JsonBool -> v.value.toString()
+        is JsonNumber -> v.token
+        is JsonArray -> v.items.joinToString(",") { if (it == JsonNull) "" else jsString(it) }
+        is JsonObject -> "[object Object]"
     }
 
     private fun hasHtml(s: String): Boolean = s.indexOf('<') >= 0 || s.indexOf('>') >= 0 || s.indexOf('&') >= 0

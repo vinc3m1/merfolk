@@ -53,6 +53,17 @@ export function unencodeEntities(text) {
 const str = (v) => (v === undefined || v === null ? null : unencodeEntities(String(v)));
 const strList = (v) => (Array.isArray(v) ? v.map((s) => unencodeEntities(String(s))) : []);
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+// A value as FlowDB holds it, for fields that keep whatever edge data gave (js-yaml's JSON schema):
+// a string, a boolean, a finite number (JSON writes it as JavaScript's String() does), or a list or
+// map as it is; a number JSON cannot hold (1e999 is Infinity) as String() gives it.
+const raw = (v) =>
+  v === undefined || v === null
+    ? null
+    : typeof v === 'string'
+      ? unencodeEntities(v)
+      : typeof v === 'number' && !Number.isFinite(v)
+        ? String(v)
+        : v;
 
 /** The stable projection of a FlowDB (README.md, "mermaid-db.json"). */
 export function projectFlowDb(db, diagramType) {
@@ -80,12 +91,12 @@ export function projectFlowDb(db, diagramType) {
     });
   }
   const edges = db.getEdges().map((e) => ({
-    animate: e.animate === undefined ? null : e.animate === true,
-    animation: str(e.animation),
+    animate: raw(e.animate),
+    animation: raw(e.animation),
     classes: strList(e.classes),
     end: unencodeEntities(e.end),
     id: str(e.id),
-    interpolate: str(e.interpolate),
+    interpolate: raw(e.interpolate),
     isUserDefinedId: e.isUserDefinedId === true,
     label: str(e.text),
     labelType: str(e.labelType),

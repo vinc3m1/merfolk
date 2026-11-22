@@ -7,9 +7,11 @@ package com.makeramen.merfolk.core
  *
  * Supported: the `flowchart` / `graph` header with a direction; node ids; rectangle `[ ]`, round
  * `( )`, stadium `([ ])`, diamond `{ }` and circle `(( ))` nodes with plain or quoted labels; solid,
- * dotted and thick links with or without an arrow head, any length, with `|label|` or `-- label -->`
- * labels; chains; `;` and newlines; `%%` comments; `subgraph` … `end` blocks, nested, and `direction`
- * statements. Anything else is reported with an `MF2xxx` code.
+ * dotted, thick and invisible links with no mark, an arrow, a cross or a circle at the end or the same
+ * mark at both ends, any length, with `|label|` or `-- label -->` labels and edge ids (`e1@-->`);
+ * edge data (`e1@{ animate: true }`); node lists (`A & B --> C & D`); chains; `;` and newlines; `%%`
+ * comments; `subgraph` … `end` blocks, nested, and `direction` statements. Anything else is reported
+ * with an `MF2xxx` code.
  *
  * Subgraphs follow Mermaid's FlowDB.addSubGraph. The `subgraph` line, each statement inside and the
  * `end` are statements of their own here (Mermaid's grammar makes the whole block one statement), so
@@ -34,19 +36,30 @@ internal class FlowParser(
      * A link. An inline label (`-- text -->`) is kept as its range, [labelStart] to [labelEnd], and cleaned
      * only when the statement is applied: it can run over many lines to a link far ahead, and lenient
      * recovery meets it again on every one of them. [label] is the pipe label; [labelStart] is -1 without
-     * an inline label. [labelQuoted] is true for an inline label in quotes.
+     * an inline label. [labelQuoted] is true for an inline label in quotes. [userId] is the id written
+     * before the link (`e1@-->` gives `e1`), or null.
      */
     private class LinkInfo(
         val stroke: EdgeStroke,
         val head: EdgeHead,
+        val startHead: EdgeHead,
         val length: Int,
         val label: String?,
         val labelStart: Int,
         val labelEnd: Int,
         val labelQuoted: Boolean,
+        val userId: String?,
     )
 
-    private class EdgeRef(val from: VertexRef, val to: VertexRef, val link: LinkInfo)
+    /**
+     * An edge a statement makes, worked out before anything is applied. [from] and [to] index `refs`;
+     * [count] is how many edges from the same node to the same node came before it; [mermaidId] is
+     * Mermaid's id for it ([userId], or `L_` + from + `_` + to + `_` + Mermaid's counter).
+     */
+    private class PlannedEdge(val from: Int, val to: Int, val link: LinkInfo, val count: Int, val mermaidId: String, val userId: String?)
+
+    /** Edge data (`e1@{ … }`) for edge [edge], to apply when its statement is. */
+    private class PendingEdgeData(val edge: Int, val data: EdgeData.Parsed)
 
     private class NodeEntry(val id: String, var label: String, var shape: NodeShape, var start: Int, var end: Int)
 
@@ -113,6 +126,10 @@ internal class FlowParser(
     private val edges = ArrayList<FlowEdge>()
     private val edgeCounts = HashMap<String, Int>()
 
+    // Mermaid's id of each edge (`e1`, or `L_A_B_0`) to the first edge that has it: edge data
+    // (`e1@{ … }`) goes to that edge, and Mermaid makes no node for an id an edge has.
+    private val edgeIds = HashMap<String, Int>() // lookup only, never iterated
+
     // Subgraphs: the open blocks (innermost last), how many of them are not skipped, the clusters in
     // the order they closed, and which cluster claimed each id. subCount is Mermaid's: every closed
     // block counts, so `subGraph` + subCount is the next made-up id.
@@ -131,8 +148,18 @@ internal class FlowParser(
 
     // The statement being parsed.
     private var statementStart = 0
+
+    // A vertex statement: its vertices in order, split into Mermaid's `node` groups (`A & B` is one
+    // group of two) by groupStarts, and the link between each group and the next.
     private val refs = ArrayList<VertexRef>()
-    private val pendingEdges = ArrayList<EdgeRef>()
+    private val groupStarts = ArrayList<Int>()
+    private val pendingLinks = ArrayList<LinkInfo>()
+
+    /** The last group was followed by spaces that [parseNodeGroup] took. */
+    private var spaceAfterGroup = false
+
+    /** The statement is edge data (`e1@{ … }`), not vertices and links. */
+    private var pendingEdgeData: PendingEdgeData? = null
     private var failure: Failure? = null
     private var pendingKind = StatementKind.GRAPH
 
@@ -368,6 +395,7 @@ internal class FlowParser(
             LexState.STRING -> "A string (\") is not closed"
             LexState.EDGE_TEXT, LexState.THICK_EDGE_TEXT, LexState.DOTTED_EDGE_TEXT -> "An edge label is not closed with a link such as '-->'"
             LexState.MD_STRING -> "A markdown string is not closed"
+            LexState.SHAPE_DATA, LexState.SHAPE_DATA_STR -> "Data '@{' is not closed with '}'"
             else -> "A label is not closed"
         }
         return fail(DiagnosticCode.UNTERMINATED, "$what before the end of the input", openStart, text.length)
@@ -460,7 +488,9 @@ internal class FlowParser(
         statementStart = trimmed(peek())[0]
         failure = null
         refs.clear()
-        pendingEdges.clear()
+        groupStarts.clear()
+        pendingLinks.clear()
+        pendingEdgeData = null
         nodeStarts.clear()
         val sep = parseStatementBody()
         if (sep == null && pendingKind == StatementKind.END) {
@@ -629,38 +659,137 @@ internal class FlowParser(
 
     private fun isSeparator(type: Tok): Boolean = type == Tok.NEWLINE || type == Tok.SEMI || type == Tok.EOF
 
-    /** `vertex (link vertex)*`, then optional spaces; leaves the separator unconsumed. */
+    /**
+     * `node (link node)*`, then optional spaces, where a `node` is a node list (Mermaid's `vertexStatement`);
+     * or edge data, `e1@{ … }`. Leaves the separator unconsumed.
+     */
     private fun parseVertexStatement(): Boolean {
-        var prev = parseVertex() ?: return false
-        refs.add(prev)
+        if (!parseNodeGroup(true)) return false
+        if (refs.size == 1 && !spaceAfterGroup && peek().type == Tok.SHAPE_DATA) return parseEdgeData(refs[0])
         while (true) {
             val t = peek()
             if (isSeparator(t.type)) return true
-            if (t.type == Tok.SPACE) {
-                consume()
-                val u = peek()
-                if (isSeparator(u.type)) return true
-                return failAfterVertex(u)
-            }
-            if (t.type == Tok.LINK || t.type == Tok.START_LINK) {
+            if (t.type == Tok.LINK || t.type == Tok.START_LINK || t.type == Tok.LINK_ID) {
                 val link = parseLink() ?: return false
-                val next = parseVertex() ?: return false
-                refs.add(next)
-                pendingEdges.add(EdgeRef(prev, next, link))
-                prev = next
+                pendingLinks.add(link)
+                if (!parseNodeGroup(false)) return false
                 continue
             }
             return failAfterVertex(t)
         }
     }
 
+    // ---- Node lists ----
+
+    /**
+     * Mermaid's `node`: `vertex (spaces '&' spaces vertex)*`, added to [refs] as one group. Spaces after
+     * the last vertex are taken too, and [spaceAfterGroup] says so. [first] is true for the statement's
+     * first group.
+     */
+    private fun parseNodeGroup(first: Boolean): Boolean {
+        groupStarts.add(refs.size)
+        spaceAfterGroup = false
+        refs.add(parseVertex(first) ?: return false)
+        while (peek().type == Tok.SPACE) {
+            consume()
+            if (peek().type != Tok.AMP) {
+                spaceAfterGroup = true
+                return true
+            }
+            consume()
+            val space = peek()
+            if (space.type != Tok.SPACE) return failUnexpected(space, "a space after '&' in a node list")
+            consume()
+            refs.add(parseVertex(false) ?: return false)
+        }
+        return true
+    }
+
     private fun failAfterVertex(t: Token): Boolean = when (t.type) {
-        Tok.AMP -> failToken(DiagnosticCode.UNSUPPORTED_SYNTAX, "Node lists with '&' are not supported yet", t)
+        Tok.AMP -> failToken(DiagnosticCode.UNEXPECTED_TOKEN, "Expected a space before '&' in a node list", t)
         Tok.STYLE_SEPARATOR -> failToken(DiagnosticCode.UNSUPPORTED_SYNTAX, "Classes with ':::' are not supported yet", t)
         Tok.SHAPE_DATA -> failToken(DiagnosticCode.UNSUPPORTED_SYNTAX, "Shape data '@{ }' is not supported yet", t)
-        Tok.LINK_ID -> failToken(DiagnosticCode.UNSUPPORTED_EDGE, "Edge ids such as 'e1@' are not supported yet", t)
         else -> failUnexpected(t, "a link, ';' or a line break")
     }
+
+    // ---- Edge data ----
+
+    /**
+     * `id@{ … }` on a line of its own, the vertex [v] followed by shape data. When the id is an edge's
+     * (Mermaid's `L_A_B_0`, or one the source gave), Mermaid's addVertex makes no node and gives the
+     * edge the data's `animate`, `animation` and `curve` (see [EdgeData]). Otherwise it is a node's
+     * shape data, which is not supported yet.
+     */
+    private fun parseEdgeData(v: VertexRef): Boolean {
+        val open = peek()
+        val edge = edgeIds[v.id]
+        if (edge == null || clusterIndex.containsKey(v.id)) return failAfterVertex(open)
+        consume()
+        var last = open
+        while (peek().type == Tok.SHAPE_DATA) last = consume()
+        val after = peek()
+        if (after.type == Tok.ERROR) return failUnrecognized(after)
+        if (after.type == Tok.EOF && lexer.state() != LexState.INITIAL) return failUnterminated(open.start)
+        val close = last.end + 1
+        if (after.type == Tok.SPACE) consume()
+        val sep = peek()
+        if (!isSeparator(sep.type)) {
+            if (sep.type == Tok.LINK || sep.type == Tok.START_LINK || sep.type == Tok.LINK_ID || sep.type == Tok.AMP) {
+                return fail(DiagnosticCode.UNSUPPORTED_EDGE, danglingMessage(v.id), v.start, v.end)
+            }
+            return failUnexpected(sep, "a line break or ';' after the edge data")
+        }
+        val data = EdgeData.parse(edgeDataText(open.start, close))
+        val duplicate = data.duplicate
+        if (duplicate != null) {
+            return fail(DiagnosticCode.UNEXPECTED_TOKEN, "The edge data gives '${quote(duplicate)}' twice", open.start, close)
+        }
+        if (data.unsupported) {
+            return fail(DiagnosticCode.UNSUPPORTED_SYNTAX, "This edge data is not supported yet; write entries such as 'animate: true'", open.start, close)
+        }
+        pendingEdgeData = PendingEdgeData(edge, data)
+        return true
+    }
+
+    /**
+     * The text Mermaid's grammar joins from the shape data tokens in [start] to [end]: each `@{` and `}`
+     * left out, and inside quotes each line break with the white space after it turned into `<br/>`.
+     */
+    private fun edgeDataText(start: Int, end: Int): String {
+        val out = StringBuilder()
+        var i = start
+        var open = true
+        var inString = false
+        while (i < end) {
+            val c = text[i]
+            if (open) {
+                i += 2
+                open = false
+            } else if (inString) {
+                if (c == '\n') {
+                    out.append("<br/>")
+                    i++
+                    while (i < end && CharClasses.isJsSpace(text[i])) i++
+                } else {
+                    if (c == '"') inString = false
+                    out.append(c)
+                    i++
+                }
+            } else {
+                if (c == '}') {
+                    open = true
+                } else {
+                    if (c == '"') inString = true
+                    out.append(c)
+                }
+                i++
+            }
+        }
+        return out.toString()
+    }
+
+    private fun danglingMessage(id: String): String =
+        "'${quote(id)}' is an edge's id, so Mermaid makes no node for it; edges to it are not supported"
 
     private fun isIdToken(type: Tok): Boolean = when (type) {
         Tok.NUM, Tok.NODE_STRING, Tok.DOWN, Tok.MINUS, Tok.DEFAULT, Tok.COMMA, Tok.COLON, Tok.AMP,
@@ -668,12 +797,16 @@ internal class FlowParser(
         else -> false
     }
 
-    /** `idString` and an optional shape with its label. */
-    private fun parseVertex(): VertexRef? {
+    /**
+     * `idString` and an optional shape with its label. [first] is true for the statement's first
+     * vertex, which is not looked up in [failedNodes]: what may follow it depends on its being first
+     * (edge data, [parseEdgeData]), and a failed statement that started at it is always the one before.
+     */
+    private fun parseVertex(first: Boolean): VertexRef? {
         val t = peek()
         // Id tokens never change the lexer stack, so it was empty before this one too.
         if (isIdToken(t.type) && lexer.depth == 0) {
-            val known = failedNodes[t.start]
+            val known = if (first) null else failedNodes[t.start]
             if (known != null && known.type == t.type && known.end == t.end) {
                 failure = known.statement.failure
                 lexer.restore(known.statement.lexer)
@@ -791,8 +924,22 @@ internal class FlowParser(
         return null
     }
 
-    /** A link with its optional label. The current token is LINK or START_LINK. */
+    /**
+     * A link with its optional label and edge id. The current token is LINK, START_LINK or LINK_ID
+     * (`e1@`, which must be followed by one of the others).
+     */
     private fun parseLink(): LinkInfo? {
+        val linkStart = peek().start
+        var userId: String? = null
+        if (peek().type == Tok.LINK_ID) {
+            val idToken = consume()
+            userId = edgeId(slice(idToken.start, idToken.end))
+            val next = peek()
+            if (next.type != Tok.LINK && next.type != Tok.START_LINK) {
+                failUnexpected(next, "a link such as '-->' after the edge id ${describe(idToken)}")
+                return null
+            }
+        }
         val t = consume()
         var label: String? = null
         var labelStart = -1
@@ -827,17 +974,42 @@ internal class FlowParser(
             labelEnd = labelRange[1]
             info = destructLink(slice(close.start, close.end), slice(t.start, t.end))
         }
-        val unsupported = unsupportedLink(info)
-        if (unsupported != null) {
-            val r = trimmed(Token(Tok.LINK, t.start, linkEnd))
-            fail(DiagnosticCode.UNSUPPORTED_EDGE, unsupported, r[0], r[1])
+        if (info.type == "INVALID") {
+            val r = trimmed(Token(Tok.LINK, linkStart, linkEnd))
+            fail(DiagnosticCode.UNSUPPORTED_EDGE, "Edges whose two ends do not match are not supported yet", r[0], r[1])
             return null
         }
-        val stroke = if (info.stroke == "thick") EdgeStroke.THICK else if (info.stroke == "dotted") EdgeStroke.DOTTED else EdgeStroke.SOLID
-        val head = if (info.type == "arrow_point") EdgeHead.ARROW else EdgeHead.NONE
+        val stroke = when (info.stroke) {
+            "thick" -> EdgeStroke.THICK
+            "dotted" -> EdgeStroke.DOTTED
+            "invisible" -> EdgeStroke.INVISIBLE
+            else -> EdgeStroke.SOLID
+        }
+        // Mermaid's flowDb.destructEdgeType, and getData: an invisible link has no marks.
+        var head = EdgeHead.NONE
+        var startHead = EdgeHead.NONE
+        if (stroke != EdgeStroke.INVISIBLE) {
+            val double = info.type.startsWith("double_")
+            head = when (if (double) info.type.substring(7) else info.type) {
+                "arrow_point" -> EdgeHead.ARROW
+                "arrow_cross" -> EdgeHead.CROSS
+                "arrow_circle" -> EdgeHead.CIRCLE
+                else -> EdgeHead.NONE
+            }
+            if (double) startHead = head
+        }
         val length = if (info.length > 10) 10 else info.length
         val cleaned = label
-        return LinkInfo(stroke, head, length, if (cleaned == null || cleaned.isEmpty()) null else cleaned, labelStart, labelEnd, labelQuoted)
+        return LinkInfo(
+            stroke, head, startHead, length, if (cleaned == null || cleaned.isEmpty()) null else cleaned,
+            labelStart, labelEnd, labelQuoted, userId,
+        )
+    }
+
+    /** The id an edge id token gives (`e1@` gives `e1`): Mermaid's `id.replace('@', '')`, which removes the first `@`. */
+    private fun edgeId(written: String): String {
+        val at = written.indexOf('@')
+        return written.substring(0, at) + written.substring(at + 1)
     }
 
     /**
@@ -862,15 +1034,6 @@ internal class FlowParser(
             return null
         }
         failUnexpected(t, "edge label text")
-        return null
-    }
-
-    private fun unsupportedLink(info: MermaidLink): String? {
-        if (info.type == "INVALID") return "Edges whose two ends do not match are not supported yet"
-        if (info.stroke == "invisible") return "Invisible links (~~~) are not supported yet"
-        if (info.type == "arrow_cross" || info.type == "double_arrow_cross") return "Cross arrow heads (--x) are not supported yet"
-        if (info.type == "arrow_circle" || info.type == "double_arrow_circle") return "Circle arrow heads (--o) are not supported yet"
-        if (info.type == "double_arrow_point") return "Arrows at both ends (<-->) are not supported yet"
         return null
     }
 
@@ -963,7 +1126,13 @@ internal class FlowParser(
     // ---- Applying a statement ----
 
     private fun commit(sep: Token) {
-        // Limits first, so a statement is applied whole or not at all.
+        val data = pendingEdgeData
+        if (data != null) {
+            commitEdgeData(data, sep)
+            return
+        }
+        // Limits first, so a statement is applied whole or not at all. (A vertex Mermaid makes no node
+        // for, because an edge has its id, still counts towards the node limit here.)
         val seen = HashSet<String>()
         var count = nodes.size
         for (r in refs) {
@@ -975,12 +1144,19 @@ internal class FlowParser(
                 }
             }
         }
-        if (edges.size + pendingEdges.size > limits.maxEdges) {
-            val e = pendingEdges[limits.maxEdges - edges.size]
-            fatal(DiagnosticCode.TOO_MANY_EDGES, "More than ${limits.maxEdges} edges", e.from.start, e.to.end, mode == ParseMode.STRICT)
+        if (!withinEdgeLimit()) return
+        val swallowed = BooleanArray(refs.size)
+        val planned = planEdges(swallowed)
+        val dangling = danglingEnd(planned, swallowed)
+        if (dangling >= 0) {
+            val r = refs[dangling]
+            problem(DiagnosticCode.UNSUPPORTED_EDGE, danglingMessage(r.id), r.start, r.end)
+            if (!stopped) addStatement(statementStart, statementEnd(sep), StatementKind.SKIPPED, statementComplete(sep))
             return
         }
-        for (r in refs) {
+        for (i in refs.indices) {
+            if (swallowed[i]) continue
+            val r = refs[i]
             val index = nodeIndex[r.id]
             val label = r.label
             val shape = r.shape
@@ -995,23 +1171,153 @@ internal class FlowParser(
                 entry.end = r.end
             }
         }
-        for (e in pendingEdges) {
-            val key = e.from.id + "\u0000" + e.to.id
-            val n = edgeCounts[key] ?: 0
-            edgeCounts[key] = n + 1
-            val id = "edge:" + e.from.id + "->" + e.to.id + "#" + n
-            if (e.link.labelStart >= 0 && !e.link.labelQuoted) warnIfMermaidRejects(e.link)
-            val label = if (e.link.labelStart < 0) e.link.label else cleanLabel(slice(e.link.labelStart, e.link.labelEnd)).ifEmpty { null }
-            edges.add(FlowEdge(id, e.from.id, e.to.id, e.link.stroke, e.link.head, e.link.length, label, range(e.from.start, e.to.end)))
+        var lastLink: LinkInfo? = null
+        var label: String? = null
+        for (p in planned) {
+            val from = refs[p.from]
+            val to = refs[p.to]
+            val link = p.link
+            if (link !== lastLink) {
+                // One link can make many edges (a node list): warn and clean its label once.
+                lastLink = link
+                if (link.labelStart >= 0 && !link.labelQuoted) warnIfMermaidRejects(link)
+                label = if (link.labelStart < 0) link.label else cleanLabel(slice(link.labelStart, link.labelEnd)).ifEmpty { null }
+            }
+            edgeCounts[from.id + "\u0000" + to.id] = p.count + 1
+            val id = "edge:" + from.id + "->" + to.id + "#" + p.count
+            edges.add(
+                FlowEdge(
+                    id, from.id, to.id, link.stroke, link.head, link.length, label, range(from.start, to.end),
+                    p.mermaidId, link.startHead, p.userId,
+                ),
+            )
+            if (!edgeIds.containsKey(p.mermaidId)) edgeIds[p.mermaidId] = edges.size - 1
         }
         // Mermaid's vertex statement value: every node it mentions, for the enclosing subgraph.
         val block = if (blocks.isEmpty()) null else blocks[blocks.size - 1]
         if (block != null) {
-            for (r in refs) block.add(r.id)
+            for (i in refs.indices) {
+                if (!swallowed[i]) block.add(refs[i].id)
+            }
         }
-        val end = if (sep.type == Tok.EOF) sep.start else sep.start + 1
-        val complete = sep.type != Tok.EOF && sep.start < virtualNewline
-        addStatement(statementStart, end, StatementKind.GRAPH, complete)
+        addStatement(statementStart, statementEnd(sep), StatementKind.GRAPH, statementComplete(sep))
+    }
+
+    private fun statementEnd(sep: Token): Int = if (sep.type == Tok.EOF) sep.start else sep.start + 1
+
+    private fun statementComplete(sep: Token): Boolean = sep.type != Tok.EOF && sep.start < virtualNewline
+
+    /** Group [k] of the statement: `refs` from groupStarts[k] to [groupEnd]. */
+    private fun groupEnd(k: Int): Int = if (k + 1 < groupStarts.size) groupStarts[k + 1] else refs.size
+
+    /**
+     * Whether the edges the statement makes fit in `Limits.maxEdges`; if not, the limit error at the
+     * first edge past it. The edges of a node list are counted, not made, since `A & … --> B & …` can
+     * stand for very many.
+     */
+    private fun withinEdgeLimit(): Boolean {
+        var total = 0L
+        for (k in 1 until groupStarts.size) {
+            total += (groupEnd(k - 1) - groupStarts[k - 1]).toLong() * (groupEnd(k) - groupStarts[k]).toLong()
+        }
+        if (edges.size + total <= limits.maxEdges) return true
+        var left = (limits.maxEdges - edges.size).toLong()
+        for (k in 1 until groupStarts.size) {
+            val targets = (groupEnd(k) - groupStarts[k]).toLong()
+            val size = (groupEnd(k - 1) - groupStarts[k - 1]).toLong() * targets
+            if (left < size) {
+                val from = refs[groupStarts[k - 1] + (left / targets).toInt()]
+                val to = refs[groupStarts[k] + (left % targets).toInt()]
+                fatal(DiagnosticCode.TOO_MANY_EDGES, "More than ${limits.maxEdges} edges", from.start, to.end, mode == ParseMode.STRICT)
+                return false
+            }
+            left -= size
+        }
+        return true
+    }
+
+    /**
+     * The statement's edges, in Mermaid's order, and which vertices Mermaid makes no node for
+     * ([swallowed]). Mermaid's grammar adds a group's vertices before the edges into it, and its addLink
+     * links every node of one group to every node of the next (sources outer, targets inner); only the
+     * edge from the last source to the first target (compared by id) takes the link's id, and only if
+     * no edge has it yet. Its addVertex makes no node for an id that an edge already has.
+     */
+    private fun planEdges(swallowed: BooleanArray): ArrayList<PlannedEdge> {
+        val planned = ArrayList<PlannedEdge>()
+        val newIds = HashSet<String>() // lookup only, never iterated
+        val newCounts = HashMap<String, Int>() // lookup only, never iterated
+        for (k in groupStarts.indices) {
+            val start = groupStarts[k]
+            val end = groupEnd(k)
+            for (i in start until end) swallowed[i] = edgeIds.containsKey(refs[i].id) || newIds.contains(refs[i].id)
+            if (k == 0) continue
+            val link = pendingLinks[k - 1]
+            val sources = groupStarts[k - 1]
+            val lastSource = refs[start - 1].id
+            val firstTarget = refs[start].id
+            for (i in sources until start) {
+                for (j in start until end) {
+                    val from = refs[i].id
+                    val to = refs[j].id
+                    val key = from + "\u0000" + to
+                    val added = newCounts[key] ?: 0
+                    val count = (edgeCounts[key] ?: 0) + added
+                    newCounts[key] = added + 1
+                    val wanted = if (from == lastSource && to == firstTarget) link.userId else null
+                    val userId = if (wanted != null && !edgeIds.containsKey(wanted) && !newIds.contains(wanted)) wanted else null
+                    // Mermaid's counter: 0 for the first edge from `from` to `to`, then 2, 3, …
+                    val mermaidId = userId ?: ("L_" + from + "_" + to + "_" + (if (count == 0) 0 else count + 1))
+                    newIds.add(mermaidId)
+                    planned.add(PlannedEdge(i, j, link, count, mermaidId, userId))
+                }
+            }
+        }
+        return planned
+    }
+
+    /**
+     * The first vertex Mermaid makes no node for (its id is an edge's) that an edge starts or ends at,
+     * and that is not a node or a cluster anyway; or -1. Mermaid keeps such an edge with no node at its
+     * end, which merfolk does not support.
+     */
+    private fun danglingEnd(planned: List<PlannedEdge>, swallowed: BooleanArray): Int {
+        var any = false
+        for (s in swallowed) any = any || s
+        if (!any) return -1
+        val made = HashSet<String>() // lookup only, never iterated
+        for (i in refs.indices) {
+            if (!swallowed[i]) made.add(refs[i].id)
+        }
+        for (p in planned) {
+            for (i in intArrayOf(p.from, p.to)) {
+                val id = refs[i].id
+                if (swallowed[i] && !nodeIndex.containsKey(id) && !clusterIndex.containsKey(id) && !made.contains(id)) return i
+            }
+        }
+        return -1
+    }
+
+    /** Edge data: the edge takes `animate`, `animation` and `curve`, as Mermaid's addVertex gives them. */
+    private fun commitEdgeData(pending: PendingEdgeData, sep: Token) {
+        val e = edges[pending.edge]
+        var animate = e.animate
+        var animation = e.animation
+        var curve = e.curve
+        val data = pending.data
+        for (k in data.keys.indices) {
+            val v = data.values[k]
+            when (data.keys[k]) {
+                "animate" -> animate = v.truthy
+                "animation" -> animation = if (v.truthy) v.text else null
+                "curve" -> curve = if (v.truthy) v.text else null
+            }
+        }
+        edges[pending.edge] = FlowEdge(
+            e.elementId, e.from, e.to, e.stroke, e.head, e.length, e.label, e.range, e.mermaidId, e.startHead, e.userId,
+            animate, animation, curve,
+        )
+        addStatement(statementStart, statementEnd(sep), StatementKind.GRAPH, statementComplete(sep))
     }
 
     /**
@@ -1022,7 +1328,7 @@ internal class FlowParser(
         val c = when (link.stroke) {
             EdgeStroke.DOTTED -> '.'
             EdgeStroke.THICK -> '='
-            EdgeStroke.SOLID -> return
+            EdgeStroke.SOLID, EdgeStroke.INVISIBLE -> return
         }
         for (i in link.labelStart until link.labelEnd) {
             if (text[i] != c) continue

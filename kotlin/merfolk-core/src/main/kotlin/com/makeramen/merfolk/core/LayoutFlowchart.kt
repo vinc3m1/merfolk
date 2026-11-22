@@ -156,13 +156,14 @@ internal object LayoutFlowchart {
                     cnodes[src].w += 2 * (m.selfLoopSize + (if (lw > 0.0) lw + LOOP_LABEL_ACROSS else 0.0))
                 }
             }
-            cedges.add(
-                CEdge(
-                    src, dst, edge.length,
-                    if (lw > 0.0) lw + LABEL_ROOM_X else 0.0,
-                    if (lh > 0.0) lh + LABEL_ROOM_Y else 0.0,
-                ),
+            val ce = CEdge(
+                src, dst, edge.length,
+                if (lw > 0.0) lw + LABEL_ROOM_X else 0.0,
+                if (lh > 0.0) lh + LABEL_ROOM_Y else 0.0,
             )
+            // A mark at the start gets a place of its own on its node's side (PeleLayered.kt).
+            ce.startMark = edge.startHead != EdgeHead.NONE && edge.stroke != EdgeStroke.INVISIBLE
+            cedges.add(ce)
         }
 
         val options = LayeredOptions(

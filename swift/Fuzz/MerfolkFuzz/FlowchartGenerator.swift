@@ -49,7 +49,10 @@ enum FlowchartGenerator {
         "-->", "-->", "---", "-.->", "-.-", "==>", "===", "--->", "---->", "-..->", "====>", "--------------->", "~~~",
         "--x", "--o", "<-->", "x--x", "o--o", "<-.->", "<==>", "->", "-", "--", "==", "-.", ".-", "-->>", "--&gt;",
     ]
-    private static let inlineLinks: [(String, String)] = [("--", "-->"), ("-.", ".->"), ("==", "==>"), ("--", "---"), ("-.", ".-"), ("==", "==="), ("--", "--x")]
+    private static let inlineLinks: [(String, String)] = [
+        ("--", "-->"), ("-.", ".->"), ("==", "==>"), ("--", "---"), ("-.", ".-"), ("==", "==="), ("--", "--x"), ("<--", "-->"), ("x--", "--x"),
+        ("o-.", ".-o"), ("<==", "==>"), ("x--", "-->"),
+    ]
     private static let spaces = [" ", "", " ", "  ", "\t"]
     private static let textParts = [
         "Start", "a b c", "long label that wraps over several lines in a node", "", " ", "x", "end", "-->", "|", "[", "]", "(", ")", "{",
@@ -62,6 +65,8 @@ enum FlowchartGenerator {
         "subgraph X", "subgraph X [Title]", "end", "style A fill:#f00", "classDef c fill:#fff", "class A c", "click A call cb()",
         "click A \"https://example.com\"", "linkStyle 0 stroke:#f00", "direction LR", "accTitle: t", "accDescr: d", "accDescr { x }",
         "A:::cls", "A@{ shape: rect }", "A e1@--> B", "A --> B & C & D", "A & B --> C", "%%", "%% comment", "%%{init: {}}%%",
+        "e1@{ animate: true }", "L_A_B_0@{ curve: linear, animation: fast }", "e1@{\n  curve: step\n}", "A e1@-.-x B & C", "A & B ~~~ C",
+        "e1@{ a: 1, a: 2 }", "L_A_B_0 --> C",
         "flowchart TD", "graph LR",
     ]
     private static let garbage = [

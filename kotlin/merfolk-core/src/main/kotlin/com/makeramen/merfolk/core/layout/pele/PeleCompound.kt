@@ -15,6 +15,7 @@ import kotlin.math.sqrt
 //    the array itself, as upstream keeps the JavaScript array (the Swift twin copies, which is
 //    the same thing for a value that is never changed);
 //  - a level's items are the same IntList as its group's children, as upstream shares one array.
+// And merfolk's [CEdge.startMark], which PeleLayered.kt lays out for (see there).
 // Port changes line by line to the Swift twin.
 
 internal enum class Dir { TB, BT, LR, RL }
@@ -49,6 +50,9 @@ internal class CEdge(var src: Int, var dst: Int, var minlen: Int = 1, var labelW
     var route: DoubleArray = DoubleArray(0)
     var labelX: Double = 0.0
     var labelY: Double = 0.0
+
+    // merfolk's: the edge has a mark at its start, so its end there takes a place of its own.
+    var startMark: Boolean = false
 }
 
 internal class CompoundResult(val width: Double, val height: Double)
@@ -665,6 +669,7 @@ internal fun compoundLayout(nodes: List<CNode>, edges: List<CEdge>, rootDir: Dir
         for (le in level.edges) {
             val e = edges[le.e]
             val edge = ledge(local[le.a], local[le.b], e.minlen)
+            edge.startMark = e.startMark && le.a == e.src
             if (sized) {
                 edge.labelW = if (vertical) e.labelW else e.labelH
                 edge.labelH = if (vertical) e.labelH else e.labelW
@@ -688,6 +693,7 @@ internal fun compoundLayout(nodes: List<CNode>, edges: List<CEdge>, rootDir: Dir
                 dummies[i] = d
                 val edge = if (port.out) ledge(local[port.inner], d) else ledge(d, local[port.inner])
                 if (port.out) {
+                    edge.startMark = edges[port.e].startMark && port.inner == edges[port.e].src
                     edge.tailDx = offset(port.inner, port.e, true)
                     edge.tailFixed = held(port.inner, port.e, true)
                 } else {
@@ -798,6 +804,7 @@ internal fun compoundLayout(nodes: List<CNode>, edges: List<CEdge>, rootDir: Dir
             given.add(le.headDx)
             given.add(if (le.tailFixed) 1.0 else 0.0)
             given.add(if (le.headFixed) 1.0 else 0.0)
+            given.add(if (le.startMark) 1.0 else 0.0)
         }
         var past = laid[level.id]
         if (past == null) {

@@ -4,9 +4,11 @@
 ///
 /// Supported: the `flowchart` / `graph` header with a direction; node ids; rectangle `[ ]`, round
 /// `( )`, stadium `([ ])`, diamond `{ }` and circle `(( ))` nodes with plain or quoted labels; solid,
-/// dotted and thick links with or without an arrow head, any length, with `|label|` or `-- label -->`
-/// labels; chains; `;` and newlines; `%%` comments; `subgraph` … `end` blocks, nested, and `direction`
-/// statements. Anything else is reported with an `MF2xxx` code.
+/// dotted, thick and invisible links with no mark, an arrow, a cross or a circle at the end or the same
+/// mark at both ends, any length, with `|label|` or `-- label -->` labels and edge ids (`e1@-->`);
+/// edge data (`e1@{ animate: true }`); node lists (`A & B --> C & D`); chains; `;` and newlines; `%%`
+/// comments; `subgraph` … `end` blocks, nested, and `direction` statements. Anything else is reported
+/// with an `MF2xxx` code.
 ///
 /// Subgraphs follow Mermaid's FlowDB.addSubGraph. The `subgraph` line, each statement inside and the
 /// `end` are statements of their own here (Mermaid's grammar makes the whole block one statement), so
@@ -35,21 +37,51 @@ final class FlowParser {
     /// A link. An inline label (`-- text -->`) is kept as its range, `labelStart` to `labelEnd`, and cleaned
     /// only when the statement is applied: it can run over many lines to a link far ahead, and lenient
     /// recovery meets it again on every one of them. `label` is the pipe label; `labelStart` is -1 without
-    /// an inline label. `labelQuoted` is true for an inline label in quotes.
-    private struct LinkInfo {
+    /// an inline label. `labelQuoted` is true for an inline label in quotes. `userId` is the id written
+    /// before the link (`e1@-->` gives `e1`), or nil.
+    private final class LinkInfo {
         let stroke: EdgeStroke
         let head: EdgeHead
+        let startHead: EdgeHead
         let length: Int
         let label: String?
         let labelStart: Int
         let labelEnd: Int
         let labelQuoted: Bool
+        let userId: [UInt16]?
+
+        init(
+            _ stroke: EdgeStroke, _ head: EdgeHead, _ startHead: EdgeHead, _ length: Int, _ label: String?, _ labelStart: Int,
+            _ labelEnd: Int, _ labelQuoted: Bool, _ userId: [UInt16]?
+        ) {
+            self.stroke = stroke
+            self.head = head
+            self.startHead = startHead
+            self.length = length
+            self.label = label
+            self.labelStart = labelStart
+            self.labelEnd = labelEnd
+            self.labelQuoted = labelQuoted
+            self.userId = userId
+        }
     }
 
-    private struct EdgeRef {
-        let from: VertexRef
-        let to: VertexRef
+    /// An edge a statement makes, worked out before anything is applied. `from` and `to` index `refs`;
+    /// `count` is how many edges from the same node to the same node came before it; `mermaidId` is
+    /// Mermaid's id for it (`userId`, or `L_` + from + `_` + to + `_` + Mermaid's counter).
+    private struct PlannedEdge {
+        let from: Int
+        let to: Int
         let link: LinkInfo
+        let count: Int
+        let mermaidId: [UInt16]
+        let userId: [UInt16]?
+    }
+
+    /// Edge data (`e1@{ … }`) for edge `edge`, to apply when its statement is.
+    private struct PendingEdgeData {
+        let edge: Int
+        let data: EdgeData.Parsed
     }
 
     private struct NodeEntry {
@@ -170,6 +202,10 @@ final class FlowParser {
     private var edges: [FlowEdge] = []
     private var edgeCounts: [[UInt16]: Int] = [:]
 
+    // Mermaid's id of each edge (`e1`, or `L_A_B_0`) to the first edge that has it: edge data
+    // (`e1@{ … }`) goes to that edge, and Mermaid makes no node for an id an edge has.
+    private var edgeIds: [[UInt16]: Int] = [:] // lookup only, never iterated
+
     // Subgraphs: the open blocks (innermost last), how many of them are not skipped, the clusters in
     // the order they closed, and which cluster claimed each id. subCount is Mermaid's: every closed
     // block counts, so `subGraph` + subCount is the next made-up id.
@@ -188,8 +224,18 @@ final class FlowParser {
 
     // The statement being parsed.
     private var statementStart = 0
+
+    // A vertex statement: its vertices in order, split into Mermaid's `node` groups (`A & B` is one
+    // group of two) by groupStarts, and the link between each group and the next.
     private var refs: [VertexRef] = []
-    private var pendingEdges: [EdgeRef] = []
+    private var groupStarts: [Int] = []
+    private var pendingLinks: [LinkInfo] = []
+
+    /// The last group was followed by spaces that `parseNodeGroup` took.
+    private var spaceAfterGroup = false
+
+    /// The statement is edge data (`e1@{ … }`), not vertices and links.
+    private var pendingEdgeData: PendingEdgeData?
     private var failure: Failure?
     private var pendingKind = StatementKind.graph
 
@@ -467,6 +513,7 @@ final class FlowParser {
         case .STRING: what = "A string (\") is not closed"
         case .EDGE_TEXT, .THICK_EDGE_TEXT, .DOTTED_EDGE_TEXT: what = "An edge label is not closed with a link such as '-->'"
         case .MD_STRING: what = "A markdown string is not closed"
+        case .SHAPE_DATA, .SHAPE_DATA_STR: what = "Data '@{' is not closed with '}'"
         default: what = "A label is not closed"
         }
         return fail(.unterminated, "\(what) before the end of the input", openStart, text.count)
@@ -559,7 +606,9 @@ final class FlowParser {
         statementStart = trimmed(peek()).start
         failure = nil
         refs.removeAll()
-        pendingEdges.removeAll()
+        groupStarts.removeAll()
+        pendingLinks.removeAll()
+        pendingEdgeData = nil
         nodeStarts.removeAll()
         guard let sep = parseStatementBody() else {
             if pendingKind == .end {
@@ -726,39 +775,131 @@ final class FlowParser {
 
     private func isSeparator(_ type: Tok) -> Bool { type == .NEWLINE || type == .SEMI || type == .EOF }
 
-    /// `vertex (link vertex)*`, then optional spaces; leaves the separator unconsumed.
+    /// `node (link node)*`, then optional spaces, where a `node` is a node list (Mermaid's `vertexStatement`);
+    /// or edge data, `e1@{ … }`. Leaves the separator unconsumed.
     private func parseVertexStatement() -> Bool {
-        guard var prev = parseVertex() else { return false }
-        refs.append(prev)
+        if !parseNodeGroup(true) { return false }
+        if refs.count == 1 && !spaceAfterGroup && peek().type == .SHAPE_DATA { return parseEdgeData(refs[0]) }
         while true {
             let t = peek()
             if isSeparator(t.type) { return true }
-            if t.type == .SPACE {
-                consume()
-                let u = peek()
-                if isSeparator(u.type) { return true }
-                return failAfterVertex(u)
-            }
-            if t.type == .LINK || t.type == .START_LINK {
+            if t.type == .LINK || t.type == .START_LINK || t.type == .LINK_ID {
                 guard let link = parseLink() else { return false }
-                guard let next = parseVertex() else { return false }
-                refs.append(next)
-                pendingEdges.append(EdgeRef(from: prev, to: next, link: link))
-                prev = next
+                pendingLinks.append(link)
+                if !parseNodeGroup(false) { return false }
                 continue
             }
             return failAfterVertex(t)
         }
     }
 
+    // ---- Node lists ----
+
+    /// Mermaid's `node`: `vertex (spaces '&' spaces vertex)*`, added to `refs` as one group. Spaces after
+    /// the last vertex are taken too, and `spaceAfterGroup` says so. `first` is true for the statement's
+    /// first group.
+    private func parseNodeGroup(_ first: Bool) -> Bool {
+        groupStarts.append(refs.count)
+        spaceAfterGroup = false
+        guard let v = parseVertex(first) else { return false }
+        refs.append(v)
+        while peek().type == .SPACE {
+            consume()
+            if peek().type != .AMP {
+                spaceAfterGroup = true
+                return true
+            }
+            consume()
+            let space = peek()
+            if space.type != .SPACE { return failUnexpected(space, "a space after '&' in a node list") }
+            consume()
+            guard let next = parseVertex(false) else { return false }
+            refs.append(next)
+        }
+        return true
+    }
+
     private func failAfterVertex(_ t: Token) -> Bool {
         switch t.type {
-        case .AMP: return failToken(.unsupportedSyntax, "Node lists with '&' are not supported yet", t)
+        case .AMP: return failToken(.unexpectedToken, "Expected a space before '&' in a node list", t)
         case .STYLE_SEPARATOR: return failToken(.unsupportedSyntax, "Classes with ':::' are not supported yet", t)
         case .SHAPE_DATA: return failToken(.unsupportedSyntax, "Shape data '@{ }' is not supported yet", t)
-        case .LINK_ID: return failToken(.unsupportedEdge, "Edge ids such as 'e1@' are not supported yet", t)
         default: return failUnexpected(t, "a link, ';' or a line break")
         }
+    }
+
+    // ---- Edge data ----
+
+    /// `id@{ … }` on a line of its own, the vertex `v` followed by shape data. When the id is an edge's
+    /// (Mermaid's `L_A_B_0`, or one the source gave), Mermaid's addVertex makes no node and gives the
+    /// edge the data's `animate`, `animation` and `curve` (see `EdgeData`). Otherwise it is a node's
+    /// shape data, which is not supported yet.
+    private func parseEdgeData(_ v: VertexRef) -> Bool {
+        let open = peek()
+        guard let edge = edgeIds[v.key], clusterIndex[v.key] == nil else { return failAfterVertex(open) }
+        consume()
+        var last = open
+        while peek().type == .SHAPE_DATA { last = consume() }
+        let after = peek()
+        if after.type == .ERROR { return failUnrecognized(after) }
+        if after.type == .EOF && lexer.state() != .INITIAL { return failUnterminated(open.start) }
+        let close = last.end + 1
+        if after.type == .SPACE { consume() }
+        let sep = peek()
+        if !isSeparator(sep.type) {
+            if sep.type == .LINK || sep.type == .START_LINK || sep.type == .LINK_ID || sep.type == .AMP {
+                return fail(.unsupportedEdge, danglingMessage(v.key), v.start, v.end)
+            }
+            return failUnexpected(sep, "a line break or ';' after the edge data")
+        }
+        let data = EdgeData.parse(edgeDataText(open.start, close))
+        if let duplicate = data.duplicate {
+            return fail(.unexpectedToken, "The edge data gives '\(quote(Array(duplicate.utf16)))' twice", open.start, close)
+        }
+        if data.unsupported {
+            return fail(.unsupportedSyntax, "This edge data is not supported yet; write entries such as 'animate: true'", open.start, close)
+        }
+        pendingEdgeData = PendingEdgeData(edge: edge, data: data)
+        return true
+    }
+
+    /// The text Mermaid's grammar joins from the shape data tokens in `start` to `end`: each `@{` and `}`
+    /// left out, and inside quotes each line break with the white space after it turned into `<br/>`.
+    private func edgeDataText(_ start: Int, _ end: Int) -> [UInt16] {
+        var out: [UInt16] = []
+        var i = start
+        var open = true
+        var inString = false
+        while i < end {
+            let c = char(i)
+            if open {
+                i += 2
+                open = false
+            } else if inString {
+                if c == ch("\n") {
+                    out.append(contentsOf: Array("<br/>".utf16))
+                    i += 1
+                    while i < end && CharClasses.isJsSpace(char(i)) { i += 1 }
+                } else {
+                    if c == ch("\"") { inString = false }
+                    out.append(c)
+                    i += 1
+                }
+            } else {
+                if c == ch("}") {
+                    open = true
+                } else {
+                    if c == ch("\"") { inString = true }
+                    out.append(c)
+                }
+                i += 1
+            }
+        }
+        return out
+    }
+
+    private func danglingMessage(_ id: [UInt16]) -> String {
+        "'\(quote(id))' is an edge's id, so Mermaid makes no node for it; edges to it are not supported"
     }
 
     private func isIdToken(_ type: Tok) -> Bool {
@@ -768,12 +909,14 @@ final class FlowParser {
         }
     }
 
-    /// `idString` and an optional shape with its label.
-    private func parseVertex() -> VertexRef? {
+    /// `idString` and an optional shape with its label. `first` is true for the statement's first
+    /// vertex, which is not looked up in `failedNodes`: what may follow it depends on its being first
+    /// (edge data, `parseEdgeData`), and a failed statement that started at it is always the one before.
+    private func parseVertex(_ first: Bool) -> VertexRef? {
         let t = peek()
         // Id tokens never change the lexer stack, so it was empty before this one too.
         if isIdToken(t.type) && lexer.depth == 0 {
-            if let known = failedNodes[t.start], known.type == t.type, known.end == t.end {
+            if !first, let known = failedNodes[t.start], known.type == t.type, known.end == t.end {
                 failure = known.statement.failure
                 lexer.restore(known.statement.lexer)
                 peeked = known.statement.peeked
@@ -896,8 +1039,20 @@ final class FlowParser {
         return nil
     }
 
-    /// A link with its optional label. The current token is LINK or START_LINK.
+    /// A link with its optional label and edge id. The current token is LINK, START_LINK or LINK_ID
+    /// (`e1@`, which must be followed by one of the others).
     private func parseLink() -> LinkInfo? {
+        let linkStart = peek().start
+        var userId: [UInt16]?
+        if peek().type == .LINK_ID {
+            let idToken = consume()
+            userId = edgeId(units(idToken.start, idToken.end))
+            let next = peek()
+            if next.type != .LINK && next.type != .START_LINK {
+                failUnexpected(next, "a link such as '-->' after the edge id \(describe(idToken))")
+                return nil
+            }
+        }
         let t = consume()
         var label: String?
         var labelStart = -1
@@ -933,19 +1088,44 @@ final class FlowParser {
             labelEnd = labelRange.end
             info = destructLink(units(close.start, close.end), units(t.start, t.end))
         }
-        if let unsupported = unsupportedLink(info) {
-            let r = trimmed(Token(.LINK, t.start, linkEnd))
-            fail(.unsupportedEdge, unsupported, r.start, r.end)
+        if info.type == "INVALID" {
+            let r = trimmed(Token(.LINK, linkStart, linkEnd))
+            fail(.unsupportedEdge, "Edges whose two ends do not match are not supported yet", r.start, r.end)
             return nil
         }
-        let stroke: EdgeStroke = info.stroke == "thick" ? .thick : info.stroke == "dotted" ? .dotted : .solid
-        let head: EdgeHead = info.type == "arrow_point" ? .arrow : .none
+        let stroke: EdgeStroke
+        switch info.stroke {
+        case "thick": stroke = .thick
+        case "dotted": stroke = .dotted
+        case "invisible": stroke = .invisible
+        default: stroke = .solid
+        }
+        // Mermaid's flowDb.destructEdgeType, and getData: an invisible link has no marks.
+        var head = EdgeHead.none
+        var startHead = EdgeHead.none
+        if stroke != .invisible {
+            let double = info.type.hasPrefix("double_")
+            switch double ? String(info.type.dropFirst(7)) : info.type {
+            case "arrow_point": head = .arrow
+            case "arrow_cross": head = .cross
+            case "arrow_circle": head = .circle
+            default: head = .none
+            }
+            if double { startHead = head }
+        }
         let length = info.length > 10 ? 10 : info.length
         let cleaned = label
         return LinkInfo(
-            stroke: stroke, head: head, length: length, label: cleaned == nil || cleaned?.isEmpty == true ? nil : cleaned,
-            labelStart: labelStart, labelEnd: labelEnd, labelQuoted: labelQuoted
+            stroke, head, startHead, length, cleaned == nil || cleaned?.isEmpty == true ? nil : cleaned,
+            labelStart, labelEnd, labelQuoted, userId
         )
+    }
+
+    /// The id an edge id token gives (`e1@` gives `e1`): Mermaid's `id.replace('@', '')`, which removes the first `@`.
+    private func edgeId(_ written: [UInt16]) -> [UInt16] {
+        var out = written
+        if let at = written.firstIndex(of: ch("@")) { out.remove(at: at) }
+        return out
     }
 
     /// The text between `--` and `-->`: EDGE_TEXT tokens or one STR. Returns its `[start, end)`; it is
@@ -968,15 +1148,6 @@ final class FlowParser {
             return nil
         }
         failUnexpected(t, "edge label text")
-        return nil
-    }
-
-    private func unsupportedLink(_ info: MermaidLink) -> String? {
-        if info.type == "INVALID" { return "Edges whose two ends do not match are not supported yet" }
-        if info.stroke == "invisible" { return "Invisible links (~~~) are not supported yet" }
-        if info.type == "arrow_cross" || info.type == "double_arrow_cross" { return "Cross arrow heads (--x) are not supported yet" }
-        if info.type == "arrow_circle" || info.type == "double_arrow_circle" { return "Circle arrow heads (--o) are not supported yet" }
-        if info.type == "double_arrow_point" { return "Arrows at both ends (<-->) are not supported yet" }
         return nil
     }
 
@@ -1067,7 +1238,12 @@ final class FlowParser {
     // ---- Applying a statement ----
 
     private func commit(_ sep: Token) {
-        // Limits first, so a statement is applied whole or not at all.
+        if let data = pendingEdgeData {
+            commitEdgeData(data, sep)
+            return
+        }
+        // Limits first, so a statement is applied whole or not at all. (A vertex Mermaid makes no node
+        // for, because an edge has its id, still counts towards the node limit here.)
         var seen = Set<[UInt16]>()
         var count = nodes.count
         for r in refs {
@@ -1079,18 +1255,18 @@ final class FlowParser {
                 }
             }
         }
-        if edges.count + pendingEdges.count > limits.maxEdges {
-            // Wrapping subtraction: Limits rejects negative values, but an overflow here must never trap.
-            let i = limits.maxEdges &- edges.count
-            guard i >= 0 && i < pendingEdges.count else {
-                fault = true
-                return
-            }
-            let e = pendingEdges[i]
-            fatal(.tooManyEdges, "More than \(limits.maxEdges) edges", e.from.start, e.to.end, mode == .strict)
+        if !withinEdgeLimit() { return }
+        var swallowed = [Bool](repeating: false, count: refs.count)
+        let planned = planEdges(&swallowed)
+        let dangling = danglingEnd(planned, swallowed)
+        if dangling >= 0 {
+            let r = ref(dangling)
+            problem(.unsupportedEdge, danglingMessage(r.key), r.start, r.end)
+            if !stopped { addStatement(statementStart, statementEnd(sep), .skipped, statementComplete(sep)) }
             return
         }
-        for r in refs {
+        for i in refs.indices where !swallowed[i] {
+            let r = refs[i]
             let index = nodeIndex[r.key]
             let label = r.label
             let shape = r.shape
@@ -1110,29 +1286,176 @@ final class FlowParser {
                 nodes.append(NodeEntry(id: r.id, key: r.key, label: label ?? r.id, shape: shape ?? .rectangle, start: r.start, end: r.end))
             }
         }
-        for e in pendingEdges {
-            let key = e.from.key + [0] + e.to.key
-            let n = edgeCounts[key] ?? 0
-            edgeCounts[key] = n + 1
-            let id = "edge:" + e.from.id + "->" + e.to.id + "#" + String(n)
-            if e.link.labelStart >= 0 && !e.link.labelQuoted { warnIfMermaidRejects(e.link) }
-            var label = e.link.label
-            if e.link.labelStart >= 0 {
-                let cleaned = FlowParser.cleanLabel(units(e.link.labelStart, e.link.labelEnd))
-                label = cleaned.isEmpty ? nil : cleaned
+        var lastLink: LinkInfo?
+        var label: String?
+        for p in planned {
+            let from = ref(p.from)
+            let to = ref(p.to)
+            let link = p.link
+            if link !== lastLink {
+                // One link can make many edges (a node list): warn and clean its label once.
+                lastLink = link
+                if link.labelStart >= 0 && !link.labelQuoted { warnIfMermaidRejects(link) }
+                if link.labelStart < 0 {
+                    label = link.label
+                } else {
+                    let cleaned = FlowParser.cleanLabel(units(link.labelStart, link.labelEnd))
+                    label = cleaned.isEmpty ? nil : cleaned
+                }
             }
+            edgeCounts[from.key + [0] + to.key] = p.count + 1
+            let id = "edge:" + from.id + "->" + to.id + "#" + String(p.count)
             edges.append(FlowEdge(
-                elementId: id, from: e.from.id, to: e.to.id, stroke: e.link.stroke, head: e.link.head,
-                length: e.link.length, label: label, range: range(e.from.start, e.to.end)
+                elementId: id, from: from.id, to: to.id, stroke: link.stroke, head: link.head,
+                length: link.length, label: label, range: range(from.start, to.end),
+                mermaidId: utf16String(p.mermaidId), startHead: link.startHead, userId: p.userId.map { utf16String($0) }
             ))
+            if edgeIds[p.mermaidId] == nil { edgeIds[p.mermaidId] = edges.count - 1 }
         }
         // Mermaid's vertex statement value: every node it mentions, for the enclosing subgraph.
         if let block = blocks.last {
-            for r in refs { block.add(r.key) }
+            for i in refs.indices where !swallowed[i] { block.add(refs[i].key) }
         }
-        let end = sep.type == .EOF ? sep.start : sep.start + 1
-        let complete = sep.type != .EOF && sep.start < virtualNewline
-        addStatement(statementStart, end, .graph, complete)
+        addStatement(statementStart, statementEnd(sep), .graph, statementComplete(sep))
+    }
+
+    private func statementEnd(_ sep: Token) -> Int { sep.type == .EOF ? sep.start : sep.start + 1 }
+
+    private func statementComplete(_ sep: Token) -> Bool { sep.type != .EOF && sep.start < virtualNewline }
+
+    /// `refs[i]`, checked.
+    private func ref(_ i: Int) -> VertexRef {
+        if i >= 0 && i < refs.count { return refs[i] }
+        fault = true
+        return VertexRef(id: "", key: [], label: nil, shape: nil, start: 0, end: 0)
+    }
+
+    /// `groupStarts[k]`, checked.
+    private func groupStart(_ k: Int) -> Int { groupStarts.checked(k, or: 0, fault: &fault) }
+
+    /// Group `k` of the statement: `refs` from groupStarts[k] to `groupEnd`.
+    private func groupEnd(_ k: Int) -> Int { k + 1 < groupStarts.count ? groupStart(k + 1) : refs.count }
+
+    /// Whether the edges the statement makes fit in `Limits.maxEdges`; if not, the limit error at the
+    /// first edge past it. The edges of a node list are counted, not made, since `A & … --> B & …` can
+    /// stand for very many.
+    private func withinEdgeLimit() -> Bool {
+        var total = 0
+        for k in stride(from: 1, to: groupStarts.count, by: 1) {
+            total = total &+ (groupEnd(k - 1) - groupStart(k - 1)) &* (groupEnd(k) - groupStart(k))
+        }
+        if edges.count &+ total <= limits.maxEdges { return true }
+        // Wrapping subtraction: Limits rejects negative values, but an overflow here must never trap.
+        var left = limits.maxEdges &- edges.count
+        for k in stride(from: 1, to: groupStarts.count, by: 1) {
+            let targets = groupEnd(k) - groupStart(k)
+            let size = (groupEnd(k - 1) - groupStart(k - 1)) &* targets
+            if left < size {
+                guard targets > 0 else {
+                    fault = true
+                    return false
+                }
+                let from = ref(groupStart(k - 1) + left / targets)
+                let to = ref(groupStart(k) + left % targets)
+                fatal(.tooManyEdges, "More than \(limits.maxEdges) edges", from.start, to.end, mode == .strict)
+                return false
+            }
+            left = left &- size
+        }
+        return true
+    }
+
+    /// The statement's edges, in Mermaid's order, and which vertices Mermaid makes no node for
+    /// (`swallowed`). Mermaid's grammar adds a group's vertices before the edges into it, and its addLink
+    /// links every node of one group to every node of the next (sources outer, targets inner); only the
+    /// edge from the last source to the first target (compared by id) takes the link's id, and only if
+    /// no edge has it yet. Its addVertex makes no node for an id that an edge already has.
+    private func planEdges(_ swallowed: inout [Bool]) -> [PlannedEdge] {
+        var planned: [PlannedEdge] = []
+        var newIds = Set<[UInt16]>() // lookup only, never iterated
+        var newCounts: [[UInt16]: Int] = [:] // lookup only, never iterated
+        for k in groupStarts.indices {
+            let start = groupStart(k)
+            let end = groupEnd(k)
+            for i in stride(from: start, to: end, by: 1) {
+                let key = ref(i).key
+                if i >= 0 && i < swallowed.count { swallowed[i] = edgeIds[key] != nil || newIds.contains(key) }
+            }
+            if k == 0 { continue }
+            guard k - 1 < pendingLinks.count else {
+                fault = true
+                continue
+            }
+            let link = pendingLinks[k - 1]
+            let sources = groupStart(k - 1)
+            let lastSource = ref(start - 1).key
+            let firstTarget = ref(start).key
+            for i in stride(from: sources, to: start, by: 1) {
+                for j in stride(from: start, to: end, by: 1) {
+                    let from = ref(i).key
+                    let to = ref(j).key
+                    let key = from + [0] + to
+                    let added = newCounts[key] ?? 0
+                    let count = (edgeCounts[key] ?? 0) + added
+                    newCounts[key] = added + 1
+                    let wanted = from == lastSource && to == firstTarget ? link.userId : nil
+                    var userId: [UInt16]?
+                    if let wanted, edgeIds[wanted] == nil, !newIds.contains(wanted) { userId = wanted }
+                    // Mermaid's counter: 0 for the first edge from `from` to `to`, then 2, 3, …
+                    let mermaidId = userId ?? (Array("L_".utf16) + from + [ch("_")] + to + [ch("_")] + Array(String(count == 0 ? 0 : count + 1).utf16))
+                    newIds.insert(mermaidId)
+                    planned.append(PlannedEdge(from: i, to: j, link: link, count: count, mermaidId: mermaidId, userId: userId))
+                }
+            }
+        }
+        return planned
+    }
+
+    /// The first vertex Mermaid makes no node for (its id is an edge's) that an edge starts or ends at,
+    /// and that is not a node or a cluster anyway; or -1. Mermaid keeps such an edge with no node at its
+    /// end, which merfolk does not support.
+    private func danglingEnd(_ planned: [PlannedEdge], _ swallowed: [Bool]) -> Int {
+        var any = false
+        for s in swallowed { any = any || s }
+        if !any { return -1 }
+        var made = Set<[UInt16]>() // lookup only, never iterated
+        for i in refs.indices where !swallowed[i] { made.insert(refs[i].key) }
+        for p in planned {
+            for i in [p.from, p.to] {
+                let key = ref(i).key
+                let isSwallowed = i >= 0 && i < swallowed.count && swallowed[i]
+                if isSwallowed && nodeIndex[key] == nil && clusterIndex[key] == nil && !made.contains(key) { return i }
+            }
+        }
+        return -1
+    }
+
+    /// Edge data: the edge takes `animate`, `animation` and `curve`, as Mermaid's addVertex gives them.
+    private func commitEdgeData(_ pending: PendingEdgeData, _ sep: Token) {
+        guard pending.edge >= 0 && pending.edge < edges.count else {
+            fault = true
+            return
+        }
+        let e = edges[pending.edge]
+        var animate = e.animate
+        var animation = e.animation
+        var curve = e.curve
+        let data = pending.data
+        for k in data.keys.indices {
+            let v = data.values[k]
+            switch data.keys[k] {
+            case "animate": animate = v.truthy
+            case "animation": animation = v.truthy ? v.text : nil
+            case "curve": curve = v.truthy ? v.text : nil
+            default: break
+            }
+        }
+        edges[pending.edge] = FlowEdge(
+            elementId: e.elementId, from: e.from, to: e.to, stroke: e.stroke, head: e.head, length: e.length, label: e.label,
+            range: e.range, mermaidId: e.mermaidId, startHead: e.startHead, userId: e.userId, animate: animate, animation: animation,
+            curve: curve
+        )
+        addStatement(statementStart, statementEnd(sep), .graph, statementComplete(sep))
     }
 
     // ---- Subgraphs ----
@@ -1302,7 +1625,7 @@ final class FlowParser {
         switch link.stroke {
         case .dotted: c = ch(".")
         case .thick: c = ch("=")
-        case .solid: return
+        case .solid, .invisible: return
         }
         for i in stride(from: link.labelStart, to: link.labelEnd, by: 1) where char(i) == c {
             let shown = c == ch(".") ? "." : "="

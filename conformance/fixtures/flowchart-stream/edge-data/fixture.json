@@ -1,0 +1,10 @@
+{
+  "description": "Every prefix of a chart with node lists, edge ids and edge data: ids only grow, and the data changes no id.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "stream",
+    "estimate"
+  ]
+}

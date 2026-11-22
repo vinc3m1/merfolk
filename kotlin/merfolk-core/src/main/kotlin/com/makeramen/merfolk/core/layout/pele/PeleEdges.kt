@@ -11,6 +11,9 @@ import kotlin.math.min
 // Internal. Upstream builds an SVG path string; this port returns the same path as commands and
 // full-precision numbers ([EdgePath]), and the scene decides how to round them. [written] gives
 // the value upstream's SVG would hold. Markers, casings and labels stay in the scene builder.
+// One difference with effect, merfolk's own: in `routePath`, a `stepBefore` step out of the first
+// point and a `stepAfter` step into the last turn short of the node (see there). Other curves
+// are upstream's.
 // Port changes line by line to the Swift twin.
 
 internal const val ARROW: Double = 8.0
@@ -97,8 +100,19 @@ internal fun routePath(
         if (stepped && last >= 0 && abs(x - xs[last]) >= 0.01 && abs(y - ys[last]) >= 0.01) {
             val px = xs[last]
             val py = ys[last]
-            val my = if (curve == "stepBefore") py else if (curve == "stepAfter") y else (py + y) / 2
-            val mx = if (curve == "stepBefore") px else if (curve == "stepAfter") x else (px + x) / 2
+            var my = if (curve == "stepBefore") py else if (curve == "stepAfter") y else (py + y) / 2
+            var mx = if (curve == "stepBefore") px else if (curve == "stepAfter") x else (px + x) / 2
+            // merfolk's: upstream turns right at the node, which lays the first or last leg (and its
+            // marker) along the node's side. A step out of the first point or into the last turns
+            // as far from the node as its marker needs, plus a corner, so the edge leaves and meets
+            // its nodes along the flow.
+            if (curve == "stepBefore" && last == 0) {
+                my = py + Js.sign(y - py) * min(abs(y - py) / 2, startReach + CORNER)
+                mx = px + Js.sign(x - px) * min(abs(x - px) / 2, startReach + CORNER)
+            } else if (curve == "stepAfter" && r == route.size - 3) {
+                my = y - Js.sign(y - py) * min(abs(y - py) / 2, endReach + CORNER)
+                mx = x - Js.sign(x - px) * min(abs(x - px) / 2, endReach + CORNER)
+            }
             val turns = if (axis == 0.0) doubleArrayOf(px, my, x, my) else doubleArrayOf(mx, py, mx, y)
             var k = 0
             while (k < 4) {

@@ -8,6 +8,7 @@
         "head": "arrow",
         "label": "go",
         "length": 1,
+        "mermaidId": "L_Start_Check_0",
         "range": {
           "end": 51,
           "endColumn": 39,
@@ -25,6 +26,7 @@
         "head": "arrow",
         "label": "no",
         "length": 1,
+        "mermaidId": "L_Check_Wait_0",
         "range": {
           "end": 72,
           "endColumn": 60,
@@ -42,6 +44,7 @@
         "head": "arrow",
         "label": null,
         "length": 1,
+        "mermaidId": "L_Wait_Check_0",
         "range": {
           "end": 82,
           "endColumn": 70,
@@ -59,6 +62,7 @@
         "head": "arrow",
         "label": "yes",
         "length": 1,
+        "mermaidId": "L_Check_Done_0",
         "range": {
           "end": 112,
           "endColumn": 30,

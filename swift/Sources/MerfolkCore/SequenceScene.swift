@@ -338,6 +338,10 @@ enum SequenceScene {
     private static let glyphBand = 44.0
     private static let gap = 6.0
 
+    /// cos 172.5 degrees and sin 172.5 degrees (the control marker's orient), as -cos 7.5 and sin 7.5.
+    private static let controlCos = -0.9914448613738104
+    private static let controlSin = 0.13052619222005157
+
     /// One participant's header or footer (svgDraw.js drawActorType…), at (`x`, `y`) in scene points.
     private static func participant(
         _ p: SequenceParticipant, _ a: SeqActorGeo, _ g: SequenceGeometry, _ x: Double, _ y: Double, _ footer: Bool, _ k: Int, _ shadow: ColorRef
@@ -392,13 +396,20 @@ enum SequenceScene {
             let cy = glyphBottom - r
             ops.append(.ellipse(DrawOp.Ellipse(center + sx, cy + sx, r, r, shadow, nil)))
             ops.append(.ellipse(DrawOp.Ellipse(center, cy, r, r, manFill, stroke)))
-            // The arrowhead on the circle's top, pointing left.
+            // The arrowhead on the circle's top: Mermaid's `filled-head-control` marker on a zero-length
+            // line at (center, cy - r). The line's stroke-width is 2 (the unscoped `line` rule), so the
+            // marker (markerUnits strokeWidth) is scaled by 2, outline 1.2 -> 2.4, turned 172.5 degrees.
+            let hx = center
+            let hy = cy - r
             ops.append(.path(DrawOp.Path(
                 [
-                    .moveTo(x: center - 4.0, y: cy - r), .lineTo(x: center + 3.0, y: cy - r - 5.0), .lineTo(x: center + 1.5, y: cy - r),
-                    .lineTo(x: center + 3.0, y: cy - r + 5.0), .close,
+                    .moveTo(x: hx + controlHeadX(14.4, 5.6), y: hy + controlHeadY(14.4, 5.6)),
+                    .lineTo(x: hx + controlHeadX(7.2, 10.4), y: hy + controlHeadY(7.2, 10.4)),
+                    .lineTo(x: hx + controlHeadX(8.8, 5.6), y: hy + controlHeadY(8.8, 5.6)),
+                    .lineTo(x: hx + controlHeadX(7.2, 0.8), y: hy + controlHeadY(7.2, 0.8)),
+                    .close,
                 ],
-                fill, Stroke(tok(Tokens.clusterBorder(k)), 1.2, [])
+                fill, Stroke(tok(Tokens.clusterBorder(k)), 2.4, [])
             )))
         case "entity":
             boxLabel = false
@@ -445,6 +456,17 @@ enum SequenceScene {
     private static func label(_ a: SeqActorGeo, _ x: Double, _ y: Double, _ w: Double, _ h: Double, _ ops: inout [DrawOp]) {
         guard let req = a.labelRequest, let m = a.label else { return }
         ops.append(.text(SceneText.centered(req, m, centerX: x + w / 2.0, centerY: y + h / 2.0, color: tok(actorText))))
+    }
+
+    /// A point of Mermaid's control marker path (marker coordinates) as an offset from the marker's anchor:
+    /// minus the reference point (11, 5.8), scaled by the line's stroke-width 2, rotated by orient 172.5 degrees.
+    /// The rotation uses precomputed constants (cos 172.5 = -cos 7.5, sin 172.5 = sin 7.5), no trigonometry.
+    private static func controlHeadX(_ px: Double, _ py: Double) -> Double {
+        controlCos * (2.0 * (px - 11.0)) - controlSin * (2.0 * (py - 5.8))
+    }
+
+    private static func controlHeadY(_ px: Double, _ py: Double) -> Double {
+        controlSin * (2.0 * (px - 11.0)) + controlCos * (2.0 * (py - 5.8))
     }
 
     private static func line(_ x1: Double, _ y1: Double, _ x2: Double, _ y2: Double, _ s: Stroke) -> DrawOp {

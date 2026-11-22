@@ -189,6 +189,20 @@ internal object RequirementScene {
 
     private class Failed(val result: SceneResult) : RuntimeException()
 
+    /** How many names and fields [a] wrapped onto more lines than they have line breaks (0 when it wrapped none). */
+    private fun wrapped(a: Attempt): Int {
+        if (a.wrap == null) return 0
+        var n = 0
+        for (k in a.requests.indices) {
+            val req = a.requests[k]
+            if (req.maxWidth == Double.POSITIVE_INFINITY) continue
+            var breaks = 1
+            for (c in req.text) if (c == '\n') breaks++
+            if (a.measured[k].lines.size > breaks) n++
+        }
+        return n
+    }
+
     fun scene(
         model: RequirementModel,
         measurer: TextMeasurer,
@@ -281,7 +295,7 @@ internal object RequirementScene {
             val floor = viewport.widthClass.floor
             val fitSize = if (!viewport.widthClass.isBounded || !(layout.width > floor)) theme.metrics.fontSize else theme.metrics.fontSize * (floor / layout.width)
             val report = AdaptationReport(
-                adaptations, fallback, policy, viewport.widthClass, best.direction, best.wrap, 0, layout.width <= budget, fitSize, rounds,
+                adaptations, fallback, policy, viewport.widthClass, best.direction, best.wrap, wrapped(best), layout.width <= budget, fitSize, rounds,
                 layouts, decision,
             )
             val scene = build(model, boxes, best, theme, control, report)

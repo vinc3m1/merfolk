@@ -27,7 +27,7 @@
       "measureRounds": 3,
       "measurerFallback": false,
       "wrapWidth": 300.000,
-      "wrappedLabels": 0
+      "wrappedLabels": 2
     },
     "scene": {
       "elements": [

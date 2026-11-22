@@ -207,6 +207,20 @@ enum RequirementScene {
         let result: SceneResult
     }
 
+    /// How many names and fields `a` wrapped onto more lines than they have line breaks (0 when it wrapped none).
+    private static func wrapped(_ a: Attempt) -> Int {
+        if a.wrap == nil { return 0 }
+        var n = 0
+        for k in a.requests.indices where k < a.measured.count {
+            let req = a.requests[k]
+            if req.maxWidth == Double.infinity { continue }
+            var breaks = 1
+            for c in req.text.utf16 where c == ch("\n") { breaks += 1 }
+            if a.measured[k].lines.count > breaks { n += 1 }
+        }
+        return n
+    }
+
     static func scene(
         _ model: RequirementModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control, _ viewport: Viewport,
         _ policy: LayoutPolicy, _ prior: AdaptationDecision?
@@ -301,7 +315,7 @@ enum RequirementScene {
             let fitSize =
                 !viewport.widthClass.isBounded || !(layout.width > floor) ? theme.metrics.fontSize : theme.metrics.fontSize * (floor / layout.width)
             let report = AdaptationReport(
-                adaptations, fallback, policy, viewport.widthClass, best.direction, best.wrap, 0, layout.width <= budget, fitSize, rounds, layouts,
+                adaptations, fallback, policy, viewport.widthClass, best.direction, best.wrap, wrapped(best), layout.width <= budget, fitSize, rounds, layouts,
                 decision
             )
             let scene = build(model, boxes, best, theme, control, report)

@@ -6,8 +6,12 @@
 # library evolution: every public declaration, with the preview tier marked @_spi(Preview).
 # `package` declarations (the internal tier) are not in it. The compiler-version header is dropped.
 #
-# The text comes from the Swift compiler, so a new Xcode can change it without an API change; then
-# rerun this script and commit the result.
+# The text comes from the Swift compiler and the SDK, so another Xcode can change it without an API
+# change. swift/api/TOOLCHAIN records the Xcode and Swift that made the files. --check first looks
+# for that Xcode (the selected one, else /Applications/Xcode_<version>.app or Xcode-<version>.app,
+# as on GitHub's macOS runners) and builds with it. If it is not installed, --check warns and skips
+# the comparison rather than report a toolchain change as an API change. To move to a new Xcode,
+# rerun this script with it and commit swift/api/ (TOOLCHAIN included).
 #
 # Usage, from anywhere (macOS with Xcode):
 #   tools/swift-api-dump.sh           rewrites swift/api/
@@ -19,7 +23,43 @@ derived="$root/.build/api-dump"
 out="$root/swift/api"
 modules='MerfolkCore MerfolkUIKit MerfolkSwiftUI'
 
+# Prints the Xcode version, its build and the Swift compiler version of the selected toolchain
+# (DEVELOPER_DIR, else xcode-select), one per line; empty if there is no Xcode there.
+toolchain() {
+    xcodebuild -version 2>/dev/null || return 0
+    xcrun swift --version 2>&1 | sed -n 's/.*\(Apple Swift version .*\)/\1/p' | head -n 1
+}
+
+warn() {
+    if [ "${GITHUB_ACTIONS:-}" = true ]; then
+        echo "::warning title=swift-api-dump::$1"
+    fi
+    echo "swift-api-dump: $1" >&2
+}
+
 cd "$root"
+if [ "$mode" = "--check" ] && [ -f "$out/TOOLCHAIN" ]; then
+    want=$(cat "$out/TOOLCHAIN")
+    have=$(toolchain)
+    if [ "$have" != "$want" ]; then
+        version=$(echo "$want" | sed -n '1s/^Xcode //p')
+        found=''
+        for app in "/Applications/Xcode_$version.app" "/Applications/Xcode-$version.app"; do
+            if [ -d "$app" ] && [ "$(DEVELOPER_DIR="$app/Contents/Developer" toolchain)" = "$want" ]; then
+                found="$app/Contents/Developer"
+                break
+            fi
+        done
+        if [ -z "$found" ]; then
+            warn "swift/api/ was made with $(echo "$want" | tr '\n' ' ')but this is $(echo "$have" | tr '\n' ' ')and Xcode $version is not installed. Skipping the comparison, since the interface text depends on the toolchain. Run it with Xcode $version, or regenerate swift/api/ with tools/swift-api-dump.sh under this Xcode and commit it."
+            exit 0
+        fi
+        echo "swift-api-dump: using $found (matches swift/api/TOOLCHAIN)"
+        DEVELOPER_DIR=$found
+        export DEVELOPER_DIR
+    fi
+fi
+
 xcodebuild build \
     -scheme Merfolk-Package \
     -destination 'generic/platform=iOS Simulator' \
@@ -38,10 +78,11 @@ for module in $modules; do
     fi
     grep -v '^// swift-' "$interface" > "$tmp/$module.swiftinterface"
 done
+toolchain > "$tmp/TOOLCHAIN"
 
 if [ "$mode" = "--check" ]; then
     if ! diff -ru "$out" "$tmp"; then
-        echo "swift-api-dump: swift/api/ is out of date. Run tools/swift-api-dump.sh and commit the result." >&2
+        echo "swift-api-dump: swift/api/ is out of date (built with: $(tr '\n' ' ' < "$tmp/TOOLCHAIN")). Run tools/swift-api-dump.sh and commit the result." >&2
         exit 1
     fi
     echo "swift-api-dump: swift/api/ is up to date."
@@ -50,5 +91,6 @@ else
     for module in $modules; do
         cp "$tmp/$module.swiftinterface" "$out/$module.swiftinterface"
     done
+    cp "$tmp/TOOLCHAIN" "$out/TOOLCHAIN"
     echo "swift-api-dump: wrote $out"
 fi

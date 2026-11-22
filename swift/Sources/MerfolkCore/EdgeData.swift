@@ -99,30 +99,6 @@ enum EdgeData {
         let d = Array(all[a..<b])
         let k = d.count
         if k > maxDigits || n > 300 || n < -300 { return nil }
-        var out: [UInt16] = []
-        if negative { out.append(ch("-")) }
-        if n >= k && n <= 21 {
-            out.append(contentsOf: d)
-            for _ in stride(from: 0, to: n - k, by: 1) { out.append(ch("0")) }
-        } else if n >= 1 && n <= 21 {
-            out.append(contentsOf: d[0..<n])
-            out.append(ch("."))
-            out.append(contentsOf: d[n..<k])
-        } else if n >= -5 && n <= 0 {
-            out.append(contentsOf: Array("0.".utf16))
-            for _ in stride(from: 0, to: -n, by: 1) { out.append(ch("0")) }
-            out.append(contentsOf: d)
-        } else {
-            let e = n - 1
-            out.append(d[0])
-            if k > 1 {
-                out.append(ch("."))
-                out.append(contentsOf: d[1..<k])
-            }
-            out.append(ch("e"))
-            out.append(e >= 0 ? ch("+") : ch("-"))
-            out.append(contentsOf: Array(String(e >= 0 ? e : -e).utf16))
-        }
-        return utf16String(out)
+        return JsNumber.format(negative, d, n)
     }
 }

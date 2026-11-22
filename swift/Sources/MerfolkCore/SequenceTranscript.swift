@@ -92,7 +92,7 @@ enum SequenceTranscript {
                 if let step = e.autonumberStep, step != 0.0 { sequenceStep = step }
                 numbered = e.autonumberVisible
             } else if e.kind.isMessage {
-                let prefix = numbered || conf.showSequenceNumbers ? SequenceScene.jsNumber(sequenceIndex) + ". " : ""
+                let prefix = numbered || conf.showSequenceNumbers ? JsNumber.string(sequenceIndex) + ". " : ""
                 let head = prefix + name(model, e.from) + " " + arrow(e.kind) + " " + name(model, e.to)
                 let body = MermaidLexing.breakLines(e.text ?? "")
                 let text = body.isEmpty ? head : head + ": " + body

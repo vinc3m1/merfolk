@@ -113,8 +113,8 @@ struct SequenceConformance: FamilyConformance {
         }
     }
 
-    /// A number as text for model.json (any value JSON.parse gives, written exactly).
-    private func jsNumber(_ d: Double) -> String { d == d.rounded(.down) && abs(d) < 1e15 ? String(Int64(d)) : String(d) }
+    /// A number as text for model.json (any value JSON.parse gives), as JavaScript writes it.
+    private func jsNumber(_ d: Double) -> String { JsNumber.string(d) }
 
     func elementIds(_ model: DiagramModel) -> [String] {
         guard case .sequence(let m) = model else { return [] }

@@ -457,7 +457,7 @@ final class SequenceLayout {
         var numbers: [String: TextMeasurement] = [:] // lookup only, never iterated
         for m in messages {
             if !(m.sequenceVisible || conf.showSequenceNumbers) { continue }
-            let label = SequenceScene.jsNumber(m.sequenceIndex)
+            let label = JsNumber.string(m.sequenceIndex)
             if numbers[label] == nil { numbers[label] = try measure(TextRequest(label, size: SequenceScene.numberSize(label))) }
         }
 

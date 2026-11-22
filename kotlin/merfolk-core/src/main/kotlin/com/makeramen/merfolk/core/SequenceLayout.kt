@@ -423,7 +423,7 @@ internal class SequenceLayout(
         val numbers = HashMap<String, TextMeasurement>() // lookup only, never iterated
         for (m in messages) {
             if (!(m.sequenceVisible || conf.showSequenceNumbers)) continue
-            val label = SequenceScene.jsNumber(m.sequenceIndex)
+            val label = JsNumber.string(m.sequenceIndex)
             if (!numbers.containsKey(label)) numbers[label] = measure(TextRequest(label, SequenceScene.numberSize(label)))
         }
 

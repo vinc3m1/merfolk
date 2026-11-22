@@ -88,7 +88,7 @@ internal object SequenceTranscript {
                     numbered = e.autonumberVisible
                 }
                 e.kind.isMessage -> {
-                    val prefix = if (numbered || conf.showSequenceNumbers) SequenceScene.jsNumber(sequenceIndex) + ". " else ""
+                    val prefix = if (numbered || conf.showSequenceNumbers) JsNumber.string(sequenceIndex) + ". " else ""
                     val head = prefix + name(model, e.from) + " " + arrow(e.kind) + " " + name(model, e.to)
                     val body = MermaidLexing.breakLines(e.text ?: "")
                     val text = if (body.isEmpty()) head else "$head: $body"

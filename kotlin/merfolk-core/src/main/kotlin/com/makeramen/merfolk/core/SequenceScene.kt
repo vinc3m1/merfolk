@@ -600,7 +600,7 @@ internal object SequenceScene {
                 reverse -> if (toRight) m.toBounds - 1.0 else m.fromBounds + 1.0
                 else -> if (toRight) m.fromBounds + 1.0 else m.toBounds - 1.0
             }
-            val label = jsNumber(m.sequenceIndex)
+            val label = JsNumber.string(m.sequenceIndex)
             val size = numberSize(label)
             ops.add(DrawOp.Ellipse(sx(ax), y, 6.0, 6.0, signal, null))
             val nm = g.numbers[label]
@@ -720,12 +720,6 @@ internal object SequenceScene {
         else -> TextAlign.CENTER
     }
 
-    /** JavaScript's String() of a number such as an autonumber index. */
-    fun jsNumber(d: Double): String {
-        if (d == floor(d) && abs(d) < 1e15) return d.toLong().toString()
-        return d.toString()
-    }
-
     private fun literalColor(css: String): ColorRef? {
         val c = ThemeColor.parse(css) ?: return null
         return ColorRef.Literal(c.toRgba())
@@ -767,7 +761,7 @@ internal object SequenceScene {
         val text = speakable(e.text ?: "")
         val base = name(model, e.from) + " to " + name(model, e.to)
         val numbered = m != null && (m.sequenceVisible || model.config.showSequenceNumbers)
-        val prefix = if (numbered && m != null) jsNumber(m.sequenceIndex) + ". " else ""
+        val prefix = if (numbered && m != null) JsNumber.string(m.sequenceIndex) + ". " else ""
         return prefix + if (text.isEmpty()) base else "$base: $text"
     }
 
@@ -796,7 +790,6 @@ internal object SequenceScene {
 
     private fun abs(a: Double): Double = kotlin.math.abs(a)
 
-    private fun floor(a: Double): Double = kotlin.math.floor(a)
 
     private fun sqrt(a: Double): Double = kotlin.math.sqrt(a)
 }

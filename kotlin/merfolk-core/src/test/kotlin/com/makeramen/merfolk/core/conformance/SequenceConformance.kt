@@ -1,6 +1,7 @@
 package com.makeramen.merfolk.core.conformance
 
 import com.makeramen.merfolk.core.DiagramModel
+import com.makeramen.merfolk.core.JsNumber
 import com.makeramen.merfolk.core.JsObject
 import com.makeramen.merfolk.core.JsValue
 import com.makeramen.merfolk.core.SequenceEvent
@@ -114,8 +115,8 @@ internal object SequenceConformance : FamilyConformance {
         is JsValue.Obj -> jsArray(v.value)
     }
 
-    /** A number as text for model.json (any value JSON.parse gives, written exactly). */
-    private fun jsNumber(d: Double): String = if (d == Math.floor(d) && Math.abs(d) < 1e15) d.toLong().toString() else d.toString()
+    /** A number as text for model.json (any value JSON.parse gives), as JavaScript writes it. */
+    private fun jsNumber(d: Double): String = JsNumber.string(d)
 
     override fun elementIds(model: DiagramModel): List<String> {
         val m = model as SequenceModel

@@ -3,7 +3,7 @@
 Milestone 4 of the [native architecture doc](2026-11-16-native-architecture.md): Mermaid 12.2.0's sequence diagrams parsed, laid out and drawn in both cores, a participant row the views keep in sight on a phone, and a transcript a host can ask for instead. Built on [the diagram families plumbing](2026-11-22-diagram-families.md).
 
 - **Date**: 2026-11-22T05:15-08:00
-- **Revised**: 2026-11-22T06:15-08:00 (review fixes: JSON nested past 64 levels is `MF2103`; `JsObject` sets keys in O(1))
+- **Revised**: 2026-11-22T06:15-08:00 (review fixes: JSON nested past 64 levels is `MF2103`; `JsObject` sets keys in O(1); message labels one em lower, as Mermaid's `dy`; autonumbers written as JavaScript writes them)
 - **Status**: built in both cores and all four views (Kotlin first, then Swift line by line); every sequence fixture passes in both languages with no pending markers.
 
 ## Parser and model
@@ -67,7 +67,7 @@ Where Mermaid's maths breaks, merfolk draws what it can:
 - participant boxes, and the glyphs of the seven other participant types (actor, boundary, control, entity, database, collections, queue);
 - lifelines;
 - message lines with the sequence heads from `SceneMarkers`;
-- autonumber circles;
+- autonumber circles, the number written as JavaScript's `String()` writes it (`JsNumber`: shortest round-trip digits, worked out in both cores, since Kotlin and Swift write `12345678.5` and large numbers otherwise);
 - notes;
 - block frames with their label tabs and section dividers;
 - activations;

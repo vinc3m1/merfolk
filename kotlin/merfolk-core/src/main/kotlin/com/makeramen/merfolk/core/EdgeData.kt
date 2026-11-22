@@ -91,23 +91,6 @@ internal object EdgeData {
         val d = all.substring(a, b)
         val k = d.length
         if (k > MAX_DIGITS || n > 300 || n < -300) return null
-        val out = StringBuilder()
-        if (negative) out.append('-')
-        if (n in k..21) {
-            out.append(d)
-            for (z in 0 until n - k) out.append('0')
-        } else if (n in 1..21) {
-            out.append(d, 0, n).append('.').append(d, n, k)
-        } else if (n in -5..0) {
-            out.append("0.")
-            for (z in 0 until -n) out.append('0')
-            out.append(d)
-        } else {
-            val e = n - 1
-            out.append(d[0])
-            if (k > 1) out.append('.').append(d, 1, k)
-            out.append('e').append(if (e >= 0) '+' else '-').append(if (e >= 0) e else -e)
-        }
-        return out.toString()
+        return JsNumber.format(negative, d, n)
     }
 }

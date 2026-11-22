@@ -563,7 +563,7 @@ enum SequenceScene {
             } else {
                 ax = toRight ? m.fromBounds + 1.0 : m.toBounds - 1.0
             }
-            let label = jsNumber(m.sequenceIndex)
+            let label = JsNumber.string(m.sequenceIndex)
             let size = numberSize(label)
             ops.append(.ellipse(DrawOp.Ellipse(sx(ax), y, 6.0, 6.0, signalColor, nil)))
             if let nm = g.numbers[label] {
@@ -694,12 +694,6 @@ enum SequenceScene {
         }
     }
 
-    /// JavaScript's String() of a number such as an autonumber index.
-    static func jsNumber(_ d: Double) -> String {
-        if d == d.rounded(.down) && abs(d) < 1e15 { return String(Int64(d)) }
-        return String(d)
-    }
-
     private static func literalColor(_ css: String) -> ColorRef? {
         guard let c = ThemeColor.parseOverride(css) else { return nil }
         return .literal(c.toRgba())
@@ -743,7 +737,7 @@ enum SequenceScene {
         let text = speakable(e.text ?? "")
         let base = name(model, e.from) + " to " + name(model, e.to)
         var prefix = ""
-        if let m, m.sequenceVisible || model.config.showSequenceNumbers { prefix = jsNumber(m.sequenceIndex) + ". " }
+        if let m, m.sequenceVisible || model.config.showSequenceNumbers { prefix = JsNumber.string(m.sequenceIndex) + ". " }
         return prefix + (text.isEmpty ? base : base + ": " + text)
     }
 

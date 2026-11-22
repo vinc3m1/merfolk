@@ -6,8 +6,10 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PathEffect
 import android.graphics.RectF
+import android.text.StaticLayout
 import android.text.TextPaint
 import androidx.core.graphics.withScale
+import androidx.core.graphics.withTranslation
 import com.makeramen.merfolk.core.ColorRef
 import com.makeramen.merfolk.core.DrawOp
 import com.makeramen.merfolk.core.Palette
@@ -15,6 +17,7 @@ import com.makeramen.merfolk.core.PathCommand
 import com.makeramen.merfolk.core.Rgba
 import com.makeramen.merfolk.core.Scene
 import com.makeramen.merfolk.core.Stroke
+import com.makeramen.merfolk.core.TextDirection
 import com.makeramen.merfolk.core.TextLine
 import com.makeramen.merfolk.core.Tokens
 
@@ -24,7 +27,9 @@ import com.makeramen.merfolk.core.Tokens
  *
  * The canvas must be in diagram points: the caller scales it by density times any fit-to-width
  * zoom. Text is drawn at the measurer's pixel size, line by line at the measured baselines, and is
- * never re-wrapped. Colours are looked up in the light or dark palette on every draw, so a scheme
+ * never re-wrapped. Plain left-to-right labels are drawn with `drawText`; a label with styled spans
+ * or a right-to-left line draws each line as a one-line [StaticLayout] of the measurer's styled
+ * text, in the line's measured direction, with its left edge at the line's `x`. Colours are looked up in the light or dark palette on every draw, so a scheme
  * switch is a repaint; paths are built once per scene and reused.
  *
  * Main thread only (it reuses its paints). One renderer per view.
@@ -85,7 +90,12 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
                     paint.color = c
                     // Draw at the pixel size the measurer used, so advances match the measured widths.
                     canvas.withScale(1f / density, 1f / density) {
-                        for (line in op.text.lines) drawLine(this, op.text.text, line, density, paint)
+                        if (!op.styled) {
+                            for (line in op.text.lines) drawLine(this, op.text.text, line, density, paint)
+                        } else {
+                            val layouts = op.layouts ?: lineLayouts(op.text, paint).also { op.layouts = it }
+                            for (i in op.text.lines.indices) drawLayout(this, layouts[i], op.text.lines[i], density)
+                        }
                     }
                 }
             }
@@ -115,6 +125,23 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
         val end = StaticLayoutTextMeasurer.visibleEnd(text, line.start, line.end)
         if (end <= line.start) return
         canvas.drawText(text, line.start, end, (line.x * density).toFloat(), (line.baseline * density).toFloat(), paint)
+    }
+
+    /** A label's lines as one-line layouts of its styled text, built on first draw (null for an empty line). */
+    private fun lineLayouts(text: DrawOp.Text, paint: TextPaint): List<StaticLayout?> {
+        val styled = measurer.styledText(text.text, text.weight, text.spans)
+        return text.lines.map { line ->
+            val start = line.start.coerceIn(0, styled.length)
+            val end = StaticLayoutTextMeasurer.visibleEnd(styled, start, line.end.coerceIn(start, styled.length))
+            if (end <= start) null else measurer.lineLayout(styled, start, end, paint, line.rtl)
+        }
+    }
+
+    private fun drawLayout(canvas: Canvas, layout: StaticLayout?, line: TextLine, density: Float) {
+        if (layout == null) return
+        val dx = (line.x * density).toFloat() - layout.getLineLeft(0)
+        val dy = (line.baseline * density).toFloat() - layout.getLineBaseline(0).toFloat()
+        canvas.withTranslation(dx, dy) { layout.draw(this) }
     }
 
     private fun drawShape(canvas: Canvas, op: Prepared.Shape, paint: Paint) {
@@ -186,7 +213,14 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
             }
         }
 
-        class Label(val text: DrawOp.Text) : Prepared()
+        class Label(val text: DrawOp.Text) : Prepared() {
+            /** Spans or a non-default direction: drawn through [StaticLayout]s, not `drawText`. */
+            val styled: Boolean =
+                text.spans.isNotEmpty() || text.direction != TextDirection.AUTO || text.lines.any { it.rtl }
+
+            /** Built on first draw, for the paint of that draw (the colour is read at draw time). */
+            var layouts: List<StaticLayout?>? = null
+        }
     }
 
     private class PreparedScene(val scene: Scene, val ops: List<Prepared>)

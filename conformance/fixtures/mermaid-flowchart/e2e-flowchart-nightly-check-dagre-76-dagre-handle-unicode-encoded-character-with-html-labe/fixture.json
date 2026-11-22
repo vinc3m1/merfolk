@@ -5,12 +5,6 @@
   "description": "Verifies that hexagon-shaped node labels correctly render literal single quotes as well as the #quot; character-reference escape sequence for double quotes, with htmlLabels enabled.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-shape"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/76-dagre-handle-unicode-encoded-character-with-html-labels-true.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -2,12 +2,6 @@
   "description": "Verifies that icon-shaped nodes using the AWS icon pack (via @{ icon: \"aws:...\" } shape data) render correctly with a custom label overriding the icon's default name, chained together with plain edges.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-shape-data"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/should-render-aws-icons-with-labels-and-rect-elements.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

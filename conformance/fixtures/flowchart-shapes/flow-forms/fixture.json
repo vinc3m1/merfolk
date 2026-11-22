@@ -2,12 +2,6 @@
   "description": "Shape data in YAML flow form: quoted keys and values, escapes, a trailing comma, comments, null and false values, an empty block.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-shape-data"
-  },
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

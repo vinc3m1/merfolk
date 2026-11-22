@@ -5,12 +5,6 @@
   "description": "Flowchart documentation example, as Mermaid 12.2.0 parses it.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-shape-data"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/docs/syntax/flowchart.md block 31",
   "stages": [
     "mermaidDb"

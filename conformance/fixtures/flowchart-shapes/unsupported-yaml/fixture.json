@@ -3,9 +3,6 @@
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
   "mermaidException": "merfolk reads only the scalars shape data uses",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

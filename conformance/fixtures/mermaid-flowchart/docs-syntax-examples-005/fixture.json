@@ -8,7 +8,7 @@
   ],
   "pendingReason": {
     "kotlin": "unsupported-classDef",
-    "swift": "unsupported-shape"
+    "swift": "unsupported-classDef"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/docs/syntax/examples.md block 5",
   "stages": [

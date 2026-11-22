@@ -2,12 +2,6 @@
   "description": "Verifies that the new-syntax shape-data directive @{ shape: diam } renders a node as a diamond/decision shape, as an alternative to the legacy {..} node-syntax for diamonds.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-shape-data"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/should-render-a-diamond-shaped-node-using-shape-config.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

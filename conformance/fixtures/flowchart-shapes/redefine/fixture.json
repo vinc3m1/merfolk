@@ -2,12 +2,6 @@
   "description": "Shape data changes only what it sets: a later shape keeps the label, a later bracket replaces both; data after brackets on the same node wins.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-shape-data"
-  },
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

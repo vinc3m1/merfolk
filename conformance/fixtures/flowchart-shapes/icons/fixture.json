@@ -2,12 +2,6 @@
   "description": "Icons and images: their fields are kept, the label is cleared when it is still the id, and each is drawn as a placeholder box with its label below or above.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-shape-data"
-  },
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

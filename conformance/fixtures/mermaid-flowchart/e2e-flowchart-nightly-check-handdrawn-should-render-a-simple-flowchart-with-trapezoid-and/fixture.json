@@ -5,12 +5,6 @@
   "description": "Verifies that trapezoid and inverse-trapezoid node shapes render correctly, under the hand-drawn look.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-shape"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/should-render-a-simple-flowchart-with-trapezoid-and-inverse-trapezoid-vertex-options.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

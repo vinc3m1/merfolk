@@ -2,12 +2,6 @@
   "description": "Verifies that the `notch-pent`, `loop-limit`, and `notched-pentagon` names all render the same trapezoidal-pentagon loop-limit shape.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-shape-data"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/shape-alias/30-all-notch-pent-loop-limit-notched-pentagon-should-render-same-shape.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

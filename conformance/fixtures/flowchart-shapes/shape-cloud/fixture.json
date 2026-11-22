@@ -2,12 +2,6 @@
   "description": "The cloud shape (cloud), with edges clipped to its outline.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-shape-data"
-  },
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

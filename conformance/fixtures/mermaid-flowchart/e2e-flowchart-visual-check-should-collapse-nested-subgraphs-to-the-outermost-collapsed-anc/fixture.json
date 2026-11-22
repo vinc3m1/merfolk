@@ -2,12 +2,6 @@
   "description": "Verifies that when an outer subgraph is marked collapsed (outer@{ view: collapsed }), its nested child subgraph (Inner, containing A --> B) collapses along with it into the single outermost collapsed ancestor node, rather than the inner subgraph remaining separately visible.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-shape-data"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/should-collapse-nested-subgraphs-to-the-outermost-collapsed-ancestor.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

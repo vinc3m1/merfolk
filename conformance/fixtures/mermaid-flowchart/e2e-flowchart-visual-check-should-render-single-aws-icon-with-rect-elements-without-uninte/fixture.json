@@ -2,12 +2,6 @@
   "description": "Regression check that a lone AWS icon-shaped node (via @{ icon: \"aws:...\" }), with no other nodes or edges present, renders at full opacity rather than appearing faded, guarding against a bug where icon shapes picked up unintended transparency.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-shape-data"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/should-render-single-aws-icon-with-rect-elements-without-unintended-opacity.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

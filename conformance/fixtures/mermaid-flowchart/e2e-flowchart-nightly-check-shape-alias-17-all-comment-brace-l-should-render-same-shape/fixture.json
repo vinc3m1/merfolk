@@ -2,12 +2,6 @@
   "description": "Verifies that the `comment` and `brace-l` names render the same left-facing curly-brace comment shape.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-shape-data"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/shape-alias/17-all-comment-brace-l-should-render-same-shape.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -2,12 +2,6 @@
   "description": "Trapezoid and ellipse labels are several text tokens (a / or \\ not before ], one character at a time); (] also ends a trapezoid, as Mermaid lexes it.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-shape"
-  },
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

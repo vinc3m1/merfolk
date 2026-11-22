@@ -2,12 +2,6 @@
   "description": "Verifies that the `trap-b`, `trapezoid-bottom`, and `priority` names all render the same trapezoid-base-bottom priority-action shape.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-shape-data"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/shape-alias/10-all-trap-b-trapezoid-bottom-priority-should-render-same-shape.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

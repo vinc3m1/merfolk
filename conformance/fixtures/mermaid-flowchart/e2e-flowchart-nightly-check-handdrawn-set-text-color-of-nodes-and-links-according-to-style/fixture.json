@@ -13,7 +13,7 @@
   ],
   "pendingReason": {
     "kotlin": "unsupported-linkStyle",
-    "swift": "unsupported-shape"
+    "swift": "unsupported-linkStyle"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/set-text-color-of-nodes-and-links-according-to-styles-when-html-labels-are-disabled.mmd (frontmatter removed)",
   "stages": [

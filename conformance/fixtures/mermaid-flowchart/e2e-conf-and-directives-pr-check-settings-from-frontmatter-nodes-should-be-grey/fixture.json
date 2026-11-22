@@ -5,12 +5,6 @@
   "description": "Flowchart with theme: neutral set via frontmatter config, expected to render nodes grey.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-shape"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/conf-and-directives/pr-check/settings-from-frontmatter-nodes-should-be-grey.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -2,12 +2,6 @@
   "description": "Every bracket shape after the first five: subroutine, cylinder, hexagon, odd, double circle, the two parallelograms and trapezoids, the ellipse Mermaid cannot draw, and a node with properties.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-shape"
-  },
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

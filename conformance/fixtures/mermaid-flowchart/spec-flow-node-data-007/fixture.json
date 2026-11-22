@@ -8,7 +8,7 @@
   ],
   "pendingReason": {
     "kotlin": "unsupported-node-list",
-    "swift": "unsupported-shape-data"
+    "swift": "unsupported-node-list"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/diagrams/flowchart/parser/flow-node-data.spec.js parse call 7",
   "stages": [

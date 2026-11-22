@@ -4,7 +4,10 @@
 // test measurer, so the numbers are the core's own and the same work in both languages.
 //
 //   swift run -c release MerfolkBench time <out.tsv or -> [rounds] [warmups]
-//   swift run -c release MerfolkBench memory [count]
+//   swift run -c release MerfolkBench cold
+//   swift run -c release MerfolkBench memory [count] [files...]
+//
+// Any other mode is refused with this usage, so a forgotten mode word cannot shift the arguments.
 //
 // Each round runs every fixture once, in corpus order; the warm-up rounds are not timed. The TSV
 // holds each fixture's median per stage, in microseconds. Not a product: never built for apps.
@@ -195,11 +198,20 @@ func cold() {
     }
 }
 
+let usage = """
+    usage: MerfolkBench time <out.tsv or -> [rounds] [warmups]
+           MerfolkBench cold
+           MerfolkBench memory [count] [files...]
+    """
+
 let args = Array(CommandLine.arguments.dropFirst())
 switch args.first ?? "time" {
+case "time": time(Array(args.dropFirst()))
 case "memory": memory(args.count > 1 ? Int(args[1]) ?? 10 : 10, Array(args.dropFirst(2)))
 case "cold": cold()
-default: time(Array(args.dropFirst()))
+default:
+    FileHandle.standardError.write(Data((usage + "\n").utf8))
+    exit(2)
 }
 if sink == -1 { print(sink) }
 #else

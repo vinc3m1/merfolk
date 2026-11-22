@@ -110,7 +110,7 @@ configurations[bench.implementationConfigurationName].extendsFrom(configurations
 tasks.named("check") { dependsOn(tasks.named(bench.classesTaskName)) }
 
 tasks.register<JavaExec>("bench") {
-    description = "Times the core on the Mermaid oracle corpora: -Pbench.args=\"time <out.tsv> [rounds] [warmups]\" or \"memory [count]\"."
+    description = "Times the core on the Mermaid oracle corpora: -Pbench.args=\"time <out.tsv> [rounds] [warmups]\", \"cold\" or \"memory [count] [files...]\"."
     group = "verification"
     classpath = bench.runtimeClasspath
     mainClass.set("com.makeramen.merfolk.core.bench.Bench")

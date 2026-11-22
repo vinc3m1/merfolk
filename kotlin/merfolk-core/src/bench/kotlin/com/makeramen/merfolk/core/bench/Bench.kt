@@ -15,12 +15,20 @@ import kotlin.system.exitProcess
 // (390 points) for every source.mmd under the Mermaid oracle corpora (conformance/fixtures/mermaid-*),
 // with the test measurer, so the numbers are the core's own and the same work in both languages.
 //
-//   ./gradlew :merfolk-core:bench -Pbench.args="<out.tsv> [rounds] [warmups]"
+//   ./gradlew :merfolk-core:bench -Pbench.args="time <out.tsv or -> [rounds] [warmups]"
+//   ./gradlew :merfolk-core:bench -Pbench.args="cold"
+//   ./gradlew :merfolk-core:bench -Pbench.args="memory [count] [files...]"
+//
+// Any other mode is refused with this usage, so a forgotten mode word cannot shift the arguments.
 //
 // Each round runs every fixture once, in corpus order; the warm-up rounds are not timed (the JIT).
 // The TSV holds each fixture's median per stage, in microseconds. Not a test and never published.
 
 internal object Bench {
+    private const val USAGE = "usage: -Pbench.args=\"time <out.tsv or -> [rounds] [warmups]\"\n" +
+        "       -Pbench.args=\"cold\"\n" +
+        "       -Pbench.args=\"memory [count] [files...]\""
+
     private class Case(val family: String, val name: String, val source: String)
 
     private val merfolk = Merfolk()
@@ -33,14 +41,20 @@ internal object Bench {
             System.err.println("merfolk.conformanceDir is not set")
             exitProcess(2)
         }).resolve("fixtures")
-        val mode = args.getOrNull(0) ?: "time"
-        if (mode == "memory") {
-            memory(dir, args.getOrNull(1)?.toInt() ?: 10, args.drop(2))
-            return
-        }
-        if (mode == "cold") {
-            cold(dir)
-            return
+        when (args.getOrNull(0) ?: "time") {
+            "time" -> {}
+            "memory" -> {
+                memory(dir, args.getOrNull(1)?.toInt() ?: 10, args.drop(2))
+                return
+            }
+            "cold" -> {
+                cold(dir)
+                return
+            }
+            else -> {
+                System.err.println(USAGE)
+                exitProcess(2)
+            }
         }
         val out = args.getOrNull(1)?.takeIf { it != "-" }?.let(::File)
         val rounds = args.getOrNull(2)?.toInt() ?: 9

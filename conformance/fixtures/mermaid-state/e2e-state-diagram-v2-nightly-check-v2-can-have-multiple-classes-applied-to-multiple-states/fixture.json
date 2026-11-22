@@ -2,12 +2,6 @@
   "description": "A Still/Moving/Crash state-machine flow where three different classDefs (notMoving, movement, badBadEvent) are applied via `class` statements, including state Crash receiving two classes in sequence - tests that multiple classes can be applied across and onto the same state.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/v2-can-have-multiple-classes-applied-to-multiple-states.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

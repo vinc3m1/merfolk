@@ -2,9 +2,6 @@
   "description": "Comments with %% and #; an id holding ;; entity codes, whose # and ; Mermaid has encoded away, inside descriptions and labels.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

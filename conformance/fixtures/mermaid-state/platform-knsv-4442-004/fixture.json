@@ -8,7 +8,7 @@
   ],
   "pendingReason": {
     "kotlin": "bug-model-differs",
-    "swift": "unsupported-family"
+    "swift": "bug-model-differs"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/platform/knsv-4442.html block 4",
   "stages": [

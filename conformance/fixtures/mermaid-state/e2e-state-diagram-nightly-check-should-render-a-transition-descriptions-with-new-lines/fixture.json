@@ -2,12 +2,6 @@
   "description": "Legacy v1 state diagram testing transition-label line breaks: three edges from S1 use different newline notations in their labels (`<br/>`, `<br>`, and a literal `\\n`) to confirm each renders as a line break.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram/nightly-check/should-render-a-transition-descriptions-with-new-lines.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -1,9 +1,6 @@
 {
   "description": "A left-to-right diagram with a top-to-bottom composite, transitions to and from a composite, classDef and style colours, a link.",
   "licence": "MIT OR Apache-2.0",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "scene"

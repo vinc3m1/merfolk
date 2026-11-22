@@ -2,9 +2,6 @@
   "description": "States, start and end states named after their scope, and transitions with and without labels.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

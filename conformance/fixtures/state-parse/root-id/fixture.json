@@ -2,9 +2,6 @@
   "description": "Mermaid makes no node for a state named root (its top-level document's id) but keeps the transitions.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

@@ -2,12 +2,6 @@
   "description": "State S1 branches to three states (S2, S3, S4) whose transition labels each force a line break using a different syntax - `<br/>`, `<br>`, and a literal `\\n` - testing all three line-break spellings specifically on edge/transition labels (as opposed to note text).",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/v2-should-render-a-transition-descriptions-with-new-lines.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

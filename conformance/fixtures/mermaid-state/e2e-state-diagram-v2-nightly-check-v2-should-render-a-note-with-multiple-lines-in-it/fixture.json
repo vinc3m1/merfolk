@@ -2,12 +2,6 @@
   "description": "A single state (State1) with a `note right of` block spanning five literal text lines, testing multi-line note rendering (as distinct from `<br>`-based line breaks).",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/v2-should-render-a-note-with-multiple-lines-in-it.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

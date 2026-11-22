@@ -8,12 +8,6 @@
   "description": "State diagram covering a `<<fork>>` state splitting into two branches that rejoin at a `<<join>>` state, rendered under the \"neo\" look with the \"neo-dark\" theme.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/special-state-types-neo-look-neo-dark-theme.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -2,12 +2,6 @@
   "description": "Two independently declared states with mismatched name/id lengths - one with a long display name and short id (long1), the other with a short display name and a long id (longlonglongid) - tests that state box sizing follows the display text rather than the id.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/v2-should-render-a-single-state-with-short-descriptions.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

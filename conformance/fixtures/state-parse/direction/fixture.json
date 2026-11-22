@@ -2,9 +2,6 @@
   "description": "Mermaid's database reports the first top-level direction and draws the last; a composite's last direction wins; a line holding 'direction TB' anywhere is a direction statement.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

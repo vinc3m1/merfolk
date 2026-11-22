@@ -2,9 +2,6 @@
   "description": "Mermaid's lexer returns a token its grammar does not know for classDef default, so the source does not parse.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "reject",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

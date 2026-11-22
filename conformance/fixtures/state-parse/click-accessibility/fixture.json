@@ -2,9 +2,6 @@
   "description": "accTitle and a multi-line accDescr; click with a tooltip and with href, quotes kept as Mermaid holds them.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

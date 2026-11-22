@@ -2,9 +2,6 @@
   "description": "Classes from ::: in a transition (not alone), class lists, the last style statement per state, a styled composite giving up its palette slot, and class statements inside a composite that Mermaid ignores.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

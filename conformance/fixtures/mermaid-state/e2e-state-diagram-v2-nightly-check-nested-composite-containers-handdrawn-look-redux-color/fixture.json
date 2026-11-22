@@ -9,12 +9,6 @@
   "description": "State diagram composite-container colouring under the handDrawn look (roughjs shapes, not rects — a separate style codepath from the classic look): three levels of nested composite states (Boot > Kernel > Drivers) plus a sibling composite (Running).",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/nested-composite-containers-handdrawn-look-redux-color-theme.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -2,9 +2,6 @@
   "description": "Notes on either side, multi-line notes, a note on a state not yet named (no shape), two notes on one state (one group), Mermaid dropping the first two characters after the id, a floating note it ignores, a note on [*].",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

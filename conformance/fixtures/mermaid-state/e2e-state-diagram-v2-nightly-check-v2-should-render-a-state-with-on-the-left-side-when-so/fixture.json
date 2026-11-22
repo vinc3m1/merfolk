@@ -2,12 +2,6 @@
   "description": "A single state (State1) whose description contains \"+\" and \"-\" characters, with a `note left of` (rather than `note right of`) attached to it - tests the left-side note placement variant alongside special-character text.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/v2-should-render-a-state-with-on-the-left-side-when-so-specified.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

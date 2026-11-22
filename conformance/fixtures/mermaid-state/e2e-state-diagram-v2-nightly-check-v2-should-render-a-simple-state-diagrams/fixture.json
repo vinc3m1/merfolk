@@ -6,12 +6,6 @@
   "description": "The simplest possible state diagram - a single state (State1) with a start transition in and an end transition out ([*] --> State1 --> [*]) - baseline smoke test.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/nightly-check/v2-should-render-a-simple-state-diagrams.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

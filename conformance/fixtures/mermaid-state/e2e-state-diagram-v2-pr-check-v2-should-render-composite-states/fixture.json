@@ -2,12 +2,6 @@
   "description": "Composite state \"NotShooting\" with nested Idle/Configuring states and a long-text transition label inside it, plus three outer states (A, B, C) branching from NotShooting itself.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/state-diagram-v2/pr-check/v2-should-render-composite-states.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

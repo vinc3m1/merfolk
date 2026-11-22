@@ -2,9 +2,6 @@
   "description": "A multi-line note with no 'end note': it runs to the end of the input.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "reject",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

@@ -6,9 +6,6 @@
   },
   "mermaid": "accept",
   "mermaidException": "a host limit; Mermaid has none for states",
-  "pendingIn": [
-    "swift"
-  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

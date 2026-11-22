@@ -47,8 +47,9 @@ final class PieParser {
     private var yamlNoCloseFrom = -1
     private var directiveNoCloseFrom = -1
 
-    /// Where a `%%{` that is not (yet) a directive starts, or -1: Mermaid's hidden DIRECTIVE rule
-    /// would take everything up to a `}%%` written later, so no statement after it is complete.
+    /// Where a `%%{` that is not (yet) a directive, or an opening `---` line with no closing one,
+    /// starts, or -1: Mermaid's hidden DIRECTIVE and YAML rules would take everything up to a `}%%`
+    /// or `---` written later, so no statement after it is complete.
     private var heldFrom = -1
 
     // The database, as PieDB keeps it.
@@ -469,6 +470,9 @@ final class PieParser {
                 matched = PieParser.hidden
                 return e
             }
+            // An opening `---` line with no closing one yet: a `---` written later would hide what
+            // comes after it, as a `}%%` would after a `%%{`.
+            if heldFrom < 0 && p < ctx.virtualNewline && yamlOpenEnd(p) >= 0 { heldFrom = p }
         }
         if c == ch("%") && MermaidSource.startsWith(text, "%%", p) {
             if p + 2 < n && text[p + 2] == ch("{") {
@@ -597,12 +601,8 @@ final class PieParser {
 
     /// The hidden YAML rule, `---[\t ]*\r?\n(?:[\S\s]*?\r?\n)?---(?:\r?\n|(?!\S))`.
     private func yamlEnd(_ p: Int) -> Int {
-        if !MermaidSource.startsWith(text, "---", p) { return -1 }
-        var i = p + 3
-        while i < n && (text[i] == ch(" ") || text[i] == ch("\t")) { i += 1 }
-        if i < n && text[i] == ch("\r") { i += 1 }
-        if i >= n || text[i] != ch("\n") { return -1 }
-        let open = i + 1
+        let open = yamlOpenEnd(p)
+        if open < 0 { return -1 }
         // The optional group first: the shortest stretch that ends with a line break before `---`.
         if yamlNoCloseFrom < 0 || open < yamlNoCloseFrom {
             var c = open
@@ -620,6 +620,16 @@ final class PieParser {
         }
         if MermaidSource.startsWith(text, "---", open) { return fenceEnd(open + 3) }
         return -1
+    }
+
+    /// The YAML rule's opening line, `---[\t ]*\r?\n`, at `p`: where the line after it starts, or -1.
+    private func yamlOpenEnd(_ p: Int) -> Int {
+        if !MermaidSource.startsWith(text, "---", p) { return -1 }
+        var i = p + 3
+        while i < n && (text[i] == ch(" ") || text[i] == ch("\t")) { i += 1 }
+        if i < n && text[i] == ch("\r") { i += 1 }
+        if i >= n || text[i] != ch("\n") { return -1 }
+        return i + 1
     }
 
     /// `(?:\r?\n|(?!\S))` at `p`: past a line break, or `p` before white space or the end; -1 otherwise.

@@ -3,7 +3,6 @@ package com.makeramen.merfolk.core.bench
 import com.makeramen.merfolk.core.DrawOp
 import com.makeramen.merfolk.core.LayoutPolicy
 import com.makeramen.merfolk.core.Merfolk
-import com.makeramen.merfolk.core.PathCommand
 import com.makeramen.merfolk.core.Scene
 import com.makeramen.merfolk.core.TestTextMeasurer
 import com.makeramen.merfolk.core.Viewport
@@ -36,7 +35,7 @@ internal object Bench {
         }).resolve("fixtures")
         val mode = args.getOrNull(0) ?: "time"
         if (mode == "memory") {
-            memory(dir, args.getOrNull(1)?.toInt() ?: 10)
+            memory(dir, args.getOrNull(1)?.toInt() ?: 10, args.drop(2))
             return
         }
         if (mode == "cold") {
@@ -146,8 +145,8 @@ internal object Bench {
     }
 
     // Scene size: the [count] largest scenes by op count, with their retained heap per copy.
-    private fun memory(dir: File, count: Int) {
-        val cases = cases(dir)
+    private fun memory(dir: File, count: Int, files: List<String> = emptyList()) {
+        val cases = if (files.isEmpty()) cases(dir) else files.map { Case("file", File(it).name, File(it).readText(Charsets.UTF_8)) }
         val sized = cases.mapNotNull { c ->
             val model = merfolk.parse(c.source).model ?: return@mapNotNull null
             val scene = merfolk.scene(model, measurer).scene ?: return@mapNotNull null
@@ -176,9 +175,9 @@ internal object Bench {
         return rt.totalMemory() - rt.freeMemory()
     }
 
-    /** Draw ops in [scene], counting into groups and path commands as one op each. */
+    /** The scene caches' weight (SceneCache.weight in merfolk-android and MerfolkUIKit): draw ops, path commands, text lines and elements. */
     fun opCount(scene: Scene): Int {
-        var n = 0
+        var n = scene.elements.size
         val stack = ArrayList<List<DrawOp>>()
         stack.add(scene.ops)
         scene.stickyHeader?.let { stack.add(it.ops) }
@@ -191,7 +190,8 @@ internal object Bench {
                 n++
                 when (op) {
                     is DrawOp.Group -> stack.add(op.ops)
-                    is DrawOp.Path -> n += op.commands.count { it !is PathCommand.Close }
+                    is DrawOp.Path -> n += op.commands.size
+                    is DrawOp.Text -> n += op.lines.size
                     else -> {}
                 }
             }

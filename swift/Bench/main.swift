@@ -120,9 +120,9 @@ func time(_ args: [String]) {
     }
 }
 
-/// Draw ops in `scene`, counting into groups and path commands as one op each (as Bench.kt does).
+/// The scene caches' weight (SceneCache.weight in merfolk-android and MerfolkUIKit): draw ops, path commands, text lines and elements.
 func opCount(_ scene: Scene) -> Int {
-    var n = 0
+    var n = scene.elements.count
     var stack: [[DrawOp]] = [scene.ops]
     if let h = scene.stickyHeader { stack.append(h.ops) }
     if let c = scene.stickyColumn {
@@ -134,7 +134,8 @@ func opCount(_ scene: Scene) -> Int {
             n += 1
             switch op {
             case .group(let g): stack.append(g.ops)
-            case .path(let p): n += p.commands.filter { $0 != .close }.count
+            case .path(let p): n += p.commands.count
+            case .text(let t): n += t.lines.count
             default: break
             }
         }
@@ -149,9 +150,10 @@ func heapInUse() -> Int {
 }
 
 /// Scene size: the `count` largest scenes by op count, with their heap in use per copy.
-func memory(_ count: Int) {
+func memory(_ count: Int, _ files: [String] = []) {
     var sized: [(Case, DiagramModel, Int)] = []
-    for c in cases() {
+    let extra = files.compactMap { path in (try? String(contentsOfFile: path, encoding: .utf8)).map { Case(family: "file", name: URL(fileURLWithPath: path).lastPathComponent, source: $0) } }
+    for c in (files.isEmpty ? cases() : extra) {
         guard let model = merfolk.parse(c.source).model, let scene = merfolk.scene(model, measurer).scene else { continue }
         sized.append((c, model, opCount(scene)))
     }
@@ -195,7 +197,7 @@ func cold() {
 
 let args = Array(CommandLine.arguments.dropFirst())
 switch args.first ?? "time" {
-case "memory": memory(args.count > 1 ? Int(args[1]) ?? 10 : 10)
+case "memory": memory(args.count > 1 ? Int(args[1]) ?? 10 : 10, Array(args.dropFirst(2)))
 case "cold": cold()
 default: time(Array(args.dropFirst()))
 }

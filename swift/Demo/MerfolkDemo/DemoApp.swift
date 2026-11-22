@@ -16,7 +16,8 @@ struct DemoApp: App {
 /// Launch arguments, for UI tests and screenshots: `-variant uikit|swiftui`, `-dark YES|NO`,
 /// `-sample <id>` (show one sample only; `stream` shows none but the streaming one),
 /// `-streamDelayMs <n>` (default 30), `-streamSample broken` (stream a source that is not a flowchart),
-/// `-screen list` (the long list of 30 diagrams instead of the samples).
+/// `-screen list` (the long list of 30 diagrams instead of the samples), `-adaptation asAuthored`
+/// (lay every diagram out as authored; by default they adapt to the width).
 enum DemoSettings {
     static var showsList: Bool { UserDefaults.standard.string(forKey: "screen") == "list" }
 
@@ -38,6 +39,10 @@ enum DemoSettings {
     }
 
     static var streamSample: String? { UserDefaults.standard.string(forKey: "streamSample") }
+
+    static var adaptation: MermaidAdaptation {
+        UserDefaults.standard.string(forKey: "adaptation") == "asAuthored" ? .asAuthored : .adaptive
+    }
 }
 
 /// Which view the demo shows.
@@ -62,6 +67,8 @@ final class DemoModel: ObservableObject {
     @Published var variant: Variant = DemoSettings.variant
     /// The long list of 30 diagrams instead of the samples.
     @Published var showsList = DemoSettings.showsList
+    /// Whether every diagram is laid out for its width (the default) or as authored.
+    @Published var adaptation: MermaidAdaptation = DemoSettings.adaptation
     /// Per diagram (`uikit:wide`), where it settled after the last pan or zoom (see `describe`);
     /// `last` is the most recent of any.
     @Published var viewports: [String: String] = [:]
@@ -122,12 +129,13 @@ final class DemoModel: ObservableObject {
         switch state {
         case .placeholder:
             statuses[key] = "placeholder"
-        case .ready:
+        case .ready(let diagram):
+            let adapted = Self.adaptedNote(diagram.adaptations)
             if let start = started.removeValue(forKey: key) {
                 let ms = Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6
-                statuses[key] = "ready · \(String(format: "%.1f", ms)) ms"
+                statuses[key] = "ready · \(String(format: "%.1f", ms)) ms" + adapted
             } else {
-                statuses[key] = "ready"
+                statuses[key] = "ready" + adapted
             }
         case .failed:
             statuses[key] = "failed: \(state.message ?? "")"
@@ -144,6 +152,13 @@ final class DemoModel: ObservableObject {
     }
 
     /// "scale 0.79 · x 120 · y 0 · rest no": the UI tests read it.
+    /// What the planner changed for the width, for a caption.
+    static func adaptedNote(_ adaptations: [String]) -> String {
+        if adaptations.isEmpty { return "" }
+        let notes = ["compactSpacing": "tighter spacing", "wrapLabels": "narrower labels", "flipDirection": "runs down"]
+        return " · adapted: " + adaptations.map { notes[$0] ?? $0 }.joined(separator: ", ")
+    }
+
     static func describe(_ v: MermaidViewport) -> String {
         let scale = String(format: "%.2f", Double(v.scale))
         return "scale \(scale) · x \(Int(v.visibleRect.minX.rounded())) · y \(Int(v.visibleRect.minY.rounded())) · rest \(v.isAtRest ? "yes" : "no")"

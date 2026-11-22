@@ -33,6 +33,9 @@ struct DemoScreen: View {
             HStack {
                 Text("merfolk").font(.title2.bold())
                 Spacer()
+                Toggle("Adapt", isOn: adaptationBinding)
+                    .fixedSize()
+                    .accessibilityIdentifier("adaptation-switch")
                 Toggle("List", isOn: $model.showsList)
                     .fixedSize()
                     .accessibilityIdentifier("list-switch")
@@ -61,6 +64,10 @@ struct DemoScreen: View {
                 DebugCounters()
             }
         }
+    }
+
+    private var adaptationBinding: Binding<Bool> {
+        Binding(get: { model.adaptation == .adaptive }, set: { model.adaptation = $0 ? .adaptive : .asAuthored })
     }
 
     private var darkBinding: Binding<Bool> {
@@ -131,5 +138,6 @@ struct SwiftUISamples: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 16)
         }
+        .mermaidAdaptation(model.adaptation)
     }
 }

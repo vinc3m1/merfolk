@@ -134,6 +134,63 @@ enum FlowchartGenerator {
         "info",
         "erdiagram",
         "  stateDiagram",
+        "gitGraph",
+        "gitGraph",
+        "gitGraph:",
+        "gitGraph TB:",
+        "gitGraph BT:",
+        "gitGraphX",
+    ]
+    // A git graph's statements: every statement and option, the database's errors, the Langium lexer's
+    // quirks (a keyword at the start of a name, a number before a dot, `title` inside a word).
+    private static let gitStatements = [
+        "commit",
+        "commit id: \"A\"",
+        "commit id: \"B\" tag: \"v1\"",
+        "commit type: HIGHLIGHT",
+        "commit type: REVERSE msg: \"m\"",
+        "commit 'bare' tag: 'x' tag: \"\"",
+        "commit id: \"\"",
+        "commit id: \"A\"",
+        "commit type: normal",
+        "commit msg:",
+        "commit id: \"multi\\nline\"",
+        "commit msg: \"two\nlines\"",
+        "branch develop",
+        "branch feature order: 2",
+        "branch \"quoted name\"",
+        "branch 1.0.1",
+        "branch 12.0",
+        "branch titles",
+        "branch a.b-c/d",
+        "branch develop",
+        "branch x order: 01",
+        "checkout develop",
+        "checkout main",
+        "switch feature",
+        "checkout \"quoted name\"",
+        "checkout nowhere",
+        "merge develop",
+        "merge feature id: \"M\" tag: \"rel\" type: HIGHLIGHT",
+        "merge main",
+        "merge \"quoted name\" type: REVERSE",
+        "cherry-pick id: \"A\"",
+        "cherry-pick id: \"B\" tag: \"picked\"",
+        "cherry-pick id: \"M\" parent: \"A\"",
+        "cherry-pick",
+        "title Release",
+        "title",
+        "titlex",
+        "accTitle: t",
+        "accDescr: d",
+        "accDescr {\n  a\n}",
+        "accDescr {",
+        "---\nfoo: 1\n---",
+        "---",
+        "commit %% c",
+        "é",
+        "\"",
+        "gitGraph",
     ]
     private static let familyStatements = [
         "participant A as Alice",
@@ -412,6 +469,7 @@ enum FlowchartGenerator {
         let header = c.pick(familyHeaders)
         sb += header
         let sequence = header.utf16.elementsEqual("sequenceDiagram".utf16)
+        let git = header.hasPrefix("gitGraph")
         if c.int(4) == 0 { sb += " " + c.pick(directions) }
         sb += c.pick(separators)
         let count = c.int(40)
@@ -423,12 +481,12 @@ enum FlowchartGenerator {
                 chain(&c, &sb)
             case 2:
                 // Many of one statement, towards the participant, message and member limits.
-                let line = c.pick(familyStatements)
+                let line = git ? c.pick(gitStatements) : c.pick(familyStatements)
                 for k in 0..<c.pick(smallRepeatCounts) { sb += line + String(k) + "\n" }
             case 3:
                 if sequence { sequenceBlock(&c, &sb, 0) } else { deepStates(&c, &sb) }
             default:
-                sb += sequence && c.bool() ? c.pick(sequenceStatements) : c.pick(familyStatements)
+                sb += sequence && c.bool() ? c.pick(sequenceStatements) : (git && c.int(4) != 0 ? c.pick(gitStatements) : c.pick(familyStatements))
             }
             sb += c.pick(separators)
         }

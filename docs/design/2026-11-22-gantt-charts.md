@@ -3,6 +3,7 @@
 How merfolk parses, schedules, lays out and draws Mermaid's Gantt charts (`gantt`), in both cores and all four views. Part of milestone 5 of the [native architecture doc](2026-11-16-native-architecture.md); it plugs into the shared plumbing of the [diagram families design](2026-11-22-diagram-families.md), and it builds the pinned task-name column of the [layout strategy doc](2026-11-01-layout-strategy.md), section 4.4.
 
 - **Date**: 2026-11-22T09:50-08:00
+- **Revised**: 2026-11-22T10:50-08:00 (review fixes: the excluded-day walk bounded per task and with a larger bound for the whole chart; the pinned column's scene takes in a milestone on the last day and cuts words wider than the column; a `vert` marker's label kept clear of its line at any text size, in Mermaid's 15 px scaled; whole-day tasks read out to their last day; fixtures can give the scenes a clock, and five do; the Compose `now` parameter moved before the slots)
 - **Status**: built in both cores and all four views; strict mode and the scheduled dates agree with Mermaid 12.2.0 on 128 of the 129 harvested Gantt sources (the other is a documented exception) and on every hand-written fixture with Mermaid's recorded database. Kotlin and Swift give the same bytes on every Gantt fixture.
 
 ## What is read

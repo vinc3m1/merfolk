@@ -1,0 +1,70 @@
+{
+  "edges": [
+    {
+      "id": "edge:A->B#0",
+      "label": {
+        "height": 17.500,
+        "width": 109.200,
+        "x": 29.400,
+        "y": 92.000
+      },
+      "points": [
+        {
+          "x": 84.000,
+          "y": 67.000
+        },
+        {
+          "x": 84.000,
+          "y": 134.500
+        }
+      ],
+      "reversed": false
+    },
+    {
+      "id": "edge:B->C#0",
+      "label": null,
+      "points": [
+        {
+          "x": 84.000,
+          "y": 176.000
+        },
+        {
+          "x": 84.000,
+          "y": 226.000
+        }
+      ],
+      "reversed": false
+    }
+  ],
+  "height": 275.500,
+  "nodes": [
+    {
+      "centerX": 84.000,
+      "centerY": 37.500,
+      "height": 59.000,
+      "id": "node:A",
+      "order": 0,
+      "rank": 0,
+      "width": 152.000
+    },
+    {
+      "centerX": 84.000,
+      "centerY": 155.250,
+      "height": 41.500,
+      "id": "node:B",
+      "order": 0,
+      "rank": 1,
+      "width": 152.000
+    },
+    {
+      "centerX": 84.000,
+      "centerY": 246.750,
+      "height": 41.500,
+      "id": "node:C",
+      "order": 0,
+      "rank": 2,
+      "width": 152.000
+    }
+  ],
+  "width": 168.000
+}

@@ -1,10 +1,11 @@
 package com.makeramen.merfolk.core.conformance
 
 import com.makeramen.merfolk.core.Diagnostic
-import com.makeramen.merfolk.core.FontRole
 import com.makeramen.merfolk.core.EdgeHead
 import com.makeramen.merfolk.core.EdgeStroke
 import com.makeramen.merfolk.core.FlowchartModel
+import com.makeramen.merfolk.core.FontRole
+import com.makeramen.merfolk.core.LabelStyles
 import com.makeramen.merfolk.core.Limits
 import com.makeramen.merfolk.core.Merfolk
 import com.makeramen.merfolk.core.NodeShape
@@ -332,8 +333,24 @@ internal object Fixtures {
     fun plan(fixture: Fixture): PlannedLayout {
         val model = parseSource(fixture).lenient.model as? FlowchartModel
             ?: throw IllegalStateException("source.mmd has no flowchart model")
-        val outcome = Planner(Theme.NEO_LITE).run(model, TestTextMeasurer())
+        val outcome = Planner(Theme.NEO_LITE).run(model, TestTextMeasurer(), styles = readStyles(fixture))
         return outcome.planned ?: throw IllegalStateException("layout failed: ${outcome.error}")
+    }
+
+    /** `styles.json`, if the fixture has one: `{"nodes": [[span, ...], ...], "edges": [...]}`, by model index. */
+    private fun readStyles(fixture: Fixture): LabelStyles {
+        val file = File(fixture.dir, "styles.json")
+        if (!file.isFile) return LabelStyles.NONE
+        val json = Json.parse(file.readText(Charsets.UTF_8)) as? JsonObject ?: throw JsonException("styles.json is not an object")
+        for (key in json.members.keys) {
+            if (key != "nodes" && key != "edges") throw JsonException("styles.json: unknown key $key")
+        }
+        fun lists(key: String): List<List<TextSpan>> {
+            val value = json.members[key] ?: return emptyList()
+            val array = value as? JsonArray ?: throw JsonException("styles.json: $key must be an array")
+            return array.items.map { readSpans(it, "styles.json $key") }
+        }
+        return LabelStyles(lists("nodes"), lists("edges"))
     }
 
     fun rangeJson(r: SourceRange): JsonValue = JsonObject(

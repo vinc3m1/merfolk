@@ -32,6 +32,25 @@ public class LabelBatch(
     public val edgeRequest: List<Int>,
 )
 
+/**
+ * Styled spans for labels, by node and edge index (a missing or empty list is plain text). The
+ * parser does not make spans yet (Markdown labels come later); hosts and tests set them here.
+ */
+@MerfolkInternal
+public class LabelStyles(
+    public val nodeSpans: List<List<TextSpan>> = emptyList(),
+    public val edgeSpans: List<List<TextSpan>> = emptyList(),
+) {
+    public fun node(index: Int): List<TextSpan> = if (index < nodeSpans.size) nodeSpans[index] else emptyList()
+
+    public fun edge(index: Int): List<TextSpan> = if (index < edgeSpans.size) edgeSpans[index] else emptyList()
+
+    public companion object {
+        @JvmField
+        public val NONE: LabelStyles = LabelStyles()
+    }
+}
+
 /** A flowchart with its label measurements and its layout. */
 @MerfolkInternal
 public class PlannedLayout(
@@ -43,6 +62,8 @@ public class PlannedLayout(
     public val graph: LayoutGraph,
     public val layout: PositionedLayout,
     public val report: AdaptationReport,
+    /** The requests the labels were measured with; the scene draws their spans and direction. */
+    public val labels: LabelBatch,
 )
 
 /** A plan, or why there is none. [tooLarge] is set when the layout's size cap stopped it (`MF3006`). */
@@ -52,10 +73,15 @@ public class PlanOutcome(public val planned: PlannedLayout?, public val error: S
 @MerfolkInternal
 public class Planner(public val theme: Theme) {
     /**
-     * Measures, sizes and lays out [model]. Calls [measurer] at most once. When [control] stops the
-     * work, the outcome has no plan and [Control.stopReason] says why.
+     * Measures, sizes and lays out [model], its labels styled by [styles]. Calls [measurer] at most
+     * once. When [control] stops the work, the outcome has no plan and [Control.stopReason] says why.
      */
-    public fun run(model: FlowchartModel, measurer: TextMeasurer, control: Control = Control()): PlanOutcome {
+    public fun run(
+        model: FlowchartModel,
+        measurer: TextMeasurer,
+        control: Control = Control(),
+        styles: LabelStyles = LabelStyles.NONE,
+    ): PlanOutcome {
         // The layout's size cap depends only on the edges' ends and lengths, so it is checked before
         // anything is measured: a diagram too large to lay out costs no measuring.
         val options = layoutOptions(theme.metrics)
@@ -63,7 +89,7 @@ public class Planner(public val theme: Theme) {
         if (needed > options.maxLayerNodes.toLong()) {
             return PlanOutcome(null, "too many nodes and bend points to lay out ($needed)", TooLarge(needed, options.maxLayerNodes))
         }
-        val batch = labelBatch(model, theme.metrics)
+        val batch = labelBatch(model, theme.metrics, styles)
         if (!control.charge(batch.requests.size.toLong())) return PlanOutcome(null, "stopped")
         var fallback = false
         var measurements = measureOnce(measurer, batch.requests)
@@ -91,12 +117,12 @@ public class Planner(public val theme: Theme) {
         if (invalid != null) return PlanOutcome(null, "invalid layout input: $invalid")
         val outcome = LayeredLayout.layout(graph, options, control)
         val layout = outcome.layout ?: return PlanOutcome(null, outcome.error ?: "layout failed", outcome.tooLarge)
-        return PlanOutcome(PlannedLayout(model, nodeLabels, edgeLabels, graph, layout, AdaptationReport(adaptations, fallback)), null)
+        return PlanOutcome(PlannedLayout(model, nodeLabels, edgeLabels, graph, layout, AdaptationReport(adaptations, fallback), batch), null)
     }
 
     public companion object {
-        /** The measure batch: one request per distinct (text, wrap width), size from the theme. */
-        public fun labelBatch(model: FlowchartModel, metrics: ThemeMetrics): LabelBatch {
+        /** The measure batch: one request per distinct (text, wrap width, spans), size from the theme. */
+        public fun labelBatch(model: FlowchartModel, metrics: ThemeMetrics, styles: LabelStyles = LabelStyles.NONE): LabelBatch {
             val requests = ArrayList<TextRequest>()
             val index = HashMap<TextRequest, Int>() // lookup only, never iterated
             fun add(request: TextRequest): Int {
@@ -108,11 +134,15 @@ public class Planner(public val theme: Theme) {
                 return i
             }
             val nodeRequest = ArrayList<Int>(model.nodes.size)
-            for (node in model.nodes) nodeRequest.add(add(TextRequest(node.label, metrics.fontSize, metrics.nodeLabelMaxWidth)))
+            for (i in model.nodes.indices) {
+                val request = TextRequest(model.nodes[i].label, metrics.fontSize, metrics.nodeLabelMaxWidth, SceneBuilder.LABEL_WEIGHT, styles.node(i))
+                nodeRequest.add(add(request))
+            }
             val edgeRequest = ArrayList<Int>(model.edges.size)
-            for (edge in model.edges) {
-                val label = edge.label
-                edgeRequest.add(if (label == null) -1 else add(TextRequest(label, metrics.fontSize, metrics.edgeLabelMaxWidth)))
+            for (e in model.edges.indices) {
+                val label = model.edges[e].label
+                val request = if (label == null) null else TextRequest(label, metrics.fontSize, metrics.edgeLabelMaxWidth, SceneBuilder.LABEL_WEIGHT, styles.edge(e))
+                edgeRequest.add(if (request == null) -1 else add(request))
             }
             return LabelBatch(requests, nodeRequest, edgeRequest)
         }

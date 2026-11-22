@@ -1,0 +1,18 @@
+{
+  "diagnostics": [
+    {
+      "code": "MF2501",
+      "message": "Mermaid cannot draw this Gantt chart (The Gantt chart takes too much work to schedule); merfolk draws the tasks it can place",
+      "range": {
+        "end": 132,
+        "endColumn": 23,
+        "endLine": 6,
+        "start": 74,
+        "startColumn": 5,
+        "startLine": 5
+      },
+      "severity": "warning"
+    }
+  ],
+  "scene": true
+}

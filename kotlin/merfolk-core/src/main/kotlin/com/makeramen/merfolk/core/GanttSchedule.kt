@@ -263,7 +263,8 @@ internal class GanttSchedule private constructor(private val model: GanttModel, 
 
         /** A bound on the work of one schedule, in rough steps, so a hostile chart fails instead of hanging. */
         private const val WORK_LIMIT = 400_000_000L
-        private const val DAY_STEP = 400L
+        /** A day of the excluded-day walk: about 200,000 days in all, a few tenths of a second. */
+        private const val DAY_STEP = 2_000L
 
         /**
          * `getTasks()` for [model] with the clock at [now] (wall-clock milliseconds). [tolerant] goes on

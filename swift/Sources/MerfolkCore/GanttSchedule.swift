@@ -294,7 +294,8 @@ final class GanttSchedule {
 
     /// A bound on the work of one schedule, in rough steps, so a hostile chart fails instead of hanging.
     private static let workLimit: Int64 = 400_000_000
-    private static let dayStep: Int64 = 400
+    /// A day of the excluded-day walk: about 200,000 days in all, a few tenths of a second.
+    private static let dayStep: Int64 = 2_000
 
     /// `getTasks()` for `model` with the clock at `now` (wall-clock milliseconds). `tolerant` goes on
     /// where Mermaid fails, for drawing: a first task with no start starts today, and a task Mermaid

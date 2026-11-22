@@ -135,6 +135,12 @@ public class MermaidDiagram internal constructor(
      */
     public val adaptations: List<MermaidAdaptationKind> = scene.report.adaptations.mapNotNull { MermaidAdaptationKind.of(it) }
 
+    /**
+     * True for a diagram with a row the views keep in sight while it scrolls up (a sequence diagram's
+     * participants); a custom view draws it with [SceneRenderer.drawStickyHeader].
+     */
+    public val hasStickyHeader: Boolean get() = scene.stickyHeader != null
+
     /** The planner's choice, passed back as the prior decision when the same stream renders again. */
     internal val decision: AdaptationDecision get() = scene.report.decision
 

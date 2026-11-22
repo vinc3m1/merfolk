@@ -24,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -39,6 +40,9 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -310,6 +314,9 @@ private fun MermaidDiagramContent(
         onDispose { holder.detach() }
     }
     val gestures = zoom.gestures
+    // The top of what shows of this composable, in its own pixels: above 0 once a scrolling parent
+    // has moved part of it out of sight. A sequence diagram pins its participant row there.
+    val visibleTop = remember { mutableFloatStateOf(0f) }
     fun sync(): DiagramViewport = holder.sync(currentDiagram, density, fontSize, currentZoom)
     fun fire(element: MermaidElement) {
         currentOnTap?.invoke(MermaidTapEvent.of(element))
@@ -425,6 +432,12 @@ private fun MermaidDiagramContent(
                     },
                 )
             }
+            .onGloballyPositioned { coordinates ->
+                if (!diagram.hasStickyHeader) return@onGloballyPositioned
+                val top = coordinates.boundsInWindow().top - coordinates.positionInWindow().y
+                val clamped = if (top > 0f) top else 0f
+                if (clamped != visibleTop.floatValue) visibleTop.floatValue = clamped
+            }
             .drawBehind {
                 holder.version // redraw on every pan and zoom
                 val fit = sync().fit()
@@ -435,6 +448,8 @@ private fun MermaidDiagramContent(
                         scale(fit.scale, fit.scale)
                         renderer.draw(this, diagram, style, dark)
                     }
+                    // A sequence diagram's participant row, pinned to the top of what shows.
+                    if (diagram.hasStickyHeader) renderer.drawStickyHeader(native, diagram, style, dark, fit, visibleTop.floatValue, size.width)
                 }
             },
     ) { measurables, constraints ->

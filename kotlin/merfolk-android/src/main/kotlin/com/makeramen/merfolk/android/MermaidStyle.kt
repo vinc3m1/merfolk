@@ -165,12 +165,16 @@ public data class MermaidStyle(
      */
     @MerfolkInternal
     public fun palette(dark: Boolean, diagram: MermaidDiagram?): Palette {
-        val source = diagram?.scene?.sourceTheme ?: emptyList()
-        if (diagram == null || source.isEmpty() || sourceTheme == MermaidSourceTheme.Ignore) return palette(dark)
+        if (diagram == null) return palette(dark)
+        val scene = diagram.scene
+        val source = scene.sourceTheme
+        val ignore = sourceTheme == MermaidSourceTheme.Ignore && source.isNotEmpty()
         // With no host colours the scene's own palettes already hold the source's.
-        if (colors.isEmpty()) return if (dark) diagram.scene.dark else diagram.scene.light
-        val base = Theme.NEO_LITE
-        val p = diagram.palettes(colors) { arrayOf(resolve(false, source).palette(base.light), resolve(true, source).palette(base.dark)) }
+        if (colors.isEmpty() && !ignore) return if (dark) scene.dark else scene.light
+        // The scene's palettes name the tokens its family draws with (a sequence diagram has more
+        // than neo-lite's); the host's colours, and the source's unless ignored, resolve onto them.
+        val used = if (ignore) emptyList() else source
+        val p = diagram.palettes(colors to ignore) { arrayOf(resolve(false, used).palette(scene.light), resolve(true, used).palette(scene.dark)) }
         return p[if (dark) 1 else 0]
     }
 

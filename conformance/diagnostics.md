@@ -19,6 +19,7 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-11-22T02:11-08:00 (edge data is read with the shape data reader, so `MF2004` for edge data covers what that reader does not read, and numbers merfolk cannot write back as JavaScript does)
 - **Revised**: 2026-11-22T02:15-08:00 (edge data on a vertex that is not its statement's first is applied; `MF2003` only for a link to or from the id)
 - **Revised**: 2026-11-22T03:20-08:00 (diagram families: `MF1001` names a diagram type merfolk does not parse yet; new `MF3009` and `MF3010` for the sequence, class and ER limits; ranges reserved for each family's own codes; `MF2008` for a directive's `config` that Mermaid moves to a key that is not a config key)
+- **Revised**: 2026-11-22T04:16-08:00 (class diagrams: new `MF1301` and `MF1302` for what Mermaid's class database throws on; the shared codes' class cases; Kotlin first, then Swift)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Diagnostics.swift`, with the same constants in lower camel case (`NOT_A_FLOWCHART` is `.notAFlowchart`).
 
 ## Severity by mode
@@ -92,3 +93,12 @@ The codes above are shared by every family: a sequence, state, class or ER parse
 | ER | `MF1400` to `MF1499` | `MF2400` to `MF2499` | `MF3400` to `MF3499` | `MF4400` to `MF4499` |
 
 The severities by mode follow the shared rows: a family's `MF1xxx` and `MF2001`-like codes are strict-mode errors and lenient warnings, and so on; a family code with other rules says so in its row.
+
+### Class diagrams
+
+The class parser (`ClassParser.kt`, `ClassParser.swift`) reports the shared codes for most problems: `MF1003` for a token Mermaid's grammar does not allow (with the expected token in the message), `MF1004` for text no lexer rule matches (a `;`, `°`, an emoji), `MF1005` for input that ends inside a string, a generic (`~`), a backquoted name, a click callback, a multi-line accessibility description, a class body (`A class body is not closed with '}' before the end of the input`) or a namespace (`Namespace '<id>' is not closed with '}' before the end of the input`; lenient mode closes it there and keeps what it holds, and keeps the members of an unclosed class body); `MF3002` past `maxNodes` classes, notes and lollipop interfaces together, `MF3003` past `maxEdges` relations, `MF3010` past `maxMembers` attributes and methods, `MF3007` and `MF3008` for namespaces nested deeper than `maxSubgraphDepth` or more than `maxSubgraphs` of them (an ancestor made for a dotted name counts). Its own codes are for sources Mermaid's grammar accepts but its database then throws on:
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF1301` | `ClassParser.CLASS_NOT_DECLARED` | An annotation statement, `<<interface>> Shape`, names a class not declared before it: Mermaid's `addAnnotation` reads the missing class and throws. Message: `The annotation <<interface>> names class 'Shape', which is not declared before it`. Lenient mode skips the statement. | the class name |
+| `MF1302` | `ClassParser.INVALID_METHOD` | A member Mermaid takes for a method (a `)` after its first character) without a method's shape: no `(` with text before it and a `)` after it on one line, such as `run)` or `(x)`. Mermaid's `ClassMember` throws on it. Message: `Mermaid cannot read the method 'run)': it needs a name, then '(' and ')' on one line`. Lenient mode leaves the member out and keeps the rest. | the member |

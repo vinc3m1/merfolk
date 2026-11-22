@@ -4,11 +4,9 @@
   "mermaid": "reject",
   "mermaidError": "Parse error on line 2:",
   "pendingIn": [
-    "kotlin",
     "swift"
   ],
   "pendingReason": {
-    "kotlin": "unsupported-family",
     "swift": "unsupported-family"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/diagrams/class/classDiagram.spec.ts parse call 245",

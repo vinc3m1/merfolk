@@ -28,9 +28,10 @@ enum ClassScene {
     private static let minWidth = 64.0
     private static let fold = 8.0
 
-    /// Mermaid's `.dashed-line` and `.dotted-line` (`stroke-dasharray: 3` and `1 2`).
-    private static let dashed: [Double] = [3.0, 3.0]
-    private static let dotted: [Double] = [1.0, 2.0]
+    /// Dashed and dotted lines: Mermaid 12.2.0's neo look draws both 2 on and 2 off (`generateDashArray`
+    /// in `edges.js`), over the stylesheet's `.dashed-line` and `.dotted-line`.
+    private static let dashed: [Double] = [2.0, 2.0]
+    private static let dotted: [Double] = [2.0, 2.0]
 
     /// The report's name for moving a diagram's disconnected parts into rows (Pele's wrapComponents).
     static let wrapParts = "wrapParts"
@@ -1298,7 +1299,8 @@ enum ClassScene {
             let dividers: [PathCommand] = [
                 .moveTo(x: left, y: first), .lineTo(x: left + box.width, y: first), .moveTo(x: left, y: second), .lineTo(x: left + box.width, y: second),
             ]
-            ops.append(.path(DrawOp.Path(dividers, nil, Stroke(borderColor ?? .token(Tokens.nodeBorder), 1.0, []))))
+            // As wide as the outline: Mermaid's `.divider` paths take the box's stroke width.
+            ops.append(.path(DrawOp.Path(dividers, nil, Stroke(borderColor ?? .token(Tokens.nodeBorder), width, []))))
         }
         let cx = box.x + box.width / 2
         var y = top + titlePad

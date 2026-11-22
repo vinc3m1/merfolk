@@ -1,0 +1,11 @@
+{
+  "description": "The demo's checkout on a phone: block labels wrap at least a participant wide and at the block's widest message, so the guard [everything in stock] breaks between words, never inside one.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt"
+  ]
+}

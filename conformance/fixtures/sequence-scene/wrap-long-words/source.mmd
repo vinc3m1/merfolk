@@ -1,0 +1,9 @@
+sequenceDiagram
+  participant A as Client
+  participant B as Server
+  A->>A: wrap:Fetch https://example.com/a/very/long/path and wait
+  A->>B: wrap:First line<br/>a second line that is long but has a line break of its own
+  loop Supercalifragilisticexpialidocious retries
+    B-->>B: ok
+  end
+  Note right of B: wrap:Notes break pneumonoultramicroscopicsilicovolcanoconiosis too

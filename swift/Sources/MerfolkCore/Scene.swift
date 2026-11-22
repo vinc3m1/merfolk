@@ -39,14 +39,17 @@ package struct TextLine: Hashable, Sendable {
     package let width: Double
     /// The line's paragraph runs right to left, as measured: draw it in that direction from `x`.
     package let rtl: Bool
+    /// The line ends inside a word too wide for a line of its own: draw a hyphen after its text (``Line/hyphen``).
+    package let hyphen: Bool
 
-    package init(_ start: Int, _ end: Int, _ x: Double, _ baseline: Double, _ width: Double, _ rtl: Bool = false) {
+    package init(_ start: Int, _ end: Int, _ x: Double, _ baseline: Double, _ width: Double, _ rtl: Bool = false, _ hyphen: Bool = false) {
         self.start = start
         self.end = end
         self.x = x
         self.baseline = baseline
         self.width = width
         self.rtl = rtl
+        self.hyphen = hyphen
     }
 }
 

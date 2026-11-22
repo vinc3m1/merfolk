@@ -130,7 +130,9 @@ public struct TextRequest: Hashable, Sendable {
     public let text: String
     /// Font size in design points, before any font scaling.
     public let size: Double
-    /// Wrap width; `.infinity` means no wrapping.
+    /// Wrap width; `.infinity` means no wrapping. Lines break only where a line may break (after
+    /// spaces, and where the platform's line-break rules allow), never inside a word, except as
+    /// `breakWords` says.
     public let maxWidth: Double
     /// The weight of text outside `spans`, clamped as ``TextStyle/weight`` is.
     public let weight: Int
@@ -141,10 +143,17 @@ public struct TextRequest: Hashable, Sendable {
     /// Asks for ``TextMeasurement/breaks``. Off by default: platform measurers pay for them with one
     /// extra width measurement per break opportunity.
     public let reportBreaks: Bool
+    /// What happens to a word (the text between two break opportunities, without its trailing
+    /// spaces) wider than `maxWidth`. False: the text wraps at the widest such word instead, so no
+    /// word is split, as a Mermaid HTML label's box (a CSS table) grows to its widest word. True: the
+    /// word is broken as Mermaid's `wrapLabel` breaks it (`breakString`): characters are taken one at
+    /// a time, a piece ends after the one that brings it to at least `maxWidth`, and every piece but
+    /// the last ends with a hyphen (``Line/hyphen``). Sequence diagrams use this.
+    public let breakWords: Bool
 
     public init(
         _ text: String, size: Double, maxWidth: Double = .infinity, weight: Int = 400, spans: [TextSpan] = [],
-        direction: TextDirection = .auto, reportBreaks: Bool = false
+        direction: TextDirection = .auto, reportBreaks: Bool = false, breakWords: Bool = false
     ) {
         self.text = text
         self.size = size
@@ -153,6 +162,7 @@ public struct TextRequest: Hashable, Sendable {
         self.spans = spans
         self.direction = direction
         self.reportBreaks = reportBreaks
+        self.breakWords = breakWords
     }
 
     /// ``TextSpan/styleRuns(_:weight:spans:)`` of this request.
@@ -196,8 +206,15 @@ public struct Line: Hashable, Sendable {
     /// True when the line's paragraph runs right to left. Renderers draw the line in that direction;
     /// its box is the same either way.
     public let rtl: Bool
+    /// True when the line ends inside a word broken by ``TextRequest/breakWords``: renderers draw a
+    /// hyphen (U+002D) after the line's text, in the request's base weight, and `width` includes the
+    /// hyphen.
+    public let hyphen: Bool
 
-    public init(start: Int, end: Int, width: Double, ascent: Double, descent: Double, baseline: Double, rtl: Bool = false) {
+    public init(
+        start: Int, end: Int, width: Double, ascent: Double, descent: Double, baseline: Double, rtl: Bool = false,
+        hyphen: Bool = false
+    ) {
         self.start = start
         self.end = end
         self.width = width
@@ -205,6 +222,7 @@ public struct Line: Hashable, Sendable {
         self.descent = descent
         self.baseline = baseline
         self.rtl = rtl
+        self.hyphen = hyphen
     }
 }
 

@@ -15,10 +15,32 @@ public class TestTextMeasurer : TextMeasurer {
 
     /** Measures one request. */
     public fun measure(request: TextRequest): TextMeasurement {
-        val text = request.text
         val runs = request.styleRuns()
-        val rtl = paragraphDirections(text, request.direction)
-        val breaker = LineBreaker(request.size, request.maxWidth, request.reportBreaks)
+        val rtl = paragraphDirections(request.text, request.direction)
+        var wrapWidth = request.maxWidth
+        if (!request.breakWords && wrapWidth != Double.POSITIVE_INFINITY) {
+            // No word is split: the text wraps at its widest word when that is wider.
+            val widest = breakText(request, runs, rtl, Double.POSITIVE_INFINITY).widestWord()
+            if (widest > wrapWidth) wrapWidth = widest
+        }
+        val breaker = breakText(request, runs, rtl, wrapWidth)
+
+        val lines = breaker.lines
+        var width = 0.0
+        var overflowed = false
+        for (line in lines) {
+            if (line.width > width) width = line.width
+            if (line.width > request.maxWidth) overflowed = true
+        }
+        val height = lines.size.toDouble() * 1.25 * request.size
+        return TextMeasurement(width, height, lines, overflowed, breaker.breaks())
+    }
+
+    /** [request]'s text broken into lines at [wrapWidth]. */
+    private fun breakText(request: TextRequest, runs: List<TextSpan>, rtl: List<Boolean>, wrapWidth: Double): LineBreaker {
+        val text = request.text
+        val hyphenUnits = advanceUnits(HYPHEN, request.weight, false)
+        val breaker = LineBreaker(request.size, wrapWidth, request.reportBreaks, hyphenUnits)
         var paragraph = 0
         breaker.startParagraph(0, rtl[0])
         var run = 0
@@ -39,16 +61,7 @@ public class TestTextMeasurer : TextMeasurer {
             offset = end
         }
         breaker.endParagraph()
-
-        val lines = breaker.lines
-        var width = 0.0
-        var overflowed = false
-        for (line in lines) {
-            if (line.width > width) width = line.width
-            if (line.width > request.maxWidth) overflowed = true
-        }
-        val height = lines.size.toDouble() * 1.25 * request.size
-        return TextMeasurement(width, height, lines, overflowed, breaker.breaks())
+        return breaker
     }
 
     internal companion object {
@@ -139,7 +152,12 @@ public class TestTextMeasurer : TextMeasurer {
  * Splits a paragraph into segments at break opportunities, then fills lines greedily.
  * Offsets are UTF-16; widths are kept as 64-bit integer units until a line or break is closed.
  */
-private class LineBreaker(private val size: Double, private val maxWidth: Double, private val reportBreaks: Boolean) {
+private class LineBreaker(
+    private val size: Double,
+    private val maxWidth: Double,
+    private val reportBreaks: Boolean,
+    private val hyphenUnits: Int,
+) {
     val lines = ArrayList<Line>()
 
     // The segment being built: text since the last break opportunity.
@@ -149,6 +167,14 @@ private class LineBreaker(private val size: Double, private val maxWidth: Double
     private var segmentTrailingSpaceUnits = 0L
     private var segmentAllSpaces = true
     private var segmentEndsWithSpace = false
+
+    // The segment's scalars, for breaking a word too wide for a line of its own: where each ends,
+    // its units and whether it is zero width; and the widest word so far, without trailing spaces.
+    private val scalarEnds = ArrayList<Int>()
+    private val scalarUnits = ArrayList<Int>()
+    private val scalarZeroWidth = ArrayList<Boolean>()
+    private var segmentWordScalars = 0
+    private var widestWordUnits = 0L
 
     // The line being filled.
     private var lineStart = 0
@@ -186,11 +212,15 @@ private class LineBreaker(private val size: Double, private val maxWidth: Double
         if (segmentEnd > segmentStart && (wide || (!space && segmentEndsWithSpace))) closeSegment()
         segmentEnd = end
         segmentUnits += units
+        scalarEnds.add(end)
+        scalarUnits.add(units)
+        scalarZeroWidth.add(TestTextMeasurer.isZeroWidth(scalar))
         if (space) {
             segmentTrailingSpaceUnits += units
         } else {
             segmentTrailingSpaceUnits = 0
             segmentAllSpaces = false
+            segmentWordScalars = scalarEnds.size
         }
         segmentEndsWithSpace = space
         // Break after a wide scalar, and after a hyphen.
@@ -217,15 +247,23 @@ private class LineBreaker(private val size: Double, private val maxWidth: Double
         return result
     }
 
+    /** The width of the widest word (a segment without its trailing spaces) seen. */
+    fun widestWord(): Double = width(widestWordUnits)
+
     private fun closeSegment() {
         if (segmentEnd == segmentStart) return
+        if (segmentUnits - segmentTrailingSpaceUnits > widestWordUnits) widestWordUnits = segmentUnits - segmentTrailingSpaceUnits
         // A segment of only spaces always hangs at the end of the line it follows.
         if (!lineEmpty && !segmentAllSpaces) {
             val units = lineUnits + segmentUnits
             if (width(units - segmentTrailingSpaceUnits) > maxWidth) closeLine()
         }
-        lineUnits += segmentUnits
-        lineTrailingSpaceUnits = if (segmentAllSpaces) lineTrailingSpaceUnits + segmentUnits else segmentTrailingSpaceUnits
+        if (lineEmpty && !segmentAllSpaces && width(segmentUnits - segmentTrailingSpaceUnits) > maxWidth) {
+            breakWord()
+        } else {
+            lineUnits += segmentUnits
+            lineTrailingSpaceUnits = if (segmentAllSpaces) lineTrailingSpaceUnits + segmentUnits else segmentTrailingSpaceUnits
+        }
         lineEnd = segmentEnd
         lineEmpty = false
         if (reportBreaks) addBreak()
@@ -235,6 +273,41 @@ private class LineBreaker(private val size: Double, private val maxWidth: Double
         segmentTrailingSpaceUnits = 0L
         segmentAllSpaces = true
         segmentEndsWithSpace = false
+        scalarEnds.clear()
+        scalarUnits.clear()
+        scalarZeroWidth.clear()
+        segmentWordScalars = 0
+    }
+
+    /**
+     * Breaks the segment being closed, a word wider than [maxWidth] on an empty line, as Mermaid's
+     * `breakString` does: scalars are taken one at a time, and a piece ends after the scalar that
+     * brings its width to at least [maxWidth] (zero-width scalars after it stay with it). Every piece
+     * but the last is a line of its own ending in a hyphen; the last, with the segment's trailing
+     * spaces, is the line being filled.
+     */
+    private fun breakWord() {
+        var pieceUnits = 0L
+        var k = 0
+        while (k < segmentWordScalars) {
+            pieceUnits += scalarUnits[k]
+            if (width(pieceUnits) >= maxWidth) {
+                while (k + 1 < segmentWordScalars && scalarZeroWidth[k + 1]) {
+                    k++
+                    pieceUnits += scalarUnits[k]
+                }
+                if (k + 1 < segmentWordScalars) {
+                    lineEnd = scalarEnds[k]
+                    lineUnits = pieceUnits + hyphenUnits
+                    lineTrailingSpaceUnits = 0L
+                    closeLine(true)
+                    pieceUnits = 0L
+                }
+            }
+            k++
+        }
+        lineUnits = pieceUnits + segmentTrailingSpaceUnits
+        lineTrailingSpaceUnits = segmentTrailingSpaceUnits
     }
 
     /**
@@ -250,11 +323,11 @@ private class LineBreaker(private val size: Double, private val maxWidth: Double
         paragraphTrailingSpaceUnits = trailing
     }
 
-    private fun closeLine() {
+    private fun closeLine(hyphen: Boolean = false) {
         val index = lines.size
         val baseline = index.toDouble() * 1.25 * size + 0.8 * size
         lines.add(
-            Line(lineStart, lineEnd, width(lineUnits - lineTrailingSpaceUnits), 0.8 * size, 0.2 * size, baseline, paragraphRtl),
+            Line(lineStart, lineEnd, width(lineUnits - lineTrailingSpaceUnits), 0.8 * size, 0.2 * size, baseline, paragraphRtl, hyphen),
         )
         lineStart = lineEnd
         lineUnits = 0L

@@ -199,6 +199,7 @@ enum SceneJson {
                 l["baseline"] = try Json.decimal(line.baseline)
                 l["width"] = try Json.decimal(line.width)
                 if line.rtl { l["rtl"] = .bool(true) }
+                if line.hyphen { l["hyphen"] = .bool(true) }
                 return .object(l)
             }
         )

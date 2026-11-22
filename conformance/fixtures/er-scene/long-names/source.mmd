@@ -1,0 +1,7 @@
+erDiagram
+    "Person . CUSTOMER" ||--o{ ORDER : places
+    "Person . CUSTOMER" }|..|{ "Delivery address for the customer" : uses
+    "Delivery address for the customer" {
+        string line1
+    }
+    ORDER ||--|{ ExtraordinarilyLongEntityNameWithoutSpaces : contains

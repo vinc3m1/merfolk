@@ -51,9 +51,12 @@ internal object ClassScene {
     private const val MIN_WIDTH = 64.0
     private const val FOLD = 8.0
 
-    /** Mermaid's `.dashed-line` and `.dotted-line` (`stroke-dasharray: 3` and `1 2`). */
-    private val DASHED = listOf(3.0, 3.0)
-    private val DOTTED = listOf(1.0, 2.0)
+    /**
+     * Dashed and dotted lines: Mermaid 12.2.0's neo look draws both 2 on and 2 off (`generateDashArray`
+     * in `edges.js`), over the stylesheet's `.dashed-line` and `.dotted-line`.
+     */
+    private val DASHED = listOf(2.0, 2.0)
+    private val DOTTED = listOf(2.0, 2.0)
 
     /** The report's name for moving a diagram's disconnected parts into rows (Pele's wrapComponents). */
     const val WRAP_PARTS: String = "wrapParts"
@@ -1267,7 +1270,8 @@ internal object ClassScene {
                 PathCommand.MoveTo(left, first), PathCommand.LineTo(left + box.width, first),
                 PathCommand.MoveTo(left, second), PathCommand.LineTo(left + box.width, second),
             )
-            ops.add(DrawOp.Path(dividers, null, Stroke(borderColor ?: ColorRef.Token(Tokens.NODE_BORDER), 1.0, emptyList())))
+            // As wide as the outline: Mermaid's `.divider` paths take the box's stroke width.
+            ops.add(DrawOp.Path(dividers, null, Stroke(borderColor ?: ColorRef.Token(Tokens.NODE_BORDER), width, emptyList())))
         }
         val cx = box.x + box.width / 2
         var y = top + TITLE_PAD

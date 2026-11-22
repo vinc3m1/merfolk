@@ -1,0 +1,11 @@
+{
+  "description": "Mermaid's wrapLabel: words too wide for a wrapped message, note or block label are broken with hyphens, other words never split, and a label with a line break of its own is not wrapped.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

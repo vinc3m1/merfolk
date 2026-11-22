@@ -3,7 +3,8 @@ package com.makeramen.merfolk.core
 // The sequence diagram as a transcript (layout strategy doc, section 4.2, outline mode; mobile-tuned
 // layout research, section 3.4): the participants as chips, then one row per message, `Alice → Bob:
 // Hello`, notes in place on their own patch, and blocks as indented sections under their keyword and
-// label, all wrapped to the viewport's width. It is an ordinary scene, so views draw, hit-test and
+// label, all wrapped to the viewport's width (a word too wide for it broken with hyphens, as a
+// sequence diagram breaks one). It is an ordinary scene, so views draw, hit-test and
 // read it as they do the diagram. Internal. Port changes line by line to SequenceTranscript.swift.
 // Arithmetic only (tools/check-float-ops.sh).
 
@@ -35,7 +36,7 @@ internal object SequenceTranscript {
 
         val title = model.title
         if (!title.isNullOrEmpty()) {
-            val r = TextRequest(MermaidLexing.breakLines(title), size * 8.0 / 7.0, max(inner, 1.0), BOLD)
+            val r = TextRequest(MermaidLexing.breakLines(title), size * 8.0 / 7.0, max(inner, 1.0), BOLD, breakWords = true)
             val m = measure.measure(r)
             ops.add(SceneText.placed(r, m, PAD, y, inner, TextAlign.LEFT, tok(Tokens.TITLE_COLOR)))
             y += m.height + ROW_GAP
@@ -48,7 +49,7 @@ internal object SequenceTranscript {
             if (!control.charge(1)) return null
             val p = model.participants[i]
             val k = i % Tokens.CLUSTER_SLOTS
-            val r = TextRequest(MermaidLexing.breakLines(p.label), size, max(inner - 2.0 * CHIP_PAD_X, 1.0), BOLD)
+            val r = TextRequest(MermaidLexing.breakLines(p.label), size, max(inner - 2.0 * CHIP_PAD_X, 1.0), BOLD, breakWords = true)
             val m = measure.measure(r)
             val w = m.width + 2.0 * CHIP_PAD_X
             val h = m.height + 2.0 * CHIP_PAD_Y
@@ -92,7 +93,7 @@ internal object SequenceTranscript {
                     val head = prefix + name(model, e.from) + " " + arrow(e.kind) + " " + name(model, e.to)
                     val body = MermaidLexing.breakLines(e.text ?: "")
                     val text = if (body.isEmpty()) head else "$head: $body"
-                    val r = TextRequest(text, size, avail, 400, listOf(TextSpan(0, head.length, TextStyle(BOLD))))
+                    val r = TextRequest(text, size, avail, 400, listOf(TextSpan(0, head.length, TextStyle(BOLD))), breakWords = true)
                     val m = measure.measure(r)
                     val op = SceneText.placed(r, m, left, y, avail, TextAlign.LEFT, tok(SequenceScene.SIGNAL_TEXT))
                     val id = e.elementId ?: ""
@@ -113,6 +114,7 @@ internal object SequenceTranscript {
                     val r = TextRequest(
                         MermaidLexing.breakLines(label), size, max(avail - 2.0 * NOTE_PAD, 1.0), 400,
                         listOf(TextSpan(0, head.length, TextStyle(BOLD))),
+                        breakWords = true,
                     )
                     val m = measure.measure(r)
                     val box = Box(left, y, avail, m.height + 2.0 * NOTE_PAD)
@@ -185,7 +187,7 @@ internal object SequenceTranscript {
         val kw = SequenceScene.keyword(e.kind)
         val label = if (e.kind == SequenceEventKind.RECT_START) "" else MermaidLexing.breakLines(e.text ?: "")
         val text = if (label.isEmpty()) kw else "$kw $label"
-        return TextRequest(text, size, avail, 400, listOf(TextSpan(0, kw.length, TextStyle(BOLD))))
+        return TextRequest(text, size, avail, 400, listOf(TextSpan(0, kw.length, TextStyle(BOLD))), breakWords = true)
     }
 
     /** The arrow a row shows: dashed kinds `⇢`, the rest `→`; both ways `↔`. */

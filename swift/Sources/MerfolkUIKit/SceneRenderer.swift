@@ -307,7 +307,17 @@ public final class SceneRenderer {
             let start = line.start < 0 ? 0 : (line.start > units.count ? units.count : line.start)
             let end = CoreTextMeasurer.visibleEnd(units, start, line.end)
             if end <= start { continue }
-            let ctLine = CTTypesetterCreateLine(typesetter, CFRange(location: start, length: end - start))
+            var ctLine = CTTypesetterCreateLine(typesetter, CFRange(location: start, length: end - start))
+            if line.hyphen,
+                let piece = CFAttributedStringCreateWithSubstring(nil, string, CFRange(location: start, length: end - start)),
+                let hyphenated = CFAttributedStringCreateMutableCopy(nil, 0, piece)
+            {
+                // A word broken across lines (TextRequest.breakWords): its piece and a hyphen, in the base font.
+                let at = CFAttributedStringGetLength(hyphenated)
+                CFAttributedStringReplaceString(hyphenated, CFRange(location: at, length: 0), "-" as CFString)
+                CFAttributedStringSetAttribute(hyphenated, CFRange(location: at, length: 1), kCTFontAttributeName, font)
+                ctLine = CTLineCreateWithAttributedString(hyphenated)
+            }
             lines.append(PreparedLine(line: ctLine, origin: CGPoint(x: line.x, y: line.baseline)))
         }
         return PreparedText(color: text.color, lines: lines)

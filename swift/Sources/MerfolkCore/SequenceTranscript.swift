@@ -1,7 +1,8 @@
 // The sequence diagram as a transcript (layout strategy doc, section 4.2, outline mode; mobile-tuned
 // layout research, section 3.4): the participants as chips, then one row per message, `Alice → Bob:
 // Hello`, notes in place on their own patch, and blocks as indented sections under their keyword and
-// label, all wrapped to the viewport's width. It is an ordinary scene, so views draw, hit-test and
+// label, all wrapped to the viewport's width (a word too wide for it broken with hyphens, as a
+// sequence diagram breaks one). It is an ordinary scene, so views draw, hit-test and
 // read it as they do the diagram. Internal. Port changes line by line to SequenceTranscript.kt.
 // Arithmetic only (tools/check-float-ops.sh).
 
@@ -40,7 +41,7 @@ enum SequenceTranscript {
         var y = pad
 
         if let title = model.title, !title.isEmpty {
-            let r = TextRequest(MermaidLexing.breakLines(title), size: size * 8.0 / 7.0, maxWidth: max(inner, 1.0), weight: bold)
+            let r = TextRequest(MermaidLexing.breakLines(title), size: size * 8.0 / 7.0, maxWidth: max(inner, 1.0), weight: bold, breakWords: true)
             let m = try measure.measure(r)
             ops.append(.text(SceneText.placed(r, m, left: pad, top: y, width: inner, align: .left, color: tok(Tokens.titleColor))))
             y += m.height + rowGap
@@ -53,7 +54,7 @@ enum SequenceTranscript {
             if !control.charge(1) { return nil }
             let p = model.participants[i]
             let k = i % Tokens.clusterSlots
-            let r = TextRequest(MermaidLexing.breakLines(p.label), size: size, maxWidth: max(inner - 2.0 * chipPadX, 1.0), weight: bold)
+            let r = TextRequest(MermaidLexing.breakLines(p.label), size: size, maxWidth: max(inner - 2.0 * chipPadX, 1.0), weight: bold, breakWords: true)
             let m = try measure.measure(r)
             let w = m.width + 2.0 * chipPadX
             let h = m.height + 2.0 * chipPadY
@@ -96,7 +97,7 @@ enum SequenceTranscript {
                 let head = prefix + name(model, e.from) + " " + arrow(e.kind) + " " + name(model, e.to)
                 let body = MermaidLexing.breakLines(e.text ?? "")
                 let text = body.isEmpty ? head : head + ": " + body
-                let r = TextRequest(text, size: size, maxWidth: avail, weight: 400, spans: [TextSpan(0, head.utf16.count, TextStyle(weight: bold))])
+                let r = TextRequest(text, size: size, maxWidth: avail, weight: 400, spans: [TextSpan(0, head.utf16.count, TextStyle(weight: bold))], breakWords: true)
                 let m = try measure.measure(r)
                 let op = SceneText.placed(r, m, left: left, top: y, width: avail, align: .left, color: tok(SequenceScene.signalText))
                 let id = e.elementId ?? ""
@@ -114,7 +115,7 @@ enum SequenceTranscript {
                 let head = headOf(label)
                 let r = TextRequest(
                     MermaidLexing.breakLines(label), size: size, maxWidth: max(avail - 2.0 * notePad, 1.0), weight: 400,
-                    spans: [TextSpan(0, head, TextStyle(weight: bold))]
+                    spans: [TextSpan(0, head, TextStyle(weight: bold))], breakWords: true
                 )
                 let m = try measure.measure(r)
                 let box = Box(left, y, avail, m.height + 2.0 * notePad)
@@ -195,7 +196,7 @@ enum SequenceTranscript {
         let kw = SequenceScene.keyword(e.kind)
         let label = e.kind == .rectStart ? "" : MermaidLexing.breakLines(e.text ?? "")
         let text = label.isEmpty ? kw : kw + " " + label
-        return TextRequest(text, size: size, maxWidth: avail, weight: 400, spans: [TextSpan(0, kw.utf16.count, TextStyle(weight: bold))])
+        return TextRequest(text, size: size, maxWidth: avail, weight: 400, spans: [TextSpan(0, kw.utf16.count, TextStyle(weight: bold))], breakWords: true)
     }
 
     /// The arrow a row shows: dashed kinds a dashed arrow, the rest a plain one; both ways a double one.

@@ -6,7 +6,8 @@
 //   keys and comment, each as wide as its widest cell plus `er.diagramPadding` (20); the keys and
 //   comment columns only when some row has one; spare header width shared between the columns.
 //   Rows and the header are their text plus `er.entityPadding` (15) high. A box without attributes is
-//   its name padded 20 across and 30 down, at least `er.minEntityWidth` (100) wide. The colours are the
+//   its name (wrapped at the node label width, 120, as drawRect's label wraps at
+//   `flowchart.wrappingWidth`) padded 20 across and 30 down, at least `er.minEntityWidth` (100) wide. The colours are the
 //   redux-color theme's for entities: each entity takes the palette slot of its index (Mermaid's
 //   `data-color-id`), its outline `borderColorArray[i]` and its fill `bkgColorArray[i]`. Subgraphs
 //   take no slot (Mermaid's ER styles: `clusterBkg` fill, `nodeBorder` outline under neo), and
@@ -19,8 +20,8 @@
 //   lines out).
 // - Relationships are Pele's routes (`routePath`), straight for each end's marker, with Mermaid's ER
 //   markers (SceneMarkers: erOnlyOne, erZeroOrOne, erOneOrMore, erZeroOrMore; none for
-//   MD_PARENT, as in Mermaid's renderer) drawn as wide as the line; non-identifying ones dashed 8 and 8
-//   (Mermaid's `edge-pattern-dashed`). A relationship of an entity with itself loops out of its right
+//   MD_PARENT, as in Mermaid's renderer) drawn as wide as the line; non-identifying ones dashed 2 and 2
+//   (the neo look's `edge-pattern-dashed`). A relationship of an entity with itself loops out of its right
 //   side (its bottom when the flow runs across) as Pele's ER renderer draws it, several stacked along
 //   the side.
 //
@@ -40,8 +41,9 @@ enum SceneEr {
     static let portSpacing = 24.0
     static let clusterPadding = 20.0
 
-    // A dashed (non-identifying) relationship: Mermaid's `stroke-dasharray: 8,8`.
-    static let dash = 8.0
+    // A dashed (non-identifying) relationship: 2 on, 2 off, as Mermaid 12.2.0's neo look draws dashed
+    // edges (`generateDashArray` in `edges.js`), over the stylesheet's `stroke-dasharray: 8,8`.
+    static let dash = 2.0
 
     // Self-relationships (Pele's ER renderer): how far the line runs out straight before it turns (the
     // longest marker), how far the turn reaches, the band each loop takes along the side, and the
@@ -308,7 +310,11 @@ enum SceneEr {
             let size = style.fontSize ?? m.fontSize
             let weight = style.fontWeight ?? SceneBuilder.labelWeight
             nodeAt[i] = requests.count
-            requests.append(request(display(e.label, !e.attributes.isEmpty), size, .infinity, weight))
+            // erBox draws a name without attributes with drawRect's label, which wraps at
+            // `flowchart.wrappingWidth` (120 in 12.2.0); a header over attributes gets its own width
+            // plus 100, so it never wraps.
+            let nameWrap = e.attributes.isEmpty ? m.nodeLabelMaxWidth : Double.infinity
+            requests.append(request(display(e.label, !e.attributes.isEmpty), size, nameWrap, weight))
             cellStart[i] = cells.count
             for a in e.attributes {
                 let texts = [display(a.type, true), display(a.name, true), display(a.keys.joined(separator: ","), true), display(a.comment, true)]
@@ -858,7 +864,8 @@ enum SceneEr {
                 // Dividers: under the header, between the rows (Mermaid outlines each row's rectangle,
                 // `row-rect-odd` and `row-rect-even`) and between the columns drawn.
                 if let borderColor {
-                    let divider = Stroke(borderColor, g.clusterStrokeWidth, [])
+                    // As wide as the outline: each row rectangle takes the entity's stroke width.
+                    let divider = Stroke(borderColor, border?.width ?? g.strokeWidth, [])
                     let top = y + b.headerHeight
                     let bottom = y + b.height
                     var lines: [PathCommand] = []

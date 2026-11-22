@@ -1,0 +1,9 @@
+{
+  "description": "A word wider than maxWidth is never split: the text wraps at that word's width instead, as a Mermaid HTML label grows to its widest word.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "measure"
+  ]
+}

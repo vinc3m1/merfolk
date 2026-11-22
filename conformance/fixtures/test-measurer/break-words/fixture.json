@@ -1,0 +1,9 @@
+{
+  "description": "With breakWords, a word wider than maxWidth is broken as Mermaid's breakString breaks it: a piece ends at the character that reaches maxWidth, with a hyphen, and the last piece starts the next line.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "measure"
+  ]
+}

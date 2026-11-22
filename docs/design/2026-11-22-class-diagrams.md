@@ -5,6 +5,7 @@ How merfolk parses, lays out and draws Mermaid class diagrams, in both cores. Pa
 - **Date**: 2026-11-22T04:57-08:00
 - **Status**: built in Kotlin and Swift; every class fixture passes in both, with no decimal difference between them.
 - **Revised**: 2026-11-22T05:36-08:00 (which text keeps Pele's line heights; self-relations: labels side by side and loops spread by a marker's height, unlike Pele)
+- **Revised**: 2026-11-22T08:45-08:00 (visual audit against Mermaid 12.2.0: dashed and dotted lines 2 on, 2 off as the neo look draws them; compartment dividers as wide as the outline; see docs/research/2026-11-22-visual-audit.md)
 
 ## Result
 
@@ -43,7 +44,7 @@ How merfolk parses, lays out and draws Mermaid class diagrams, in both cores. Pa
 
 **Self-relations** follow Pele's loops beside the box, with two changes, since Pele's draws several on one class over each other: each later loop starts and ends 12 points further from the middle (Pele's 6, half a marker's height), as far as the box's height allows, and the labels sit side by side beyond the outermost loop, in loop order (Pele moves each only 8 points right, at the same height). On a class too short for the spread, the inner loops' markers still touch.
 
-**Markers** are Mermaid's (`SceneMarkers`): the open triangle (inheritance and realization), filled and open diamonds, the dependency arrow and the lollipop ring, with Mermaid's line offsets. Lines are Mermaid's `strokeWidth`, dashed `3 3` for `..` and dotted `1 2` for a note's link.
+**Markers** are Mermaid's (`SceneMarkers`): the open triangle (inheritance and realization), filled and open diamonds, the dependency arrow and the lollipop ring, with Mermaid's line offsets. Lines are Mermaid's `strokeWidth`, dashed 2 on and 2 off for `..` and for a note's link, as Mermaid 12.2.0's neo look draws every dashed or dotted edge (`generateDashArray`); compartment dividers are as wide as the box's outline (visual audit, 2026-11-22).
 
 **Colours**: each class takes a palette slot in declaration order, `bkgColorArray[k]` and `borderColorArray[k]`, as Mermaid 12.2.0's redux-color does for class boxes. Neo-lite's palette has no tokens for namespaces and notes, so they use the closest it has: a namespace is `mainBkg` with an `edgeLabelBackground` outline (Mermaid's `clusterBkg` #F9F9FB and `clusterBorder` #BDBCCC), a note palette slot 7 (yellow, whose border is Mermaid's `noteBorderColor` #FACC15). Adding Mermaid's `noteBkgColor`, `noteBorderColor`, `clusterBkg` and `clusterBorder` to the palettes would draw them exactly; it touches the shared theme and both renderers' palettes, so it is left for the families together.
 

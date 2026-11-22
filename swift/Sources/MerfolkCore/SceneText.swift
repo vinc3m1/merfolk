@@ -31,7 +31,7 @@ package enum SceneText {
             case .center: x = left + (w - line.width) / 2.0
             case .right: x = left + w - line.width
             }
-            lines.append(TextLine(line.start, line.end, x, top + line.baseline, line.width, line.rtl))
+            lines.append(TextLine(line.start, line.end, x, top + line.baseline, line.width, line.rtl, line.hyphen))
         }
         return DrawOp.Text(request.text, request.size, request.weight, color, box, lines, request.spans, request.direction)
     }

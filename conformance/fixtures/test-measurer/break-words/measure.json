@@ -1,0 +1,56 @@
+{
+  "height": 75.000,
+  "lines": [
+    {
+      "ascent": 8.000,
+      "baseline": 8.000,
+      "descent": 2.000,
+      "end": 8,
+      "start": 0,
+      "width": 39.000
+    },
+    {
+      "ascent": 8.000,
+      "baseline": 20.500,
+      "descent": 2.000,
+      "end": 14,
+      "start": 8,
+      "width": 30.000
+    },
+    {
+      "ascent": 8.000,
+      "baseline": 33.000,
+      "descent": 2.000,
+      "end": 24,
+      "hyphen": true,
+      "start": 14,
+      "width": 66.000
+    },
+    {
+      "ascent": 8.000,
+      "baseline": 45.500,
+      "descent": 2.000,
+      "end": 35,
+      "start": 24,
+      "width": 60.000
+    },
+    {
+      "ascent": 8.000,
+      "baseline": 58.000,
+      "descent": 2.000,
+      "end": 45,
+      "start": 35,
+      "width": 51.000
+    },
+    {
+      "ascent": 8.000,
+      "baseline": 70.500,
+      "descent": 2.000,
+      "end": 48,
+      "start": 45,
+      "width": 18.000
+    }
+  ],
+  "overflowed": true,
+  "width": 66.000
+}

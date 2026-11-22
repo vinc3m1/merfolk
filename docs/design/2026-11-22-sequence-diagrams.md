@@ -4,6 +4,7 @@ Milestone 4 of the [native architecture doc](2026-11-16-native-architecture.md):
 
 - **Date**: 2026-11-22T05:15-08:00
 - **Revised**: 2026-11-22T06:15-08:00 (review fixes: JSON nested past 64 levels is `MF2103`; `JsObject` sets keys in O(1); message labels one em lower, as Mermaid's `dy`; autonumbers written as JavaScript writes them; `else`, `and` and `option` are elements; the views derive the participant and activation fills again from host colours)
+- **Revised**: 2026-11-22T08:45-08:00 (visual audit against Mermaid 12.2.0: wrapped labels follow wrapLabel, a word too wide broken with hyphens and a label with its own line break left unwrapped; participant and note text 16 points; outlines and lifelines 2 wide; actor, boundary and control circles in the background colour; autonumber circles radius 12; the phone fit never splits a word and wraps block labels at least a participant wide; see docs/research/2026-11-22-visual-audit.md)
 - **Status**: built in both cores and all four views (Kotlin first, then Swift line by line); every sequence fixture passes in both languages with no pending markers.
 
 ## Parser and model
@@ -82,7 +83,7 @@ Element ids are `participant:<id>`, `message:<i>`, `note:<i>`, `block:<i>` and `
 For a bounded width, the adaptive policy climbs a short ladder. Each rung is kept only when it makes the diagram narrower:
 
 1. `hideFooter`: the bottom row of participants is left out. The view keeps the top row in sight instead.
-2. `wrapLabels`: messages, notes and participant names wrap at Mermaid's participant width, as `wrap` does.
+2. `wrapLabels`: messages, notes and participant names wrap at Mermaid's participant width, as `wrap` does, but a word is never split (a line is as wide as its widest word). Block labels wrap at least a participant wide, and at the block's widest message less the label box, taken off once (Mermaid takes it off again at every message, which wraps a busy block's label narrower than any of its messages).
 3. `compactSpacing`: participants 100 wide and 20 apart (Mermaid's defaults are 150 and 50).
 
 Rungs 2 and 3 run only while the diagram is still wider than the width allows at 11 points. This is the layout strategy doc's section 4.4 for sequences.

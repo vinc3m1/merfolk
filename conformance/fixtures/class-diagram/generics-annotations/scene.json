@@ -227,7 +227,7 @@
               "token": "borderColorArray[0]"
             },
             "dash": [],
-            "width": 1.000
+            "width": 2.000
           }
         },
         {
@@ -512,7 +512,7 @@
               "token": "borderColorArray[1]"
             },
             "dash": [],
-            "width": 1.000
+            "width": 2.000
           }
         },
         {
@@ -756,7 +756,7 @@
               "token": "borderColorArray[2]"
             },
             "dash": [],
-            "width": 1.000
+            "width": 2.000
           }
         },
         {
@@ -945,7 +945,7 @@
               "token": "borderColorArray[3]"
             },
             "dash": [],
-            "width": 1.000
+            "width": 2.000
           }
         },
         {
@@ -1038,7 +1038,7 @@
               "token": "borderColorArray[4]"
             },
             "dash": [],
-            "width": 1.000
+            "width": 2.000
           }
         },
         {

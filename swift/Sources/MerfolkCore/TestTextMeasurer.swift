@@ -15,7 +15,29 @@ public struct TestTextMeasurer: TextMeasurer {
     public func measure(_ request: TextRequest) -> TextMeasurement {
         let runs = request.styleRuns()
         let rtl = Self.paragraphDirections(request.text, request.direction)
-        var breaker = LineBreaker(size: request.size, maxWidth: request.maxWidth, reportBreaks: request.reportBreaks)
+        var wrapWidth = request.maxWidth
+        if !request.breakWords && wrapWidth != .infinity {
+            // No word is split: the text wraps at its widest word when that is wider.
+            let widest = breakText(request, runs, rtl, .infinity).widestWord()
+            if widest > wrapWidth { wrapWidth = widest }
+        }
+        let breaker = breakText(request, runs, rtl, wrapWidth)
+
+        let lines = breaker.lines
+        var width = 0.0
+        var overflowed = false
+        for line in lines {
+            if line.width > width { width = line.width }
+            if line.width > request.maxWidth { overflowed = true }
+        }
+        let height = Double(lines.count) * 1.25 * request.size
+        return TextMeasurement(width: width, height: height, lines: lines, overflowed: overflowed, breaks: breaker.breaks())
+    }
+
+    /// `request`'s text broken into lines at `wrapWidth`.
+    private func breakText(_ request: TextRequest, _ runs: [TextSpan], _ rtl: [Bool], _ wrapWidth: Double) -> LineBreaker {
+        let hyphenUnits = Int64(Self.advanceUnits(Self.hyphen, weight: request.weight, monospace: false))
+        var breaker = LineBreaker(size: request.size, maxWidth: wrapWidth, reportBreaks: request.reportBreaks, hyphenUnits: hyphenUnits)
         var paragraph = 0
         breaker.startParagraph(0, rtl: rtl.first ?? false)
         var run = 0
@@ -36,16 +58,7 @@ public struct TestTextMeasurer: TextMeasurer {
             offset = end
         }
         breaker.endParagraph()
-
-        let lines = breaker.lines
-        var width = 0.0
-        var overflowed = false
-        for line in lines {
-            if line.width > width { width = line.width }
-            if line.width > request.maxWidth { overflowed = true }
-        }
-        let height = Double(lines.count) * 1.25 * request.size
-        return TextMeasurement(width: width, height: height, lines: lines, overflowed: overflowed, breaks: breaker.breaks())
+        return breaker
     }
 
     static let space = 0x20
@@ -139,6 +152,7 @@ private struct LineBreaker {
     private let size: Double
     private let maxWidth: Double
     private let reportBreaks: Bool
+    private let hyphenUnits: Int64
     private(set) var lines: [Line] = []
 
     // The segment being built: text since the last break opportunity.
@@ -148,6 +162,14 @@ private struct LineBreaker {
     private var segmentTrailingSpaceUnits: Int64 = 0
     private var segmentAllSpaces = true
     private var segmentEndsWithSpace = false
+
+    // The segment's scalars, for breaking a word too wide for a line of its own: where each ends,
+    // its units and whether it is zero width; and the widest word so far, without trailing spaces.
+    private var scalarEnds: [Int] = []
+    private var scalarUnits: [Int64] = []
+    private var scalarZeroWidth: [Bool] = []
+    private var segmentWordScalars = 0
+    private var widestWordUnits: Int64 = 0
 
     // The line being filled.
     private var lineStart = 0
@@ -170,10 +192,11 @@ private struct LineBreaker {
         var forced: Bool
     }
 
-    init(size: Double, maxWidth: Double, reportBreaks: Bool) {
+    init(size: Double, maxWidth: Double, reportBreaks: Bool, hyphenUnits: Int64) {
         self.size = size
         self.maxWidth = maxWidth
         self.reportBreaks = reportBreaks
+        self.hyphenUnits = hyphenUnits
     }
 
     mutating func startParagraph(_ start: Int, rtl: Bool) {
@@ -196,11 +219,15 @@ private struct LineBreaker {
         if segmentEnd > segmentStart && (wide || (!space && segmentEndsWithSpace)) { closeSegment() }
         segmentEnd = end
         segmentUnits += units
+        scalarEnds.append(end)
+        scalarUnits.append(units)
+        scalarZeroWidth.append(TestTextMeasurer.isZeroWidth(scalar))
         if space {
             segmentTrailingSpaceUnits += units
         } else {
             segmentTrailingSpaceUnits = 0
             segmentAllSpaces = false
+            segmentWordScalars = scalarEnds.count
         }
         segmentEndsWithSpace = space
         // Break after a wide scalar, and after a hyphen.
@@ -230,15 +257,23 @@ private struct LineBreaker {
         return result
     }
 
+    /// The width of the widest word (a segment without its trailing spaces) seen.
+    func widestWord() -> Double { width(widestWordUnits) }
+
     private mutating func closeSegment() {
         if segmentEnd == segmentStart { return }
+        if segmentUnits - segmentTrailingSpaceUnits > widestWordUnits { widestWordUnits = segmentUnits - segmentTrailingSpaceUnits }
         // A segment of only spaces always hangs at the end of the line it follows.
         if !lineEmpty && !segmentAllSpaces {
             let units = lineUnits + segmentUnits
             if width(units - segmentTrailingSpaceUnits) > maxWidth { closeLine() }
         }
-        lineUnits += segmentUnits
-        lineTrailingSpaceUnits = segmentAllSpaces ? lineTrailingSpaceUnits + segmentUnits : segmentTrailingSpaceUnits
+        if lineEmpty && !segmentAllSpaces && width(segmentUnits - segmentTrailingSpaceUnits) > maxWidth {
+            breakWord()
+        } else {
+            lineUnits += segmentUnits
+            lineTrailingSpaceUnits = segmentAllSpaces ? lineTrailingSpaceUnits + segmentUnits : segmentTrailingSpaceUnits
+        }
         lineEnd = segmentEnd
         lineEmpty = false
         if reportBreaks { addBreak() }
@@ -248,6 +283,39 @@ private struct LineBreaker {
         segmentTrailingSpaceUnits = 0
         segmentAllSpaces = true
         segmentEndsWithSpace = false
+        scalarEnds.removeAll(keepingCapacity: true)
+        scalarUnits.removeAll(keepingCapacity: true)
+        scalarZeroWidth.removeAll(keepingCapacity: true)
+        segmentWordScalars = 0
+    }
+
+    /// Breaks the segment being closed, a word wider than `maxWidth` on an empty line, as Mermaid's
+    /// `breakString` does: scalars are taken one at a time, and a piece ends after the scalar that
+    /// brings its width to at least `maxWidth` (zero-width scalars after it stay with it). Every piece
+    /// but the last is a line of its own ending in a hyphen; the last, with the segment's trailing
+    /// spaces, is the line being filled.
+    private mutating func breakWord() {
+        var pieceUnits: Int64 = 0
+        var k = 0
+        while k < segmentWordScalars {
+            pieceUnits += scalarUnits[k]
+            if width(pieceUnits) >= maxWidth {
+                while k + 1 < segmentWordScalars && scalarZeroWidth[k + 1] {
+                    k += 1
+                    pieceUnits += scalarUnits[k]
+                }
+                if k + 1 < segmentWordScalars {
+                    lineEnd = scalarEnds[k]
+                    lineUnits = pieceUnits + hyphenUnits
+                    lineTrailingSpaceUnits = 0
+                    closeLine(hyphen: true)
+                    pieceUnits = 0
+                }
+            }
+            k += 1
+        }
+        lineUnits = pieceUnits + segmentTrailingSpaceUnits
+        lineTrailingSpaceUnits = segmentTrailingSpaceUnits
     }
 
     /// The break at the end of the segment being closed. Spaces never start a line, so a segment of
@@ -261,12 +329,12 @@ private struct LineBreaker {
         paragraphTrailingSpaceUnits = trailing
     }
 
-    private mutating func closeLine() {
+    private mutating func closeLine(hyphen: Bool = false) {
         let index = lines.count
         let baseline = Double(index) * 1.25 * size + 0.8 * size
         lines.append(Line(
             start: lineStart, end: lineEnd, width: width(lineUnits - lineTrailingSpaceUnits),
-            ascent: 0.8 * size, descent: 0.2 * size, baseline: baseline, rtl: paragraphRtl
+            ascent: 0.8 * size, descent: 0.2 * size, baseline: baseline, rtl: paragraphRtl, hyphen: hyphen
         ))
         lineStart = lineEnd
         lineUnits = 0

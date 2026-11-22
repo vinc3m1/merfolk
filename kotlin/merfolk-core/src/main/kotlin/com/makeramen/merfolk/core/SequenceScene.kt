@@ -86,7 +86,6 @@ internal object SequenceScene {
         val oy = g.originY
         fun sx(x: Double): Double = x - ox
         fun sy(y: Double): Double = y - oy
-        val geo = theme.geometry
         val shadow = tok(Tokens.SHADOW_COLOR)
         val background = tok(Tokens.BACKGROUND)
         val layers = Ops()
@@ -147,7 +146,7 @@ internal object SequenceScene {
             val lifeTop = sy(a.starty + a.height)
             val lifeBottom = sy(a.lifelineEnd)
             if (lifeBottom > lifeTop) {
-                ops.add(DrawOp.Path(listOf(PathCommand.MoveTo(center, lifeTop), PathCommand.LineTo(center, lifeBottom)), null, Stroke(tok(ACTOR_LINE), 1.0, emptyList())))
+                ops.add(DrawOp.Path(listOf(PathCommand.MoveTo(center, lifeTop), PathCommand.LineTo(center, lifeBottom)), null, Stroke(tok(ACTOR_LINE), 2.0, emptyList())))
             }
             val top = participant(p, a, g, sx(a.x), sy(a.starty), false, k, shadow)
             ops.addAll(top)
@@ -168,7 +167,8 @@ internal object SequenceScene {
             val e = model.events[n.event]
             val ops = ArrayList<DrawOp>()
             val r = Box(sx(n.startx), sy(n.starty), n.width, n.stopy - n.starty)
-            ops.add(DrawOp.Rect(r.x + geo.shadowOffsetX, r.y + geo.shadowOffsetY, r.width, r.height, 0.0, shadow, null))
+            // No offset shadow: Mermaid's `rect.note[data-look="neo"]` filter is the theme's unscoped
+            // `url(#drop-shadow)`, which names no filter in the diagram's SVG, so no shadow is drawn.
             ops.add(DrawOp.Rect(r.x, r.y, r.width, r.height, 0.0, tok(NOTE_BKG), Stroke(tok(NOTE_BORDER), 1.0, emptyList())))
             val req = n.textRequest
             val m = n.text
@@ -347,6 +347,10 @@ internal object SequenceScene {
     private const val GLYPH_BAND = 44.0
     private const val GAP = 6.0
 
+    /** cos 172.5 degrees and sin 172.5 degrees (the control marker's orient), as -cos 7.5 and sin 7.5. */
+    private const val CONTROL_COS = -0.9914448613738104
+    private const val CONTROL_SIN = 0.13052619222005157
+
     /** One participant's header or footer (svgDraw.js drawActorType…), at ([x], [y]) in scene points. */
     private fun participant(
         p: SequenceParticipant,
@@ -362,7 +366,10 @@ internal object SequenceScene {
         val w = a.width
         val h = a.height
         val fill = tok(actorFill(k))
-        val stroke = Stroke(tok(Tokens.clusterBorder(k)), 1.0, emptyList())
+        // Mermaid's `.actor` outline is the theme's strokeWidth (2 in redux-color).
+        val stroke = Stroke(tok(Tokens.clusterBorder(k)), 2.0, emptyList())
+        // The `.actor-man circle, line` rule fills the actor, boundary and control circles with actorBkg.
+        val manFill = tok(Tokens.MAIN_BKG)
         val center = x + w / 2.0
         val textH = a.label?.height ?: 0.0
         // The band model (actorBands.ts): header bands from the row's datum, footer bands down from its top.
@@ -390,7 +397,7 @@ internal object SequenceScene {
                 ops.add(line(gx(-18.0), gy(60.0), center, gy(45.0), s))
                 ops.add(line(center, gy(45.0), gx(16.0), gy(60.0), s))
                 val r = 15.0 * scale
-                ops.add(DrawOp.Ellipse(center, gy(10.0), r, r, fill, s))
+                ops.add(DrawOp.Ellipse(center, gy(10.0), r, r, manFill, s))
             }
             "boundary" -> {
                 boxLabel = false
@@ -399,22 +406,29 @@ internal object SequenceScene {
                 ops.add(DrawOp.Ellipse(center + sx, cy + sx, r, r, shadow, null))
                 ops.add(line(center - r * 2.5, cy, center - 15.0, cy, stroke))
                 ops.add(line(center - r * 2.5, cy - 10.0, center - r * 2.5, cy + 10.0, stroke))
-                ops.add(DrawOp.Ellipse(center, cy, r, r, fill, stroke))
+                ops.add(DrawOp.Ellipse(center, cy, r, r, manFill, stroke))
             }
             "control" -> {
                 boxLabel = false
                 val r = 22.0
                 val cy = glyphBottom - r
                 ops.add(DrawOp.Ellipse(center + sx, cy + sx, r, r, shadow, null))
-                ops.add(DrawOp.Ellipse(center, cy, r, r, fill, stroke))
-                // The arrowhead on the circle's top, pointing left.
+                ops.add(DrawOp.Ellipse(center, cy, r, r, manFill, stroke))
+                // The arrowhead on the circle's top: Mermaid's `filled-head-control` marker on a zero-length
+                // line at (center, cy - r). The line's stroke-width is 2 (the unscoped `line` rule), so the
+                // marker (markerUnits strokeWidth) is scaled by 2, outline 1.2 -> 2.4, turned 172.5 degrees.
+                val hx = center
+                val hy = cy - r
                 ops.add(
                     DrawOp.Path(
                         listOf(
-                            PathCommand.MoveTo(center - 4.0, cy - r), PathCommand.LineTo(center + 3.0, cy - r - 5.0),
-                            PathCommand.LineTo(center + 1.5, cy - r), PathCommand.LineTo(center + 3.0, cy - r + 5.0), PathCommand.Close,
+                            PathCommand.MoveTo(hx + controlHeadX(14.4, 5.6), hy + controlHeadY(14.4, 5.6)),
+                            PathCommand.LineTo(hx + controlHeadX(7.2, 10.4), hy + controlHeadY(7.2, 10.4)),
+                            PathCommand.LineTo(hx + controlHeadX(8.8, 5.6), hy + controlHeadY(8.8, 5.6)),
+                            PathCommand.LineTo(hx + controlHeadX(7.2, 0.8), hy + controlHeadY(7.2, 0.8)),
+                            PathCommand.Close,
                         ),
-                        tok(Tokens.clusterBorder(k)), stroke,
+                        fill, Stroke(tok(Tokens.clusterBorder(k)), 2.4, emptyList()),
                     ),
                 )
             }
@@ -472,6 +486,15 @@ internal object SequenceScene {
         val m = a.label ?: return
         ops.add(SceneText.centered(req, m, x + w / 2.0, y + h / 2.0, tok(ACTOR_TEXT)))
     }
+
+    /**
+     * A point of Mermaid's control marker path (marker coordinates) as an offset from the marker's anchor:
+     * minus the reference point (11, 5.8), scaled by the line's stroke-width 2, rotated by orient 172.5 degrees.
+     * The rotation uses precomputed constants (cos 172.5 = -cos 7.5, sin 172.5 = sin 7.5), no trigonometry.
+     */
+    private fun controlHeadX(px: Double, py: Double): Double = CONTROL_COS * (2.0 * (px - 11.0)) - CONTROL_SIN * (2.0 * (py - 5.8))
+
+    private fun controlHeadY(px: Double, py: Double): Double = CONTROL_SIN * (2.0 * (px - 11.0)) + CONTROL_COS * (2.0 * (py - 5.8))
 
     private fun line(x1: Double, y1: Double, x2: Double, y2: Double, s: Stroke): DrawOp =
         DrawOp.Path(listOf(PathCommand.MoveTo(x1, y1), PathCommand.LineTo(x2, y2)), null, s)
@@ -623,7 +646,8 @@ internal object SequenceScene {
             }
             val label = JsNumber.string(m.sequenceIndex)
             val size = numberSize(label)
-            ops.add(DrawOp.Ellipse(sx(ax), y, 6.0, 6.0, signal, null))
+            // The marker's circle (radius 6) scales with the line's stroke, 2 by the `.actor-man circle, line` rule.
+            ops.add(DrawOp.Ellipse(sx(ax), y, 12.0, 12.0, signal, null))
             val nm = g.numbers[label]
             if (nm != null) ops.add(SceneText.centered(TextRequest(label, size), nm, sx(ax), y, tok(SEQUENCE_NUMBER)))
         }

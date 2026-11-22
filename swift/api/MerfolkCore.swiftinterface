@@ -984,7 +984,8 @@ public struct ParseResult : Swift::Sendable, Swift::CustomStringConvertible {
   @_spi(Preview) public let spans: [MerfolkCore::TextSpan]
   @_spi(Preview) public let direction: MerfolkCore::TextDirection
   @_spi(Preview) public let reportBreaks: Swift::Bool
-  @_spi(Preview) public init(_ text: Swift::String, size: Swift::Double, maxWidth: Swift::Double = .infinity, weight: Swift::Int = 400, spans: [MerfolkCore::TextSpan] = [], direction: MerfolkCore::TextDirection = .auto, reportBreaks: Swift::Bool = false)
+  @_spi(Preview) public let breakWords: Swift::Bool
+  @_spi(Preview) public init(_ text: Swift::String, size: Swift::Double, maxWidth: Swift::Double = .infinity, weight: Swift::Int = 400, spans: [MerfolkCore::TextSpan] = [], direction: MerfolkCore::TextDirection = .auto, reportBreaks: Swift::Bool = false, breakWords: Swift::Bool = false)
   @_spi(Preview) public func styleRuns() -> [MerfolkCore::TextSpan]
   @_spi(Preview) public static func == (a: MerfolkCore::TextRequest, b: MerfolkCore::TextRequest) -> Swift::Bool
   @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
@@ -1013,7 +1014,8 @@ public struct ParseResult : Swift::Sendable, Swift::CustomStringConvertible {
   @_spi(Preview) public let descent: Swift::Double
   @_spi(Preview) public let baseline: Swift::Double
   @_spi(Preview) public let rtl: Swift::Bool
-  @_spi(Preview) public init(start: Swift::Int, end: Swift::Int, width: Swift::Double, ascent: Swift::Double, descent: Swift::Double, baseline: Swift::Double, rtl: Swift::Bool = false)
+  @_spi(Preview) public let hyphen: Swift::Bool
+  @_spi(Preview) public init(start: Swift::Int, end: Swift::Int, width: Swift::Double, ascent: Swift::Double, descent: Swift::Double, baseline: Swift::Double, rtl: Swift::Bool = false, hyphen: Swift::Bool = false)
   @_spi(Preview) public static func == (a: MerfolkCore::Line, b: MerfolkCore::Line) -> Swift::Bool
   @_spi(Preview) public func hash(into hasher: inout Swift::Hasher)
   @_spi(Preview) public var hashValue: Swift::Int {

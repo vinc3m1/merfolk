@@ -531,8 +531,8 @@
               "token": "lineColor"
             },
             "dash": [
-              3.000,
-              3.000
+              2.000,
+              2.000
             ],
             "width": 2.000
           }
@@ -1124,7 +1124,7 @@
               "token": "borderColorArray[0]"
             },
             "dash": [],
-            "width": 1.000
+            "width": 2.000
           }
         },
         {
@@ -1217,7 +1217,7 @@
               "token": "borderColorArray[1]"
             },
             "dash": [],
-            "width": 1.000
+            "width": 2.000
           }
         },
         {

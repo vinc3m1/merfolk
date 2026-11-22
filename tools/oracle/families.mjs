@@ -1,0 +1,411 @@
+// The diagram families the oracle records, and Mermaid 12.2.0's diagram detection (detectType and its
+// detectors, in Mermaid's order), for harvest.mjs. Each family has:
+//
+// - `diagramTypes`: the `diagramType` values mermaid.parse gives for it;
+// - `project(db, diagramType)`: the full projection of Mermaid's database (every key, defaults too);
+// - `compact(projection)`: the projection with default values left out, which `mermaid-db.json` holds;
+// - `specs`: where its parser unit tests are, for harvest.mjs.
+//
+// The flowchart's projection is in oracle.mjs (it predates the families). See README.md for each shape.
+import { unencodeEntities, projectFlowDb, compactFlowProjection } from './oracle.mjs';
+
+const str = (v) => (v === undefined || v === null ? null : unencodeEntities(String(v)));
+const strList = (v) => (Array.isArray(v) ? v.map((s) => unencodeEntities(String(s))) : []);
+const bool = (v) => v === true;
+const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+// A plain value as Mermaid holds it (JSON-safe): records, lists, strings, numbers, booleans.
+const plain = (v) => {
+  if (v === undefined || v === null) return null;
+  if (typeof v === 'string') return unencodeEntities(v);
+  if (typeof v === 'number') return Number.isFinite(v) ? v : String(v);
+  if (typeof v === 'boolean') return v;
+  if (Array.isArray(v)) return v.map(plain);
+  if (v instanceof Map) return [...v.entries()].map(([k, x]) => ({ key: plain(k), value: plain(x) }));
+  if (typeof v === 'object') {
+    const out = {};
+    for (const k of Object.keys(v)) out[k] = plain(v[k]);
+    return out;
+  }
+  return String(v);
+};
+const common = (db) => ({
+  accDescr: str(db.getAccDescription?.() || null),
+  accTitle: str(db.getAccTitle?.() || null),
+  title: str(db.getDiagramTitle?.() || null),
+});
+/** Names for Mermaid's numeric constants (LINETYPE, PLACEMENT, relationType, …), or the value itself. */
+const nameOf = (table, value) => {
+  for (const [k, v] of Object.entries(table ?? {})) if (v === value) return k;
+  return value === undefined ? null : plain(value);
+};
+
+/**
+ * The projection with default values left out: a key whose value is null, false, empty, 0 (for
+ * [zeroKeys]) or an empty object is dropped, except [always] keys; at any depth, in lists too.
+ */
+function strip(value, always = [], zeroKeys = []) {
+  if (Array.isArray(value)) return value.map((v) => strip(v, always, zeroKeys));
+  if (!value || typeof value !== 'object') return value;
+  const out = {};
+  for (const [k, v] of Object.entries(value)) {
+    const sv = strip(v, always, zeroKeys);
+    const empty =
+      sv === null ||
+      sv === false ||
+      (Array.isArray(sv) && sv.length === 0) ||
+      (sv && typeof sv === 'object' && !Array.isArray(sv) && Object.keys(sv).length === 0) ||
+      (sv === 0 && zeroKeys.includes(k));
+    if (always.includes(k) || !empty) out[k] = sv;
+  }
+  return out;
+}
+
+// ---- Sequence ----
+
+/**
+ * SequenceDB: actors (participants and actors in declaration order, with their type, alias, links,
+ * properties and box), boxes, and messages, which hold everything else in source order: messages
+ * (by LINETYPE name: SOLID, DOTTED, SOLID_CROSS, SOLID_POINT, BIDIRECTIONAL_SOLID, …), notes (NOTE,
+ * with PLACEMENT), blocks (LOOP_START, ALT_START, ALT_ELSE, PAR_START, PAR_AND, CRITICAL_OPTION,
+ * BREAK_START, RECT_START and their ends), activations (ACTIVE_START, ACTIVE_END, and a message's
+ * `activate`) and `autonumber` (AUTONUMBER, whose message is {start, step, visible}); and which
+ * actors are created and destroyed, at which message.
+ */
+function projectSequence(db, diagramType) {
+  const created = db.getCreatedActors?.() ?? new Map();
+  const destroyed = db.getDestroyedActors?.() ?? new Map();
+  const boxes = db.getBoxes();
+  const actors = [];
+  for (const [key, a] of db.getActors()) {
+    actors.push({
+      box: a.box ? boxes.indexOf(a.box) : null,
+      created: num(created.get(key)),
+      description: str(a.description),
+      destroyed: num(destroyed.get(key)),
+      id: unencodeEntities(key),
+      links: plain(a.links) ?? {},
+      name: str(a.name),
+      properties: plain(a.properties) ?? {},
+      type: str(a.type),
+      wrap: bool(a.wrap),
+    });
+  }
+  const messages = db.getMessages().map((m) => ({
+    activate: bool(m.activate),
+    centralConnection: num(m.centralConnection) ?? 0,
+    from: str(m.from),
+    id: str(m.id),
+    message: typeof m.message === 'object' && m.message !== null ? plain(m.message) : str(m.message),
+    placement: m.placement === undefined ? null : nameOf(db.PLACEMENT, m.placement),
+    to: str(m.to),
+    type: nameOf(db.LINETYPE, m.type),
+    wrap: bool(m.wrap),
+  }));
+  return {
+    ...common(db),
+    actors,
+    boxes: boxes.map((b) => ({ actorKeys: strList(b.actorKeys), fill: str(b.fill), name: str(b.name), wrap: bool(b.wrap) })),
+    diagramType,
+    messages,
+    sequenceNumbersEnabled: bool(db.showSequenceNumbers?.()),
+  };
+}
+
+// ---- State ----
+
+/**
+ * StateDB, as its getData() hands the states to the renderer: nodes (states, start and end states,
+ * forks, joins, choices, composite states with their direction, concurrency dividers, notes and the
+ * groups around them, each with its parent) and edges (transitions with labels, note links), plus
+ * the classDefs, `click` links and the diagram's direction. Mermaid names a concurrency divider with
+ * a random id (`id-<random>-<n>`); the projection numbers them `generated-1`, `generated-2`, … in node
+ * order, everywhere they appear, so it is stable.
+ */
+function projectState(db, diagramType) {
+  const data = db.getData();
+  // Ids Mermaid makes up: `id-<random>-<n>` (generateId, for a concurrency region) and
+  // `divider-id-<n>` (a counter its StateDB never resets), also inside derived ids such as
+  // `id-…-2_start`. Each becomes `generated-<k>` or `divider-<k>`, numbered in order of first
+  // appearance (nodes, then edges), wherever it appears.
+  const renamed = new Map();
+  const counts = { generated: 0, divider: 0 };
+  const rename = (id) => {
+    if (typeof id !== 'string') return str(id);
+    return unencodeEntities(id).replace(/id-[0-9a-z]+-\d+|divider-id-\d+/g, (token) => {
+      if (!renamed.has(token)) {
+        const kind = token.startsWith('divider-id-') ? 'divider' : 'generated';
+        counts[kind]++;
+        renamed.set(token, `${kind}-${counts[kind]}`);
+      }
+      return renamed.get(token);
+    });
+  };
+  const nodes = data.nodes.map((n) => ({
+    cssClasses: str(n.cssClasses)?.trim().split(/\s+/).filter((c) => c.length > 0) ?? [],
+    cssStyles: strList(n.cssStyles),
+    description: (Array.isArray(n.description) ? strList(n.description) : n.description ? [str(n.description)] : []).map(rename),
+    dir: str(n.dir),
+    id: rename(n.id),
+    isGroup: bool(n.isGroup),
+    label: rename(n.label),
+    parentId: n.parentId === undefined ? null : rename(n.parentId),
+    position: str(n.position),
+    shape: str(n.shape),
+    type: str(n.type),
+  }));
+  const edges = data.edges.map((e) => ({
+    arrowTypeEnd: str(e.arrowTypeEnd),
+    classes: str(e.classes)?.trim().split(/\s+/).filter((c) => c.length > 0) ?? [],
+    end: rename(e.end),
+    id: rename(e.id),
+    label: str(e.label),
+    pattern: str(e.pattern),
+    start: rename(e.start),
+  }));
+  const classDefs = [];
+  for (const c of db.getClasses().values()) {
+    classDefs.push({ id: unencodeEntities(c.id), styles: strList(c.styles), textStyles: strList(c.textStyles) });
+  }
+  const links = [];
+  for (const [state, link] of db.getLinks?.() ?? new Map()) {
+    links.push({ id: str(typeof state === 'object' ? state.id : state), tooltip: str(link.tooltip), url: str(link.url) });
+  }
+  return { ...common(db), classDefs, diagramType, direction: str(db.getDirection()), edges, links, nodes };
+}
+
+// ---- Class ----
+
+/**
+ * ClassDB: classes (id, generic type, label, members and methods with their visibility, classifier,
+ * parameters and return type, annotations, styles, CSS classes, namespace, link, callback and
+ * tooltip), relations (both ends' relation types and cardinalities by name: EXTENSION, COMPOSITION,
+ * AGGREGATION, DEPENDENCY, LOLLIPOP; the line type LINE or DOTTED_LINE; the label), notes,
+ * namespaces (their classes and nesting), lollipop interfaces, classDefs and the direction. The DOM
+ * ids Mermaid gives classes count across parses, so they are left out.
+ */
+function projectClass(db, diagramType) {
+  const member = (m) => ({
+    classifier: str(m.classifier),
+    id: str(m.id),
+    memberType: str(m.memberType),
+    parameters: str(m.parameters),
+    returnType: str(m.returnType),
+    text: str(m.text),
+    visibility: str(m.visibility),
+  });
+  const classes = [];
+  for (const c of db.getClasses().values()) {
+    classes.push({
+      annotations: strList(c.annotations),
+      cssClasses: str(c.cssClasses)?.trim().split(/\s+/).filter((x) => x.length > 0) ?? [],
+      haveCallback: bool(c.haveCallback),
+      id: unencodeEntities(c.id),
+      label: str(c.label),
+      link: str(c.link),
+      linkTarget: str(c.linkTarget),
+      members: (c.members ?? []).map(member),
+      methods: (c.methods ?? []).map(member),
+      parent: str(c.parent),
+      styles: strList(c.styles),
+      text: str(c.text),
+      tooltip: str(c.tooltip),
+      type: str(c.type),
+    });
+  }
+  const relationType = (t) => (t === 'none' ? 'none' : nameOf(db.relationType, t));
+  const relations = db.getRelations().map((r) => ({
+    id1: str(r.id1),
+    id2: str(r.id2),
+    lineType: nameOf(db.lineType, r.relation?.lineType),
+    relationTitle1: str(r.relationTitle1),
+    relationTitle2: str(r.relationTitle2),
+    style: strList(r.style),
+    title: str(r.title),
+    type1: relationType(r.relation?.type1),
+    type2: relationType(r.relation?.type2),
+  }));
+  const notes = [];
+  for (const n of db.getNotes().values()) notes.push({ class: str(n.class), id: str(n.id), parent: str(n.parent), text: str(n.text) });
+  const namespaces = [];
+  for (const ns of db.getNamespaces().values()) {
+    namespaces.push({
+      children: [...(ns.children?.keys?.() ?? [])].map(str),
+      classes: [...(ns.classes?.keys?.() ?? [])].map(str),
+      explicit: bool(ns.explicit),
+      id: str(ns.id),
+      label: str(ns.label),
+      notes: [...(ns.notes?.keys?.() ?? [])].map(str),
+      parent: str(ns.parent),
+    });
+  }
+  const classDefs = [];
+  for (const c of (db.styleClasses ?? new Map()).values()) {
+    classDefs.push({ id: unencodeEntities(c.id), styles: strList(c.styles), textStyles: strList(c.textStyles) });
+  }
+  const interfaces = (db.interfaces ?? []).map((i) => ({ classId: str(i.classId), id: str(i.id), label: str(i.label) }));
+  return { ...common(db), classDefs, classes, diagramType, direction: str(db.getDirection()), interfaces, namespaces, notes, relations };
+}
+
+// ---- ER ----
+
+/**
+ * ErDB: entities (name, label, alias, attributes with type, name, keys and comment, CSS classes and
+ * styles), relationships (both ends by entity name, the role, cardinalities ZERO_OR_ONE, ZERO_OR_MORE,
+ * ONE_OR_MORE, ONLY_ONE, MD_PARENT, and IDENTIFYING or NON_IDENTIFYING), subgraphs, classDefs and the
+ * direction. Entities' internal ids (`entity-NAME-n`) are written as their names.
+ */
+function projectEr(db, diagramType) {
+  const names = new Map();
+  const entities = [];
+  for (const [name, e] of db.getEntities()) {
+    names.set(e.id, name);
+    entities.push({
+      alias: str(e.alias),
+      attributes: (e.attributes ?? []).map((a) => ({ comment: str(a.comment), keys: strList(a.keys), name: str(a.name), type: str(a.type) })),
+      cssClasses: str(e.cssClasses)?.trim().split(/\s+/).filter((x) => x.length > 0) ?? [],
+      cssStyles: strList(e.cssStyles),
+      label: str(e.label),
+      labelType: str(e.labelType),
+      name: unencodeEntities(name),
+    });
+  }
+  const entityName = (id) => str(names.get(id) ?? id);
+  const relationships = db.getRelationships().map((r) => ({
+    cardA: str(r.relSpec?.cardA),
+    cardB: str(r.relSpec?.cardB),
+    entityA: entityName(r.entityA),
+    entityB: entityName(r.entityB),
+    relType: str(r.relSpec?.relType),
+    roleA: str(r.roleA),
+  }));
+  const classDefs = [];
+  for (const c of db.getClasses().values()) {
+    classDefs.push({ id: unencodeEntities(c.id), styles: strList(c.styles), textStyles: strList(c.textStyles) });
+  }
+  const subgraphs = (db.getSubGraphs?.() ?? []).map((s) => ({
+    classes: strList(s.classes),
+    cssStyles: strList(s.cssStyles),
+    dir: str(s.dir),
+    id: str(s.id),
+    labelType: str(s.labelType),
+    nodes: strList(s.nodes).map((n) => str(names.get(n) ?? n)),
+    title: str(s.title),
+  }));
+  return { ...common(db), classDefs, diagramType, direction: str(db.getDirection()), entities, relationships, subgraphs };
+}
+
+const keep = (extra) => ['diagramType', ...extra];
+
+export const FAMILIES = {
+  flowchart: {
+    diagramTypes: ['flowchart', 'flowchart-v2', 'flowchart-elk'],
+    detectorIds: ['flowchart-v2', 'flowchart-elk'],
+    project: projectFlowDb,
+    compact: compactFlowProjection,
+    specs: ['packages/mermaid/src/diagrams/flowchart/parser'],
+  },
+  sequence: {
+    diagramTypes: ['sequence'],
+    detectorIds: ['sequence'],
+    project: projectSequence,
+    // Every message keeps its id and type; an actor its id, name, description and type.
+    compact: (p) => strip(p, keep(['actors', 'boxes', 'messages', 'id', 'type', 'name', 'description', 'fill', 'actorKeys']), ['centralConnection']),
+    specs: ['packages/mermaid/src/diagrams/sequence'],
+  },
+  state: {
+    diagramTypes: ['stateDiagram'],
+    detectorIds: ['stateDiagram'],
+    project: projectState,
+    compact: (p) => strip(p, keep(['nodes', 'edges', 'classDefs', 'direction', 'id', 'shape', 'label', 'start', 'end'])),
+    specs: ['packages/mermaid/src/diagrams/state'],
+  },
+  class: {
+    diagramTypes: ['classDiagram'],
+    detectorIds: ['classDiagram'],
+    project: projectClass,
+    compact: (p) => strip(p, keep(['classes', 'relations', 'direction', 'id', 'label', 'id1', 'id2', 'type1', 'type2', 'lineType'])),
+    specs: ['packages/mermaid/src/diagrams/class'],
+  },
+  er: {
+    diagramTypes: ['er'],
+    detectorIds: ['er'],
+    project: projectEr,
+    compact: (p) => strip(p, keep(['entities', 'relationships', 'direction', 'name', 'label', 'entityA', 'entityB', 'cardA', 'cardB', 'relType', 'roleA'])),
+    specs: ['packages/mermaid/src/diagrams/er'],
+  },
+};
+
+/** The family whose database `diagramType` is, or null. */
+export function familyOfType(diagramType) {
+  for (const [name, f] of Object.entries(FAMILIES)) if (f.diagramTypes.includes(diagramType)) return name;
+  return null;
+}
+
+// ---- Mermaid's detectType, for harvesting ----
+
+// Mermaid 12.2.0's frontmatter rule (diagram-api/regexes.ts) and directive rule.
+const FRONTMATTER = /^-{3}\s*[\n\r](.*?)[\n\r]-{3}\s*[\n\r]+/s;
+const DIRECTIVE = /%{2}{\s*(?:(\w+)\s*:|(\w+))\s*(?:(\w+)|((?:(?!}%{2}).|\r?\n)*))?\s*(?:}%{2})?/gi;
+
+/** Mermaid's detectors in their order (diagram-orchestration.ts), as [id, test]. */
+const DETECTORS = [
+  ['error', (t) => t.toLowerCase().trim() === 'error'],
+  ['---', (t) => t.toLowerCase().trimStart().startsWith('---')],
+  ['flowchart-elk', (t) => /^\s*flowchart-elk/.test(t)],
+  ['mindmap', (t) => /^\s*mindmap/.test(t)],
+  ['architecture', (t) => /^\s*architecture/.test(t)],
+  ['agentflow', (t) => /^\s*agentflow-beta\b/.test(t)],
+  ['c4', (t) => /^\s*C4Context|C4Container|C4Component|C4Dynamic|C4Deployment/.test(t)],
+  ['kanban', (t) => /^\s*kanban/.test(t)],
+  ['classDiagram', (t) => /^\s*classDiagram/.test(t)],
+  ['er', (t) => /^\s*erDiagram/.test(t)],
+  ['gantt', (t) => /^\s*gantt/.test(t)],
+  ['info', (t) => /^\s*info/.test(t)],
+  ['pie', (t) => /^\s*pie/.test(t)],
+  ['requirement', (t) => /^\s*requirement(Diagram)?/.test(t)],
+  ['sequence', (t) => /^\s*sequenceDiagram/.test(t)],
+  ['swimlane', (t) => /^\s*swimlane-beta\b/.test(t)],
+  ['flowchart-v2', (t) => /^\s*(graph|flowchart)/.test(t)],
+  ['timeline', (t) => /^\s*timeline/.test(t)],
+  ['gitGraph', (t) => /^\s*gitGraph/.test(t)],
+  ['stateDiagram', (t) => /^\s*stateDiagram/.test(t)],
+  ['journey', (t) => /^\s*journey/.test(t)],
+  ['quadrantChart', (t) => /^\s*quadrantChart/.test(t)],
+  ['sankey', (t) => /^\s*sankey(-beta)?/.test(t)],
+  ['packet', (t) => /^\s*packet(-beta)?/.test(t)],
+  ['xychart', (t) => /^\s*xychart(-beta)?/.test(t)],
+  ['block', (t) => /^\s*block(-beta)?/.test(t)],
+  ['eventmodeling', (t) => /^\s*eventmodeling/.test(t)],
+  ['treeView', (t) => /^\s*treeView-beta/.test(t)],
+  ['radar', (t) => /^\s*radar-beta/.test(t)],
+  ['ishikawa', (t) => /^\s*ishikawa(-beta)?\b/i.test(t)],
+  ['treemap', (t) => /^\s*treemap/.test(t)],
+  ['railroad', (t) => /^\s*railroad-beta/i.test(t)],
+  ['railroadEbnf', (t) => /^\s*railroad-ebnf-beta/i.test(t)],
+  ['railroadAbnf', (t) => /^\s*railroad-abnf-beta/i.test(t)],
+  ['railroadPeg', (t) => /^\s*railroad-peg-beta/i.test(t)],
+  ['venn', (t) => /^\s*venn-beta/.test(t)],
+  ['wardley', (t) => /^\s*wardley-beta/i.test(t)],
+  ['cynefin', (t) => /^\s*cynefin-beta(?:[\s:]|$)/.test(t)],
+  ['usecase', (t) => /^\s*usecase-beta(?:\s|$)/.test(t)],
+];
+
+/**
+ * Mermaid's detector id for `text` (what `mermaid.parse` would load), or null: as preprocessDiagram
+ * and detectType do it, near enough for harvesting (frontmatter, directives and comment lines
+ * removed, then each detector in order).
+ */
+export function detectorId(text) {
+  let t = text.replace(/\r\n?/g, '\n').replace(FRONTMATTER, '');
+  t = t.replace(DIRECTIVE, '');
+  t = t.replace(/^\s*%%(?!{)[^\n]+\n?/gm, '').trimStart();
+  t = t.replace(FRONTMATTER, '').replace(/\s*%%.*\n/gm, '\n');
+  for (const [id, test] of DETECTORS) if (test(t)) return id;
+  return null;
+}
+
+/** Whether `text` is a `family` diagram for harvesting. */
+export function looksLike(text, family) {
+  const id = detectorId(text);
+  return id !== null && FAMILIES[family].detectorIds.includes(id);
+}

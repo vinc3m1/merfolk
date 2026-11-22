@@ -1,0 +1,8 @@
+{
+  "description": "Host and source overrides: the source wins where both set a token, the host fills the rest.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk; theme.json tokens recorded from Mermaid 12.2.0 (redux-color / redux-dark-color), colours as CSS reads them",
+  "stages": [
+    "theme"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "description": "In dark, the constructor derives secondaryColor from the default primaryColor, so only later derivations follow the override.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk; theme.json tokens recorded from Mermaid 12.2.0 (redux-color / redux-dark-color), colours as CSS reads them",
+  "stages": [
+    "theme"
+  ]
+}

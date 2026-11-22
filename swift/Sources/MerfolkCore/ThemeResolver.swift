@@ -1,0 +1,157 @@
+// The theme colour resolver (theming doc, sections 4 and 5): internal tier (`package` access, Kotlin's
+// @MerfolkInternal). Port changes line by line to ThemeResolver.kt.
+
+/// One colour override: a Mermaid `themeVariables` name (or merfolk's `shadowColor`; arrays as
+/// `borderColorArray[3]`, the `xyChart` object as `xyChart.titleColor`) and a CSS colour in the
+/// syntax khroma reads: `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `rgba()`, `hsl()`, `hsla()` or a
+/// colour name (CSS's names, `cyan`, `steelblue` and `tomato` included). `range` is where a source
+/// override was written; host overrides have none.
+package struct ThemeOverride: Hashable, Sendable {
+    package let name: String
+    package let value: String
+    package let range: SourceRange
+
+    package init(_ name: String, _ value: String, range: SourceRange = ThemeOverride.noRange) {
+        self.name = name
+        self.value = value
+        self.range = range
+    }
+
+    package static let noRange = SourceRange(start: 0, end: 0, startLine: 1, startColumn: 1, endLine: 1, endColumn: 1)
+}
+
+/// Every resolved theme colour for one scheme, in derivation order, and the overrides' problems.
+package struct ResolvedColors: Hashable, Sendable {
+    package let entries: [PaletteEntry]
+    package let diagnostics: [Diagnostic]
+
+    package init(_ entries: [PaletteEntry], _ diagnostics: [Diagnostic]) {
+        self.entries = entries
+        self.diagnostics = diagnostics
+    }
+
+    /// The colour of `name`, or nil if the theme has none.
+    package func color(_ name: String) -> Rgba? {
+        for entry in entries {
+            if entry.name.utf16.elementsEqual(name.utf16) { return entry.color }
+        }
+        return nil
+    }
+
+    /// The tokens of `base`, in its order, with this table's colours (a token it lacks keeps `base`'s).
+    /// The scene's cluster tokens are the palette slots `borderColorArray[k]` and `bkgColorArray[k]`
+    /// (conformance README, "Cluster colours"). `redux-dark-color` has no `bkgColorArray`, so there a
+    /// cluster fill is `clusterBkg`, and a fill slot this table lacks takes its `clusterBkg`: an
+    /// override of `clusterBkg` then colours dark clusters as it does in Mermaid.
+    package func palette(_ base: Palette) -> Palette {
+        let clusterBkg = color("clusterBkg")
+        var out: [PaletteEntry] = []
+        out.reserveCapacity(base.entries.count)
+        for entry in base.entries {
+            var c = color(entry.name)
+            if c == nil, let fill = clusterBkg, entry.name.utf16.starts(with: Self.clusterFillPrefix.utf16) { c = fill }
+            out.append(PaletteEntry(entry.name, c ?? entry.color))
+        }
+        return Palette(out)
+    }
+
+    private static let clusterFillPrefix = "bkgColorArray["
+}
+
+/// Resolves theme colours as Mermaid 12.2.0 does for `redux-color` (light) and `redux-dark-color`
+/// (dark), with merfolk's precedence: merfolk's default, then the host's overrides, then the source's
+/// (`themeVariables` from frontmatter or `%%{init}%%`; a host that drops them passes none). The
+/// overrides are copied into the theme's seeds, every derived colour is computed, and the overrides
+/// are applied again, so a derived colour can be overridden too. With no overrides the flowchart
+/// tokens are exactly `Theme.neoLite`'s palettes.
+///
+/// Mermaid reads colours with khroma where it derives from them, and leaves the rest to the
+/// browser's CSS. So a CSS colour khroma cannot read (`tomato`) is kept where only CSS reads it
+/// (`nodeBorder`), and ignored with a warning where Mermaid would throw: when the derivation reads it
+/// (`primaryColor`), or the flowchart's styles do (`khromaReads`).
+///
+/// The source hook: when the parser reads `themeVariables`, it passes them here as `ThemeOverride`s
+/// with their ranges; names in `nonColorNames` (sizes, fonts, `darkMode`) are its own to handle.
+package enum ThemeResolver {
+    /// merfolk's own token: the hard shadow under nodes (theming doc, section 2).
+    private static let shadowLight = Rgba(0x00, 0x00, 0x00, 0x0f) // black, Mermaid's flood-opacity 0.06
+    private static let shadowDark = Rgba(0x00, 0x00, 0x00, 0x3d) // merfolk: black at 24%
+
+    /// Mermaid `themeVariables` of the redux themes whose values are not colours. The resolver skips
+    /// them without a diagnostic.
+    package static let nonColorNames: [String] = [
+        "darkMode", "fontFamily", "fontSize", "fontWeight", "THEME_COLOR_LIMIT", "radius", "strokeWidth",
+        "useGradient", "dropShadow", "nodeShadow", "noteFontWeight", "archEdgeWidth", "archGroupBorderWidth",
+        "pieTitleTextSize", "pieSectionTextSize", "pieLegendTextSize", "pieStrokeWidth", "pieOuterStrokeWidth",
+        "pieOpacity", "requirementBorderSize", "tagLabelFontSize", "commitLabelFontSize", "xyChart.plotColorPalette",
+    ]
+
+    /// Variables the flowchart's styles read with khroma (Mermaid's `flowchart/styles.ts` fades
+    /// `edgeLabelBackground` with `khroma.channel`), so the render throws on a colour khroma cannot read.
+    private static let khromaReads: [String] = ["edgeLabelBackground"]
+
+    /// Resolves every theme colour for the light (or `dark`) scheme.
+    package static func resolve(_ dark: Bool, _ host: [ThemeOverride], _ source: [ThemeOverride] = []) -> ResolvedColors {
+        var diagnostics: [Diagnostic] = []
+        var accepted: [(ThemeOverride, ThemeColor)] = []
+        read(host, &accepted, &diagnostics)
+        read(source, &accepted, &diagnostics)
+        // Where Mermaid throws on a colour khroma cannot read, drop that override and derive again;
+        // each pass drops one, so this ends.
+        var v: ThemeVariables
+        while true {
+            var overrides: [(String, ThemeColor)] = []
+            overrides.reserveCapacity(accepted.count)
+            for i in 0..<accepted.count { overrides.append((accepted[i].0.name, accepted[i].1.withOrigin(i))) }
+            v = ThemeDerivation.calculate(dark, overrides)
+            var failure = v.khromaFailure
+            if failure < 0 {
+                for name in khromaReads {
+                    guard let color = v[name] else { continue }
+                    if color.kind != ThemeColor.khroma {
+                        failure = color.origin
+                        break
+                    }
+                }
+            }
+            if failure < 0 || failure >= accepted.count { break }
+            let o = accepted[failure].0
+            diagnostics.append(
+                Diagnostic(
+                    code: .invalidThemeColor,
+                    severity: .warning,
+                    message: "Mermaid computes with theme colour \(o.name), and its colour library cannot read the value; it is ignored",
+                    range: o.range
+                )
+            )
+            accepted.remove(at: failure)
+        }
+        var entries: [PaletteEntry] = []
+        var hasShadow = false
+        for name in v.names() {
+            guard let color = v[name] else { continue }
+            if name.utf16.elementsEqual(Tokens.shadowColor.utf16) { hasShadow = true }
+            entries.append(PaletteEntry(name, color.toRgba()))
+        }
+        if !hasShadow { entries.append(PaletteEntry(Tokens.shadowColor, dark ? shadowDark : shadowLight)) }
+        return ResolvedColors(entries, diagnostics)
+    }
+
+    private static func read(_ list: [ThemeOverride], _ out: inout [(ThemeOverride, ThemeColor)], _ diagnostics: inout [Diagnostic]) {
+        for o in list {
+            if nonColorNames.contains(where: { $0.utf16.elementsEqual(o.name.utf16) }) { continue }
+            guard let color = ThemeColor.parseOverride(o.value) else {
+                diagnostics.append(
+                    Diagnostic(
+                        code: .invalidThemeColor,
+                        severity: .warning,
+                        message: "The value of theme colour \(o.name) is not a colour; it is ignored",
+                        range: o.range
+                    )
+                )
+                continue
+            }
+            out.append((o, color))
+        }
+    }
+}

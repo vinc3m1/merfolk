@@ -7,7 +7,9 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-11-16T05:32-08:00 (`MF3006` for a diagram too large to lay out, which was an `MF9001` internal error; Kotlin first, then Swift)
 - **Revised**: 2026-11-16T05:55-08:00 (`MF2005`: lenient mode keeps a `.` in a dotted edge label and an `=` in a thick one, which Mermaid rejects; Kotlin first, then Swift)
 - **Revised**: 2026-11-21T18:52-08:00 (subgraphs: `MF1005` also covers a `subgraph` with no `end`; `MF2001` no longer covers `subgraph`, `end` or `direction`; new `MF2006`, `MF2007`, `MF3007`, `MF3008`; Kotlin first, then Swift)
+- **Revised**: 2026-11-21T19:09-08:00 (`MF4001` for a theme colour override that is not a colour; Kotlin first, then Swift)
 - **Revised**: 2026-11-21T19:43-08:00 (the Pele layout: `MF2007` retired, since clusters are drawn; `MF3006` now counts nodes, subgraphs and edges; Kotlin first, then Swift)
+- **Revised**: 2026-11-21T20:05-08:00 (`MF4001`: CSS names khroma lacks are kept where only CSS reads them; a second message where Mermaid computes with such a value; Kotlin first, then Swift)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Diagnostics.swift`, with the same constants in lower camel case (`NOT_A_FLOWCHART` is `.notAFlowchart`).
 
 ## Severity by mode
@@ -22,13 +24,14 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 | `MF3002`, `MF3003`, `MF3007`, `MF3008` | error; parsing stops, no model | error; parsing stops, the model holds the statements before |
 | `MF3004`, `MF3005` | error, no model | error, no model |
 | `MF3006` | error from `Merfolk.scene`, no scene | error from `Merfolk.scene`, no scene |
+| `MF4001` | warning from the theme resolver; the override is ignored | the same |
 | `MF9001` | error, no model | error, no model |
 
 Strict mode reports only the first error, as Mermaid stops at the first. Lenient mode reports every problem.
 
 ## Codes
 
-`MF1xxx` are syntax errors: Mermaid 12.2.0 rejects the source too. `MF2xxx` are where merfolk and Mermaid differ: syntax merfolk does not support yet, which Mermaid usually accepts (`MF2001` to `MF2004`), and syntax lenient mode keeps although Mermaid rejects it (`MF2005`). `MF3xxx` are host-configurable limits and host stops. `MF9xxx` are bugs in merfolk.
+`MF1xxx` are syntax errors: Mermaid 12.2.0 rejects the source too. `MF2xxx` are where merfolk and Mermaid differ: syntax merfolk does not support yet, which Mermaid usually accepts (`MF2001` to `MF2004`), and syntax lenient mode keeps although Mermaid rejects it (`MF2005`). `MF3xxx` are host-configurable limits and host stops. `MF4xxx` are theme and style values merfolk cannot use. `MF9xxx` are bugs in merfolk.
 
 | Code | Kotlin constant | Meaning | Range |
 |---|---|---|---|
@@ -52,6 +55,7 @@ Strict mode reports only the first error, as Mermaid stops at the first. Lenient
 | `MF3006` | `TOO_LARGE_TO_LAY_OUT` | The diagram parses within the limits but has more than 100,000 nodes, subgraphs and edges together, more than the layout takes (`PeleLayout.MAX_ITEMS`); only raised `Limits` allow that. Comes from `Merfolk.scene`, checked before anything is measured; nothing is drawn and nothing is cached. Message: `The diagram has <n> nodes, subgraphs and edges to lay out; the limit is <limit>`. (The milestone 1 layout counted nodes plus bend points instead; Pele needs no such cap, since it draws the longest edges straight past 20,000 bend points.) | the whole diagram: from the start of the earliest node, edge or cluster range to the end of the latest |
 | `MF3007` | `SUBGRAPHS_TOO_DEEP` | A cluster would be nested deeper than `Limits.maxSubgraphDepth` (default 64; a top-level cluster is at depth 1). Either a `subgraph` line opens a block deeper than that (parsing stops before it), or an `end` would put a cluster that deep by id (a subgraph can list another subgraph's id, which moves that subgraph inside it; the `end` is not applied and parsing stops). Message: `Subgraph '<id>' would be nested more than <limit> deep`. | the `subgraph` line |
 | `MF3008` | `TOO_MANY_SUBGRAPHS` | An `end` would close a cluster past `Limits.maxSubgraphs` (default 1,000) distinct clusters. A block with the id of an existing cluster adds to it and does not count. The `end` is not applied and parsing stops. Message: `More than <limit> subgraphs`. | the `subgraph` line |
+| `MF4001` | `INVALID_THEME_COLOR` | A theme colour override (a host colour given as text, or later a source `themeVariables` value) that merfolk cannot use; it is ignored and the default stays. Two cases, from `ThemeResolver.resolve`. (1) A value that is neither in khroma 2.1.0's syntax (khroma is Mermaid's colour library) nor one of the CSS names khroma lacks (`cyan`, `steelblue`, `tomato`), such as `notacolor`, `#12345` or `rgb(1, 2)`; one per override in input order. Message: `The value of theme colour <name> is not a colour; it is ignored`. (2) One of those CSS names where Mermaid computes with the value: the theme derivation reads it (`primaryColor: tomato`), or the flowchart's styles do (`edgeLabelBackground`). Mermaid throws there; where only CSS reads the value (`nodeBorder: tomato`) it is drawn and there is no diagnostic. After the first case, in the order Mermaid would hit them. Message: `Mermaid computes with theme colour <name>, and its colour library cannot read the value; it is ignored`. | where the override was written; `0..0` for host overrides |
 | `MF9001` | `INTERNAL_ERROR` | An exception inside merfolk. The entry point catches it, so it never reaches the host. | `0..0` |
 
 All ranges are UTF-16 offsets into the original source, with 1-based lines and columns (see the README).

@@ -1,0 +1,8 @@
+{
+  "host": {},
+  "scheme": "dark",
+  "source": {
+    "clusterBkg": "rgb(30 30 60)",
+    "clusterBorder": "hsla(0, 0%, 100%, 0.4)"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "description": "Every syntax khroma reads: hue units (uppercase DEG counts as degrees), percentages, slash alpha, short hex with alpha, mixed-case names, trimmed spaces.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk; theme.json tokens recorded from Mermaid 12.2.0 (redux-color / redux-dark-color), colours as CSS reads them",
+  "stages": [
+    "theme"
+  ]
+}

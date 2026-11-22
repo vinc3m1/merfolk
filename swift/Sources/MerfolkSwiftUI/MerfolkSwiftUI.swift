@@ -334,4 +334,14 @@ private struct MermaidRepresentable: UIViewRepresentable {
         return CGSize(width: width, height: fitted.height)
     }
 }
+extension MermaidColor {
+    /// A host theme colour from a SwiftUI `Color`, resolved for each scheme (see `MermaidStyle.colors`).
+    public init(_ color: Color) {
+        self.init(UIColor(color))
+    }
+
+    public init(light: Color, dark: Color) {
+        self.init(light: UIColor(light), dark: UIColor(dark))
+    }
+}
 #endif

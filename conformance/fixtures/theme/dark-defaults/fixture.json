@@ -1,0 +1,8 @@
+{
+  "description": "No overrides: every redux-dark-color variable as Mermaid derives it; the flowchart tokens are neo-lite's dark palette.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk; theme.json tokens recorded from Mermaid 12.2.0 (redux-color / redux-dark-color), colours as CSS reads them",
+  "stages": [
+    "theme"
+  ]
+}

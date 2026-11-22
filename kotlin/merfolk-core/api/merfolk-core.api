@@ -84,6 +84,7 @@ public final class com/makeramen/merfolk/core/DiagnosticCode$Companion {
 	public final fun getCANCELLED ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getINTERNAL_ERROR ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getINVALID_DIRECTION ()Lcom/makeramen/merfolk/core/DiagnosticCode;
+	public final fun getINVALID_THEME_COLOR ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getNOT_A_FLOWCHART ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getREJECTED_BY_MERMAID ()Lcom/makeramen/merfolk/core/DiagnosticCode;
 	public final fun getSOURCE_TOO_LONG ()Lcom/makeramen/merfolk/core/DiagnosticCode;
@@ -514,6 +515,14 @@ public final class com/makeramen/merfolk/core/PositionedNode {
 	public final fun getWidth ()D
 }
 
+public final class com/makeramen/merfolk/core/ResolvedColors {
+	public fun <init> (Ljava/util/List;Ljava/util/List;)V
+	public final fun color (Ljava/lang/String;)Lcom/makeramen/merfolk/core/Rgba;
+	public final fun getDiagnostics ()Ljava/util/List;
+	public final fun getEntries ()Ljava/util/List;
+	public final fun palette (Lcom/makeramen/merfolk/core/Palette;)Lcom/makeramen/merfolk/core/Palette;
+}
+
 public final class com/makeramen/merfolk/core/Rgba {
 	public fun <init> (IIII)V
 	public fun equals (Ljava/lang/Object;)Z
@@ -758,6 +767,21 @@ public final class com/makeramen/merfolk/core/ThemeMetrics {
 	public final fun getSelfLoopSize ()D
 	public final fun getStadiumPaddingX ()D
 	public final fun getStadiumPaddingY ()D
+}
+
+public final class com/makeramen/merfolk/core/ThemeOverride {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/makeramen/merfolk/core/SourceRange;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/makeramen/merfolk/core/SourceRange;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getName ()Ljava/lang/String;
+	public final fun getRange ()Lcom/makeramen/merfolk/core/SourceRange;
+	public final fun getValue ()Ljava/lang/String;
+}
+
+public final class com/makeramen/merfolk/core/ThemeResolver {
+	public static final field INSTANCE Lcom/makeramen/merfolk/core/ThemeResolver;
+	public final fun getNON_COLOR_NAMES ()Ljava/util/List;
+	public final fun resolve (ZLjava/util/List;Ljava/util/List;)Lcom/makeramen/merfolk/core/ResolvedColors;
+	public static synthetic fun resolve$default (Lcom/makeramen/merfolk/core/ThemeResolver;ZLjava/util/List;Ljava/util/List;ILjava/lang/Object;)Lcom/makeramen/merfolk/core/ResolvedColors;
 }
 
 public final class com/makeramen/merfolk/core/Tokens {

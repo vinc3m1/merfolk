@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
@@ -62,6 +63,7 @@ import androidx.core.graphics.withTranslation
 import com.makeramen.merfolk.android.DiagramFit
 import com.makeramen.merfolk.android.DiagramViewport
 import com.makeramen.merfolk.android.MermaidBounds
+import com.makeramen.merfolk.android.MermaidColor
 import com.makeramen.merfolk.android.MermaidColorScheme
 import com.makeramen.merfolk.android.MermaidDiagram
 import com.makeramen.merfolk.android.MermaidElement
@@ -248,6 +250,9 @@ private fun rememberMeasurer(style: MermaidStyle): StaticLayoutTextMeasurer {
         StaticLayoutTextMeasurer.create(context, style.font)
     }
 }
+
+/** A host theme colour from Compose colours, one per scheme (see [MermaidStyle.colors]). */
+public fun MermaidColor(light: Color, dark: Color = light): MermaidColor = MermaidColor(light.toArgb(), dark.toArgb())
 
 @Composable
 private fun isDark(style: MermaidStyle): Boolean = when (style.colorScheme) {
@@ -451,10 +456,10 @@ private fun MermaidDiagramContent(
                 val fit = sync().fit()
                 drawIntoCanvas { canvas ->
                     val native = canvas.nativeCanvas
-                    if (style.drawBackground) renderer.drawBackground(native, diagram, dark, size.width, size.height)
+                    if (style.drawBackground) renderer.drawBackground(native, style, dark, size.width, size.height)
                     native.withTranslation(fit.offsetX, fit.offsetY) {
                         scale(fit.scale, fit.scale)
-                        renderer.draw(this, diagram, dark)
+                        renderer.draw(this, diagram, style, dark)
                     }
                 }
             },

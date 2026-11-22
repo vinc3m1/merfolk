@@ -13,10 +13,12 @@ The shared, language-neutral test cases that are the contract between the Kotlin
 - **Revised**: 2026-11-16T05:55-08:00 (parser choice 14: `.` in dotted and `=` in thick edge labels; Kotlin first, then Swift)
 - **Revised**: 2026-11-21T19:04-08:00 (subgraphs: clusters in `model.json`, the `flowchart-subgraph` family, subgraph choices for the parser, the streaming session and the scene; Kotlin first, Swift pending)
 - **Revised**: 2026-11-21T19:05-08:00 (the Mermaid oracle: `mermaid-flowchart` family, `mermaidDb` stage, `pendingReason`; both languages)
+- **Revised**: 2026-11-21T19:09-08:00 (theme colours: the `theme` stage, khroma and the redux theme derivation ported; Kotlin first, then Swift)
 - **Revised**: 2026-11-21T19:26-08:00 (subgraphs ported to Swift: parser and streaming session)
 - **Revised**: 2026-11-21T19:30-08:00 (Mermaid oracle: `pendingReason` per language and checked on every run; subgraphs compared with clusters)
 - **Revised**: 2026-11-21T19:43-08:00 (the Pele layout and cluster drawing: new `layout.json` and `scene.json` shapes, layout and scene stages on the subgraph fixtures, every layout, scene and estimate expectation regenerated; Kotlin first, Swift pending)
 - **Revised**: 2026-11-21T20:05-08:00 (the Pele layout and cluster drawing ported to Swift; nothing in the corpus is pending)
+- **Revised**: 2026-11-21T20:05-08:00 (theme colours: tokens converted as CSS reads them, CSS names khroma lacks; theme fixtures re-recorded; Kotlin first, then Swift)
 - **Revised**: 2026-11-21T20:25-08:00 (Mermaid oracle merged with both languages' subgraphs: Swift compares clusters too, and both agree with Mermaid on the same 536 `mermaid-flowchart` fixtures)
 
 ## Running
@@ -38,7 +40,7 @@ conformance/
 └── fixtures/
     └── <family>/<name>/
         ├── fixture.json          # metadata: stages checked, provenance, licence, pendingIn
-        ├── <inputs>              # source.mmd for diagram fixtures (plus steps.json for streams); request.json for test-measurer fixtures
+        ├── <inputs>              # source.mmd for diagram fixtures (plus steps.json for streams); request.json for test-measurer fixtures; overrides.json for theme fixtures
         └── <stage>.json          # one expected file per checked stage
 ```
 
@@ -87,6 +89,7 @@ Later fixtures add keys for the viewport and the planner policy (section 6.1 of 
 | `stream.json` | `source.mmd`, `steps.json` | `StreamingSession.update(source, isFinal)` for each step: render or not, the cut, ids, held-back diagnostics | both languages |
 | `estimate.json` | `source.mmd` | `Merfolk.estimatedSize(source, width)` at two widths | both languages |
 | `mermaidDb` (no `mermaidDb.json`) | `source.mmd`, `mermaid-db.json` | the strict model against Mermaid's recorded database (see [the Mermaid oracle](#the-mermaid-oracle)); never regenerated | both languages |
+| `theme.json` | `overrides.json` | `ThemeResolver.resolve(dark, host, source)`: every resolved colour token, and the diagnostics | both languages |
 
 A fixture may stop at any stage. A runner that meets a stage it does not support fails that fixture, so a language that is behind marks it with `pendingIn`.
 
@@ -165,6 +168,12 @@ Each step may add `"isFinal": true` (the default is false). No other keys are al
 #### `estimate.json`
 
 `[{"width": null, "estimated": {"width", "height"}}, {"width": 320, "estimated": {...}}]`: `Merfolk(limits).estimatedSize(source, width)` with no width limit (`null`, +∞) and at 320 points. Decimals follow the geometry tolerance.
+
+#### `overrides.json` and `theme.json`
+
+`overrides.json` is `{"scheme": "light" | "dark", "host": {name: colour}, "source": {name: colour}}` (`host` and `source` optional). The runner passes each object's members to `ThemeResolver.resolve` as `ThemeOverride`s, names in UTF-16 order, host first. `theme.json` is `{"tokens": {name: "#rrggbbaa"}, "diagnostics": [...]}`: every token of the resolved table, and the diagnostics in the form of `diagnostics.json`. Exact.
+
+The expected `tokens` were recorded from Mermaid 12.2.0's own theme code, not written by the regenerators (which must leave them unchanged): `mermaid.initialize({theme: "redux-color" or "redux-dark-color", themeVariables})` and `mermaidAPI.getConfig().themeVariables` under jsdom, with host and source merged (source wins), invalid colours and the names in `ThemeResolver.NON_COLOR_NAMES` left out, `name[i]` passed as the theme's array with that slot replaced and `a.b` as a nested object; then every string value khroma can parse, converted as khroma's `toHex` does (see below), plus merfolk's `shadowColor` when not overridden. The recording script is not in the repo yet (a `tools/oracle/` script will automate it, section 9.1 of the 2026-11-01 architecture doc). On 2026-11-21 the Kotlin resolver also matched Mermaid on 3,000 random override sets (two seeds, every colour syntax, both schemes, host and source), run once and not kept.
 
 ## The Mermaid verdict
 
@@ -269,7 +278,7 @@ The sources in `fixtures/mermaid-flowchart/` are taken from [mermaid-js/mermaid]
 |---|---|
 | `diagnostics`, `model`, ids, element order | exact |
 | `measure`, `layout`, `scene` geometry | every decimal within **0.002** (two steps of the three-decimal rounding); everything else exact |
-| `hits`, `stream`, `sceneDiagnostics` | exact |
+| `hits`, `stream`, `sceneDiagnostics`, `theme` | exact |
 
 How the runners apply this:
 
@@ -386,7 +395,7 @@ Flowcharts are laid out with the Pele port (`layout/pele/`, Pele 3a2f075; see `d
 5. **Route ends** are moved from a node's layout box onto its outline straight in from the side they touch (Pele's `insetRoute`, with merfolk's outlines in `Outline.inset`: the rounded corners, the diamond's edges, the circle), so a route keeps its direction into the node. A route end on no side, which only an edge between a cluster and something inside it has (Pele draws those centre to centre), is clipped along the ray from the centre (`Outline.clip`); its label goes halfway along what shows, where Pele puts it halfway between the centres. A route end on a cluster's side stays where the route meets the box.
 6. **Cluster titles** sit 8 below the cluster's top, at its left (14 in from the edge), unless an edge comes in through the top there: then in the middle or at the right, whichever first keeps 6 clear of every such edge (Pele's `clusterTitleX`). If none does, the title is drawn over the edges on a patch of its cluster's fill, 2 wider than the text on each side (Pele draws a halo around the letters instead).
 7. **Layout bounds**: Pele's size plus `diagramPadding` (8) on every side, rounded up to whole points (Pele's `Math.ceil`). The shadow (4) fits inside the padding. Above 100,000 nodes, clusters and edges together the layout fails with `MF3006` from `Merfolk.scene`, checked before measuring; only raised parser limits allow that many. Pele has no other size cap: past 20,000 bend points in one layout it draws the longest edges straight instead.
-8. **Theme.** neo-lite's colours are Mermaid 12.2.0's resolved `themeVariables` for `redux-color` and `redux-dark-color` with no overrides, recorded 2026-11-16 with `mermaid.initialize({theme})` and `mermaidAPI.getConfig().themeVariables` under jsdom, colours converted with khroma's `toHex`. The flowchart uses `mainBkg` (node fill), `nodeBorder`, `nodeTextColor` (node and edge label text, from Mermaid's `.label text, span` rule), `lineColor` (edges and arrowheads), `edgeLabelBackground`, `titleColor` (cluster titles, Mermaid's `.cluster-label` rule) and the cluster palette; `background` is in the palette for views but not drawn. `shadowColor` is merfolk's: black at 6% (Mermaid's) in light, black at 24% in dark. Porting khroma and the theme derivation, and honouring source `themeVariables`, is a later step.
+8. **Theme.** neo-lite's colours are Mermaid 12.2.0's resolved `themeVariables` for `redux-color` and `redux-dark-color` with no overrides, recorded 2026-11-16 with `mermaid.initialize({theme})` and `mermaidAPI.getConfig().themeVariables` under jsdom, colours converted with khroma's `toHex` (for these values the same as the CSS reading the resolver now uses). The flowchart uses `mainBkg` (node fill), `nodeBorder`, `nodeTextColor` (node and edge label text, from Mermaid's `.label text, span` rule), `lineColor` (edges and arrowheads), `edgeLabelBackground`, `titleColor` (cluster titles, Mermaid's `.cluster-label` rule) and the cluster palette (choice 9); `background` is in the palette for views but not drawn. `shadowColor` is merfolk's: black at 6% (Mermaid's) in light, black at 24% in dark. These constant tables stay as a regression check: the theme resolver with no overrides must give them exactly (see "Theme colours" below).
 
 | Token | Light | Dark | Mermaid's value (light / dark) |
 |---|---|---|---|
@@ -407,6 +416,25 @@ Flowcharts are laid out with the Pele port (`layout/pele/`, Pele 3a2f075; see `d
 12. **Element table.** Nodes, then edges, then clusters, in model order. A node's or cluster's `parent` is the element id of the cluster it is directly in. Reading order (`accessibilityOrder`): each cluster is read before what it holds; what is directly in the diagram or a cluster is read in rows along its flow (items whose extents along the flow overlap share a row, which for nodes is a rank), rows first to last in the flow's direction, and within a row left to right (top to bottom when the flow runs across), ties in model order with nodes before clusters; then all edges in model order. Mermaid's SVG gives no reading order of its own (clusters, then edges, then nodes, in DOM order), so this follows the drawing instead. Accessibility labels: a node's label with line breaks as spaces; a cluster's title the same way; an edge's `"<from> to <to>"` (a node's label or a cluster's title), plus `": <label>"` when it has one (English; hosts can build their own from the ids). No click actions yet (the parser does not support `click`).
 13. **Hit testing** (`HitTest.hitTest`, also `Scene.hitTest`): a point and a tolerance in diagram points. Nodes first, then edge label boxes, then edge lines (within half the stroke width of the curve, flattened into 8 straight pieces per curve and reaching the arrow tip), then clusters, each of the first three taking the nearest within tolerance (inside is nearer than on the outline), ties to the earlier element. Among clusters, one the point is inside beats one it is only near; of those inside the smallest wins (the innermost, since clusters only overlap by nesting), of those near the nearest. Distances are exact for boxes, rounded boxes, circles and polygons; an ellipse that is not a circle uses a scaled estimate (none exist in v1).
 14. **Swift specifics.** Label requests, node ids and cluster ids are compared by UTF-16 code units (and request sizes by bit pattern), as Kotlin's `equals` does, never by Swift's `String ==`. Ranges that may be empty use `stride` (Swift's `a..<b` traps when `a > b`). A Swift `TextMeasurer` cannot throw, so only a wrong count or a bad size triggers the measurer fallback there.
+
+## Theme colours
+
+The resolver is `ThemeResolver.kt` (internal tier); the khroma port is `ThemeColor.kt`; the two theme classes are `ThemeDerivation.kt`. The Swift files of the same names follow them line by line. They are under `tools/check-float-ops.sh` (`Theme*`).
+
+### Choices made where the docs were open
+
+1. **What is ported.** From khroma 2.1.0 (MIT): its parser (hex, `rgb()`, `hsl()`, keywords), `adjust`, `change`, `lighten`, `darken`, `transparentize`, `rgba`, `mix`, `invert` and `isDark` (its `toHex` is replaced by the CSS reading of choice 4); from Mermaid 12.2.0: `mkBorder` and every colour line of `theme-redux-color.js` and `theme-redux-dark-color.js`, in their order, bugs included. Not ported: `contrast` and `luminance` as numbers (nothing in the redux themes uses them), and the other Mermaid themes.
+2. **Strings.** Each khroma method returns a string the next one parses again. The port keeps the parse of that string instead: HSL channels rounded to 10 decimals (`round(x * 1e10) / 1e10` with JavaScript's rounding, halves toward +∞), RGB channels the same, hex as whole channels, alpha as printed. JavaScript prints numbers so that they parse back exactly, so this is the same value.
+3. **Rounding.** JavaScript's `Math.round(x)` is `floor(x)`, plus 1 when `x - floor(x) ≥ 0.5` (exact for every double), and -0 is taken as 0 (it prints as `0`).
+4. **Two readings of a colour.** Mermaid computes with khroma, which re-parses every string it gets, but it hands each variable's final string to the browser's CSS. So inside the derivation a colour is khroma's reading, and a token's `#rrggbbaa` is how CSS Color 4 reads the token's string: `hsl()` by the spec's sample `hslToRgb`, which takes the hue into 0–360 first (khroma's `hsl2rgb` goes wrong below −240°: `hsl(-250, 50%, 50%)` is `#55bf2b` in khroma and `#55bf40` in CSS); hue units in any case (`100GRAD` is 90°, where khroma reads 100°); `rgb()` percentages as `p × 255 / 100` (khroma's `p × 2.55` makes 50% 127.49999999999999); each channel then rounded as above and clamped to 0–255, alpha as `round(a × 255)`. Browsers round in their own ways: jsdom's CSS engine rounds to 8 decimals first and Skia works in single precision, so they can differ from merfolk by one step on a value within about 10⁻⁸ of a half (the fixture recorder compares every token with jsdom's engine: 16 distinct values differ by one step, none by more).
+5. **CSS names khroma lacks.** khroma's keyword table has 147 of CSS's 148 names: no `cyan` (it lists `cyanaqua`), `steelblue` or `tomato`. merfolk accepts these three as overrides. Where Mermaid computes with the value, khroma throws: in the derivation (any khroma method on it; which variables those are depends on what else is overridden, so merfolk tracks it as the derivation runs) or in the flowchart's styles (`edgeLabelBackground`, faded with `khroma.channel`, the one such variable in `flowchart/styles.ts`). There merfolk drops the override with `MF4001` and derives again, as many times as needed, so the warnings come in the order Mermaid would throw. Elsewhere (`nodeBorder`, `clusterBkg`, `clusterBorder`, `nodeTextColor`, …) Mermaid only passes the string to CSS, and merfolk draws it. Other CSS syntax khroma does not read (`hwb()`, `lab()`, `rgb(1e-3, 0, 0)`, space-separated numbers without `%` in `hsl()`) is not supported and gives `MF4001`.
+6. **`isDark`.** khroma's luminance needs `x^2.4` (`Math.pow`), which the float-ops rule bans. merfolk computes `x² × (x²)^(1/5)`, the fifth root by 48 Newton steps from 1, with `+ - * /` only. Only the threshold matters (luminance rounded to 10 decimals ≥ 0.5). Checked against V8 on 2026-11-21: the same answer for all 16,777,216 8-bit colours (none is closer than 4.3 × 10⁻⁸ to the threshold; the two ways differ by under 5 × 10⁻¹⁶) and for 3,000,000 random fractional ones.
+7. **Parsing.** khroma's regular expressions are written out by hand, matching JavaScript exactly: `\s` is JavaScript's white space, `$` is the end of the text, units and `rgb`/`hsl` are case-insensitive, but the hue unit switch is not (`100GRAD` is 100 degrees), and `toLowerCase` turns the Kelvin sign into `k`. Numbers are parsed with the platform's correctly rounded decimal parser. Where merfolk differs: it trims white space first (browsers do; khroma would throw), and a hue khroma turns into NaN (such as `1e400`) is not a colour.
+8. **Invalid colours.** An override that is not a colour in khroma's syntax, nor one of the CSS names in choice 5, is ignored with an `MF4001` warning, so the default stays. Names in `ThemeResolver.NON_COLOR_NAMES` (`fontSize`, `fontFamily`, `darkMode` and the other non-colour variables of the redux themes) are skipped without a diagnostic: they are the source hook's to handle. Neither theme sets `darkMode`, and merfolk ignores it, so both derive as Mermaid's light branch (dark-mode `git` colours are darkened, as in Mermaid).
+9. **Names.** Arrays are `name[i]` (`borderColorArray[3]`), the `xyChart` object `xyChart.key`. An override of a name the theme does not know is in the table, as Mermaid copies every override. `quadrantPointFill` has no colour unless overridden: Mermaid's operator precedence gives it `hsl(…, NaN%)`. `xyChart.plotColorPalette` is a list, not a colour.
+10. **Precedence** (theming doc, section 4): host overrides, then source overrides (source wins), are copied into the theme's seeds; the theme derives the rest; the overrides are applied again. `shadowColor` is merfolk's, black at 6% in light and 24% in dark, unless overridden.
+11. **The source hook.** The parser does not read `themeVariables` yet. When it does, it passes them as `ThemeOverride`s with their source ranges as `source`; a host with `sourceTheme = .ignore` passes none.
+12. **Views** resolve the host's colours per scheme when the style changes and draw with them; a scene keeps neo-lite's palettes, so a colour change is a repaint, never a new layout.
 
 ## Streaming session and size estimate
 

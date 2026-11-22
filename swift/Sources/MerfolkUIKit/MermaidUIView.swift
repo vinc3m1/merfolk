@@ -16,8 +16,8 @@ import UIKit
 /// The view's intrinsic size is the diagram's own size at the scale it rests at (``fit``): scaled
 /// down to fit the width it is given, never up, and with `.readable` (the default) never below
 /// ``minimumTextSize``; `sizeThatFits(_:)` answers the same for a proposed width. A colour-scheme
-/// change (style or trait collection) is a repaint only: the scene holds both palettes. A Dynamic
-/// Type change measures and lays out again.
+/// change (style or trait collection) or a host-colour change is a repaint only: colours are looked
+/// up when drawing. A Dynamic Type change measures and lays out again.
 ///
 /// Pan and zoom: the diagram sits in a scroll view inside this view. A diagram wider than the view
 /// at its rest scale pans sideways, with deceleration, and opens centred on its first node;
@@ -29,7 +29,8 @@ import UIKit
 /// shared with the Android views: `docs/design/2026-11-21-pan-and-zoom.md`.
 @MainActor
 public final class MermaidUIView: UIView {
-    /// The look. Changing `font` or `fontSize` re-renders; anything else repaints.
+    /// The look. Changing `font` or `fontSize` re-renders; anything else, `colors` included,
+    /// repaints with the diagram already laid out.
     public var style = MermaidStyle() {
         didSet {
             guard style != oldValue else { return }
@@ -381,8 +382,8 @@ public final class MermaidUIView: UIView {
     public override func draw(_ rect: CGRect) {
         guard let context = UIGraphicsGetCurrentContext() else { return }
         let dark = isDark
-        if let d = diagram {
-            if style.drawBackground { renderer.drawBackground(d, in: context, dark: dark, rect: bounds) }
+        if diagram != nil {
+            if style.drawBackground { renderer.drawBackground(style, in: context, dark: dark, rect: bounds) }
         } else if case .failed = state, showsErrorMessage {
             drawError(context, dark: dark)
         }
@@ -390,7 +391,7 @@ public final class MermaidUIView: UIView {
 
     /// Draws `diagram` in diagram points into `context`, for the inner scroll view's views.
     func drawDiagram(_ diagram: MermaidDiagram, in context: CGContext) {
-        renderer.draw(diagram, in: context, dark: isDark)
+        renderer.draw(diagram, in: context, style: style, dark: isDark)
     }
 
     /// Paints everything again: a colour change.
@@ -418,7 +419,7 @@ public final class MermaidUIView: UIView {
 
     /// The default error UI: the first error and the source line it points at.
     private func drawError(_ context: CGContext, dark: Bool) {
-        let palette = dark ? Theme.neoLite.dark : Theme.neoLite.light
+        let palette = renderer.palette(style, dark: dark)
         if style.drawBackground, let background = palette.color(Tokens.background) {
             context.setFillColor(SceneRenderer.cgColor(background))
             context.fill(bounds)

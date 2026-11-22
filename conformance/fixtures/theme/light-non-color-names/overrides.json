@@ -1,0 +1,11 @@
+{
+  "host": {},
+  "scheme": "light",
+  "source": {
+    "darkMode": "true",
+    "fontFamily": "Inter",
+    "fontSize": "16px",
+    "myColor": "#abcdef",
+    "tagBorder": "#ff00ff"
+  }
+}

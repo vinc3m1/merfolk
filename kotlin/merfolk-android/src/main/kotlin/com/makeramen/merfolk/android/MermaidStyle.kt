@@ -2,8 +2,13 @@ package com.makeramen.merfolk.android
 
 import android.content.res.Configuration
 import android.graphics.Typeface
+import com.makeramen.merfolk.core.MerfolkInternal
+import com.makeramen.merfolk.core.Palette
+import com.makeramen.merfolk.core.Rgba
 import com.makeramen.merfolk.core.Theme
 import com.makeramen.merfolk.core.ThemeMetrics
+import com.makeramen.merfolk.core.ThemeOverride
+import com.makeramen.merfolk.core.ThemeResolver
 
 /** Which palette a view draws with. */
 public enum class MermaidColorScheme {
@@ -36,19 +41,112 @@ public sealed class MermaidFont {
 }
 
 /**
+ * A theme colour token: any Mermaid `themeVariables` colour name, or merfolk's `shadowColor`.
+ * Palette slots are `borderColorArray[i]` ([borderColor]) and `bkgColorArray[i]` ([clusterFill]).
+ * The constants are the ones people set most.
+ */
+@JvmInline
+public value class MermaidToken(public val name: String) {
+    public companion object {
+        /** Behind the diagram (drawn when [MermaidStyle.drawBackground]); seeds `lineColor`. */
+        public val Background: MermaidToken = MermaidToken("background")
+
+        /** Mermaid's main seed: secondary and tertiary colours and borders derive from it. */
+        public val PrimaryColor: MermaidToken = MermaidToken("primaryColor")
+        public val PrimaryTextColor: MermaidToken = MermaidToken("primaryTextColor")
+        public val PrimaryBorderColor: MermaidToken = MermaidToken("primaryBorderColor")
+        public val SecondaryColor: MermaidToken = MermaidToken("secondaryColor")
+        public val TertiaryColor: MermaidToken = MermaidToken("tertiaryColor")
+
+        /** Edges and arrowheads. */
+        public val LineColor: MermaidToken = MermaidToken("lineColor")
+
+        /** Node fill. */
+        public val MainBkg: MermaidToken = MermaidToken("mainBkg")
+
+        /** Node outline. */
+        public val NodeBorder: MermaidToken = MermaidToken("nodeBorder")
+
+        /** Node and edge label text. */
+        public val NodeTextColor: MermaidToken = MermaidToken("nodeTextColor")
+
+        /**
+         * Subgraph fill in the dark scheme, which has no fill palette. In light, subgraphs are filled
+         * from the palette slots ([clusterFill]), which outrank it in Mermaid too.
+         */
+        public val ClusterBkg: MermaidToken = MermaidToken("clusterBkg")
+
+        /** Mermaid's plain subgraph outline. Not drawn: the palette slots ([borderColor]) outrank it, as in Mermaid. */
+        public val ClusterBorder: MermaidToken = MermaidToken("clusterBorder")
+
+        /** Subgraph titles. */
+        public val TitleColor: MermaidToken = MermaidToken("titleColor")
+
+        /** The box behind an edge label. */
+        public val EdgeLabelBackground: MermaidToken = MermaidToken("edgeLabelBackground")
+
+        /** merfolk's hard shadow under nodes; transparent turns it off. */
+        public val ShadowColor: MermaidToken = MermaidToken("shadowColor")
+
+        /** Palette slot [slot] (0–11): the border colours of clusters and other containers. */
+        public fun borderColor(slot: Int): MermaidToken = MermaidToken("borderColorArray[$slot]")
+
+        /**
+         * Palette slot [slot] (0–11): the fill of the subgraphs in that slot, in light. Subgraph k
+         * (in declaration order, outer before inner) takes slot k mod 12.
+         */
+        public fun clusterFill(slot: Int): MermaidToken = MermaidToken("bkgColorArray[$slot]")
+    }
+}
+
+/** A colour for each scheme, as ARGB ints (`android.graphics.Color`). */
+public data class MermaidColor(val light: Int, val dark: Int) {
+    /** The same colour in light and dark. */
+    public constructor(argb: Int) : this(argb, argb)
+}
+
+/**
  * How a Mermaid view looks (theming doc, section 8; v1 subset).
  *
- * Only [font] and [fontSize] change the layout. [colorScheme] and [drawBackground] are a repaint.
+ * Only [font] and [fontSize] change the layout. [colorScheme], [colors] and [drawBackground] are a
+ * repaint.
  *
  * @property fontSize base label size in design points (scaled by the user's text-size setting).
  * @property drawBackground fill the view with the theme's `background` token behind the diagram.
+ * @property colors the host's theme colours (precedence level 2, under the source's
+ *   `themeVariables` once merfolk reads them). They seed Mermaid's derivation as `themeVariables`
+ *   do, so [MermaidToken.PrimaryColor] changes the colours derived from it, and any token can be
+ *   set directly.
  */
 public data class MermaidStyle(
     val colorScheme: MermaidColorScheme = MermaidColorScheme.Automatic,
     val font: MermaidFont = MermaidFont.System,
     val fontSize: Double = 14.0,
     val drawBackground: Boolean = true,
+    val colors: Map<MermaidToken, MermaidColor> = emptyMap(),
 ) {
+    /** The light and dark palettes for [colors], resolved once per style. */
+    private val palettes: Array<Palette> by lazy {
+        val base = Theme.NEO_LITE
+        if (colors.isEmpty()) {
+            arrayOf(base.light, base.dark)
+        } else {
+            arrayOf(resolve(false).palette(base.light), resolve(true).palette(base.dark))
+        }
+    }
+
+    private fun resolve(dark: Boolean) = ThemeResolver.resolve(
+        dark,
+        colors.entries.sortedBy { it.key.name }.map { (token, color) ->
+            val argb = if (dark) color.dark else color.light
+            ThemeOverride(token.name, Rgba((argb ushr 16) and 0xff, (argb ushr 8) and 0xff, argb and 0xff, (argb ushr 24) and 0xff).hex())
+        },
+    )
+
+    /** The colours to draw with: neo-lite's, with [colors] resolved for the light or [dark] scheme. */
+    @MerfolkInternal
+    public fun palette(dark: Boolean): Palette = palettes[if (dark) 1 else 0]
+
     /** True when this style draws with the dark palette under [configuration]. */
     public fun isDark(configuration: Configuration): Boolean = when (colorScheme) {
         MermaidColorScheme.Light -> false

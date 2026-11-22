@@ -163,6 +163,41 @@ struct MermaidUIViewTests {
         window.isHidden = true
     }
 
+    @Test func aHostColourChangeIsARepaintWithZeroRelayouts() async throws {
+        let view = MermaidUIView()
+        view.style = .light
+        view.setSource(TestSupport.samples[0].source + "\n%% host colours")
+        let window = host(view)
+        #expect(await waitUntil { isReady(view) })
+        window.layoutIfNeeded()
+        view.layer.displayIfNeeded()
+        let a = try #require(view.diagram?.elements.first { $0.id == "node:A" })
+        // Inside node A, away from its label: the node fill.
+        func fillPixel() throws -> (Int, Int, Int) {
+            let fit = try #require(view.diagramFit())
+            let frame = fit.toView(a.frame)
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            let image = UIGraphicsImageRenderer(size: view.bounds.size, format: format).image { ctx in
+                view.layer.render(in: ctx.cgContext)
+            }
+            let pixels = try #require(Pixels(image))
+            return pixels.at(Int(frame.minX + 4 * fit.scale), Int(frame.minY + 4 * fit.scale))
+        }
+        #expect(near((255, 255, 255), try fillPixel()))
+        let builds = MermaidDebug.sceneBuilds
+        let renders = view.renderCount
+        let draws = view.drawCount
+        view.style = MermaidStyle(colorScheme: .light, colors: [.mainBkg: MermaidColor(argb: 0xffd0_2020)])
+        view.layer.displayIfNeeded()
+        #expect(view.drawCount > draws, "repainted")
+        let filled = try fillPixel()
+        #expect(near((0xd0, 0x20, 0x20), filled), "host colour: \(filled)")
+        #expect(MermaidDebug.sceneBuilds == builds, "no re-layout")
+        #expect(view.renderCount == renders, "no new render")
+        window.isHidden = true
+    }
+
     @Test func aBiggerTextSizeRendersAgain() async throws {
         let view = MermaidUIView()
         view.setSource(TestSupport.samples[3].source)

@@ -1,0 +1,8 @@
+{
+  "host": {},
+  "scheme": "light",
+  "source": {
+    "nodeBorder": "hsl(3.14RAD, 60%, 40%)",
+    "primaryColor": "hsl(100GRAD, 50%, 50%)"
+  }
+}

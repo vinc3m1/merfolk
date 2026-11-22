@@ -131,7 +131,19 @@ MermaidView(source).mermaidStyle(MermaidStyle(colorScheme: .dark, fontSize: 16))
 view.style = MermaidStyle(font: .named("Avenir Next"))
 ```
 
-`colorScheme` is automatic (follows the system), light or dark; switching it only repaints. `font` (system or a named font) and `fontSize` (scaled by the user's text size) change the layout. `drawBackground` fills the view with the theme's background colour. Mermaid's `themeVariables`, `classDef` and `style` are not supported yet.
+`colorScheme` is automatic (follows the system), light or dark; switching it only repaints. `font` (system or a named font) and `fontSize` (scaled by the user's text size) change the layout. `drawBackground` fills the view with the theme's background colour.
+
+Host colours go in `colors`, keyed by Mermaid's `themeVariables` names, with a colour for light and one for dark. They seed Mermaid's own theme derivation (a port of Mermaid 12.2.0 and its colour library, khroma), so setting `primaryColor` changes the colours derived from it as it would in Mermaid; changing them only repaints. A value that is not a colour is dropped with an `MF4001` warning and the default stays.
+
+```kotlin
+MermaidStyle(colors = mapOf(MermaidToken.PrimaryColor to MermaidColor(light = 0xFFE3F2FD.toInt(), dark = 0xFF0D47A1.toInt())))
+```
+
+```swift
+MermaidStyle(colors: [.primaryColor: MermaidColor(light: .systemBlue, dark: .systemIndigo)])
+```
+
+Subgraphs take their outline and fill from Mermaid's 12-colour palette (`MermaidToken.borderColor(slot)` and `clusterFill(slot)`; in dark, `clusterBkg`). Mermaid's `themeVariables` in the source, `classDef` and `style` are not supported yet.
 
 ## Supported syntax
 

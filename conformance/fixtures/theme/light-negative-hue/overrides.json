@@ -1,0 +1,8 @@
+{
+  "host": {},
+  "scheme": "light",
+  "source": {
+    "mainBkg": "hsl(-250, 50%, 50%)",
+    "primaryColor": "hsl(-300, 80%, 50%)"
+  }
+}

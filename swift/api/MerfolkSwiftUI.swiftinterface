@@ -32,4 +32,8 @@ extension SwiftUICore::View {
   @_Concurrency::MainActor @preconcurrency public func onMermaidViewportChange(_ action: @escaping @_Concurrency::MainActor @Sendable (MerfolkUIKit::MermaidViewport) -> Swift::Void) -> some SwiftUICore::View
   
 }
+extension MerfolkUIKit::MermaidColor {
+  public init(_ color: SwiftUICore::Color)
+  public init(light: SwiftUICore::Color, dark: SwiftUICore::Color)
+}
 extension MerfolkSwiftUI::MermaidView : Swift::Sendable {}

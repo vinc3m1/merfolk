@@ -35,7 +35,6 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import androidx.core.widget.EdgeEffectCompat
 import androidx.customview.widget.ExploreByTouchHelper
-import com.makeramen.merfolk.core.Theme
 import com.makeramen.merfolk.core.Tokens
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -62,7 +61,7 @@ import kotlin.math.sqrt
  * wider diagram pans sideways and the view grows taller. Pinch, double tap, drag and fling zoom and
  * pan as a view transform, never a re-layout; vertical drags go to a scrolling parent unless the
  * diagram is zoomed in and can move that way. The rules are in `kotlin/merfolk-android/README.md`.
- * A colour-scheme change is a repaint only: the scene holds both palettes.
+ * A colour-scheme or host-colour change is a repaint only: colours are looked up when drawing.
  */
 public class MermaidView @JvmOverloads constructor(
     context: Context,
@@ -70,7 +69,10 @@ public class MermaidView @JvmOverloads constructor(
     defStyleAttr: Int = 0,
 ) : View(context, attrs, defStyleAttr) {
 
-    /** The look. Changing [MermaidStyle.font] or [MermaidStyle.fontSize] re-renders; anything else repaints. */
+    /**
+     * The look. Changing [MermaidStyle.font] or [MermaidStyle.fontSize] re-renders; anything else,
+     * [MermaidStyle.colors] included, repaints with the diagram already laid out.
+     */
     public var style: MermaidStyle = MermaidStyle()
         set(value) {
             val old = field
@@ -365,12 +367,12 @@ public class MermaidView @JvmOverloads constructor(
         val d = diagram
         val dark = isDark()
         if (d != null) {
-            if (style.drawBackground) renderer.drawBackground(canvas, d, dark, width.toFloat(), height.toFloat())
+            if (style.drawBackground) renderer.drawBackground(canvas, style, dark, width.toFloat(), height.toFloat())
             val fit = diagramFit() ?: return
             canvas.withClip(paddingLeft, paddingTop, width - paddingRight, height - paddingBottom) {
                 withTranslation(paddingLeft + fit.offsetX, paddingTop + fit.offsetY) {
                     scale(fit.scale, fit.scale)
-                    renderer.draw(this, d, dark)
+                    renderer.draw(this, d, style, dark)
                 }
             }
         } else {
@@ -419,7 +421,7 @@ public class MermaidView @JvmOverloads constructor(
 
     /** The default error UI: the first error and the source line it points at. */
     private fun drawError(canvas: Canvas, failed: MermaidState.Failed, dark: Boolean) {
-        val palette = if (dark) Theme.NEO_LITE.dark else Theme.NEO_LITE.light
+        val palette = style.palette(dark)
         if (style.drawBackground) {
             palette.color(Tokens.BACKGROUND)?.let {
                 val paint = Paint()

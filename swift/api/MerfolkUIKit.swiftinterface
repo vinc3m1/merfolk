@@ -251,12 +251,49 @@ public enum MermaidFont : Swift::Hashable, Swift::Sendable {
     get
   }
 }
+public struct MermaidToken : Swift::Hashable, Swift::Sendable, Swift::RawRepresentable {
+  public let rawValue: Swift::String
+  public init(rawValue: Swift::String)
+  public init(_ name: Swift::String)
+  public static let background: MerfolkUIKit::MermaidToken
+  public static let primaryColor: MerfolkUIKit::MermaidToken
+  public static let primaryTextColor: MerfolkUIKit::MermaidToken
+  public static let primaryBorderColor: MerfolkUIKit::MermaidToken
+  public static let secondaryColor: MerfolkUIKit::MermaidToken
+  public static let tertiaryColor: MerfolkUIKit::MermaidToken
+  public static let lineColor: MerfolkUIKit::MermaidToken
+  public static let mainBkg: MerfolkUIKit::MermaidToken
+  public static let nodeBorder: MerfolkUIKit::MermaidToken
+  public static let nodeTextColor: MerfolkUIKit::MermaidToken
+  public static let clusterBkg: MerfolkUIKit::MermaidToken
+  public static let clusterBorder: MerfolkUIKit::MermaidToken
+  public static let titleColor: MerfolkUIKit::MermaidToken
+  public static let edgeLabelBackground: MerfolkUIKit::MermaidToken
+  public static let shadowColor: MerfolkUIKit::MermaidToken
+  public static func borderColor(slot: Swift::Int) -> MerfolkUIKit::MermaidToken
+  public static func clusterFill(slot: Swift::Int) -> MerfolkUIKit::MermaidToken
+  public typealias RawValue = Swift::String
+}
+public struct MermaidColor : Swift::Hashable, Swift::Sendable {
+  public let light: Swift::UInt32
+  public let dark: Swift::UInt32
+  public init(lightARGB: Swift::UInt32, darkARGB: Swift::UInt32)
+  public init(argb: Swift::UInt32)
+  public init(_ color: UIKit::UIColor)
+  public init(light: UIKit::UIColor, dark: UIKit::UIColor)
+  public static func == (a: MerfolkUIKit::MermaidColor, b: MerfolkUIKit::MermaidColor) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
 public struct MermaidStyle : Swift::Hashable, Swift::Sendable {
   public var colorScheme: MerfolkUIKit::MermaidColorScheme
   public var font: MerfolkUIKit::MermaidFont
   public var fontSize: Swift::Double
   public var drawBackground: Swift::Bool
-  public init(colorScheme: MerfolkUIKit::MermaidColorScheme = .automatic, font: MerfolkUIKit::MermaidFont = .system, fontSize: Swift::Double = 14.0, drawBackground: Swift::Bool = true)
+  public var colors: [MerfolkUIKit::MermaidToken : MerfolkUIKit::MermaidColor]
+  public init(colorScheme: MerfolkUIKit::MermaidColorScheme = .automatic, font: MerfolkUIKit::MermaidFont = .system, fontSize: Swift::Double = 14.0, drawBackground: Swift::Bool = true, colors: [MerfolkUIKit::MermaidToken : MerfolkUIKit::MermaidColor] = [:])
   public static let automatic: MerfolkUIKit::MermaidStyle
   public static let light: MerfolkUIKit::MermaidStyle
   public static let dark: MerfolkUIKit::MermaidStyle
@@ -358,7 +395,10 @@ final public class SceneRenderer {
   }
   public init(measurer: MerfolkUIKit::CoreTextMeasurer)
   final public func draw(_ diagram: MerfolkUIKit::MermaidDiagram, in context: CoreGraphics::CGContext, dark: Swift::Bool)
+  final public func draw(_ diagram: MerfolkUIKit::MermaidDiagram, in context: CoreGraphics::CGContext, style: MerfolkUIKit::MermaidStyle, dark: Swift::Bool)
   final public func backgroundColor(for diagram: MerfolkUIKit::MermaidDiagram, dark: Swift::Bool) -> CoreGraphics::CGColor?
+  final public func backgroundColor(_ style: MerfolkUIKit::MermaidStyle, dark: Swift::Bool) -> CoreGraphics::CGColor?
   final public func drawBackground(_ diagram: MerfolkUIKit::MermaidDiagram, in context: CoreGraphics::CGContext, dark: Swift::Bool, rect: CoreFoundation::CGRect)
+  final public func drawBackground(_ style: MerfolkUIKit::MermaidStyle, in context: CoreGraphics::CGContext, dark: Swift::Bool, rect: CoreFoundation::CGRect)
   @objc deinit
 }

@@ -1,0 +1,8 @@
+{
+  "host": {
+    "mainBkg": "hsl(-250, 50%, 50%)",
+    "nodeBorder": "hsl(-330, 100%, 40%)"
+  },
+  "scheme": "dark",
+  "source": {}
+}

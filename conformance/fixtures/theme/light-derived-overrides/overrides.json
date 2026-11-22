@@ -1,0 +1,11 @@
+{
+  "host": {},
+  "scheme": "light",
+  "source": {
+    "activationBorderColor": "#fafafa",
+    "cScaleLabel3": "#abcdef",
+    "git0": "#ff0000",
+    "quadrantPointFill": "#123456",
+    "secondaryBorderColor": "#0a0a0a"
+  }
+}

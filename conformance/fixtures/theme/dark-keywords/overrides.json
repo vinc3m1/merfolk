@@ -1,0 +1,9 @@
+{
+  "host": {},
+  "scheme": "dark",
+  "source": {
+    "background": "DarkSlateGray",
+    "mainBkg": "BLACK",
+    "primaryColor": "grey"
+  }
+}

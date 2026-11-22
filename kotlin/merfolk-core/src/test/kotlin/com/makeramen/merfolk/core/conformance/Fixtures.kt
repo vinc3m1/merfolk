@@ -22,6 +22,8 @@ import com.makeramen.merfolk.core.TestTextMeasurer
 import com.makeramen.merfolk.core.TextMeasurement
 import com.makeramen.merfolk.core.TextRequest
 import com.makeramen.merfolk.core.Theme
+import com.makeramen.merfolk.core.ThemeOverride
+import com.makeramen.merfolk.core.ThemeResolver
 import java.io.File
 import kotlin.math.abs
 
@@ -46,6 +48,7 @@ internal object Fixtures {
         "sceneDiagnostics" to 0L,
         "stream" to 0L,
         "estimate" to GEOMETRY_TOLERANCE,
+        "theme" to 0L,
     )
 
     /**
@@ -235,6 +238,7 @@ internal object Fixtures {
         "sceneDiagnostics" -> sceneDiagnosticsJson(fixture)
         "stream" -> streamJson(fixture)
         "estimate" -> estimateJson(fixture)
+        "theme" -> themeJson(fixture)
         else -> throw IllegalStateException("unsupported stage $stage")
     }
 
@@ -266,6 +270,40 @@ internal object Fixtures {
                 )
             },
         )
+    }
+
+    /**
+     * `theme.json`: `ThemeResolver.resolve` of `overrides.json` (`{"scheme": "light"|"dark", "host":
+     * {name: colour}, "source": {name: colour}}`, the objects optional), each object's names in
+     * UTF-16 order: every resolved token as `#rrggbbaa`, and the diagnostics.
+     */
+    private fun themeJson(fixture: Fixture): JsonValue {
+        val json = Json.parse(File(fixture.dir, "overrides.json").readText(Charsets.UTF_8)) as? JsonObject
+            ?: throw JsonException("overrides.json is not an object")
+        for (key in json.members.keys) {
+            if (key != "scheme" && key != "host" && key != "source") throw JsonException("overrides.json: unknown key $key")
+        }
+        val dark = when ((json.members["scheme"] as? JsonString)?.value) {
+            "light" -> false
+            "dark" -> true
+            else -> throw JsonException("overrides.json: scheme must be \"light\" or \"dark\"")
+        }
+        val resolved = ThemeResolver.resolve(dark, themeOverrides(json, "host"), themeOverrides(json, "source"))
+        val tokens = LinkedHashMap<String, JsonValue>()
+        for (entry in resolved.entries) {
+            if (tokens.containsKey(entry.name)) throw IllegalStateException("token ${entry.name} resolved twice")
+            tokens[entry.name] = JsonString(entry.color.hex())
+        }
+        return JsonObject(mapOf("tokens" to JsonObject(tokens), "diagnostics" to diagnosticsJson(resolved.diagnostics)))
+    }
+
+    private fun themeOverrides(json: JsonObject, key: String): List<ThemeOverride> {
+        val value = json.members[key] ?: return emptyList()
+        val obj = value as? JsonObject ?: throw JsonException("overrides.json: $key must be an object")
+        return obj.members.keys.sorted().map { name ->
+            val colour = (obj.members[name] as? JsonString)?.value ?: throw JsonException("overrides.json: $key.$name must be a string")
+            ThemeOverride(name, colour)
+        }
     }
 
     /** One `update(source, isFinal)` call of a stream fixture. */

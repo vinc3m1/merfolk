@@ -62,6 +62,7 @@ public struct DiagnosticCode : Swift::Hashable, Swift::Sendable, Swift::CustomSt
   public static let tooLargeToLayOut: MerfolkCore::DiagnosticCode
   public static let subgraphsTooDeep: MerfolkCore::DiagnosticCode
   public static let tooManySubgraphs: MerfolkCore::DiagnosticCode
+  public static let invalidThemeColor: MerfolkCore::DiagnosticCode
   public static let internalError: MerfolkCore::DiagnosticCode
   public static let all: [MerfolkCore::DiagnosticCode]
   public static func == (a: MerfolkCore::DiagnosticCode, b: MerfolkCore::DiagnosticCode) -> Swift::Bool

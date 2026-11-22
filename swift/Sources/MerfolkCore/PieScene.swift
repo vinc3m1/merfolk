@@ -765,10 +765,21 @@ enum PieScene {
         let titleWidth = Double(title.utf16.count) * st.titleSize * 0.6
         let p = plan(model, widths, titleWidth, st.legendSize, viewport, policy)
         let g = geometry(p.position, widths, titleWidth)
+        // A legend above, below or over the pie is centred on it, and the scene widens to hold its
+        // longest row (from the swatch to the end of the text), as the scene does.
+        var left = g.viewLeft
+        var right = g.viewRight
+        if p.position == .top || p.position == .bottom || p.position == .center {
+            var longest = 0.0
+            for w in widths where w > longest { longest = w }
+            let cx = pieWidth / 2.0
+            if cx - longest / 2.0 - legendRow < left { left = cx - longest / 2.0 - legendRow }
+            if cx + longest / 2.0 > right { right = cx + longest / 2.0 }
+        }
         var h = g.viewHeight
         // A legend of more than 20 rows beside the pie reaches past Mermaid's 450.
         let rows = Double(model.sections.count) * legendRow
         if p.position != .top && p.position != .bottom && rows > h { h = rows }
-        return EstimatedSize(width: g.viewRight - g.viewLeft, height: h)
+        return EstimatedSize(width: right - left, height: h)
     }
 }

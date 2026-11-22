@@ -3,15 +3,26 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 // Pure Kotlin/JVM: no android.* imports and no runtime dependencies beyond the Kotlin stdlib.
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    id("merfolk.publishing")
 }
+
+description = "merfolk's pure Kotlin/JVM core: Mermaid parser, layout and scene, no dependencies beyond the Kotlin stdlib."
 
 java {
     sourceCompatibility = JavaVersion.VERSION_11
     targetCompatibility = JavaVersion.VERSION_11
+    // Published next to the jar. Kotlin-only sources, so the javadoc jar is empty; Maven Central needs one.
+    withSourcesJar()
+    withJavadocJar()
 }
 
 kotlin {
     explicitApi()
+    // The public API listing in api/, checked by `check`; `./gradlew updateKotlinAbi` rewrites it.
+    @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
+    abiValidation {
+        binariesSource.set(org.jetbrains.kotlin.gradle.dsl.abi.BinariesSource.MAIN_COMPILATION)
+    }
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_11)
         // The core's own code and tests use its preview and internal tiers freely.

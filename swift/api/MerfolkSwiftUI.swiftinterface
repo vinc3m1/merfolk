@@ -1,0 +1,29 @@
+import MerfolkCore
+import MerfolkUIKit
+import Swift
+import SwiftUI
+import UIKit
+import _Concurrency
+import _StringProcessing
+import _SwiftConcurrencyShims
+@_Concurrency::MainActor @preconcurrency public struct MermaidView<Placeholder, ErrorContent> : SwiftUICore::View where Placeholder : SwiftUICore::View, ErrorContent : SwiftUICore::View {
+  @_Concurrency::MainActor @preconcurrency public init(_ source: Swift::String, isComplete: Swift::Bool = true, @SwiftUICore::ViewBuilder placeholder: @escaping (_ estimatedHeight: Swift::Double) -> Placeholder, @SwiftUICore::ViewBuilder error: @escaping (_ failed: MerfolkUIKit::MermaidState) -> ErrorContent)
+  @_Concurrency::MainActor @preconcurrency public var body: some SwiftUICore::View {
+    get
+  }
+  public typealias Body = @_opaqueReturnTypeOf("$s14MerfolkSwiftUI11MermaidViewV4bodyQrvp", 0) __<Placeholder, ErrorContent>
+}
+extension MerfolkSwiftUI::MermaidView where Placeholder == SwiftUICore::EmptyView, ErrorContent == SwiftUICore::EmptyView {
+  @_Concurrency::MainActor @preconcurrency public init(_ source: Swift::String, isComplete: Swift::Bool = true)
+}
+extension SwiftUICore::View {
+  @_Concurrency::MainActor @preconcurrency public func mermaidStyle(_ style: MerfolkUIKit::MermaidStyle) -> some SwiftUICore::View
+  
+  @_Concurrency::MainActor @preconcurrency public func onMermaidTap(_ action: @escaping @_Concurrency::MainActor @Sendable (MerfolkUIKit::MermaidTapEvent) -> Swift::Void) -> some SwiftUICore::View
+  
+  @_Concurrency::MainActor @preconcurrency public func onMermaidStateChange(_ action: @escaping @_Concurrency::MainActor @Sendable (MerfolkUIKit::MermaidState) -> Swift::Void) -> some SwiftUICore::View
+  
+  @_Concurrency::MainActor @preconcurrency public func mermaidTapTolerance(_ tolerance: CoreFoundation::CGFloat) -> some SwiftUICore::View
+  
+}
+extension MerfolkSwiftUI::MermaidView : Swift::Sendable {}

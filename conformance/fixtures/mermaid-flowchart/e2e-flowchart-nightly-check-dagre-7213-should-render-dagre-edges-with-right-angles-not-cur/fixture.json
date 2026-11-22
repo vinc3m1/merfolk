@@ -2,12 +2,6 @@
   "description": "Regression test (issue 7213) verifying that dagre-layout edges, including five parallel duplicate edges between the same pair of nodes and edges fanning out via the & shorthand across subgraph boundaries, are drawn with right-angled (rectilinear) segments rather than smooth curves.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-node-list"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/7213-should-render-dagre-edges-with-right-angles-not-curves.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -2,9 +2,7 @@
   "description": "An edge id must be followed by a link.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "reject",
-  "pendingIn": [
-    "swift"
-  ],
+  "pendingIn": [],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

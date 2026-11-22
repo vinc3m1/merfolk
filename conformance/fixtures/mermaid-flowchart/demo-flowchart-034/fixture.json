@@ -8,7 +8,7 @@
   ],
   "pendingReason": {
     "kotlin": "unsupported-classDef",
-    "swift": "unsupported-node-list"
+    "swift": "unsupported-classDef"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 demos/flowchart.html block 34",
   "stages": [

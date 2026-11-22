@@ -11,7 +11,7 @@
   ],
   "pendingReason": {
     "kotlin": "unsupported-style",
-    "swift": "unsupported-edge"
+    "swift": "unsupported-style"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/classic/03-40-should-add-edge-animation.mmd (frontmatter removed)",
   "stages": [

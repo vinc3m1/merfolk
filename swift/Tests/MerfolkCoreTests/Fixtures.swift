@@ -470,6 +470,15 @@ enum Fixtures {
         })
     }
 
+    private static func headName(_ head: EdgeHead) -> String {
+        switch head {
+        case .arrow: return "arrow"
+        case .none: return "none"
+        case .cross: return "cross"
+        case .circle: return "circle"
+        }
+    }
+
     /// `model.json`: the lenient model (or null) and the statements. A model with clusters also has
     /// `clusters`, and a `parent` on every node; one without is written as before clusters existed.
     static func parseJson(_ result: ParseResult) -> JsonValue {
@@ -504,22 +513,25 @@ enum Fixtures {
                     case .solid: stroke = "solid"
                     case .dotted: stroke = "dotted"
                     case .thick: stroke = "thick"
+                    case .invisible: stroke = "invisible"
                     }
-                    let head: String
-                    switch edge.head {
-                    case .arrow: head = "arrow"
-                    case .none: head = "none"
-                    }
-                    return .object([
+                    var e: [String: JsonValue] = [
                         "elementId": .string(edge.elementId),
                         "from": .string(edge.from),
                         "to": .string(edge.to),
                         "stroke": .string(stroke),
-                        "head": .string(head),
+                        "head": .string(headName(edge.head)),
                         "length": Json.integer(edge.length),
                         "label": edge.label.map { .string($0) } ?? .null,
                         "range": rangeJson(edge.range),
-                    ])
+                    ]
+                    // Written only when set, so edges without them read as before they existed.
+                    if edge.startHead != .none { e["startHead"] = .string(headName(edge.startHead)) }
+                    if let id = edge.id { e["id"] = .string(id) }
+                    if edge.animate { e["animate"] = .bool(true) }
+                    if let animation = edge.animation { e["animation"] = .string(animation) }
+                    if let curve = edge.curve { e["curve"] = .string(curve) }
+                    return .object(e)
                 }),
             ]
             if hasClusters {

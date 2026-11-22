@@ -2,12 +2,6 @@
   "description": "Exercises the different edge stroke and arrowhead styles supported in flowchart syntax: a solid arrow, a dotted line ending in a circle, a thick line ending in a cross, and an invisible link, all rendered together under dagre layout.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-edge"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/07-render-with-stylized-arrows.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

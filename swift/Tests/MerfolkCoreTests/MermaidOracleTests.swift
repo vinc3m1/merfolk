@@ -39,10 +39,50 @@ struct MermaidOracleTests {
         )
         #expect(
             try compare(base.replacingOccurrences(of: "arrow_point", with: "arrow_cross")).problems
-                == ["edges[0].type: Mermaid arrow_cross, merfolk head arrow"]
+                == ["edges[0].type: Mermaid arrow_cross, merfolk heads none and arrow"]
         )
         #expect(try compare(base.replacingOccurrences(of: "\"length\": 1", with: "\"length\": 2")).problems == ["edges[0].length: Mermaid 2, merfolk 1"])
         #expect(try compare(base.replacingOccurrences(of: "\"go\"", with: "\"\"")).problems == ["edges[0].label: Mermaid none, merfolk \"go\""])
+        #expect(try compare(base.replacingOccurrences(of: "L_A_B_0", with: "L_A_B_2")).problems == ["edges[0].id: Mermaid \"L_A_B_2\", merfolk \"L_A_B_0\""])
+        #expect(try compare(base.replacingOccurrences(of: "normal", with: "invisible")).problems == ["edges[0].stroke: Mermaid invisible, merfolk solid"])
+    }
+
+    private let markedDb = #"{"classDefs": [], "diagramType": "flowchart-v2", "direction": "LR", "edges": ["# +
+        #"{"animate": true, "end": "B", "id": "e1", "interpolate": "linear", "isUserDefinedId": true, "label": "", "labelType": "text", "length": 1, "start": "A", "stroke": "dotted", "type": "double_arrow_point"}, "# +
+        #"{"end": "B", "id": "L_A_B_2", "label": "", "labelType": "text", "length": 1, "start": "A", "stroke": "normal", "type": "double_arrow_cross"}, "# +
+        #"{"end": "B", "id": "L_A_B_3", "label": "", "labelType": "text", "length": 1, "start": "A", "stroke": "normal", "type": "arrow_circle"}], "# +
+        #""subgraphs": [], "vertices": [{"id": "A", "label": "A", "labelType": "text", "shape": null}, {"id": "B", "label": "B", "labelType": "text", "shape": null}]}"#
+
+    private func compareMarked(_ db: String) throws -> [String] {
+        let source = "graph LR\nA e1@<-.-> B\nA x--x B\nA --o B\ne1@{ animate: true, curve: linear }\n"
+        guard case .flowchart(let model) = Merfolk().parse(source, mode: .strict).model else {
+            throw JsonError("no flowchart model")
+        }
+        guard case .object(let members) = try Json.parse(db) else { throw JsonError("not an object") }
+        var c = MermaidOracle.Comparison()
+        try MermaidOracle.compareModel(members, model, &c)
+        return c.problems
+    }
+
+    @Test func comparesEdgeMarksIdsAndData() throws {
+        #expect(try compareMarked(markedDb) == [])
+        #expect(
+            try compareMarked(markedDb.replacingOccurrences(of: "double_arrow_cross", with: "double_arrow_circle"))
+                == ["edges[1].type: Mermaid double_arrow_circle, merfolk heads cross and cross"]
+        )
+        #expect(
+            try compareMarked(markedDb.replacingOccurrences(of: "\"isUserDefinedId\": true, ", with: ""))
+                == ["edges[0].isUserDefinedId: Mermaid false, merfolk true"]
+        )
+        #expect(try compareMarked(markedDb.replacingOccurrences(of: "\"animate\": true, ", with: "")) == ["edges[0].animate: Mermaid false, merfolk true"])
+        #expect(
+            try compareMarked(markedDb.replacingOccurrences(of: "\"linear\"", with: "\"basis\""))
+                == ["edges[0].interpolate: Mermaid basis, merfolk curve linear"]
+        )
+        #expect(
+            try compareMarked(markedDb.replacingOccurrences(of: "\"id\": \"L_A_B_3\"", with: "\"animation\": \"fast\", \"id\": \"L_A_B_3\""))
+                == ["edges[2].animation: Mermaid fast, merfolk null"]
+        )
     }
 
     @Test func anythingElseMermaidRecordedIsADifference() throws {
@@ -117,8 +157,7 @@ struct MermaidOracleTests {
         #expect(category("graph TD\nclassDef c fill:#f00\n") == "unsupported-classDef")
         #expect(category("graph TD\nA\nstyle A fill:#f00\n") == "unsupported-style")
         #expect(category("graph TD\nA[[x]]\n") == "unsupported-shape")
-        #expect(category("graph TD\nA --x B\n") == "unsupported-edge")
-        #expect(category("graph TD\nA & B --> C\n") == "unsupported-node-list")
+        #expect(category("graph TD\nA x-- t --> B\n") == "unsupported-edge")
         #expect(category("graph TD\nA:::c\n") == "unsupported-class")
         #expect(category("graph TD\nA@{ shape: rect }\n") == "unsupported-shape-data")
         #expect(category("---\ntitle: t\n---\ngraph TD\nA\n") == "unsupported-frontmatter")

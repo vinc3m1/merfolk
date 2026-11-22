@@ -2,12 +2,6 @@
   "description": "Verifies that open edges drawn with the plain-line syntax (---), whether unlabeled, given an inline label, or given a `-- text --` label, render without arrowheads, in contrast to a bidirectional edge (<-- ...",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-edge"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/4b-labeled-open-edges-should-not-have-arrowheads.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

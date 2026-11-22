@@ -8,7 +8,7 @@
   ],
   "pendingReason": {
     "kotlin": "unsupported-style",
-    "swift": "unsupported-edge"
+    "swift": "unsupported-style"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/v2-17-should-apply-class-def-colour-to-edge-label.mmd (frontmatter removed)",
   "stages": [

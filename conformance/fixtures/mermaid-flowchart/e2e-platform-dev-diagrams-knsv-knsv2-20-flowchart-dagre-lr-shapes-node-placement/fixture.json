@@ -8,7 +8,7 @@
   ],
   "pendingReason": {
     "kotlin": "unsupported-shape-data",
-    "swift": "unsupported-node-list"
+    "swift": "unsupported-shape-data"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/platform/dev-diagrams/knsv/knsv2-20-flowchart-dagre-lr-shapes-node-placement.mmd (frontmatter removed)",
   "stages": [

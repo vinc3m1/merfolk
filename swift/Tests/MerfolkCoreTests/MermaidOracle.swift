@@ -140,7 +140,9 @@ enum MermaidOracle {
 
     private static let topKeys = ["classDefs", "diagramType", "direction", "edges", "subgraphs", "vertices"]
     private static let vertexKeys = ["id", "label", "labelType", "shape"]
-    private static let edgeKeys = ["end", "id", "label", "labelType", "length", "start", "stroke", "type"]
+    private static let edgeKeys = [
+        "animate", "animation", "end", "id", "interpolate", "isUserDefinedId", "label", "labelType", "length", "start", "stroke", "type",
+    ]
     private static let subgraphKeys = ["dir", "id", "labelType", "nodes", "title"]
 
     /// UTF-16 equality, as Kotlin's `==` (conformance/README.md, parser choice 12).
@@ -160,6 +162,40 @@ enum MermaidOracle {
         switch head {
         case .arrow: return "arrow"
         case .none: return "none"
+        case .cross: return "cross"
+        case .circle: return "circle"
+        }
+    }
+
+    /// Mermaid's name for a mark at the end of an edge: `arrow_open` for none.
+    private static func mermaidHead(_ head: EdgeHead) -> String {
+        switch head {
+        case .none: return "arrow_open"
+        case .arrow: return "arrow_point"
+        case .cross: return "arrow_cross"
+        case .circle: return "arrow_circle"
+        }
+    }
+
+    /// JavaScript's truthiness of a recorded value; a missing one is false.
+    private static func truthy(_ v: JsonValue?) -> Bool {
+        switch v {
+        case nil, .null?: return false
+        case .bool(let b)?: return b
+        case .string(let s)?: return !s.utf16.isEmpty
+        case .number(let token)?: return token.contains { $0 >= "1" && $0 <= "9" }
+        default: return true
+        }
+    }
+
+    /// A recorded value as merfolk keeps it: its text when truthy, else nil.
+    private static func scalarText(_ v: JsonValue?) throws -> String? {
+        if !truthy(v) { return nil }
+        switch v {
+        case .string(let s)?: return s
+        case .bool(let b)?: return b ? "true" : "false"
+        case .number(let token)?: return token
+        default: throw JsonError("expected a string, a number or a boolean")
         }
     }
 
@@ -168,6 +204,7 @@ enum MermaidOracle {
         case .solid: return "solid"
         case .dotted: return "dotted"
         case .thick: return "thick"
+        case .invisible: return "invisible"
         }
     }
 
@@ -233,6 +270,7 @@ enum MermaidOracle {
 
         let edges = try array(db, "edges")
         if edges.count != model.edges.count { c.bug("edges: Mermaid has \(edges.count), merfolk \(model.edges.count)") }
+        var counts: [[UInt16]: Int] = [:]
         for i in 0..<min(edges.count, model.edges.count) {
             guard case .object(let e) = edges[i] else { throw JsonError("edges[\(i)] is not an object") }
             let edge = model.edges[i]
@@ -245,23 +283,36 @@ enum MermaidOracle {
             if !same(start, edge.from) || !same(end, edge.to) {
                 c.bug("\(path): Mermaid \(quote(start)) to \(quote(end)), merfolk \(quote(edge.from)) to \(quote(edge.to))")
             }
+            // Mermaid's id: the source's, or L_ + start + _ + end + _ + its counter (0, then 2, 3, …).
+            let pair = Array(edge.from.utf16) + [0] + Array(edge.to.utf16)
+            let earlier = counts[pair] ?? 0
+            counts[pair] = earlier + 1
+            let ourId = edge.id ?? ("L_" + edge.from + "_" + edge.to + "_" + String(earlier == 0 ? 0 : earlier + 1))
+            let id = try string(e, "id")
+            if !same(id, ourId) { c.bug("\(path).id: Mermaid \(quote(id)), merfolk \(quote(ourId))") }
+            let userDefined = e["isUserDefinedId"] == .bool(true)
+            if userDefined != (edge.id != nil) { c.bug("\(path).isUserDefinedId: Mermaid \(userDefined), merfolk \(edge.id != nil)") }
             let type = try optionalString(e, "type")
-            let head: EdgeHead?
-            switch type {
-            case "arrow_point"?: head = .arrow
-            case "arrow_open"?: head = EdgeHead.none
-            default: head = nil
+            let ourType = edge.startHead != .none ? "double_" + mermaidHead(edge.startHead) : mermaidHead(edge.head)
+            if type != ourType {
+                c.bug("\(path).type: Mermaid \(type ?? "null"), merfolk heads \(name(edge.startHead)) and \(name(edge.head))")
             }
-            if head != edge.head { c.bug("\(path).type: Mermaid \(type ?? "null"), merfolk head \(name(edge.head))") }
             let strokeName = try optionalString(e, "stroke")
             let stroke: EdgeStroke?
             switch strokeName {
             case "normal"?: stroke = .solid
             case "dotted"?: stroke = .dotted
             case "thick"?: stroke = .thick
+            case "invisible"?: stroke = .invisible
             default: stroke = nil
             }
             if stroke != edge.stroke { c.bug("\(path).stroke: Mermaid \(strokeName ?? "null"), merfolk \(name(edge.stroke))") }
+            let animate = truthy(e["animate"])
+            if animate != edge.animate { c.bug("\(path).animate: Mermaid \(animate), merfolk \(edge.animate)") }
+            let animation = try scalarText(e["animation"])
+            if animation != edge.animation { c.bug("\(path).animation: Mermaid \(animation ?? "null"), merfolk \(edge.animation ?? "null")") }
+            let curve = try scalarText(e["interpolate"])
+            if curve != edge.curve { c.bug("\(path).interpolate: Mermaid \(curve ?? "null"), merfolk curve \(edge.curve ?? "null")") }
             var length: String?
             if case .number(let token)? = e["length"] { length = token }
             if length != String(edge.length) { c.bug("\(path).length: Mermaid \(length ?? "null"), merfolk \(edge.length)") }

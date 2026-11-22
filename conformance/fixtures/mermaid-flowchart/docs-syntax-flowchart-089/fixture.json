@@ -11,7 +11,7 @@
   ],
   "pendingReason": {
     "kotlin": "unsupported-classDef",
-    "swift": "unsupported-edge"
+    "swift": "unsupported-classDef"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 packages/mermaid/src/docs/syntax/flowchart.md block 89",
   "stages": [

@@ -2,12 +2,6 @@
   "description": "Verifies that a diamond-shaped node fanning out to multiple targets via the & edge shorthand still computes correct boundary intersection points when that node is also a member of a subgraph.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-node-list"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/dagre/6088-6-should-handle-diamond-shape-intersections.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

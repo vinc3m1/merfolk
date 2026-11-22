@@ -5,12 +5,6 @@
   "description": "Verifies that edges using extra-length arrow syntax (repeated dashes, dotted, and thick arrows) render with correspondingly longer minimum edge lengths, under the hand-drawn look with a fixed random seed.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-edge"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/should-honor-minimum-edge-length-as-specified-by-the-user.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

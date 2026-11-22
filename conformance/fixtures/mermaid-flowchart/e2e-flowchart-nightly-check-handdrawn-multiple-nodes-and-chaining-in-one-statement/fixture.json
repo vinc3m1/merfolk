@@ -5,12 +5,6 @@
   "description": "Verifies that the '&' syntax for grouping multiple nodes in a single edge statement, combined with chaining, produces the correct set of edges, under the hand-drawn look.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-node-list"
-  },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/nightly-check/handdrawn/multiple-nodes-and-chaining-in-one-statement.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

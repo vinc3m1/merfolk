@@ -11,7 +11,7 @@
   ],
   "pendingReason": {
     "kotlin": "unsupported-shape-data",
-    "swift": "unsupported-node-list"
+    "swift": "unsupported-shape-data"
   },
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/flowchart/visual-check/should-be-possible-to-use-syntax-to-add-labels-on-multi-nodes.mmd (frontmatter removed)",
   "stages": [

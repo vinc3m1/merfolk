@@ -2,12 +2,6 @@
   "description": "Node lists on either side of a link make every edge between them in Mermaid's order; chains, labels, shapes, a repeated node, an edge id in a list.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-node-list"
-  },
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

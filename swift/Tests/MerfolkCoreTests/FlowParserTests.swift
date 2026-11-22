@@ -141,7 +141,7 @@ struct FlowParserTests {
     }
 
     @Test func unsupportedSyntaxIsAnErrorInStrictAndAWarningInLenient() throws {
-        let source = "graph TD\nstyle A fill:#f00\nA --> B\nclassDef c fill:#f00\nC[[sub]]\nD --x E\nF & G\nH:::c"
+        let source = "graph TD\nstyle A fill:#f00\nA --> B\nclassDef c fill:#f00\nC[[sub]]\nD x-- t --> E\nF@{ shape: rect }\nH:::c"
         let s = strict(source)
         #expect(codes(s) == ["MF2001"])
         #expect(s.model == nil)
@@ -259,6 +259,44 @@ struct FlowParserTests {
         ])
     }
 
+    @Test func nodeListsMakeEveryEdgeInMermaidsOrder() throws {
+        let m = try model(strict("graph TD\nA & B --> C & D --> E"))
+        #expect(m.edges.map { $0.from + "->" + $0.to } == ["A->C", "A->D", "B->C", "B->D", "C->E", "D->E"])
+        #expect(m.edges.map(\.elementId) == ["edge:A->C#0", "edge:A->D#0", "edge:B->C#0", "edge:B->D#0", "edge:C->E#0", "edge:D->E#0"])
+        #expect(codes(strict("graph TD\nA &B")) == ["MF1003"])
+        #expect(codes(strict("graph TD\nA[a]& B")) == ["MF1003"])
+        #expect(try model(strict("graph TD\nA&B")).nodes.map(\.id) == ["A&B"])
+    }
+
+    @Test func edgeIdsGoToOneEdge() throws {
+        let m = try model(strict("graph TD\nA & B e1@--> C & D\nA e1@--> C\nX e2@-- t --> Y\nY e3@ ==>|p| Z"))
+        #expect(m.edges.map(\.id) == [nil, nil, "e1", nil, nil, "e2", "e3"])
+        #expect(codes(strict("graph TD\nA e1@ B")) == ["MF1003"])
+    }
+
+    @Test func marksAtBothEnds() throws {
+        let m = try model(strict("graph LR\nA <--> B\nA x-.-x C\nA o==o D\nA --x E\nA ~~~ F\nA o-- t --o G"))
+        #expect(m.edges.map(\.startHead) == [.arrow, .cross, .circle, EdgeHead.none, EdgeHead.none, .circle])
+        #expect(m.edges.map(\.head) == [.arrow, .cross, .circle, .cross, EdgeHead.none, .circle])
+        #expect(m.edges[4].stroke == .invisible)
+        #expect(codes(strict("graph LR\nA x-- t --> B")) == ["MF2003"])
+    }
+
+    @Test func edgeDataGoesToTheEdge() throws {
+        let m = try model(strict("graph LR\nA e1@--> B\nB --> C\ne1@{ animate: true, animation: slow }\nL_B_C_0@{ curve: linear }"))
+        #expect(m.nodes.map(\.id) == ["A", "B", "C"])
+        #expect(m.edges[0].animate)
+        #expect(m.edges[0].animation == "slow")
+        #expect(m.edges[1].curve == "linear")
+        // Not an edge's id: a node's shape data, which is not supported yet.
+        #expect(codes(strict("graph LR\nA --> B\nB@{ shape: rect }")) == ["MF2004"])
+        #expect(codes(strict("graph LR\nA e1@--> B\ne1@{ a: 1, a: 2 }")) == ["MF1003"])
+        #expect(codes(strict("graph LR\nA e1@--> B\ne1@{ a: 1")) == ["MF1005"])
+        // Mermaid makes no node for an id an edge has, so an edge to it is not supported.
+        #expect(try model(strict("graph LR\nA --> B\nL_A_B_0")).nodes.map(\.id) == ["A", "B"])
+        #expect(codes(strict("graph LR\nA --> B\nL_A_B_0 --> C")) == ["MF2003"])
+    }
+
     @Test func deepNestingAndLongLinesDoNotOverflowTheStack() throws {
         let deep = "graph TD\nA" + String(repeating: "[", count: 40_000)
         #expect(lenient(deep).model != nil)
@@ -289,6 +327,12 @@ struct FlowParserTests {
             // ... nor parse a chain over many lines that fails at its end again from every line.
             "graph TD\n" + String(repeating: "G -->\n", count: 8_300),
             "graph TD\n" + String(repeating: "G --\nG -->\n", count: 4_100),
+            // Node lists: a long one, a cross product far past the edge limit (counted, not made),
+            // and lists over many lines that fail at their end.
+            "graph TD\n" + String(repeating: "A & ", count: 12_000) + "B",
+            "graph TD\n" + String(repeating: "A & ", count: 6_000) + "X --> " + String(repeating: "B & ", count: 6_000) + "C",
+            "graph TD\n" + String(repeating: "A & B -->\n", count: 4_900),
+            "graph TD\nA e1@--> B\n" + String(repeating: "e1@{ animate: true }\n", count: 2_000),
         ]
         let clock = ContinuousClock()
         for input in inputs {

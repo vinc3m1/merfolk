@@ -43,15 +43,25 @@ public enum EdgeStroke: Hashable, Sendable {
 
     /// `==`.
     case thick
+
+    /// `~~~`: laid out like any other edge, but neither the line nor its ends are drawn (its label is).
+    case invisible
 }
 
+/// The mark at one end of an edge.
 @_spi(Preview)
 public enum EdgeHead: Hashable, Sendable {
-    /// `---`, `-.-`, `===`.
+    /// `---`, `-.-`, `===`, `~~~`.
     case none
 
-    /// `-->`, `-.->`, `==>`.
+    /// `-->`, `-.->`, `==>`; at the start too in `<-->`.
     case arrow
+
+    /// `--x`; at the start too in `x--x`.
+    case cross
+
+    /// `--o`; at the start too in `o--o`.
+    case circle
 }
 
 /// A node.
@@ -96,17 +106,34 @@ public struct FlowEdge: Hashable, Sendable, CustomStringConvertible {
     /// The id of the node or cluster the edge ends at, as `from`.
     public let to: String
     public let stroke: EdgeStroke
+    /// The mark at the `to` end.
     public let head: EdgeHead
     /// Mermaid's link length: 1 for `-->`, 2 for `--->` or `-..->`, at most 10.
     public let length: Int
     /// The trimmed label, `<br>` turned into `\n`; nil when there is none or it is empty.
     public let label: String?
-    /// From the start of the source node to the end of the target node.
+    /// From the start of the source node to the end of the target node. An edge that a node list made
+    /// (`A & B --> C`) runs from its own source node to its own target node.
     public let range: SourceRange
+    /// The mark at the `from` end: `.none` except for links with a mark at both ends (`<-->`, `x--x`,
+    /// `o--o`, and their dotted and thick forms), where it is the same as `head`.
+    public let startHead: EdgeHead
+    /// The id the source gave the edge (`A e1@--> B`), or nil. As in Mermaid, an edge gets the id only
+    /// if no earlier edge has it, and in a node list only the edge from the last source node to the
+    /// first target node gets it.
+    public let id: String?
+    /// Mermaid's `animate` edge data (`e1@{ animate: true }`) was truthy. Recorded only: merfolk does
+    /// not animate edges yet.
+    public let animate: Bool
+    /// Mermaid's `animation` edge data (`fast`, `slow`), or nil. Recorded only.
+    public let animation: String?
+    /// Mermaid's `curve` edge data (`linear`, `step`, `basis`, …), or nil for the default.
+    public let curve: String?
 
     public init(
         elementId: String, from: String, to: String, stroke: EdgeStroke, head: EdgeHead, length: Int,
-        label: String?, range: SourceRange
+        label: String?, range: SourceRange, startHead: EdgeHead = .none, id: String? = nil, animate: Bool = false,
+        animation: String? = nil, curve: String? = nil
     ) {
         self.elementId = elementId
         self.from = from
@@ -116,10 +143,21 @@ public struct FlowEdge: Hashable, Sendable, CustomStringConvertible {
         self.length = length
         self.label = label
         self.range = range
+        self.startHead = startHead
+        self.id = id
+        self.animate = animate
+        self.animation = animation
+        self.curve = curve
     }
 
     public var description: String {
-        "FlowEdge(\(elementId), \(stroke), \(head), length=\(length), label=\(label ?? "nil"), \(range))"
+        var extra = ""
+        if startHead != .none { extra += ", startHead=\(startHead)" }
+        if let id { extra += ", id=\(id)" }
+        if animate { extra += ", animate" }
+        if let animation { extra += ", animation=\(animation)" }
+        if let curve { extra += ", curve=\(curve)" }
+        return "FlowEdge(\(elementId), \(stroke), \(head), length=\(length), label=\(label ?? "nil"), \(range)\(extra))"
     }
 }
 

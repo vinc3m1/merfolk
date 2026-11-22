@@ -77,7 +77,11 @@ class Touch(private val instrumentation: Instrumentation) {
             val span = startSpan + (endSpan - startSpan) * i / steps
             send(event(t, t + 10 + durationMs * i / steps, MotionEvent.ACTION_MOVE, points(span)))
         }
-        val end = t + 20 + durationMs
+        // Held still at the end span before lifting: the input pipeline resamples moves at the frame
+        // rate and can extrapolate the last one past where the fingers stopped (seen as a 1 % larger
+        // zoom on a busy emulator); identical points leave nothing to extrapolate.
+        for (i in 1..3) send(event(t, t + 10 + durationMs + 16L * i, MotionEvent.ACTION_MOVE, points(endSpan)))
+        val end = t + 70 + durationMs
         send(event(t, end, MotionEvent.ACTION_POINTER_UP or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), points(endSpan)))
         send(event(t, end + 10, MotionEvent.ACTION_UP, points(endSpan).take(1)))
     }

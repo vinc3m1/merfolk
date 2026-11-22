@@ -138,7 +138,11 @@ class MermaidViewDemoTest {
             val fit = v.diagramFit()!!
             (v.paddingLeft + fit.toViewX(checkout.left + 4)) to (v.paddingTop + fit.toViewY(checkout.top + checkout.height - 4))
         }
+        // The corner is on screen at the initial fit.
+        assertTrue(onMain { x >= 0f && x <= v.width && y >= 0f && y <= v.height })
         tapDirectly(v, x, y)
+        // A tap fires once the double-tap timeout has passed.
+        waitFor("tap on the subgraph") { tapped != null }
         assertEquals("cluster:checkout", tapped?.id)
     }
 

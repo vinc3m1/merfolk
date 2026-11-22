@@ -77,7 +77,6 @@ enum SequenceScene {
         let oy = g.originY
         func sx(_ x: Double) -> Double { x - ox }
         func sy(_ y: Double) -> Double { y - oy }
-        let geo = theme.geometry
         let shadow = tok(Tokens.shadowColor)
         var back: [DrawOp] = []
         var middle: [DrawOp] = []
@@ -153,7 +152,8 @@ enum SequenceScene {
             let e = model.events[n.event]
             var ops: [DrawOp] = []
             let r = Box(sx(n.startx), sy(n.starty), n.width, n.stopy - n.starty)
-            ops.append(.rect(DrawOp.Rect(r.x + geo.shadowOffsetX, r.y + geo.shadowOffsetY, r.width, r.height, 0.0, shadow, nil)))
+            // No offset shadow: Mermaid's `rect.note[data-look="neo"]` filter is the theme's unscoped
+            // `url(#drop-shadow)`, which names no filter in the diagram's SVG, so no shadow is drawn.
             ops.append(.rect(DrawOp.Rect(r.x, r.y, r.width, r.height, 0.0, tok(noteBkg), Stroke(tok(noteBorder), 1.0, []))))
             if let req = n.textRequest, let m = n.text {
                 let align = alignOf(conf.noteAlign)

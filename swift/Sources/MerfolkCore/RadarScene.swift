@@ -21,6 +21,9 @@
 // (`#DEDEDE`) at `radar.graticuleOpacity` (0.3), the axes `radar.axisColor` (theme-default's
 // `lineColor`, `#333333`, which the radar styles read in every theme), the texts the drawing's
 // `textColor`. Mermaid styles only twelve curves; merfolk takes the colours round again for more.
+// Dark, Mermaid's axes are that same `#333333` on the redux-dark-color background `#333`, so they
+// cannot be seen; where the source sets no `radar.axisColor` merfolk draws them in the dark theme's
+// `lineColor` (`#CCCCCC`).
 //
 // Where Mermaid's view box cuts what it draws (a long label at the left or right, the legend, rings
 // past the radius when `ticks` is not whole), merfolk widens the scene to hold it.
@@ -161,7 +164,8 @@ enum RadarScene {
             if names.insert(name).inserted { entries.append(PaletteEntry(name, c)) }
         }
         add(text, resolved.color(text) ?? Rgba(0, 0, 0, 0xff))
-        add(axis, resolved.color(axis) ?? axisDefault)
+        // Dark, Mermaid's #333333 is the background's colour: the axes take the line colour instead.
+        add(axis, resolved.color(axis) ?? (dark ? resolved.color(Tokens.lineColor) ?? axisDefault : axisDefault))
         add(graticule, resolved.color(graticule) ?? graticuleDefault)
         for k in 0..<slots { add(curveColor(k), resolved.color(curveColor(k)) ?? Rgba(0, 0, 0, 0xff)) }
         let carrier = Palette([

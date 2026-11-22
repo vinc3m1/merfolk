@@ -23,6 +23,9 @@ package com.makeramen.merfolk.core
 // (`#DEDEDE`) at `radar.graticuleOpacity` (0.3), the axes `radar.axisColor` (theme-default's
 // `lineColor`, `#333333`, which the radar styles read in every theme), the texts the drawing's
 // `textColor`. Mermaid styles only twelve curves; merfolk takes the colours round again for more.
+// Dark, Mermaid's axes are that same `#333333` on the redux-dark-color background `#333`, so they
+// cannot be seen; where the source sets no `radar.axisColor` merfolk draws them in the dark theme's
+// `lineColor` (`#CCCCCC`).
 //
 // Where Mermaid's view box cuts what it draws (a long label at the left or right, the legend, rings
 // past the radius when `ticks` is not whole), merfolk widens the scene to hold it.
@@ -153,7 +156,8 @@ internal object RadarScene {
             if (names.add(name)) entries.add(PaletteEntry(name, c))
         }
         add(TEXT, resolved.color(TEXT) ?: Rgba(0, 0, 0, 0xff))
-        add(AXIS, resolved.color(AXIS) ?: AXIS_DEFAULT)
+        // Dark, Mermaid's #333333 is the background's colour: the axes take the line colour instead.
+        add(AXIS, resolved.color(AXIS) ?: if (dark) resolved.color(Tokens.LINE_COLOR) ?: AXIS_DEFAULT else AXIS_DEFAULT)
         add(GRATICULE, resolved.color(GRATICULE) ?: GRATICULE_DEFAULT)
         for (k in 0 until SLOTS) add(curveColor(k), resolved.color(curveColor(k)) ?: Rgba(0, 0, 0, 0xff))
         val carrier = Palette(

@@ -343,7 +343,7 @@
       "mainBkg": "#111113ff",
       "nodeBorder": "#ffffffff",
       "nodeTextColor": "#e0dfdfff",
-      "radar.axisColor": "#333333ff",
+      "radar.axisColor": "#ccccccff",
       "radar.graticuleColor": "#dededeff",
       "radarCurveFill[0]": "#f4a8ff80",
       "radarCurveFill[10]": "#74d4ff80",

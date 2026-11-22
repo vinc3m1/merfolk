@@ -1,0 +1,10 @@
+{
+  "description": "Mermaid puts bars in task order but section bands in JavaScript's key order, so the numeric section '2024' takes the top band while its task is on the second row. The section's bounds take in its task, so every task lies inside its section.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "provenance": "hand-written for merfolk, from a Swift fuzzer finding",
+  "stages": [
+    "diagnostics",
+    "scene"
+  ]
+}

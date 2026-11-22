@@ -23,9 +23,10 @@ internal class LangiumTerminals(private val text: String, private val virtualNew
     var failure = PLAIN
 
     /**
-     * Where a `%%{` that is not (yet) a directive, or an opening `---` line with no closing one,
-     * starts, or -1: Mermaid's hidden DIRECTIVE and YAML rules would take everything up to a `}%%`
-     * or `---` written later, so no statement after it is complete.
+     * Where a `%%{` that is not (yet) a directive, an opening `---` line with no closing one, or an
+     * `accDescr {` with no `}` after it, starts, or -1: Mermaid's hidden DIRECTIVE and YAML rules and
+     * its ACC_DESCR block would take everything up to a `}%%`, `---` or `}` written later, so no
+     * statement after it is complete.
      */
     var heldFrom = -1
 
@@ -88,7 +89,11 @@ internal class LangiumTerminals(private val text: String, private val virtualNew
         return valueEnd(i + 1)
     }
 
-    /** ACC_DESCR: `accDescr[\t ]*:` and the line to a `%%` or its end, or `accDescr\s*{[^}]*}`. */
+    /**
+     * ACC_DESCR: `accDescr[\t ]*:` and the line to a `%%` or its end, or `accDescr\s*{[^}]*}`. A `{`
+     * with no `}` after it yet sets [heldFrom]: a `}` written later would make a block of every line
+     * up to it.
+     */
     fun accDescrEnd(p: Int): Int {
         if (!MermaidSource.startsWith(text, ACC_DESCR_WORD, p)) return -1
         var i = p + ACC_DESCR_WORD.length
@@ -102,6 +107,7 @@ internal class LangiumTerminals(private val text: String, private val virtualNew
         }
         if (lastBrace <= i) {
             failure = UNCLOSED_DESCRIPTION
+            if (heldFrom < 0 && p < virtualNewline) heldFrom = p
             return -1
         }
         return text.indexOf('}', i + 1) + 1

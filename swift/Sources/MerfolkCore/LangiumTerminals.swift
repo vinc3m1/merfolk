@@ -22,9 +22,10 @@ final class LangiumTerminals {
     /// Why the last matcher failed: `plain`, or a construct the end of the text leaves open.
     var failure = LangiumTerminals.plain
 
-    /// Where a `%%{` that is not (yet) a directive, or an opening `---` line with no closing one,
-    /// starts, or -1: Mermaid's hidden DIRECTIVE and YAML rules would take everything up to a `}%%`
-    /// or `---` written later, so no statement after it is complete.
+    /// Where a `%%{` that is not (yet) a directive, an opening `---` line with no closing one, or an
+    /// `accDescr {` with no `}` after it, starts, or -1: Mermaid's hidden DIRECTIVE and YAML rules and
+    /// its ACC_DESCR block would take everything up to a `}%%`, `---` or `}` written later, so no
+    /// statement after it is complete.
     var heldFrom = -1
 
     private var quoteFrom = [-1, -1]
@@ -107,7 +108,9 @@ final class LangiumTerminals {
         return valueEnd(i + 1)
     }
 
-    /// ACC_DESCR: `accDescr[\t ]*:` and the line to a `%%` or its end, or `accDescr\s*{[^}]*}`.
+    /// ACC_DESCR: `accDescr[\t ]*:` and the line to a `%%` or its end, or `accDescr\s*{[^}]*}`. A `{`
+    /// with no `}` after it yet sets `heldFrom`: a `}` written later would make a block of every line
+    /// up to it.
     func accDescrEnd(_ p: Int) -> Int {
         if !MermaidSource.startsWith(text, LangiumTerminals.accDescrWord, p) { return -1 }
         var i = p + LangiumTerminals.accDescrWord.utf16.count
@@ -121,6 +124,7 @@ final class LangiumTerminals {
         }
         if lastBrace <= i {
             failure = LangiumTerminals.unclosedDescription
+            if heldFrom < 0 && p < virtualNewline { heldFrom = p }
             return -1
         }
         var j = i + 1

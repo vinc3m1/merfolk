@@ -10,9 +10,9 @@ import com.makeramen.merfolk.core.layout.pele.StableSort
 // SankeyLayout.swift. Arithmetic only (tools/check-float-ops.sh), in d3's order of operations, so both
 // cores and V8 compute the same doubles:
 //
-// - `Math.pow(0.99, i)` for the six iterations is written out as the doubles V8 gives (1, 0.99, 0.9801,
+// - 0.99 raised to the power i for the six iterations (d3's alpha) is written out as the doubles V8 gives (1, 0.99, 0.9801,
 //   0.970299, 0.96059601, 0.9509900498999999);
-// - d3's `min`, `max` and `sum` skip what is not a number, `Math.max` and `Math.min` give NaN for NaN;
+// - d3's `min`, `max` and `sum` skip what is not a number, JavaScript's max and min of two numbers give NaN for NaN;
 // - every sort is stable and its comparator a consistent order (d3's `a.y0 - b.y0`, then the index
 //   where `||` reaches it), so a stable merge sort gives V8's order. Before a column is placed its
 //   nodes' `y0` is undefined in d3, so a comparison with it is NaN and falls to the index: here NaN.
@@ -400,13 +400,13 @@ internal class SankeyLayout(
     internal companion object {
         const val ITERATIONS = 6
 
-        /** `Math.pow(0.99, i)` for i from 0 to 5, as V8 computes it. */
+        /** 0.99 raised to the power i, for i from 0 to 5, as V8 computes it. */
         private val ALPHA = doubleArrayOf(1.0, 0.99, 0.9801, 0.970299, 0.96059601, 0.9509900498999999)
 
         /** A comparator's sign for `d || tie`: [tie] when [d] is 0, -0 or NaN. */
         fun order(d: Double, tie: Int): Int = if (d < 0.0) -1 else if (d > 0.0) 1 else tie
 
-        /** JavaScript's `Math.max` of two numbers: NaN when either is, +0 over -0. */
+        /** JavaScript's max of two numbers: NaN when either is, +0 over -0. */
         fun jsMax(a: Double, b: Double): Double {
             if (a.isNaN() || b.isNaN()) return Double.NaN
             if (a > b) return a
@@ -414,7 +414,7 @@ internal class SankeyLayout(
             return if (a == 0.0 && 1.0 / a < 0.0) b else a
         }
 
-        /** JavaScript's `Math.min` of two numbers: NaN when either is, -0 over +0. */
+        /** JavaScript's min of two numbers: NaN when either is, -0 over +0. */
         fun jsMin(a: Double, b: Double): Double {
             if (a.isNaN() || b.isNaN()) return Double.NaN
             if (a < b) return a

@@ -236,7 +236,7 @@ internal object SankeyScene {
         return PieScene.displayText(name + "\n" + s.prefix + valueText(value) + s.suffix)
     }
 
-    /** `Math.round(value * 100) / 100`, as JavaScript writes it. */
+    /** JavaScript's `round(value * 100) / 100` as String() writes it (Mermaid's label value). */
     fun valueText(value: Double): String = JsNumber.string(jsRound(value * 100.0) / 100.0)
 
     private fun jsRound(x: Double): Double {
@@ -313,18 +313,19 @@ internal object SankeyScene {
             val h = l.ny1[i] - l.ny0[i]
             if (!(x.isFinite() && y.isFinite() && w.isFinite() && h.isFinite())) continue
             val node = model.nodes[i]
-            if (w > 0.0 && h > 0.0) nodeOps.add(DrawOp.Group(node.elementId, listOf(DrawOp.Rect(x, y, w, h, 0.0, colors[i], null))))
+            if (w > 0.0 && h > 0.0) nodeOps.add(DrawOp.Group(node.elementId, listOf(DrawOp.Rect(x, y, w, h, 0.0, colors[i].color, null))))
             val label = placed.labels[i]
             var labelBox: Box? = null
             if (label != null && texts[i].isNotEmpty()) {
                 val moved = moved(label, ox, oy)
                 labelBox = moved.box
-                val ops = if (s.labelStyle == SankeyLabelStyle.OUTLINED) {
-                    SceneText.withBackground(moved, ColorRef.Token(Tokens.MAIN_BKG), HALO, 0.0, HALO)
+                val ops: List<DrawOp>
+                if (s.labelStyle == SankeyLabelStyle.OUTLINED) {
+                    ops = SceneText.withBackground(moved, ColorRef.Token(Tokens.MAIN_BKG), HALO, 0.0, HALO)
+                    labelBox = SceneText.backgroundBox(moved, HALO, 0.0)
                 } else {
-                    listOf(moved)
+                    ops = listOf(moved)
                 }
-                if (s.labelStyle == SankeyLabelStyle.OUTLINED) labelBox = SceneText.backgroundBox(moved, HALO, 0.0)
                 labelOps.add(DrawOp.Group(node.elementId, ops))
             }
             val rect = Box(x, y, if (w > 0.0) w else 0.0, if (h > 0.0) h else 0.0)
@@ -408,29 +409,35 @@ internal object SankeyScene {
     private fun withOrder(e: SceneElement, order: Int): SceneElement =
         SceneElement(e.id, e.kind, e.bounds, e.hitShape, e.labelBounds, e.accessibilityLabel, order, e.parent, e.sourceRange)
 
-    /** Each node's fill: its `nodeColors` colour, else the next Tableau 10 slot (only nodes without one take a slot). */
-    private fun nodeColors(model: SankeyModel): Array<ColorRef> {
+    /** A node's colour and its Tableau 10 slot (-1 for a literal). */
+    private class NodeColor(val color: ColorRef, val slot: Int)
+
+    /**
+     * Each node's colour: its `nodeColors` colour (as a literal), else the next Tableau 10 slot (only
+     * nodes without one take a slot), with the slot (-1 for a literal).
+     */
+    private fun nodeColors(model: SankeyModel): Array<NodeColor> {
         var slot = 0
-        return Array(model.nodes.size) { i ->
-            val custom = model.settings.colorOf(model.nodes[i].id)?.let { ThemeColor.parse(it) }
+        val out = ArrayList<NodeColor>(model.nodes.size)
+        for (node in model.nodes) {
+            val custom = model.settings.colorOf(node.id)?.let { ThemeColor.parse(it) }
             if (custom != null) {
-                ColorRef.Literal(custom.toRgba())
+                out.add(NodeColor(ColorRef.Literal(custom.toRgba()), -1))
             } else {
-                ColorRef.Token(nodeColor(slot++ % SLOTS))
+                out.add(NodeColor(ColorRef.Token(nodeColor(slot % SLOTS)), slot % SLOTS))
+                slot++
             }
         }
+        return out.toTypedArray()
     }
 
     /** A node colour at the links' half opacity. */
-    private fun linkPaint(c: ColorRef): ColorRef = when (c) {
-        is ColorRef.Token -> {
-            val name = c.name
-            ColorRef.Token(linkColor(name.substring("sankeyNode".length).toInt()))
-        }
-        is ColorRef.Literal -> ColorRef.Literal(faded(c.color))
+    private fun linkPaint(c: NodeColor): ColorRef = when (val color = c.color) {
+        is ColorRef.Literal -> ColorRef.Literal(faded(color.color))
+        else -> ColorRef.Token(linkColor(if (c.slot < 0) 0 else c.slot))
     }
 
-    private fun linkStroke(model: SankeyModel, link: SankeyLink, colors: Array<ColorRef>, sx: Double, tx: Double, width: Double): Stroke {
+    private fun linkStroke(model: SankeyModel, link: SankeyLink, colors: Array<NodeColor>, sx: Double, tx: Double, width: Double): Stroke {
         val from = linkPaint(colors[link.source])
         val to = linkPaint(colors[link.target])
         return when (val mode = model.settings.linkColor) {

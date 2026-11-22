@@ -144,6 +144,18 @@
         "startColumn": 3,
         "startLine": 5
       }
+    },
+    {
+      "complete": true,
+      "kind": "skipped",
+      "range": {
+        "end": 130,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 91,
+        "startColumn": 3,
+        "startLine": 6
+      }
     }
   ]
 }

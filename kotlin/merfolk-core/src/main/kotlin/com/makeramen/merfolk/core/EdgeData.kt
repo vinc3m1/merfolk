@@ -9,7 +9,7 @@ package com.makeramen.merfolk.core
  * This reads a small part of YAML, enough for edge data as Mermaid's docs and tests write it:
  * `key: value` entries, separated by commas on one line, or one per line with the same indentation;
  * keys like `animate`; values that are plain words (`true`, `fast`, `stepAfter`, `two words`), a
- * whole number, or a string in double quotes (no `\`) or single quotes (no `'`). Anything else is
+ * whole number of at most [MAX_DIGITS] digits, or a string in double quotes (no `\`) or single quotes (no `'`). Anything else is
  * [Parsed.unsupported], which strict mode rejects as not supported yet, so it never accepts text
  * Mermaid rejects. A key given twice is [Parsed.duplicate]: js-yaml rejects that.
  *
@@ -23,6 +23,9 @@ internal object EdgeData {
     class Parsed(val keys: List<String>, val values: List<Value>, val unsupported: Boolean, val duplicate: String?)
 
     private val UNSUPPORTED = Parsed(emptyList(), emptyList(), true, null)
+
+    /** The most digits a whole number may have: every 15-digit number is a double, and JavaScript writes it back the same. */
+    const val MAX_DIGITS: Int = 15
 
     fun parse(raw: String): Parsed {
         val keys = ArrayList<String>()
@@ -122,6 +125,9 @@ internal object EdgeData {
                 if (s[i] !in '0'..'9') return null
             }
             if (first == '0' && end - start > 1) return null
+            // JavaScript's String() writes a number of more digits than a double holds exactly in
+            // other digits (99999999999999999999 is 100000000000000000000): not read here.
+            if (end - start > MAX_DIGITS) return null
             return Value(s.substring(start, end), first != '0')
         }
         // Plain words, one space or tab apart.

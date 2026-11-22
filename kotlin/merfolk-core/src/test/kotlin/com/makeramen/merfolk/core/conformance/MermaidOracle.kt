@@ -321,6 +321,10 @@ internal object MermaidOracle {
         EdgeHead.CIRCLE -> "arrow_circle"
     }
 
+    // `animate`, `animation` and `interpolate` are recorded as FlowDB holds them (whatever edge data
+    // gave), and merfolk keeps what Mermaid's renderer reads: `animate`'s truthiness, and the others'
+    // String() when truthy (a falsy curve falls back to the default).
+
     /** JavaScript's truthiness of a recorded value; a missing one is false. */
     private fun truthy(v: JsonValue?): Boolean = when (v) {
         null, JsonNull -> false
@@ -331,11 +335,16 @@ internal object MermaidOracle {
     }
 
     /** A recorded value as merfolk keeps it: its text when truthy, else null. */
-    private fun scalarText(v: JsonValue?): String? = if (!truthy(v)) null else when (v) {
+    private fun scalarText(v: JsonValue?): String? = if (!truthy(v)) null else jsString(v)
+
+    /** JavaScript's String() of a recorded value (a number's JSON token is already what String() gives). */
+    private fun jsString(v: JsonValue?): String = when (v) {
+        null, JsonNull -> "null"
         is JsonString -> v.value
         is JsonBool -> v.value.toString()
         is JsonNumber -> v.token
-        else -> throw JsonException("expected a string, a number or a boolean")
+        is JsonArray -> v.items.joinToString(",") { if (it == JsonNull) "" else jsString(it) }
+        is JsonObject -> "[object Object]"
     }
 
     private fun hasHtml(s: String): Boolean = s.indexOf('<') >= 0 || s.indexOf('>') >= 0 || s.indexOf('&') >= 0

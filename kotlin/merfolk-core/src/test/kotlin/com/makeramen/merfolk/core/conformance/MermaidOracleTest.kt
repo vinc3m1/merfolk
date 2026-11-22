@@ -78,6 +78,20 @@ class MermaidOracleTest {
             listOf("edges[2].animation: Mermaid fast, merfolk null"),
             compareMarked(markedDb.replace("\"id\": \"L_A_B_3\"", "\"animation\": \"fast\", \"id\": \"L_A_B_3\"")),
         )
+        // Values as FlowDB holds them: JavaScript's truthiness and String() decide.
+        assertEquals(emptyList(), compareMarked(markedDb.replace("\"animate\": true", "\"animate\": \"yes\"")))
+        assertEquals(listOf("edges[0].animate: Mermaid false, merfolk true"), compareMarked(markedDb.replace("\"animate\": true", "\"animate\": 0")))
+        for (falsy in listOf("0", "false", "\"\"", "null")) {
+            assertEquals(emptyList(), compareMarked(markedDb.replace("\"id\": \"L_A_B_3\"", "\"animation\": $falsy, \"id\": \"L_A_B_3\"")))
+        }
+        assertEquals(
+            listOf("edges[2].animation: Mermaid 1e+21, merfolk null"),
+            compareMarked(markedDb.replace("\"id\": \"L_A_B_3\"", "\"animation\": 1e+21, \"id\": \"L_A_B_3\"")),
+        )
+        assertEquals(
+            listOf("edges[0].interpolate: Mermaid a,,b, merfolk curve linear"),
+            compareMarked(markedDb.replace("\"linear\"", "[\"a\", null, \"b\"]")),
+        )
     }
 
     @Test

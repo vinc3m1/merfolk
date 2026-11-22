@@ -6,7 +6,7 @@
 /// This reads a small part of YAML, enough for edge data as Mermaid's docs and tests write it:
 /// `key: value` entries, separated by commas on one line, or one per line with the same indentation;
 /// keys like `animate`; values that are plain words (`true`, `fast`, `stepAfter`, `two words`), a
-/// whole number, or a string in double quotes (no `\`) or single quotes (no `'`). Anything else is
+/// whole number of at most `maxDigits` digits, or a string in double quotes (no `\`) or single quotes (no `'`). Anything else is
 /// `Parsed.unsupported`, which strict mode rejects as not supported yet, so it never accepts text
 /// Mermaid rejects. A key given twice is `Parsed.duplicate`: js-yaml rejects that.
 ///
@@ -39,6 +39,9 @@ enum EdgeData {
     private static let backslash = UInt16(UInt8(ascii: "\\"))
     private static let dot = UInt16(UInt8(ascii: "."))
     private static let zero = UInt16(UInt8(ascii: "0"))
+
+    /// The most digits a whole number may have: every 15-digit number is a double, and JavaScript writes it back the same.
+    static let maxDigits = 15
 
     static func parse(_ raw: [UInt16]) -> Parsed {
         var keys: [String] = []
@@ -147,6 +150,9 @@ enum EdgeData {
         if isDigit(first) {
             for i in stride(from: start, to: end, by: 1) where !isDigit(s[i]) { return nil }
             if first == zero && end - start > 1 { return nil }
+            // JavaScript's String() writes a number of more digits than a double holds exactly in
+            // other digits (99999999999999999999 is 100000000000000000000): not read here.
+            if end - start > maxDigits { return nil }
             return Value(text: string(s, start, end), truthy: first != zero)
         }
         // Plain words, one space or tab apart.

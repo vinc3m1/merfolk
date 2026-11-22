@@ -22,9 +22,15 @@ struct EdgeDataTests {
         #expect(entries("   ") == [])
         #expect(entries("\n \n") == [])
         #expect(entries("a:") == ["a=null?"])
+        // js-yaml's JSON schema reads `yes` as a string, which JavaScript counts as true.
+        #expect(entries("animate: yes, animation: 0, b: false") == ["animate=yes", "animation=0?", "b=false?"])
+        #expect(entries("n: 123456789012345") == ["n=123456789012345"])
     }
 
     @Test func outsideWhatIsRead() {
+        // More digits than JavaScript writes back as they are.
+        #expect(parse("n: 1234567890123456").unsupported)
+        #expect(parse("animation: 99999999999999999999").unsupported)
         for raw in [
             "curve: [a]", "a:b", "a: b:c", " a: 1\n   b: 2", "\ta: 1\n", "a: \"x\\y\"", "a: 01", "a: -1", "a: 1.5", "a: 1,", ",", "a: 'x",
             "\"a\": 1", "a: #b", "a: x # c",

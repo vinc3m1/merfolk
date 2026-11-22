@@ -177,6 +177,10 @@ enum MermaidOracle {
         }
     }
 
+    // `animate`, `animation` and `interpolate` are recorded as FlowDB holds them (whatever edge data
+    // gave), and merfolk keeps what Mermaid's renderer reads: `animate`'s truthiness, and the others'
+    // String() when truthy (a falsy curve falls back to the default).
+
     /// JavaScript's truthiness of a recorded value; a missing one is false.
     private static func truthy(_ v: JsonValue?) -> Bool {
         switch v {
@@ -190,12 +194,18 @@ enum MermaidOracle {
 
     /// A recorded value as merfolk keeps it: its text when truthy, else nil.
     private static func scalarText(_ v: JsonValue?) throws -> String? {
-        if !truthy(v) { return nil }
+        truthy(v) ? jsString(v) : nil
+    }
+
+    /// JavaScript's String() of a recorded value (a number's JSON token is already what String() gives).
+    private static func jsString(_ v: JsonValue?) -> String {
         switch v {
+        case nil, .null?: return "null"
         case .string(let s)?: return s
         case .bool(let b)?: return b ? "true" : "false"
         case .number(let token)?: return token
-        default: throw JsonError("expected a string, a number or a boolean")
+        case .array(let items)?: return items.map { $0 == .null ? "" : jsString($0) }.joined(separator: ",")
+        case .object?: return "[object Object]"
         }
     }
 

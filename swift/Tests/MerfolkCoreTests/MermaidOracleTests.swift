@@ -83,6 +83,23 @@ struct MermaidOracleTests {
             try compareMarked(markedDb.replacingOccurrences(of: "\"id\": \"L_A_B_3\"", with: "\"animation\": \"fast\", \"id\": \"L_A_B_3\""))
                 == ["edges[2].animation: Mermaid fast, merfolk null"]
         )
+        // Values as FlowDB holds them: JavaScript's truthiness and String() decide.
+        #expect(try compareMarked(markedDb.replacingOccurrences(of: "\"animate\": true", with: "\"animate\": \"yes\"")) == [])
+        #expect(
+            try compareMarked(markedDb.replacingOccurrences(of: "\"animate\": true", with: "\"animate\": 0"))
+                == ["edges[0].animate: Mermaid false, merfolk true"]
+        )
+        for falsy in ["0", "false", "\"\"", "null"] {
+            #expect(try compareMarked(markedDb.replacingOccurrences(of: "\"id\": \"L_A_B_3\"", with: "\"animation\": \(falsy), \"id\": \"L_A_B_3\"")) == [])
+        }
+        #expect(
+            try compareMarked(markedDb.replacingOccurrences(of: "\"id\": \"L_A_B_3\"", with: "\"animation\": 1e+21, \"id\": \"L_A_B_3\""))
+                == ["edges[2].animation: Mermaid 1e+21, merfolk null"]
+        )
+        #expect(
+            try compareMarked(markedDb.replacingOccurrences(of: "\"linear\"", with: "[\"a\", null, \"b\"]"))
+                == ["edges[0].interpolate: Mermaid a,,b, merfolk curve linear"]
+        )
     }
 
     @Test func anythingElseMermaidRecordedIsADifference() throws {

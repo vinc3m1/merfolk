@@ -452,7 +452,11 @@ public class MermaidView @JvmOverloads constructor(
         if (action == MotionEvent.ACTION_DOWN) {
             // A finger that stops a fling or a zoom animation is not a tap, and keeps the gesture.
             tapSuppressed = !scroller.isFinished || zoomAnimator?.isRunning == true
-            if (tapSuppressed) parent?.requestDisallowInterceptTouchEvent(true)
+            // A list intercepts as soon as a drag passes its touch slop, which is also ours: while the
+            // diagram can pan at all, hold the list back until this view has decided whose drag it is.
+            if (tapSuppressed || (zoom.gestures && (v.overflowsHorizontally || v.overflowsVertically))) {
+                parent?.requestDisallowInterceptTouchEvent(true)
+            }
             stopMotion()
             scaledThisGesture = false
             inDoubleTap = false
@@ -517,6 +521,9 @@ public class MermaidView @JvmOverloads constructor(
                 parent?.requestDisallowInterceptTouchEvent(true)
                 lastX = x
                 lastY = y
+            } else if (drag == DiagramViewport.Drag.Parent) {
+                // Held back on the way down; the list takes it on the next move.
+                parent?.requestDisallowInterceptTouchEvent(false)
             }
             return
         }

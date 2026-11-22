@@ -1,0 +1,206 @@
+{
+  "model": {
+    "clusters": [
+      {
+        "children": [
+          "node:x"
+        ],
+        "direction": null,
+        "elementId": "cluster:subGraph0",
+        "id": "subGraph0",
+        "parent": "subGraph2",
+        "range": {
+          "end": 80,
+          "endColumn": 8,
+          "endLine": 5,
+          "start": 42,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "title": "first inner"
+      },
+      {
+        "children": [
+          "node:y"
+        ],
+        "direction": null,
+        "elementId": "cluster:subGraph1",
+        "id": "subGraph1",
+        "parent": "subGraph2",
+        "range": {
+          "end": 124,
+          "endColumn": 8,
+          "endLine": 8,
+          "start": 85,
+          "startColumn": 5,
+          "startLine": 6
+        },
+        "title": "second inner"
+      },
+      {
+        "children": [
+          "cluster:subGraph0",
+          "cluster:subGraph1"
+        ],
+        "direction": null,
+        "elementId": "cluster:subGraph2",
+        "id": "subGraph2",
+        "parent": null,
+        "range": {
+          "end": 130,
+          "endColumn": 6,
+          "endLine": 9,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "title": "outer group"
+      }
+    ],
+    "direction": "TB",
+    "edges": [],
+    "nodes": [
+      {
+        "elementId": "node:x",
+        "id": "x",
+        "label": "x",
+        "parent": "subGraph0",
+        "range": {
+          "end": 72,
+          "endColumn": 8,
+          "endLine": 4,
+          "start": 71,
+          "startColumn": 7,
+          "startLine": 4
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:y",
+        "id": "y",
+        "label": "y",
+        "parent": "subGraph1",
+        "range": {
+          "end": 116,
+          "endColumn": 8,
+          "endLine": 7,
+          "start": 115,
+          "startColumn": 7,
+          "startLine": 7
+        },
+        "shape": "rectangle"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 38,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 65,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 42,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 73,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 71,
+        "startColumn": 7,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 81,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 77,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 109,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 85,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 117,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 115,
+        "startColumn": 7,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 125,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 121,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 131,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 127,
+        "startColumn": 3,
+        "startLine": 9
+      }
+    }
+  ]
+}

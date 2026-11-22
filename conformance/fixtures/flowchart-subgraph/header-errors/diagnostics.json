@@ -1,0 +1,84 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected a line break, ';' or '[' after the subgraph id, found ','",
+      "range": {
+        "end": 26,
+        "endColumn": 14,
+        "endLine": 2,
+        "start": 25,
+        "startColumn": 13,
+        "startLine": 2
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Expected a subgraph id or title, found 'default'",
+      "range": {
+        "end": 52,
+        "endColumn": 19,
+        "endLine": 4,
+        "start": 45,
+        "startColumn": 12,
+        "startLine": 4
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Expected a line break, ';' or '[' after the subgraph id, found '-->'",
+      "range": {
+        "end": 74,
+        "endColumn": 16,
+        "endLine": 6,
+        "start": 71,
+        "startColumn": 13,
+        "startLine": 6
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Expected a line break or ';' after the subgraph title, found a space",
+      "range": {
+        "end": 99,
+        "endColumn": 18,
+        "endLine": 8,
+        "start": 98,
+        "startColumn": 17,
+        "startLine": 8
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF2004",
+      "message": "Markdown strings are not supported yet",
+      "range": {
+        "end": 120,
+        "endColumn": 14,
+        "endLine": 10,
+        "start": 118,
+        "startColumn": 12,
+        "startLine": 10
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected a line break, ';' or '[' after the subgraph id, found ','",
+      "range": {
+        "end": 26,
+        "endColumn": 14,
+        "endLine": 2,
+        "start": 25,
+        "startColumn": 13,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

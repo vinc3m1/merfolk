@@ -1,0 +1,13 @@
+{
+  "description": "The last direction statement inside a subgraph is its direction; TD is TB; one outside any subgraph does nothing; one that ends a line takes the whole line.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

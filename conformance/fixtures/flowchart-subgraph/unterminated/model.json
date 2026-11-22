@@ -1,0 +1,131 @@
+{
+  "model": {
+    "direction": "TB",
+    "edges": [
+      {
+        "elementId": "edge:a->b#0",
+        "from": "a",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "range": {
+          "end": 41,
+          "endColumn": 12,
+          "endLine": 3,
+          "start": 34,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "stroke": "solid",
+        "to": "b"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:a",
+        "id": "a",
+        "label": "a",
+        "range": {
+          "end": 35,
+          "endColumn": 6,
+          "endLine": 3,
+          "start": 34,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:b",
+        "id": "b",
+        "label": "b",
+        "range": {
+          "end": 41,
+          "endColumn": 12,
+          "endLine": 3,
+          "start": 40,
+          "startColumn": 11,
+          "startLine": 3
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:c",
+        "id": "c",
+        "label": "c",
+        "range": {
+          "end": 68,
+          "endColumn": 8,
+          "endLine": 5,
+          "start": 67,
+          "startColumn": 7,
+          "startLine": 5
+        },
+        "shape": "rectangle"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 30,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 42,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 34,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 61,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 46,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 69,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 67,
+        "startColumn": 7,
+        "startLine": 5
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "description": "Edges to and from a subgraph id, and between two subgraphs, end at the cluster; Merfolk.scene leaves them out for now.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "sceneDiagnostics"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "description": "A node listed in an outer subgraph and in a subgraph inside it is in the inner one, whatever the order of mention.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

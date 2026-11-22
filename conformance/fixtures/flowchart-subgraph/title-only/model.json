@@ -1,0 +1,232 @@
+{
+  "model": {
+    "clusters": [
+      {
+        "children": [
+          "node:pay"
+        ],
+        "direction": null,
+        "elementId": "cluster:subGraph0",
+        "id": "subGraph0",
+        "parent": null,
+        "range": {
+          "end": 52,
+          "endColumn": 6,
+          "endLine": 4,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "title": "Payment flow"
+      },
+      {
+        "children": [
+          "node:order"
+        ],
+        "direction": null,
+        "elementId": "cluster:subGraph1",
+        "id": "subGraph1",
+        "parent": null,
+        "range": {
+          "end": 94,
+          "endColumn": 6,
+          "endLine": 7,
+          "start": 55,
+          "startColumn": 3,
+          "startLine": 5
+        },
+        "title": "Order handling"
+      },
+      {
+        "children": [
+          "node:s"
+        ],
+        "direction": null,
+        "elementId": "cluster:single",
+        "id": "single",
+        "parent": null,
+        "range": {
+          "end": 126,
+          "endColumn": 6,
+          "endLine": 10,
+          "start": 97,
+          "startColumn": 3,
+          "startLine": 8
+        },
+        "title": "single"
+      }
+    ],
+    "direction": "TB",
+    "edges": [],
+    "nodes": [
+      {
+        "elementId": "node:pay",
+        "id": "pay",
+        "label": "pay",
+        "parent": "subGraph0",
+        "range": {
+          "end": 46,
+          "endColumn": 8,
+          "endLine": 3,
+          "start": 43,
+          "startColumn": 5,
+          "startLine": 3
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:order",
+        "id": "order",
+        "label": "order",
+        "parent": "subGraph1",
+        "range": {
+          "end": 88,
+          "endColumn": 10,
+          "endLine": 6,
+          "start": 83,
+          "startColumn": 5,
+          "startLine": 6
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:s",
+        "id": "s",
+        "label": "s",
+        "parent": "single",
+        "range": {
+          "end": 120,
+          "endColumn": 6,
+          "endLine": 9,
+          "start": 119,
+          "startColumn": 5,
+          "startLine": 9
+        },
+        "shape": "rectangle"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 39,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 47,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 43,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 53,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 49,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 79,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 55,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 89,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 83,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 95,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 91,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 115,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 97,
+        "startColumn": 3,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 121,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 119,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 127,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 123,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    }
+  ]
+}

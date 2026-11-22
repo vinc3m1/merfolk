@@ -21,7 +21,8 @@
 // own index unless `timeline.disableMulticolor`, mod 12): filled with `borderColorArray[k]` in light
 // (`mainBkg` in dark) and outlined with it; events drawn as Mermaid's `brightness(120%)` filter draws
 // them, each channel times 1.2; text in `nodeBorder`, weight 600; the axis and the connectors in
-// `nodeBorder`, 2 wide, the connectors dashed as Mermaid's.
+// `nodeBorder`, 2 wide, the connectors dashed as Mermaid's; each box casting the shared 4,4
+// `shadowColor` shadow, as the neo look's drop shadow (neo-lite is redux-color in the neo look).
 
 enum TimelineScene {
     // Pele's measures.
@@ -580,6 +581,10 @@ enum TimelineScene {
         let text = ColorRef.token(Tokens.nodeBorder)
         // Reading order: as drawn (each section, then its periods, each followed by its events). The
         // axis is drawn first, in the first item's group, so every top-level op is an element's.
+        // Each box casts the shared 4,4 `shadowColor` shadow, as Mermaid's neo look draws its drop shadow.
+        let shadow = ColorRef.token(Tokens.shadowColor)
+        let sx = theme.geometry.shadowOffsetX
+        let sy = theme.geometry.shadowOffsetY
         var order: [String: Int] = [:] // lookup only, never iterated
         var byId: [String: Int] = [:] // lookup only, never iterated
         for k in 0..<laid.items.count {
@@ -588,6 +593,7 @@ enum TimelineScene {
             byId[item.elementId] = k
             var group: [DrawOp] = k == 0 ? laid.axis : []
             group.append(contentsOf: item.extra)
+            group.append(.rect(DrawOp.Rect(item.box.x + sx, item.box.y + sy, item.box.width, item.box.height, 0.0, shadow, nil)))
             let s = Stroke(.token(item.stroke), lineWidth, [])
             group.append(.rect(DrawOp.Rect(item.box.x, item.box.y, item.box.width, item.box.height, 0.0, .token(item.fill), s)))
             group.append(.text(SceneText.centered(item.text.request, item.text.measured, centerX: item.text.cx, centerY: item.text.cy, color: text)))

@@ -11,11 +11,12 @@
 // adaptive policy, Pele's `turnToFit`) the same tree is drawn as an outline running down: each
 // level set in under its parent, links dropping from under the parent and turning in.
 //
-// What is drawn is Mermaid's redux-color mindmap: each node in its shape (Mermaid's node type; a
-// node without brackets is a rounded box, as the redux themes draw it), filled with its branch's
-// colour `cScale<section + 1>` and labelled in `cScaleLabel<section + 1>`, no outline; the root
-// filled with `git0` and labelled in `nodeBorder`; each link in its child's branch colour, as wide
-// as Mermaid's `.edge-depth-<n>` rules make it (8 from the root down to 2). Shapes are sized as
+// What is drawn is Mermaid's redux-color mindmap in the neo look (neo-lite's): each node in its shape
+// (Mermaid's node type; a node without brackets is a rounded box, as the redux themes draw it),
+// filled and outlined (2 wide) in its branch's colour `cScale<section + 1>` and labelled in
+// `cScaleLabel<section + 1>`; the root filled with `mainBkg`, outlined in `cScale0` and labelled in
+// `nodeBorder`; every node casting the shared 4,4 `shadowColor` shadow; each link in `nodeBorder`, as
+// wide as Mermaid's neo `.edge-depth-<n>` rules make it (8 from the root down to 2). Shapes are sized as
 // Pele sizes them, except the cloud and the bang, which are Mermaid's outlines (NodeShapes, its
 // arcs as Bézier curves). Labels are Markdown, wrapped at `mindmap.maxNodeWidth` (200). Icons are
 // data only: merfolk has no icon font, and Pele too gives an icon it has not got no room.
@@ -45,13 +46,15 @@ enum MindmapScene {
     private static let stadium = 5
 
     /// The colour tokens a mindmap draws with, besides the base palette's.
-    static func fill(_ section: Int?) -> String { section.map { "cScale\($0 + 1)" } ?? "git0" }
+    static func fill(_ section: Int?) -> String { section.map { "cScale\($0 + 1)" } ?? Tokens.mainBkg }
+
+    static func outline(_ section: Int?) -> String { section.map { "cScale\($0 + 1)" } ?? "cScale0" }
 
     static func labelColor(_ section: Int?) -> String { section.map { "cScaleLabel\($0 + 1)" } ?? Tokens.nodeBorder }
 
     private static let extraTokens: [String] = {
-        var out: [String] = ["git0"]
-        for k in 1...11 { out.append("cScale\(k)") }
+        var out: [String] = []
+        for k in 0...11 { out.append("cScale\(k)") }
         for k in 1...11 { out.append("cScaleLabel\(k)") }
         return out
     }()
@@ -511,7 +514,7 @@ enum MindmapScene {
             let child = nodes[k]
             let p = child.parent ?? 0
             let width = edgeWidth(nodes[p].level)
-            let stroke = Stroke(.token(fill(child.section)), width, [])
+            let stroke = Stroke(.token(Tokens.nodeBorder), width, [])
             let commands = NodeShapes.shiftCommands(laid.edges[k - 1], ox, oy)
             ops.append(.group(DrawOp.Group(edgeId(model, k), [.path(DrawOp.Path(commands, nil, stroke))])))
             var pts: [Point] = []
@@ -537,6 +540,9 @@ enum MindmapScene {
 
         // Nodes, the root last so that it is on top of the links that leave it.
         var nodeOps: [DrawOp?] = [DrawOp?](repeating: nil, count: n)
+        let shadow = ColorRef.token(Tokens.shadowColor)
+        let sx = theme.geometry.shadowOffsetX
+        let sy = theme.geometry.shadowOffsetY
         for i in 0..<n {
             let node = nodes[i]
             let cx = laid.x[i] + ox
@@ -545,22 +551,28 @@ enum MindmapScene {
             let h = laid.h[i]
             let cy = top + h / 2.0
             let fillRef = ColorRef.token(fill(node.section))
+            let border = Stroke(.token(outline(node.section)), theme.geometry.strokeWidth, [])
             var group: [DrawOp] = []
             let b = Box(cx - w / 2.0, top, w, h)
             let hit: HitShape
+            // Each shape: its shadow (the outline offset by the theme's shadow offset), then itself.
             switch laid.kind[i] {
             case box:
-                group.append(.rect(DrawOp.Rect(b.x, b.y, w, h, 0.0, fillRef, nil)))
+                group.append(.rect(DrawOp.Rect(b.x + sx, b.y + sy, w, h, 0.0, shadow, nil)))
+                group.append(.rect(DrawOp.Rect(b.x, b.y, w, h, 0.0, fillRef, border)))
                 hit = .roundedRect(HitShape.RoundedRect(b, 0.0))
             case rounded:
                 let r = mn(theme.geometry.cornerRadius, h / 2.0)
-                group.append(.rect(DrawOp.Rect(b.x, b.y, w, h, r, fillRef, nil)))
+                group.append(.rect(DrawOp.Rect(b.x + sx, b.y + sy, w, h, r, shadow, nil)))
+                group.append(.rect(DrawOp.Rect(b.x, b.y, w, h, r, fillRef, border)))
                 hit = .roundedRect(HitShape.RoundedRect(b, r))
             case stadium:
-                group.append(.rect(DrawOp.Rect(b.x, b.y, w, h, h / 2.0, fillRef, nil)))
+                group.append(.rect(DrawOp.Rect(b.x + sx, b.y + sy, w, h, h / 2.0, shadow, nil)))
+                group.append(.rect(DrawOp.Rect(b.x, b.y, w, h, h / 2.0, fillRef, border)))
                 hit = .roundedRect(HitShape.RoundedRect(b, h / 2.0))
             case circle:
-                group.append(.ellipse(DrawOp.Ellipse(cx, cy, w / 2.0, w / 2.0, fillRef, nil)))
+                group.append(.ellipse(DrawOp.Ellipse(cx + sx, cy + sy, w / 2.0, w / 2.0, shadow, nil)))
+                group.append(.ellipse(DrawOp.Ellipse(cx, cy, w / 2.0, w / 2.0, fillRef, border)))
                 hit = .ellipse(HitShape.Ellipse(cx, cy, w / 2.0, w / 2.0))
             case hexagon:
                 let mm = h / 4.0
@@ -572,14 +584,20 @@ enum MindmapScene {
                 pen.lineTo(cx - w / 2.0 + mm, top + h)
                 pen.lineTo(cx - w / 2.0, cy)
                 pen.close()
-                group.append(.path(DrawOp.Path(pen.commands, fillRef, nil)))
+                group.append(.path(DrawOp.Path(NodeShapes.shiftCommands(pen.commands, sx, sy), shadow, nil)))
+                group.append(.path(DrawOp.Path(pen.commands, fillRef, border)))
                 hit = .polygon(HitShape.Polygon(pen.points))
             default:
                 var pts: [Point] = []
                 if let g = laid.outline[i] {
                     for part in g.parts {
                         if case .path(let path) = part {
-                            group.append(.path(DrawOp.Path(NodeShapes.shiftCommands(path.commands, cx, cy), fillRef, nil)))
+                            group.append(.path(DrawOp.Path(NodeShapes.shiftCommands(path.commands, cx + sx, cy + sy), shadow, nil)))
+                        }
+                    }
+                    for part in g.parts {
+                        if case .path(let path) = part {
+                            group.append(.path(DrawOp.Path(NodeShapes.shiftCommands(path.commands, cx, cy), fillRef, border)))
                         }
                     }
                     for pt in g.outline { pts.append(Point(pt.x + cx, pt.y + cy)) }

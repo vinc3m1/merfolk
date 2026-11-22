@@ -27,10 +27,13 @@ import com.makeramen.merfolk.core.Tokens
  *
  * The canvas must be in diagram points: the caller scales it by density times any fit-to-width
  * zoom. Text is drawn at the measurer's pixel size, line by line at the measured baselines, and is
- * never re-wrapped. Plain left-to-right labels are drawn with `drawText`; a label with styled spans
- * or a right-to-left line draws each line as a one-line [StaticLayout] of the measurer's styled
- * text, in the line's measured direction, with its left edge at the line's `x`. Colours are looked up in the light or dark palette on every draw, so a scheme
- * switch is a repaint; paths are built once per scene and reused.
+ * never re-wrapped. Plain left-to-right labels are drawn with `drawText`. A label with styled spans,
+ * a direction, a right-to-left line or any right-to-left or explicit bidi character draws each line
+ * as a one-line [StaticLayout] of the measurer's styled text, in the line's measured direction, with
+ * its left edge at the line's `x`. (`drawText` would take a direction from the line's own text, so a
+ * wrapped left-to-right line that starts with a Hebrew word would come out reordered.) Colours are
+ * looked up in the light or dark palette on every draw, so a scheme switch is a repaint; paths are
+ * built once per scene and reused.
  *
  * Main thread only (it reuses its paints). One renderer per view.
  */
@@ -214,9 +217,10 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
         }
 
         class Label(val text: DrawOp.Text) : Prepared() {
-            /** Spans or a non-default direction: drawn through [StaticLayout]s, not `drawText`. */
+            /** Spans, a direction or bidi text: drawn through [StaticLayout]s, not `drawText`. */
             val styled: Boolean =
-                text.spans.isNotEmpty() || text.direction != TextDirection.AUTO || text.lines.any { it.rtl }
+                text.spans.isNotEmpty() || text.direction != TextDirection.AUTO || text.lines.any { it.rtl } ||
+                    hasBidi(text.text)
 
             /** Built on first draw, for the paint of that draw (the colour is read at draw time). */
             var layouts: List<StaticLayout?>? = null
@@ -259,5 +263,29 @@ public class SceneRenderer(private val measurer: StaticLayoutTextMeasurer) {
         fun argb(c: Rgba): Int = (c.alpha shl 24) or (c.red shl 16) or (c.green shl 8) or c.blue
 
         fun alpha(color: Int): Int = (color ushr 24) and 0xff
+
+        /**
+         * Whether [text] has a right-to-left character or a bidi control (embedding, override,
+         * isolate), the only text whose lines `drawText` may order differently from the measurer.
+         */
+        fun hasBidi(text: String): Boolean {
+            var i = 0
+            while (i < text.length) {
+                val c = text.codePointAt(i)
+                if (c >= 0x0590) {
+                    when (Character.getDirectionality(c)) {
+                        Character.DIRECTIONALITY_RIGHT_TO_LEFT, Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC,
+                        Character.DIRECTIONALITY_RIGHT_TO_LEFT_EMBEDDING, Character.DIRECTIONALITY_RIGHT_TO_LEFT_OVERRIDE,
+                        Character.DIRECTIONALITY_LEFT_TO_RIGHT_EMBEDDING, Character.DIRECTIONALITY_LEFT_TO_RIGHT_OVERRIDE,
+                        Character.DIRECTIONALITY_POP_DIRECTIONAL_FORMAT,
+                        -> return true
+                    }
+                    // The isolates (LRI, RLI, FSI, PDI), whose classes are newer than API 24's constants.
+                    if (c in 0x2066..0x2069) return true
+                }
+                i += Character.charCount(c)
+            }
+            return false
+        }
     }
 }

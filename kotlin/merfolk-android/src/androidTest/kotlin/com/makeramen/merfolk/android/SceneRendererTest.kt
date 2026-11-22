@@ -215,6 +215,34 @@ class SceneRendererTest {
     }
 
     @Test
+    fun aWrappedLeftToRightLineThatStartsRightToLeftKeepsItsOrder() {
+        // The second line, "שלום xyz", is in a left-to-right paragraph: drawn on its own it would be
+        // right to left, with its words swapped. It must draw as the forced left-to-right label does.
+        val wide = measurer.measure(listOf(TextRequest("abcdefghij", 20.0)))[0].width + 2.0
+        val auto = TextRequest("abcdefghij שלום xyz", 20.0, wide)
+        val ltr = TextRequest("abcdefghij שלום xyz", 20.0, wide, direction = TextDirection.LTR)
+        val lines = measurer.measure(listOf(auto))[0].lines
+        assertEquals(2, lines.size)
+        assertEquals(11, lines[1].start)
+        assertTrue(lines.none { it.rtl })
+        assertEquals(lines, measurer.measure(listOf(ltr))[0].lines)
+        assertTrue(SceneRenderer.hasBidi(auto.text))
+        assertFalse(SceneRenderer.hasBidi("abcdefghij klmn xyz 123 ١٢٣"))
+        val autoInk = columns(textDiagram(auto).first, 0.0, wide + 20.0)
+        val ltrInk = columns(textDiagram(ltr).first, 0.0, wide + 20.0)
+        assertEquals(0, difference(autoInk, ltrInk))
+    }
+
+    @Test
+    fun outOfRangeWeightsMeasureAndDraw() {
+        for (weight in listOf(0, -5, 5000)) {
+            val request = TextRequest("Weights", 14.0, weight = weight, spans = listOf(TextSpan(0, 3, TextStyle(weight, true))))
+            assertTrue(measurer.measure(listOf(request))[0].width > 0.0)
+            assertTrue(ink(drawDense(textDiagram(request).first)).count > 30)
+        }
+    }
+
+    @Test
     fun boldSpansDrawMoreInk() {
         val plain = ink(drawDense(textDiagram(TextRequest("Bold and more", 14.0)).first)).count
         val bold = ink(drawDense(textDiagram(TextRequest("Bold and more", 14.0, spans = listOf(TextSpan(0, 13, TextStyle(800))))).first)).count

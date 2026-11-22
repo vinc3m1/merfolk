@@ -94,7 +94,7 @@ public class Limits(
  */
 @MerfolkPreview
 public enum class StatementKind {
-    /** The header line: `flowchart`, `graph`, `sequenceDiagram`, `stateDiagram-v2`, `classDiagram`, `erDiagram`. */
+    /** The header line: `flowchart`, `graph`, `sequenceDiagram`, `stateDiagram-v2`, `classDiagram`, `erDiagram`, `mindmap`, `timeline`. */
     HEADER,
 
     /**
@@ -106,7 +106,7 @@ public enum class StatementKind {
     /**
      * A line that opens a block: a flowchart's `subgraph` (the cluster is in the model once its `end`
      * is); a sequence diagram's `box`, `loop`, `alt`, `opt`, `par`, `critical`, `break` and `rect`; a
-     * state diagram's `state X {`; a class diagram's `namespace X {`.
+     * state diagram's `state X {`; a class diagram's `namespace X {`; a timeline's `section`.
      */
     SUBGRAPH,
 
@@ -116,7 +116,7 @@ public enum class StatementKind {
     /** A `direction` statement: inside a subgraph it sets the cluster's direction; outside, Mermaid ignores it (flowcharts). */
     DIRECTION,
 
-    /** A `style`, `classDef`, `class`, `cssClass` or `linkStyle` statement. */
+    /** A `style`, `classDef`, `class`, `cssClass` or `linkStyle` statement; a mindmap's `::icon(…)` and `:::class`. */
     STYLE,
 
     /**
@@ -135,7 +135,8 @@ public enum class StatementKind {
      * One thing declared without an edge: a sequence diagram's `participant`, `actor`, `create` and
      * `destroy`; a state diagram's `state "…" as id`, `id : description` and a lone state; a class
      * diagram's `class X`, a member line `X : +field` and a class body `class X { … }` (one statement
-     * from `class` to `}`); an entity relationship diagram's entity and its `{ … }` attributes.
+     * from `class` to `}`); an entity relationship diagram's entity and its `{ … }` attributes;
+     * a mindmap's node; a timeline's time period and each of its events.
      */
     DECLARATION,
 

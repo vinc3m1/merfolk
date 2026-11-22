@@ -100,7 +100,7 @@ public struct InvalidLimits: Error, Hashable, Sendable, CustomStringConvertible 
 /// statements of which family it covers. `model.json` writes them in lower case.
 @_spi(Preview)
 public enum StatementKind: Hashable, Sendable {
-    /// The header line: `flowchart`, `graph`, `sequenceDiagram`, `stateDiagram-v2`, `classDiagram`, `erDiagram`.
+    /// The header line: `flowchart`, `graph`, `sequenceDiagram`, `stateDiagram-v2`, `classDiagram`, `erDiagram`, `mindmap`, `timeline`.
     case header
 
     /// Nodes and edges that are in the model: a flowchart's nodes, links and chains; a state diagram's
@@ -109,7 +109,7 @@ public enum StatementKind: Hashable, Sendable {
 
     /// A line that opens a block: a flowchart's `subgraph` (the cluster is in the model once its `end`
     /// is); a sequence diagram's `box`, `loop`, `alt`, `opt`, `par`, `critical`, `break` and `rect`; a
-    /// state diagram's `state X {`; a class diagram's `namespace X {`.
+    /// state diagram's `state X {`; a class diagram's `namespace X {`; a timeline's `section`.
     case subgraph
 
     /// The `end` or `}` that closes a block.
@@ -118,7 +118,7 @@ public enum StatementKind: Hashable, Sendable {
     /// A `direction` statement: inside a subgraph it sets the cluster's direction; outside, Mermaid ignores it (flowcharts).
     case direction
 
-    /// A `style`, `classDef`, `class`, `cssClass` or `linkStyle` statement.
+    /// A `style`, `classDef`, `class`, `cssClass` or `linkStyle` statement; a mindmap's `::icon(…)` and `:::class`.
     case style
 
     /// A `click` statement: a link or a callback for a node; also a class diagram's `link` and
@@ -134,7 +134,8 @@ public enum StatementKind: Hashable, Sendable {
     /// One thing declared without an edge: a sequence diagram's `participant`, `actor`, `create` and
     /// `destroy`; a state diagram's `state "…" as id`, `id : description` and a lone state; a class
     /// diagram's `class X`, a member line `X : +field` and a class body `class X { … }` (one statement
-    /// from `class` to `}`); an entity relationship diagram's entity and its `{ … }` attributes.
+    /// from `class` to `}`); an entity relationship diagram's entity and its `{ … }` attributes;
+    /// a mindmap's node; a timeline's time period and each of its events.
     case declaration
 
     /// A sequence diagram's message, such as `A->>B: text`.

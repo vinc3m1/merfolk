@@ -6,6 +6,7 @@ How sequence, state, class and ER diagrams plug into merfolk, so the four famili
 - **Status**: built in both cores (branch `families-prep`); the four families have landed on it (branch `families-integration`).
 - **Revised**: 2026-11-22T05:30-08:00 (state diagrams landed in both cores: parser, StateDB port, Pele's state layout and the scene; conformance/README.md, "State diagrams")
 - **Revised**: 2026-11-22T07:10-08:00 (sequence, state, class and ER merged together: `Families` draws `LayoutPolicy.TRANSCRIPT` as `ADAPTIVE` for every family but sequence, in the scene and the size guess, the one edit to the shared files; the agreement of each corpus is in conformance/README.md, "The Mermaid oracle")
+- **Revised**: 2026-11-22T09:40-08:00 (two more families, `MINDMAP` and `TIMELINE` (Swift `.mindmap`, `.timeline`), landed on the same extension points, ranges `MFx5xx` and `MFx6xx`; the timeline's derived fill tokens join the sequence diagram's in `ResolvedColors.scenePalette`. See [the mindmaps and timelines design](2026-11-22-mindmaps-and-timelines.md))
 
 ## What a source goes through
 

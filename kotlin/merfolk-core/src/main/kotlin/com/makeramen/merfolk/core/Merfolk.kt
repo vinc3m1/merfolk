@@ -25,10 +25,13 @@ public class Merfolk(public val limits: Limits = Limits()) {
     /**
      * A cheap guess at the drawn size of [source] in points, at most [width] wide, before any text is
      * measured: from the lenient parse only (node and edge counts and the direction). Deterministic.
-     * Views use it for placeholders, so list rows do not jump. See [EstimatedSize].
+     * Views use it for placeholders, so list rows do not jump. A bounded [width] is planned for as the
+     * views do by default, for its width class and readable at 11 points: a diagram too wide for it
+     * is guessed with tight spacing, and turned to run down when that makes it fit (see
+     * [EstimatedSize]). The guess is then scaled down to [width], never up.
      */
     public fun estimatedSize(source: String, width: Double = Double.POSITIVE_INFINITY): EstimatedSize =
-        EstimatedSize.of(parse(source).model).fitted(width)
+        EstimatedSize.of(parse(source).model, Viewport(WidthClass.of(width)), LayoutPolicy.ADAPTIVE).fitted(width)
 
     /**
      * Measures, lays out and builds the scene for [model]: one render's stages 3 to 5 (native

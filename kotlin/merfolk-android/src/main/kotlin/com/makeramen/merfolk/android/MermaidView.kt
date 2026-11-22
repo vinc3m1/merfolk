@@ -289,7 +289,7 @@ public class MermaidView @JvmOverloads constructor(
             apply(req, target, known)
             return
         }
-        val pending = MermaidRendering.pending(req, state)
+        val pending = MermaidRendering.pending(req, state, target)
         if (pending !== state) setState(pending)
         if (job != null) return // one in flight; it submits the newest request when it is done
         val s = scope ?: return // rendered on attach

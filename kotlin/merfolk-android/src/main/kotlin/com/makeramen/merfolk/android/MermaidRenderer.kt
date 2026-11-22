@@ -243,10 +243,18 @@ public object MermaidRendering {
         return next(result, request.isComplete, current)
     }
 
-    /** The state to show while [request] renders: a placeholder with the size estimate, or what is shown now. */
+    /**
+     * The state to show while [request] renders: a placeholder with the size estimate for [target]
+     * (laid out for its width class as the planner would, from the parse alone), or what is shown now.
+     */
     @JvmStatic
-    public fun pending(request: MermaidRequest, current: MermaidState): MermaidState =
-        if (current is MermaidState.Placeholder) MermaidState.Placeholder(EstimatedSize.of(request.core.model)) else current
+    @JvmOverloads
+    public fun pending(request: MermaidRequest, current: MermaidState, target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored): MermaidState =
+        if (current is MermaidState.Placeholder) {
+            MermaidState.Placeholder(EstimatedSize.of(request.core.model, target.viewport(streaming = false), target.policy))
+        } else {
+            current
+        }
 
     /**
      * Measures, lays out and builds the scene on [Dispatchers.Default], then returns the state that

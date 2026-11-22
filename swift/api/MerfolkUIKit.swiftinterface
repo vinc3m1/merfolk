@@ -312,7 +312,7 @@ final public class MermaidStream {
 }
 public enum MermaidRendering {
   public static func peek(_ request: MerfolkUIKit::MermaidRequest, measurer: MerfolkUIKit::CoreTextMeasurer, style: MerfolkUIKit::MermaidStyle, current: MerfolkUIKit::MermaidState, target: MerfolkUIKit::MermaidLayoutTarget = .asAuthored) -> MerfolkUIKit::MermaidState?
-  public static func pending(_ request: MerfolkUIKit::MermaidRequest, current: MerfolkUIKit::MermaidState) -> MerfolkUIKit::MermaidState
+  public static func pending(_ request: MerfolkUIKit::MermaidRequest, current: MerfolkUIKit::MermaidState, target: MerfolkUIKit::MermaidLayoutTarget = .asAuthored) -> MerfolkUIKit::MermaidState
   public static func render(_ request: MerfolkUIKit::MermaidRequest, measurer: MerfolkUIKit::CoreTextMeasurer, style: MerfolkUIKit::MermaidStyle, current: MerfolkUIKit::MermaidState, target: MerfolkUIKit::MermaidLayoutTarget = .asAuthored) async throws(_Concurrency::CancellationError) -> MerfolkUIKit::MermaidState
 }
 public enum MermaidColorScheme : Swift::Hashable, Swift::Sendable {

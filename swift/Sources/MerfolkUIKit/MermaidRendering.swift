@@ -341,9 +341,12 @@ public enum MermaidRendering {
         return next(result, isComplete: request.isComplete, current: current)
     }
 
-    /// The state to show while `request` renders: a placeholder with the size estimate, or what is shown now.
-    public static func pending(_ request: MermaidRequest, current: MermaidState) -> MermaidState {
-        if case .placeholder = current { return .placeholder(estimate: EstimatedSize.of(request.core.model)) }
+    /// The state to show while `request` renders: a placeholder with the size estimate for `target`
+    /// (laid out for its width class as the planner would, from the parse alone), or what is shown now.
+    public static func pending(_ request: MermaidRequest, current: MermaidState, target: MermaidLayoutTarget = .asAuthored) -> MermaidState {
+        if case .placeholder = current {
+            return .placeholder(estimate: EstimatedSize.of(request.core.model, viewport: target.viewport(streaming: false), policy: target.policy))
+        }
         return current
     }
 

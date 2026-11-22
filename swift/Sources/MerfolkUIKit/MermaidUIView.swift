@@ -339,7 +339,7 @@ public final class MermaidUIView: UIView {
             apply(req, target, known)
             return
         }
-        let pending = MermaidRendering.pending(req, current: state)
+        let pending = MermaidRendering.pending(req, current: state, target: target)
         if pending != state { setState(pending) }
         if task != nil { return }  // one in flight; it submits the newest request when it is done
         guard window != nil else { return }  // rendered when the view is in a window

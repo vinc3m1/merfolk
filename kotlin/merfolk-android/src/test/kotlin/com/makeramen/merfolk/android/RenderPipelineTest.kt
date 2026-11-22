@@ -132,6 +132,15 @@ class RenderPipelineTest {
         // Once something is drawn, a pending render keeps it on screen.
         val ready = MermaidState.Ready((render(source) as RenderResult.Ready).diagram)
         assertSame(ready, MermaidRendering.pending(request, ready))
+        // For a width class, the estimate is the one for that width: a chain too wide for 284 dp is
+        // guessed running down, as the planner will draw it.
+        val chain = "flowchart LR\n  A --> B --> C\n"
+        val lr = assertNotNullAnd(MermaidStream().update(chain, true))
+        val adapted = MermaidRendering.pending(lr, MermaidState.Placeholder(), MermaidLayoutTarget.of(284.0, MermaidAdaptation.Adaptive)) as MermaidState.Placeholder
+        assertEquals(Merfolk().estimatedSize(chain, 284.0), adapted.estimate)
+        assertEquals(EstimatedSize(168.0, 212.5), adapted.estimate)
+        val authored = MermaidRendering.pending(lr, MermaidState.Placeholder(), MermaidLayoutTarget.of(284.0, MermaidAdaptation.AsAuthored)) as MermaidState.Placeholder
+        assertEquals(Merfolk().estimatedSize(chain), authored.estimate)
     }
 
     @Test

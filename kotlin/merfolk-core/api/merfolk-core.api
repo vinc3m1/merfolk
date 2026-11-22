@@ -260,6 +260,7 @@ public final class com/makeramen/merfolk/core/EstimatedSize {
 public final class com/makeramen/merfolk/core/EstimatedSize$Companion {
 	public final fun getZERO ()Lcom/makeramen/merfolk/core/EstimatedSize;
 	public final fun of (Lcom/makeramen/merfolk/core/DiagramModel;)Lcom/makeramen/merfolk/core/EstimatedSize;
+	public final fun of (Lcom/makeramen/merfolk/core/DiagramModel;Lcom/makeramen/merfolk/core/Viewport;Lcom/makeramen/merfolk/core/LayoutPolicy;)Lcom/makeramen/merfolk/core/EstimatedSize;
 }
 
 public final class com/makeramen/merfolk/core/FlowClassDef {

@@ -188,6 +188,15 @@ struct RenderPipelineTests {
         // Once something is drawn, a pending render keeps it on screen.
         let ready = MermaidState.ready(try #require(ready(source)))
         #expect(MermaidRendering.pending(r, current: ready) == ready)
+        // For a width class, the estimate is the one for that width: a chain too wide for 284 points
+        // is guessed running down, as the planner will draw it.
+        let chain = "flowchart LR\n  A --> B --> C\n"
+        let lr = try request(chain)
+        let adapted = MermaidRendering.pending(lr, current: .placeholder(estimate: .zero), target: .of(width: 284, adaptation: .adaptive))
+        #expect(adapted == .placeholder(estimate: Merfolk().estimatedSize(chain, width: 284.0)))
+        #expect(adapted == .placeholder(estimate: EstimatedSize(width: 168.0, height: 212.5)))
+        let authored = MermaidRendering.pending(lr, current: .placeholder(estimate: .zero), target: .of(width: 284, adaptation: .asAuthored))
+        #expect(authored == .placeholder(estimate: Merfolk().estimatedSize(chain)))
     }
 
     @Test func aDifferentFontSizeOrDirectionIsADifferentKey() throws {

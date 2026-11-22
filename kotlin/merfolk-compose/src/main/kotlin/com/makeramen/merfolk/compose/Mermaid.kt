@@ -222,7 +222,7 @@ public fun rememberMermaidState(
         val known = first?.let { MermaidRendering.peek(it, measurer, style, initial, target) }
         val h = MermaidHolder(
             stream, MutableStateFlow(first),
-            mutableStateOf(known ?: first?.let { MermaidRendering.pending(it, initial) } ?: initial),
+            mutableStateOf(known ?: first?.let { MermaidRendering.pending(it, initial, target) } ?: initial),
         )
         if (known != null) {
             h.applied = first
@@ -250,7 +250,7 @@ public fun rememberMermaidState(
             }
             val state = holder.state
             val next = MermaidRendering.peek(request, measurer, style, state.value, target) ?: run {
-                state.value = MermaidRendering.pending(request, state.value)
+                state.value = MermaidRendering.pending(request, state.value, target)
                 MermaidRendering.render(request, measurer, style, state.value, target)
             }
             state.value = next

@@ -1055,6 +1055,15 @@ internal class ClassParser(private val ctx: ParseContext) {
     private fun addNamespace(id: String, label: String?, start: Int, end: Int): String {
         val prefix = if (namespaceStack.isEmpty()) null else namespaceStack[namespaceStack.size - 1]
         val qualified = if (prefix != null && prefix.isNotEmpty()) "$prefix.$id" else id
+        // A dotted name nests too: `a.b.c` is three deep, under its enclosing namespaces' prefix.
+        val parts = splitDots(qualified)
+        if (parts.size > limits.maxSubgraphDepth) {
+            fatal(
+                DiagnosticCode.SUBGRAPHS_TOO_DEEP, "Namespace '${ctx.quote(qualified)}' would be nested more than ${limits.maxSubgraphDepth} deep",
+                start, end, strict,
+            )
+            throw ClassStop()
+        }
         namespaceStack.add(qualified)
         val existing = namespaceIndex[qualified]
         if (existing != null) {
@@ -1063,7 +1072,6 @@ internal class ClassParser(private val ctx: ParseContext) {
             if (label != null && label.isNotEmpty()) ns.label = label
             return qualified
         }
-        val parts = splitDots(qualified)
         var ancestor = ""
         var parentId: String? = null
         for (i in parts.indices) {

@@ -1123,6 +1123,15 @@ final class ClassParser {
     private func addNamespace(_ id: String, _ label: String?, _ start: Int, _ end: Int) throws(ClassParseError) -> String {
         let prefix = namespaceStack.last
         let qualified = prefix.map { !$0.isEmpty ? $0 + "." + id : id } ?? id
+        // A dotted name nests too: `a.b.c` is three deep, under its enclosing namespaces' prefix.
+        let parts = split(qualified, ".")
+        if parts.count > limits.maxSubgraphDepth {
+            fatal(
+                .subgraphsTooDeep, "Namespace '\(quote(qualified))' would be nested more than \(limits.maxSubgraphDepth) deep",
+                start, end, strict
+            )
+            throw .stop
+        }
         namespaceStack.append(qualified)
         if let existing = namespaceIndex[Array(qualified.utf16)] {
             let ns = namespaces[existing]
@@ -1130,7 +1139,6 @@ final class ClassParser {
             if let label, !label.isEmpty { ns.label = label }
             return qualified
         }
-        let parts = split(qualified, ".")
         var ancestor = ""
         var parentId: String?
         for i in 0..<parts.count {

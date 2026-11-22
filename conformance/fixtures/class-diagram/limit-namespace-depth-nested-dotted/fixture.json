@@ -1,0 +1,15 @@
+{
+  "description": "With maxSubgraphDepth 3, a dotted namespace inside a dotted namespace (A.B.C.D, four deep) stops the parse, though only two braces are open.",
+  "licence": "MIT OR Apache-2.0",
+  "limits": {
+    "maxSubgraphDepth": 3
+  },
+  "mermaid": "accept",
+  "mermaidException": "Mermaid has no namespace depth limit",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

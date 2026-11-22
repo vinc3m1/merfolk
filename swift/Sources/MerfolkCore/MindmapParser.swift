@@ -293,6 +293,7 @@ final class MindmapParser {
     // smaller" stack, which finds the same parent as Mermaid's backward search).
     private var open: [Int] = []
     private var idCount: [[UInt16]: Int] = [:] // lookup only, never iterated
+    private var elementIds: Set<String> = [] // lookup only, never iterated
 
     init(_ ctx: ParseContext) {
         self.ctx = ctx
@@ -588,10 +589,16 @@ final class MindmapParser {
         if ctx.overLimit(nodes.count, ctx.limits.maxNodes, .tooManyNodes, "nodes", nodeStart, nodeEnd) { return false }
         if !isRoot && ctx.overLimit(nodes.count - 1, ctx.limits.maxEdges, .tooManyEdges, "edges", nodeStart, nodeEnd) { return false }
         if isRoot { baseLevel = rawLevel }
-        let seen = (idCount[id] ?? 0) + 1
-        idCount[id] = seen
+        // `node:<id>`, then `#2`, `#3`, … for a repeat; an id may itself end in `#<n>` (`a#2`), so the
+        // counter is raised past element ids earlier nodes have, and each id is unique.
         let idString = utf16String(id)
-        let elementId = seen == 1 ? "node:\(idString)" : "node:\(idString)#\(seen)"
+        var seen = (idCount[id] ?? 0) + 1
+        var elementId = seen == 1 ? "node:\(idString)" : "node:\(idString)#\(seen)"
+        while !elementIds.insert(elementId).inserted {
+            seen += 1
+            elementId = "node:\(idString)#\(seen)"
+        }
+        idCount[id] = seen
         let label = utf16String(descr)
         let drawn = MarkdownLabel.parse(MermaidLexing.breakLines(MermaidLexing.jsTrim(label)))
         let index = nodes.count

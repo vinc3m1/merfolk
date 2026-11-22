@@ -603,11 +603,9 @@ enum MindmapScene {
         )
     }
 
-    /// The link to node `k`'s element id.
+    /// The link to node `k`'s element id: `edge:` + node `k`'s, as `MindmapEdge.elementId`.
     private static func edgeId(_ model: MindmapModel, _ k: Int) -> String {
-        let child = model.nodes[k]
-        let parent = model.nodes[child.parent ?? 0]
-        return "edge:" + String(parent.elementId.dropFirst(5)) + "->" + String(child.elementId.dropFirst(5))
+        "edge:" + String(model.nodes[k].elementId.dropFirst(5))
     }
 
     private static func sourceTheme(_ model: MindmapModel) -> [ThemeOverride] {

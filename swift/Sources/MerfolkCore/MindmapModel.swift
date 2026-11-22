@@ -86,7 +86,9 @@ public struct MindmapNode: Hashable, Sendable, CustomStringConvertible {
 }
 
 /// The line from `from` (the parent) to `to` (the child): Mermaid's `edge_<parent>_<child>`.
-/// `elementId` is `edge:` + the two nodes' ids without `node:`, joined by `->`.
+/// `elementId` is `edge:` + the child's element id without `node:`: each node but the root has one
+/// link, to its parent, and node element ids are unique, so link ids are too (two ids joined by `->`
+/// were not, since an id may hold `->`).
 @_spi(Preview)
 public struct MindmapEdge: Hashable, Sendable {
     public let from: MindmapNode
@@ -98,7 +100,7 @@ public struct MindmapEdge: Hashable, Sendable {
     }
 
     public var elementId: String {
-        "edge:" + String(from.elementId.dropFirst(5)) + "->" + String(to.elementId.dropFirst(5))
+        "edge:" + String(to.elementId.dropFirst(5))
     }
 }
 

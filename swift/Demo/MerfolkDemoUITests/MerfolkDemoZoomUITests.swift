@@ -65,15 +65,30 @@ final class MerfolkDemoZoomUITests: XCTestCase {
     private func visibleDiagram(_ app: XCUIApplication, _ variant: String, from: Int) -> (row: XCUIElement, index: Int)? {
         for i in max(0, from)..<30 {
             let row = diagram(app, "\(variant):row\(i)")
-            if onScreen(row, app) && row.frame.height > 60 { return (row, i) }
+            if row.exists && dragBand(row, app) != nil { return (row, i) }
         }
         return nil
+    }
+
+    /// The part of `element` between 30% and 85% of the screen's height, if at least 60 pt of it is
+    /// there: a row taller than that band (the subgraph sample) counts while it covers enough of it.
+    @MainActor
+    private func dragBand(_ element: XCUIElement, _ app: XCUIApplication) -> (top: CGFloat, bottom: CGFloat)? {
+        let f = element.frame
+        let h = app.frame.height
+        let top = max(f.minY, h * 0.3)
+        let bottom = min(f.maxY, h * 0.85)
+        return f.width > 0 && bottom - top > 60 ? (top, bottom) : nil
     }
 
     /// A vertical drag up by most of half the screen, starting at the middle of `element`.
     @MainActor
     private func dragUp(from element: XCUIElement, _ app: XCUIApplication) {
-        let start = element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        // From the middle of the element's part in the drag band (its own middle can be off screen).
+        let f = element.frame
+        let band = dragBand(element, app) ?? (f.minY, f.maxY)
+        let origin = app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0))
+        let start = origin.withOffset(CGVector(dx: f.midX, dy: (band.top + band.bottom) / 2))
         start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -app.frame.height * 0.45)), withVelocity: .default, thenHoldForDuration: 0.05)
     }
 
@@ -165,8 +180,9 @@ final class MerfolkDemoZoomUITests: XCTestCase {
             sleep(1)
             shoot(app, "\(variant)-list-top")
 
-            // Row 5 is the wide sample: a horizontal swipe pans it and leaves the list where it is.
-            let wideRow = diagram(app, "\(variant):row5")
+            // Row 6 is the wide sample (the list cycles through the 6 samples, then the wide one): a
+            // horizontal swipe pans it and leaves the list where it is.
+            let wideRow = diagram(app, "\(variant):row6")
             var tries = 0
             var hint = 0
             while !onScreen(wideRow, app) && tries < 8 {
@@ -180,7 +196,7 @@ final class MerfolkDemoZoomUITests: XCTestCase {
             let last = app.staticTexts["last-viewport"]
             wideRow.swipeLeft()
             XCTAssertTrue(
-                wait(last, label: "label BEGINSWITH %@ AND NOT (label CONTAINS ' x 0 ')", ["\(variant):row5 ·"]), "\(variant): row did not pan: \(last.label)"
+                wait(last, label: "label BEGINSWITH %@ AND NOT (label CONTAINS ' x 0 ')", ["\(variant):row6 ·"]), "\(variant): row did not pan: \(last.label)"
             )
             XCTAssertGreaterThan(try XCTUnwrap(viewport(last.label)).x, 0)
             XCTAssertEqual(wideRow.frame.minY, rowTop, accuracy: 2, "\(variant): a horizontal pan scrolled the list")

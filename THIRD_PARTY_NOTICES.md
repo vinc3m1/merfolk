@@ -36,10 +36,12 @@ SOFTWARE.
 
 - Source: https://github.com/mermaid-js/mermaid, tag `mermaid@12.2.0` (commit `1fb7869`); the license text below is the `LICENSE` file of the `mermaid@12.2.0` npm package
 - Used for:
-  - the flowchart parser: the grammar of `flow.jison` and the rules of `flowDb.ts`, ported to Kotlin (`FlowSource.kt`, `FlowLexer.kt`, `FlowParser.kt`) and Swift (the files of the same names);
+  - the flowchart parser: the grammar of `flow.jison` and the rules of `flowDb.ts`, ported to Kotlin (`MermaidSource.kt`, `FlowLexer.kt`, `FlowParser.kt`) and Swift (the files of the same names);
+  - diagram detection: `detectType.ts`, the detector order of `diagram-orchestration.ts` and each family's detector pattern, ported to `DiagramFamily.kt` and `DiagramFamily.swift`; the lexer rules every grammar shares (`accTitle`, `accDescr`, `.*direction\s+…`, `%%` comments) and `commonDb.ts`'s text clean-ups, ported to `MermaidLexing.kt` and `MermaidLexing.swift`;
+  - edge markers: the marker shapes, reference points and line offsets of `rendering-util/rendering-elements/markers.js`, `diagrams/sequence/svgDraw.js` and `utils/lineWithOffset.ts`, and the state start and end shapes (`shapes/stateStart.ts`, `shapes/stateEnd.ts`), ported to `SceneMarkers.kt` and `SceneMarkers.swift`;
   - the theme derivation: `theme-redux-color.js` and `theme-redux-dark-color.js`, ported to `ThemeDerivation.kt` and `ThemeDerivation.swift`, and the neo look's colours and sizes (`Theme.kt`, `Theme.swift`);
-  - the source configuration: `preprocess.ts`, `detectInit`, `removeDirectives`, `sanitizeDirective` and `markdownToHTML`'s token mapping, ported to `FlowSource`, `FlowConfig` and `MarkdownLabel` in each language, and the names of Mermaid's config keys (`configKeys`), in `conformance/tables/mermaid-config-keys.txt` and `MermaidTables.kt` / `MermaidTables.swift`;
-  - conformance sources: `conformance/fixtures/mermaid-flowchart/` and the fixtures whose `provenance` names a Mermaid test, taken from Mermaid's tests, docs and demo pages, with Mermaid's recorded output (`mermaid-db.json`, `theme.json`).
+  - the source configuration: `preprocess.ts`, `detectInit`, `removeDirectives`, `sanitizeDirective` and `markdownToHTML`'s token mapping, ported to `MermaidSource`, `FlowConfig` and `MarkdownLabel` in each language, and the names of Mermaid's config keys (`configKeys`), in `conformance/tables/mermaid-config-keys.txt` and `MermaidTables.kt` / `MermaidTables.swift`;
+  - conformance sources: `conformance/fixtures/mermaid-flowchart/`, `mermaid-sequence/`, `mermaid-state/`, `mermaid-class/` and `mermaid-er/`, and the fixtures whose `provenance` names a Mermaid test, taken from Mermaid's tests, docs and demo pages, with Mermaid's recorded output (`mermaid-db.json`, `theme.json`).
 - License: MIT
 
 ```

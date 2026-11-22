@@ -1,7 +1,7 @@
 // The semantic model: preview tier. Port changes line by line to FlowchartModel.kt.
 
 /// A parsed diagram of any family: flowchart, sequence, state, class, entity relationship, pie, Gantt,
-/// mindmap, timeline, git graph, user journey, quadrant chart or packet diagram.
+/// mindmap, timeline, git graph, user journey, quadrant chart, packet or architecture diagram.
 @_spi(Preview)
 public enum DiagramModel: Hashable, Sendable {
     case flowchart(FlowchartModel)
@@ -17,9 +17,10 @@ public enum DiagramModel: Hashable, Sendable {
     case journey(JourneyModel)
     case quadrant(QuadrantModel)
     case packet(PacketModel)
+    case architecture(ArchitectureModel)
 
     /// The direction the diagram is drawn in (its header's or `direction` statement's), or nil for a
-    /// family that has none (sequence diagrams, user journeys, quadrant charts, packet diagrams). Views key their scene cache on it, and the streaming
+    /// family that has none (sequence diagrams, user journeys, quadrant charts, packet and architecture diagrams). Views key their scene cache on it, and the streaming
     /// session holds the first one until the final update.
     public var direction: FlowDirection? {
         switch self {
@@ -36,6 +37,7 @@ public enum DiagramModel: Hashable, Sendable {
         case .journey(let m): m.direction
         case .quadrant(let m): m.direction
         case .packet(let m): m.direction
+        case .architecture(let m): m.direction
         }
     }
 
@@ -55,6 +57,7 @@ public enum DiagramModel: Hashable, Sendable {
         case .journey(let m): m.isEmpty
         case .quadrant(let m): m.isEmpty
         case .packet(let m): m.isEmpty
+        case .architecture(let m): m.isEmpty
         }
     }
 }

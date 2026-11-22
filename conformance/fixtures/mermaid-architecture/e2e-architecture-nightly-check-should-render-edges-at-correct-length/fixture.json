@@ -2,12 +2,7 @@
   "description": "A single \"cell\" service connected to two others (\"colspan\" and \"rowspan\") with differently-sized labels on the R/L and B/T ports, checking that edge length adapts to the label/node sizes rather than using a fixed length that would overlap or leave excess gaps.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
+  "pendingIn": [],
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/architecture/nightly-check/should-render-edges-at-correct-length.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

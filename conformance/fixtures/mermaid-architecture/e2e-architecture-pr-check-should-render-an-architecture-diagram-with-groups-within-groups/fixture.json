@@ -2,12 +2,7 @@
   "description": "A top-level API group containing two nested subgroups (public, private) plus an ungrouped-icon gateway also placed inside the parent group, with services inside each subgroup connected across the subgroup boundary — exercising two-level group nesting with cross-subgroup edges.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
+  "pendingIn": [],
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/architecture/pr-check/should-render-an-architecture-diagram-with-groups-within-groups.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

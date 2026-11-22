@@ -2,12 +2,7 @@
   "description": "Five ungrouped servers arranged in a plus/star pattern (one center, four around it) connected by undirected edges each carrying an inline `-[Label]-` edge label, verifying label rendering across every compass-port combination.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
+  "pendingIn": [],
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/architecture/pr-check/should-render-an-architecture-diagram-with-edge-labels.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

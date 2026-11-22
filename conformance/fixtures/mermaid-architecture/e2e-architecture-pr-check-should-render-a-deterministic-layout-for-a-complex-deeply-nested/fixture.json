@@ -5,12 +5,7 @@
   "description": "A deeply nested architecture-beta diagram (subscription > vnet > subnet groups, plus a separately nested shared/environment hierarchy) with `randomize: false` set explicitly, verifying that layout stays deterministic for a complex multi-level nesting structure.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
+  "pendingIn": [],
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/architecture/pr-check/should-render-a-deterministic-layout-for-a-complex-deeply-nested-diagram.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

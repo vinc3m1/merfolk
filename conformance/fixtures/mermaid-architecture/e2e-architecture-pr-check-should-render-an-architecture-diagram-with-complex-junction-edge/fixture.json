@@ -2,12 +2,7 @@
   "description": "Two groups (left, right) each containing a junction that fans in/out to multiple disk or gateway services, then the two group-level junctions themselves are connected via a `{group}`-scoped directed edge (`juncC{group}:R --> L:juncR{group}`) — exercising junction-to-junction edges at the group boundary rather than the service level.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
+  "pendingIn": [],
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/architecture/pr-check/should-render-an-architecture-diagram-with-complex-junction-edges.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

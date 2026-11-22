@@ -2,12 +2,7 @@
   "description": "Three source services each feed a single downstream processor, with an explicit `align row src1 src2 src3` directive — checking that the align statement keeps sibling nodes in a row even though their edges converge on one common downstream node.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
+  "pendingIn": [],
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/architecture/nightly-check/should-align-siblings-in-a-row-when-their-edges-feed-a-common-downstream-node.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -2,12 +2,7 @@
   "description": "A simple architecture-beta diagram (one group with a database, two disks, and a server) that declares `title`, `accTitle`, and `accDescr` directly in the diagram body, verifying those accessibility/title statements are supported and rendered correctly.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
+  "pendingIn": [],
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/architecture/nightly-check/should-render-a-simple-architecture-diagram-with-titleandaccessibilities.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

@@ -5,12 +5,7 @@
   "description": "Two ungrouped junctions (juncC, juncR) each fanning in from a couple of disk/gateway services and then linked to each other by a plain service-to-service undirected edge — a simpler, groupless counterpart to the complex-junction-edges fixture which nests junctions inside groups and links them via `{group}`-scoped edges.",
   "licence": "MIT",
   "mermaid": "accept",
-  "pendingIn": [
-    "swift"
-  ],
-  "pendingReason": {
-    "swift": "unsupported-family"
-  },
+  "pendingIn": [],
   "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/architecture/nightly-check/should-render-an-architecture-diagram-with-simple-junction-edges.mmd (frontmatter removed)",
   "stages": [
     "mermaidDb"

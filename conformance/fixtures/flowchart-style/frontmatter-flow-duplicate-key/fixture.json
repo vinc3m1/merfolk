@@ -1,0 +1,13 @@
+{
+  "description": "A repeated key in a flow mapping is an error, as in a block mapping.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "reject",
+  "mermaidError": "duplicated mapping key (1:25)",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

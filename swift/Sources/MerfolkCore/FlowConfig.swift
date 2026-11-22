@@ -474,19 +474,37 @@ final class YamlConfigReader {
             var p = ls
             while p < le && c(p) == ch(" ") { p += 1 }
             if p < le && c(p) == ch("\t") {
-                // A tab before any content: js-yaml takes no tabs in indentation.
+                // A tab before any content: js-yaml takes no tabs in the indentation of a block
+                // collection's entries, but a document that is one scalar may start after one.
                 var q = p
                 while q < le && isSpace(c(q)) { q += 1 }
-                if q < le && c(q) != ch("#") { return fail(p, "tab characters must not be used in indentation") }
+                if q < le && c(q) != ch("#") {
+                    let item = c(q) == ch("-") && (q + 1 >= le || isSpace(c(q + 1)))
+                    if root == nil && !item && entryColon(q, le) < 0 { return scalarDocument(q, line) }
+                    return fail(p, "tab characters must not be used in indentation")
+                }
             }
             if p >= le || c(p) == ch("#") || isBlank(p, le) {
                 line += 1
                 continue
             }
+            if isDocumentEnd(ls, le) {
+                // `...` ends the document; anything after it is a second document, which Mermaid rejects.
+                if !restIsComment(ls + 3, le) || !restIsBlank(line + 1) { return fail(p, "expected a single document in the stream, but found more") }
+                break
+            }
             let column = p - ls
             let isItem = c(p) == ch("-") && (p + 1 >= le || isSpace(c(p + 1)))
             if let pend = pending {
                 pending = nil
+                if column > pend.column && !isItem && entryColon(p, le) < 0 && c(p) != ch("?") {
+                    // The value is a scalar (or a flow collection) on the next line, more indented.
+                    let context = pend.parent.kind == ConfigValue.list ? YamlConfigReader.inSequence : YamlConfigReader.inMapping
+                    guard let v = value(p, le, line, context, pend.column + 1) else { return nil }
+                    attach(pend.parent, pend.key, pend.keyStart, pend.keyEnd, v)
+                    line = lastNextLine
+                    continue
+                }
                 if column > pend.column || (column == pend.column && isItem && pend.parent.kind == ConfigValue.map) {
                     let nested = ConfigValue(isItem ? ConfigValue.list : ConfigValue.map, [], p, le)
                     attach(pend.parent, pend.key, pend.keyStart, pend.keyEnd, nested)
@@ -505,12 +523,13 @@ final class YamlConfigReader {
             if root == nil {
                 if c(p) == ch("{") || c(p) == ch("[") {
                     // A flow collection as the document: a map is the metadata, as in Mermaid.
-                    guard let doc = value(p, le, line) else { return nil }
+                    guard let doc = value(p, le, line, YamlConfigReader.inDocument, column) else { return nil }
+                    if !restIsBlank(lastNextLine) { return fail(p, YamlConfigReader.endOfStream) }
                     return doc.kind == ConfigValue.map ? doc : ConfigValue(ConfigValue.null, "null", p, p)
                 }
                 if !isItem && entryColon(p, le) < 0 {
                     // A document that is one scalar: not an object, so Mermaid reads no metadata.
-                    return scalarDocument(p)
+                    return scalarDocument(p, line)
                 }
                 let r = ConfigValue(isItem ? ConfigValue.list : ConfigValue.map, [], p, end)
                 root = r
@@ -541,7 +560,7 @@ final class YamlConfigReader {
                     if r == YamlConfigReader.pendingValue { pending = lastPending }
                     next = lastNextLine
                 } else {
-                    guard let r = value(q, le, line) else { return nil }
+                    guard let r = value(q, le, line, YamlConfigReader.inSequence, column + 1) else { return nil }
                     top.value.values.append(r)
                     next = lastNextLine
                 }
@@ -566,23 +585,92 @@ final class YamlConfigReader {
         return q >= le
     }
 
-    /// A document that is a lone scalar (or nothing usable): checks that it reads, and gives no map.
-    private func scalarDocument(_ p: Int) -> ConfigValue? {
+    /// A document that is a lone scalar from `p` on `line`: checks that it reads as js-yaml reads it, and
+    /// gives no map. A plain scalar runs on over the following lines (any indent) until a comment, and a
+    /// `: ` on one of them ends it with text left over, which js-yaml rejects; after a comment, or a
+    /// quoted scalar, nothing but blank and comment lines may follow.
+    private func scalarDocument(_ p: Int, _ line: Int) -> ConfigValue? {
         let d = c(p)
         if d == ch("&") || d == ch("*") || d == ch("!") || d == ch("|") || d == ch(">") {
             return notSupported(p, "anchors, aliases, tags and block scalars")
         }
+        if d == ch("?") && (p + 1 >= lineEnd(line) || isSpace(c(p + 1))) { return notSupported(p, "complex keys") }
+        if d == ch(",") || d == ch("]") || d == ch("}") || d == ch("@") || d == ch("`") || d == ch("%") {
+            return fail(p, YamlConfigReader.endOfStream)
+        }
         if d == ch("[") || d == ch("{") || d == ch("\"") || d == ch("'") {
-            guard value(p, lineEnd(0), lineIndexOf(p)) != nil else { return nil }
+            guard value(p, lineEnd(line), line, YamlConfigReader.inDocument, spaces(lineStart(line), lineEnd(line))) != nil else { return nil }
+            if !restIsBlank(lastNextLine) { return fail(p, YamlConfigReader.endOfStream) }
+            return ConfigValue(ConfigValue.null, "null", p, p)
+        }
+        // A plain scalar: this line to a comment, then continuation lines indented at least as far
+        // (in spaces) as this one.
+        let indent = spaces(lineStart(line), lineEnd(line))
+        var ended = plainStop(p + 1, lineEnd(line)) >= 0
+        var l = line + 1
+        while l < lineStarts.count {
+            let ls = lineStart(l)
+            let le = lineEnd(l)
+            var q = ls
+            while q < le && isSpace(c(q)) { q += 1 }
+            if q >= le {
+                l += 1
+                continue
+            }
+            if c(q) == ch("#") {
+                ended = true
+                l += 1
+                continue
+            }
+            if isDocumentEnd(ls, le) {
+                if !restIsComment(ls + 3, le) || !restIsBlank(l + 1) { return fail(q, "expected a single document in the stream, but found more") }
+                break
+            }
+            if ended || spaces(ls, le) < indent { return fail(q, YamlConfigReader.endOfStream) }
+            let stop = plainStop(q, le)
+            if stop >= 0 && c(stop) == ch(":") { return fail(stop, YamlConfigReader.endOfStream) }
+            ended = stop >= 0
+            l += 1
         }
         return ConfigValue(ConfigValue.null, "null", p, p)
     }
 
-    private func lineIndexOf(_ p: Int) -> Int {
-        for k in 0..<lineStarts.count where p >= lineStarts[k] && p <= lineEnd(k) {
-            return k
+    /// Whether the line from `ls` is js-yaml's document end marker: `...` and then white space or the line end.
+    private func isDocumentEnd(_ ls: Int, _ le: Int) -> Bool {
+        FlowSource.startsWith(s, "...", ls) && ls + 3 <= le && (ls + 3 == le || isSpace(c(ls + 3)))
+    }
+
+    /// The leading spaces (not tabs) of the line from `ls`, as js-yaml counts a line's indent.
+    private func spaces(_ ls: Int, _ le: Int) -> Int {
+        var q = ls
+        while q < le && c(q) == ch(" ") { q += 1 }
+        return q - ls
+    }
+
+    /// Where a block plain scalar's text from `p` stops on this line, as js-yaml's readPlainScalar reads
+    /// it: at a `:` before white space or the line end, or a `#` after white space; -1 if it runs to the end.
+    private func plainStop(_ p: Int, _ le: Int) -> Int {
+        var q = p
+        while q < le {
+            let d = c(q)
+            if d == ch(":") && (q + 1 >= le || isSpace(c(q + 1))) { return q }
+            if d == ch("#") && q > 0 && isSpace(c(q - 1)) { return q }
+            q += 1
         }
-        return 0
+        return -1
+    }
+
+    /// Whether the lines from `line` on are blank or comments.
+    private func restIsBlank(_ line: Int) -> Bool {
+        var l = line
+        while l < lineStarts.count {
+            var q = lineStart(l)
+            let le = lineEnd(l)
+            while q < le && isSpace(c(q)) { q += 1 }
+            if q < le && c(q) != ch("#") { return false }
+            l += 1
+        }
+        return true
     }
 
     /// Where the `:` of a block mapping entry is on the line from `p` (a `:` followed by a space or the
@@ -649,6 +737,10 @@ final class YamlConfigReader {
             fail(p, "a mapping key cannot start with '\(utf16String([d]))'")
             return -1
         }
+        if d == ch(":") && (p + 1 >= le || isSpace(c(p + 1))) {
+            fail(p, "incomplete explicit mapping pair; a key node is missed")
+            return -1
+        }
         let colon = entryColon(p, le)
         if colon < 0 {
             fail(p, "can not read a block mapping entry; a multiline key may not be an implicit key")
@@ -664,7 +756,8 @@ final class YamlConfigReader {
         } else {
             var e = colon
             while e > p && isSpace(c(e - 1)) { e -= 1 }
-            key = slice(p, e)
+            // A plain key is typed as a value is, and stored as JavaScript prints it.
+            key = keyString(plain(slice(p, e), p, e))
             keyEnd = e
         }
         for existing in map.keys where existing == key {
@@ -677,7 +770,7 @@ final class YamlConfigReader {
             lastPending = Pending(parent: map, column: column, key: key, keyStart: p, keyEnd: keyEnd, at: q)
             return YamlConfigReader.pendingValue
         }
-        guard let v = value(q, le, line) else { return -1 }
+        guard let v = value(q, le, line, YamlConfigReader.inMapping, column + 1) else { return -1 }
         attach(map, key, p, keyEnd, v)
         return 0
     }
@@ -701,14 +794,23 @@ final class YamlConfigReader {
         return out
     }
 
-    /// A value that starts at `p` on `line`. Sets `lastNextLine` (a flow collection can run on).
-    private func value(_ p: Int, _ le: Int, _ line: Int) -> ConfigValue? {
+    /// A value that starts at `p` on `line`, as a mapping value, a sequence entry or the document
+    /// (`context`: `inMapping`, `inSequence`, `inDocument`). A flow collection's plain scalars run on
+    /// over lines indented at least `flowIndent` spaces. Sets `lastNextLine` (a flow collection can run
+    /// on).
+    private func value(_ p: Int, _ le: Int, _ line: Int, _ context: Int, _ flowIndent: Int) -> ConfigValue? {
         lastNextLine = line + 1
         let d = c(p)
         if d == ch("&") || d == ch("*") || d == ch("!") { return notSupported(p, "anchors, aliases and tags") }
         if d == ch("|") || d == ch(">") { return notSupported(p, "block scalars") }
-        if d == ch("@") || d == ch("`") || d == ch("%") { return fail(p, "a plain scalar cannot start with '\(utf16String([d]))'") }
-        if d == ch("[") || d == ch("{") { return flow(p, line) }
+        if d == ch("@") || d == ch("`") || d == ch("%") || d == ch(",") || d == ch("]") || d == ch("}") {
+            return fail(p, "a plain scalar cannot start with '\(utf16String([d]))'")
+        }
+        if d == ch("?") && (p + 1 >= le || isSpace(c(p + 1))) {
+            // An explicit key: a sequence entry can be a complex-key mapping, a mapping value cannot.
+            return context != YamlConfigReader.inMapping ? notSupported(p, "complex keys") : fail(p, "bad indentation of a mapping entry")
+        }
+        if d == ch("[") || d == ch("{") { return flow(p, line, context != YamlConfigReader.inMapping, flowIndent) }
         if d == ch("\"") || d == ch("'") {
             let qe = quotedEnd(p, le)
             if qe < 0 { return notSupported(p, "multi-line scalars") }
@@ -728,10 +830,11 @@ final class YamlConfigReader {
         return plain(slice(p, e), p, e)
     }
 
+    /// Whether the rest of the line from `q0` is white space or a comment (after a quoted scalar or a flow collection a `#` needs no space before it).
     private func restIsComment(_ q0: Int, _ le: Int) -> Bool {
         var q = q0
         while q < le && isSpace(c(q)) { q += 1 }
-        return q >= le || (c(q) == ch("#") && q > q0)
+        return q >= le || c(q) == ch("#")
     }
 
     /// The value of the quoted scalar from `p` to `qe` (after its closing quote).
@@ -814,155 +917,293 @@ final class YamlConfigReader {
         return out
     }
 
-    /// A flow collection from `p` on `line`, which may run over several lines. Sets `lastNextLine`.
-    private func flow(_ p: Int, _ line: Int) -> ConfigValue? {
-        var stack: [ConfigValue] = []
-        var keys: [[UInt16]?] = []
-        var keyStarts: [Int] = []
-        var keyEnds: [Int] = []
-        var l = line
-        var q = p
-        // 0: a value or key, 1: after a value (',' or a close), 2: after a key (':' or ',' or a close).
-        var state = 0
-        var result: ConfigValue?
-        while result == nil {
-            // Skip white space, comments and line breaks.
-            while true {
-                if q >= lineEnd(l) {
-                    l += 1
-                    if l >= lineStarts.count { return fail(min(q, end), "unexpected end of the stream within a flow collection") }
-                    q = lineStart(l)
-                    continue
-                }
-                let d = c(q)
-                if isSpace(d) {
-                    q += 1
-                    continue
-                }
-                if d == ch("#") && q > p && isSpace(c(q - 1)) {
-                    q = lineEnd(l)
-                    continue
-                }
-                break
-            }
-            let le = lineEnd(l)
-            let d = c(q)
-            if state == 1 || state == 2 {
-                guard let top = stack.last else { return fail(q, "unexpected text in a flow collection") }
-                if state == 2 && d == ch(":") {
-                    q += 1
-                    state = 0
-                    continue
-                }
-                if state == 2 {
-                    // A key with no value.
-                    top.values.append(ConfigValue(ConfigValue.null, "null", q, q))
-                    if !keys.isEmpty { keys[keys.count - 1] = nil }
-                }
-                if d == ch(",") {
-                    q += 1
-                    state = 0
-                    continue
-                }
-                if (d == ch("]") && top.kind == ConfigValue.list) || (d == ch("}") && top.kind == ConfigValue.map) {
-                    q += 1
-                    top.end = q
-                    stack.removeLast()
-                    keys.removeLast()
-                    keyStarts.removeLast()
-                    keyEnds.removeLast()
-                    if stack.isEmpty {
-                        result = top
-                        break
-                    }
-                    flowAdd(stack, &keys, top)
-                    state = 1
-                    continue
-                }
-                return fail(q, "missed comma between flow collection entries")
-            }
-            // A value, or a key in a map.
-            if d == ch("[") || d == ch("{") {
-                stack.append(ConfigValue(d == ch("[") ? ConfigValue.list : ConfigValue.map, [], q, q + 1))
-                keys.append(nil)
-                keyStarts.append(0)
-                keyEnds.append(0)
-                q += 1
+    /// One open flow collection: what js-yaml's readFlowCollection holds while it reads entries.
+    private final class FlowFrame {
+        let value: ConfigValue
+        var readNext = true
+        var explicit = false
+        var entryLine = 0
+        var keyStart = 0
+        var phase = YamlConfigReader.beforeEntry
+        var key: ConfigValue?
+
+        init(_ value: ConfigValue) { self.value = value }
+    }
+
+    // The flow reader's position: a line and an offset on it.
+    private var fl = 0
+    private var fq = 0
+
+    /// js-yaml's skipSeparationSpace with comments, inside a flow collection: white space, comments and line breaks.
+    private func flowSkip() {
+        while true {
+            if fq >= lineEnd(fl) {
+                if fl + 1 >= lineStarts.count { return }
+                fl += 1
+                fq = lineStart(fl)
                 continue
             }
-            guard let top = stack.last else { return fail(q, "unexpected text in a flow collection") }
-            if (d == ch("]") && top.kind == ConfigValue.list) || (d == ch("}") && top.kind == ConfigValue.map) {
-                // Empty, or after a trailing comma.
-                q += 1
-                top.end = q
-                stack.removeLast()
-                keys.removeLast()
-                keyStarts.removeLast()
-                keyEnds.removeLast()
-                if stack.isEmpty {
-                    result = top
-                    break
-                }
-                flowAdd(stack, &keys, top)
-                state = 1
+            let d = c(fq)
+            if isSpace(d) {
+                fq += 1
                 continue
             }
-            if d == ch("&") || d == ch("*") || d == ch("!") { return notSupported(q, "anchors, aliases and tags") }
-            if d == ch(",") || d == ch("]") || d == ch("}") { return fail(q, "unexpected '\(utf16String([d]))' in a flow collection") }
-            let start = q
-            let scalar: ConfigValue
-            if d == ch("\"") || d == ch("'") {
-                let qe = quotedEnd(q, le)
-                if qe < 0 { return notSupported(q, "multi-line scalars") }
-                guard let text = unquote(q, qe) else { return nil }
-                scalar = ConfigValue(ConfigValue.string, text, start, qe)
-                q = qe
-            } else {
-                var e = q
-                while e < le {
-                    let f = c(e)
-                    if f == ch(",") || f == ch("[") || f == ch("]") || f == ch("{") || f == ch("}") { break }
-                    if f == ch(":") && (e + 1 >= le || c(e + 1) == ch(" ") || c(e + 1) == ch(",") || c(e + 1) == ch("]") || c(e + 1) == ch("}")) { break }
-                    if f == ch("#") && e > q && isSpace(c(e - 1)) { break }
-                    e += 1
-                }
-                var te = e
-                while te > q && isSpace(c(te - 1)) { te -= 1 }
-                scalar = plain(slice(q, te), q, te)
-                q = e
-            }
-            if top.kind == ConfigValue.map && (keys.last ?? nil) == nil {
-                // A key.
-                keys[keys.count - 1] = scalar.text
-                keyStarts[keyStarts.count - 1] = scalar.start
-                keyEnds[keyEnds.count - 1] = scalar.end
-                top.keys.append(scalar.text)
-                top.keyStarts.append(scalar.start)
-                top.keyEnds.append(scalar.end)
-                state = 2
+            if d == ch("#") {
+                fq = lineEnd(fl)
                 continue
             }
-            flowAdd(stack, &keys, scalar)
-            state = 1
+            return
         }
-        // The rest of the closing line must be empty or a comment.
+    }
+
+    private func atFlowEnd() -> Bool { fl >= lineStarts.count - 1 && fq >= lineEnd(fl) }
+
+    private func flowChar() -> UInt16 { fq < lineEnd(fl) ? c(fq) : ch("\n") }
+
+    private func isFlowIndicator(_ d: UInt16) -> Bool { d == ch(",") || d == ch("[") || d == ch("]") || d == ch("{") || d == ch("}") }
+
+    /// Whether offset `q` on the flow reader's line is white space or the line end.
+    private func isWsOrEol(_ q: Int) -> Bool { q >= lineEnd(fl) || isSpace(c(q)) }
+
+    /// A flow collection from `p` on `line`, which may run over several lines, as js-yaml's
+    /// readFlowCollection reads it (iteratively): entries separated by commas (a trailing one allowed),
+    /// `key: value` pairs (in a sequence too), `? ` explicit keys, empty keys and values as null, plain
+    /// scalars that run on over lines indented at least `flowIndent` spaces, and comments between
+    /// entries. Sets `lastNextLine`. When `mayBeKey` (a sequence entry or the document), a `: ` after it
+    /// makes it a mapping key.
+    private func flow(_ p: Int, _ line: Int, _ mayBeKey: Bool, _ flowIndent: Int) -> ConfigValue? {
+        var stack: [FlowFrame] = []
+        fl = line
+        fq = p
+        var result: ConfigValue?
+        // A node that has just been read (nil: no content), for the frame on top.
+        var node: ConfigValue?
+        var haveNode = false
+        var readNode = true
+        while result == nil {
+            if readNode {
+                // A node at the position: a nested collection, or a scalar.
+                readNode = false
+                let d = flowChar()
+                if d == ch("&") || d == ch("*") || d == ch("!") { return notSupported(fq, "anchors, aliases and tags") }
+                if d == ch("[") || d == ch("{") {
+                    stack.append(FlowFrame(ConfigValue(d == ch("[") ? ConfigValue.list : ConfigValue.map, [], fq, fq + 1)))
+                    fq += 1
+                    continue
+                }
+                node = flowScalar(flowIndent)
+                if problem != nil || unsupported != nil { return nil }
+                haveNode = true
+            }
+            guard let top = stack.last else { return fail(fq, "unexpected text in a flow collection") }
+            if haveNode {
+                haveNode = false
+                if top.phase == YamlConfigReader.keyNode {
+                    top.key = node
+                    top.phase = YamlConfigReader.afterKey
+                } else {
+                    if !flowStore(top, top.key, node, true) { return nil }
+                    top.phase = YamlConfigReader.afterEntry
+                }
+                continue
+            }
+            flowSkip()
+            switch top.phase {
+            case YamlConfigReader.beforeEntry:
+                if atFlowEnd() { return fail(min(fq, end), "unexpected end of the stream within a flow collection") }
+                let d = flowChar()
+                let terminator = top.value.kind == ConfigValue.list ? ch("]") : ch("}")
+                if d == terminator {
+                    fq += 1
+                    top.value.end = fq
+                    stack.removeLast()
+                    if stack.isEmpty {
+                        result = top.value
+                    } else {
+                        node = top.value
+                        haveNode = true
+                    }
+                    continue
+                }
+                if !top.readNext { return fail(fq, "missed comma between flow collection entries") }
+                if d == ch(",") { return fail(fq, "expected the node content, but found ','") }
+                top.explicit = false
+                top.key = nil
+                if d == ch("?") && isWsOrEol(fq + 1) {
+                    top.explicit = true
+                    fq += 1
+                    flowSkip()
+                }
+                top.entryLine = fl
+                top.keyStart = fq
+                top.phase = YamlConfigReader.keyNode
+                readNode = true
+            case YamlConfigReader.afterKey:
+                // A `:` on the key's line (or after `? `) makes a pair.
+                if (top.explicit || fl == top.entryLine) && flowChar() == ch(":") {
+                    fq += 1
+                    flowSkip()
+                    top.phase = YamlConfigReader.valueNode
+                    readNode = true
+                } else {
+                    if !flowStore(top, top.key, nil, top.explicit) { return nil }
+                    top.phase = YamlConfigReader.afterEntry
+                }
+            default:
+                if flowChar() == ch(",") {
+                    top.readNext = true
+                    fq += 1
+                } else {
+                    top.readNext = false
+                }
+                top.phase = YamlConfigReader.beforeEntry
+            }
+        }
+        // The rest of the closing line must be empty or a comment; a `:` after it makes the collection a key.
         guard let done = result else { return nil }
+        let l = fl
         let close = done.end
+        var after = close
+        while after < lineEnd(l) && isSpace(c(after)) { after += 1 }
+        if after < lineEnd(l) && c(after) == ch(":") && (after + 1 >= lineEnd(l) || isSpace(c(after + 1))) {
+            return mayBeKey ? notSupported(p, "flow collections as keys") : fail(after, "bad indentation of a mapping entry")
+        }
         if !restIsComment(close, lineEnd(l)) { return fail(close, "unexpected text after a flow collection") }
         lastNextLine = l + 1
         return done
     }
 
-    private func flowAdd(_ stack: [ConfigValue], _ keys: inout [[UInt16]?], _ value: ConfigValue) {
-        guard let top = stack.last else { return }
-        top.values.append(value)
-        if top.kind == ConfigValue.map && !keys.isEmpty { keys[keys.count - 1] = nil }
-        if top.kind == ConfigValue.map && top.keys.count < top.values.count {
-            // A map entry with no key (`{a}` gave the key; `{: x}` gives none): an empty key.
-            top.keys.append([])
-            top.keyStarts.append(value.start)
-            top.keyEnds.append(value.start)
+    /// Stores an entry in `frame`'s collection: a pair in a map (a repeated key is js-yaml's "duplicated
+    /// mapping key"), a pair in a sequence (`pair`) as a one-entry map, or a lone node. A key that is a
+    /// collection is not read (js-yaml turns it into text). Returns false on a problem.
+    private func flowStore(_ frame: FlowFrame, _ key: ConfigValue?, _ value: ConfigValue?, _ pair: Bool) -> Bool {
+        if frame.value.kind == ConfigValue.list && !pair {
+            frame.value.values.append(key ?? ConfigValue(ConfigValue.null, "null", frame.keyStart, frame.keyStart))
+            return true
         }
+        if let key, key.kind == ConfigValue.map || key.kind == ConfigValue.list {
+            notSupported(key.start, "flow collections as keys")
+            return false
+        }
+        let name = key.map { keyString($0) } ?? Array("null".utf16)
+        let v = value ?? ConfigValue(ConfigValue.null, "null", fq, fq)
+        let target: ConfigValue
+        if frame.value.kind == ConfigValue.map {
+            for existing in frame.value.keys where existing == name {
+                fail(key?.start ?? frame.keyStart, "duplicated mapping key")
+                return false
+            }
+            target = frame.value
+        } else {
+            target = ConfigValue(ConfigValue.map, [], frame.keyStart, fq)
+            frame.value.values.append(target)
+        }
+        target.keys.append(name)
+        target.keyStarts.append(key?.start ?? frame.keyStart)
+        target.keyEnds.append(key?.end ?? frame.keyStart)
+        target.values.append(v)
+        return true
+    }
+
+    /// A scalar in a flow collection at the position: quoted (on one line), or plain as js-yaml's
+    /// readPlainScalar reads it in a flow: it stops at a flow indicator, a `:` before white space, the
+    /// line end or a flow indicator, and a `#` after white space, and runs on over lines indented at
+    /// least `flowIndent` spaces (a line break folds to a space, blank lines to line breaks). Nil when
+    /// there is no content. Moves the position past it.
+    private func flowScalar(_ flowIndent: Int) -> ConfigValue? {
+        let le0 = lineEnd(fl)
+        let d0 = flowChar()
+        if d0 == ch("\"") || d0 == ch("'") {
+            let qe = quotedEnd(fq, le0)
+            if qe < 0 { return notSupported(fq, "multi-line scalars") }
+            guard let text = unquote(fq, qe) else { return nil }
+            let v = ConfigValue(ConfigValue.string, text, fq, qe)
+            fq = qe
+            return v
+        }
+        if fq >= le0 || isSpace(d0) || isFlowIndicator(d0) || d0 == ch("#") || d0 == ch("|") || d0 == ch(">") || d0 == ch("%") ||
+            d0 == ch("@") || d0 == ch("`") {
+            return nil
+        }
+        if (d0 == ch("?") || d0 == ch("-")) && (isWsOrEol(fq + 1) || isFlowIndicator(c(fq + 1))) { return nil }
+        let start = fq
+        var out: [UInt16] = []
+        var captureStart = fq
+        var captureEnd = fq
+        var pendingBreaks = 0
+        while true {
+            if fq >= lineEnd(fl) {
+                // A line break: run on to the next line with content if it is indented enough.
+                var l = fl + 1
+                while l < lineStarts.count && isBlank(lineStart(l), lineEnd(l)) { l += 1 }
+                if l >= lineStarts.count || spaces(lineStart(l), lineEnd(l)) < flowIndent {
+                    fq = captureEnd
+                    break
+                }
+                if pendingBreaks == 0 { out.append(contentsOf: slice(captureStart, captureEnd)) }
+                pendingBreaks = l - fl
+                fl = l
+                fq = lineStart(l)
+                while fq < lineEnd(fl) && isSpace(c(fq)) { fq += 1 }
+                continue
+            }
+            let d = c(fq)
+            let le = lineEnd(fl)
+            if d == ch(":") && (fq + 1 >= le || isSpace(c(fq + 1)) || isFlowIndicator(c(fq + 1))) { break }
+            if d == ch("#") && (fq == 0 || isSpace(c(fq - 1)) || c(fq - 1) == ch("\n") || c(fq - 1) == ch("\r")) { break }
+            if isFlowIndicator(d) { break }
+            if pendingBreaks > 0 {
+                if pendingBreaks == 1 {
+                    out.append(ch(" "))
+                } else {
+                    for _ in 1..<pendingBreaks { out.append(ch("\n")) }
+                }
+                pendingBreaks = 0
+                captureStart = fq
+                captureEnd = fq
+            }
+            fq += 1
+            if !isSpace(d) { captureEnd = fq }
+        }
+        if pendingBreaks == 0 { out.append(contentsOf: slice(captureStart, captureEnd)) }
+        if out.isEmpty { return nil }
+        return plain(out, start, captureEnd)
+    }
+
+    /// A key as js-yaml stores it in an object: a scalar's text, and a decimal number without an exponent
+    /// as JavaScript prints it (`+01.50` is `1.5`, `-0` is `0`); other numbers as written.
+    private func keyString(_ key: ConfigValue) -> [UInt16] {
+        if key.kind != ConfigValue.number { return key.text }
+        let t = key.text
+        var i = 0
+        var negative = false
+        if i < t.count && (t[i] == ch("-") || t[i] == ch("+")) {
+            negative = t[i] == ch("-")
+            i += 1
+        }
+        var whole: [UInt16] = []
+        while i < t.count && CharClasses.isDigit(t[i]) {
+            if !whole.isEmpty || t[i] != ch("0") { whole.append(t[i]) }
+            i += 1
+        }
+        var fraction: [UInt16] = []
+        if i < t.count && t[i] == ch(".") {
+            i += 1
+            while i < t.count && CharClasses.isDigit(t[i]) {
+                fraction.append(t[i])
+                i += 1
+            }
+        }
+        while let last = fraction.last, last == ch("0") { fraction.removeLast() }
+        if i != t.count || whole.count + fraction.count > 15 { return t }
+        var out: [UInt16] = []
+        if negative && (!whole.isEmpty || !fraction.isEmpty) { out.append(ch("-")) }
+        out.append(contentsOf: whole.isEmpty ? [ch("0")] : whole)
+        if !fraction.isEmpty {
+            out.append(ch("."))
+            out.append(contentsOf: fraction)
+        }
+        return out
     }
 
     /// A plain scalar's type under js-yaml's JSON schema: null, a boolean, a number, or a string.
@@ -988,6 +1229,19 @@ final class YamlConfigReader {
     }
 
     static let pendingValue = 1
+
+    static let endOfStream = "end of the stream or a document separator is expected"
+
+    static let inMapping = 0
+    static let inSequence = 1
+    static let inDocument = 2
+
+    // A flow frame's phase.
+    static let beforeEntry = 0
+    static let keyNode = 1
+    static let afterKey = 2
+    static let valueNode = 3
+    static let afterEntry = 4
 
     /// A decimal number: `[-+]? digits [. digits] [e [-+] digits]` (js-yaml's int and float, without the rarer forms).
     static func isNumber(_ text: [UInt16]) -> Bool {

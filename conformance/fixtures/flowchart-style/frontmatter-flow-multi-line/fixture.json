@@ -1,0 +1,12 @@
+{
+  "description": "A flow mapping over two lines, with a plain value that runs on to the next line, is read as js-yaml reads it.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb"
+  ]
+}

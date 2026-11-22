@@ -424,20 +424,37 @@ internal class YamlConfigReader(private val s: String, private val begin: Int, p
             var p = ls
             while (p < le && s[p] == ' ') p++
             if (p < le && s[p] == '\t') {
-                // A tab before any content: js-yaml takes no tabs in indentation.
+                // A tab before any content: js-yaml takes no tabs in the indentation of a block
+                // collection's entries, but a document that is one scalar may start after one.
                 var q = p
                 while (q < le && (s[q] == ' ' || s[q] == '\t')) q++
-                if (q < le && s[q] != '#') return fail(p, "tab characters must not be used in indentation")
+                if (q < le && s[q] != '#') {
+                    val item = s[q] == '-' && (q + 1 >= le || s[q + 1] == ' ' || s[q + 1] == '\t')
+                    if (root == null && !item && entryColon(q, le) < 0) return scalarDocument(q, line)
+                    return fail(p, "tab characters must not be used in indentation")
+                }
             }
             if (p >= le || s[p] == '#' || isBlank(p, le)) {
                 line++
                 continue
+            }
+            if (isDocumentEnd(ls, le)) {
+                // `...` ends the document; anything after it is a second document, which Mermaid rejects.
+                if (!restIsComment(ls + 3, le) || !restIsBlank(line + 1)) return fail(p, "expected a single document in the stream, but found more")
+                break
             }
             val column = p - ls
             val isItem = s[p] == '-' && (p + 1 >= le || s[p + 1] == ' ' || s[p + 1] == '\t')
             val pend = pending
             if (pend != null) {
                 pending = null
+                if (column > pend.column && !isItem && entryColon(p, le) < 0 && s[p] != '?') {
+                    // The value is a scalar (or a flow collection) on the next line, more indented.
+                    val v = value(p, le, line, if (pend.parent.kind == ConfigValue.LIST) IN_SEQUENCE else IN_MAPPING, pend.column + 1) ?: return null
+                    attach(pend.parent, pend.key, pend.keyStart, pend.keyEnd, v)
+                    line = lastNextLine
+                    continue
+                }
                 if (column > pend.column || (column == pend.column && isItem && pend.parent.kind == ConfigValue.MAP)) {
                     val nested = ConfigValue(if (isItem) ConfigValue.LIST else ConfigValue.MAP, "", p, le)
                     attach(pend.parent, pend.key, pend.keyStart, pend.keyEnd, nested)
@@ -457,12 +474,13 @@ internal class YamlConfigReader(private val s: String, private val begin: Int, p
             if (root == null) {
                 if (s[p] == '{' || s[p] == '[') {
                     // A flow collection as the document: a map is the metadata, as in Mermaid.
-                    val doc = value(p, le, line) ?: return null
+                    val doc = value(p, le, line, IN_DOCUMENT, column) ?: return null
+                    if (!restIsBlank(lastNextLine)) return fail(p, END_OF_STREAM)
                     return if (doc.kind == ConfigValue.MAP) doc else ConfigValue(ConfigValue.NULL, "null", p, p)
                 }
                 if (!isItem && entryColon(p, le) < 0) {
                     // A document that is one scalar: not an object, so Mermaid reads no metadata.
-                    return scalarDocument(p)
+                    return scalarDocument(p, line)
                 }
                 val r = ConfigValue(if (isItem) ConfigValue.LIST else ConfigValue.MAP, "", p, end)
                 root = r
@@ -494,7 +512,7 @@ internal class YamlConfigReader(private val s: String, private val begin: Int, p
                     if (r == PENDING) pending = lastPending
                     next = lastNextLine
                 } else {
-                    val r = value(q, le, line)
+                    val r = value(q, le, line, IN_SEQUENCE, column + 1)
                     if (r == null) return null
                     top.value.values.add(r)
                     next = lastNextLine
@@ -522,21 +540,91 @@ internal class YamlConfigReader(private val s: String, private val begin: Int, p
         return q >= le
     }
 
-    /** A document that is a lone scalar (or nothing usable): checks that it reads, and gives no map. */
-    private fun scalarDocument(p: Int): ConfigValue? {
+    /**
+     * A document that is a lone scalar from [p] on [line]: checks that it reads as js-yaml reads it, and
+     * gives no map. A plain scalar runs on over the following lines (any indent) until a comment, and a
+     * `: ` on one of them ends it with text left over, which js-yaml rejects; after a comment, or a
+     * quoted scalar, nothing but blank and comment lines may follow.
+     */
+    private fun scalarDocument(p: Int, line: Int): ConfigValue? {
         val c = s[p]
         if (c == '&' || c == '*' || c == '!' || c == '|' || c == '>') return notSupported(p, "anchors, aliases, tags and block scalars")
+        if (c == '?' && (p + 1 >= lineEnds[line] || s[p + 1] == ' ' || s[p + 1] == '\t')) return notSupported(p, "complex keys")
+        if (c == ',' || c == ']' || c == '}' || c == '@' || c == '`' || c == '%') return fail(p, END_OF_STREAM)
         if (c == '[' || c == '{' || c == '"' || c == '\'') {
-            value(p, lineEnds[0], lineIndexOf(p)) ?: return null
+            value(p, lineEnds[line], line, IN_DOCUMENT, spaces(lineStarts[line], lineEnds[line])) ?: return null
+            if (!restIsBlank(lastNextLine)) return fail(p, END_OF_STREAM)
+            return ConfigValue(ConfigValue.NULL, "null", p, p)
+        }
+        // A plain scalar: this line to a comment, then continuation lines indented at least as far
+        // (in spaces) as this one.
+        val indent = spaces(lineStarts[line], lineEnds[line])
+        var ended = plainStop(p + 1, lineEnds[line]) >= 0
+        var l = line + 1
+        while (l < lineStarts.size) {
+            val ls = lineStarts[l]
+            val le = lineEnds[l]
+            var q = ls
+            while (q < le && (s[q] == ' ' || s[q] == '\t')) q++
+            if (q >= le) {
+                l++
+                continue
+            }
+            if (s[q] == '#') {
+                ended = true
+                l++
+                continue
+            }
+            if (isDocumentEnd(ls, le)) {
+                if (!restIsComment(ls + 3, le) || !restIsBlank(l + 1)) return fail(q, "expected a single document in the stream, but found more")
+                break
+            }
+            if (ended || spaces(ls, le) < indent) return fail(q, END_OF_STREAM)
+            val stop = plainStop(q, le)
+            if (stop >= 0 && s[stop] == ':') return fail(stop, END_OF_STREAM)
+            ended = stop >= 0
+            l++
         }
         return ConfigValue(ConfigValue.NULL, "null", p, p)
     }
 
-    private fun lineIndexOf(p: Int): Int {
-        for (k in lineStarts.indices) {
-            if (p >= lineStarts[k] && p <= lineEnds[k]) return k
+    /** Whether the line from [ls] is js-yaml's document end marker: `...` and then white space or the line end. */
+    private fun isDocumentEnd(ls: Int, le: Int): Boolean =
+        FlowSource.startsWith(s, "...", ls) && ls + 3 <= le && (ls + 3 == le || s[ls + 3] == ' ' || s[ls + 3] == '\t')
+
+    /** The leading spaces (not tabs) of the line from [ls], as js-yaml counts a line's indent. */
+    private fun spaces(ls: Int, le: Int): Int {
+        var q = ls
+        while (q < le && s[q] == ' ') q++
+        return q - ls
+    }
+
+    /**
+     * Where a block plain scalar's text from [p] stops on this line, as js-yaml's readPlainScalar reads
+     * it: at a `:` before white space or the line end, or a `#` after white space; -1 if it runs to the end.
+     */
+    private fun plainStop(p: Int, le: Int): Int {
+        var q = p
+        while (q < le) {
+            val c = s[q]
+            if (c == ':' && (q + 1 >= le || s[q + 1] == ' ' || s[q + 1] == '\t')) return q
+            if (c == '#' && q > 0 && (s[q - 1] == ' ' || s[q - 1] == '\t')) return q
+            q++
         }
-        return 0
+        return -1
+    }
+
+    /** Whether the lines from [line] on are blank or comments. */
+    private fun restIsBlank(line: Int): Boolean {
+        var l = line
+        while (l < lineStarts.size) {
+            var q = lineStarts[l]
+            val le = lineEnds[l]
+            while (q < le && (s[q] == ' ' || s[q] == '\t')) q++
+            if (q < le && s[q] != '#') return false
+            l++
+        }
+        return true
     }
 
     /**
@@ -607,6 +695,10 @@ internal class YamlConfigReader(private val s: String, private val begin: Int, p
             fail(p, "a mapping key cannot start with '$c'")
             return -1
         }
+        if (c == ':' && (p + 1 >= le || s[p + 1] == ' ' || s[p + 1] == '\t')) {
+            fail(p, "incomplete explicit mapping pair; a key node is missed")
+            return -1
+        }
         val colon = entryColon(p, le)
         if (colon < 0) {
             fail(p, "can not read a block mapping entry; a multiline key may not be an implicit key")
@@ -621,7 +713,8 @@ internal class YamlConfigReader(private val s: String, private val begin: Int, p
         } else {
             var e = colon
             while (e > p && (s[e - 1] == ' ' || s[e - 1] == '\t')) e--
-            key = s.substring(p, e)
+            // A plain key is typed as a value is, and stored as JavaScript prints it.
+            key = keyString(plain(s.substring(p, e), p, e))
             keyEnd = e
         }
         for (existing in map.keys) {
@@ -636,7 +729,7 @@ internal class YamlConfigReader(private val s: String, private val begin: Int, p
             lastPending = Pending(map, column, key, p, keyEnd, q)
             return PENDING
         }
-        val v = value(q, le, line) ?: return -1
+        val v = value(q, le, line, IN_MAPPING, column + 1) ?: return -1
         attach(map, key, p, keyEnd, v)
         return 0
     }
@@ -650,14 +743,23 @@ internal class YamlConfigReader(private val s: String, private val begin: Int, p
         parent.values.add(value)
     }
 
-    /** A value that starts at [p] on [line]. Sets [lastNextLine] (a flow collection can run on). */
-    private fun value(p: Int, le: Int, line: Int): ConfigValue? {
+    /**
+     * A value that starts at [p] on [line], as a mapping value, a sequence entry or the document
+     * ([context]: [IN_MAPPING], [IN_SEQUENCE], [IN_DOCUMENT]). A flow collection's plain scalars run on
+     * over lines indented at least [flowIndent] spaces. Sets [lastNextLine] (a flow collection can run
+     * on).
+     */
+    private fun value(p: Int, le: Int, line: Int, context: Int, flowIndent: Int): ConfigValue? {
         lastNextLine = line + 1
         val c = s[p]
         if (c == '&' || c == '*' || c == '!') return notSupported(p, "anchors, aliases and tags")
         if (c == '|' || c == '>') return notSupported(p, "block scalars")
-        if (c == '@' || c == '`' || c == '%') return fail(p, "a plain scalar cannot start with '$c'")
-        if (c == '[' || c == '{') return flow(p, line)
+        if (c == '@' || c == '`' || c == '%' || c == ',' || c == ']' || c == '}') return fail(p, "a plain scalar cannot start with '$c'")
+        if (c == '?' && (p + 1 >= le || s[p + 1] == ' ' || s[p + 1] == '\t')) {
+            // An explicit key: a sequence entry can be a complex-key mapping, a mapping value cannot.
+            return if (context != IN_MAPPING) notSupported(p, "complex keys") else fail(p, "bad indentation of a mapping entry")
+        }
+        if (c == '[' || c == '{') return flow(p, line, context != IN_MAPPING, flowIndent)
         if (c == '"' || c == '\'') {
             val qe = quotedEnd(p, le)
             if (qe < 0) return notSupported(p, "multi-line scalars")
@@ -677,10 +779,11 @@ internal class YamlConfigReader(private val s: String, private val begin: Int, p
         return plain(s.substring(p, e), p, e)
     }
 
+    /** Whether the rest of the line from [q0] is white space or a comment (after a quoted scalar or a flow collection a `#` needs no space before it). */
     private fun restIsComment(q0: Int, le: Int): Boolean {
         var q = q0
         while (q < le && (s[q] == ' ' || s[q] == '\t')) q++
-        return q >= le || (s[q] == '#' && q > q0)
+        return q >= le || s[q] == '#'
     }
 
     /** The value of the quoted scalar from [p] to [qe] (after its closing quote). */
@@ -764,156 +867,297 @@ internal class YamlConfigReader(private val s: String, private val begin: Int, p
         return out.toString()
     }
 
-    /** A flow collection from [p] on [line], which may run over several lines. Sets [lastNextLine]. */
-    private fun flow(p: Int, line: Int): ConfigValue? {
-        val stack = ArrayList<ConfigValue>()
-        val keys = ArrayList<String?>()
-        val keyStarts = ArrayList<Int>()
-        val keyEnds = ArrayList<Int>()
-        var l = line
-        var q = p
-        // 0: a value or key, 1: after a value (',' or a close), 2: after a key (':' or ',' or a close).
-        var state = 0
-        var result: ConfigValue? = null
-        while (result == null) {
-            // Skip white space, comments and line breaks.
-            while (true) {
-                if (q >= lineEnds[l]) {
-                    l++
-                    if (l >= lineStarts.size) return fail(minOf(q, end), "unexpected end of the stream within a flow collection")
-                    q = lineStarts[l]
-                    continue
-                }
-                val d = s[q]
-                if (d == ' ' || d == '\t') {
-                    q++
-                    continue
-                }
-                if (d == '#' && q > p && (s[q - 1] == ' ' || s[q - 1] == '\t')) {
-                    q = lineEnds[l]
-                    continue
-                }
-                break
-            }
-            val le = lineEnds[l]
-            val d = s[q]
-            if (state == 1 || state == 2) {
-                val top = stack[stack.size - 1]
-                if (state == 2 && d == ':') {
-                    q++
-                    state = 0
-                    continue
-                }
-                if (state == 2) {
-                    // A key with no value.
-                    top.values.add(ConfigValue(ConfigValue.NULL, "null", q, q))
-                    keys[keys.size - 1] = null
-                }
-                if (d == ',') {
-                    q++
-                    state = 0
-                    continue
-                }
-                if ((d == ']' && top.kind == ConfigValue.LIST) || (d == '}' && top.kind == ConfigValue.MAP)) {
-                    q++
-                    top.end = q
-                    stack.removeAt(stack.size - 1)
-                    keys.removeAt(keys.size - 1)
-                    keyStarts.removeAt(keyStarts.size - 1)
-                    keyEnds.removeAt(keyEnds.size - 1)
-                    if (stack.isEmpty()) {
-                        result = top
-                        break
-                    }
-                    flowAdd(stack, keys, keyStarts, keyEnds, top)
-                    state = 1
-                    continue
-                }
-                return fail(q, "missed comma between flow collection entries")
-            }
-            // A value, or a key in a map.
-            if (d == '[' || d == '{') {
-                stack.add(ConfigValue(if (d == '[') ConfigValue.LIST else ConfigValue.MAP, "", q, q + 1))
-                keys.add(null)
-                keyStarts.add(0)
-                keyEnds.add(0)
-                q++
+    /** One open flow collection: what js-yaml's readFlowCollection holds while it reads entries. */
+    private class FlowFrame(val value: ConfigValue) {
+        var readNext = true
+        var explicit = false
+        var entryLine = 0
+        var keyStart = 0
+        var phase = BEFORE_ENTRY
+        var key: ConfigValue? = null
+    }
+
+    // The flow reader's position: a line and an offset on it.
+    private var fl = 0
+    private var fq = 0
+
+    /** js-yaml's skipSeparationSpace with comments, inside a flow collection: white space, comments and line breaks. */
+    private fun flowSkip() {
+        while (true) {
+            if (fq >= lineEnds[fl]) {
+                if (fl + 1 >= lineStarts.size) return
+                fl++
+                fq = lineStarts[fl]
                 continue
             }
-            if (stack.isEmpty()) return fail(q, "unexpected text in a flow collection")
-            val top = stack[stack.size - 1]
-            if ((d == ']' && top.kind == ConfigValue.LIST) || (d == '}' && top.kind == ConfigValue.MAP)) {
-                // Empty, or after a trailing comma.
-                q++
-                top.end = q
-                stack.removeAt(stack.size - 1)
-                keys.removeAt(keys.size - 1)
-                keyStarts.removeAt(keyStarts.size - 1)
-                keyEnds.removeAt(keyEnds.size - 1)
-                if (stack.isEmpty()) {
-                    result = top
-                    break
-                }
-                flowAdd(stack, keys, keyStarts, keyEnds, top)
-                state = 1
+            val d = s[fq]
+            if (d == ' ' || d == '\t') {
+                fq++
                 continue
             }
-            if (d == '&' || d == '*' || d == '!') return notSupported(q, "anchors, aliases and tags")
-            if (d == ',' || d == ']' || d == '}') return fail(q, "unexpected '$d' in a flow collection")
-            val start = q
-            val scalar: ConfigValue
-            if (d == '"' || d == '\'') {
-                val qe = quotedEnd(q, le)
-                if (qe < 0) return notSupported(q, "multi-line scalars")
-                val text = unquote(q, qe) ?: return null
-                scalar = ConfigValue(ConfigValue.STRING, text, start, qe)
-                q = qe
-            } else {
-                var e = q
-                while (e < le) {
-                    val f = s[e]
-                    if (f == ',' || f == '[' || f == ']' || f == '{' || f == '}') break
-                    if (f == ':' && (e + 1 >= le || s[e + 1] == ' ' || s[e + 1] == ',' || s[e + 1] == ']' || s[e + 1] == '}')) break
-                    if (f == '#' && e > q && (s[e - 1] == ' ' || s[e - 1] == '\t')) break
-                    e++
-                }
-                var te = e
-                while (te > q && (s[te - 1] == ' ' || s[te - 1] == '\t')) te--
-                scalar = plain(s.substring(q, te), q, te)
-                q = e
-            }
-            if (top.kind == ConfigValue.MAP && keys[keys.size - 1] == null) {
-                // A key.
-                keys[keys.size - 1] = scalar.text
-                keyStarts[keyStarts.size - 1] = scalar.start
-                keyEnds[keyEnds.size - 1] = scalar.end
-                top.keys.add(scalar.text)
-                top.keyStarts.add(scalar.start)
-                top.keyEnds.add(scalar.end)
-                state = 2
+            if (d == '#') {
+                fq = lineEnds[fl]
                 continue
             }
-            flowAdd(stack, keys, keyStarts, keyEnds, scalar)
-            state = 1
+            return
         }
-        // The rest of the closing line must be empty or a comment.
+    }
+
+    private fun atFlowEnd(): Boolean = fl >= lineStarts.size - 1 && fq >= lineEnds[fl]
+
+    private fun flowChar(): Char = if (fq < lineEnds[fl]) s[fq] else '\n'
+
+    private fun isFlowIndicator(c: Char): Boolean = c == ',' || c == '[' || c == ']' || c == '{' || c == '}'
+
+    /** Whether offset [q] on the flow reader's line is white space or the line end. */
+    private fun isWsOrEol(q: Int): Boolean = q >= lineEnds[fl] || s[q] == ' ' || s[q] == '\t'
+
+    /**
+     * A flow collection from [p] on [line], which may run over several lines, as js-yaml's
+     * readFlowCollection reads it (iteratively): entries separated by commas (a trailing one allowed),
+     * `key: value` pairs (in a sequence too), `? ` explicit keys, empty keys and values as null, plain
+     * scalars that run on over lines indented at least [flowIndent] spaces, and comments between
+     * entries. Sets [lastNextLine]. When [mayBeKey] (a sequence entry or the document), a `: ` after it
+     * makes it a mapping key.
+     */
+    private fun flow(p: Int, line: Int, mayBeKey: Boolean, flowIndent: Int): ConfigValue? {
+        val stack = ArrayList<FlowFrame>()
+        fl = line
+        fq = p
+        var result: ConfigValue? = null
+        // A node that has just been read (null: no content), for the frame on top.
+        var node: ConfigValue? = null
+        var haveNode = false
+        var readNode = true
+        while (result == null) {
+            if (readNode) {
+                // A node at the position: a nested collection, or a scalar.
+                readNode = false
+                val c = flowChar()
+                if (c == '&' || c == '*' || c == '!') return notSupported(fq, "anchors, aliases and tags")
+                if (c == '[' || c == '{') {
+                    stack.add(FlowFrame(ConfigValue(if (c == '[') ConfigValue.LIST else ConfigValue.MAP, "", fq, fq + 1)))
+                    fq++
+                    continue
+                }
+                node = flowScalar(flowIndent)
+                if (problem != null || unsupported != null) return null
+                haveNode = true
+            }
+            val top = stack[stack.size - 1]
+            if (haveNode) {
+                haveNode = false
+                if (top.phase == KEY_NODE) {
+                    top.key = node
+                    top.phase = AFTER_KEY
+                } else {
+                    if (!flowStore(top, top.key, node, true)) return null
+                    top.phase = AFTER_ENTRY
+                }
+                continue
+            }
+            flowSkip()
+            when (top.phase) {
+                BEFORE_ENTRY -> {
+                    if (atFlowEnd()) return fail(minOf(fq, end), "unexpected end of the stream within a flow collection")
+                    val c = flowChar()
+                    val terminator = if (top.value.kind == ConfigValue.LIST) ']' else '}'
+                    if (c == terminator) {
+                        fq++
+                        top.value.end = fq
+                        stack.removeAt(stack.size - 1)
+                        if (stack.isEmpty()) {
+                            result = top.value
+                        } else {
+                            node = top.value
+                            haveNode = true
+                        }
+                        continue
+                    }
+                    if (!top.readNext) return fail(fq, "missed comma between flow collection entries")
+                    if (c == ',') return fail(fq, "expected the node content, but found ','")
+                    top.explicit = false
+                    top.key = null
+                    if (c == '?' && isWsOrEol(fq + 1)) {
+                        top.explicit = true
+                        fq++
+                        flowSkip()
+                    }
+                    top.entryLine = fl
+                    top.keyStart = fq
+                    top.phase = KEY_NODE
+                    readNode = true
+                }
+                AFTER_KEY -> {
+                    // A `:` on the key's line (or after `? `) makes a pair.
+                    if ((top.explicit || fl == top.entryLine) && flowChar() == ':') {
+                        fq++
+                        flowSkip()
+                        top.phase = VALUE_NODE
+                        readNode = true
+                    } else {
+                        if (!flowStore(top, top.key, null, top.explicit)) return null
+                        top.phase = AFTER_ENTRY
+                    }
+                }
+                else -> {
+                    if (flowChar() == ',') {
+                        top.readNext = true
+                        fq++
+                    } else {
+                        top.readNext = false
+                    }
+                    top.phase = BEFORE_ENTRY
+                }
+            }
+        }
+        // The rest of the closing line must be empty or a comment; a `:` after it makes the collection a key.
         val done = result ?: return null
+        val l = fl
         val close = done.end
+        var after = close
+        while (after < lineEnds[l] && (s[after] == ' ' || s[after] == '\t')) after++
+        if (after < lineEnds[l] && s[after] == ':' && (after + 1 >= lineEnds[l] || s[after + 1] == ' ' || s[after + 1] == '\t')) {
+            return if (mayBeKey) notSupported(p, "flow collections as keys") else fail(after, "bad indentation of a mapping entry")
+        }
         if (!restIsComment(close, lineEnds[l])) return fail(close, "unexpected text after a flow collection")
         lastNextLine = l + 1
         return done
     }
 
-    private fun flowAdd(stack: List<ConfigValue>, keys: MutableList<String?>, keyStarts: List<Int>, keyEnds: List<Int>, value: ConfigValue) {
-        val top = stack[stack.size - 1]
-        top.values.add(value)
-        if (top.kind == ConfigValue.MAP) keys[keys.size - 1] = null
-        if (top.kind == ConfigValue.MAP && top.keys.size < top.values.size) {
-            // A map entry with no key (`{a}` gave the key; `{: x}` gives none): an empty key.
-            top.keys.add("")
-            top.keyStarts.add(value.start)
-            top.keyEnds.add(value.start)
+    /**
+     * Stores an entry in [frame]'s collection: a pair in a map (a repeated key is js-yaml's "duplicated
+     * mapping key"), a pair in a sequence ([pair]) as a one-entry map, or a lone node. A key that is a
+     * collection is not read (js-yaml turns it into text). Returns false on a problem.
+     */
+    private fun flowStore(frame: FlowFrame, key: ConfigValue?, value: ConfigValue?, pair: Boolean): Boolean {
+        if (frame.value.kind == ConfigValue.LIST && !pair) {
+            frame.value.values.add(key ?: ConfigValue(ConfigValue.NULL, "null", frame.keyStart, frame.keyStart))
+            return true
         }
+        if (key != null && (key.kind == ConfigValue.MAP || key.kind == ConfigValue.LIST)) {
+            notSupported(key.start, "flow collections as keys")
+            return false
+        }
+        val name = if (key == null) "null" else keyString(key)
+        val v = value ?: ConfigValue(ConfigValue.NULL, "null", fq, fq)
+        val target: ConfigValue
+        if (frame.value.kind == ConfigValue.MAP) {
+            for (existing in frame.value.keys) {
+                if (existing == name) {
+                    fail(key?.start ?: frame.keyStart, "duplicated mapping key")
+                    return false
+                }
+            }
+            target = frame.value
+        } else {
+            target = ConfigValue(ConfigValue.MAP, "", frame.keyStart, fq)
+            frame.value.values.add(target)
+        }
+        target.keys.add(name)
+        target.keyStarts.add(key?.start ?: frame.keyStart)
+        target.keyEnds.add(key?.end ?: frame.keyStart)
+        target.values.add(v)
+        return true
+    }
+
+    /**
+     * A scalar in a flow collection at the position: quoted (on one line), or plain as js-yaml's
+     * readPlainScalar reads it in a flow: it stops at a flow indicator, a `:` before white space, the
+     * line end or a flow indicator, and a `#` after white space, and runs on over lines indented at
+     * least [flowIndent] spaces (a line break folds to a space, blank lines to line breaks). Null when
+     * there is no content. Moves the position past it.
+     */
+    private fun flowScalar(flowIndent: Int): ConfigValue? {
+        val le0 = lineEnds[fl]
+        val c = flowChar()
+        if (c == '"' || c == '\'') {
+            val qe = quotedEnd(fq, le0)
+            if (qe < 0) return notSupported(fq, "multi-line scalars")
+            val text = unquote(fq, qe) ?: return null
+            val v = ConfigValue(ConfigValue.STRING, text, fq, qe)
+            fq = qe
+            return v
+        }
+        if (fq >= le0 || c == ' ' || c == '\t' || isFlowIndicator(c) || c == '#' || c == '|' || c == '>' || c == '%' || c == '@' || c == '`') {
+            return null
+        }
+        if ((c == '?' || c == '-') && (isWsOrEol(fq + 1) || isFlowIndicator(s[fq + 1]))) return null
+        val start = fq
+        val out = StringBuilder()
+        var captureStart = fq
+        var captureEnd = fq
+        var pendingBreaks = 0
+        while (true) {
+            if (fq >= lineEnds[fl]) {
+                // A line break: run on to the next line with content if it is indented enough.
+                var l = fl + 1
+                while (l < lineStarts.size && isBlank(lineStarts[l], lineEnds[l])) l++
+                if (l >= lineStarts.size || spaces(lineStarts[l], lineEnds[l]) < flowIndent) {
+                    fq = captureEnd
+                    break
+                }
+                if (pendingBreaks == 0) out.append(s, captureStart, captureEnd)
+                pendingBreaks = l - fl
+                fl = l
+                fq = lineStarts[l]
+                while (fq < lineEnds[fl] && (s[fq] == ' ' || s[fq] == '\t')) fq++
+                continue
+            }
+            val d = s[fq]
+            val le = lineEnds[fl]
+            if (d == ':' && (fq + 1 >= le || s[fq + 1] == ' ' || s[fq + 1] == '\t' || isFlowIndicator(s[fq + 1]))) break
+            if (d == '#' && (fq == 0 || s[fq - 1] == ' ' || s[fq - 1] == '\t' || s[fq - 1] == '\n' || s[fq - 1] == '\r')) break
+            if (isFlowIndicator(d)) break
+            if (pendingBreaks > 0) {
+                if (pendingBreaks == 1) out.append(' ') else for (k in 1 until pendingBreaks) out.append('\n')
+                pendingBreaks = 0
+                captureStart = fq
+                captureEnd = fq
+            }
+            fq++
+            if (d != ' ' && d != '\t') captureEnd = fq
+        }
+        if (pendingBreaks == 0) out.append(s, captureStart, captureEnd)
+        if (out.isEmpty()) return null
+        return plain(out.toString(), start, captureEnd)
+    }
+
+    /**
+     * A key as js-yaml stores it in an object: a scalar's text, and a decimal number without an exponent
+     * as JavaScript prints it (`+01.50` is `1.5`, `-0` is `0`); other numbers as written.
+     */
+    private fun keyString(key: ConfigValue): String {
+        if (key.kind != ConfigValue.NUMBER) return key.text
+        val t = key.text
+        var i = 0
+        var negative = false
+        if (i < t.length && (t[i] == '-' || t[i] == '+')) {
+            negative = t[i] == '-'
+            i++
+        }
+        val whole = StringBuilder()
+        while (i < t.length && CharClasses.isDigit(t[i])) {
+            if (whole.isNotEmpty() || t[i] != '0') whole.append(t[i])
+            i++
+        }
+        val fraction = StringBuilder()
+        if (i < t.length && t[i] == '.') {
+            i++
+            while (i < t.length && CharClasses.isDigit(t[i])) {
+                fraction.append(t[i])
+                i++
+            }
+        }
+        var f = fraction.length
+        while (f > 0 && fraction[f - 1] == '0') f--
+        fraction.setLength(f)
+        if (i != t.length || whole.length + fraction.length > 15) return t
+        val out = StringBuilder()
+        if (negative && (whole.isNotEmpty() || fraction.isNotEmpty())) out.append('-')
+        out.append(if (whole.isEmpty()) "0" else whole)
+        if (fraction.isNotEmpty()) out.append('.').append(fraction)
+        return out.toString()
     }
 
     /** A plain scalar's type under js-yaml's JSON schema: null, a boolean, a number, or a string. */
@@ -935,6 +1179,19 @@ internal class YamlConfigReader(private val s: String, private val begin: Int, p
 
     companion object {
         const val PENDING = 1
+
+        const val END_OF_STREAM = "end of the stream or a document separator is expected"
+
+        const val IN_MAPPING = 0
+        const val IN_SEQUENCE = 1
+        const val IN_DOCUMENT = 2
+
+        // A flow frame's phase.
+        const val BEFORE_ENTRY = 0
+        const val KEY_NODE = 1
+        const val AFTER_KEY = 2
+        const val VALUE_NODE = 3
+        const val AFTER_ENTRY = 4
 
         /** A decimal number: `[-+]? digits [. digits] [e [-+] digits]` (js-yaml's int and float, without the rarer forms). */
         fun isNumber(text: String): Boolean {

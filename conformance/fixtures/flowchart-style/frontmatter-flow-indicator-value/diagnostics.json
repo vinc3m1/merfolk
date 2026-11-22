@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1006",
+      "message": "Frontmatter is not valid YAML: a plain scalar cannot start with ']'",
+      "range": {
+        "end": 13,
+        "endColumn": 10,
+        "endLine": 2,
+        "start": 12,
+        "startColumn": 9,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1006",
+      "message": "Frontmatter is not valid YAML: a plain scalar cannot start with ']'",
+      "range": {
+        "end": 13,
+        "endColumn": 10,
+        "endLine": 2,
+        "start": 12,
+        "startColumn": 9,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

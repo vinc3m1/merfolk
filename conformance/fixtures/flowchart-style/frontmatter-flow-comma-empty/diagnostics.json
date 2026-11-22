@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1006",
+      "message": "Frontmatter is not valid YAML: expected the node content, but found ','",
+      "range": {
+        "end": 19,
+        "endColumn": 16,
+        "endLine": 2,
+        "start": 18,
+        "startColumn": 15,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1006",
+      "message": "Frontmatter is not valid YAML: expected the node content, but found ','",
+      "range": {
+        "end": 19,
+        "endColumn": 16,
+        "endLine": 2,
+        "start": 18,
+        "startColumn": 15,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

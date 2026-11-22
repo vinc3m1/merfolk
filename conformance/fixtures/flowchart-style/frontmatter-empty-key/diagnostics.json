@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF1006",
+      "message": "Frontmatter is not valid YAML: incomplete explicit mapping pair; a key node is missed",
+      "range": {
+        "end": 7,
+        "endColumn": 4,
+        "endLine": 2,
+        "start": 6,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1006",
+      "message": "Frontmatter is not valid YAML: incomplete explicit mapping pair; a key node is missed",
+      "range": {
+        "end": 7,
+        "endColumn": 4,
+        "endLine": 2,
+        "start": 6,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

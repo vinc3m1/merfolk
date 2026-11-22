@@ -258,7 +258,8 @@ enum RenderPipeline {
     /// One shared core instance with the default limits.
     static let merfolk = Merfolk()
 
-    /// Process-wide scene cache (section 9), by count. Failed and cancelled renders are never cached.
+    /// Process-wide scene cache (section 9), by count and by weight. Failed and cancelled renders are
+    /// never cached.
     static let cache = SceneCache(capacity: 64)
 
     /// The answer when no layout is needed: nothing to draw, an error, or a cached scene. Nil otherwise.
@@ -326,19 +327,57 @@ enum RenderPipeline {
     }
 }
 
-/// A small thread-safe LRU, by count.
+/// A small thread-safe LRU, by count and by weight: at most `capacity` scenes and `maxWeight` units of
+/// `weight(_:)` in all. A scene heavier than `maxWeight` on its own is not kept.
+///
+/// Why a weight (performance note, docs/research/2026-11-22-performance.md): scenes range from a few
+/// kilobytes to about 6.7 MB here (a sequence diagram of 3,400 messages at the 50,000-character limit,
+/// 40,800 units), so 64 by count alone could hold 400 MB. A unit is 160 to 250 bytes in Swift and 100
+/// to 130 on the JVM; the default cap keeps the cache near 20 MB here.
 final class SceneCache: Sendable {
     private struct Storage {
-        var map: [RenderKey: Scene] = [:]
+        var map: [RenderKey: (scene: Scene, weight: Int)] = [:]
         /// Least recently used first.
         var order: [RenderKey] = []
+        var total = 0
     }
 
+    /// About 20 MB of scenes in Swift, 12 MB on the JVM.
+    static let maxWeight = 100_000
+
     private let capacity: Int
+    private let maxWeight: Int
     private let storage = OSAllocatedUnfairLock(initialState: Storage())
 
-    init(capacity: Int) {
+    init(capacity: Int, maxWeight: Int = SceneCache.maxWeight) {
         self.capacity = capacity
+        self.maxWeight = maxWeight
+    }
+
+    /// Units held now, for tests.
+    var weight: Int { storage.withLock { $0.total } }
+
+    /// A scene's weight: its draw ops (each group, path command and text line counts) and elements.
+    static func weight(_ scene: Scene) -> Int {
+        var n = scene.elements.count
+        var stack: [[DrawOp]] = [scene.ops]
+        if let h = scene.stickyHeader { stack.append(h.ops) }
+        if let c = scene.stickyColumn {
+            stack.append(c.ops)
+            stack.append(c.corner)
+        }
+        while let ops = stack.popLast() {
+            for op in ops {
+                n += 1
+                switch op {
+                case .group(let g): stack.append(g.ops)
+                case .path(let p): n += p.commands.count
+                case .text(let t): n += t.lines.count
+                default: break
+                }
+            }
+        }
+        return n
     }
 
     subscript(key: RenderKey) -> Scene? {
@@ -347,21 +386,23 @@ final class SceneCache: Sendable {
                 guard let hit = s.map[key] else { return nil }
                 if let i = s.order.firstIndex(of: key) { s.order.remove(at: i) }
                 s.order.append(key)
-                return hit
+                return hit.scene
             }
         }
         set {
+            let added = newValue.map { SceneCache.weight($0) } ?? 0
+            let capacity = self.capacity
+            let maxWeight = self.maxWeight
             storage.withLock { s in
                 if let i = s.order.firstIndex(of: key) { s.order.remove(at: i) }
-                guard let newValue else {
-                    s.map[key] = nil
-                    return
-                }
-                s.map[key] = newValue
+                if let old = s.map.removeValue(forKey: key) { s.total -= old.weight }
+                guard let newValue, added <= maxWeight else { return }
+                s.map[key] = (newValue, added)
+                s.total += added
                 s.order.append(key)
-                while s.order.count > capacity {
+                while s.order.count > capacity || s.total > maxWeight, !s.order.isEmpty {
                     let eldest = s.order.removeFirst()
-                    s.map[eldest] = nil
+                    if let old = s.map.removeValue(forKey: eldest) { s.total -= old.weight }
                 }
             }
         }
@@ -371,6 +412,7 @@ final class SceneCache: Sendable {
         storage.withLock { s in
             s.map.removeAll()
             s.order.removeAll()
+            s.total = 0
         }
     }
 }

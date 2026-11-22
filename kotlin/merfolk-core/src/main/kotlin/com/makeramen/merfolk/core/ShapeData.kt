@@ -339,7 +339,9 @@ internal object ShapeDataYaml {
     // A superset of js-yaml's int and float forms: only sign, digits, `_`, `.`, `e`, `x`, `o`, `b`,
     // hex digits, and `.inf` / `.nan` spellings.
     private fun mightBeNumber(s: String): Boolean {
-        val lower = s.lowercase()
+        val lowered = StringBuilder(s.length)
+        for (ch in s) lowered.append(if (ch in 'A'..'Z') ch + 32 else ch)
+        val lower = lowered.toString()
         if (lower == ".inf" || lower == "-.inf" || lower == "+.inf" || lower == ".nan") return true
         var digit = false
         for (ch in s) {

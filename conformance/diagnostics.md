@@ -50,7 +50,7 @@ Strict mode reports only the first error, as Mermaid stops at the first. Lenient
 
 | Code | Kotlin constant | Meaning | Range |
 |---|---|---|---|
-| `MF1001` | `NOT_A_FLOWCHART` | The source is not a diagram merfolk parses. Two messages. No Mermaid detector matches (Mermaid's `UnknownDiagramError`; after comments, frontmatter and directives are removed, as detectType does), the empty source included: `Expected a 'flowchart' or 'graph' header; found '<first line>'` (or `; the source is empty`), as the flowchart parser has always said. Mermaid detects a diagram type merfolk has no parser for yet, other types (`pie`, `gantt`, Mermaid's `error` diagram, a C4 diagram, which `C4Container` anywhere in the text makes) and the families still stubbed (sequence, state, class and ER until each lands): `<Type name> are not supported yet (Mermaid diagram type '<id>')`, such as `Pie charts are not supported yet (Mermaid diagram type 'pie')`; the frontmatter and directives are read first, so their own problems come before it. The constant's name is from when flowcharts were the only family. | the first line |
+| `MF1001` | `NOT_A_FLOWCHART` | The source is not a diagram merfolk parses. Two messages. No Mermaid detector matches (Mermaid's `UnknownDiagramError`; after comments, frontmatter and directives are removed, as detectType does), the empty source included: `Expected a 'flowchart' or 'graph' header; found '<first line>'` (or `; the source is empty`), as the flowchart parser has always said. Mermaid detects a diagram type merfolk has no parser for yet, other types (`gantt`, Mermaid's `error` diagram, a C4 diagram, which `C4Container` anywhere in the text makes; `pie` until 2026-11-22) and the families still stubbed (sequence, state, class and ER until each landed): `<Type name> are not supported yet (Mermaid diagram type '<id>')`, such as `Gantt charts are not supported yet (Mermaid diagram type 'gantt')`; the frontmatter and directives are read first, so their own problems come before it. The constant's name is from when flowcharts were the only family. | the first line |
 | `MF1002` | `INVALID_DIRECTION` | The header's direction is not one Mermaid knows, such as `graph td` or `graph ;`. Lenient mode uses TB and skips the rest of the header line. | the direction |
 | `MF1003` | `UNEXPECTED_TOKEN` | A token where the grammar does not allow it: an empty label `A[]`, a space before a shape `A [x]`, a keyword as an id (`end`, `style`, `graph`), a missing separator after the header, text after a statement, a node list without a space on each side of `&` (`A &B`, `A[a]& B`), an edge id not followed by a link (`A e1@ B`). | the token |
 | `MF1004` | `UNRECOGNIZED_TEXT` | Text no lexer rule matches: a stray `)`, an emoji in an id, an entity code such as `#quot;` outside a label. | the text |
@@ -94,6 +94,7 @@ The codes above are shared by every family: a sequence, state, class or ER parse
 | state | `MF1200` to `MF1299` | `MF2200` to `MF2299` | `MF3200` to `MF3299` | `MF4200` to `MF4299` |
 | class | `MF1300` to `MF1399` | `MF2300` to `MF2399` | `MF3300` to `MF3399` | `MF4300` to `MF4399` |
 | ER | `MF1400` to `MF1499` | `MF2400` to `MF2499` | `MF3400` to `MF3499` | `MF4400` to `MF4499` |
+| pie | `MF1500` to `MF1599` | `MF2500` to `MF2599` | `MF3500` to `MF3599` | `MF4500` to `MF4599` |
 
 The severities by mode follow the shared rows: a family's `MF1xxx` and `MF2001`-like codes are strict-mode errors and lenient warnings, and so on; a family code with other rules says so in its row.
 
@@ -146,3 +147,22 @@ The ER parser (`ErParser.kt`, `ErParser.swift`, on Mermaid 12.2.0's `erDiagram.j
 | `MF3002`, `MF3003`, `MF3010` | Entities past `maxNodes` (`More than <limit> entities`), relationships past `maxEdges` (`… relationships`), attributes past `maxMembers` in all (`… attributes`). The statement that would go over is not applied. |
 | `MF3007`, `MF3008` | A `subgraph` nested past `maxSubgraphDepth`; an `end` past `maxSubgraphs` subgraphs (each `end` counts, as Mermaid adds a subgraph for each, even with an id it has). |
 | `MF4002` | A `classDef` or `style` declaration of a property merfolk draws with a value it cannot use, as for flowcharts. |
+
+### Pie charts
+
+- **Date**: 2026-11-22T10:40-08:00 (the pie chart parser, on Mermaid 12.2.0's Langium grammar and PieDB; Kotlin first, then Swift)
+
+The pie parser (`PieParser.kt`, `PieParser.swift`) reports the shared codes for most problems, with messages of its own. Strict mode accepts and rejects what Mermaid does; lenient mode skips the bad statement through its line break and goes on.
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF1501` | `PieParser.NEGATIVE_VALUE` | A section's value is negative (`"Dogs" : -3`): Mermaid's PieDB throws. `-0` is not negative. Lenient mode leaves the section out. Message: Mermaid's, `"<label>" has invalid value: <value>. Negative values are not allowed in pie charts. All slice values must be >= 0.`, the value as JavaScript's `String()` writes it. | the value |
+
+| Code | When, in a pie chart |
+|---|---|
+| `MF1003` | A token the grammar does not allow there: `Expected 'pie', found …` (the first line), `Expected ':' after the label, …`, `Expected a number after ':', …`, `Expected a line break after the section, …` (two sections on a line, a `;`), `Expected a line break after the title, …`, `'showData' only belongs right after 'pie'`, `Expected a section such as "label" : 1, a title or an accessibility statement, found …`. |
+| `MF1004` | `Unrecognized text 'x'`: characters no rule of Mermaid's pie lexer matches, as Chevrotain skips them (a number such as `1.` or `.5` or `1e3`, a bare word, `pieX`, `titlex`'s `x`, a `---` with no closing `---`, a no-break space). |
+| `MF1005` | `A quoted text is not closed with '"'` (or `'`): a label whose quote has no partner, or an escape before a line break; `An accessibility description is not closed with '}'`. |
+| `MF2008` | A `pie:` key merfolk does not draw with (`useMaxWidth`), or a `textPosition`, `donutHole`, `legendPosition` or `highlightSlice` of the wrong kind. |
+| `MF3002` | Sections past `maxNodes` (`More than <limit> slices`); a label given again does not count. |
+

@@ -1,8 +1,10 @@
 {
-  "description": "Frontmatter, a directive and a comment come before the header; the diagram type is still found, and named: a pie chart, which merfolk does not parse.",
+  "description": "Frontmatter, a directive and a comment come before the header; the diagram type is still found: a pie chart, with the frontmatter title and pie settings.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
-  "mermaidException": "a valid pie chart; merfolk does not parse pie charts",
+  "pendingIn": [
+    "swift"
+  ],
   "provenance": "hand-written for merfolk",
   "stages": [
     "diagnostics",

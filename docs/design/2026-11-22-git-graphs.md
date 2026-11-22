@@ -3,6 +3,7 @@
 How merfolk parses, lays out and draws Mermaid's git graphs (`gitGraph`), in both cores. It plugs into the shared plumbing of the [diagram families design](2026-11-22-diagram-families.md) as the sixth family.
 
 - **Date**: 2026-11-22T10:30-08:00
+- **Revised**: 2026-11-22T09:34-08:00 (the size guess runs the layout on counted text: choice 11)
 - **Status**: built in both cores and all four views; strict mode agrees with Mermaid 12.2.0 on all 250 harvested git graph sources and on 16,000 generated ones.
 
 ## What is read
@@ -32,7 +33,7 @@ The model (`GitGraphModel`, preview tier) holds what Mermaid's database holds: t
 8. **Phone fit.** Under `adaptive`, a left-to-right graph wider than the width class allows at readable size runs top to bottom instead when that is narrower (Pele's turnToFit), reported as `flipDirection`, held while streaming with a prior turn. Top-to-bottom and bottom-to-top graphs are drawn as authored; the views' readable fit and pan and zoom apply as for any scene. `transcript` draws as `adaptive`.
 9. **Streaming.** Every statement ends at its line break (a string may span lines). An opener whose closer has not arrived yet (a quote, `accDescr {`, a YAML block's `---`, a directive's `%%{`) could turn everything after it into one token, so no statement from there on is complete until it is closed. The direction is in the header, so nothing is held.
 10. **Limits.** `maxNodes` counts commits, `maxEdges` parent links, `maxSubgraphs` branches (the main branch included); Mermaid has none of these.
-11. **The size guess** counts commits and branches: 44 apart along, 44 across, room for branch labels and turned ids.
+11. **The size guess** runs the layout itself on counted text: each character 0.6 em wide (1.1 times that for the bold ids and branch names), one line 1.25 em tall, as the test measurer measures Latin text; nothing is measured. So it spaces lanes by their turned ids, tags and branch labels, commits by their ids and tags or (with `parallelCommits`) by their parent chains, adds the title, and turns down under `adaptive` as the scene does. On the test measurer it gives the scene's size on every `gitgraph-scene` fixture without a title (a title with spaces comes out a few points wider). A first guess that counted only commits and branches (44 apart each way, one lane's room for ids) was off by half on graphs with several branches, so a list's placeholder jumped when the diagram arrived (revised 2026-11-22T09:34-08:00).
 
 ## Elements and accessibility
 

@@ -103,7 +103,10 @@ enum GitGraphScene {
     private static let commitWeight = 600
     private static let titleWeight = 700
 
-    private static func measure(_ model: GitGraphModel, _ measurer: any TextMeasurer, _ theme: Theme, _ control: Control) -> Measured? {
+    /// Measures with `measurer`, or with no measurer (the size guess) by counting: each UTF-16 unit
+    /// 0.6 em wide (1.1 times that at weight 600 or more), one line 1.25 em tall, as the test measurer
+    /// measures Latin text.
+    private static func measure(_ model: GitGraphModel, _ measurer: (any TextMeasurer)?, _ theme: Theme, _ control: Control) -> Measured? {
         let size = theme.metrics.fontSize
         let small = (size * 0.75 + 0.5).rounded(.down)
         let medium = (size * 0.875 + 0.5).rounded(.down)
@@ -140,7 +143,9 @@ enum GitGraphScene {
         if !control.charge(requests.count) { return nil }
         var fallback = false
         var measured: [TextMeasurement]
-        if let m = Planner.measureOnce(measurer, requests) {
+        if measurer == nil {
+            measured = requests.map { counted($0) }
+        } else if let measurer, let m = Planner.measureOnce(measurer, requests) {
             measured = m
         } else {
             fallback = true
@@ -165,6 +170,16 @@ enum GitGraphScene {
             tags.append(list)
         }
         return Measured(names: names, ids: ids, tags: tags, title: label(titleAt), fallback: fallback)
+    }
+
+    private static func counted(_ r: TextRequest) -> TextMeasurement {
+        let n = r.text.utf16.count
+        let width = Double(n) * r.size * 0.6 * (r.weight >= 600 ? 1.1 : 1.0)
+        let height = 1.25 * r.size
+        return TextMeasurement(
+            width: width, height: height,
+            lines: [Line(start: 0, end: n, width: width, ascent: 0.8 * r.size, descent: 0.2 * r.size, baseline: 0.8 * r.size)],
+            overflowed: false)
     }
 
     /// Whether a commit's id is drawn: Mermaid draws none for a cherry-pick, nor for a merge without its own id.
@@ -853,30 +868,20 @@ enum GitGraphScene {
 
     // ---- The size guess ----
 
-    /// Counts only: commits a step apart along the main axis, lanes a lane apart across it, room for a
-    /// branch label before the lanes and for turned ids beside them, Pele's padding; under `.adaptive`,
-    /// turned down when that fits where across does not, as the scene does.
+    /// The layout itself on counted text (see `measure`): commits spaced along the main axis by what
+    /// hangs off them (or by their parent chains, with `parallelCommits`), lanes spaced across by
+    /// their ids, tags and branch labels, the title above, Pele's padding; under `.adaptive`, turned
+    /// down when across does not fit and down is narrower, as the scene does.
     static func estimate(_ model: GitGraphModel, viewport: Viewport, policy: LayoutPolicy) -> EstimatedSize {
         if model.isEmpty { return .zero }
-        let authored = guess(model, model.direction)
-        if policy != .adaptive || model.direction != .lr { return authored }
-        let budget = viewport.budget(Theme.neoLite.metrics.fontSize)
-        if authored.width <= budget { return authored }
-        let turned = guess(model, .tb)
-        return turned.width < authored.width ? turned : authored
-    }
-
-    private static func guess(_ model: GitGraphModel, _ direction: FlowDirection) -> EstimatedSize {
-        let pad = Theme.neoLite.metrics.diagramPadding
-        let commits = model.commits.count
-        let lanes = model.branches.isEmpty ? 1 : model.branches.count
-        let along = (commits > 0 ? Double(commits - 1) * step : 0.0) + 2.0 * dot + labelGap + tail + (model.config.showBranches ? 70.0 : 0.0)
-        let labelRoom = model.config.showCommitLabel ? 50.0 : 0.0
-        let across = Double(lanes - 1) * lane + 2.0 * dot + labelRoom
-        let title = model.drawnTitle?.isEmpty ?? true ? 0.0 : Theme.neoLite.metrics.fontSize * 1.25 + 16.0
-        if direction == .lr {
-            return EstimatedSize(width: along + 2.0 * pad, height: across + title + 2.0 * pad)
+        let theme = Theme.neoLite
+        guard let texts = measure(model, nil, theme, Control()) else { return .zero }
+        let pad = theme.metrics.diagramPadding
+        let authored = place(model, texts, model.direction, pad)
+        if policy == .adaptive && model.direction == .lr && authored.width > viewport.budget(theme.metrics.fontSize) {
+            let turned = place(model, texts, .tb, pad)
+            if turned.width < authored.width { return EstimatedSize(width: turned.width, height: turned.height) }
         }
-        return EstimatedSize(width: across + 2.0 * pad, height: along + title + 2.0 * pad)
+        return EstimatedSize(width: authored.width, height: authored.height)
     }
 }

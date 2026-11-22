@@ -98,7 +98,12 @@ internal object GitGraphScene {
         val fallback: Boolean,
     )
 
-    private fun measure(model: GitGraphModel, measurer: TextMeasurer, theme: Theme, control: Control): Measured? {
+    /**
+     * Measures with [measurer], or with no measurer (the size guess) by counting: each UTF-16 unit
+     * 0.6 em wide (1.1 times that at weight 600 or more), one line 1.25 em tall, as the test measurer
+     * measures Latin text.
+     */
+    private fun measure(model: GitGraphModel, measurer: TextMeasurer?, theme: Theme, control: Control): Measured? {
         val size = theme.metrics.fontSize
         val small = kotlin.math.floor(size * 0.75 + 0.5)
         val medium = kotlin.math.floor(size * 0.875 + 0.5)
@@ -133,7 +138,7 @@ internal object GitGraphScene {
         if (titleAt >= 0) requests.add(TextRequest(title ?: "", size, MAX_TEXT, TITLE_WEIGHT))
         if (!control.charge(requests.size.toLong())) return null
         var fallback = false
-        var measured = Planner.measureOnce(measurer, requests)
+        var measured = if (measurer == null) requests.map { counted(it) } else Planner.measureOnce(measurer, requests)
         if (!control.charge(0)) return null
         if (measured == null) {
             fallback = true
@@ -151,6 +156,13 @@ internal object GitGraphScene {
             tags.add(list)
         }
         return Measured(names, ids, tags, label(titleAt), fallback)
+    }
+
+    private fun counted(r: TextRequest): TextMeasurement {
+        val n = r.text.length
+        val width = n.toDouble() * r.size * 0.6 * (if (r.weight >= 600) 1.1 else 1.0)
+        val height = 1.25 * r.size
+        return TextMeasurement(width, height, listOf(Line(0, n, width, 0.8 * r.size, 0.2 * r.size, 0.8 * r.size)), false)
     }
 
     /** Whether a commit's id is drawn: Mermaid draws none for a cherry-pick, nor for a merge without its own id. */
@@ -828,33 +840,24 @@ internal object GitGraphScene {
     // ---- The size guess ----
 
     /**
-     * Counts only: commits a step apart along the main axis, lanes a lane apart across it, room for a
-     * branch label before the lanes and for turned ids beside them, Pele's padding; under
-     * [LayoutPolicy.ADAPTIVE], turned down when that fits where across does not, as the scene does.
+     * The layout itself on counted text (see [measure]): commits spaced along the main axis by what
+     * hangs off them (or by their parent chains, with `parallelCommits`), lanes spaced across by
+     * their ids, tags and branch labels, the title above, Pele's padding; under
+     * [LayoutPolicy.ADAPTIVE], turned down when across does not fit and down is narrower, as the
+     * scene does.
      */
     fun estimate(model: GitGraphModel, viewport: Viewport, policy: LayoutPolicy): EstimatedSize {
         if (model.isEmpty) return EstimatedSize.ZERO
-        val authored = guess(model, model.direction)
-        if (policy != LayoutPolicy.ADAPTIVE || model.direction != FlowDirection.LR) return authored
-        val budget = viewport.budget(Theme.NEO_LITE.metrics.fontSize)
-        if (authored.width <= budget) return authored
-        val turned = guess(model, FlowDirection.TB)
-        return if (turned.width < authored.width) turned else authored
-    }
-
-    private fun guess(model: GitGraphModel, direction: FlowDirection): EstimatedSize {
-        val pad = Theme.NEO_LITE.metrics.diagramPadding
-        val commits = model.commits.size
-        val lanes = if (model.branches.isEmpty()) 1 else model.branches.size
-        val along = (if (commits > 0) (commits - 1) * STEP else 0.0) + 2.0 * DOT + LABEL_GAP + TAIL +
-            (if (model.config.showBranches) 70.0 else 0.0)
-        val labelRoom = if (model.config.showCommitLabel) 50.0 else 0.0
-        val across = (lanes - 1) * LANE + 2.0 * DOT + labelRoom
-        val title = if (model.drawnTitle.isNullOrEmpty()) 0.0 else Theme.NEO_LITE.metrics.fontSize * 1.25 + 16.0
-        return if (direction == FlowDirection.LR) {
-            EstimatedSize(along + 2.0 * pad, across + title + 2.0 * pad)
-        } else {
-            EstimatedSize(across + 2.0 * pad, along + title + 2.0 * pad)
+        val theme = Theme.NEO_LITE
+        val texts = measure(model, null, theme, Control()) ?: return EstimatedSize.ZERO
+        val pad = theme.metrics.diagramPadding
+        val authored = place(model, texts, model.direction, pad)
+        if (policy == LayoutPolicy.ADAPTIVE && model.direction == FlowDirection.LR &&
+            authored.width > viewport.budget(theme.metrics.fontSize)
+        ) {
+            val turned = place(model, texts, FlowDirection.TB, pad)
+            if (turned.width < authored.width) return EstimatedSize(turned.width, turned.height)
         }
+        return EstimatedSize(authored.width, authored.height)
     }
 }

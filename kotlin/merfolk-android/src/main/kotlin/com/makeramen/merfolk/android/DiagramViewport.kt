@@ -183,11 +183,13 @@ public class DiagramViewport {
 
     /**
      * Zooms to [target] (clamped to [minZoom]..[maxZoom]) keeping the diagram point under ([focusX],
-     * [focusY]) in the content box where it is, as far as the edges allow.
+     * [focusY]) in the content box where it is, as far as the edges allow. A NaN [target] does
+     * nothing (an infinite one clamps).
      *
      * @return true when the zoom or the pan changed.
      */
     public fun zoomTo(target: Double, focusX: Double, focusY: Double): Boolean {
+        if (target.isNaN() || focusX.isNaN() || focusY.isNaN()) return false
         val before = scale
         if (before <= 0.0) return false
         val pointX = (focusX - panX) / before
@@ -220,8 +222,9 @@ public class DiagramViewport {
         return doubleArrayOf(panX - oldX, panY - oldY)
     }
 
-    /** Puts the diagram's top-left corner at ([x], [y]) in the content box, clamped. True when it moved. */
+    /** Puts the diagram's top-left corner at ([x], [y]) in the content box, clamped. True when it moved; NaN does nothing. */
     public fun panTo(x: Double, y: Double): Boolean {
+        if (x.isNaN() || y.isNaN()) return false
         val oldZoom = zoom
         val oldX = panX
         val oldY = panY

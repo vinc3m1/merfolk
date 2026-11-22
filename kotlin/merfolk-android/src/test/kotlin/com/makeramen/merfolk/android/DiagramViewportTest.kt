@@ -157,6 +157,22 @@ class DiagramViewportTest {
     }
 
     @Test
+    fun aNaNZoomOrPanDoesNothing() {
+        val v = wide()
+        val zoom = v.zoom
+        val panX = v.panX
+        assertFalse(v.zoomTo(Double.NaN, 0.0, 0.0))
+        assertFalse(v.zoomTo(2.0, Double.NaN, 0.0))
+        assertFalse(v.panTo(Double.NaN, 0.0))
+        assertEquals(zoom, v.zoom, 0.0)
+        assertEquals(panX, v.panX, 0.0)
+        assertFalse(v.isUserTransformed)
+        // An infinite zoom clamps to the largest.
+        assertTrue(v.zoomTo(Double.POSITIVE_INFINITY, 0.0, 0.0))
+        assertEquals(4.0, v.zoom, 0.0)
+    }
+
+    @Test
     fun aNewBoxReplacesTheInitialFitUntilTheUserMovesIt() {
         val v = wide()
         v.update(1000.0, 200.0, 2f, 4000, 400, 14.0, readable, 20.0, 100.0)

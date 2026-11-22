@@ -348,7 +348,7 @@
           "op": "path",
           "stroke": {
             "color": {
-              "token": "cScale1"
+              "token": "nodeBorder"
             },
             "dash": [],
             "width": 8.000
@@ -381,7 +381,7 @@
           "op": "path",
           "stroke": {
             "color": {
-              "token": "cScale2"
+              "token": "nodeBorder"
             },
             "dash": [],
             "width": 8.000
@@ -414,7 +414,7 @@
           "op": "path",
           "stroke": {
             "color": {
-              "token": "cScale3"
+              "token": "nodeBorder"
             },
             "dash": [],
             "width": 8.000
@@ -429,11 +429,29 @@
         {
           "cornerRadius": 12.000,
           "fill": {
-            "token": "cScale1"
+            "token": "shadowColor"
           },
           "height": 45.000,
           "op": "rect",
           "stroke": null,
+          "width": 48.000,
+          "x": 246.800,
+          "y": 48.500
+        },
+        {
+          "cornerRadius": 12.000,
+          "fill": {
+            "token": "cScale1"
+          },
+          "height": 45.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "cScale1"
+            },
+            "dash": [],
+            "width": 2.000
+          },
           "width": 48.000,
           "x": 242.800,
           "y": 44.500
@@ -471,11 +489,29 @@
         {
           "cornerRadius": 12.000,
           "fill": {
-            "token": "cScale2"
+            "token": "shadowColor"
           },
           "height": 45.000,
           "op": "rect",
           "stroke": null,
+          "width": 48.000,
+          "x": 25.200,
+          "y": 12.000
+        },
+        {
+          "cornerRadius": 12.000,
+          "fill": {
+            "token": "cScale2"
+          },
+          "height": 45.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "cScale2"
+            },
+            "dash": [],
+            "width": 2.000
+          },
           "width": 48.000,
           "x": 21.200,
           "y": 8.000
@@ -513,11 +549,29 @@
         {
           "cornerRadius": 12.000,
           "fill": {
-            "token": "cScale3"
+            "token": "shadowColor"
           },
           "height": 45.000,
           "op": "rect",
           "stroke": null,
+          "width": 61.200,
+          "x": 12.000,
+          "y": 85.000
+        },
+        {
+          "cornerRadius": 12.000,
+          "fill": {
+            "token": "cScale3"
+          },
+          "height": 45.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "cScale3"
+            },
+            "dash": [],
+            "width": 2.000
+          },
           "width": 61.200,
           "x": 8.000,
           "y": 81.000
@@ -555,11 +609,29 @@
         {
           "cornerRadius": 12.000,
           "fill": {
-            "token": "git0"
+            "token": "shadowColor"
           },
           "height": 45.000,
           "op": "rect",
           "stroke": null,
+          "width": 69.600,
+          "x": 125.200,
+          "y": 48.500
+        },
+        {
+          "cornerRadius": 12.000,
+          "fill": {
+            "token": "mainBkg"
+          },
+          "height": 45.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "cScale0"
+            },
+            "dash": [],
+            "width": 2.000
+          },
           "width": 69.600,
           "x": 121.200,
           "y": 44.500
@@ -618,6 +690,7 @@
       "borderColorArray[7]": "#facc15ff",
       "borderColorArray[8]": "#818cf8ff",
       "borderColorArray[9]": "#a3e635ff",
+      "cScale0": "#f4a8ffff",
       "cScale1": "#46ecd5ff",
       "cScale10": "#74d4ffff",
       "cScale11": "#ffa1adff",
@@ -643,7 +716,6 @@
       "clusterBkg": "#1e1a2eff",
       "edgeLabelBackground": "#474949ff",
       "erEdgeLabelBackground": "#16141fff",
-      "git0": "#000000ff",
       "lineColor": "#ccccccff",
       "mainBkg": "#111113ff",
       "nodeBorder": "#ffffffff",
@@ -677,6 +749,7 @@
       "borderColorArray[7]": "#facc15ff",
       "borderColorArray[8]": "#818cf8ff",
       "borderColorArray[9]": "#a3e635ff",
+      "cScale0": "#f4a8ffff",
       "cScale1": "#46ecd5ff",
       "cScale10": "#74d4ffff",
       "cScale11": "#ffa1adff",
@@ -702,7 +775,6 @@
       "clusterBkg": "#f9f9fbff",
       "edgeLabelBackground": "#ccccccff",
       "erEdgeLabelBackground": "#ffffffff",
-      "git0": "#7373f8ff",
       "lineColor": "#000000ff",
       "mainBkg": "#ffffffff",
       "nodeBorder": "#28253dff",

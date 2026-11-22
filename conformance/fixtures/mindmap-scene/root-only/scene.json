@@ -42,11 +42,29 @@
         {
           "cornerRadius": 12.000,
           "fill": {
-            "token": "git0"
+            "token": "shadowColor"
           },
           "height": 45.000,
           "op": "rect",
           "stroke": null,
+          "width": 78.000,
+          "x": 12.000,
+          "y": 12.000
+        },
+        {
+          "cornerRadius": 12.000,
+          "fill": {
+            "token": "mainBkg"
+          },
+          "height": 45.000,
+          "op": "rect",
+          "stroke": {
+            "color": {
+              "token": "cScale0"
+            },
+            "dash": [],
+            "width": 2.000
+          },
           "width": 78.000,
           "x": 8.000,
           "y": 8.000
@@ -105,6 +123,7 @@
       "borderColorArray[7]": "#facc15ff",
       "borderColorArray[8]": "#818cf8ff",
       "borderColorArray[9]": "#a3e635ff",
+      "cScale0": "#f4a8ffff",
       "cScale1": "#46ecd5ff",
       "cScale10": "#74d4ffff",
       "cScale11": "#ffa1adff",
@@ -130,7 +149,6 @@
       "clusterBkg": "#1e1a2eff",
       "edgeLabelBackground": "#474949ff",
       "erEdgeLabelBackground": "#16141fff",
-      "git0": "#000000ff",
       "lineColor": "#ccccccff",
       "mainBkg": "#111113ff",
       "nodeBorder": "#ffffffff",
@@ -164,6 +182,7 @@
       "borderColorArray[7]": "#facc15ff",
       "borderColorArray[8]": "#818cf8ff",
       "borderColorArray[9]": "#a3e635ff",
+      "cScale0": "#f4a8ffff",
       "cScale1": "#46ecd5ff",
       "cScale10": "#74d4ffff",
       "cScale11": "#ffa1adff",
@@ -189,7 +208,6 @@
       "clusterBkg": "#f9f9fbff",
       "edgeLabelBackground": "#ccccccff",
       "erEdgeLabelBackground": "#ffffffff",
-      "git0": "#7373f8ff",
       "lineColor": "#000000ff",
       "mainBkg": "#ffffffff",
       "nodeBorder": "#28253dff",

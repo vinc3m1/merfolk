@@ -376,6 +376,18 @@
         {
           "cornerRadius": 0.000,
           "fill": {
+            "token": "shadowColor"
+          },
+          "height": 37.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 512.000,
+          "x": 12.000,
+          "y": 45.500
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
             "token": "timelineFill[0]"
           },
           "height": 37.000,
@@ -492,6 +504,18 @@
         {
           "cornerRadius": 0.000,
           "fill": {
+            "token": "shadowColor"
+          },
+          "height": 37.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 176.000,
+          "x": 12.000,
+          "y": 94.500
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
             "token": "timelineFill[0]"
           },
           "height": 37.000,
@@ -537,6 +561,18 @@
       "element": "event:0.0",
       "op": "group",
       "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 34.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 288.000,
+          "x": 236.000,
+          "y": 96.000
+        },
         {
           "cornerRadius": 0.000,
           "fill": {
@@ -666,6 +702,18 @@
         {
           "cornerRadius": 0.000,
           "fill": {
+            "token": "shadowColor"
+          },
+          "height": 37.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 176.000,
+          "x": 12.000,
+          "y": 151.500
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
             "token": "timelineFill[0]"
           },
           "height": 37.000,
@@ -711,6 +759,18 @@
       "element": "event:1.0",
       "op": "group",
       "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 34.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 288.000,
+          "x": 236.000,
+          "y": 153.000
+        },
         {
           "cornerRadius": 0.000,
           "fill": {
@@ -762,6 +822,18 @@
         {
           "cornerRadius": 0.000,
           "fill": {
+            "token": "shadowColor"
+          },
+          "height": 34.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 288.000,
+          "x": 236.000,
+          "y": 195.000
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
             "token": "timelineEventFill[0]"
           },
           "height": 34.000,
@@ -807,6 +879,18 @@
       "element": "section:1",
       "op": "group",
       "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 37.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 512.000,
+          "x": 12.000,
+          "y": 249.000
+        },
         {
           "cornerRadius": 0.000,
           "fill": {
@@ -926,6 +1010,18 @@
         {
           "cornerRadius": 0.000,
           "fill": {
+            "token": "shadowColor"
+          },
+          "height": 37.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 176.000,
+          "x": 12.000,
+          "y": 298.000
+        },
+        {
+          "cornerRadius": 0.000,
+          "fill": {
             "token": "timelineFill[1]"
           },
           "height": 37.000,
@@ -971,6 +1067,18 @@
       "element": "event:2.0",
       "op": "group",
       "ops": [
+        {
+          "cornerRadius": 0.000,
+          "fill": {
+            "token": "shadowColor"
+          },
+          "height": 34.000,
+          "op": "rect",
+          "stroke": null,
+          "width": 288.000,
+          "x": 236.000,
+          "y": 299.500
+        },
         {
           "cornerRadius": 0.000,
           "fill": {

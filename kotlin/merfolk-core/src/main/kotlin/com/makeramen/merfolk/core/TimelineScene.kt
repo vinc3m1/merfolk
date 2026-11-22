@@ -23,7 +23,8 @@ package com.makeramen.merfolk.core
 // own index unless `timeline.disableMulticolor`, mod 12): filled with `borderColorArray[k]` in light
 // (`mainBkg` in dark) and outlined with it; events drawn as Mermaid's `brightness(120%)` filter draws
 // them, each channel times 1.2; text in `nodeBorder`, weight 600; the axis and the connectors in
-// `nodeBorder`, 2 wide, the connectors dashed as Mermaid's.
+// `nodeBorder`, 2 wide, the connectors dashed as Mermaid's; each box casting the shared 4,4
+// `shadowColor` shadow, as the neo look's drop shadow (neo-lite is redux-color in the neo look).
 
 internal object TimelineScene {
     // Pele's measures.
@@ -570,13 +571,18 @@ internal object TimelineScene {
         val text = ColorRef.Token(Tokens.NODE_BORDER)
         // Reading order: as drawn (each section, then its periods, each followed by its events). The
         // axis is drawn first, in the first item's group, so every top-level op is an element's.
+        // Each box casts the shared 4,4 `shadowColor` shadow, as Mermaid's neo look draws its drop shadow.
+        val shadow = ColorRef.Token(Tokens.SHADOW_COLOR)
+        val sx = theme.geometry.shadowOffsetX
+        val sy = theme.geometry.shadowOffsetY
         val order = HashMap<String, Int>() // lookup only, never iterated
         for (k in laid.items.indices) {
             val item = laid.items[k]
             order[item.elementId] = k
-            val group = ArrayList<DrawOp>(item.extra.size + laid.axis.size + 2)
+            val group = ArrayList<DrawOp>(item.extra.size + laid.axis.size + 3)
             if (k == 0) group.addAll(laid.axis)
             group.addAll(item.extra)
+            group.add(DrawOp.Rect(item.box.x + sx, item.box.y + sy, item.box.width, item.box.height, 0.0, shadow, null))
             val s = Stroke(ColorRef.Token(item.stroke), LINE_WIDTH, emptyList())
             group.add(DrawOp.Rect(item.box.x, item.box.y, item.box.width, item.box.height, 0.0, ColorRef.Token(item.fill), s))
             group.add(SceneText.centered(item.text.request, item.text.measured, item.text.cx, item.text.cy, text))

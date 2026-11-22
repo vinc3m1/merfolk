@@ -13,11 +13,12 @@ package com.makeramen.merfolk.core
 // adaptive policy, Pele's `turnToFit`) the same tree is drawn as an outline running down: each
 // level set in under its parent, links dropping from under the parent and turning in.
 //
-// What is drawn is Mermaid's redux-color mindmap: each node in its shape (Mermaid's node type; a
-// node without brackets is a rounded box, as the redux themes draw it), filled with its branch's
-// colour `cScale<section + 1>` and labelled in `cScaleLabel<section + 1>`, no outline; the root
-// filled with `git0` and labelled in `nodeBorder`; each link in its child's branch colour, as wide
-// as Mermaid's `.edge-depth-<n>` rules make it (8 from the root down to 2). Shapes are sized as
+// What is drawn is Mermaid's redux-color mindmap in the neo look (neo-lite's): each node in its shape
+// (Mermaid's node type; a node without brackets is a rounded box, as the redux themes draw it),
+// filled and outlined (2 wide) in its branch's colour `cScale<section + 1>` and labelled in
+// `cScaleLabel<section + 1>`; the root filled with `mainBkg`, outlined in `cScale0` and labelled in
+// `nodeBorder`; every node casting the shared 4,4 `shadowColor` shadow; each link in `nodeBorder`, as
+// wide as Mermaid's neo `.edge-depth-<n>` rules make it (8 from the root down to 2). Shapes are sized as
 // Pele sizes them, except the cloud and the bang, which are Mermaid's outlines (NodeShapes, its
 // arcs as Bézier curves). Labels are Markdown, wrapped at `mindmap.maxNodeWidth` (200). Icons are
 // data only: merfolk has no icon font, and Pele too gives an icon it has not got no room.
@@ -47,14 +48,15 @@ internal object MindmapScene {
     private const val STADIUM = 5
 
     /** The colour tokens a mindmap draws with, besides the base palette's. */
-    fun fill(section: Int?): String = if (section == null) "git0" else "cScale" + (section + 1)
+    fun fill(section: Int?): String = if (section == null) Tokens.MAIN_BKG else "cScale" + (section + 1)
+
+    fun outline(section: Int?): String = if (section == null) "cScale0" else "cScale" + (section + 1)
 
     fun labelColor(section: Int?): String = if (section == null) Tokens.NODE_BORDER else "cScaleLabel" + (section + 1)
 
     private val EXTRA_TOKENS: List<String> by lazy {
         val out = ArrayList<String>()
-        out.add("git0")
-        for (k in 1..11) out.add("cScale$k")
+        for (k in 0..11) out.add("cScale$k")
         for (k in 1..11) out.add("cScaleLabel$k")
         out
     }
@@ -527,7 +529,7 @@ internal object MindmapScene {
             val child = nodes[k]
             val p = child.parent ?: 0
             val width = edgeWidth(nodes[p].level)
-            val stroke = Stroke(ColorRef.Token(fill(child.section)), width, emptyList())
+            val stroke = Stroke(ColorRef.Token(Tokens.NODE_BORDER), width, emptyList())
             val commands = NodeShapes.shiftCommands(laid.edges[k - 1], ox, oy)
             ops.add(DrawOp.Group(edgeId(model, k), listOf(DrawOp.Path(commands, null, stroke))))
             val pts = ArrayList<Point>()
@@ -553,6 +555,9 @@ internal object MindmapScene {
 
         // Nodes, the root last so that it is on top of the links that leave it.
         val nodeOps = arrayOfNulls<DrawOp>(n)
+        val shadow = ColorRef.Token(Tokens.SHADOW_COLOR)
+        val sx = theme.geometry.shadowOffsetX
+        val sy = theme.geometry.shadowOffsetY
         for (i in 0 until n) {
             val node = nodes[i]
             val cx = laid.x[i] + ox
@@ -561,25 +566,31 @@ internal object MindmapScene {
             val h = laid.h[i]
             val cy = top + h / 2.0
             val fillRef = ColorRef.Token(fill(node.section))
-            val group = ArrayList<DrawOp>(2)
+            val border = Stroke(ColorRef.Token(outline(node.section)), theme.geometry.strokeWidth, emptyList())
+            val group = ArrayList<DrawOp>(3)
             val box = Box(cx - w / 2.0, top, w, h)
             val hit: HitShape
+            // Each shape: its shadow (the outline offset by the theme's shadow offset), then itself.
             when (laid.kind[i]) {
                 BOX -> {
-                    group.add(DrawOp.Rect(box.x, box.y, w, h, 0.0, fillRef, null))
+                    group.add(DrawOp.Rect(box.x + sx, box.y + sy, w, h, 0.0, shadow, null))
+                    group.add(DrawOp.Rect(box.x, box.y, w, h, 0.0, fillRef, border))
                     hit = HitShape.RoundedRect(box, 0.0)
                 }
                 ROUNDED -> {
                     val r = min(theme.geometry.cornerRadius, h / 2.0)
-                    group.add(DrawOp.Rect(box.x, box.y, w, h, r, fillRef, null))
+                    group.add(DrawOp.Rect(box.x + sx, box.y + sy, w, h, r, shadow, null))
+                    group.add(DrawOp.Rect(box.x, box.y, w, h, r, fillRef, border))
                     hit = HitShape.RoundedRect(box, r)
                 }
                 STADIUM -> {
-                    group.add(DrawOp.Rect(box.x, box.y, w, h, h / 2.0, fillRef, null))
+                    group.add(DrawOp.Rect(box.x + sx, box.y + sy, w, h, h / 2.0, shadow, null))
+                    group.add(DrawOp.Rect(box.x, box.y, w, h, h / 2.0, fillRef, border))
                     hit = HitShape.RoundedRect(box, h / 2.0)
                 }
                 CIRCLE -> {
-                    group.add(DrawOp.Ellipse(cx, cy, w / 2.0, w / 2.0, fillRef, null))
+                    group.add(DrawOp.Ellipse(cx + sx, cy + sy, w / 2.0, w / 2.0, shadow, null))
+                    group.add(DrawOp.Ellipse(cx, cy, w / 2.0, w / 2.0, fillRef, border))
                     hit = HitShape.Ellipse(cx, cy, w / 2.0, w / 2.0)
                 }
                 HEXAGON -> {
@@ -592,7 +603,8 @@ internal object MindmapScene {
                     pen.lineTo(cx - w / 2.0 + mm, top + h)
                     pen.lineTo(cx - w / 2.0, cy)
                     pen.close()
-                    group.add(DrawOp.Path(pen.commands, fillRef, null))
+                    group.add(DrawOp.Path(NodeShapes.shiftCommands(pen.commands, sx, sy), shadow, null))
+                    group.add(DrawOp.Path(pen.commands, fillRef, border))
                     hit = HitShape.Polygon(ArrayList(pen.points))
                 }
                 else -> {
@@ -600,7 +612,10 @@ internal object MindmapScene {
                     val pts = ArrayList<Point>()
                     if (g != null) {
                         for (part in g.parts) {
-                            if (part is ShapePart.Path) group.add(DrawOp.Path(NodeShapes.shiftCommands(part.commands, cx, cy), fillRef, null))
+                            if (part is ShapePart.Path) group.add(DrawOp.Path(NodeShapes.shiftCommands(part.commands, cx + sx, cy + sy), shadow, null))
+                        }
+                        for (part in g.parts) {
+                            if (part is ShapePart.Path) group.add(DrawOp.Path(NodeShapes.shiftCommands(part.commands, cx, cy), fillRef, border))
                         }
                         for (pt in g.outline) pts.add(Point(pt.x + cx, pt.y + cy))
                     }

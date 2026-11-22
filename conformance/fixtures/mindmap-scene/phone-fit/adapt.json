@@ -16,17 +16,17 @@
       "node:Engineering",
       "node:Mobile",
       "node:Backend",
-      "edge:root->Goals",
-      "edge:Goals->Ship the app",
-      "edge:Goals->Grow the team",
-      "edge:root->Risks",
-      "edge:Risks->Budget",
-      "edge:Risks->Timeline slips",
-      "edge:root->People",
-      "edge:People->Design",
-      "edge:People->Engineering",
-      "edge:Engineering->Mobile",
-      "edge:Engineering->Backend"
+      "edge:Goals",
+      "edge:Ship the app",
+      "edge:Grow the team",
+      "edge:Risks",
+      "edge:Budget",
+      "edge:Timeline slips",
+      "edge:People",
+      "edge:Design",
+      "edge:Engineering",
+      "edge:Mobile",
+      "edge:Backend"
     ],
     "report": {
       "adaptations": [
@@ -489,7 +489,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:root->Goals",
+          "id": "edge:Goals",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -561,7 +561,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:Goals->Ship the app",
+          "id": "edge:Ship the app",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -633,7 +633,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:Goals->Grow the team",
+          "id": "edge:Grow the team",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -705,7 +705,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:root->Risks",
+          "id": "edge:Risks",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -777,7 +777,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:Risks->Budget",
+          "id": "edge:Budget",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -849,7 +849,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:Risks->Timeline slips",
+          "id": "edge:Timeline slips",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -921,7 +921,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:root->People",
+          "id": "edge:People",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -993,7 +993,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:People->Design",
+          "id": "edge:Design",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -1065,7 +1065,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:People->Engineering",
+          "id": "edge:Engineering",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -1137,7 +1137,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:Engineering->Mobile",
+          "id": "edge:Mobile",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -1209,7 +1209,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:Engineering->Backend",
+          "id": "edge:Backend",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -1226,7 +1226,7 @@
       "height": 696.000,
       "ops": [
         {
-          "element": "edge:root->Goals",
+          "element": "edge:Goals",
           "op": "group",
           "ops": [
             {
@@ -1269,7 +1269,7 @@
           ]
         },
         {
-          "element": "edge:Goals->Ship the app",
+          "element": "edge:Ship the app",
           "op": "group",
           "ops": [
             {
@@ -1312,7 +1312,7 @@
           ]
         },
         {
-          "element": "edge:Goals->Grow the team",
+          "element": "edge:Grow the team",
           "op": "group",
           "ops": [
             {
@@ -1355,7 +1355,7 @@
           ]
         },
         {
-          "element": "edge:root->Risks",
+          "element": "edge:Risks",
           "op": "group",
           "ops": [
             {
@@ -1398,7 +1398,7 @@
           ]
         },
         {
-          "element": "edge:Risks->Budget",
+          "element": "edge:Budget",
           "op": "group",
           "ops": [
             {
@@ -1441,7 +1441,7 @@
           ]
         },
         {
-          "element": "edge:Risks->Timeline slips",
+          "element": "edge:Timeline slips",
           "op": "group",
           "ops": [
             {
@@ -1484,7 +1484,7 @@
           ]
         },
         {
-          "element": "edge:root->People",
+          "element": "edge:People",
           "op": "group",
           "ops": [
             {
@@ -1527,7 +1527,7 @@
           ]
         },
         {
-          "element": "edge:People->Design",
+          "element": "edge:Design",
           "op": "group",
           "ops": [
             {
@@ -1570,7 +1570,7 @@
           ]
         },
         {
-          "element": "edge:People->Engineering",
+          "element": "edge:Engineering",
           "op": "group",
           "ops": [
             {
@@ -1613,7 +1613,7 @@
           ]
         },
         {
-          "element": "edge:Engineering->Mobile",
+          "element": "edge:Mobile",
           "op": "group",
           "ops": [
             {
@@ -1656,7 +1656,7 @@
           ]
         },
         {
-          "element": "edge:Engineering->Backend",
+          "element": "edge:Backend",
           "op": "group",
           "ops": [
             {
@@ -2351,17 +2351,17 @@
       "node:Engineering",
       "node:Mobile",
       "node:Backend",
-      "edge:root->Goals",
-      "edge:Goals->Ship the app",
-      "edge:Goals->Grow the team",
-      "edge:root->Risks",
-      "edge:Risks->Budget",
-      "edge:Risks->Timeline slips",
-      "edge:root->People",
-      "edge:People->Design",
-      "edge:People->Engineering",
-      "edge:Engineering->Mobile",
-      "edge:Engineering->Backend"
+      "edge:Goals",
+      "edge:Ship the app",
+      "edge:Grow the team",
+      "edge:Risks",
+      "edge:Budget",
+      "edge:Timeline slips",
+      "edge:People",
+      "edge:Design",
+      "edge:Engineering",
+      "edge:Mobile",
+      "edge:Backend"
     ],
     "report": {
       "adaptations": [],
@@ -2811,7 +2811,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:root->Goals",
+          "id": "edge:Goals",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -2875,7 +2875,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:Goals->Ship the app",
+          "id": "edge:Ship the app",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -2939,7 +2939,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:Goals->Grow the team",
+          "id": "edge:Grow the team",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -3003,7 +3003,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:root->Risks",
+          "id": "edge:Risks",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -3067,7 +3067,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:Risks->Budget",
+          "id": "edge:Budget",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -3131,7 +3131,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:Risks->Timeline slips",
+          "id": "edge:Timeline slips",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -3195,7 +3195,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:root->People",
+          "id": "edge:People",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -3259,7 +3259,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:People->Design",
+          "id": "edge:Design",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -3323,7 +3323,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:People->Engineering",
+          "id": "edge:Engineering",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -3387,7 +3387,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:Engineering->Mobile",
+          "id": "edge:Mobile",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -3451,7 +3451,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:Engineering->Backend",
+          "id": "edge:Backend",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -3468,7 +3468,7 @@
       "height": 240.000,
       "ops": [
         {
-          "element": "edge:root->Goals",
+          "element": "edge:Goals",
           "op": "group",
           "ops": [
             {
@@ -3501,7 +3501,7 @@
           ]
         },
         {
-          "element": "edge:Goals->Ship the app",
+          "element": "edge:Ship the app",
           "op": "group",
           "ops": [
             {
@@ -3534,7 +3534,7 @@
           ]
         },
         {
-          "element": "edge:Goals->Grow the team",
+          "element": "edge:Grow the team",
           "op": "group",
           "ops": [
             {
@@ -3567,7 +3567,7 @@
           ]
         },
         {
-          "element": "edge:root->Risks",
+          "element": "edge:Risks",
           "op": "group",
           "ops": [
             {
@@ -3600,7 +3600,7 @@
           ]
         },
         {
-          "element": "edge:Risks->Budget",
+          "element": "edge:Budget",
           "op": "group",
           "ops": [
             {
@@ -3633,7 +3633,7 @@
           ]
         },
         {
-          "element": "edge:Risks->Timeline slips",
+          "element": "edge:Timeline slips",
           "op": "group",
           "ops": [
             {
@@ -3666,7 +3666,7 @@
           ]
         },
         {
-          "element": "edge:root->People",
+          "element": "edge:People",
           "op": "group",
           "ops": [
             {
@@ -3699,7 +3699,7 @@
           ]
         },
         {
-          "element": "edge:People->Design",
+          "element": "edge:Design",
           "op": "group",
           "ops": [
             {
@@ -3732,7 +3732,7 @@
           ]
         },
         {
-          "element": "edge:People->Engineering",
+          "element": "edge:Engineering",
           "op": "group",
           "ops": [
             {
@@ -3765,7 +3765,7 @@
           ]
         },
         {
-          "element": "edge:Engineering->Mobile",
+          "element": "edge:Mobile",
           "op": "group",
           "ops": [
             {
@@ -3798,7 +3798,7 @@
           ]
         },
         {
-          "element": "edge:Engineering->Backend",
+          "element": "edge:Backend",
           "op": "group",
           "ops": [
             {
@@ -4480,17 +4480,17 @@
       "node:Engineering",
       "node:Mobile",
       "node:Backend",
-      "edge:root->Goals",
-      "edge:Goals->Ship the app",
-      "edge:Goals->Grow the team",
-      "edge:root->Risks",
-      "edge:Risks->Budget",
-      "edge:Risks->Timeline slips",
-      "edge:root->People",
-      "edge:People->Design",
-      "edge:People->Engineering",
-      "edge:Engineering->Mobile",
-      "edge:Engineering->Backend"
+      "edge:Goals",
+      "edge:Ship the app",
+      "edge:Grow the team",
+      "edge:Risks",
+      "edge:Budget",
+      "edge:Timeline slips",
+      "edge:People",
+      "edge:Design",
+      "edge:Engineering",
+      "edge:Mobile",
+      "edge:Backend"
     ],
     "report": {
       "adaptations": [],
@@ -4940,7 +4940,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:root->Goals",
+          "id": "edge:Goals",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -5004,7 +5004,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:Goals->Ship the app",
+          "id": "edge:Ship the app",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -5068,7 +5068,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:Goals->Grow the team",
+          "id": "edge:Grow the team",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -5132,7 +5132,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:root->Risks",
+          "id": "edge:Risks",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -5196,7 +5196,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:Risks->Budget",
+          "id": "edge:Budget",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -5260,7 +5260,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:Risks->Timeline slips",
+          "id": "edge:Timeline slips",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -5324,7 +5324,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:root->People",
+          "id": "edge:People",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -5388,7 +5388,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:People->Design",
+          "id": "edge:Design",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -5452,7 +5452,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:People->Engineering",
+          "id": "edge:Engineering",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -5516,7 +5516,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:Engineering->Mobile",
+          "id": "edge:Mobile",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -5580,7 +5580,7 @@
             ],
             "type": "polyline"
           },
-          "id": "edge:Engineering->Backend",
+          "id": "edge:Backend",
           "kind": "edge",
           "labelBounds": null,
           "parent": null,
@@ -5597,7 +5597,7 @@
       "height": 240.000,
       "ops": [
         {
-          "element": "edge:root->Goals",
+          "element": "edge:Goals",
           "op": "group",
           "ops": [
             {
@@ -5630,7 +5630,7 @@
           ]
         },
         {
-          "element": "edge:Goals->Ship the app",
+          "element": "edge:Ship the app",
           "op": "group",
           "ops": [
             {
@@ -5663,7 +5663,7 @@
           ]
         },
         {
-          "element": "edge:Goals->Grow the team",
+          "element": "edge:Grow the team",
           "op": "group",
           "ops": [
             {
@@ -5696,7 +5696,7 @@
           ]
         },
         {
-          "element": "edge:root->Risks",
+          "element": "edge:Risks",
           "op": "group",
           "ops": [
             {
@@ -5729,7 +5729,7 @@
           ]
         },
         {
-          "element": "edge:Risks->Budget",
+          "element": "edge:Budget",
           "op": "group",
           "ops": [
             {
@@ -5762,7 +5762,7 @@
           ]
         },
         {
-          "element": "edge:Risks->Timeline slips",
+          "element": "edge:Timeline slips",
           "op": "group",
           "ops": [
             {
@@ -5795,7 +5795,7 @@
           ]
         },
         {
-          "element": "edge:root->People",
+          "element": "edge:People",
           "op": "group",
           "ops": [
             {
@@ -5828,7 +5828,7 @@
           ]
         },
         {
-          "element": "edge:People->Design",
+          "element": "edge:Design",
           "op": "group",
           "ops": [
             {
@@ -5861,7 +5861,7 @@
           ]
         },
         {
-          "element": "edge:People->Engineering",
+          "element": "edge:Engineering",
           "op": "group",
           "ops": [
             {
@@ -5894,7 +5894,7 @@
           ]
         },
         {
-          "element": "edge:Engineering->Mobile",
+          "element": "edge:Mobile",
           "op": "group",
           "ops": [
             {
@@ -5927,7 +5927,7 @@
           ]
         },
         {
-          "element": "edge:Engineering->Backend",
+          "element": "edge:Backend",
           "op": "group",
           "ops": [
             {

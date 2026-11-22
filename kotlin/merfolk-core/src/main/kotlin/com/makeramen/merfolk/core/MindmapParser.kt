@@ -296,6 +296,7 @@ internal class MindmapParser(private val ctx: ParseContext) {
     // smaller" stack, which finds the same parent as Mermaid's backward search).
     private val open = ArrayList<Int>()
     private val idCount = HashMap<String, Int>() // lookup only, never iterated
+    private val elementIds = HashSet<String>() // lookup only, never iterated
 
     fun parse(): ParseResult {
         val section = MindmapConfigSection()
@@ -580,9 +581,15 @@ internal class MindmapParser(private val ctx: ParseContext) {
         if (ctx.overLimit(nodes.size, ctx.limits.maxNodes, DiagnosticCode.TOO_MANY_NODES, "nodes", nodeStart, nodeEnd)) return false
         if (!isRoot && ctx.overLimit(nodes.size - 1, ctx.limits.maxEdges, DiagnosticCode.TOO_MANY_EDGES, "edges", nodeStart, nodeEnd)) return false
         if (isRoot) baseLevel = rawLevel
-        val seen = (idCount[id] ?: 0) + 1
+        // `node:<id>`, then `#2`, `#3`, … for a repeat; an id may itself end in `#<n>` (`a#2`), so the
+        // counter is raised past element ids earlier nodes have, and each id is unique.
+        var seen = (idCount[id] ?: 0) + 1
+        var elementId = if (seen == 1) "node:$id" else "node:$id#$seen"
+        while (!elementIds.add(elementId)) {
+            seen++
+            elementId = "node:$id#$seen"
+        }
         idCount[id] = seen
-        val elementId = if (seen == 1) "node:$id" else "node:$id#$seen"
         val drawn = MarkdownLabel.parse(MermaidLexing.breakLines(MermaidLexing.jsTrim(descr)))
         val index = nodes.size
         nodes.add(

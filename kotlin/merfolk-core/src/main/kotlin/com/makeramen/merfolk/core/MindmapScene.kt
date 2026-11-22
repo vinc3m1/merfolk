@@ -624,12 +624,8 @@ internal object MindmapScene {
         )
     }
 
-    /** The link to node [k]'s element id. */
-    private fun edgeId(model: MindmapModel, k: Int): String {
-        val child = model.nodes[k]
-        val parent = model.nodes[child.parent ?: 0]
-        return "edge:" + parent.elementId.substring(5) + "->" + child.elementId.substring(5)
-    }
+    /** The link to node [k]'s element id: `edge:` + node [k]'s, as [MindmapEdge.elementId]. */
+    private fun edgeId(model: MindmapModel, k: Int): String = "edge:" + model.nodes[k].elementId.substring(5)
 
     private fun sourceTheme(model: MindmapModel): List<ThemeOverride> {
         val out = ArrayList<ThemeOverride>(model.themeVariables.size)

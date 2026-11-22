@@ -32,7 +32,7 @@
     "ids": [
       "node:root",
       "node:A",
-      "edge:root->A"
+      "edge:A"
     ],
     "isFinal": false,
     "statements": 3,
@@ -48,8 +48,8 @@
       "node:root",
       "node:A",
       "node:A1",
-      "edge:root->A",
-      "edge:A->A1"
+      "edge:A",
+      "edge:A1"
     ],
     "isFinal": false,
     "statements": 4,
@@ -69,9 +69,9 @@
       "node:A",
       "node:A1",
       "node:B",
-      "edge:root->A",
-      "edge:A->A1",
-      "edge:root->B"
+      "edge:A",
+      "edge:A1",
+      "edge:B"
     ],
     "isFinal": false,
     "statements": 5,
@@ -89,10 +89,10 @@
       "node:A1",
       "node:B",
       "node:C",
-      "edge:root->A",
-      "edge:A->A1",
-      "edge:root->B",
-      "edge:root->C"
+      "edge:A",
+      "edge:A1",
+      "edge:B",
+      "edge:C"
     ],
     "isFinal": true,
     "statements": 6,

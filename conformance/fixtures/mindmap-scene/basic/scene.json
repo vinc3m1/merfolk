@@ -528,7 +528,7 @@
         ],
         "type": "polyline"
       },
-      "id": "edge:root->Origins",
+      "id": "edge:Origins",
       "kind": "edge",
       "labelBounds": null,
       "parent": null,
@@ -592,7 +592,7 @@
         ],
         "type": "polyline"
       },
-      "id": "edge:Origins->Long history",
+      "id": "edge:Long history",
       "kind": "edge",
       "labelBounds": null,
       "parent": null,
@@ -656,7 +656,7 @@
         ],
         "type": "polyline"
       },
-      "id": "edge:Origins->Popularisation",
+      "id": "edge:Popularisation",
       "kind": "edge",
       "labelBounds": null,
       "parent": null,
@@ -720,7 +720,7 @@
         ],
         "type": "polyline"
       },
-      "id": "edge:Popularisation->British popular psychology author Tony Buzan",
+      "id": "edge:British popular psychology author Tony Buzan",
       "kind": "edge",
       "labelBounds": null,
       "parent": null,
@@ -784,7 +784,7 @@
         ],
         "type": "polyline"
       },
-      "id": "edge:root->Research",
+      "id": "edge:Research",
       "kind": "edge",
       "labelBounds": null,
       "parent": null,
@@ -848,7 +848,7 @@
         ],
         "type": "polyline"
       },
-      "id": "edge:Research->On effectiveness<br>and features",
+      "id": "edge:On effectiveness<br>and features",
       "kind": "edge",
       "labelBounds": null,
       "parent": null,
@@ -912,7 +912,7 @@
         ],
         "type": "polyline"
       },
-      "id": "edge:Research->On Automatic creation",
+      "id": "edge:On Automatic creation",
       "kind": "edge",
       "labelBounds": null,
       "parent": null,
@@ -976,7 +976,7 @@
         ],
         "type": "polyline"
       },
-      "id": "edge:On Automatic creation->Uses",
+      "id": "edge:Uses",
       "kind": "edge",
       "labelBounds": null,
       "parent": null,
@@ -1040,7 +1040,7 @@
         ],
         "type": "polyline"
       },
-      "id": "edge:Uses->Creative techniques",
+      "id": "edge:Creative techniques",
       "kind": "edge",
       "labelBounds": null,
       "parent": null,
@@ -1104,7 +1104,7 @@
         ],
         "type": "polyline"
       },
-      "id": "edge:Uses->Strategic planning",
+      "id": "edge:Strategic planning",
       "kind": "edge",
       "labelBounds": null,
       "parent": null,
@@ -1168,7 +1168,7 @@
         ],
         "type": "polyline"
       },
-      "id": "edge:Uses->Argument mapping",
+      "id": "edge:Argument mapping",
       "kind": "edge",
       "labelBounds": null,
       "parent": null,
@@ -1232,7 +1232,7 @@
         ],
         "type": "polyline"
       },
-      "id": "edge:root->Tools",
+      "id": "edge:Tools",
       "kind": "edge",
       "labelBounds": null,
       "parent": null,
@@ -1296,7 +1296,7 @@
         ],
         "type": "polyline"
       },
-      "id": "edge:Tools->Pen and paper",
+      "id": "edge:Pen and paper",
       "kind": "edge",
       "labelBounds": null,
       "parent": null,
@@ -1360,7 +1360,7 @@
         ],
         "type": "polyline"
       },
-      "id": "edge:Tools->Mermaid",
+      "id": "edge:Mermaid",
       "kind": "edge",
       "labelBounds": null,
       "parent": null,
@@ -1377,7 +1377,7 @@
   "height": 370.000,
   "ops": [
     {
-      "element": "edge:root->Origins",
+      "element": "edge:Origins",
       "op": "group",
       "ops": [
         {
@@ -1410,7 +1410,7 @@
       ]
     },
     {
-      "element": "edge:Origins->Long history",
+      "element": "edge:Long history",
       "op": "group",
       "ops": [
         {
@@ -1443,7 +1443,7 @@
       ]
     },
     {
-      "element": "edge:Origins->Popularisation",
+      "element": "edge:Popularisation",
       "op": "group",
       "ops": [
         {
@@ -1476,7 +1476,7 @@
       ]
     },
     {
-      "element": "edge:Popularisation->British popular psychology author Tony Buzan",
+      "element": "edge:British popular psychology author Tony Buzan",
       "op": "group",
       "ops": [
         {
@@ -1509,7 +1509,7 @@
       ]
     },
     {
-      "element": "edge:root->Research",
+      "element": "edge:Research",
       "op": "group",
       "ops": [
         {
@@ -1542,7 +1542,7 @@
       ]
     },
     {
-      "element": "edge:Research->On effectiveness<br>and features",
+      "element": "edge:On effectiveness<br>and features",
       "op": "group",
       "ops": [
         {
@@ -1575,7 +1575,7 @@
       ]
     },
     {
-      "element": "edge:Research->On Automatic creation",
+      "element": "edge:On Automatic creation",
       "op": "group",
       "ops": [
         {
@@ -1608,7 +1608,7 @@
       ]
     },
     {
-      "element": "edge:On Automatic creation->Uses",
+      "element": "edge:Uses",
       "op": "group",
       "ops": [
         {
@@ -1641,7 +1641,7 @@
       ]
     },
     {
-      "element": "edge:Uses->Creative techniques",
+      "element": "edge:Creative techniques",
       "op": "group",
       "ops": [
         {
@@ -1674,7 +1674,7 @@
       ]
     },
     {
-      "element": "edge:Uses->Strategic planning",
+      "element": "edge:Strategic planning",
       "op": "group",
       "ops": [
         {
@@ -1707,7 +1707,7 @@
       ]
     },
     {
-      "element": "edge:Uses->Argument mapping",
+      "element": "edge:Argument mapping",
       "op": "group",
       "ops": [
         {
@@ -1740,7 +1740,7 @@
       ]
     },
     {
-      "element": "edge:root->Tools",
+      "element": "edge:Tools",
       "op": "group",
       "ops": [
         {
@@ -1773,7 +1773,7 @@
       ]
     },
     {
-      "element": "edge:Tools->Pen and paper",
+      "element": "edge:Pen and paper",
       "op": "group",
       "ops": [
         {
@@ -1806,7 +1806,7 @@
       ]
     },
     {
-      "element": "edge:Tools->Mermaid",
+      "element": "edge:Mermaid",
       "op": "group",
       "ops": [
         {

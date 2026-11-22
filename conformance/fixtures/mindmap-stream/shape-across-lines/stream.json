@@ -28,8 +28,8 @@
       "node:root",
       "node:a",
       "node:b",
-      "edge:root->a",
-      "edge:root->b"
+      "edge:a",
+      "edge:b"
     ],
     "isFinal": true,
     "statements": 4,

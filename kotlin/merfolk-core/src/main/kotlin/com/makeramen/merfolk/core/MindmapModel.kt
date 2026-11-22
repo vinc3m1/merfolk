@@ -156,12 +156,14 @@ public class MindmapModel internal constructor(
 
 /**
  * The line from [from] (the parent) to [to] (the child): Mermaid's `edge_<parent>_<child>`.
- * [elementId] is `edge:` + the two nodes' ids without `node:`, joined by `->`.
+ * [elementId] is `edge:` + the child's element id without `node:`: each node but the root has one
+ * link, to its parent, and node element ids are unique, so link ids are too (two ids joined by `->`
+ * were not, since an id may hold `->`).
  */
 @MerfolkPreview
 public class MindmapEdge internal constructor(public val from: MindmapNode, public val to: MindmapNode) {
     public val elementId: String
-        get() = "edge:" + from.elementId.substring(5) + "->" + to.elementId.substring(5)
+        get() = "edge:" + to.elementId.substring(5)
 
     override fun equals(other: Any?): Boolean = other is MindmapEdge && from == other.from && to == other.to
 

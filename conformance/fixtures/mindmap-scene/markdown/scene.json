@@ -147,7 +147,7 @@
         ],
         "type": "polyline"
       },
-      "id": "edge:root->a",
+      "id": "edge:a",
       "kind": "edge",
       "labelBounds": null,
       "parent": null,
@@ -211,7 +211,7 @@
         ],
         "type": "polyline"
       },
-      "id": "edge:root->b",
+      "id": "edge:b",
       "kind": "edge",
       "labelBounds": null,
       "parent": null,
@@ -228,7 +228,7 @@
   "height": 93.000,
   "ops": [
     {
-      "element": "edge:root->a",
+      "element": "edge:a",
       "op": "group",
       "ops": [
         {
@@ -261,7 +261,7 @@
       ]
     },
     {
-      "element": "edge:root->b",
+      "element": "edge:b",
       "op": "group",
       "ops": [
         {

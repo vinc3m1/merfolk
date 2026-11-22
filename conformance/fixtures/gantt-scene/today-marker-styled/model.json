@@ -1,0 +1,124 @@
+{
+  "model": {
+    "dateFormat": "YYYY-MM-DD",
+    "sections": [
+      "Build"
+    ],
+    "tasks": [
+      {
+        "elementId": "task:a1",
+        "end": "8d",
+        "endTime": 1715644800000,
+        "id": "a1",
+        "label": "Parser ",
+        "order": 0,
+        "range": {
+          "end": 140,
+          "endColumn": 31,
+          "endLine": 5,
+          "start": 114,
+          "startColumn": 5,
+          "startLine": 5
+        },
+        "section": "Build",
+        "start": "2024-05-06",
+        "startTime": 1714953600000
+      },
+      {
+        "elementId": "task:task1",
+        "end": "10d",
+        "endTime": 1716508800000,
+        "id": "task1",
+        "label": "Renderer ",
+        "order": 1,
+        "range": {
+          "end": 168,
+          "endColumn": 28,
+          "endLine": 6,
+          "start": 145,
+          "startColumn": 5,
+          "startLine": 6
+        },
+        "section": "Build",
+        "start": "after a1",
+        "startTime": 1715644800000
+      }
+    ],
+    "todayMarker": "stroke-width:5px,stroke:#00ff00,opacity:0.5",
+    "type": "gantt"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 6,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 32,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 10,
+        "startColumn": 5,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "setting",
+      "range": {
+        "end": 92,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 36,
+        "startColumn": 5,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 110,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 96,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 141,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 114,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "declaration",
+      "range": {
+        "end": 169,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 145,
+        "startColumn": 5,
+        "startLine": 6
+      }
+    }
+  ]
+}

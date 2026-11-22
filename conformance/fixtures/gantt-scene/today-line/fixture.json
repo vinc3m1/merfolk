@@ -1,0 +1,14 @@
+{
+  "description": "With the host's clock (2024-05-16T12:34:56.789), the today line at today's midnight across the chart, in todayLineColor, as Mermaid draws it.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "now": 1715862896789,
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "mermaidDb",
+    "scene"
+  ]
+}

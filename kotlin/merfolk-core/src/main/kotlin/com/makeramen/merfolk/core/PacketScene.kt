@@ -117,10 +117,16 @@ internal object PacketScene {
         return 1
     }
 
-    /** Mermaid's populate packing of [model]'s fields into rows of [bitsPerRow] bits (the model's own rows when unchanged). */
+    /**
+     * Mermaid's populate packing of [model]'s fields into rows of [bitsPerRow] bits (the model's own
+     * rows when unchanged). [bitsPerRow] is a whole fraction of the authored rows' bits, so each
+     * authored row becomes `model.bitsPerRow / bitsPerRow` rows: Mermaid's 10,000-row cap, which the
+     * model's rows already obey, is scaled by that, and the narrower rows reach the same bits.
+     */
     private fun pack(model: PacketModel, bitsPerRow: Int, control: Control): List<List<PacketBlock>>? {
         if (bitsPerRow == model.bitsPerRow) return model.rows
         val per = bitsPerRow.toDouble()
+        val maxRows = MAX_ROWS.toDouble() * (model.bitsPerRow / bitsPerRow).toDouble()
         val rows = ArrayList<List<PacketBlock>>()
         var word = ArrayList<PacketBlock>()
         var row = 1.0
@@ -129,7 +135,7 @@ internal object PacketScene {
             var start = f.start
             val end = f.end
             var bits = end - start + 1.0
-            while (word.size.toDouble() <= per + 1.0 && rows.size < MAX_ROWS) {
+            while (word.size.toDouble() <= per + 1.0 && rows.size.toDouble() < maxRows) {
                 if (!control.charge(1)) return null
                 if (end + 1.0 <= row * per) {
                     word.add(PacketBlock(start, end, bits, f.label, k))

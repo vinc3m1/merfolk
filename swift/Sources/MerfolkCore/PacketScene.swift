@@ -119,10 +119,14 @@ enum PacketScene {
         return 1
     }
 
-    /// Mermaid's populate packing of `model`'s fields into rows of `bitsPerRow` bits (the model's own rows when unchanged).
+    /// Mermaid's populate packing of `model`'s fields into rows of `bitsPerRow` bits (the model's own
+    /// rows when unchanged). `bitsPerRow` is a whole fraction of the authored rows' bits, so each
+    /// authored row becomes `model.bitsPerRow / bitsPerRow` rows: Mermaid's 10,000-row cap, which the
+    /// model's rows already obey, is scaled by that, and the narrower rows reach the same bits.
     private static func pack(_ model: PacketModel, _ bitsPerRow: Int, _ control: Control) -> [[PacketBlock]]? {
         if bitsPerRow == model.bitsPerRow { return model.rows }
         let per = Double(bitsPerRow)
+        let maxRows = Double(PacketScene.maxRows) * Double(model.bitsPerRow / bitsPerRow)
         var rows: [[PacketBlock]] = []
         var word: [PacketBlock] = []
         var row = 1.0
@@ -131,7 +135,7 @@ enum PacketScene {
             var start = f.start
             let end = f.end
             var bits = end - start + 1.0
-            while Double(word.count) <= per + 1.0 && rows.count < maxRows {
+            while Double(word.count) <= per + 1.0 && Double(rows.count) < maxRows {
                 if !control.charge(1) { return nil }
                 if end + 1.0 <= row * per {
                     word.append(PacketBlock(start, end, bits, f.label, k))

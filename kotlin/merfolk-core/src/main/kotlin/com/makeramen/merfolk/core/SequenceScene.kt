@@ -347,6 +347,10 @@ internal object SequenceScene {
     private const val GLYPH_BAND = 44.0
     private const val GAP = 6.0
 
+    /** cos 172.5 degrees and sin 172.5 degrees (the control marker's orient), as -cos 7.5 and sin 7.5. */
+    private const val CONTROL_COS = -0.9914448613738104
+    private const val CONTROL_SIN = 0.13052619222005157
+
     /** One participant's header or footer (svgDraw.js drawActorType…), at ([x], [y]) in scene points. */
     private fun participant(
         p: SequenceParticipant,
@@ -410,14 +414,21 @@ internal object SequenceScene {
                 val cy = glyphBottom - r
                 ops.add(DrawOp.Ellipse(center + sx, cy + sx, r, r, shadow, null))
                 ops.add(DrawOp.Ellipse(center, cy, r, r, manFill, stroke))
-                // The arrowhead on the circle's top, pointing left.
+                // The arrowhead on the circle's top: Mermaid's `filled-head-control` marker on a zero-length
+                // line at (center, cy - r). The line's stroke-width is 2 (the unscoped `line` rule), so the
+                // marker (markerUnits strokeWidth) is scaled by 2, outline 1.2 -> 2.4, turned 172.5 degrees.
+                val hx = center
+                val hy = cy - r
                 ops.add(
                     DrawOp.Path(
                         listOf(
-                            PathCommand.MoveTo(center - 4.0, cy - r), PathCommand.LineTo(center + 3.0, cy - r - 5.0),
-                            PathCommand.LineTo(center + 1.5, cy - r), PathCommand.LineTo(center + 3.0, cy - r + 5.0), PathCommand.Close,
+                            PathCommand.MoveTo(hx + controlHeadX(14.4, 5.6), hy + controlHeadY(14.4, 5.6)),
+                            PathCommand.LineTo(hx + controlHeadX(7.2, 10.4), hy + controlHeadY(7.2, 10.4)),
+                            PathCommand.LineTo(hx + controlHeadX(8.8, 5.6), hy + controlHeadY(8.8, 5.6)),
+                            PathCommand.LineTo(hx + controlHeadX(7.2, 0.8), hy + controlHeadY(7.2, 0.8)),
+                            PathCommand.Close,
                         ),
-                        fill, Stroke(tok(Tokens.clusterBorder(k)), 1.2, emptyList()),
+                        fill, Stroke(tok(Tokens.clusterBorder(k)), 2.4, emptyList()),
                     ),
                 )
             }
@@ -475,6 +486,15 @@ internal object SequenceScene {
         val m = a.label ?: return
         ops.add(SceneText.centered(req, m, x + w / 2.0, y + h / 2.0, tok(ACTOR_TEXT)))
     }
+
+    /**
+     * A point of Mermaid's control marker path (marker coordinates) as an offset from the marker's anchor:
+     * minus the reference point (11, 5.8), scaled by the line's stroke-width 2, rotated by orient 172.5 degrees.
+     * The rotation uses precomputed constants (cos 172.5 = -cos 7.5, sin 172.5 = sin 7.5), no trigonometry.
+     */
+    private fun controlHeadX(px: Double, py: Double): Double = CONTROL_COS * (2.0 * (px - 11.0)) - CONTROL_SIN * (2.0 * (py - 5.8))
+
+    private fun controlHeadY(px: Double, py: Double): Double = CONTROL_SIN * (2.0 * (px - 11.0)) + CONTROL_COS * (2.0 * (py - 5.8))
 
     private fun line(x1: Double, y1: Double, x2: Double, y2: Double, s: Stroke): DrawOp =
         DrawOp.Path(listOf(PathCommand.MoveTo(x1, y1), PathCommand.LineTo(x2, y2)), null, s)

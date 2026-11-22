@@ -1,5 +1,5 @@
 {
-  "description": "Another diagram type (a Gantt chart) draws nothing while streaming and fails only with the final update.",
+  "description": "Another diagram type (a requirement diagram) draws nothing while streaming and fails only with the final update.",
   "licence": "MIT OR Apache-2.0",
   "provenance": "hand-written for merfolk",
   "stages": [

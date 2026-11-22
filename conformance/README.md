@@ -226,7 +226,7 @@ Current exceptions:
 
 | Fixture | Mermaid | Strict mode | Why |
 |---|---|---|---|
-| `not-a-flowchart` | accept | reject | a valid Gantt chart; merfolk does not parse Gantt charts |
+| `not-a-flowchart` | accept | reject | a valid requirement diagram; merfolk does not parse requirement diagrams |
 | `diagram-family/error-diagram` | accept | reject | the word `error` alone is Mermaid's error diagram, which merfolk does not parse |
 | `unsupported-edges`, `edge-data-unsupported`, `flowchart-shapes/unsupported-yaml` | accept | reject | syntax merfolk does not support yet (`MF2xxx`) |
 | `flowchart-shapes/constructor-shape` | accept | reject | Mermaid's shape check (`shape in shapes`) also lets `Object.prototype`'s `constructor` through; its renderer then fails |

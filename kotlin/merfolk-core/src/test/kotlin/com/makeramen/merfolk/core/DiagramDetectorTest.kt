@@ -73,15 +73,15 @@ class DiagramDetectorTest {
 
     @Test
     fun unsupportedFamiliesAreNamed() {
-        val result = Merfolk().parse("gantt\n  title Plan\n", ParseMode.LENIENT)
+        val result = Merfolk().parse("requirementDiagram\n", ParseMode.LENIENT)
         assertNull(result.model)
         assertEquals(1, result.diagnostics.size)
         val d = result.diagnostics[0]
         assertEquals(DiagnosticCode.NOT_A_FLOWCHART, d.code)
         assertEquals(Severity.ERROR, d.severity)
-        assertEquals("Gantt charts are not supported yet (Mermaid diagram type 'gantt')", d.message)
+        assertEquals("Requirement diagrams are not supported yet (Mermaid diagram type 'requirement')", d.message)
         assertEquals(0, d.range.start)
-        assertEquals(5, d.range.end)
+        assertEquals(18, d.range.end)
         // No detector: the flowchart parser's message, as before families.
         assertEquals("Expected a 'flowchart' or 'graph' header; found 'flow TD'", Merfolk().parse("flow TD\nA").diagnostics[0].message)
     }

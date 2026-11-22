@@ -1037,17 +1037,33 @@ enum C4Scene {
         )
     }
 
+    /// What `draw` builds up: the ops in drawing order, the element tables, and the canvas so far.
+    private final class Sheet {
+        var ops: [DrawOp] = []
+        var shapeElements: [SceneElement] = []
+        var boundaryElements: [SceneElement] = []
+        var relElements: [SceneElement] = []
+        var width: Double
+        var height: Double
+
+        init(_ width: Double, _ height: Double) {
+            self.width = width
+            self.height = height
+        }
+
+        /// Grows the canvas to hold `b`.
+        func hold(_ b: Box) {
+            if b.x + b.width > width { width = b.x + b.width }
+            if b.y + b.height > height { height = b.y + b.height }
+        }
+    }
+
     /// Lays out and draws `model` with `plan`.
     private static func draw(_ model: C4Model, _ r: Reach, _ plan: Plan, _ measure: Measure, _ control: Control) throws -> Drawn? {
         guard let l = try layout(model, r, plan, measure, control) else { return nil }
         let adaptive = plan.fit > 0.0
         let title = model.title ?? ""
         // Relationship texts and the title, measured after the layout (their room is known now).
-        let ne = model.elements.count
-        var drawnShapes = [Bool](repeating: false, count: ne)
-        for s in r.shapes { drawnShapes[s] = true }
-        var drawnBoundaries = [Bool](repeating: false, count: model.boundaries.count)
-        for b in r.boundaries where !isGlobal(model, b) { drawnBoundaries[b] = true }
         let relRoom = adaptive ? maxD(80.0, plan.fit * 0.45) : Double.infinity
         var requests: [TextRequest] = []
         let dynamic = model.c4Type == "C4Dynamic"
@@ -1075,34 +1091,39 @@ enum C4Scene {
         // Mermaid's canvas: its viewBox starts at (0, -(marginY + 60 with a title)); the scene's origin is there.
         let titleBand = title.isEmpty ? 0.0 : adaptive ? titleM.height + plan.marginY : titleRoom
         let dy = plan.marginY + titleBand
-        var width = l.maxX + plan.marginX
-        var height = l.maxY + plan.marginY + titleBand
+        let sheet = Sheet(l.maxX + plan.marginX, l.maxY + plan.marginY + titleBand)
 
-        var ops: [DrawOp] = []
-        var shapeElements: [SceneElement] = []
-        var boundaryElements: [SceneElement] = []
-        var relElements: [SceneElement] = []
+        // Reading order: each boundary, then what is in it, depth first; the relationships after.
         var order = 0
         var orderOfBoundary = [Int](repeating: 0, count: model.boundaries.count)
-        var orderOfShape = [Int](repeating: 0, count: ne)
-        // Reading order: each boundary, then what is in it, depth first; the relationships after.
-        do {
-            var si = 0
-            for b in r.boundaries {
-                if !isGlobal(model, b) {
-                    orderOfBoundary[b] = order
-                    order += 1
-                }
-                while si < r.shapes.count && r.shapeParent[si] == b {
-                    orderOfShape[r.shapes[si]] = order
-                    order += 1
-                    si += 1
-                }
+        var orderOfShape = [Int](repeating: 0, count: model.elements.count)
+        var si = 0
+        for b in r.boundaries {
+            if !isGlobal(model, b) {
+                orderOfBoundary[b] = order
+                order += 1
+            }
+            while si < r.shapes.count && r.shapeParent[si] == b {
+                orderOfShape[r.shapes[si]] = order
+                order += 1
+                si += 1
             }
         }
+        drawBoundaries(model, r, l, dy, orderOfBoundary, sheet)
+        drawElements(model, r, l, dy, orderOfShape, sheet)
+        drawRels(model, r, l, dy, adaptive, requests, measured, order, sheet)
+        drawTitle(title, plan, l, dy, adaptive, requests[requests.count - 1], titleM, sheet)
+        var elements: [SceneElement] = []
+        elements.append(contentsOf: sheet.shapeElements)
+        elements.append(contentsOf: sheet.boundaryElements)
+        elements.append(contentsOf: sheet.relElements)
+        // Boundaries under elements, elements under relationships: in the op list as drawn.
+        return Drawn(ops: sheet.ops, elements: elements, width: sheet.width, height: sheet.height)
+    }
 
-        // Boundaries first, under what is inside them (Mermaid draws a boundary's box after its contents,
-        // over them; with a fill, that hides them).
+    /// Boundaries first, under what is inside them (Mermaid draws a boundary's box after its contents,
+    /// over them; with a fill, that hides them).
+    private static func drawBoundaries(_ model: C4Model, _ r: Reach, _ l: Layout, _ dy: Double, _ orderOfBoundary: [Int], _ sheet: Sheet) {
         for b in r.boundaries {
             guard let box = l.boxes[b] else { continue }
             let rec = model.boundaries[b]
@@ -1121,23 +1142,22 @@ enum C4Scene {
                 group.append(.text(op))
                 textBounds = union(textBounds, op.box)
             }
-            ops.append(.group(DrawOp.Group(rec.elementId, group)))
+            sheet.ops.append(.group(DrawOp.Group(rec.elementId, group)))
             let bounds = union(moved, textBounds)
             let parent = r.parentOf[b]
             let parentId = parent >= 0 && !isGlobal(model, parent) ? model.boundaries[parent].elementId : nil
-            boundaryElements.append(
+            sheet.boundaryElements.append(
                 SceneElement(
                     rec.elementId, .cluster, bounds, .roundedRect(HitShape.RoundedRect(moved, boundaryCorner)), textBounds,
                     boundarySpoken(rec), orderOfBoundary[b], parentId, rec.range
                 )
             )
-            if bounds.x + bounds.width > width { width = bounds.x + bounds.width }
-            if bounds.y + bounds.height > height { height = bounds.y + bounds.height }
+            sheet.hold(bounds)
         }
+    }
 
-        // Elements, with the layout's measures.
-        let elementRequests = l.requests
-        let elementMeasured = l.measured
+    /// The elements, with the layout's measures.
+    private static func drawElements(_ model: C4Model, _ r: Reach, _ l: Layout, _ dy: Double, _ orderOfShape: [Int], _ sheet: Sheet) {
         for k in r.shapes.indices {
             let s = r.shapes[k]
             let e = model.elements[s]
@@ -1157,51 +1177,56 @@ enum C4Scene {
             let cy = y + shape.height / 2.0 + shape.labelDy
             var ty = cy - shape.labelHeight / 2.0
             var labelBounds: Box?
-            for p in 0..<3 where base >= 0 && base + p < elementRequests.count {
-                let q = elementRequests[base + p]
+            for p in 0..<3 where base >= 0 && base + p < l.requests.count {
+                let q = l.requests[base + p]
                 if q.text.isEmpty { continue }
-                let m = elementMeasured[base + p]
+                let m = l.measured[base + p]
                 let op = SceneText.placed(q, m, left: cx - m.width / 2.0, top: ty, width: m.width, align: .center, color: text)
                 group.append(.text(op))
                 labelBounds = union(labelBounds, op.box)
                 ty += m.height + sectionGap
             }
-            ops.append(.group(DrawOp.Group(e.elementId, group)))
+            sheet.ops.append(.group(DrawOp.Group(e.elementId, group)))
             let box = Box(x, y, shape.width, shape.height)
             let parent = r.shapeParent[k]
             let parentId = !isGlobal(model, parent) ? model.boundaries[parent].elementId : nil
             let hit: HitShape = shape.form == rounded || shape.form == framed
                 ? .roundedRect(HitShape.RoundedRect(box, shape.form == rounded ? corner : 0.0))
                 : .roundedRect(HitShape.RoundedRect(box, 0.0))
-            shapeElements.append(
+            sheet.shapeElements.append(
                 SceneElement(e.elementId, .node, union(box, labelBounds), hit, labelBounds, elementSpoken(e), orderOfShape[s], parentId, e.range)
             )
-            if box.x + box.width > width { width = box.x + box.width }
-            if box.y + box.height > height { height = box.y + box.height }
+            sheet.hold(box)
         }
+    }
 
-        // Relationships, over everything.
-        var relOrder = order
+    /// The relationships, over everything: the first straight, the others Mermaid's curve, the arrowheads,
+    /// the label from the middle rightwards (centred on it when adaptive), the technology under it.
+    private static func drawRels(
+        _ model: C4Model, _ r: Reach, _ l: Layout, _ dy: Double, _ adaptive: Bool, _ requests: [TextRequest],
+        _ measured: [TextMeasurement], _ firstOrder: Int, _ sheet: Sheet
+    ) {
+        var drawnShapes = [Bool](repeating: false, count: model.elements.count)
+        for s in r.shapes { drawnShapes[s] = true }
+        var drawnBoundaries = [Bool](repeating: false, count: model.boundaries.count)
+        for b in r.boundaries where !isGlobal(model, b) { drawnBoundaries[b] = true }
+        var relOrder = firstOrder
         for k in model.rels.indices {
             let rel = model.rels[k]
-            guard let from = endIndex(model, rel.field("from"), drawnShapes, drawnBoundaries),
-                  let to = endIndex(model, rel.field("to"), drawnShapes, drawnBoundaries),
-                  let fromCenter = center(model, l, from, dy), let toCenter = center(model, l, to, dy),
-                  let start = intersectAt(model, l, from, dy, toCenter.x, toCenter.y),
-                  let stop = intersectAt(model, l, to, dy, fromCenter.x, fromCenter.y)
-            else { continue }
+            let ends = relEnds(model, l, rel, dy, drawnShapes, drawnBoundaries)
+            if ends.count != 2 { continue }
+            let start = ends[0]
+            let stop = ends[1]
             let lineColor = color(rel.string("lineColor")).map { ColorRef.literal($0) } ?? ColorRef.token(relLine)
             let textColor = color(rel.string("textColor")).map { ColorRef.literal($0) } ?? ColorRef.token(relText)
             var group: [DrawOp] = []
             var commands: [PathCommand] = []
             commands.append(.moveTo(x: start.x, y: start.y))
             var hitPoints: [Point] = []
-            let startDir: Point
-            let endDir: Point
+            var startDir = Point(stop.x - start.x, stop.y - start.y)
+            var endDir = startDir
             if k == 0 {
                 commands.append(.lineTo(x: stop.x, y: stop.y))
-                startDir = Point(stop.x - start.x, stop.y - start.y)
-                endDir = startDir
                 hitPoints.append(start)
                 hitPoints.append(stop)
             } else {
@@ -1225,7 +1250,6 @@ enum C4Scene {
             let type = rel.type
             if type != "rel_b" { arrow(stop, endDir, 9.0, &group) }
             if type == "birel" || type == "rel_b" { arrow(start, Point(-startDir.x, -startDir.y), 9.0, &group) }
-            // The label from the middle rightwards (centred on it when adaptive), the technology under it.
             let offsetX = offset(rel.field("offsetX"))
             let offsetY = offset(rel.field("offsetY"))
             let mx = minD(start.x, stop.x) + abs(stop.x - start.x) / 2.0 + offsetX
@@ -1233,10 +1257,11 @@ enum C4Scene {
             let lq = requests[k * 3]
             let lm = measured[k * 3]
             let technM = measured[k * 3 + 1]
+            let limit = adaptive ? sheet.width : Double.infinity
             var labelBounds: Box?
             if !lq.text.isEmpty {
                 let lcx = adaptive ? mx : mx + lm.width / 2.0
-                let op = placeInside(SceneText.centered(lq, lm, centerX: lcx, centerY: my, color: textColor), adaptive ? width : Double.infinity)
+                let op = placeInside(SceneText.centered(lq, lm, centerX: lcx, centerY: my, color: textColor), limit)
                 group.append(.text(op))
                 labelBounds = op.box
             }
@@ -1246,11 +1271,11 @@ enum C4Scene {
                 let w = lm.width > technM.width ? lm.width : technM.width
                 let tcx = adaptive ? mx : mx + w / 2.0
                 let tcy = adaptive && !lq.text.isEmpty ? my + lm.height / 2.0 + tm.height / 2.0 : my + messageSize + 5.0
-                let op = placeInside(SceneText.centered(tq, tm, centerX: tcx, centerY: tcy, color: textColor), adaptive ? width : Double.infinity)
+                let op = placeInside(SceneText.centered(tq, tm, centerX: tcx, centerY: tcy, color: textColor), limit)
                 group.append(.text(op))
                 labelBounds = union(labelBounds, op.box)
             }
-            ops.append(.group(DrawOp.Group(rel.elementId, group)))
+            sheet.ops.append(.group(DrawOp.Group(rel.elementId, group)))
             var bx0 = minD(start.x, stop.x)
             var by0 = minD(start.y, stop.y)
             var bx1 = maxD(start.x, stop.x)
@@ -1263,44 +1288,55 @@ enum C4Scene {
             }
             var bounds = Box(bx0 - 5.0, by0 - 5.0, bx1 - bx0 + 10.0, by1 - by0 + 10.0)
             if let labelBounds { bounds = union(bounds, labelBounds) }
-            relElements.append(
+            sheet.relElements.append(
                 SceneElement(
                     rel.elementId, .edge, bounds, .polyline(HitShape.Polyline(hitPoints, 6.0)), labelBounds, relSpoken(model, rel, k), relOrder,
                     nil, rel.range
                 )
             )
             relOrder += 1
-            if bounds.x + bounds.width > width { width = bounds.x + bounds.width }
-            if bounds.y + bounds.height > height { height = bounds.y + bounds.height }
+            sheet.hold(bounds)
         }
+    }
 
-        // The title: where Mermaid puts it (`x = width / 2 − 4 × marginX`, its baseline at 2 × marginY);
-        // centred at the top when adaptive.
-        if !title.isEmpty {
-            let op: DrawOp.Text
-            if adaptive {
-                op = SceneText.placed(
-                    requests[requests.count - 1], titleM, left: maxD(plan.marginX, width / 2.0 - titleM.width / 2.0), top: plan.marginY,
-                    width: titleM.width, align: .center, color: .token(titleText)
-                )
-            } else {
-                let boxWidth = l.maxX - plan.marginX
-                let baseline = 2.0 * plan.marginY + dy
-                // Mermaid's x can be negative for a narrow diagram, where its viewBox cuts the title: kept at 0 or more.
-                op = SceneText.placed(
-                    requests[requests.count - 1], titleM, left: maxD(0.0, boxWidth / 2.0 - 4.0 * plan.marginX), top: baseline - titleSize * 0.8,
-                    width: titleM.width, align: .left, color: .token(titleText)
-                )
-            }
-            ops.append(.text(op))
-            if op.box.x + op.box.width > width { width = op.box.x + op.box.width }
+    /// The title: where Mermaid puts it (`x = width / 2 − 4 × marginX`, its baseline at 2 × marginY);
+    /// centred at the top when adaptive.
+    private static func drawTitle(
+        _ title: String, _ plan: Plan, _ l: Layout, _ dy: Double, _ adaptive: Bool, _ request: TextRequest, _ titleM: TextMeasurement,
+        _ sheet: Sheet
+    ) {
+        if title.isEmpty { return }
+        let op: DrawOp.Text
+        if adaptive {
+            op = SceneText.placed(
+                request, titleM, left: maxD(plan.marginX, sheet.width / 2.0 - titleM.width / 2.0), top: plan.marginY, width: titleM.width,
+                align: .center, color: .token(titleText)
+            )
+        } else {
+            let boxWidth = l.maxX - plan.marginX
+            let baseline = 2.0 * plan.marginY + dy
+            // Mermaid's x can be negative for a narrow diagram, where its viewBox cuts the title: kept at 0 or more.
+            op = SceneText.placed(
+                request, titleM, left: maxD(0.0, boxWidth / 2.0 - 4.0 * plan.marginX), top: baseline - titleSize * 0.8, width: titleM.width,
+                align: .left, color: .token(titleText)
+            )
         }
-        var elements: [SceneElement] = []
-        elements.append(contentsOf: shapeElements)
-        elements.append(contentsOf: boundaryElements)
-        elements.append(contentsOf: relElements)
-        // Boundaries under elements, elements under relationships: in the op list as drawn.
-        return Drawn(ops: ops, elements: elements, width: width, height: height)
+        sheet.ops.append(.text(op))
+        if op.box.x + op.box.width > sheet.width { sheet.width = op.box.x + op.box.width }
+    }
+
+    /// Where relationship `rel` starts and stops (the line between its ends' centres, cut at each end's
+    /// outline), or nothing when an end is not drawn.
+    private static func relEnds(
+        _ model: C4Model, _ l: Layout, _ rel: C4Rel, _ dy: Double, _ drawnShapes: [Bool], _ drawnBoundaries: [Bool]
+    ) -> [Point] {
+        guard let from = endIndex(model, rel.field("from"), drawnShapes, drawnBoundaries) else { return [] }
+        guard let to = endIndex(model, rel.field("to"), drawnShapes, drawnBoundaries) else { return [] }
+        guard let fromCenter = center(model, l, from, dy) else { return [] }
+        guard let toCenter = center(model, l, to, dy) else { return [] }
+        guard let start = intersectAt(model, l, from, dy, toCenter.x, toCenter.y) else { return [] }
+        guard let stop = intersectAt(model, l, to, dy, fromCenter.x, fromCenter.y) else { return [] }
+        return [start, stop]
     }
 
     /// A centred text moved left or right to stay inside 0 to `limit` (infinite: not moved).

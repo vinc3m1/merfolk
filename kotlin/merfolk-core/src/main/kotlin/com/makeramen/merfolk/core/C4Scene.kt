@@ -403,9 +403,9 @@ internal object C4Scene {
         val elementReq: IntArray,
         val shapes: Array<Shape?>,
         val boxes: Array<Box?>,
-        val textY: Array<DoubleArray?>,
-        val boundaryText: Array<Array<TextMeasurement?>?>,
-        val boundaryRequests: Array<Array<TextRequest?>?>,
+        val textY: List<DoubleArray>,
+        val boundaryText: List<List<TextMeasurement>>,
+        val boundaryRequests: List<List<TextRequest>>,
         val maxX: Double,
         val maxY: Double,
     )
@@ -591,9 +591,14 @@ internal object C4Scene {
         }
 
         val boxes = arrayOfNulls<Box>(nb)
-        val textY = arrayOfNulls<DoubleArray>(nb)
-        val boundaryText = arrayOfNulls<Array<TextMeasurement?>>(nb)
-        val boundaryRequests = arrayOfNulls<Array<TextRequest?>>(nb)
+        val textY = ArrayList<DoubleArray>(nb)
+        val boundaryText = ArrayList<List<TextMeasurement>>(nb)
+        val boundaryRequests = ArrayList<List<TextRequest>>(nb)
+        for (b in 0 until nb) {
+            textY.add(DoubleArray(3))
+            boundaryText.add(emptyList())
+            boundaryRequests.add(emptyList())
+        }
         val screen = Bounds()
         screen.setData(plan.marginX, plan.marginX, plan.marginY, plan.marginY)
         screen.widthLimit = topLimit
@@ -635,11 +640,11 @@ internal object C4Scene {
                 enteredStack[top] = true
                 // The texts at its top: name 8 down, the type 5 under it, the description 20 under that.
                 val at = boundaryReq[b]
-                val tm = arrayOfNulls<TextMeasurement>(3)
-                val treq = arrayOfNulls<TextRequest>(3)
+                val tm = ArrayList<TextMeasurement>(3)
+                val treq = ArrayList<TextRequest>(3)
                 for (k in 0 until 3) {
-                    tm[k] = measured[at + k]
-                    treq[k] = requests[at + k]
+                    tm.add(measured[at + k])
+                    treq.add(requests[at + k])
                 }
                 boundaryText[b] = tm
                 boundaryRequests[b] = treq
@@ -650,14 +655,14 @@ internal object C4Scene {
                 val skipTexts = plan.fit > 0.0 && global
                 if (!skipTexts) {
                     ys[0] = y + 8.0
-                    y = ys[0] + tm[0]!!.height
-                    if (treq[1]!!.text.isNotEmpty()) {
+                    y = ys[0] + tm[0].height
+                    if (treq[1].text.isNotEmpty()) {
                         ys[1] = y + 5.0
-                        y = ys[1] + tm[1]!!.height
+                        y = ys[1] + tm[1].height
                     }
-                    if (treq[2]!!.text.isNotEmpty()) {
+                    if (treq[2].text.isNotEmpty()) {
                         ys[2] = y + 20.0
-                        y = ys[2] + tm[2]!!.height
+                        y = ys[2] + tm[2].height
                     }
                 } else {
                     y = 0.0
@@ -682,7 +687,10 @@ internal object C4Scene {
                 // setData leaves the row count alone: a boundary's first row goes on from the last one's.
                 val mine = r.members[b]
                 if (mine.isNotEmpty()) {
-                    for (s in mine) insert(current, shapes[s]!!, plan)
+                    for (s in mine) {
+                        val shape = shapes[s]
+                        if (shape != null) insert(current, shape, plan)
+                    }
                     current.stopx += plan.margin
                     current.stopy += plan.margin
                 }
@@ -998,17 +1006,26 @@ internal object C4Scene {
         return Scene(drawn.width, drawn.height, light, dark, drawn.ops, drawn.elements, report, title ?: model.frontmatterTitle, model.accDescr?.ifEmpty { null }, source)
     }
 
+    /** What [draw] builds up: the ops in drawing order, the element tables, and the canvas so far. */
+    private class Sheet(var width: Double, var height: Double) {
+        val ops = ArrayList<DrawOp>()
+        val shapeElements = ArrayList<SceneElement>()
+        val boundaryElements = ArrayList<SceneElement>()
+        val relElements = ArrayList<SceneElement>()
+
+        /** Grows the canvas to hold [b]. */
+        fun hold(b: Box) {
+            if (b.x + b.width > width) width = b.x + b.width
+            if (b.y + b.height > height) height = b.y + b.height
+        }
+    }
+
     /** Lays out and draws [model] with [plan]. */
     private fun draw(model: C4Model, r: Reach, plan: Plan, measure: Measure, control: Control): Drawn? {
         val l = layout(model, r, plan, measure, control) ?: return null
         val adaptive = plan.fit > 0.0
         val title = model.title ?: ""
         // Relationship texts and the title, measured after the layout (their room is known now).
-        val ne = model.elements.size
-        val drawnShapes = BooleanArray(ne)
-        for (s in r.shapes) drawnShapes[s] = true
-        val drawnBoundaries = BooleanArray(model.boundaries.size)
-        for (b in r.boundaries) if (!isGlobal(model, b)) drawnBoundaries[b] = true
         val relRoom = if (adaptive) maxD(80.0, plan.fit * 0.45) else Double.POSITIVE_INFINITY
         val requests = ArrayList<TextRequest>()
         val dynamic = model.c4Type == "C4Dynamic"
@@ -1016,9 +1033,16 @@ internal object C4Scene {
             val rel = model.rels[k]
             var label = rel.label
             if (dynamic) label = (k + 1).toString() + ": " + label
+            val techn = rel.techn ?: ""
             requests.add(TextRequest(shown(label), MESSAGE_SIZE, relRoom))
-            requests.add(TextRequest(shown(rel.techn ?: ""), MESSAGE_SIZE, relRoom))
-            requests.add(TextRequest(if ((rel.techn ?: "").isEmpty()) "" else shown("[" + rel.techn + "]"), MESSAGE_SIZE, relRoom, 400, listOf(TextSpan(0, shown("[" + (rel.techn ?: "") + "]").length, TextStyle(400, true)))))
+            requests.add(TextRequest(shown(techn), MESSAGE_SIZE, relRoom))
+            val bracketed = shown("[$techn]")
+            requests.add(
+                TextRequest(
+                    if (techn.isEmpty()) "" else bracketed, MESSAGE_SIZE, relRoom, 400,
+                    listOf(TextSpan(0, bracketed.length, TextStyle(400, true))),
+                ),
+            )
         }
         val titleWidth = if (adaptive) plan.fit - 2.0 * plan.marginX else Double.POSITIVE_INFINITY
         requests.add(TextRequest(shown(title), TITLE_SIZE, titleWidth))
@@ -1027,32 +1051,43 @@ internal object C4Scene {
         val titleM = measured[requests.size - 1]
 
         // Mermaid's canvas: its viewBox starts at (0, -(marginY + 60 with a title)); the scene's origin is there.
-        val titleRoom = if (title.isEmpty()) 0.0 else if (adaptive) titleM.height + plan.marginY else TITLE_ROOM
-        val dy = plan.marginY + titleRoom
-        var width = l.maxX + plan.marginX
-        var height = l.maxY + plan.marginY + titleRoom
+        val titleBand = if (title.isEmpty()) 0.0 else if (adaptive) titleM.height + plan.marginY else TITLE_ROOM
+        val dy = plan.marginY + titleBand
+        val sheet = Sheet(l.maxX + plan.marginX, l.maxY + plan.marginY + titleBand)
 
-        val ops = ArrayList<DrawOp>()
-        val shapeElements = ArrayList<SceneElement>()
-        val boundaryElements = ArrayList<SceneElement>()
-        val relElements = ArrayList<SceneElement>()
+        // Reading order: each boundary, then what is in it, depth first; the relationships after.
         var order = 0
         val orderOfBoundary = IntArray(model.boundaries.size)
-        val orderOfShape = IntArray(ne)
-        // Reading order: each boundary, then what is in it, depth first; the relationships after.
-        run {
-            var si = 0
-            for (b in r.boundaries) {
-                if (!isGlobal(model, b)) orderOfBoundary[b] = order++
-                while (si < r.shapes.size && r.shapeParent[si] == b) {
-                    orderOfShape[r.shapes[si]] = order++
-                    si++
-                }
+        val orderOfShape = IntArray(model.elements.size)
+        var si = 0
+        for (b in r.boundaries) {
+            if (!isGlobal(model, b)) {
+                orderOfBoundary[b] = order
+                order++
+            }
+            while (si < r.shapes.size && r.shapeParent[si] == b) {
+                orderOfShape[r.shapes[si]] = order
+                order++
+                si++
             }
         }
+        drawBoundaries(model, r, l, dy, orderOfBoundary, sheet)
+        drawElements(model, r, l, dy, orderOfShape, sheet)
+        drawRels(model, r, l, dy, adaptive, requests, measured, order, sheet)
+        drawTitle(title, plan, l, dy, adaptive, requests[requests.size - 1], titleM, sheet)
+        val elements = ArrayList<SceneElement>(sheet.shapeElements.size + sheet.boundaryElements.size + sheet.relElements.size)
+        elements.addAll(sheet.shapeElements)
+        elements.addAll(sheet.boundaryElements)
+        elements.addAll(sheet.relElements)
+        // Boundaries under elements, elements under relationships: in the op list as drawn.
+        return Drawn(sheet.ops, elements, sheet.width, sheet.height)
+    }
 
-        // Boundaries first, under what is inside them (Mermaid draws a boundary's box after its contents,
-        // over them; with a fill, that hides them).
+    /**
+     * Boundaries first, under what is inside them (Mermaid draws a boundary's box after its contents,
+     * over them; with a fill, that hides them).
+     */
+    private fun drawBoundaries(model: C4Model, r: Reach, l: Layout, dy: Double, orderOfBoundary: IntArray, sheet: Sheet) {
         for (b in r.boundaries) {
             val box = l.boxes[b] ?: continue
             val rec = model.boundaries[b]
@@ -1062,38 +1097,36 @@ internal object C4Scene {
             val dash = if (rec.field("nodeType") != null) emptyList() else listOf(7.0, 7.0)
             val group = ArrayList<DrawOp>()
             group.add(DrawOp.Rect(moved.x, moved.y, moved.width, moved.height, BOUNDARY_CORNER, fill, Stroke(strokeColor, 1.0, dash)))
-            val tm = l.boundaryText[b]!!
-            val treq = l.boundaryRequests[b]!!
-            val ys = l.textY[b]!!
+            val tm = l.boundaryText[b]
+            val treq = l.boundaryRequests[b]
+            val ys = l.textY[b]
             var textBounds: Box? = null
             for (k in 0 until 3) {
-                if (treq[k]!!.text.isEmpty()) continue
-                val m = tm[k]!!
-                val op = SceneText.centered(treq[k]!!, m, moved.x + moved.width / 2.0, moved.y + ys[k], ColorRef.Token(BOUNDARY_TEXT))
+                if (k >= treq.size || k >= tm.size || treq[k].text.isEmpty()) continue
+                val op = SceneText.centered(treq[k], tm[k], moved.x + moved.width / 2.0, moved.y + ys[k], ColorRef.Token(BOUNDARY_TEXT))
                 group.add(op)
                 textBounds = union(textBounds, op.box)
             }
-            ops.add(DrawOp.Group(rec.elementId, group))
+            sheet.ops.add(DrawOp.Group(rec.elementId, group))
             val bounds = union(moved, textBounds)
             val parent = r.parentOf[b]
             val parentId = if (parent >= 0 && !isGlobal(model, parent)) model.boundaries[parent].elementId else null
-            boundaryElements.add(
+            sheet.boundaryElements.add(
                 SceneElement(
                     rec.elementId, ElementKind.CLUSTER, bounds, HitShape.RoundedRect(moved, BOUNDARY_CORNER), textBounds,
                     boundarySpoken(rec), orderOfBoundary[b], parentId, rec.range,
                 ),
             )
-            if (bounds.x + bounds.width > width) width = bounds.x + bounds.width
-            if (bounds.y + bounds.height > height) height = bounds.y + bounds.height
+            sheet.hold(bounds)
         }
+    }
 
-        // Elements, with the layout's measures.
-        val elementRequests = l.requests
-        val elementMeasured = l.measured
+    /** The elements, with the layout's measures. */
+    private fun drawElements(model: C4Model, r: Reach, l: Layout, dy: Double, orderOfShape: IntArray, sheet: Sheet) {
         for (k in r.shapes.indices) {
             val s = r.shapes[k]
             val e = model.elements[s]
-            val shape = l.shapes[s]!!
+            val shape = l.shapes[s] ?: continue
             val x = shape.x
             val y = shape.y + dy
             val colors = defaultColors(e.kind)
@@ -1110,46 +1143,65 @@ internal object C4Scene {
             var ty = cy - shape.labelHeight / 2.0
             var labelBounds: Box? = null
             for (p in 0 until 3) {
-                val q = elementRequests[base + p]
+                if (base < 0 || base + p >= l.requests.size) continue
+                val q = l.requests[base + p]
                 if (q.text.isEmpty()) continue
-                val m = elementMeasured[base + p]
+                val m = l.measured[base + p]
                 val op = SceneText.placed(q, m, cx - m.width / 2.0, ty, m.width, TextAlign.CENTER, text)
                 group.add(op)
                 labelBounds = union(labelBounds, op.box)
                 ty += m.height + SECTION_GAP
             }
-            ops.add(DrawOp.Group(e.elementId, group))
+            sheet.ops.add(DrawOp.Group(e.elementId, group))
             val box = Box(x, y, shape.width, shape.height)
             val parent = r.shapeParent[k]
             val parentId = if (!isGlobal(model, parent)) model.boundaries[parent].elementId else null
-            val hit = if (shape.form == ROUNDED || shape.form == FRAMED) HitShape.RoundedRect(box, if (shape.form == ROUNDED) CORNER else 0.0) else HitShape.RoundedRect(box, 0.0)
-            shapeElements.add(SceneElement(e.elementId, ElementKind.NODE, union(box, labelBounds), hit, labelBounds, elementSpoken(e), orderOfShape[s], parentId, e.range))
-            if (box.x + box.width > width) width = box.x + box.width
-            if (box.y + box.height > height) height = box.y + box.height
+            val hit = if (shape.form == ROUNDED || shape.form == FRAMED) {
+                HitShape.RoundedRect(box, if (shape.form == ROUNDED) CORNER else 0.0)
+            } else {
+                HitShape.RoundedRect(box, 0.0)
+            }
+            sheet.shapeElements.add(SceneElement(e.elementId, ElementKind.NODE, union(box, labelBounds), hit, labelBounds, elementSpoken(e), orderOfShape[s], parentId, e.range))
+            sheet.hold(box)
         }
+    }
 
-        // Relationships, over everything.
-        var relOrder = order
+    /**
+     * The relationships, over everything: the first straight, the others Mermaid's curve, the arrowheads,
+     * the label from the middle rightwards (centred on it when adaptive), the technology under it.
+     */
+    private fun drawRels(
+        model: C4Model,
+        r: Reach,
+        l: Layout,
+        dy: Double,
+        adaptive: Boolean,
+        requests: List<TextRequest>,
+        measured: List<TextMeasurement>,
+        firstOrder: Int,
+        sheet: Sheet,
+    ) {
+        val drawnShapes = BooleanArray(model.elements.size)
+        for (s in r.shapes) drawnShapes[s] = true
+        val drawnBoundaries = BooleanArray(model.boundaries.size)
+        for (b in r.boundaries) if (!isGlobal(model, b)) drawnBoundaries[b] = true
+        var relOrder = firstOrder
         for (k in model.rels.indices) {
             val rel = model.rels[k]
-            val from = end(model, rel.field("from"), drawnShapes, drawnBoundaries) ?: continue
-            val to = end(model, rel.field("to"), drawnShapes, drawnBoundaries) ?: continue
-            val fromCenter = center(model, l, from, dy)
-            val toCenter = center(model, l, to, dy)
-            val start = intersectAt(model, l, from, dy, toCenter.x, toCenter.y)
-            val stop = intersectAt(model, l, to, dy, fromCenter.x, fromCenter.y)
+            val ends = relEnds(model, l, rel, dy, drawnShapes, drawnBoundaries)
+            if (ends.size != 2) continue
+            val start = ends[0]
+            val stop = ends[1]
             val lineColor = color(rel.string("lineColor"))?.let { ColorRef.Literal(it) } ?: ColorRef.Token(REL_LINE)
             val textColor = color(rel.string("textColor"))?.let { ColorRef.Literal(it) } ?: ColorRef.Token(REL_TEXT)
             val group = ArrayList<DrawOp>()
             val commands = ArrayList<PathCommand>()
             commands.add(PathCommand.MoveTo(start.x, start.y))
             val hitPoints = ArrayList<Point>()
-            var startDir: Point
-            var endDir: Point
+            var startDir = Point(stop.x - start.x, stop.y - start.y)
+            var endDir = startDir
             if (k == 0) {
                 commands.add(PathCommand.LineTo(stop.x, stop.y))
-                startDir = Point(stop.x - start.x, stop.y - start.y)
-                endDir = startDir
                 hitPoints.add(start)
                 hitPoints.add(stop)
             } else {
@@ -1173,7 +1225,6 @@ internal object C4Scene {
             val type = rel.type
             if (type != "rel_b") arrow(stop, endDir, 9.0, group)
             if (type == "birel" || type == "rel_b") arrow(start, Point(-startDir.x, -startDir.y), 9.0, group)
-            // The label from the middle rightwards (centred on it when adaptive), the technology under it.
             val offsetX = offset(rel.field("offsetX"))
             val offsetY = offset(rel.field("offsetY"))
             val mx = minD(start.x, stop.x) + abs(stop.x - start.x) / 2.0 + offsetX
@@ -1181,10 +1232,11 @@ internal object C4Scene {
             val lq = requests[k * 3]
             val lm = measured[k * 3]
             val technM = measured[k * 3 + 1]
+            val limit = if (adaptive) sheet.width else Double.POSITIVE_INFINITY
             var labelBounds: Box? = null
             if (lq.text.isNotEmpty()) {
                 val lcx = if (adaptive) mx else mx + lm.width / 2.0
-                val op = placeInside(SceneText.centered(lq, lm, lcx, my, textColor), if (adaptive) width else Double.POSITIVE_INFINITY)
+                val op = placeInside(SceneText.centered(lq, lm, lcx, my, textColor), limit)
                 group.add(op)
                 labelBounds = op.box
             }
@@ -1194,11 +1246,11 @@ internal object C4Scene {
                 val w = if (lm.width > technM.width) lm.width else technM.width
                 val tcx = if (adaptive) mx else mx + w / 2.0
                 val tcy = if (adaptive && lq.text.isNotEmpty()) my + lm.height / 2.0 + tm.height / 2.0 else my + MESSAGE_SIZE + 5.0
-                val op = placeInside(SceneText.centered(tq, tm, tcx, tcy, textColor), if (adaptive) width else Double.POSITIVE_INFINITY)
+                val op = placeInside(SceneText.centered(tq, tm, tcx, tcy, textColor), limit)
                 group.add(op)
                 labelBounds = union(labelBounds, op.box)
             }
-            ops.add(DrawOp.Group(rel.elementId, group))
+            sheet.ops.add(DrawOp.Group(rel.elementId, group))
             var bx0 = minD(start.x, stop.x)
             var by0 = minD(start.y, stop.y)
             var bx1 = maxD(start.x, stop.x)
@@ -1211,40 +1263,48 @@ internal object C4Scene {
             }
             var bounds = Box(bx0 - 5.0, by0 - 5.0, bx1 - bx0 + 10.0, by1 - by0 + 10.0)
             if (labelBounds != null) bounds = union(bounds, labelBounds)
-            relElements.add(
+            sheet.relElements.add(
                 SceneElement(
-                    rel.elementId, ElementKind.EDGE, bounds, HitShape.Polyline(hitPoints, 6.0), labelBounds,
-                    relSpoken(model, rel, k), relOrder++, null, rel.range,
+                    rel.elementId, ElementKind.EDGE, bounds, HitShape.Polyline(hitPoints, 6.0), labelBounds, relSpoken(model, rel, k), relOrder,
+                    null, rel.range,
                 ),
             )
-            if (bounds.x + bounds.width > width) width = bounds.x + bounds.width
-            if (bounds.y + bounds.height > height) height = bounds.y + bounds.height
+            relOrder++
+            sheet.hold(bounds)
         }
-
-        // The title: where Mermaid puts it (`x = width / 2 − 4 × marginX`, its baseline at 2 × marginY);
-        // centred at the top when adaptive.
-        if (title.isNotEmpty()) {
-            val op = if (adaptive) {
-                SceneText.placed(requests[requests.size - 1], titleM, maxD(plan.marginX, width / 2.0 - titleM.width / 2.0), plan.marginY, titleM.width, TextAlign.CENTER, ColorRef.Token(TITLE_TEXT))
-            } else {
-                val boxWidth = l.maxX - plan.marginX
-                val baseline = 2.0 * plan.marginY + dy
-                // Mermaid's x can be negative for a narrow diagram, where its viewBox cuts the title: kept at 0 or more.
-                SceneText.placed(requests[requests.size - 1], titleM, maxD(0.0, boxWidth / 2.0 - 4.0 * plan.marginX), baseline - TITLE_SIZE * 0.8, titleM.width, TextAlign.LEFT, ColorRef.Token(TITLE_TEXT))
-            }
-            ops.add(op)
-            if (op.box.x + op.box.width > width) width = op.box.x + op.box.width
-        }
-        val elements = ArrayList<SceneElement>(shapeElements.size + boundaryElements.size + relElements.size)
-        elements.addAll(shapeElements)
-        elements.addAll(boundaryElements)
-        elements.addAll(relElements)
-        // Boundaries under elements, elements under relationships: in the op list as drawn.
-        val sorted = ArrayList<DrawOp>(ops.size)
-        sorted.addAll(ops)
-        return Drawn(sorted, elements, width, height)
     }
 
+    /**
+     * The title: where Mermaid puts it (`x = width / 2 − 4 × marginX`, its baseline at 2 × marginY);
+     * centred at the top when adaptive.
+     */
+    private fun drawTitle(title: String, plan: Plan, l: Layout, dy: Double, adaptive: Boolean, request: TextRequest, titleM: TextMeasurement, sheet: Sheet) {
+        if (title.isEmpty()) return
+        val op = if (adaptive) {
+            SceneText.placed(request, titleM, maxD(plan.marginX, sheet.width / 2.0 - titleM.width / 2.0), plan.marginY, titleM.width, TextAlign.CENTER, ColorRef.Token(TITLE_TEXT))
+        } else {
+            val boxWidth = l.maxX - plan.marginX
+            val baseline = 2.0 * plan.marginY + dy
+            // Mermaid's x can be negative for a narrow diagram, where its viewBox cuts the title: kept at 0 or more.
+            SceneText.placed(request, titleM, maxD(0.0, boxWidth / 2.0 - 4.0 * plan.marginX), baseline - TITLE_SIZE * 0.8, titleM.width, TextAlign.LEFT, ColorRef.Token(TITLE_TEXT))
+        }
+        sheet.ops.add(op)
+        if (op.box.x + op.box.width > sheet.width) sheet.width = op.box.x + op.box.width
+    }
+
+    /**
+     * Where relationship [rel] starts and stops (the line between its ends' centres, cut at each end's
+     * outline), or nothing when an end is not drawn.
+     */
+    private fun relEnds(model: C4Model, l: Layout, rel: C4Rel, dy: Double, drawnShapes: BooleanArray, drawnBoundaries: BooleanArray): List<Point> {
+        val from = end(model, rel.field("from"), drawnShapes, drawnBoundaries) ?: return emptyList()
+        val to = end(model, rel.field("to"), drawnShapes, drawnBoundaries) ?: return emptyList()
+        val fromCenter = center(model, l, from, dy) ?: return emptyList()
+        val toCenter = center(model, l, to, dy) ?: return emptyList()
+        val start = intersectAt(model, l, from, dy, toCenter.x, toCenter.y) ?: return emptyList()
+        val stop = intersectAt(model, l, to, dy, fromCenter.x, fromCenter.y) ?: return emptyList()
+        return listOf(start, stop)
+    }
     /** A centred text moved left or right to stay inside 0 to [limit] (infinite: not moved). */
     private fun placeInside(op: DrawOp.Text, limit: Double): DrawOp.Text {
         if (limit == Double.POSITIVE_INFINITY) return op
@@ -1292,24 +1352,26 @@ internal object C4Scene {
         )
     }
 
-    private fun center(model: C4Model, l: Layout, end: Int, dy: Double): Point {
+    private fun center(model: C4Model, l: Layout, end: Int, dy: Double): Point? {
         val ne = model.elements.size
         if (end < ne) {
-            val s = l.shapes[end]!!
+            val s = l.shapes[end] ?: return null
             return Point(s.x + s.width / 2.0, s.y + dy + s.height / 2.0)
         }
-        val b = l.boxes[end - ne]!!
+        if (end - ne >= l.boxes.size) return null
+        val b = l.boxes[end - ne] ?: return null
         return Point(b.x + b.width / 2.0, b.y + dy + b.height / 2.0)
     }
 
-    private fun intersectAt(model: C4Model, l: Layout, end: Int, dy: Double, px: Double, py: Double): Point {
+    private fun intersectAt(model: C4Model, l: Layout, end: Int, dy: Double, px: Double, py: Double): Point? {
         val ne = model.elements.size
         if (end < ne) {
-            val s = l.shapes[end]!!
+            val s = l.shapes[end] ?: return null
             val p = intersect(s, px, py - dy)
             return Point(p.x, p.y + dy)
         }
-        val b = l.boxes[end - ne]!!
+        if (end - ne >= l.boxes.size) return null
+        val b = l.boxes[end - ne] ?: return null
         return rect(b.x + b.width / 2.0, b.y + dy + b.height / 2.0, b.width, b.height, px, py)
     }
 
@@ -1397,7 +1459,7 @@ internal object C4Scene {
     }
 
     private fun union(a: Box?, b: Box?): Box {
-        if (a == null) return b!!
+        if (a == null) return b ?: Box(0.0, 0.0, 0.0, 0.0)
         if (b == null) return a
         val x0 = if (a.x < b.x) a.x else b.x
         val y0 = if (a.y < b.y) a.y else b.y

@@ -303,6 +303,8 @@ class MainActivity : ComponentActivity() {
             MermaidAdaptationKind.PinnedColumn -> "task names pinned on the left"
             MermaidAdaptationKind.StackTasks -> "tasks stacked"
             MermaidAdaptationKind.FitChart -> "chart fitted to the width"
+            MermaidAdaptationKind.SplitRows -> "rows split to fewer bits"
+            MermaidAdaptationKind.TurnGrid -> "grid turned to run down"
         }
 
         fun viewTag(id: String): String = "view:$id"

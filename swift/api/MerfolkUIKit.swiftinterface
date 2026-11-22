@@ -278,6 +278,8 @@ public enum MermaidAdaptationKind : Swift::String, Swift::Hashable, Swift::Senda
   case pinnedColumn
   case stackTasks
   case fitChart
+  case splitRows
+  case turnGrid
   public init?(rawValue: Swift::String)
   public typealias AllCases = [MerfolkUIKit::MermaidAdaptationKind]
   public typealias RawValue = Swift::String

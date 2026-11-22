@@ -431,8 +431,9 @@ object Samples {
     )
 
     /**
-     * A user journey (Mermaid's row of tasks; stacked as cards on a phone) and a quadrant chart (fitted
-     * to a phone's width). Shown after [er]; not in [all], which the list screen's rows and the tests index.
+     * A user journey (Mermaid's row of tasks; stacked as cards on a phone), a quadrant chart (fitted
+     * to a phone's width), an architecture diagram (its grid tightened on a phone) and a packet diagram
+     * (its rows split to fewer bits on a phone). Shown after [er]; not in [all], which the list screen's rows and the tests index.
      */
     val charts: List<Sample> = listOf(
         Sample(
@@ -468,6 +469,46 @@ object Samples {
               Campaign F: [0.35, 0.78]
               Launch:::big: [0.85, 0.85]
               classDef big color: #ea580c, radius: 9, stroke-color: #7c2d12, stroke-width: 2px
+            """.trimIndent(),
+        ),
+        Sample(
+            "architecture", "Architecture: groups, services, junctions and arrows",
+            """
+            architecture-beta
+              group api(cloud)[API]
+              service db(database)[Database] in api
+              service disk1(disk)[Storage] in api
+              service disk2(disk)[Storage] in api
+              service server(server)[Server] in api
+              service gateway(internet)[Gateway]
+              junction hub
+              db:L -- R:server
+              disk1:T -- B:server
+              disk2:T -- B:db
+              server{group}:L <-[requests]- R:hub
+              hub:L -- R:gateway
+            """.trimIndent(),
+        ),
+        Sample(
+            "packet", "Packet: a TCP header in rows of bits",
+            """
+            packet
+              title TCP Packet
+              0-15: "Source Port"
+              16-31: "Destination Port"
+              32-63: "Sequence Number"
+              64-95: "Acknowledgment Number"
+              96-99: "Data Offset"
+              100-105: "Reserved"
+              106: "URG"
+              107: "ACK"
+              108: "PSH"
+              109: "RST"
+              110: "SYN"
+              111: "FIN"
+              112-127: "Window"
+              128-143: "Checksum"
+              144-159: "Urgent Pointer"
             """.trimIndent(),
         ),
     )

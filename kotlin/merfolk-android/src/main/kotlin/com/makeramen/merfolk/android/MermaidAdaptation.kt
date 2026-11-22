@@ -64,6 +64,12 @@ public enum class MermaidAdaptationKind(public val id: String) {
 
     /** A quadrant chart drawn as wide as the view, its plot square and its labels wrapped. */
     FitChart("fitChart"),
+
+    /** A packet diagram's fields in rows of fewer bits, so the rows fit the view. */
+    SplitRows("splitRows"),
+
+    /** An architecture diagram's grid turned across its diagonal, so a row of services runs down. */
+    TurnGrid("turnGrid"),
     ;
 
     public companion object {

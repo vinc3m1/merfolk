@@ -181,6 +181,8 @@ final class DemoModel: ObservableObject {
         case .pinnedColumn: "task names pinned on the left"
         case .stackTasks: "tasks stacked"
         case .fitChart: "chart fitted to the width"
+        case .splitRows: "rows split to fewer bits"
+        case .turnGrid: "grid turned to run down"
         }
     }
 

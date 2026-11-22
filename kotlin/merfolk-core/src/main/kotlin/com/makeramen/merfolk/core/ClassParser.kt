@@ -215,7 +215,7 @@ internal class ClassParser(private val ctx: ParseContext) {
     // ---- The parse ----
 
     /** A block being read: the top level, or a namespace body (with the classes and notes it gives). */
-    private class Frame(val namespace: String?, val start: Int, val depth: Int) {
+    private class Frame(val namespace: String?, val start: Int, val conditions: IntArray) {
         val classNames = ArrayList<String>()
         val noteIds = ArrayList<String>()
 
@@ -223,6 +223,9 @@ internal class ClassParser(private val ctx: ParseContext) {
         var phase = 0
         var openingNewline = true
     }
+
+    /** The top level's condition stack, for recovery outside any namespace. */
+    private val topConditions = intArrayOf(ClassLexer.INITIAL)
 
     /** The source has no `classDiagram` header (it starts with `classDiagramX`, a class name). */
     private var headerless = false
@@ -306,7 +309,7 @@ internal class ClassParser(private val ctx: ParseContext) {
                     unexpected(sep, "a line break after 'classDiagram'")
                 } catch (e: ClassFail) {
                     closePending(sep)
-                    recover(1, e.at)
+                    recover(topConditions, e.at)
                 }
             } else {
                 closePending(sep)
@@ -314,7 +317,7 @@ internal class ClassParser(private val ctx: ParseContext) {
             }
         }
         val frames = ArrayList<Frame>()
-        frames.add(Frame(null, 0, 1))
+        frames.add(Frame(null, 0, topConditions))
         // After a bad header line, a line break is due.
         if (pendingStart >= 0) frames[0].phase = 1
         while (true) {
@@ -351,7 +354,7 @@ internal class ClassParser(private val ctx: ParseContext) {
                 try {
                     unexpected(t, if (top) "a line break" else "a line break or '}'")
                 } catch (e: ClassFail) {
-                    recover(frame.depth, e.at)
+                    recover(frame.conditions, e.at)
                     continue
                 }
             }
@@ -381,7 +384,7 @@ internal class ClassParser(private val ctx: ParseContext) {
             try {
                 item(frames, frame)
             } catch (e: ClassFail) {
-                recover(frame.depth, e.at)
+                recover(frame.conditions, e.at)
             }
         }
     }
@@ -390,14 +393,14 @@ internal class ClassParser(private val ctx: ParseContext) {
      * Lenient recovery after a bad statement: skip to the end of the line the problem is on, in the
      * statement's own start condition, as a skipped statement; then a line break is due.
      */
-    private fun recover(depth: Int, at: Int) {
+    private fun recover(conditions: IntArray, at: Int) {
         if (ctx.stopped) throw ClassStop()
         val start = if (pendingStart >= 0) pendingStart else at
         pendingStart = -1
         var end = MermaidLexing.lineEnd(text, minOf(at, text.length))
         if (end < at) end = at
         la = null
-        lexer.resetTo(depth, end)
+        lexer.resetTo(conditions, end)
         lastEnd = end
         openPending(start, StatementKind.SKIPPED)
         bodyOpenedAt = -1
@@ -805,7 +808,7 @@ internal class ClassParser(private val ctx: ParseContext) {
         }
         take()
         val id = addNamespace(name.text, label, t.start, open.end)
-        frames.add(Frame(id, t.start, lexer.stackDepth))
+        frames.add(Frame(id, t.start, lexer.conditions()))
         // The opening's span ends at its `{`, or the line break after it.
         val next = peek()
         if (next.type == ClassTok.NEWLINE) {

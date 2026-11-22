@@ -1,0 +1,216 @@
+[
+  {
+    "cut": 0,
+    "diagnostics": [],
+    "direction": null,
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [],
+    "isFinal": false,
+    "statements": 0,
+    "step": "render"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "cut": 13,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1003",
+        "end": 13,
+        "start": 13
+      }
+    ],
+    "ids": [],
+    "isFinal": false,
+    "statements": 2,
+    "step": "render"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "cut": 25,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1005",
+        "end": 25,
+        "start": 13
+      }
+    ],
+    "ids": [
+      "cluster:y"
+    ],
+    "isFinal": false,
+    "statements": 2,
+    "step": "render"
+  },
+  {
+    "cut": 32,
+    "diagnostics": [],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [
+      {
+        "code": "MF1003",
+        "end": 31,
+        "start": 30
+      },
+      {
+        "code": "MF1005",
+        "end": 32,
+        "start": 13
+      }
+    ],
+    "ids": [
+      "cluster:y"
+    ],
+    "isFinal": false,
+    "statements": 3,
+    "step": "render"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "step": "unchanged"
+  },
+  {
+    "cut": 41,
+    "diagnostics": [
+      {
+        "code": "MF1003",
+        "end": 31,
+        "start": 30
+      },
+      {
+        "code": "MF1003",
+        "end": 41,
+        "start": 41
+      },
+      {
+        "code": "MF1005",
+        "end": 41,
+        "start": 13
+      }
+    ],
+    "direction": "TB",
+    "directionHeld": false,
+    "heldBack": [],
+    "ids": [
+      "cluster:y"
+    ],
+    "isFinal": true,
+    "statements": 4,
+    "step": "render"
+  }
+]

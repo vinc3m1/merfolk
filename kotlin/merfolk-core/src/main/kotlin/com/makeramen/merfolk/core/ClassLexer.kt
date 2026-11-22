@@ -46,10 +46,6 @@ internal class ClassLexer(private val text: String) {
     val state: Int
         get() = stack[depth - 1]
 
-    /** The stack's depth (1 at the top level), for lenient recovery. */
-    val stackDepth: Int
-        get() = depth
-
     /** Where the current string, generic, backquoted name or callback began, for messages. */
     var openedAt: Int = -1
         private set
@@ -65,12 +61,25 @@ internal class ClassLexer(private val text: String) {
         if (depth > 1) depth--
     }
 
+    /** The condition stack as it is now (INITIAL first), for [resetTo] to put back. */
+    fun conditions(): IntArray = stack.copyOf(depth)
+
     /**
-     * Lenient recovery: back to the condition stack [toDepth] deep (the statement's), reading on at
-     * [at]. Leaves `done` as it is.
+     * Lenient recovery: back to [conditions], the condition stack the statement's namespace (or the
+     * top level) was read in, reading on at [at]. The stack is put back as it was, not cut to its
+     * depth: a `}` in a skipped statement may have popped the namespace's own condition since, and
+     * whatever was pushed after it must not stay (an unclosed string would then be read again from
+     * the same place for ever).
      */
-    fun resetTo(toDepth: Int, at: Int) {
-        depth = if (toDepth < 1) 1 else if (toDepth > depth) depth else toDepth
+    fun resetTo(conditions: IntArray, at: Int) {
+        if (conditions.isEmpty()) {
+            stack[0] = INITIAL
+            depth = 1
+        } else {
+            if (stack.size < conditions.size) stack = IntArray(conditions.size * 2)
+            conditions.copyInto(stack)
+            depth = conditions.size
+        }
         pos = at
         done = false
     }

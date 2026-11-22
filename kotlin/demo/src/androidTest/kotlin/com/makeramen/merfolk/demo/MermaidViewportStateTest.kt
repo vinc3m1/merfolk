@@ -23,6 +23,7 @@ import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.makeramen.merfolk.android.MermaidAdaptation
 import com.makeramen.merfolk.android.MermaidColorScheme
 import com.makeramen.merfolk.android.MermaidDebug
 import com.makeramen.merfolk.android.MermaidFit
@@ -66,10 +67,12 @@ class MermaidViewportStateTest {
         Column(Modifier.padding(padding)) {
             // The state is hoisted above the `if`: it outlives the Mermaid() it belongs to.
             if (shown) {
+                // As authored: the wide sample then opens at its readable fit, and zooms and pans.
                 Mermaid(
                     source = source,
                     style = MermaidStyle(colorScheme = MermaidColorScheme.Light),
                     zoom = zoom,
+                    adaptation = MermaidAdaptation.AsAuthored,
                     viewportState = v,
                     onStateChange = { state = it },
                     modifier = Modifier.fillMaxWidth().testTag("diagram"),
@@ -426,7 +429,13 @@ class MermaidViewportStateTest {
         val restored = checkNotNull(saver.restore(listOf(Float.NaN, 10f, 10f)))
         rule.setContent {
             viewport = restored
-            Mermaid(source = source, viewportState = restored, onStateChange = { state = it }, modifier = Modifier.fillMaxWidth().testTag("diagram"))
+            Mermaid(
+                source = source,
+                adaptation = MermaidAdaptation.AsAuthored,
+                viewportState = restored,
+                onStateChange = { state = it },
+                modifier = Modifier.fillMaxWidth().testTag("diagram"),
+            )
         }
         awaitReady()
         assertFalse(restored.isTransformed)

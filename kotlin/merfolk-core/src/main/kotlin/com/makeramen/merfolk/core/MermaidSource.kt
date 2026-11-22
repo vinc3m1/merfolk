@@ -1,7 +1,9 @@
 package com.makeramen.merfolk.core
 
 /**
- * The source after Mermaid's preprocessing, with a map back to the original offsets.
+ * The source after Mermaid's preprocessing, with a map back to the original offsets. Every diagram
+ * family parses this text: `mermaid.parse` preprocesses the same way whatever the diagram type, and
+ * [DiagramDetector.detect] reads its first word.
  *
  * Steps, as `mermaid.parse` does them: line endings become `\n`; frontmatter at the start and
  * every `%%{ … }%%` directive, wherever it starts, are cut out ([matchDirective]; the parser reads
@@ -10,9 +12,9 @@ package com.makeramen.merfolk.core
  * colour is dropped (Mermaid's encodeEntities, [styleSemicolons]); and one `\n` is appended, as
  * Mermaid does before lexing.
  *
- * Port changes line by line to `FlowSource.swift`.
+ * Port changes line by line to `MermaidSource.swift`.
  */
-internal class FlowSource(private val original: String) {
+internal class MermaidSource(private val original: String) {
     /** The cleaned text. Always ends with the appended `\n`. */
     val text: String
 

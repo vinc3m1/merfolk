@@ -435,7 +435,7 @@ final class YamlConfigReader {
             var j = i
             while j < end && unit(s, j) != ch("\n") && unit(s, j) != ch("\r") { j += 1 }
             var start = i
-            if !indent.isEmpty && FlowSource.startsWith(s, indent, i) && i + indent.count <= j { start = i + indent.count }
+            if !indent.isEmpty && MermaidSource.startsWith(s, indent, i) && i + indent.count <= j { start = i + indent.count }
             lineStarts.append(start)
             lineEnds.append(j)
             if j >= end { break }
@@ -637,7 +637,7 @@ final class YamlConfigReader {
 
     /// Whether the line from `ls` is js-yaml's document end marker: `...` and then white space or the line end.
     private func isDocumentEnd(_ ls: Int, _ le: Int) -> Bool {
-        FlowSource.startsWith(s, "...", ls) && ls + 3 <= le && (ls + 3 == le || isSpace(c(ls + 3)))
+        MermaidSource.startsWith(s, "...", ls) && ls + 3 <= le && (ls + 3 == le || isSpace(c(ls + 3)))
     }
 
     /// The leading spaces (not tabs) of the line from `ls`, as js-yaml counts a line's indent.
@@ -1282,7 +1282,7 @@ final class ConfigReader {
     }
 
     private let source: [UInt16]
-    private let src: FlowSource
+    private let src: MermaidSource
     private(set) var problems: [Problem] = []
     private(set) var title: String?
 
@@ -1297,7 +1297,7 @@ final class ConfigReader {
     private var markdownAutoWrap = true
     private var inheritDir = false
 
-    init(_ source: [UInt16], _ src: FlowSource) {
+    init(_ source: [UInt16], _ src: MermaidSource) {
         self.source = source
         self.src = src
     }
@@ -1354,7 +1354,7 @@ final class ConfigReader {
         while lineStart < end {
             var e = lineStart
             while e < end && c(e) != ch("\n") && c(e) != ch("\r") { e += 1 }
-            if FlowSource.startsWith(source, fence, lineStart) {
+            if MermaidSource.startsWith(source, fence, lineStart) {
                 var k = lineStart + fence.count
                 while k < e && CharClasses.isJsSpace(c(k)) { k += 1 }
                 if k >= e {
@@ -1425,7 +1425,7 @@ final class ConfigReader {
                 continue
             }
             initCount += 1
-            if d[4] != FlowSource.argsBody || p >= argsEnd { continue }
+            if d[4] != MermaidSource.argsBody || p >= argsEnd { continue }
             let reader = JsonConfigReader(source, p, argsEnd)
             guard let value = reader.read() else {
                 broken = true
@@ -1449,12 +1449,12 @@ final class ConfigReader {
 
     /// Mermaid's detectInit: a directive type that matches `init\b` or `initialize\b` anywhere.
     private func isInit(_ type: [UInt16]) -> Bool {
-        var i = FlowSource.indexOf(type, "init", 0)
+        var i = MermaidSource.indexOf(type, "init", 0)
         while i >= 0 {
             let after = i + 4
             if after >= type.count || !CharClasses.isWord(unit(type, after)) { return true }
-            if FlowSource.startsWith(type, "initialize", i) && (i + 10 >= type.count || !CharClasses.isWord(unit(type, i + 10))) { return true }
-            i = FlowSource.indexOf(type, "init", i + 1)
+            if MermaidSource.startsWith(type, "initialize", i) && (i + 10 >= type.count || !CharClasses.isWord(unit(type, i + 10))) { return true }
+            i = MermaidSource.indexOf(type, "init", i + 1)
         }
         return false
     }
@@ -1482,8 +1482,8 @@ final class ConfigReader {
                 let key = map.keys[i]
                 let v = map.values[i]
                 let name = path + key
-                let known = !FlowSource.startsWith(key, "__", 0) && FlowSource.indexOf(key, "proto", 0) < 0 &&
-                    FlowSource.indexOf(key, "constr", 0) < 0 && MermaidTables.isConfigKey(utf16String(key))
+                let known = !MermaidSource.startsWith(key, "__", 0) && MermaidSource.indexOf(key, "proto", 0) < 0 &&
+                    MermaidSource.indexOf(key, "constr", 0) < 0 && MermaidTables.isConfigKey(utf16String(key))
                 let movedConfig = inDirective && path.isEmpty && isKey(key, "config")
                 if !known && !(movedConfig && !multi) {
                     let why = movedConfig ? "with more than one init directive, Mermaid drops it" : "Mermaid does not know it"
@@ -1681,7 +1681,7 @@ final class ConfigReader {
         var ends: [Int] = []
         for i in 0..<themeNames.count where i < themeValues.count {
             let n = themeNames[i]
-            let gone = name.isEmpty || n == name || FlowSource.startsWith(n, name + [ch(".")], 0) || FlowSource.startsWith(n, name + [ch("[")], 0)
+            let gone = name.isEmpty || n == name || MermaidSource.startsWith(n, name + [ch(".")], 0) || MermaidSource.startsWith(n, name + [ch("[")], 0)
             if gone { continue }
             names.append(n)
             values.append(themeValues[i])

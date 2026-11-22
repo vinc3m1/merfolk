@@ -72,7 +72,7 @@ internal class FlowLexer(private val text: String, private val strict: Boolean =
 
     // Cache for the direction rules: the line segment [dirSegStart, dirSegEnd) and, per rule, the
     // start of the last match in it and the token end (-1 if none).
-    private val hasDirectionWord = FlowSource.indexOf(text, "direction", 0) >= 0
+    private val hasDirectionWord = MermaidSource.indexOf(text, "direction", 0) >= 0
     private var dirSegStart = -1
     private var dirSegEnd = -1
     private val dirLastStart = IntArray(5)
@@ -188,7 +188,7 @@ internal class FlowLexer(private val text: String, private val strict: Boolean =
 
     private fun at(i: Int): Char = if (i < n) text[i] else '\u0000'
 
-    private fun starts(s: String, i: Int): Boolean = FlowSource.startsWith(text, s, i)
+    private fun starts(s: String, i: Int): Boolean = MermaidSource.startsWith(text, s, i)
 
     /** JavaScript `\b` after a word that ends at [i] with a word character. */
     private fun boundary(i: Int): Boolean = i >= n || !CharClasses.isWord(text[i])

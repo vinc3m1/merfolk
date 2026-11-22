@@ -236,7 +236,7 @@ final class FlowParser {
 
     private var diagnostics: [Diagnostic] = []
     private var statements: [StatementSpan] = []
-    private var src: FlowSource?
+    private var src: MermaidSource?
     private var text: [UInt16] = []
     private var lexer = FlowLexer(Array("\n".utf16))
     private var virtualNewline = 0
@@ -350,7 +350,7 @@ final class FlowParser {
             diagnostics.append(Diagnostic(code: .sourceTooLong, severity: .error, message: message, range: range))
             return ParseResult(model: nil, diagnostics: diagnostics, statements: statements)
         }
-        let s = FlowSource(source)
+        let s = MermaidSource(source)
         src = s
         text = s.text
         virtualNewline = s.virtualNewline
@@ -473,7 +473,7 @@ final class FlowParser {
         return ClusterEntry([], "", nil, 0, 0)
     }
 
-    /// One end of a (start, end) pair from `FlowSource`.
+    /// One end of a (start, end) pair from `MermaidSource`.
     private func pair(_ p: [Int], _ i: Int) -> Int { p.checked(i, or: 0, fault: &fault) }
 
     // ---- Tokens ----
@@ -634,7 +634,7 @@ final class FlowParser {
 
     private func parseHeader() {
         let graph = peek()
-        if !(FlowSource.startsWith(text, "graph", 0) || FlowSource.startsWith(text, "flowchart", 0)) || graph.type != .GRAPH {
+        if !(MermaidSource.startsWith(text, "graph", 0) || MermaidSource.startsWith(text, "flowchart", 0)) || graph.type != .GRAPH {
             var end = 0
             while end < text.count - 1 && char(end) != ch("\n") { end += 1 }
             let first = end > 0 ? "found '" + slice(0, codePointEnd(0, min(end, 24))) + "'" : "the source is empty"
@@ -650,7 +650,7 @@ final class FlowParser {
         let d = consume()
         if d.type == .NODIR {
             direction = .tb
-            let newline = FlowSource.indexOf(text, ch("\n"), d.start)
+            let newline = MermaidSource.indexOf(text, ch("\n"), d.start)
             addStatement(headerStart, newline + 1, .header, newline < virtualNewline)
             return
         }
@@ -659,7 +659,7 @@ final class FlowParser {
             if stopped { return }
             // Lenient: top to bottom, and skip the rest of the header line.
             direction = .tb
-            let newline = FlowSource.indexOf(text, ch("\n"), d.start)
+            let newline = MermaidSource.indexOf(text, ch("\n"), d.start)
             lexer.reset(newline + 1)
             peeked = nil
             addStatement(headerStart, newline + 1, .header, newline < virtualNewline)
@@ -2205,7 +2205,7 @@ final class FlowParser {
                 return
             }
             for d in declarations {
-                if FlowSource.indexOf(d, "color", 0) >= 0 { classDefTextStyles[k].append(utf16String(replaceFirst(d, "fill", "bgFill"))) }
+                if MermaidSource.indexOf(d, "color", 0) >= 0 { classDefTextStyles[k].append(utf16String(replaceFirst(d, "fill", "bgFill"))) }
                 classDefStyles[k].append(utf16String(d))
             }
         }
@@ -2213,7 +2213,7 @@ final class FlowParser {
 
     /// `s` with the first `old` replaced by `new`, as JavaScript's `String.replace` with a string.
     private func replaceFirst(_ s: [UInt16], _ old: String, _ new: String) -> [UInt16] {
-        let i = FlowSource.indexOf(s, old, 0)
+        let i = MermaidSource.indexOf(s, old, 0)
         if i < 0 { return s }
         return Array(s[0..<i]) + Array(new.utf16) + Array(s[(i + old.utf16.count)...])
     }
@@ -2223,7 +2223,7 @@ final class FlowParser {
         var out: [[UInt16]] = []
         var start = 0
         while true {
-            let comma = FlowSource.indexOf(ids, ch(","), start)
+            let comma = MermaidSource.indexOf(ids, ch(","), start)
             if comma < 0 {
                 out.append(Array(ids[min(start, ids.count)...]))
                 return out
@@ -2349,7 +2349,7 @@ final class FlowParser {
 
     /// The frontmatter and directives: their problems first (in strict mode an `MF1008` or `MF2004` stops
     /// the parse), then the source theme colours checked as the views will resolve them (`MF4001`).
-    private func readConfig(_ s: FlowSource) {
+    private func readConfig(_ s: MermaidSource) {
         if s.frontmatter == nil && s.directives.isEmpty { return }
         let reader = ConfigReader(source, s)
         reader.read()
@@ -2621,7 +2621,7 @@ final class FlowParser {
         failure = nil
         problem(f.code, f.message, f.start, f.end)
         if stopped { return }
-        let newline = FlowSource.indexOf(text, ch("\n"), statementStart)
+        let newline = MermaidSource.indexOf(text, ch("\n"), statementStart)
         while true {
             let t = consume()
             if t.type == .NEWLINE || t.type == .SEMI {
@@ -2674,7 +2674,7 @@ final class FlowParser {
         return utf16String(out)
     }
 
-    /// A range of original offsets without building a `FlowSource`, for sources over the length limit.
+    /// A range of original offsets without building a `MermaidSource`, for sources over the length limit.
     static func plainRange(_ source: [UInt16], _ start: Int, _ end: Int) -> SourceRange {
         var line = 1
         var lineStart = 0

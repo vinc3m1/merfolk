@@ -110,7 +110,7 @@ final class FlowLexer {
         self.text = text
         self.strict = strict
         n = text.count
-        hasDirectionWord = FlowSource.indexOf(text, "direction", 0) >= 0
+        hasDirectionWord = MermaidSource.indexOf(text, "direction", 0) >= 0
         wsEnd = [Int](repeating: 0, count: n + 1)
         var fault = false
         wsEnd.checkedSet(n, n, fault: &fault)
@@ -209,7 +209,7 @@ final class FlowLexer {
 
     private func at(_ i: Int) -> UInt16 { i < n ? char(i) : 0 }
 
-    private func starts(_ s: String, _ i: Int) -> Bool { FlowSource.startsWith(text, s, i) }
+    private func starts(_ s: String, _ i: Int) -> Bool { MermaidSource.startsWith(text, s, i) }
 
     /// JavaScript `\b` after a word that ends at `i` with a word character.
     private func boundary(_ i: Int) -> Bool { i >= n || !CharClasses.isWord(char(i)) }

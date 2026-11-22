@@ -1,4 +1,6 @@
-/// The source after Mermaid's preprocessing, with a map back to the original offsets.
+/// The source after Mermaid's preprocessing, with a map back to the original offsets. Every diagram
+/// family parses this text: `mermaid.parse` preprocesses the same way whatever the diagram type, and
+/// `DiagramDetector.detect` reads its first word.
 ///
 /// Steps, as `mermaid.parse` does them: line endings become `\n`; frontmatter at the start and
 /// every `%%{ … }%%` directive, wherever it starts, are cut out (`matchDirective`; the parser reads
@@ -9,8 +11,8 @@
 ///
 /// All text is UTF-16 code units, so every offset is a UTF-16 offset.
 ///
-/// Port changes line by line to `FlowSource.kt`.
-final class FlowSource {
+/// Port changes line by line to `MermaidSource.kt`.
+final class MermaidSource {
     private let original: [UInt16]
 
     /// The cleaned text. Always ends with the appended `\n`.
@@ -63,7 +65,7 @@ final class FlowSource {
         // (start, end) pairs of indices into norm, in order.
         var cut: [Int] = []
         var pos = 0
-        let fm = FlowSource.frontmatterEnd(norm)
+        let fm = MermaidSource.frontmatterEnd(norm)
         var fmRange: [Int]?
         if fm > 0 {
             cut.append(0)
@@ -73,9 +75,9 @@ final class FlowSource {
         }
         var directiveRanges: [[Int]] = []
         while pos < n {
-            let at = FlowSource.indexOf(norm, "%%{", pos)
+            let at = MermaidSource.indexOf(norm, "%%{", pos)
             if at < 0 { break }
-            guard let match = FlowSource.matchDirective(norm, at) else {
+            guard let match = MermaidSource.matchDirective(norm, at) else {
                 pos = at + 1
                 continue
             }
@@ -115,7 +117,7 @@ final class FlowSource {
             while q < m && kept.checked(q, or: 0, fault: &fault) != ch("\n") && CharClasses.isJsSpace(kept.checked(q, or: 0, fault: &fault)) { q += 1 }
             var lineEnd = q
             while lineEnd < m && kept.checked(lineEnd, or: 0, fault: &fault) != ch("\n") { lineEnd += 1 }
-            if FlowSource.startsWith(kept, "%%", q) && q + 2 < m && kept.checked(q + 2, or: 0, fault: &fault) != ch("\n") &&
+            if MermaidSource.startsWith(kept, "%%", q) && q + 2 < m && kept.checked(q + 2, or: 0, fault: &fault) != ch("\n") &&
                 kept.checked(q + 2, or: 0, fault: &fault) != ch("{") {
                 let end = lineEnd < m ? lineEnd + 1 : m
                 removed.append(lineStart)
@@ -150,7 +152,7 @@ final class FlowSource {
             k += 1
         }
         // 5. Mermaid's encodeEntities drops the last `;` of a line with a `style` or `classDef` colour.
-        let dropped = FlowSource.styleSemicolons(out)
+        let dropped = MermaidSource.styleSemicolons(out)
         if !dropped.isEmpty {
             var w = 0
             var d = 0

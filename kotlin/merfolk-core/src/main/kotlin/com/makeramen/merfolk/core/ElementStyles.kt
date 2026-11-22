@@ -328,7 +328,7 @@ internal object LinkUrl {
         var i = 1
         while (i < lineEnd) {
             if (s[i] == ':') best = i + 1
-            if (i + 7 <= lineEnd && FlowSource.startsWith(s, "&colon;", i)) best = maxOf(best, i + 7)
+            if (i + 7 <= lineEnd && MermaidSource.startsWith(s, "&colon;", i)) best = maxOf(best, i + 7)
             i++
         }
         return if (best < 0) null else s.substring(0, best)
@@ -340,8 +340,8 @@ internal object LinkUrl {
         while (lineStart <= scheme.length) {
             var i = lineStart
             while (i < scheme.length && !CharClasses.isWord(scheme[i]) && scheme[i] != '\n' && scheme[i] != '\r') i++
-            if (FlowSource.startsWith(scheme, "javascript", i) || FlowSource.startsWith(scheme, "data", i) ||
-                FlowSource.startsWith(scheme, "vbscript", i)
+            if (MermaidSource.startsWith(scheme, "javascript", i) || MermaidSource.startsWith(scheme, "data", i) ||
+                MermaidSource.startsWith(scheme, "vbscript", i)
             ) {
                 return true
             }

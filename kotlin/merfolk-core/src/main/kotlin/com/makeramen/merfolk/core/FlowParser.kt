@@ -163,7 +163,7 @@ internal class FlowParser(
 
     private val diagnostics = ArrayList<Diagnostic>()
     private val statements = ArrayList<StatementSpan>()
-    private var src: FlowSource? = null
+    private var src: MermaidSource? = null
     private var text = ""
     private var lexer = FlowLexer("\n")
     private var virtualNewline = 0
@@ -264,7 +264,7 @@ internal class FlowParser(
             diagnostics.add(Diagnostic(DiagnosticCode.SOURCE_TOO_LONG, Severity.ERROR, message, range))
             return ParseResult(null, diagnostics, statements)
         }
-        val s = FlowSource(source)
+        val s = MermaidSource(source)
         src = s
         text = s.text
         virtualNewline = s.virtualNewline
@@ -511,7 +511,7 @@ internal class FlowParser(
 
     private fun parseHeader() {
         val graph = peek()
-        if (!(FlowSource.startsWith(text, "graph", 0) || FlowSource.startsWith(text, "flowchart", 0)) || graph.type != Tok.GRAPH) {
+        if (!(MermaidSource.startsWith(text, "graph", 0) || MermaidSource.startsWith(text, "flowchart", 0)) || graph.type != Tok.GRAPH) {
             var end = 0
             while (end < text.length - 1 && text[end] != '\n') end++
             val first = if (end > 0) "found '" + slice(0, codePointEnd(0, minOf(end, 24))) + "'" else "the source is empty"
@@ -2253,7 +2253,7 @@ internal class FlowParser(
      * The frontmatter and directives: their problems first (in strict mode an `MF1008` or `MF2004` stops
      * the parse), then the source theme colours checked as the views will resolve them (`MF4001`).
      */
-    private fun readConfig(s: FlowSource) {
+    private fun readConfig(s: MermaidSource) {
         if (s.frontmatter == null && s.directives.isEmpty()) return
         val reader = ConfigReader(source, s)
         reader.read()
@@ -2534,7 +2534,7 @@ internal class FlowParser(
             return out.toString()
         }
 
-        /** A range of original offsets without building a [FlowSource], for sources over the length limit. */
+        /** A range of original offsets without building a [MermaidSource], for sources over the length limit. */
         fun plainRange(source: String, start: Int, end: Int): SourceRange {
             var line = 1
             var lineStart = 0

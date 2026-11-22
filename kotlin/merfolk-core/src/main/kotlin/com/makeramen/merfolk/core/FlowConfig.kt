@@ -395,7 +395,7 @@ internal class YamlConfigReader(private val s: String, private val begin: Int, p
             var j = i
             while (j < end && s[j] != '\n' && s[j] != '\r') j++
             var start = i
-            if (indent.isNotEmpty() && FlowSource.startsWith(s, indent, i) && i + indent.length <= j) start = i + indent.length
+            if (indent.isNotEmpty() && MermaidSource.startsWith(s, indent, i) && i + indent.length <= j) start = i + indent.length
             lineStarts.add(start)
             lineEnds.add(j)
             if (j >= end) break
@@ -590,7 +590,7 @@ internal class YamlConfigReader(private val s: String, private val begin: Int, p
 
     /** Whether the line from [ls] is js-yaml's document end marker: `...` and then white space or the line end. */
     private fun isDocumentEnd(ls: Int, le: Int): Boolean =
-        FlowSource.startsWith(s, "...", ls) && ls + 3 <= le && (ls + 3 == le || s[ls + 3] == ' ' || s[ls + 3] == '\t')
+        MermaidSource.startsWith(s, "...", ls) && ls + 3 <= le && (ls + 3 == le || s[ls + 3] == ' ' || s[ls + 3] == '\t')
 
     /** The leading spaces (not tabs) of the line from [ls], as js-yaml counts a line's indent. */
     private fun spaces(ls: Int, le: Int): Int {
@@ -1225,7 +1225,7 @@ internal class YamlConfigReader(private val s: String, private val begin: Int, p
  * reports what merfolk ignores (`MF2008`), what Mermaid rejects (`MF1008`) and the YAML merfolk cannot
  * read yet (`MF2004`).
  */
-internal class ConfigReader(private val source: String, private val src: FlowSource) {
+internal class ConfigReader(private val source: String, private val src: MermaidSource) {
     class Problem(val code: DiagnosticCode, val severity: Severity, val message: String, val start: Int, val end: Int)
 
     val problems = ArrayList<Problem>()
@@ -1277,7 +1277,7 @@ internal class ConfigReader(private val source: String, private val src: FlowSou
         while (lineStart < end) {
             var e = lineStart
             while (e < end && source[e] != '\n' && source[e] != '\r') e++
-            if (FlowSource.startsWith(source, fence, lineStart)) {
+            if (MermaidSource.startsWith(source, fence, lineStart)) {
                 var k = lineStart + fence.length
                 while (k < e && CharClasses.isJsSpace(source[k])) k++
                 if (k >= e) {
@@ -1344,7 +1344,7 @@ internal class ConfigReader(private val source: String, private val src: FlowSou
                 continue
             }
             initCount++
-            if (d[4] != FlowSource.ARGS_BODY || p >= argsEnd) continue
+            if (d[4] != MermaidSource.ARGS_BODY || p >= argsEnd) continue
             val reader = JsonConfigReader(source, p, argsEnd)
             val value = reader.read()
             if (value == null) {
@@ -1372,7 +1372,7 @@ internal class ConfigReader(private val source: String, private val src: FlowSou
         while (i >= 0) {
             val after = i + 4
             if (after >= type.length || !CharClasses.isWord(type[after])) return true
-            if (FlowSource.startsWith(type, "initialize", i) && (i + 10 >= type.length || !CharClasses.isWord(type[i + 10]))) return true
+            if (MermaidSource.startsWith(type, "initialize", i) && (i + 10 >= type.length || !CharClasses.isWord(type[i + 10]))) return true
             i = type.indexOf("init", i + 1)
         }
         return false

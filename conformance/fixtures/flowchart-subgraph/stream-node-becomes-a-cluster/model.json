@@ -1,0 +1,166 @@
+{
+  "model": {
+    "clusters": [
+      {
+        "children": [
+          "node:a"
+        ],
+        "direction": null,
+        "elementId": "cluster:S",
+        "id": "S",
+        "parent": null,
+        "range": {
+          "end": 47,
+          "endColumn": 6,
+          "endLine": 5,
+          "start": 25,
+          "startColumn": 3,
+          "startLine": 3
+        },
+        "title": "S"
+      }
+    ],
+    "direction": "TB",
+    "edges": [
+      {
+        "elementId": "edge:S->x#0",
+        "from": "S",
+        "head": "arrow",
+        "label": null,
+        "length": 1,
+        "range": {
+          "end": 22,
+          "endColumn": 10,
+          "endLine": 2,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "stroke": "solid",
+        "to": "x"
+      }
+    ],
+    "nodes": [
+      {
+        "elementId": "node:x",
+        "id": "x",
+        "label": "x",
+        "parent": null,
+        "range": {
+          "end": 22,
+          "endColumn": 10,
+          "endLine": 2,
+          "start": 21,
+          "startColumn": 9,
+          "startLine": 2
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:a",
+        "id": "a",
+        "label": "a",
+        "parent": "S",
+        "range": {
+          "end": 41,
+          "endColumn": 6,
+          "endLine": 4,
+          "start": 40,
+          "startColumn": 5,
+          "startLine": 4
+        },
+        "shape": "rectangle"
+      },
+      {
+        "elementId": "node:y",
+        "id": "y",
+        "label": "y",
+        "parent": null,
+        "range": {
+          "end": 51,
+          "endColumn": 4,
+          "endLine": 6,
+          "start": 50,
+          "startColumn": 3,
+          "startLine": 6
+        },
+        "shape": "rectangle"
+      }
+    ],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 23,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 36,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 25,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 42,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 40,
+        "startColumn": 5,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 48,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 44,
+        "startColumn": 3,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 52,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 50,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    }
+  ]
+}

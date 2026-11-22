@@ -1,0 +1,13 @@
+{
+  "description": "Two subgraphs that list each other: Mermaid parses this but cannot draw it; merfolk warns and leaves out the link that closes the loop.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model"
+  ]
+}

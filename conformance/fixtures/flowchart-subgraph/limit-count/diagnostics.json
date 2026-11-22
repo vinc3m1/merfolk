@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF3008",
+      "message": "More than 2 subgraphs",
+      "range": {
+        "end": 94,
+        "endColumn": 13,
+        "endLine": 10,
+        "start": 84,
+        "startColumn": 3,
+        "startLine": 10
+      },
+      "severity": "error"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF3008",
+      "message": "More than 2 subgraphs",
+      "range": {
+        "end": 94,
+        "endColumn": 13,
+        "endLine": 10,
+        "start": 84,
+        "startColumn": 3,
+        "startLine": 10
+      },
+      "severity": "error"
+    }
+  ]
+}

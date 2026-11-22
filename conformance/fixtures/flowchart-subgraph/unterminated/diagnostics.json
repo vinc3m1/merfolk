@@ -1,0 +1,45 @@
+{
+  "lenient": [
+    {
+      "code": "MF1005",
+      "message": "Subgraph 'outer' is not closed with 'end' before the end of the input",
+      "range": {
+        "end": 69,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1005",
+      "message": "Subgraph 'inner' is not closed with 'end' before the end of the input",
+      "range": {
+        "end": 69,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 46,
+        "startColumn": 5,
+        "startLine": 4
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1005",
+      "message": "Subgraph 'outer' is not closed with 'end' before the end of the input",
+      "range": {
+        "end": 69,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      },
+      "severity": "error"
+    }
+  ]
+}

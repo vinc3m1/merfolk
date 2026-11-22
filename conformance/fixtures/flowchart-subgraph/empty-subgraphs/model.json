@@ -1,0 +1,198 @@
+{
+  "model": {
+    "clusters": [
+      {
+        "children": [],
+        "direction": null,
+        "elementId": "cluster:A",
+        "id": "A",
+        "parent": null,
+        "range": {
+          "end": 31,
+          "endColumn": 6,
+          "endLine": 3,
+          "start": 15,
+          "startColumn": 3,
+          "startLine": 2
+        },
+        "title": "A"
+      },
+      {
+        "children": [],
+        "direction": null,
+        "elementId": "cluster:B",
+        "id": "B",
+        "parent": null,
+        "range": {
+          "end": 56,
+          "endColumn": 6,
+          "endLine": 6,
+          "start": 34,
+          "startColumn": 3,
+          "startLine": 4
+        },
+        "title": "B"
+      },
+      {
+        "children": [],
+        "direction": null,
+        "elementId": "cluster:D",
+        "id": "D",
+        "parent": "C",
+        "range": {
+          "end": 92,
+          "endColumn": 8,
+          "endLine": 9,
+          "start": 74,
+          "startColumn": 5,
+          "startLine": 8
+        },
+        "title": "D"
+      },
+      {
+        "children": [
+          "cluster:D"
+        ],
+        "direction": null,
+        "elementId": "cluster:C",
+        "id": "C",
+        "parent": null,
+        "range": {
+          "end": 98,
+          "endColumn": 6,
+          "endLine": 10,
+          "start": 59,
+          "startColumn": 3,
+          "startLine": 7
+        },
+        "title": "C"
+      }
+    ],
+    "direction": "TB",
+    "edges": [],
+    "nodes": [],
+    "type": "flowchart"
+  },
+  "statements": [
+    {
+      "complete": true,
+      "kind": "header",
+      "range": {
+        "end": 13,
+        "endColumn": 1,
+        "endLine": 2,
+        "start": 0,
+        "startColumn": 1,
+        "startLine": 1
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 26,
+        "endColumn": 1,
+        "endLine": 3,
+        "start": 15,
+        "startColumn": 3,
+        "startLine": 2
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 32,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 28,
+        "startColumn": 3,
+        "startLine": 3
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 45,
+        "endColumn": 1,
+        "endLine": 5,
+        "start": 34,
+        "startColumn": 3,
+        "startLine": 4
+      }
+    },
+    {
+      "complete": true,
+      "kind": "graph",
+      "range": {
+        "end": 51,
+        "endColumn": 1,
+        "endLine": 6,
+        "start": 49,
+        "startColumn": 5,
+        "startLine": 5
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 57,
+        "endColumn": 1,
+        "endLine": 7,
+        "start": 53,
+        "startColumn": 3,
+        "startLine": 6
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 70,
+        "endColumn": 1,
+        "endLine": 8,
+        "start": 59,
+        "startColumn": 3,
+        "startLine": 7
+      }
+    },
+    {
+      "complete": true,
+      "kind": "subgraph",
+      "range": {
+        "end": 85,
+        "endColumn": 1,
+        "endLine": 9,
+        "start": 74,
+        "startColumn": 5,
+        "startLine": 8
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 93,
+        "endColumn": 1,
+        "endLine": 10,
+        "start": 89,
+        "startColumn": 5,
+        "startLine": 9
+      }
+    },
+    {
+      "complete": true,
+      "kind": "end",
+      "range": {
+        "end": 99,
+        "endColumn": 1,
+        "endLine": 11,
+        "start": 95,
+        "startColumn": 3,
+        "startLine": 10
+      }
+    }
+  ]
+}

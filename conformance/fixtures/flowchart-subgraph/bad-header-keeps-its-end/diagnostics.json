@@ -1,0 +1,45 @@
+{
+  "lenient": [
+    {
+      "code": "MF1003",
+      "message": "Expected a subgraph id or title after 'subgraph', found a line break",
+      "range": {
+        "end": 43,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 42,
+        "startColumn": 13,
+        "startLine": 3
+      },
+      "severity": "warning"
+    },
+    {
+      "code": "MF1003",
+      "message": "Expected label text, found ']'",
+      "range": {
+        "end": 75,
+        "endColumn": 17,
+        "endLine": 6,
+        "start": 74,
+        "startColumn": 16,
+        "startLine": 6
+      },
+      "severity": "warning"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF1003",
+      "message": "Expected a subgraph id or title after 'subgraph', found a line break",
+      "range": {
+        "end": 43,
+        "endColumn": 1,
+        "endLine": 4,
+        "start": 42,
+        "startColumn": 13,
+        "startLine": 3
+      },
+      "severity": "error"
+    }
+  ]
+}

@@ -270,6 +270,13 @@ struct RenderPipelineTests {
 
             func measure(_ batch: [TextRequest]) -> [TextMeasurement] {
                 task?.cancel()
+                // The cancellation reaches the render's own (detached) task through a cancellation
+                // handler, on another thread: wait for it, or the render could finish first.
+                var waited = 0
+                while !Task.isCancelled && waited < 2_000 {
+                    usleep(1_000)
+                    waited += 1
+                }
                 return TestTextMeasurer().measure(batch)
             }
         }

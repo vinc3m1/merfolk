@@ -1,0 +1,14 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "class": "m-4 p-8",
+      "descr": "The root",
+      "id": 0,
+      "level": 0,
+      "nodeId": "root",
+      "parent": null,
+      "type": "RECT"
+    }
+  ]
+}

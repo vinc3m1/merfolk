@@ -1,0 +1,33 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "Root",
+      "id": 0,
+      "level": 0,
+      "nodeId": "Root",
+      "parent": null,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "A",
+      "icon": "fa fa-book",
+      "id": 1,
+      "level": 4,
+      "nodeId": "A",
+      "parent": 0,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "B",
+      "icon": "mdi mdi-skull-outline",
+      "id": 2,
+      "level": 4,
+      "nodeId": "B",
+      "parent": 0,
+      "section": 1,
+      "type": "ROUNDED_RECT"
+    }
+  ]
+}

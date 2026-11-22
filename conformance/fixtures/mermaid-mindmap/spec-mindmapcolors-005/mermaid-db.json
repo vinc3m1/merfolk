@@ -1,0 +1,13 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "Root",
+      "id": 0,
+      "level": 0,
+      "nodeId": "Root",
+      "parent": null,
+      "type": "DEFAULT"
+    }
+  ]
+}

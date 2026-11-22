@@ -1,0 +1,32 @@
+{
+  "alsoFrom": [
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/timeline/nightly-check/space-exploration-default-theme-neo-look.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/timeline/nightly-check/space-exploration-forest-theme-neo-look.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/timeline/nightly-check/space-exploration-neo-dark-theme-classic-look.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/timeline/nightly-check/space-exploration-neo-dark-theme-neo-look.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/timeline/nightly-check/space-exploration-neo-theme-classic-look.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/timeline/nightly-check/space-exploration-neo-theme-neo-look.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/timeline/nightly-check/space-exploration-neutral-theme-neo-look.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/timeline/nightly-check/space-exploration-redux-color-theme-classic-look.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/timeline/nightly-check/space-exploration-redux-color-theme-neo-look.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/timeline/nightly-check/space-exploration-redux-dark-color-theme-classic-look.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/timeline/nightly-check/space-exploration-redux-dark-color-theme-neo-look.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/timeline/nightly-check/space-exploration-redux-dark-theme-classic-look.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/timeline/nightly-check/space-exploration-redux-dark-theme-neo-look.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/timeline/nightly-check/space-exploration-redux-theme-classic-look.mmd (frontmatter removed)",
+    "mermaid-js/mermaid@12.2.0 e2e/diagrams/timeline/nightly-check/space-exploration-redux-theme-neo-look.mmd (frontmatter removed)"
+  ],
+  "description": "Space Exploration Milestones timeline, rendered under the \"neo\" look with the classic \"dark\" theme — verifies the neo look renders correctly against mermaid's pre-existing themes, not just the new redux/neo theme set.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/timeline/nightly-check/space-exploration-dark-theme-neo-look.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

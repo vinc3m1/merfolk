@@ -1,0 +1,265 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "All Shapes",
+      "id": 0,
+      "level": 0,
+      "nodeId": "root",
+      "parent": null,
+      "type": "CIRCLE"
+    },
+    {
+      "descr": "Square Branch",
+      "id": 1,
+      "level": 2,
+      "nodeId": "Square Branch",
+      "parent": 0,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Square Node",
+      "id": 2,
+      "level": 4,
+      "nodeId": "sq",
+      "parent": 1,
+      "section": 0,
+      "type": "RECT"
+    },
+    {
+      "descr": "Nested Square",
+      "id": 3,
+      "level": 6,
+      "nodeId": "sq1",
+      "parent": 2,
+      "section": 0,
+      "type": "RECT"
+    },
+    {
+      "descr": "Another Square",
+      "id": 4,
+      "level": 6,
+      "nodeId": "sq2",
+      "parent": 2,
+      "section": 0,
+      "type": "RECT"
+    },
+    {
+      "descr": "Rounded Branch",
+      "id": 5,
+      "level": 2,
+      "nodeId": "Rounded Branch",
+      "parent": 0,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Rounded Node",
+      "id": 6,
+      "level": 4,
+      "nodeId": "rd",
+      "parent": 5,
+      "section": 1,
+      "type": "ROUNDED_RECT"
+    },
+    {
+      "descr": "Nested Rounded",
+      "id": 7,
+      "level": 6,
+      "nodeId": "rd1",
+      "parent": 6,
+      "section": 1,
+      "type": "ROUNDED_RECT"
+    },
+    {
+      "descr": "Another Rounded",
+      "id": 8,
+      "level": 6,
+      "nodeId": "rd2",
+      "parent": 6,
+      "section": 1,
+      "type": "ROUNDED_RECT"
+    },
+    {
+      "descr": "Circle Branch",
+      "id": 9,
+      "level": 2,
+      "nodeId": "Circle Branch",
+      "parent": 0,
+      "section": 2,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Circle Node",
+      "id": 10,
+      "level": 4,
+      "nodeId": "ci",
+      "parent": 9,
+      "section": 2,
+      "type": "CIRCLE"
+    },
+    {
+      "descr": "Nested Circle",
+      "id": 11,
+      "level": 6,
+      "nodeId": "ci1",
+      "parent": 10,
+      "section": 2,
+      "type": "CIRCLE"
+    },
+    {
+      "descr": "Another Circle",
+      "id": 12,
+      "level": 6,
+      "nodeId": "ci2",
+      "parent": 10,
+      "section": 2,
+      "type": "CIRCLE"
+    },
+    {
+      "descr": "Bang Branch",
+      "id": 13,
+      "level": 2,
+      "nodeId": "Bang Branch",
+      "parent": 0,
+      "section": 3,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Bang Node",
+      "id": 14,
+      "level": 4,
+      "nodeId": "bg",
+      "parent": 13,
+      "section": 3,
+      "type": "BANG"
+    },
+    {
+      "descr": "Nested Bang",
+      "id": 15,
+      "level": 6,
+      "nodeId": "bg1",
+      "parent": 14,
+      "section": 3,
+      "type": "BANG"
+    },
+    {
+      "descr": "Another Bang",
+      "id": 16,
+      "level": 6,
+      "nodeId": "bg2",
+      "parent": 14,
+      "section": 3,
+      "type": "BANG"
+    },
+    {
+      "descr": "Cloud Branch",
+      "id": 17,
+      "level": 2,
+      "nodeId": "Cloud Branch",
+      "parent": 0,
+      "section": 4,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Cloud Node",
+      "id": 18,
+      "level": 4,
+      "nodeId": "cl",
+      "parent": 17,
+      "section": 4,
+      "type": "CLOUD"
+    },
+    {
+      "descr": "Nested Cloud",
+      "id": 19,
+      "level": 6,
+      "nodeId": "cl1",
+      "parent": 18,
+      "section": 4,
+      "type": "CLOUD"
+    },
+    {
+      "descr": "Another Cloud",
+      "id": 20,
+      "level": 6,
+      "nodeId": "cl2",
+      "parent": 18,
+      "section": 4,
+      "type": "CLOUD"
+    },
+    {
+      "descr": "Hexagon Branch",
+      "id": 21,
+      "level": 2,
+      "nodeId": "Hexagon Branch",
+      "parent": 0,
+      "section": 5,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "Hexagon Node",
+      "id": 22,
+      "level": 4,
+      "nodeId": "hx",
+      "parent": 21,
+      "section": 5,
+      "type": "HEXAGON"
+    },
+    {
+      "descr": "Nested Hexagon",
+      "id": 23,
+      "level": 6,
+      "nodeId": "hx1",
+      "parent": 22,
+      "section": 5,
+      "type": "HEXAGON"
+    },
+    {
+      "descr": "Another Hexagon",
+      "id": 24,
+      "level": 6,
+      "nodeId": "hx2",
+      "parent": 22,
+      "section": 5,
+      "type": "HEXAGON"
+    },
+    {
+      "descr": "Default Branch",
+      "id": 25,
+      "level": 2,
+      "nodeId": "Default Branch",
+      "parent": 0,
+      "section": 6,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "df Default Node",
+      "id": 26,
+      "level": 4,
+      "nodeId": "df Default Node",
+      "parent": 25,
+      "section": 6,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "df1 Nested Default",
+      "id": 27,
+      "level": 6,
+      "nodeId": "df1 Nested Default",
+      "parent": 26,
+      "section": 6,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "df2 Another Default",
+      "id": 28,
+      "level": 6,
+      "nodeId": "df2 Another Default",
+      "parent": 26,
+      "section": 6,
+      "type": "DEFAULT"
+    }
+  ]
+}

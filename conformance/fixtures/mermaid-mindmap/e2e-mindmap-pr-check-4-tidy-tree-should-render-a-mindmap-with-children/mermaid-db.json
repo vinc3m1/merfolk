@@ -1,0 +1,94 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "This is a mindmap",
+      "id": 0,
+      "level": 0,
+      "nodeId": "This is a mindmap",
+      "parent": null,
+      "type": "CIRCLE"
+    },
+    {
+      "descr": "child1",
+      "id": 1,
+      "level": 2,
+      "nodeId": "child1",
+      "parent": 0,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "grandchild 1",
+      "id": 2,
+      "level": 4,
+      "nodeId": "grandchild 1",
+      "parent": 1,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "grandchild 2",
+      "id": 3,
+      "level": 4,
+      "nodeId": "grandchild 2",
+      "parent": 1,
+      "section": 0,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "child2",
+      "id": 4,
+      "level": 2,
+      "nodeId": "child2",
+      "parent": 0,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "grandchild 3",
+      "id": 5,
+      "level": 4,
+      "nodeId": "grandchild 3",
+      "parent": 4,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "grandchild 4",
+      "id": 6,
+      "level": 4,
+      "nodeId": "grandchild 4",
+      "parent": 4,
+      "section": 1,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "child3",
+      "id": 7,
+      "level": 2,
+      "nodeId": "child3",
+      "parent": 0,
+      "section": 2,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "grandchild 5",
+      "id": 8,
+      "level": 4,
+      "nodeId": "grandchild 5",
+      "parent": 7,
+      "section": 2,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "grandchild 6",
+      "id": 9,
+      "level": 4,
+      "nodeId": "grandchild 6",
+      "parent": 7,
+      "section": 2,
+      "type": "DEFAULT"
+    }
+  ]
+}

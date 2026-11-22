@@ -1,0 +1,59 @@
+{
+  "diagramType": "timeline",
+  "direction": "LR",
+  "sections": [
+    "Pre-Development",
+    "Development",
+    "Post-Development"
+  ],
+  "tasks": [
+    {
+      "events": [
+        "Regulatory Compliance ",
+        "Risk Management"
+      ],
+      "section": "Pre-Development",
+      "task": "Quality Management System "
+    },
+    {
+      "events": [
+        "Planning Activities ",
+        "Human Resources"
+      ],
+      "section": "Development",
+      "task": "Management Responsibility "
+    },
+    {
+      "events": [
+        "Management Reviews ",
+        "Infrastructure"
+      ],
+      "section": "Development",
+      "task": "Resource Management "
+    },
+    {
+      "events": [
+        "Planning Activities ",
+        "Customer-related Processes"
+      ],
+      "section": "Post-Development",
+      "task": "Product Realization Activities "
+    },
+    {
+      "events": [
+        "Feedback ",
+        "Complaints ",
+        "Adverse Events",
+        "Research and Development ",
+        "Purchasing Activities",
+        "Production Activities ",
+        "Installation Activities",
+        "Servicing Activities ",
+        "Post-Market Surveillance"
+      ],
+      "section": "Post-Development",
+      "task": "Post-Production Activities "
+    }
+  ],
+  "title": "Medical Device Lifecycle"
+}

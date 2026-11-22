@@ -1,0 +1,15 @@
+{
+  "description": "A root with 15 direct (level-2) children — verifies all of them render correctly once the count exceeds the 11-node threshold that a past regression tripped on.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/mindmap/nightly-check/level-2-nodes-exceeding-11.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

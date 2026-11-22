@@ -1,0 +1,13 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "the root",
+      "id": 0,
+      "level": 0,
+      "nodeId": "root",
+      "parent": null,
+      "type": "HEXAGON"
+    }
+  ]
+}

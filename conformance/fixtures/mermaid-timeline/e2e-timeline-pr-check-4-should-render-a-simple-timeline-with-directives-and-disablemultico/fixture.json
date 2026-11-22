@@ -1,0 +1,15 @@
+{
+  "description": "Tests the `timeline.disableMulticolor` config option, set via an init directive on the `base` theme, which forces all time-period columns to use a single color instead of the default per-column multicolor palette.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/timeline/pr-check/4-should-render-a-simple-timeline-with-directives-and-disablemulticolor-true.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

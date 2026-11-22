@@ -1,0 +1,15 @@
+{
+  "description": "A root and two children using the bang (`))...((`) and cloud (`)...(`) shapes, each carrying its own icon.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/mindmap/nightly-check/bang-and-cloud-shape.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

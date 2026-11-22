@@ -1,0 +1,15 @@
+{
+  "description": "The same bang/cloud shape root and children as bang-and-cloud-shape.mmd, but without any icon directives — isolates the shape rendering from the icon rendering.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/mindmap/nightly-check/bang-and-cloud-shape-with-icons.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "class": "custom-root",
+      "descr": "Root",
+      "id": 0,
+      "level": 0,
+      "nodeId": "Root",
+      "parent": null,
+      "type": "DEFAULT"
+    },
+    {
+      "class": "custom-child",
+      "descr": "Child",
+      "icon": "mdi:fire",
+      "id": 1,
+      "level": 2,
+      "nodeId": "Child",
+      "parent": 0,
+      "section": 0,
+      "type": "RECT"
+    }
+  ]
+}

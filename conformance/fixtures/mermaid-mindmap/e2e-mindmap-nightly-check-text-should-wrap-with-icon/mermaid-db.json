@@ -1,0 +1,22 @@
+{
+  "diagramType": "mindmap",
+  "nodes": [
+    {
+      "descr": "root",
+      "id": 0,
+      "level": 0,
+      "nodeId": "root",
+      "parent": null,
+      "type": "DEFAULT"
+    },
+    {
+      "descr": "A node with an icon and with a long text that wraps to keep the node size in check",
+      "id": 1,
+      "level": 2,
+      "nodeId": "Child3",
+      "parent": 0,
+      "section": 0,
+      "type": "ROUNDED_RECT"
+    }
+  ]
+}

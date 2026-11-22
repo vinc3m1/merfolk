@@ -1,0 +1,15 @@
+{
+  "description": "Tidy-tree mindmap exercising multiple node shapes (circular root, default rounded nodes, a cloud shape `id)...( ` and a bang shape `id))...((`) plus an icon annotation (`::icon(fa fa-book)`), spread across three branches with multi-level nesting.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/mindmap/pr-check/3-tidy-tree-should-render-a-mindmap-with-different-shapes.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

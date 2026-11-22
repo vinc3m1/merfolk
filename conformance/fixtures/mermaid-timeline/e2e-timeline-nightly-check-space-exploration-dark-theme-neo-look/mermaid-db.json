@@ -1,0 +1,66 @@
+{
+  "diagramType": "timeline",
+  "direction": "LR",
+  "sections": [
+    "Early Era",
+    "Moon Era",
+    "Modern Era"
+  ],
+  "tasks": [
+    {
+      "events": [
+        "Sputnik 1 launched",
+        "First artificial satellite"
+      ],
+      "section": "Early Era",
+      "task": "1957 "
+    },
+    {
+      "events": [
+        "Yuri Gagarin in space",
+        "First human in orbit"
+      ],
+      "section": "Early Era",
+      "task": "1961 "
+    },
+    {
+      "events": [
+        "Apollo 11 moon landing",
+        "Neil Armstrong's first steps"
+      ],
+      "section": "Moon Era",
+      "task": "1969 "
+    },
+    {
+      "events": [
+        "Last Apollo mission"
+      ],
+      "section": "Moon Era",
+      "task": "1972 "
+    },
+    {
+      "events": [
+        "Curiosity rover on Mars"
+      ],
+      "section": "Modern Era",
+      "task": "2012 "
+    },
+    {
+      "events": [
+        "SpaceX Crew Dragon",
+        "Commercial spaceflight"
+      ],
+      "section": "Modern Era",
+      "task": "2020 "
+    },
+    {
+      "events": [
+        "James Webb Space Telescope",
+        "Perseverance rover on Mars"
+      ],
+      "section": "Modern Era",
+      "task": "2021 "
+    }
+  ],
+  "title": "Space Exploration Milestones"
+}

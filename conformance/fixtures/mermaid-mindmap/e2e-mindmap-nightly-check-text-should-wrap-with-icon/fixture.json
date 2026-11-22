@@ -1,0 +1,15 @@
+{
+  "description": "A single child node (rounded-rectangle shape) carrying both an icon and a long label that must wrap while keeping the node size in check.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/mindmap/nightly-check/text-should-wrap-with-icon.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

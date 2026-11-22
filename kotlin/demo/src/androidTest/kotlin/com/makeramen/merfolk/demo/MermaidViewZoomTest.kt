@@ -1,0 +1,245 @@
+package com.makeramen.merfolk.demo
+
+import android.content.Intent
+import android.graphics.Rect
+import android.os.SystemClock
+import android.view.MotionEvent
+import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.makeramen.merfolk.android.MermaidDebug
+import com.makeramen.merfolk.android.MermaidElementKind
+import com.makeramen.merfolk.android.MermaidState
+import com.makeramen.merfolk.android.MermaidTapEvent
+import com.makeramen.merfolk.android.MermaidView
+import com.makeramen.merfolk.android.MermaidZoom
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Test
+import org.junit.runner.RunWith
+
+// Pan and zoom on MermaidView with real touch input: the readable fit, pan, pinch, double tap, taps
+// and accessibility under a transform, and zero re-layouts throughout.
+@RunWith(AndroidJUnit4::class)
+class MermaidViewZoomTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val touch = Touch(instrumentation)
+    private var scenario: ActivityScenario<MainActivity>? = null
+
+    @After
+    fun tearDown() {
+        scenario?.close()
+    }
+
+    private fun <T> onMain(block: () -> T): T {
+        var result: T? = null
+        instrumentation.runOnMainSync { result = block() }
+        @Suppress("UNCHECKED_CAST")
+        return result as T
+    }
+
+    private fun waitFor(what: String, timeoutMs: Long = 10_000, condition: () -> Boolean) {
+        val end = SystemClock.uptimeMillis() + timeoutMs
+        while (SystemClock.uptimeMillis() < end) {
+            if (onMain(condition)) return
+            Thread.sleep(20)
+        }
+        fail("timed out waiting for $what")
+    }
+
+    /** The demo with only the wide left-to-right sample, as a MermaidView, ready. */
+    private fun launchWide(): MermaidView {
+        val intent = Intent(ApplicationProvider.getApplicationContext(), MainActivity::class.java)
+            .putExtra(MainActivity.EXTRA_VARIANT, Variant.View.name)
+            .putExtra(MainActivity.EXTRA_DARK, false)
+            .putExtra(MainActivity.EXTRA_ONLY, "lr")
+        val s = ActivityScenario.launch<MainActivity>(intent).also { scenario = it }
+        var view: MermaidView? = null
+        waitFor("lr view") {
+            s.onActivity { view = it.window.decorView.findViewWithTag(MainActivity.viewTag("lr")) }
+            view != null
+        }
+        val v = view!!
+        waitFor("lr ready") { v.state is MermaidState.Ready && v.width > 0 && v.isLaidOut }
+        instrumentation.waitForIdleSync()
+        return v
+    }
+
+    private fun screenOf(v: View): IntArray = onMain { IntArray(2).also { v.getLocationOnScreen(it) } }
+
+    /** Counters that move only on a re-layout or a new render. */
+    private fun counters(v: MermaidView): List<Int> = onMain { listOf(MermaidDebug.sceneBuilds, v.renderCount, v.height) }
+
+    @Test
+    fun theWideChartOpensReadableAndPansSideways() {
+        val v = launchWide()
+        val zoom = onMain { v.zoomLevel }
+        // Body text 14 sp at 11/14: 11 sp on screen, not the ~6 sp of fitting the width.
+        assertEquals(11.0 / 14.0, zoom, 1e-9)
+        assertTrue(onMain { v.canScrollHorizontally(1) })
+        assertFalse(onMain { v.canScrollHorizontally(-1) })
+        assertFalse(onMain { v.canScrollVertically(1) })
+        val before = counters(v)
+        val origin = screenOf(v)
+        val y = origin[1] + onMain { v.height } / 2f
+        touch.swipe(origin[0] + onMain { v.width } * 0.8f, y, origin[0] + onMain { v.width } * 0.2f, y, hold = true)
+        instrumentation.waitForIdleSync()
+        val panned = onMain { v.diagramFit()!!.offsetX }
+        assertTrue("panned left: $panned", panned < -100f)
+        assertTrue(onMain { v.canScrollHorizontally(-1) })
+        // The screen around it did not move, and nothing was laid out again.
+        assertEquals(origin.toList(), screenOf(v).toList())
+        assertEquals("scene builds, renders, height", before, counters(v))
+        // A fling carries on after the finger lifts, and stops at the right edge.
+        touch.swipe(origin[0] + onMain { v.width } * 0.9f, y, origin[0] + onMain { v.width } * 0.5f, y, durationMs = 60, steps = 4)
+        waitFor("fling to the right edge") { !v.canScrollHorizontally(1) }
+        assertEquals("scene builds, renders, height", before, counters(v))
+    }
+
+    @Test
+    fun pinchZoomsAboutTheFingersAndTapsStillHit() {
+        val v = launchWide()
+        val before = counters(v)
+        val zoom = onMain { v.zoomLevel }
+        val origin = screenOf(v)
+        val cx = origin[0] + onMain { v.width } / 2f
+        val cy = origin[1] + onMain { v.height } / 2f
+        // Android's scale detector starts once the fingers are about 27 mm apart: pinch wide.
+        touch.pinch(cx, cy, 500f, 1000f)
+        instrumentation.waitForIdleSync()
+        val zoomed = onMain { v.zoomLevel }
+        assertTrue("zoomed in: $zoom -> $zoomed", zoomed > zoom * 1.5)
+        assertTrue(onMain { v.canScrollVertically(1) || v.canScrollVertically(-1) })
+        assertEquals("scene builds, renders, height", before, counters(v))
+        // A tap on a node now on screen still finds it.
+        var tapped: MermaidTapEvent? = null
+        onMain { v.onTap = { tapped = it } }
+        val target = onMain {
+            val fit = v.diagramFit()!!
+            v.diagram!!.elements.filter { it.kind == MermaidElementKind.Node }.map { e ->
+                Triple(e, fit.toViewX(e.left + e.width / 2), fit.toViewY(e.top + e.height / 2))
+            }.first { (_, x, y) -> x > 20 && x < v.width - 20 && y > 20 && y < v.height - 20 }
+        }
+        touch.tap(origin[0] + target.second, origin[1] + target.third)
+        waitFor("tap under zoom") { tapped != null }
+        assertEquals(target.first.id, tapped?.id)
+        // Pinching in past the fit stops at the whole diagram.
+        val zooms = ArrayList<Double>()
+        repeat(4) {
+            touch.pinch(cx, cy, 900f, 460f) // both fingers start on the view
+            instrumentation.waitForIdleSync()
+            Thread.sleep(400)
+            zooms.add(onMain { v.zoomLevel })
+        }
+        assertFalse("zooms $zooms", onMain { v.canScrollHorizontally(1) || v.canScrollHorizontally(-1) })
+        assertEquals("scene builds, renders, height", before, counters(v))
+    }
+
+    @Test
+    fun doubleTapStepsThroughReadableZoomedAndFit() {
+        val v = launchWide()
+        val before = counters(v)
+        var tapped: MermaidTapEvent? = null
+        onMain { v.onTap = { tapped = it } }
+        val readable = onMain { v.zoomLevel }
+        val origin = screenOf(v)
+        val x = origin[0] + onMain { v.width } / 2f
+        val y = origin[1] + onMain { v.height } / 2f
+        touch.doubleTap(x, y)
+        waitFor("zoomed") { kotlin.math.abs(v.zoomLevel - readable * 2) < 1e-6 }
+        Thread.sleep(400)
+        touch.doubleTap(x, y)
+        waitFor("whole diagram") { !v.canScrollHorizontally(1) && !v.canScrollHorizontally(-1) && v.zoomLevel < readable }
+        Thread.sleep(400)
+        touch.doubleTap(x, y)
+        waitFor("readable again") { kotlin.math.abs(v.zoomLevel - readable) < 1e-6 }
+        Thread.sleep(400)
+        // A double tap is not a tap, and moved nothing but the transform.
+        assertNull(onMain { tapped })
+        assertEquals("scene builds, renders, height", before, counters(v))
+    }
+
+    @Test
+    fun accessibilityBoundsFollowTheTransformAndZoomActionsWork() {
+        val v = launchWide()
+        val before = counters(v)
+        fun bounds(id: Int): Rect = onMain {
+            val node = v.accessibilityNodeProvider.createAccessibilityNodeInfo(id)!!
+            Rect().also { @Suppress("DEPRECATION") node.getBoundsInParent(it) }
+        }
+        val first = bounds(0)
+        val host = onMain { v.accessibilityNodeProvider.createAccessibilityNodeInfo(View.NO_ID)!! }
+        assertTrue(host.isScrollable)
+        val labels = host.actionList.mapNotNull { it.label?.toString() }
+        assertTrue(labels.toString(), labels.containsAll(listOf("Zoom in", "Zoom out")))
+        val zoomIn = host.actionList.first { it.label?.toString() == "Zoom in" }
+        val zoom = onMain { v.zoomLevel }
+        assertTrue(onMain { v.accessibilityNodeProvider.performAction(View.NO_ID, zoomIn.id, null) })
+        waitFor("zoomed by the action") { kotlin.math.abs(v.zoomLevel - zoom * 1.5) < 1e-6 }
+        val zoomedBounds = bounds(0)
+        assertEquals(first.width() * 1.5, zoomedBounds.width().toDouble(), 3.0)
+        // Scrolling forward pans the diagram by most of a page; the first node's bounds move with it
+        // until it leaves the view, where it keeps a sliver at the left edge so swiping still reaches it.
+        val beforeScroll = onMain { v.diagramFit()!!.offsetX }
+        assertTrue(onMain { v.accessibilityNodeProvider.performAction(View.NO_ID, AccessibilityNodeInfo.ACTION_SCROLL_FORWARD, null) })
+        val afterScroll = onMain { v.diagramFit()!!.offsetX }
+        assertTrue("$beforeScroll -> $afterScroll", afterScroll < beforeScroll - onMain { v.width } / 2)
+        val sliver = bounds(0)
+        assertEquals(0, sliver.left)
+        assertTrue(sliver.toString(), sliver.width() <= 1)
+        assertTrue(onMain { v.accessibilityNodeProvider.performAction(View.NO_ID, AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD, null) })
+        assertEquals(zoomedBounds, bounds(0))
+        assertEquals("scene builds, renders, height", before, counters(v))
+    }
+
+    @Test
+    fun withGesturesOffTheFitIsFixedAndATapFiresAtOnce() {
+        val v = launchWide()
+        onMain { v.zoom = MermaidZoom.Fixed }
+        waitFor("fit width") { !v.canScrollHorizontally(1) && v.zoomLevel < 0.6 }
+        var tapped: MermaidTapEvent? = null
+        val p = onMain {
+            v.onTap = { tapped = it }
+            val a = v.diagram!!.elements.first { it.id == "node:A" }
+            val fit = v.diagramFit()!!
+            floatArrayOf(fit.toViewX(a.left + a.width / 2), fit.toViewY(a.top + a.height / 2))
+        }
+        onMain {
+            val t = SystemClock.uptimeMillis()
+            v.dispatchTouchEvent(MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, p[0], p[1], 0))
+            v.dispatchTouchEvent(MotionEvent.obtain(t, t + 40, MotionEvent.ACTION_UP, p[0], p[1], 0))
+        }
+        assertEquals("node:A", onMain { tapped?.id })
+        val host = onMain { v.accessibilityNodeProvider.createAccessibilityNodeInfo(View.NO_ID)!! }
+        assertFalse(host.actionList.any { it.label?.toString() == "Zoom in" })
+    }
+
+    @Test
+    fun aNewSourceResetsTheZoomButStreamingKeepsIt() {
+        val v = launchWide()
+        val readable = onMain { v.zoomLevel }
+        val origin = screenOf(v)
+        touch.pinch(origin[0] + onMain { v.width } / 2f, origin[1] + onMain { v.height } / 2f, 500f, 900f)
+        instrumentation.waitForIdleSync()
+        val zoomed = onMain { v.zoomLevel }
+        assertTrue(zoomed > readable)
+        // More text after the same text (streaming) keeps the zoom.
+        val grown = Samples.all[1].source + "\n  E --> F[More]"
+        onMain { v.setSource(grown) }
+        waitFor("grown diagram") { v.diagram?.elements?.any { it.id == "node:F" } == true }
+        assertEquals(zoomed, onMain { v.zoomLevel }, 1e-9)
+        // A different chart (a recycled list row) starts from its own fit.
+        onMain { v.setSource(Samples.all[0].source) }
+        waitFor("new diagram") { v.diagram?.elements?.any { it.label == "Rectangle" } == true }
+        assertNotNull(onMain { v.diagramFit() })
+        assertFalse(onMain { v.canScrollVertically(1) || v.canScrollVertically(-1) })
+    }
+}

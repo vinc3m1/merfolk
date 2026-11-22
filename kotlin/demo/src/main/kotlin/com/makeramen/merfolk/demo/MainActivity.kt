@@ -58,6 +58,9 @@ class MainActivity : ComponentActivity() {
     /** The initial fit of every diagram on this screen: readable (the default) or the whole diagram. */
     var fit by mutableStateOf(MermaidFit.Readable)
 
+    /** When set, only the sample with this id is shown (tests and screenshots). */
+    var only: String? = null
+
     /** The last tap, shown at the top. */
     var lastTap by mutableStateOf("Tap a node or an edge")
 
@@ -85,6 +88,7 @@ class MainActivity : ComponentActivity() {
         intent?.getStringExtra(EXTRA_VARIANT)?.let { name -> variant = Variant.valueOf(name) }
         if (intent?.hasExtra(EXTRA_DARK) == true) darkOverride = intent.getBooleanExtra(EXTRA_DARK, false)
         intent?.getStringExtra(EXTRA_FIT)?.let { name -> fit = MermaidFit.valueOf(name) }
+        only = intent?.getStringExtra(EXTRA_ONLY)
         setContent { DemoScreen() }
     }
 
@@ -125,7 +129,7 @@ class MainActivity : ComponentActivity() {
                         Button(onClick = { startActivity(ListActivity.intent(this@MainActivity, ListActivity.Kind.LazyColumn)) }) { Text("LazyColumn") }
                     }
                     if (streamRuns > 0) StreamCard(style, zoom)
-                    for (sample in Samples.all + Samples.broken) SampleCard(sample, style, zoom)
+                    for (sample in Samples.all + Samples.broken) if (only == null || only == sample.id) SampleCard(sample, style, zoom)
                 }
             }
         }
@@ -222,6 +226,7 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_VARIANT = "variant"
         const val EXTRA_DARK = "dark"
         const val EXTRA_FIT = "fit"
+        const val EXTRA_ONLY = "only"
 
         fun viewTag(id: String): String = "view:$id"
 

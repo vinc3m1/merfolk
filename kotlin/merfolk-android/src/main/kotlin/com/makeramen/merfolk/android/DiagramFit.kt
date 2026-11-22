@@ -3,12 +3,13 @@ package com.makeramen.merfolk.android
 import kotlin.math.ceil
 
 /**
- * How a diagram sits in a view's content box: scaled down to fit, never up past 1x, and centred.
+ * How a diagram sits in a view's content box. [of] is the plain fit: scaled down to fit, never up
+ * past 1x, and centred. A view's current transform, zoomed and panned, comes from [DiagramViewport].
  * Scaling is a view transform, never a re-layout (native architecture doc, section 8, "Sizing").
  *
- * @property scale pixels per diagram point (density times the fit zoom).
- * @property zoom the fit zoom alone, at most 1.
- * @property offsetX left edge of the diagram in the content box, in pixels.
+ * @property scale pixels per diagram point (density times [zoom]).
+ * @property zoom relative to the natural size: at most 1 from [of], up to `MermaidZoom.maxZoom` when zoomed.
+ * @property offsetX left edge of the diagram in the content box, in pixels (negative when panned).
  * @property offsetY top edge of the diagram in the content box, in pixels.
  */
 public class DiagramFit(public val scale: Float, public val zoom: Float, public val offsetX: Float, public val offsetY: Float) {
@@ -21,6 +22,37 @@ public class DiagramFit(public val scale: Float, public val zoom: Float, public 
     public fun toViewX(x: Double): Float = (x * scale).toFloat() + offsetX
 
     public fun toViewY(y: Double): Float = (y * scale).toFloat() + offsetY
+
+    /**
+     * The element under content-box pixel ([x], [y]), or null. [toleranceDp] is slack on screen: it
+     * is divided by the zoom, so a tap is as forgiving at 3x as at 0.5x.
+     */
+    public fun hitTest(diagram: MermaidDiagram, x: Float, y: Float, toleranceDp: Float): MermaidElement? {
+        val z = if (zoom > 0f) zoom else 1f
+        return diagram.hitTest(toDiagramX(x), toDiagramY(y), (toleranceDp / z).toDouble())
+    }
+
+    /**
+     * [element]'s box in content-box pixels as left, top, right, bottom, grown about its centre to at
+     * least [minSizeDp] on screen on each axis (a straight edge has no width or height).
+     */
+    public fun viewBounds(element: MermaidElement, minSizeDp: Float): FloatArray {
+        val z = if (zoom > 0f) zoom else 1f
+        val min = (minSizeDp / z).toDouble()
+        var left = element.left
+        var top = element.top
+        var w = element.width
+        var h = element.height
+        if (w < min) {
+            left -= (min - w) / 2.0
+            w = min
+        }
+        if (h < min) {
+            top -= (min - h) / 2.0
+            h = min
+        }
+        return floatArrayOf(toViewX(left), toViewY(top), toViewX(left + w), toViewY(top + h))
+    }
 
     public companion object {
         /** The fit of a [width] x [height] dp diagram into a [contentWidth] x [contentHeight] px box. */
@@ -40,13 +72,17 @@ public class DiagramFit(public val scale: Float, public val zoom: Float, public 
 
         /**
          * The content size (px) a diagram asks for: its natural width capped at [maxWidth] (or
-         * unbounded when null), and the height that follows from that width.
+         * unbounded when null), and the height that follows from that width. [minZoom] is the
+         * smallest zoom the height may assume (`MermaidZoom.initialFloor`, at most 1): a readable
+         * diagram too wide for [maxWidth] makes the view taller rather than its text smaller.
          */
         @JvmStatic
-        public fun desiredSize(width: Double, height: Double, density: Float, maxWidth: Int?): IntArray {
+        @JvmOverloads
+        public fun desiredSize(width: Double, height: Double, density: Float, maxWidth: Int?, minZoom: Double = 0.0): IntArray {
             val naturalWidth = ceil(width * density).toInt()
             val w = if (maxWidth != null && maxWidth < naturalWidth) maxWidth else naturalWidth
-            val zoom = if (naturalWidth > 0 && w < naturalWidth) w.toDouble() / (width * density) else 1.0
+            var zoom = if (naturalWidth > 0 && w < naturalWidth) w.toDouble() / (width * density) else 1.0
+            if (zoom < minZoom) zoom = if (minZoom > 1.0) 1.0 else minZoom
             val h = ceil(height * density * zoom).toInt()
             return intArrayOf(if (w < 0) 0 else w, if (h < 0) 0 else h)
         }

@@ -1,0 +1,236 @@
+package com.makeramen.merfolk.android
+
+import com.makeramen.merfolk.core.TestTextMeasurer
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+// Pan and zoom maths, and hit testing and accessibility bounds under a transform, on the JVM.
+class DiagramViewportTest {
+    private val readable = MermaidZoom()
+    private val width = MermaidZoom(fit = MermaidFit.Width)
+
+    /** A 1000 x 200 dp diagram at density 2 in a 400 x [h] px box, anchored at its left middle. */
+    private fun wide(options: MermaidZoom = readable, h: Int = 400): DiagramViewport = DiagramViewport().apply {
+        update(1000.0, 200.0, 2f, 400, h, 14.0, options, 20.0, 100.0)
+    }
+
+    @Test
+    fun readableNeverShrinksBodyTextBelowTheMinimum() {
+        val v = wide()
+        assertEquals(0.2, v.fitZoom, 1e-12)
+        assertEquals(11.0 / 14.0, v.readableZoom, 1e-12)
+        assertEquals(v.readableZoom, v.baseZoom, 0.0)
+        assertEquals(v.baseZoom, v.zoom, 0.0)
+        assertEquals(14.0 * v.zoom, 11.0, 1e-9) // effective body text, sp
+        assertTrue(v.overflowsHorizontally)
+        // Anchored on the left: the diagram's left edge is at the box's left edge.
+        assertEquals(0.0, v.panX, 0.0)
+        assertTrue(v.canPanHorizontally(1))
+        assertFalse(v.canPanHorizontally(-1))
+        assertEquals(1000.0 * 2.0 * v.zoom - 400.0, v.maxScrollX, 1e-9)
+    }
+
+    @Test
+    fun fitWidthShowsTheWholeDiagram() {
+        val v = wide(width)
+        assertEquals(0.2, v.zoom, 1e-12)
+        assertFalse(v.overflowsHorizontally)
+        assertFalse(v.canPanHorizontally(1))
+        assertEquals(0.0, v.panX, 1e-9)
+        // Centred vertically in the taller box.
+        assertEquals((400.0 - 200.0 * 2.0 * 0.2) / 2.0, v.panY, 1e-9)
+    }
+
+    @Test
+    fun aDiagramThatFitsIsCentredAtNaturalSizeAndDoesNotPan() {
+        val v = DiagramViewport()
+        v.update(100.0, 50.0, 2f, 400, 100, 14.0, readable, 50.0, 25.0)
+        assertEquals(1.0, v.zoom, 0.0)
+        assertEquals(100.0, v.panX, 0.0)
+        assertFalse(v.overflowsHorizontally)
+        assertFalse(v.overflowsVertically)
+        assertArrayEquals(doubleArrayOf(0.0, 0.0), v.panBy(-50.0, 10.0), 0.0)
+    }
+
+    @Test
+    fun theInitialPanCentresOnTheAnchorWithinTheEdges() {
+        val v = DiagramViewport()
+        // A right-to-left chart starts on the right: anchor at x = 980.
+        v.update(1000.0, 200.0, 2f, 400, 400, 14.0, readable, 980.0, 100.0)
+        assertEquals(400.0 - 1000.0 * 2.0 * v.zoom, v.panX, 1e-9)
+        assertFalse(v.canPanHorizontally(1))
+        assertTrue(v.canPanHorizontally(-1))
+        // A top-down chart whose first node is in the middle opens on the middle.
+        v.update(1000.0, 200.0, 2f, 400, 400, 14.0, readable, 500.0, 10.0)
+        assertEquals(200.0 - 500.0 * v.scale, v.panX, 1e-9)
+    }
+
+    @Test
+    fun theHeightFollowsTheReadableZoomSoAListRowGrowsInstead() {
+        val floor = readable.initialFloor(14.0)
+        val size = DiagramFit.desiredSize(1000.0, 200.0, 2f, 400, floor)
+        assertEquals(400, size[0])
+        assertEquals(kotlin.math.ceil(200.0 * 2.0 * floor).toInt(), size[1])
+        // Fit width keeps today's height; a diagram that fits is unchanged.
+        assertArrayEquals(intArrayOf(400, 80), DiagramFit.desiredSize(1000.0, 200.0, 2f, 400, width.initialFloor(14.0)))
+        assertArrayEquals(intArrayOf(200, 100), DiagramFit.desiredSize(100.0, 50.0, 2f, 400, floor))
+        // In that box the viewport's base zoom is the readable one and nothing overflows vertically.
+        val v = DiagramViewport()
+        v.update(1000.0, 200.0, 2f, size[0], size[1], 14.0, readable, 0.0, 0.0)
+        assertEquals(floor, v.zoom, 1e-12)
+        assertFalse(v.overflowsVertically)
+    }
+
+    @Test
+    fun zoomKeepsThePointUnderTheFingersStill() {
+        val v = wide()
+        val focusX = 300.0
+        val focusY = 150.0
+        val pointX = (focusX - v.panX) / v.scale
+        val pointY = (focusY - v.panY) / v.scale
+        assertTrue(v.zoomBy(1.5, focusX, focusY))
+        assertTrue(v.isUserTransformed)
+        assertEquals(focusX, v.panX + pointX * v.scale, 1e-9)
+        assertEquals(focusY, v.panY + pointY * v.scale, 1e-9)
+        assertTrue(v.overflowsVertically)
+    }
+
+    @Test
+    fun zoomIsClampedBetweenTheFitAndTheMaximum() {
+        val v = wide()
+        v.zoomTo(100.0, 0.0, 0.0)
+        assertEquals(3.0, v.zoom, 0.0)
+        v.zoomTo(0.001, 0.0, 0.0)
+        assertEquals(v.fitZoom, v.zoom, 0.0)
+        // Zoomed all the way out, the whole diagram shows: centred, no pan.
+        assertFalse(v.overflowsHorizontally)
+        assertEquals(0.0, v.panX, 1e-9)
+    }
+
+    @Test
+    fun panStopsAtTheEdgesAndReportsWhatItUsed() {
+        val v = wide()
+        val used = v.panBy(-100.0, 30.0)
+        assertArrayEquals(doubleArrayOf(-100.0, 0.0), used, 1e-9)
+        assertEquals(100.0, v.scrollX, 1e-9)
+        val back = v.panBy(250.0, 0.0)
+        assertEquals(100.0, back[0], 1e-9) // only 100 px back to the left edge
+        assertEquals(0.0, v.panX, 0.0)
+        v.panBy(-1e6, 0.0)
+        assertEquals(v.maxScrollX, v.scrollX, 1e-9)
+        assertFalse(v.canPanHorizontally(1))
+    }
+
+    @Test
+    fun doubleTapCyclesFitReadableAndZoomed() {
+        val v = wide()
+        val levels = v.doubleTapLevels()
+        assertArrayEquals(doubleArrayOf(0.2, 11.0 / 14.0, 22.0 / 14.0), levels, 1e-12)
+        assertEquals(22.0 / 14.0, v.doubleTapZoom(), 1e-12) // readable -> zoomed
+        v.zoomTo(v.doubleTapZoom(), 0.0, 0.0)
+        assertEquals(0.2, v.doubleTapZoom(), 1e-12) // zoomed -> fit
+        v.zoomTo(v.doubleTapZoom(), 0.0, 0.0)
+        assertEquals(11.0 / 14.0, v.doubleTapZoom(), 1e-12) // fit -> readable
+        // A small diagram has two levels: natural size and twice that.
+        val small = DiagramViewport()
+        small.update(100.0, 50.0, 2f, 400, 100, 14.0, readable, 0.0, 0.0)
+        assertArrayEquals(doubleArrayOf(1.0, 2.0), small.doubleTapLevels(), 0.0)
+    }
+
+    @Test
+    fun withGesturesOffTheFitIsFixed() {
+        val v = wide(MermaidZoom.Fixed)
+        assertEquals(v.fitZoom, v.minZoom, 0.0)
+        assertEquals(v.fitZoom, v.maxZoom, 0.0)
+        v.zoomBy(2.0, 0.0, 0.0)
+        assertEquals(v.fitZoom, v.zoom, 0.0)
+    }
+
+    @Test
+    fun aNewBoxReplacesTheInitialFitUntilTheUserMovesIt() {
+        val v = wide()
+        v.update(1000.0, 200.0, 2f, 4000, 400, 14.0, readable, 20.0, 100.0)
+        assertEquals(1.0, v.zoom, 0.0)
+        v.update(1000.0, 200.0, 2f, 400, 400, 14.0, readable, 20.0, 100.0)
+        v.zoomTo(2.0, 200.0, 200.0)
+        val panned = v.panX
+        // A streamed diagram that grows keeps the user's zoom and pan.
+        v.update(1100.0, 200.0, 2f, 400, 400, 14.0, readable, 20.0, 100.0)
+        assertEquals(2.0, v.zoom, 0.0)
+        assertEquals(panned, v.panX, 0.0)
+        v.reset()
+        assertFalse(v.isUserTransformed)
+        assertEquals(v.baseZoom, v.zoom, 0.0)
+    }
+
+    @Test
+    fun dragsPickAnOwnerOnceTheyPassTheSlop() {
+        val v = wide()
+        assertEquals(DiagramViewport.Drag.Undecided, v.dragOwner(5.0, 5.0, 8.0))
+        assertEquals(DiagramViewport.Drag.Horizontal, v.dragOwner(-20.0, 5.0, 8.0))
+        // At the readable fit nothing overflows vertically: the list scrolls.
+        assertEquals(DiagramViewport.Drag.Parent, v.dragOwner(2.0, -20.0, 8.0))
+        // Zoomed in, the view pans vertically until the edge in that direction.
+        v.zoomTo(2.0, 0.0, 0.0)
+        assertEquals(DiagramViewport.Drag.Vertical, v.dragOwner(2.0, -20.0, 8.0))
+        assertEquals(DiagramViewport.Drag.Parent, v.dragOwner(2.0, 20.0, 8.0)) // already at the top
+        // Fit width: nothing overflows, every drag goes to the parent.
+        val f = wide(width)
+        assertEquals(DiagramViewport.Drag.Parent, f.dragOwner(-20.0, 5.0, 8.0))
+    }
+
+    @Test
+    fun revealPansTheLeastDistance() {
+        val v = wide()
+        assertFalse(v.reveal(10.0, 10.0, 20.0, 20.0))
+        // A box off the right edge comes in against the right edge.
+        assertTrue(v.reveal(800.0, 10.0, 40.0, 20.0))
+        assertEquals(400.0, v.panX + 840.0 * v.scale, 1e-9)
+    }
+
+    private fun diagram(source: String): MermaidDiagram =
+        (RenderPipeline.renderComplete(source, TestTextMeasurer(), MermaidStyle()) as RenderResult.Ready).diagram
+
+    @Test
+    fun hitTestingFollowsZoomAndPan() {
+        val d = diagram("flowchart LR\n  A[Start] --> B[Middle] --> C[End] --> D[Far away]\n")
+        val v = DiagramViewport()
+        v.update(d.width, d.height, 3f, 300, 600, 14.0, readable, 0.0, 0.0)
+        v.zoomTo(2.5, 150.0, 100.0)
+        v.panBy(-200.0, -40.0)
+        val fit = v.fit()
+        for (e in d.elements.filter { it.kind == MermaidElementKind.Node }) {
+            val x = fit.toViewX(e.left + e.width / 2)
+            val y = fit.toViewY(e.top + e.height / 2)
+            assertEquals(e.id, fit.hitTest(d, x, y, 0f)?.id)
+        }
+        // Tolerance is in screen dp: 12 dp outside node A's right... at 2.5x is 4.8 points.
+        val a = d.elements.first { it.id == "node:A" }
+        val justOutside = fit.toViewY(a.top) - 3f * 10f // 10 dp above A on screen (3 px per dp)
+        val cx = fit.toViewX(a.left + a.width / 2)
+        assertEquals("node:A", fit.hitTest(d, cx, justOutside, 12f)?.id)
+        assertNull(fit.hitTest(d, cx, justOutside, 8f))
+    }
+
+    @Test
+    fun accessibilityBoundsFollowTheTransform() {
+        val d = diagram("flowchart LR\n  A[Start] --> B[Middle]\n")
+        val v = DiagramViewport()
+        v.update(d.width, d.height, 2f, 1000, 1000, 14.0, readable, 0.0, 0.0)
+        val a = d.elements.first { it.id == "node:A" }
+        val before = v.fit().viewBounds(a, 12f)
+        v.zoomTo(2.0, 0.0, 0.0)
+        v.panBy(-30.0, -10.0)
+        val after = v.fit().viewBounds(a, 12f)
+        assertEquals((before[2] - before[0]) * 2f, after[2] - after[0], 1e-3f)
+        assertEquals(v.panX.toFloat() + (a.left * v.scale).toFloat(), after[0], 1e-3f)
+        // A straight edge still gets 12 dp on screen across it, at any zoom.
+        val edge = d.elements.first { it.kind == MermaidElementKind.Edge }
+        val b = v.fit().viewBounds(edge, 12f)
+        assertTrue(b[3] - b[1] >= 12f * 2f - 1e-3f)
+    }
+}

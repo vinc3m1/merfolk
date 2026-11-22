@@ -9,7 +9,7 @@
 //   Each label is placed as Mermaid places it: its top at the lines above it, less half its own height,
 //   20 below the box's top less half the box (so the kind sits 20 − h/2 below the top); the kind and
 //   the name centred, the fields 10 from the left. The box is the labels' extent plus 20 each way, with
-//   a divider under the name when there are fields. Colours: each node takes the redux-color palette
+//   a divider under the name when an ID, text, risk or type is set. Colours: each node takes the redux-color palette
 //   slot of its place (requirements, then elements: Mermaid's `data-color-id`), `bkgColorArray`
 //   fill and `borderColorArray` outline, the shared neo shadow, text in `nodeTextColor`; its own
 //   styles (`style`, `classDef`, `:::`, as the database copied them) over those.
@@ -98,10 +98,14 @@ enum RequirementScene {
         return Drawn(flow: FlowchartModel(direction: direction ?? model.direction, nodes: nodes, edges: edges, clusters: []), edgeOf: edgeOf)
     }
 
-    /// One node's lines: the kind, the name, then each field set, as Markdown; and its style.
+    /// One node's lines: the kind, the name, then each field set, as Markdown; its style; and whether it
+    /// has the divider under the name. requirementBox draws it when its running height passed the name and
+    /// gap, which only the ID, text and risk (a requirement's) or the type (an element's) add to: a
+    /// verification method or a doc ref alone has none.
     private struct NodeText {
         let lines: [MarkdownText]
         let style: ResolvedStyle
+        let divided: Bool
     }
 
     private static func boxes(_ model: RequirementModel) -> [NodeText] {
@@ -114,7 +118,8 @@ enum RequirementScene {
             if !r.text.isEmpty { lines.append(display("Text: " + r.text)) }
             if !r.risk.isEmpty { lines.append(display("Risk: " + r.risk)) }
             if !r.verifyMethod.isEmpty { lines.append(display("Verification: " + r.verifyMethod)) }
-            out.append(NodeText(lines: lines, style: ElementStyles.resolve(r.styles)))
+            let divided = !r.requirementId.isEmpty || !r.text.isEmpty || !r.risk.isEmpty
+            out.append(NodeText(lines: lines, style: ElementStyles.resolve(r.styles), divided: divided))
         }
         for e in model.elements {
             var lines: [MarkdownText] = []
@@ -122,7 +127,7 @@ enum RequirementScene {
             lines.append(display(e.name))
             if !e.type.isEmpty { lines.append(display("Type: " + e.type)) }
             if !e.docRef.isEmpty { lines.append(display("Doc Ref: " + e.docRef)) }
-            out.append(NodeText(lines: lines, style: ElementStyles.resolve(e.styles)))
+            out.append(NodeText(lines: lines, style: ElementStyles.resolve(e.styles), divided: !e.type.isEmpty))
         }
         return out
     }
@@ -139,7 +144,7 @@ enum RequirementScene {
         let divider: Double
     }
 
-    private static func place(_ measured: [TextMeasurement], _ at: Int, _ count: Int) -> Placed {
+    private static func place(_ measured: [TextMeasurement], _ at: Int, _ count: Int, divided: Bool) -> Placed {
         // requirementBox's labels: each moved down by the heights above it (and the gap under the
         // name). Mermaid centres each on its own offset, so a label taller than the kind's (one with a
         // line break, or wrapped to fit) would overlap the one above; merfolk stacks them from the
@@ -163,7 +168,7 @@ enum RequirementScene {
             tops[k] = -height / 2.0 + padding - first / 2.0 + offsets[k]
             lefts[k] = k < 2 ? -m.width / 2.0 : -width / 2.0 + padding / 2.0
         }
-        let divider = count > 2 ? -height / 2.0 + measured[at].height + measured[at + 1].height + gap : Double.nan
+        let divider = count > 2 && divided ? -height / 2.0 + measured[at].height + measured[at + 1].height + gap : Double.nan
         return Placed(width: width, height: height, lefts: lefts, tops: tops, divider: divider)
     }
 
@@ -267,7 +272,7 @@ enum RequirementScene {
             var placed: [Placed] = []
             var shapes: [LayoutNodeInput] = []
             for i in boxes.indices {
-                let p = place(measured, lineAt[i], boxes[i].lines.count)
+                let p = place(measured, lineAt[i], boxes[i].lines.count, divided: boxes[i].divided)
                 placed.append(p)
                 shapes.append(LayoutNodeInput(p.width, p.height, .box, 0.0))
             }

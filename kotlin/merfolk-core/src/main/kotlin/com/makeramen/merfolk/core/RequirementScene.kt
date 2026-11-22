@@ -15,7 +15,7 @@ import kotlin.math.abs
 //   Each label is placed as Mermaid places it: its top at the lines above it, less half its own height,
 //   20 below the box's top less half the box (so the kind sits 20 − h/2 below the top); the kind and
 //   the name centred, the fields 10 from the left. The box is the labels' extent plus 20 each way, with
-//   a divider under the name when there are fields. Colours: each node takes the redux-color palette
+//   a divider under the name when an ID, text, risk or type is set. Colours: each node takes the redux-color palette
 //   slot of its place (requirements, then elements: Mermaid's `data-color-id`), `bkgColorArray`
 //   fill and `borderColorArray` outline, the shared neo shadow, text in `nodeTextColor`; its own
 //   styles (`style`, `classDef`, `:::`, as the database copied them) over those.
@@ -93,8 +93,13 @@ internal object RequirementScene {
         return Drawn(FlowchartModel(direction, nodes, edges, emptyList()), edgeOf)
     }
 
-    /** One node's lines: the kind, the name, then each field set, as Markdown; and its style. */
-    private class NodeText(val lines: List<MarkdownText>, val style: ResolvedStyle)
+    /**
+     * One node's lines: the kind, the name, then each field set, as Markdown; its style; and whether it
+     * has the divider under the name. requirementBox draws it when its running height passed the name and
+     * gap, which only the ID, text and risk (a requirement's) or the type (an element's) add to: a
+     * verification method or a doc ref alone has none.
+     */
+    private class NodeText(val lines: List<MarkdownText>, val style: ResolvedStyle, val divided: Boolean)
 
     private fun boxes(model: RequirementModel): List<NodeText> {
         val out = ArrayList<NodeText>(model.requirements.size + model.elements.size)
@@ -106,7 +111,8 @@ internal object RequirementScene {
             if (r.text.isNotEmpty()) lines.add(display("Text: " + r.text))
             if (r.risk.isNotEmpty()) lines.add(display("Risk: " + r.risk))
             if (r.verifyMethod.isNotEmpty()) lines.add(display("Verification: " + r.verifyMethod))
-            out.add(NodeText(lines, ElementStyles.resolve(r.styles)))
+            val divided = r.requirementId.isNotEmpty() || r.text.isNotEmpty() || r.risk.isNotEmpty()
+            out.add(NodeText(lines, ElementStyles.resolve(r.styles), divided))
         }
         for (e in model.elements) {
             val lines = ArrayList<MarkdownText>(4)
@@ -114,7 +120,7 @@ internal object RequirementScene {
             lines.add(display(e.name))
             if (e.type.isNotEmpty()) lines.add(display("Type: " + e.type))
             if (e.docRef.isNotEmpty()) lines.add(display("Doc Ref: " + e.docRef))
-            out.add(NodeText(lines, ElementStyles.resolve(e.styles)))
+            out.add(NodeText(lines, ElementStyles.resolve(e.styles), e.type.isNotEmpty()))
         }
         return out
     }
@@ -125,7 +131,7 @@ internal object RequirementScene {
     /** The measured box of a node: its size, and each label's top-left corner from the box's centre. */
     private class Placed(val width: Double, val height: Double, val lefts: DoubleArray, val tops: DoubleArray, val divider: Double)
 
-    private fun place(measured: List<TextMeasurement>, at: Int, count: Int): Placed {
+    private fun place(measured: List<TextMeasurement>, at: Int, count: Int, divided: Boolean): Placed {
         // requirementBox's labels: each moved down by the heights above it (and the gap under the
         // name). Mermaid centres each on its own offset, so a label taller than the kind's (one with a
         // line break, or wrapped to fit) would overlap the one above; merfolk stacks them from the
@@ -149,7 +155,7 @@ internal object RequirementScene {
             tops[k] = -height / 2.0 + PADDING - first / 2.0 + offsets[k]
             lefts[k] = if (k < 2) -m.width / 2.0 else -width / 2.0 + PADDING / 2.0
         }
-        val divider = if (count > 2) -height / 2.0 + measured[at].height + measured[at + 1].height + GAP else Double.NaN
+        val divider = if (count > 2 && divided) -height / 2.0 + measured[at].height + measured[at + 1].height + GAP else Double.NaN
         return Placed(width, height, lefts, tops, divider)
     }
 
@@ -250,7 +256,7 @@ internal object RequirementScene {
             val placed = ArrayList<Placed>(boxes.size)
             val shapes = ArrayList<LayoutNodeInput>(boxes.size)
             for (i in boxes.indices) {
-                val p = place(measured, lineAt[i], boxes[i].lines.size)
+                val p = place(measured, lineAt[i], boxes[i].lines.size, boxes[i].divided)
                 placed.add(p)
                 shapes.add(LayoutNodeInput(p.width, p.height, Boundary.BOX, 0.0))
             }

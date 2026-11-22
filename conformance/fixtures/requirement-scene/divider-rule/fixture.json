@@ -1,0 +1,12 @@
+{
+  "description": "requirementBox's divider rule: a requirement with only a verification method and an element with only a doc ref have no divider (Mermaid's running height never adds those two), though the gap under the name stays; one with a risk and one with a type have it.",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "scene"
+  ]
+}

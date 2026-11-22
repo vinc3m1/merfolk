@@ -1,0 +1,103 @@
+{
+  "config": {
+    "height": 400,
+    "labelStyle": "legacy",
+    "linkColor": "tomato",
+    "nodeAlignment": "justify",
+    "nodeColors": {
+      "A": "steelblue",
+      "C": "cyan"
+    },
+    "nodePadding": 12,
+    "nodeWidth": 10,
+    "prefix": "",
+    "showValues": true,
+    "suffix": "",
+    "useMaxWidth": true,
+    "width": 600
+  },
+  "diagramType": "sankey",
+  "drawn": {
+    "labels": [
+      {
+        "anchor": "start",
+        "dy": "0em",
+        "text": "A\n1",
+        "x": "16",
+        "y": "100"
+      },
+      {
+        "anchor": "start",
+        "dy": "0em",
+        "text": "B\n2",
+        "x": "311",
+        "y": "200"
+      },
+      {
+        "anchor": "end",
+        "dy": "0em",
+        "text": "C\n2",
+        "x": "584",
+        "y": "200"
+      }
+    ],
+    "links": [
+      {
+        "d": "M10,100C152.5,100,152.5,100,295,100",
+        "stroke": "tomato",
+        "strokeWidth": "200"
+      },
+      {
+        "d": "M305,200C447.5,200,447.5,200,590,200",
+        "stroke": "tomato",
+        "strokeWidth": "400"
+      }
+    ],
+    "nodes": [
+      {
+        "fill": "steelblue",
+        "height": "200",
+        "width": "10",
+        "x": "0",
+        "y": "0"
+      },
+      {
+        "fill": "#4e79a7",
+        "height": "400",
+        "width": "10",
+        "x": "295",
+        "y": "0"
+      },
+      {
+        "fill": "cyan",
+        "height": "400",
+        "width": "10",
+        "x": "590",
+        "y": "0"
+      }
+    ]
+  },
+  "links": [
+    {
+      "source": "A",
+      "target": "B",
+      "value": "1"
+    },
+    {
+      "source": "B",
+      "target": "C",
+      "value": "2"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "A"
+    },
+    {
+      "id": "B"
+    },
+    {
+      "id": "C"
+    }
+  ]
+}

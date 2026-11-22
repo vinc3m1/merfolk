@@ -56,6 +56,14 @@ internal object SankeyScene {
     )
     private const val SLOTS = 10
 
+    /** [NodeColor.slot] for a `nodeColors` colour, and for `nodeColors` text that is not a colour. */
+    private const val LITERAL = -1
+    private const val UNPAINTED = -2
+
+    /** What SVG paints where a colour is not one: a gradient stop black, a stroke nothing. */
+    private val BLACK = Rgba(0, 0, 0, 0xff)
+    private val NO_PAINT = Rgba(0, 0, 0, 0)
+
     /** A link that would close a loop, which d3-sankey cannot lay out: left out, with this warning. */
     val CIRCULAR_LINK: DiagnosticCode get() = DiagnosticCode.family("MF2741")
 
@@ -409,20 +417,25 @@ internal object SankeyScene {
     private fun withOrder(e: SceneElement, order: Int): SceneElement =
         SceneElement(e.id, e.kind, e.bounds, e.hitShape, e.labelBounds, e.accessibilityLabel, order, e.parent, e.sourceRange)
 
-    /** A node's colour and its Tableau 10 slot (-1 for a literal). */
+    /** A node's colour and its Tableau 10 slot ([LITERAL] for a literal, [UNPAINTED] for text SVG cannot paint). */
     private class NodeColor(val color: ColorRef, val slot: Int)
 
     /**
      * Each node's colour: its `nodeColors` colour (as a literal), else the next Tableau 10 slot (only
-     * nodes without one take a slot), with the slot (-1 for a literal).
+     * nodes without one take a slot), with the slot. A `nodeColors` text that is not a colour takes no
+     * slot either (Mermaid's lookup finds it) and SVG ignores it as a fill: the rectangle inherits the
+     * diagram's fill, the text colour.
      */
     private fun nodeColors(model: SankeyModel): Array<NodeColor> {
         var slot = 0
         val out = ArrayList<NodeColor>(model.nodes.size)
         for (node in model.nodes) {
-            val custom = model.settings.colorOf(node.id)?.let { ThemeColor.parse(it) }
+            val written = model.settings.colorOf(node.id)
+            val custom = if (written == null) null else ThemeColor.parseOverride(written)
             if (custom != null) {
-                out.add(NodeColor(ColorRef.Literal(custom.toRgba()), -1))
+                out.add(NodeColor(ColorRef.Literal(custom.toRgba()), LITERAL))
+            } else if (written != null) {
+                out.add(NodeColor(ColorRef.Token(TEXT), UNPAINTED))
             } else {
                 out.add(NodeColor(ColorRef.Token(nodeColor(slot % SLOTS)), slot % SLOTS))
                 slot++
@@ -431,22 +444,31 @@ internal object SankeyScene {
         return out.toTypedArray()
     }
 
-    /** A node colour at the links' half opacity. */
-    private fun linkPaint(c: NodeColor): ColorRef = when (val color = c.color) {
-        is ColorRef.Literal -> ColorRef.Literal(faded(color.color))
-        else -> ColorRef.Token(linkColor(if (c.slot < 0) 0 else c.slot))
+    /**
+     * A node colour at the links' half opacity, as a gradient's stop ([stop]) or a stroke takes it.
+     * For a node SVG cannot paint: a stop's colour falls back to black (`stop-color` is not
+     * inherited), a stroke to none (nothing above the links sets one).
+     */
+    private fun linkPaint(c: NodeColor, stop: Boolean): ColorRef {
+        if (c.slot == UNPAINTED) return ColorRef.Literal(if (stop) faded(BLACK) else NO_PAINT)
+        val color = c.color
+        return if (color is ColorRef.Literal) ColorRef.Literal(faded(color.color)) else ColorRef.Token(linkColor(c.slot))
     }
 
     private fun linkStroke(model: SankeyModel, link: SankeyLink, colors: Array<NodeColor>, sx: Double, tx: Double, width: Double): Stroke {
-        val from = linkPaint(colors[link.source])
-        val to = linkPaint(colors[link.target])
+        val source = colors[link.source]
+        val target = colors[link.target]
         return when (val mode = model.settings.linkColor) {
-            "gradient" -> Stroke(from, width, emptyList(), StrokeGradient(sx, 0.0, tx, 0.0, from, to))
-            "source" -> Stroke(from, width, emptyList())
-            "target" -> Stroke(to, width, emptyList())
+            "gradient" -> {
+                val from = linkPaint(source, true)
+                Stroke(from, width, emptyList(), StrokeGradient(sx, 0.0, tx, 0.0, from, linkPaint(target, true)))
+            }
+            "source" -> Stroke(linkPaint(source, false), width, emptyList())
+            "target" -> Stroke(linkPaint(target, false), width, emptyList())
             else -> {
-                val c = ThemeColor.parse(mode)
-                Stroke(if (c == null) from else ColorRef.Literal(faded(c.toRgba())), width, emptyList())
+                // Any other text is the stroke itself: a colour, or text SVG ignores (no stroke).
+                val c = ThemeColor.parseOverride(mode)
+                Stroke(ColorRef.Literal(if (c == null) NO_PAINT else faded(c.toRgba())), width, emptyList())
             }
         }
     }

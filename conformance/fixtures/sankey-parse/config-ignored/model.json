@@ -43,6 +43,7 @@
       }
     ],
     "settings": {
+      "linkColor": "notacolour",
       "nodeColors": [
         {
           "color": "#00f",

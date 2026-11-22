@@ -1,5 +1,5 @@
 {
-  "description": "Settings merfolk does not draw with keep their defaults, each with an MF2008: useMaxWidth, a key Mermaid does not have, values of the wrong kind or out of range.",
+  "description": "Settings merfolk does not draw with keep their defaults, each with an MF2008: useMaxWidth, a key Mermaid does not have, values of the wrong kind or out of range; a linkColor text that is not a colour is kept, as Mermaid keeps it, with an MF2008 too.",
   "licence": "MIT OR Apache-2.0",
   "mermaid": "accept",
   "provenance": "hand-written for merfolk",

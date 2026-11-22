@@ -1,0 +1,8 @@
+{
+  "description": "nodeColors text SVG cannot paint: the node in the text colour and taking no slot, its gradient links' ends black; a CSS name khroma lacks (steelblue) painted.",
+  "licence": "MIT OR Apache-2.0",
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "scene"
+  ]
+}

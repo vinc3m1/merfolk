@@ -122,6 +122,34 @@ class SankeySceneTest {
     }
 
     @Test
+    fun colourTextIsDrawnAsABrowserDrawsIt() {
+        fun ops(source: String): Pair<List<DrawOp.Rect>, List<Stroke>> {
+            val rects = ArrayList<DrawOp.Rect>()
+            val strokes = ArrayList<Stroke>()
+            for (op in scene(source, 1000.0).ops) {
+                if (op !is DrawOp.Group) continue
+                val inner = op.ops[0]
+                if (op.elementId.startsWith("node:") && inner is DrawOp.Rect) rects.add(inner)
+                if (op.elementId.startsWith("link:")) strokes.add(assertNotNull((inner as DrawOp.Path).stroke))
+            }
+            return rects to strokes
+        }
+        // CSS names khroma's table lacks are colours a browser paints.
+        val (named, tomato) = ops("---\nconfig:\n  sankey:\n    linkColor: tomato\n    nodeColors:\n      A: steelblue\n---\nsankey\nA,B,10\n")
+        assertEquals(ColorRef.Literal(Rgba(70, 130, 180, 0xff)), named[0].fill)
+        assertEquals(ColorRef.Literal(Rgba(255, 99, 71, 128)), tomato.single().color)
+        // Text that is not a colour: the node in the text colour and taking no slot, a gradient stop black.
+        val (rects, strokes) = ops("---\nconfig:\n  sankey:\n    nodeColors:\n      A: nope\n---\nsankey\nA,B,10\n")
+        assertEquals(listOf<ColorRef?>(ColorRef.Token("textColor"), ColorRef.Token("sankeyNode0")), rects.map { it.fill })
+        val g = assertNotNull(strokes.single().gradient)
+        assertEquals(ColorRef.Literal(Rgba(0, 0, 0, 128)), g.from)
+        assertEquals(ColorRef.Token("sankeyLink[0]"), g.to)
+        // A stroke SVG cannot paint is none.
+        val (_, none) = ops("---\nconfig:\n  sankey:\n    linkColor: nope\n---\nsankey\nA,B,10\n")
+        assertEquals(ColorRef.Literal(Rgba(0, 0, 0, 0)), none.single().color)
+    }
+
+    @Test
     fun valuesThatAreNotNumbersStillDraw() {
         // Every value 0, NaN or infinite: d3's arithmetic gives no numbers; merfolk lays them out as 0.
         for (source in listOf("sankey\nA,B,0\n", "sankey\nA,B,abc\nB,C,1e400\n")) {

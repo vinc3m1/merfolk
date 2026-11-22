@@ -80,7 +80,7 @@
     },
     {
       "code": "MF2008",
-      "message": "The value of 'sankey.linkColor' is ignored: it is not gradient, source, target or a colour",
+      "message": "The value of 'sankey.linkColor' is ignored: it is not gradient, source, target or a colour, so the links have no stroke, as in Mermaid",
       "range": {
         "end": 150,
         "endColumn": 14,
@@ -212,7 +212,7 @@
     },
     {
       "code": "MF2008",
-      "message": "The value of 'sankey.linkColor' is ignored: it is not gradient, source, target or a colour",
+      "message": "The value of 'sankey.linkColor' is ignored: it is not gradient, source, target or a colour, so the links have no stroke, as in Mermaid",
       "range": {
         "end": 150,
         "endColumn": 14,

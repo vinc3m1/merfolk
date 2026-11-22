@@ -462,10 +462,15 @@ internal class SankeyConfigSection : ConfigSection() {
                     }
                 }
                 "linkColor" -> {
-                    if (v.kind == ConfigValue.STRING && (v.text == "gradient" || v.text == "source" || v.text == "target" || ThemeColor.parse(v.text) != null)) {
-                        linkColor = v.text
-                    } else {
+                    // Mermaid hands any other text to SVG as the links' stroke: one SVG cannot paint
+                    // leaves them unstroked, and merfolk keeps it to draw them so.
+                    if (v.kind != ConfigValue.STRING) {
                         reader.ignoredValue("sankey.$key", "it is not gradient, source, target or a colour", ks, ke)
+                    } else {
+                        if (v.text != "gradient" && v.text != "source" && v.text != "target" && ThemeColor.parseOverride(v.text) == null) {
+                            reader.ignoredValue("sankey.$key", "it is not gradient, source, target or a colour, so the links have no stroke, as in Mermaid", ks, ke)
+                        }
+                        linkColor = v.text
                     }
                 }
                 "nodeColors" -> {
@@ -475,9 +480,14 @@ internal class SankeyConfigSection : ConfigSection() {
                         for (j in v.keys.indices) {
                             val c = v.values[j]
                             if (c.kind == ConfigValue.NULL) continue
-                            if (c.kind != ConfigValue.STRING || ThemeColor.parse(c.text) == null) {
+                            if (c.kind != ConfigValue.STRING) {
                                 reader.ignoredValue("sankey.nodeColors." + v.keys[j], "it is not a colour", v.keyStarts[j], v.keyEnds[j])
                                 continue
+                            }
+                            // Text SVG cannot paint is kept, as Mermaid keeps it: the node takes no
+                            // palette slot and is drawn in the colour SVG falls back to.
+                            if (ThemeColor.parseOverride(c.text) == null) {
+                                reader.ignoredValue("sankey.nodeColors." + v.keys[j], "it is not a colour, so the node is drawn in the text colour, as in Mermaid", v.keyStarts[j], v.keyEnds[j])
                             }
                             val at = colorIds.indexOf(v.keys[j])
                             if (at >= 0) {

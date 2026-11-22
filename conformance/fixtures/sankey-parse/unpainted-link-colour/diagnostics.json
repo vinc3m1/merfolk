@@ -1,0 +1,32 @@
+{
+  "lenient": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'sankey.linkColor' is ignored: it is not gradient, source, target or a colour, so the links have no stroke, as in Mermaid",
+      "range": {
+        "end": 35,
+        "endColumn": 14,
+        "endLine": 4,
+        "start": 26,
+        "startColumn": 5,
+        "startLine": 4
+      },
+      "severity": "info"
+    }
+  ],
+  "strict": [
+    {
+      "code": "MF2008",
+      "message": "The value of 'sankey.linkColor' is ignored: it is not gradient, source, target or a colour, so the links have no stroke, as in Mermaid",
+      "range": {
+        "end": 35,
+        "endColumn": 14,
+        "endLine": 4,
+        "start": 26,
+        "startColumn": 5,
+        "startLine": 4
+      },
+      "severity": "info"
+    }
+  ]
+}

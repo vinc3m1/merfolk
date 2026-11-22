@@ -5,13 +5,15 @@ Fuzzers for the Kotlin and Swift cores. The core must never throw (Kotlin) or tr
 - **Date**: 2026-11-16T04:00-08:00
 - **Revised**: 2026-11-16T05:05-08:00 (stack size, seeds from Jazzer's corpus, three performance bugs fixed, one open finding)
 - **Revised**: 2026-11-16T06:10-08:00 (the layout-size finding fixed with `MF3006`; CI compiles both harnesses)
+- **Revised**: 2026-11-21T19:30-08:00 (subgraphs: the Kotlin generator makes `subgraph` blocks and the checks cover clusters, Swift pending; a 5-minute Kotlin `structured` run after it, 61,580 inputs, found nothing)
 
 Both fuzzers drive the whole pipeline on each input and check the same things (`PipelineCheck.kt` and `PipelineCheck.swift`, kept line by line):
 
-- parse in strict and lenient mode with the default limits, and in lenient mode with tight limits (400 units, 6 nodes, 4 edges);
+- parse in strict and lenient mode with the default limits, and in lenient mode with tight limits (400 units, 6 nodes, 4 edges; in Kotlin also subgraphs 2 deep and 3 in all);
 - for each model: measure with the test measurer, lay out, build the scene, hit test at a grid of points, at each node's centre (which must hit that node) and at NaN and infinite points;
 - no internal error (MF9001), a scene for every model unless it is too large to lay out (one MF3006 error, which is not a finding), every range inside the source, strict mode has a model exactly when it has no errors and then the lenient one, edge lengths 1 to 10, node and edge counts within the limits;
-- every scene number finite, no negative sizes, element ids unique, one element per node and edge, text lines inside their text;
+- clusters (Kotlin; Swift with its subgraph port): unique ids, no node with a cluster's id, edge ends that are nodes or clusters, `parent` and `children` agreeing both ways, parent chains no deeper than `maxSubgraphDepth` (so no cycle), no more clusters than `maxSubgraphs`, and with a scene exactly one `MF2007` note when there are clusters and none otherwise;
+- every scene number finite, no negative sizes, element ids unique, one element per node and per edge between nodes (edges to or from a cluster are not drawn yet), text lines inside their text;
 - the whole run done twice gives equal results (determinism), and one run takes under 2 s.
 
 There are two targets in each language:
@@ -19,7 +21,7 @@ There are two targets in each language:
 | Target | Input |
 |---|---|
 | `raw` | the bytes, read as UTF-8, are the source; mutated with the [flowchart dictionary](flowchart.dict) |
-| `structured` | the bytes steer `FlowchartGenerator`, which builds a source from flowchart tokens: ids, shapes (supported, unsupported and unclosed), link kinds, inline and pipe labels, separators, statements merfolk does not support, numbered repeats that reach the node, edge and length limits, long labels, a cut at the end as in streaming, and unicode (emoji, ZWJ sequences, flags, combining marks, RTL text and bidi controls, CJK, NUL, and in Kotlin lone surrogates) |
+| `structured` | the bytes steer `FlowchartGenerator`, which builds a source from flowchart tokens: ids, shapes (supported, unsupported and unclosed), link kinds, inline and pipe labels, separators, statements merfolk does not support, `subgraph` blocks (good and bad headers, nested up to 4 deep, ids that collide with node ids, `direction` lines, ends of every kind or none; Kotlin so far), numbered repeats that reach the node, edge, length and subgraph depth and count limits, long labels, a cut at the end as in streaming, and unicode (emoji, ZWJ sequences, flags, combining marks, RTL text and bidi controls, CJK, NUL, and in Kotlin lone surrogates) |
 
 Both are seeded from every `conformance/fixtures/**/source.mmd`.
 

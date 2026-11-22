@@ -6,6 +6,8 @@ import com.makeramen.merfolk.core.Diagnostic
 import com.makeramen.merfolk.core.DiagnosticCode
 import com.makeramen.merfolk.core.DrawOp
 import com.makeramen.merfolk.core.ElementKind
+import com.makeramen.merfolk.core.FlowCluster
+import com.makeramen.merfolk.core.FlowNode
 import com.makeramen.merfolk.core.FlowchartModel
 import com.makeramen.merfolk.core.HitShape
 import com.makeramen.merfolk.core.Limits
@@ -36,8 +38,8 @@ internal object PipelineCheck {
 
     private val defaultMerfolk = Merfolk()
 
-    /** Small limits, so the node, edge and length limits are reached by small inputs too. */
-    private val tightMerfolk = Merfolk(Limits(maxSourceLength = 400, maxNodes = 6, maxEdges = 4))
+    /** Small limits, so the node, edge, length and subgraph limits are reached by small inputs too. */
+    private val tightMerfolk = Merfolk(Limits(maxSourceLength = 400, maxNodes = 6, maxEdges = 4, maxSubgraphDepth = 2, maxSubgraphs = 3))
 
     private val points = doubleArrayOf(-1.0, 0.0, 0.5, 1.0, 7.25, 40.0, 100.0)
 
@@ -55,15 +57,15 @@ internal object PipelineCheck {
         val out = StringBuilder()
         val strict = defaultMerfolk.parse(source, ParseMode.STRICT)
         val lenient = defaultMerfolk.parse(source, ParseMode.LENIENT)
-        checkParse(source, strict, "strict", out)
-        checkParse(source, lenient, "lenient", out)
+        checkParse(source, strict, "strict", out, defaultMerfolk.limits)
+        checkParse(source, lenient, "lenient", out, defaultMerfolk.limits)
         val strictModel = strict.model
         if (strict.hasErrors != (strictModel == null)) fail("strict mode: hasErrors=${strict.hasErrors} but model ${if (strictModel == null) "null" else "present"}", source)
         if (strictModel != null && strictModel != lenient.model) fail("strict model differs from the lenient model without errors", source)
         (lenient.model as FlowchartModel?)?.let { scene(source, defaultMerfolk, it, out) }
 
         val tight = tightMerfolk.parse(source, ParseMode.LENIENT)
-        checkParse(source, tight, "tight", out)
+        checkParse(source, tight, "tight", out, tightMerfolk.limits)
         val tightModel = tight.model as FlowchartModel?
         if (tightModel != null) {
             if (tightModel.nodes.size > tightMerfolk.limits.maxNodes) fail("tight: ${tightModel.nodes.size} nodes over the limit", source)
@@ -73,7 +75,7 @@ internal object PipelineCheck {
         return out.toString()
     }
 
-    private fun checkParse(source: String, result: ParseResult, what: String, out: StringBuilder) {
+    private fun checkParse(source: String, result: ParseResult, what: String, out: StringBuilder, limits: Limits) {
         for (d in result.diagnostics) {
             if (d.code == DiagnosticCode.INTERNAL_ERROR) fail("$what: internal error: ${d.message}", source)
             checkRange(source, d.range, "$what: diagnostic ${d.code}")
@@ -91,10 +93,53 @@ internal object PipelineCheck {
                 if (e.length !in 1..10) fail("$what: edge ${e.elementId} has length ${e.length}", source)
                 checkRange(source, e.range, "$what: edge ${e.elementId}")
             }
+            checkClusters(source, model, what, limits)
         }
         out.append(what).append(": ").append(result.diagnostics.joinToString { describe(it) }).append('\n')
         out.append(result.statements.joinToString()).append('\n')
         out.append(model?.toString() ?: "no model").append('\n')
+    }
+
+    /**
+     * The cluster invariants the layout relies on: unique ids, no node with a cluster's id, edge ends
+     * that exist, parents that exist and agree with `children` both ways, parent chains no deeper than
+     * the limit (so no cycle), and no more clusters than the limit.
+     */
+    private fun checkClusters(source: String, model: FlowchartModel, what: String, limits: Limits) {
+        val clusters = HashMap<String, FlowCluster>()
+        for (c in model.clusters) {
+            if (clusters.put(c.id, c) != null) fail("$what: duplicate cluster ${c.id}", source)
+            if (c.elementId != "cluster:" + c.id) fail("$what: cluster ${c.id} has element id ${c.elementId}", source)
+            checkRange(source, c.range, "$what: cluster ${c.id}")
+        }
+        if (model.clusters.size > limits.maxSubgraphs) fail("$what: ${model.clusters.size} clusters over the limit", source)
+        val nodes = HashMap<String, FlowNode>()
+        for (n in model.nodes) {
+            nodes[n.id] = n
+            if (clusters.containsKey(n.id)) fail("$what: node and cluster share the id ${n.id}", source)
+            val p = n.parent
+            if (p != null && clusters[p]?.children?.contains(n.elementId) != true) fail("$what: node ${n.id} is not among its parent's children", source)
+        }
+        for (e in model.edges) {
+            if (!nodes.containsKey(e.from) && !clusters.containsKey(e.from)) fail("$what: edge ${e.elementId} starts nowhere", source)
+            if (!nodes.containsKey(e.to) && !clusters.containsKey(e.to)) fail("$what: edge ${e.elementId} ends nowhere", source)
+        }
+        for (c in model.clusters) {
+            var depth = 1
+            var p = c.parent
+            while (p != null) {
+                depth++
+                if (depth > limits.maxSubgraphDepth) fail("$what: cluster ${c.id} is nested deeper than ${limits.maxSubgraphDepth}", source)
+                val parent = clusters[p] ?: fail("$what: cluster ${c.id} has an unknown parent $p", source)
+                p = parent.parent
+            }
+            val p0 = c.parent
+            if (p0 != null && !clusters.getValue(p0).children.contains(c.elementId)) fail("$what: cluster ${c.id} is not among its parent's children", source)
+            for (child in c.children) {
+                val parent = if (child.startsWith("node:")) nodes[child.removePrefix("node:")]?.parent else clusters[child.removePrefix("cluster:")]?.parent
+                if (parent != c.id) fail("$what: child $child of ${c.id} has parent $parent", source)
+            }
+        }
     }
 
     private fun describe(d: Diagnostic): String = "${d.code} ${d.severity} ${d.message} ${d.range}"
@@ -110,6 +155,12 @@ internal object PipelineCheck {
             if (d.code == DiagnosticCode.INTERNAL_ERROR) fail("scene: internal error: ${d.message}", source)
         }
         val scene = result.scene
+        // Until the layout draws clusters, a model with them gets one MF2007 note with its scene.
+        if (scene != null) {
+            val expected = if (model.clusters.isEmpty()) emptyList() else listOf(DiagnosticCode.SUBGRAPHS_NOT_DRAWN)
+            if (result.diagnostics.map { it.code } != expected) fail("scene: diagnostics ${result.diagnostics} with a scene", source)
+            for (d in result.diagnostics) checkRange(source, d.range, "scene: diagnostic ${d.code}")
+        }
         if (scene == null) {
             // A diagram too large to lay out is an MF3006 error, not a finding.
             val d = result.diagnostics.singleOrNull()
@@ -126,8 +177,11 @@ internal object PipelineCheck {
         for (el in scene.elements) {
             if (!ids.add(el.id)) fail("scene: duplicate element id ${el.id}", source)
         }
-        if (scene.elements.size != model.nodes.size + model.edges.size) {
-            fail("scene: ${scene.elements.size} elements for ${model.nodes.size} nodes and ${model.edges.size} edges", source)
+        // Edges to or from a cluster are not drawn yet.
+        val clusterIds = model.clusters.map { it.id }.toSet()
+        val drawnEdges = model.edges.count { it.from !in clusterIds && it.to !in clusterIds }
+        if (scene.elements.size != model.nodes.size + drawnEdges) {
+            fail("scene: ${scene.elements.size} elements for ${model.nodes.size} nodes and $drawnEdges edges between nodes", source)
         }
         for (op in scene.ops) {
             val group = op as? DrawOp.Group ?: fail("scene: top-level op is not a group", source)

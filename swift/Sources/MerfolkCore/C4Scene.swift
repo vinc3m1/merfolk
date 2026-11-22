@@ -30,8 +30,9 @@
 // (Adaptations.wrapRows): the same grid with the width limit at the width class's floor less the
 // margins each nesting level adds, one boundary to a row, the margins 12 instead of 50, each element at
 // most as wide as its level leaves, boundary texts wrapped at their room and the elements below them
-// (the box at least as wide as its texts), relationship labels centred on their lines and wrapped. A
-// layout that is still too wide (very deep nesting) is drawn anyway, for the view to pan.
+// (the box at least as wide as its texts), relationship labels centred on their lines, wrapped, on a
+// patch of the page's colour and moved along the line to where they cover no element's or boundary's
+// text. A layout that is still too wide (very deep nesting) is drawn anyway, for the view to pan.
 
 enum C4Scene {
     // Mermaid 12.2.0's `c4` defaults and the fonts its styles give.
@@ -1044,10 +1045,12 @@ enum C4Scene {
         )
     }
 
-    /// What `draw` builds up: the ops in drawing order, the element tables, and the canvas so far.
+    /// What `draw` builds up: the ops in drawing order, the element tables, each drawn element's shape
+    /// box, and the canvas so far.
     private final class Sheet {
         var ops: [DrawOp] = []
         var shapeElements: [SceneElement] = []
+        var shapeBoxes: [Box] = []
         var boundaryElements: [SceneElement] = []
         var relElements: [SceneElement] = []
         var width: Double
@@ -1119,7 +1122,8 @@ enum C4Scene {
         drawBoundaries(model, r, l, dy, adaptive, orderOfBoundary, sheet)
         drawElements(model, r, l, dy, orderOfShape, sheet)
         enclose(model, r, sheet)
-        drawRels(model, r, l, dy, adaptive, requests, measured, order, sheet)
+        drawRels(model, r, l, dy, adaptive, requests, measured, order, sheet, control)
+        if control.stopReason != nil { return nil }
         drawTitle(title, plan, l, dy, adaptive, requests[requests.count - 1], titleM, sheet)
         var elements: [SceneElement] = []
         elements.append(contentsOf: sheet.shapeElements)
@@ -1216,6 +1220,7 @@ enum C4Scene {
             sheet.shapeElements.append(
                 SceneElement(e.elementId, .node, union(box, labelBounds), hit, labelBounds, elementSpoken(e), orderOfShape[s], parentId, e.range)
             )
+            sheet.shapeBoxes.append(box)
             sheet.hold(box)
         }
     }
@@ -1249,16 +1254,24 @@ enum C4Scene {
     }
 
     /// The relationships, over everything: the first straight, the others Mermaid's curve, the arrowheads,
-    /// the label from the middle rightwards (centred on it when adaptive), the technology under it.
+    /// the label from the middle rightwards, the technology under it; adaptive, centred on the line where
+    /// `placeLabel` finds room.
     private static func drawRels(
         _ model: C4Model, _ r: Reach, _ l: Layout, _ dy: Double, _ adaptive: Bool, _ requests: [TextRequest],
-        _ measured: [TextMeasurement], _ firstOrder: Int, _ sheet: Sheet
+        _ measured: [TextMeasurement], _ firstOrder: Int, _ sheet: Sheet, _ control: Control
     ) {
         var drawnShapes = [Bool](repeating: false, count: model.elements.count)
         for s in r.shapes { drawnShapes[s] = true }
         var drawnBoundaries = [Bool](repeating: false, count: model.boundaries.count)
         for b in r.boundaries where !isGlobal(model, b) { drawnBoundaries[b] = true }
         var relOrder = firstOrder
+        // Adaptive: the texts a label must not cover (each element's and boundary's, then the labels
+        // placed), and the elements' shapes it had better miss too.
+        var texts: [Box] = []
+        if adaptive {
+            for e in sheet.shapeElements { if let b = e.labelBounds { texts.append(b) } }
+            for e in sheet.boundaryElements { if let b = e.labelBounds { texts.append(b) } }
+        }
         for k in model.rels.indices {
             let rel = model.rels[k]
             let ends = relEnds(model, l, rel, dy, drawnShapes, drawnBoundaries)
@@ -1273,14 +1286,16 @@ enum C4Scene {
             var hitPoints: [Point] = []
             var startDir = Point(stop.x - start.x, stop.y - start.y)
             var endDir = startDir
+            var qx = start.x + (stop.x - start.x) / 2.0
+            var qy = start.y + (stop.y - start.y) / 2.0
             if k == 0 {
                 commands.append(.lineTo(x: stop.x, y: stop.y))
                 hitPoints.append(start)
                 hitPoints.append(stop)
             } else {
                 // Mermaid's `Q`: the control point a quarter back from the middle across, the middle down.
-                let qx = start.x + (stop.x - start.x) / 2.0 - (stop.x - start.x) / 4.0
-                let qy = start.y + (stop.y - start.y) / 2.0
+                qx = start.x + (stop.x - start.x) / 2.0 - (stop.x - start.x) / 4.0
+                qy = start.y + (stop.y - start.y) / 2.0
                 let c1x = start.x + 2.0 / 3.0 * (qx - start.x)
                 let c1y = start.y + 2.0 / 3.0 * (qy - start.y)
                 let c2x = stop.x + 2.0 / 3.0 * (qx - stop.x)
@@ -1300,28 +1315,36 @@ enum C4Scene {
             if type == "birel" || type == "rel_b" { arrow(start, Point(-startDir.x, -startDir.y), 9.0, &group) }
             let offsetX = offset(rel.field("offsetX"))
             let offsetY = offset(rel.field("offsetY"))
-            let mx = minD(start.x, stop.x) + abs(stop.x - start.x) / 2.0 + offsetX
-            let my = minD(start.y, stop.y) + abs(stop.y - start.y) / 2.0 + offsetY
             let lq = requests[k * 3]
             let lm = measured[k * 3]
             let technM = measured[k * 3 + 1]
-            let limit = adaptive ? sheet.width : Double.infinity
-            var labelBounds: Box?
-            if !lq.text.isEmpty {
-                let lcx = adaptive ? mx : mx + lm.width / 2.0
-                let op = placeInside(SceneText.centered(lq, lm, centerX: lcx, centerY: my, color: textColor), limit)
-                label(op, adaptive, &group)
-                labelBounds = op.box
-            }
             let tq = requests[k * 3 + 2]
-            if !tq.text.isEmpty {
-                let tm = measured[k * 3 + 2]
-                let w = lm.width > technM.width ? lm.width : technM.width
-                let tcx = adaptive ? mx : mx + w / 2.0
-                let tcy = adaptive && !lq.text.isEmpty ? my + lm.height / 2.0 + tm.height / 2.0 : my + messageSize + 5.0
-                let op = placeInside(SceneText.centered(tq, tm, centerX: tcx, centerY: tcy, color: textColor), limit)
-                label(op, adaptive, &group)
-                labelBounds = union(labelBounds, op.box)
+            let tm = measured[k * 3 + 2]
+            var labelBounds: Box?
+            if adaptive {
+                if !control.charge(texts.count + sheet.shapeBoxes.count + along.count + aside.count) { return }
+                let placed = placeLabel(
+                    start, Point(qx, qy), stop, offsetX, offsetY, lq, lm, tq, tm, textColor, sheet, texts
+                )
+                for op in placed {
+                    group.append(contentsOf: SceneText.withBackground(op, fill: .token(Tokens.background), paddingX: 2.0, paddingY: 0.0, cornerRadius: 2.0))
+                    labelBounds = union(labelBounds, op.box)
+                    texts.append(SceneText.backgroundBox(op, paddingX: 2.0, paddingY: 0.0))
+                }
+            } else {
+                let mx = minD(start.x, stop.x) + abs(stop.x - start.x) / 2.0 + offsetX
+                let my = minD(start.y, stop.y) + abs(stop.y - start.y) / 2.0 + offsetY
+                if !lq.text.isEmpty {
+                    let op = SceneText.centered(lq, lm, centerX: mx + lm.width / 2.0, centerY: my, color: textColor)
+                    group.append(.text(op))
+                    labelBounds = op.box
+                }
+                if !tq.text.isEmpty {
+                    let w = lm.width > technM.width ? lm.width : technM.width
+                    let op = SceneText.centered(tq, tm, centerX: mx + w / 2.0, centerY: my + messageSize + 5.0, color: textColor)
+                    group.append(.text(op))
+                    labelBounds = union(labelBounds, op.box)
+                }
             }
             sheet.ops.append(.group(DrawOp.Group(rel.elementId, group)))
             var bx0 = minD(start.x, stop.x)
@@ -1387,13 +1410,110 @@ enum C4Scene {
         return [start, stop]
     }
 
-    /// A relationship's text; adaptive, on a patch of the page's colour, as it often crosses a line or a shape on a phone.
-    private static func label(_ op: DrawOp.Text, _ adaptive: Bool, _ out: inout [DrawOp]) {
-        if adaptive {
-            out.append(contentsOf: SceneText.withBackground(op, fill: .token(Tokens.background), paddingX: 2.0, paddingY: 0.0, cornerRadius: 2.0))
-        } else {
-            out.append(.text(op))
+    /// Where along its line `placeLabel` tries a label: the middle, then 1/64 of the way further each
+    /// side in turn, to 1/16 from either end; the first `nearMiddle` are within a quarter of the middle.
+    private static let along: [Double] = {
+        var out: [Double] = []
+        for k in 0..<57 {
+            let step: Double = Double((k + 1) / 2) / 64.0
+            if k == 0 {
+                out.append(0.5)
+            } else if k % 2 == 1 {
+                out.append(0.5 - step)
+            } else {
+                out.append(0.5 + Double(k / 2) / 64.0)
+            }
         }
+        return out
+    }()
+    private static let nearMiddle = 33
+
+    /// How far `placeLabel` then moves a label down or up from the middle: 8 at a time, down first, to 128.
+    private static let aside: [Double] = {
+        var out: [Double] = []
+        for k in 0..<32 {
+            let sign: Double = k % 2 == 0 ? 1.0 : -1.0
+            out.append(sign * Double(k / 2 + 1) * 8.0)
+        }
+        return out
+    }()
+
+    /// An adaptive relationship's label and technology (`lq`, `tq`, when not empty), centred on its line
+    /// (from `start` through Mermaid's control point `q` to `stop`, moved by the offsets), each kept inside
+    /// the canvas. On a phone the line often crosses elements, and the label sits on a patch of the page's
+    /// colour: it goes to the first place in `along` near the middle that covers neither a text in `texts`
+    /// nor an element's shape, else the first that covers no text, else the first of the middle moved
+    /// `aside` that covers no text (a line between two elements side by side: the gap between rows),
+    /// else the place that covers the least.
+    private static func placeLabel(
+        _ start: Point, _ q: Point, _ stop: Point, _ offsetX: Double, _ offsetY: Double, _ lq: TextRequest, _ lm: TextMeasurement,
+        _ tq: TextRequest, _ tm: TextMeasurement, _ color: ColorRef, _ sheet: Sheet, _ texts: [Box]
+    ) -> [DrawOp.Text] {
+        if lq.text.isEmpty && tq.text.isEmpty { return [] }
+        // Every place's ops and patches, and the texts and shapes any of them can reach.
+        let count = along.count + aside.count
+        var tries: [[DrawOp.Text]] = []
+        var patches: [[Box]] = []
+        var reach: Box?
+        for c in 0..<count {
+            let t = c < along.count ? along[c] : 0.5
+            let u = 1.0 - t
+            let ax: Double = u * u * start.x
+            let bx: Double = 2.0 * u * t * q.x
+            let cx: Double = t * t * stop.x
+            let px: Double = ax + bx + cx + offsetX
+            let ay: Double = u * u * start.y
+            let by: Double = 2.0 * u * t * q.y
+            let cy: Double = t * t * stop.y
+            let shift: Double = c < along.count ? 0.0 : aside[c - along.count]
+            let py: Double = ay + by + cy + offsetY + shift
+            var ops: [DrawOp.Text] = []
+            if !lq.text.isEmpty { ops.append(placeInside(SceneText.centered(lq, lm, centerX: px, centerY: py, color: color), sheet.width)) }
+            if !tq.text.isEmpty {
+                let ty = !lq.text.isEmpty ? py + lm.height / 2.0 + tm.height / 2.0 : py
+                ops.append(placeInside(SceneText.centered(tq, tm, centerX: px, centerY: ty, color: color), sheet.width))
+            }
+            var boxes: [Box] = []
+            for op in ops {
+                let b = SceneText.backgroundBox(op, paddingX: 2.0, paddingY: 0.0)
+                boxes.append(b)
+                reach = union(reach, b)
+            }
+            tries.append(ops)
+            patches.append(boxes)
+        }
+        guard let area = reach else { return tries[0] }
+        var nearTexts: [Box] = []
+        for o in texts where overlap(area, o) > 0.0 { nearTexts.append(o) }
+        var nearShapes: [Box] = []
+        for o in sheet.shapeBoxes where overlap(area, o) > 0.0 { nearShapes.append(o) }
+        var clearOfText = -1
+        var least = 0
+        var leastCovered = Double.infinity
+        for c in 0..<count {
+            var covered = 0.0
+            var onShape = false
+            for b in patches[c] {
+                for o in nearTexts { covered += overlap(b, o) }
+                if !onShape {
+                    for o in nearShapes where overlap(b, o) > 0.0 { onShape = true }
+                }
+            }
+            if covered == 0.0 && !onShape && c < nearMiddle { return tries[c] }
+            if covered == 0.0 && clearOfText < 0 { clearOfText = c }
+            if covered < leastCovered {
+                leastCovered = covered
+                least = c
+            }
+        }
+        return tries[clearOfText >= 0 ? clearOfText : least]
+    }
+
+    /// The area `a` and `b` share (0 when they only touch).
+    private static func overlap(_ a: Box, _ b: Box) -> Double {
+        let w = minD(a.x + a.width, b.x + b.width) - maxD(a.x, b.x)
+        let h = minD(a.y + a.height, b.y + b.height) - maxD(a.y, b.y)
+        return w > 0.0 && h > 0.0 ? w * h : 0.0
     }
 
     /// A centred text moved left or right to stay inside 0 to `limit` (infinite: not moved).

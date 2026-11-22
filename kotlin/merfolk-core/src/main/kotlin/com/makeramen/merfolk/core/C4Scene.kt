@@ -35,8 +35,9 @@ import kotlin.math.sqrt
 // (Adaptations.WRAP_ROWS): the same grid with the width limit at the width class's floor less the
 // margins each nesting level adds, one boundary to a row, the margins 12 instead of 50, each element at
 // most as wide as its level leaves, boundary texts wrapped at their room and the elements below them
-// (the box at least as wide as its texts), relationship labels centred on their lines and wrapped. A
-// layout that is still too wide (very deep nesting) is drawn anyway, for the view to pan.
+// (the box at least as wide as its texts), relationship labels centred on their lines, wrapped, on a
+// patch of the page's colour and moved along the line to where they cover no element's or boundary's
+// text. A layout that is still too wide (very deep nesting) is drawn anyway, for the view to pan.
 
 internal object C4Scene {
     // Mermaid 12.2.0's `c4` defaults and the fonts its styles give.
@@ -1013,10 +1014,14 @@ internal object C4Scene {
         return Scene(drawn.width, drawn.height, light, dark, drawn.ops, drawn.elements, report, title ?: model.frontmatterTitle, model.accDescr?.ifEmpty { null }, source)
     }
 
-    /** What [draw] builds up: the ops in drawing order, the element tables, and the canvas so far. */
+    /**
+     * What [draw] builds up: the ops in drawing order, the element tables, each drawn element's shape
+     * box, and the canvas so far.
+     */
     private class Sheet(var width: Double, var height: Double) {
         val ops = ArrayList<DrawOp>()
         val shapeElements = ArrayList<SceneElement>()
+        val shapeBoxes = ArrayList<Box>()
         val boundaryElements = ArrayList<SceneElement>()
         val relElements = ArrayList<SceneElement>()
 
@@ -1081,7 +1086,8 @@ internal object C4Scene {
         drawBoundaries(model, r, l, dy, adaptive, orderOfBoundary, sheet)
         drawElements(model, r, l, dy, orderOfShape, sheet)
         enclose(model, r, sheet)
-        drawRels(model, r, l, dy, adaptive, requests, measured, order, sheet)
+        drawRels(model, r, l, dy, adaptive, requests, measured, order, sheet, control)
+        if (control.stopReason != null) return null
         drawTitle(title, plan, l, dy, adaptive, requests[requests.size - 1], titleM, sheet)
         val elements = ArrayList<SceneElement>(sheet.shapeElements.size + sheet.boundaryElements.size + sheet.relElements.size)
         elements.addAll(sheet.shapeElements)
@@ -1179,6 +1185,7 @@ internal object C4Scene {
                 HitShape.RoundedRect(box, 0.0)
             }
             sheet.shapeElements.add(SceneElement(e.elementId, ElementKind.NODE, union(box, labelBounds), hit, labelBounds, elementSpoken(e), orderOfShape[s], parentId, e.range))
+            sheet.shapeBoxes.add(box)
             sheet.hold(box)
         }
     }
@@ -1209,7 +1216,8 @@ internal object C4Scene {
 
     /**
      * The relationships, over everything: the first straight, the others Mermaid's curve, the arrowheads,
-     * the label from the middle rightwards (centred on it when adaptive), the technology under it.
+     * the label from the middle rightwards, the technology under it; adaptive, centred on the line where
+     * [placeLabel] finds room.
      */
     private fun drawRels(
         model: C4Model,
@@ -1221,12 +1229,20 @@ internal object C4Scene {
         measured: List<TextMeasurement>,
         firstOrder: Int,
         sheet: Sheet,
+        control: Control,
     ) {
         val drawnShapes = BooleanArray(model.elements.size)
         for (s in r.shapes) drawnShapes[s] = true
         val drawnBoundaries = BooleanArray(model.boundaries.size)
         for (b in r.boundaries) if (!isGlobal(model, b)) drawnBoundaries[b] = true
         var relOrder = firstOrder
+        // Adaptive: the texts a label must not cover (each element's and boundary's, then the labels
+        // placed), and the elements' shapes it had better miss too.
+        val texts = ArrayList<Box>()
+        if (adaptive) {
+            for (e in sheet.shapeElements) e.labelBounds?.let { texts.add(it) }
+            for (e in sheet.boundaryElements) e.labelBounds?.let { texts.add(it) }
+        }
         for (k in model.rels.indices) {
             val rel = model.rels[k]
             val ends = relEnds(model, l, rel, dy, drawnShapes, drawnBoundaries)
@@ -1241,14 +1257,16 @@ internal object C4Scene {
             val hitPoints = ArrayList<Point>()
             var startDir = Point(stop.x - start.x, stop.y - start.y)
             var endDir = startDir
+            var qx = start.x + (stop.x - start.x) / 2.0
+            var qy = start.y + (stop.y - start.y) / 2.0
             if (k == 0) {
                 commands.add(PathCommand.LineTo(stop.x, stop.y))
                 hitPoints.add(start)
                 hitPoints.add(stop)
             } else {
                 // Mermaid's `Q`: the control point a quarter back from the middle across, the middle down.
-                val qx = start.x + (stop.x - start.x) / 2.0 - (stop.x - start.x) / 4.0
-                val qy = start.y + (stop.y - start.y) / 2.0
+                qx = start.x + (stop.x - start.x) / 2.0 - (stop.x - start.x) / 4.0
+                qy = start.y + (stop.y - start.y) / 2.0
                 val c1x = start.x + 2.0 / 3.0 * (qx - start.x)
                 val c1y = start.y + 2.0 / 3.0 * (qy - start.y)
                 val c2x = stop.x + 2.0 / 3.0 * (qx - stop.x)
@@ -1268,28 +1286,34 @@ internal object C4Scene {
             if (type == "birel" || type == "rel_b") arrow(start, Point(-startDir.x, -startDir.y), 9.0, group)
             val offsetX = offset(rel.field("offsetX"))
             val offsetY = offset(rel.field("offsetY"))
-            val mx = minD(start.x, stop.x) + abs(stop.x - start.x) / 2.0 + offsetX
-            val my = minD(start.y, stop.y) + abs(stop.y - start.y) / 2.0 + offsetY
             val lq = requests[k * 3]
             val lm = measured[k * 3]
             val technM = measured[k * 3 + 1]
-            val limit = if (adaptive) sheet.width else Double.POSITIVE_INFINITY
-            var labelBounds: Box? = null
-            if (lq.text.isNotEmpty()) {
-                val lcx = if (adaptive) mx else mx + lm.width / 2.0
-                val op = placeInside(SceneText.centered(lq, lm, lcx, my, textColor), limit)
-                label(op, adaptive, group)
-                labelBounds = op.box
-            }
             val tq = requests[k * 3 + 2]
-            if (tq.text.isNotEmpty()) {
-                val tm = measured[k * 3 + 2]
-                val w = if (lm.width > technM.width) lm.width else technM.width
-                val tcx = if (adaptive) mx else mx + w / 2.0
-                val tcy = if (adaptive && lq.text.isNotEmpty()) my + lm.height / 2.0 + tm.height / 2.0 else my + MESSAGE_SIZE + 5.0
-                val op = placeInside(SceneText.centered(tq, tm, tcx, tcy, textColor), limit)
-                label(op, adaptive, group)
-                labelBounds = union(labelBounds, op.box)
+            val tm = measured[k * 3 + 2]
+            var labelBounds: Box? = null
+            if (adaptive) {
+                if (!control.charge(texts.size.toLong() + sheet.shapeBoxes.size.toLong() + ALONG.size.toLong() + ASIDE.size.toLong())) return
+                val placed = placeLabel(start, Point(qx, qy), stop, offsetX, offsetY, lq, lm, tq, tm, textColor, sheet, texts)
+                for (op in placed) {
+                    group.addAll(SceneText.withBackground(op, ColorRef.Token(Tokens.BACKGROUND), 2.0, 0.0, 2.0))
+                    labelBounds = union(labelBounds, op.box)
+                    texts.add(SceneText.backgroundBox(op, 2.0, 0.0))
+                }
+            } else {
+                val mx = minD(start.x, stop.x) + abs(stop.x - start.x) / 2.0 + offsetX
+                val my = minD(start.y, stop.y) + abs(stop.y - start.y) / 2.0 + offsetY
+                if (lq.text.isNotEmpty()) {
+                    val op = SceneText.centered(lq, lm, mx + lm.width / 2.0, my, textColor)
+                    group.add(op)
+                    labelBounds = op.box
+                }
+                if (tq.text.isNotEmpty()) {
+                    val w = if (lm.width > technM.width) lm.width else technM.width
+                    val op = SceneText.centered(tq, tm, mx + w / 2.0, my + MESSAGE_SIZE + 5.0, textColor)
+                    group.add(op)
+                    labelBounds = union(labelBounds, op.box)
+                }
             }
             sheet.ops.add(DrawOp.Group(rel.elementId, group))
             var bx0 = minD(start.x, stop.x)
@@ -1346,9 +1370,103 @@ internal object C4Scene {
         val stop = intersectAt(model, l, to, dy, fromCenter.x, fromCenter.y) ?: return emptyList()
         return listOf(start, stop)
     }
-    /** A relationship's text; adaptive, on a patch of the page's colour, as it often crosses a line or a shape on a phone. */
-    private fun label(op: DrawOp.Text, adaptive: Boolean, out: MutableList<DrawOp>) {
-        if (adaptive) out.addAll(SceneText.withBackground(op, ColorRef.Token(Tokens.BACKGROUND), 2.0, 0.0, 2.0)) else out.add(op)
+
+    /**
+     * Where along its line [placeLabel] tries a label: the middle, then 1/64 of the way further each
+     * side in turn, to 1/16 from either end; the first [NEAR_MIDDLE] are within a quarter of the middle.
+     */
+    private val ALONG = DoubleArray(57) { k -> if (k == 0) 0.5 else if (k % 2 == 1) 0.5 - ((k + 1) / 2).toDouble() / 64.0 else 0.5 + (k / 2).toDouble() / 64.0 }
+    private const val NEAR_MIDDLE = 33
+
+    /** How far [placeLabel] then moves a label down or up from the middle: 8 at a time, down first, to 128. */
+    private val ASIDE = DoubleArray(32) { k -> (if (k % 2 == 0) 1.0 else -1.0) * (k / 2 + 1).toDouble() * 8.0 }
+
+    /**
+     * An adaptive relationship's label and technology ([lq], [tq], when not empty), centred on its line
+     * (from [start] through Mermaid's control point [q] to [stop], moved by the offsets), each kept inside
+     * the canvas. On a phone the line often crosses elements, and the label sits on a patch of the page's
+     * colour: it goes to the first place in [ALONG] near the middle that covers neither a text in [texts]
+     * nor an element's shape, else the first that covers no text, else the first of the middle moved
+     * [ASIDE] that covers no text (a line between two elements side by side: the gap between rows),
+     * else the place that covers the least.
+     */
+    private fun placeLabel(
+        start: Point,
+        q: Point,
+        stop: Point,
+        offsetX: Double,
+        offsetY: Double,
+        lq: TextRequest,
+        lm: TextMeasurement,
+        tq: TextRequest,
+        tm: TextMeasurement,
+        color: ColorRef,
+        sheet: Sheet,
+        texts: List<Box>,
+    ): List<DrawOp.Text> {
+        if (lq.text.isEmpty() && tq.text.isEmpty()) return emptyList()
+        // Every place's ops and patches, and the texts and shapes any of them can reach.
+        val count = ALONG.size + ASIDE.size
+        val tries = ArrayList<List<DrawOp.Text>>(count)
+        val patches = ArrayList<List<Box>>(count)
+        var reach: Box? = null
+        for (c in 0 until count) {
+            val t = if (c < ALONG.size) ALONG[c] else 0.5
+            val u = 1.0 - t
+            val ax = u * u * start.x
+            val bx = 2.0 * u * t * q.x
+            val cx = t * t * stop.x
+            val px = ax + bx + cx + offsetX
+            val ay = u * u * start.y
+            val by = 2.0 * u * t * q.y
+            val cy = t * t * stop.y
+            val shift = if (c < ALONG.size) 0.0 else ASIDE[c - ALONG.size]
+            val py = ay + by + cy + offsetY + shift
+            val ops = ArrayList<DrawOp.Text>(2)
+            if (lq.text.isNotEmpty()) ops.add(placeInside(SceneText.centered(lq, lm, px, py, color), sheet.width))
+            if (tq.text.isNotEmpty()) {
+                val ty = if (lq.text.isNotEmpty()) py + lm.height / 2.0 + tm.height / 2.0 else py
+                ops.add(placeInside(SceneText.centered(tq, tm, px, ty, color), sheet.width))
+            }
+            val boxes = ArrayList<Box>(2)
+            for (op in ops) {
+                val b = SceneText.backgroundBox(op, 2.0, 0.0)
+                boxes.add(b)
+                reach = union(reach, b)
+            }
+            tries.add(ops)
+            patches.add(boxes)
+        }
+        val area = reach ?: return tries[0]
+        val nearTexts = ArrayList<Box>()
+        for (o in texts) if (overlap(area, o) > 0.0) nearTexts.add(o)
+        val nearShapes = ArrayList<Box>()
+        for (o in sheet.shapeBoxes) if (overlap(area, o) > 0.0) nearShapes.add(o)
+        var clearOfText = -1
+        var least = 0
+        var leastCovered = Double.POSITIVE_INFINITY
+        for (c in 0 until count) {
+            var covered = 0.0
+            var onShape = false
+            for (b in patches[c]) {
+                for (o in nearTexts) covered += overlap(b, o)
+                if (!onShape) for (o in nearShapes) if (overlap(b, o) > 0.0) onShape = true
+            }
+            if (covered == 0.0 && !onShape && c < NEAR_MIDDLE) return tries[c]
+            if (covered == 0.0 && clearOfText < 0) clearOfText = c
+            if (covered < leastCovered) {
+                leastCovered = covered
+                least = c
+            }
+        }
+        return tries[if (clearOfText >= 0) clearOfText else least]
+    }
+
+    /** The area [a] and [b] share (0 when they only touch). */
+    private fun overlap(a: Box, b: Box): Double {
+        val w = minD(a.x + a.width, b.x + b.width) - maxD(a.x, b.x)
+        val h = minD(a.y + a.height, b.y + b.height) - maxD(a.y, b.y)
+        return if (w > 0.0 && h > 0.0) w * h else 0.0
     }
 
     /** A centred text moved left or right to stay inside 0 to [limit] (infinite: not moved). */

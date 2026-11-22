@@ -1,0 +1,12 @@
+{
+  "description": "On a phone the elements stand in one column, so most relationships cross elements: each label goes along its line to where it covers no element's text (the demo's container sample).",
+  "licence": "MIT OR Apache-2.0",
+  "mermaid": "accept",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "diagnostics",
+    "model",
+    "adapt"
+  ]
+}

@@ -1,0 +1,13 @@
+C4Context
+  title System Context diagram for Internet Banking System
+  Enterprise_Boundary(b0, "Bank") {
+    Person(customer, "Banking Customer", "A customer of the bank, with personal bank accounts.")
+    System(banking, "Internet Banking System", "Allows customers to view their accounts and make payments.")
+    SystemDb_Ext(mainframe, "Mainframe Banking System", "Stores the core banking information.")
+  }
+  System_Ext(mail, "E-mail system", "The internal Microsoft Exchange e-mail system.")
+  Rel(customer, banking, "Uses")
+  Rel(banking, mainframe, "Reads and writes", "XML/HTTPS")
+  Rel(banking, mail, "Sends e-mails", "SMTP")
+  Rel_Back(customer, mail, "Sends e-mails to")
+  UpdateRelStyle(customer, banking, $textColor="blue", $lineColor="blue")

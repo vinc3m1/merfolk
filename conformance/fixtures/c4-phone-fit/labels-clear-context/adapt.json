@@ -1,0 +1,5026 @@
+[
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "element:mail",
+      "boundary:b0",
+      "element:customer",
+      "element:banking",
+      "element:mainframe",
+      "rel:0",
+      "rel:1",
+      "rel:2",
+      "rel:3"
+    ],
+    "report": {
+      "adaptations": [
+        "wrapRows"
+      ],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 14.000,
+      "fits": true,
+      "layouts": 2,
+      "measureRounds": 4,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "accessibility": {
+        "description": null,
+        "title": "System Context diagram for Internet Banking System"
+      },
+      "elements": [
+        {
+          "accessibilityLabel": "External Software System: E-mail system. The internal Microsoft Exchange e-mail system.",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 105.325,
+            "width": 216.000,
+            "x": 36.000,
+            "y": 100.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 105.325,
+              "width": 216.000,
+              "x": 36.000,
+              "y": 100.000
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "element:mail",
+          "kind": "node",
+          "labelBounds": {
+            "height": 65.325,
+            "width": 151.536,
+            "x": 68.232,
+            "y": 120.000
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 496,
+            "endColumn": 86,
+            "endLine": 8,
+            "start": 413,
+            "startColumn": 3,
+            "startLine": 8
+          }
+        },
+        {
+          "accessibilityLabel": "Person: Banking Customer. A customer of the bank, with personal bank accounts.",
+          "accessibilityOrder": 2,
+          "bounds": {
+            "height": 191.271,
+            "width": 216.000,
+            "x": 48.000,
+            "y": 291.825
+          },
+          "hitShape": {
+            "box": {
+              "height": 191.271,
+              "width": 216.000,
+              "x": 48.000,
+              "y": 291.825
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "element:customer",
+          "kind": "node",
+          "labelBounds": {
+            "height": 65.325,
+            "width": 175.644,
+            "x": 68.178,
+            "y": 397.771
+          },
+          "parent": "boundary:b0",
+          "sourceRange": {
+            "end": 201,
+            "endColumn": 97,
+            "endLine": 4,
+            "start": 109,
+            "startColumn": 5,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "Software System: Internet Banking System. Allows customers to view their accounts and make payments.",
+          "accessibilityOrder": 3,
+          "bounds": {
+            "height": 137.175,
+            "width": 216.000,
+            "x": 48.000,
+            "y": 507.096
+          },
+          "hitShape": {
+            "box": {
+              "height": 137.175,
+              "width": 216.000,
+              "x": 48.000,
+              "y": 507.096
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "element:banking",
+          "kind": "node",
+          "labelBounds": {
+            "height": 97.175,
+            "width": 154.980,
+            "x": 78.510,
+            "y": 527.096
+          },
+          "parent": "boundary:b0",
+          "sourceRange": {
+            "end": 310,
+            "endColumn": 109,
+            "endLine": 5,
+            "start": 206,
+            "startColumn": 5,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "External Software System: Mainframe Banking System. Stores the core banking information.",
+          "accessibilityOrder": 4,
+          "bounds": {
+            "height": 150.332,
+            "width": 216.000,
+            "x": 48.000,
+            "y": 668.271
+          },
+          "hitShape": {
+            "box": {
+              "height": 150.332,
+              "width": 216.000,
+              "x": 48.000,
+              "y": 668.271
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "element:mainframe",
+          "kind": "node",
+          "labelBounds": {
+            "height": 82.825,
+            "width": 152.460,
+            "x": 79.770,
+            "y": 715.358
+          },
+          "parent": "boundary:b0",
+          "sourceRange": {
+            "end": 406,
+            "endColumn": 96,
+            "endLine": 6,
+            "start": 315,
+            "startColumn": 5,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "Boundary: Bank [ENTERPRISE]",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 601.279,
+            "width": 240.000,
+            "x": 36.000,
+            "y": 229.325
+          },
+          "hitShape": {
+            "box": {
+              "height": 601.279,
+              "width": 240.000,
+              "x": 36.000,
+              "y": 229.325
+            },
+            "cornerRadius": 2.500,
+            "type": "roundedRect"
+          },
+          "id": "boundary:b0",
+          "kind": "cluster",
+          "labelBounds": {
+            "height": 42.500,
+            "width": 100.800,
+            "x": 105.600,
+            "y": 237.325
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 103,
+            "endColumn": 35,
+            "endLine": 3,
+            "start": 71,
+            "startColumn": 3,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "Banking Customer to Internet Banking System: Uses",
+          "accessibilityOrder": 5,
+          "bounds": {
+            "height": 34.000,
+            "width": 28.800,
+            "x": 141.600,
+            "y": 478.096
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 156.000,
+                "y": 483.096
+              },
+              {
+                "x": 156.000,
+                "y": 507.096
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:0",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 15.000,
+            "width": 28.800,
+            "x": 141.600,
+            "y": 487.596
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 529,
+            "endColumn": 33,
+            "endLine": 9,
+            "start": 499,
+            "startColumn": 3,
+            "startLine": 9
+          }
+        },
+        {
+          "accessibilityLabel": "Internet Banking System to Mainframe Banking System: Reads and writes [XML/HTTPS]",
+          "accessibilityOrder": 6,
+          "bounds": {
+            "height": 39.500,
+            "width": 108.000,
+            "x": 102.000,
+            "y": 639.271
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 156.000,
+                "y": 644.271
+              },
+              {
+                "x": 156.000,
+                "y": 647.271
+              },
+              {
+                "x": 156.000,
+                "y": 650.271
+              },
+              {
+                "x": 156.000,
+                "y": 653.271
+              },
+              {
+                "x": 156.000,
+                "y": 656.271
+              },
+              {
+                "x": 156.000,
+                "y": 659.271
+              },
+              {
+                "x": 156.000,
+                "y": 662.271
+              },
+              {
+                "x": 156.000,
+                "y": 665.271
+              },
+              {
+                "x": 156.000,
+                "y": 668.271
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:1",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 30.000,
+            "width": 108.000,
+            "x": 102.000,
+            "y": 648.771
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 588,
+            "endColumn": 59,
+            "endLine": 10,
+            "start": 532,
+            "startColumn": 3,
+            "startLine": 10
+          }
+        },
+        {
+          "accessibilityLabel": "Internet Banking System to E-mail system: Sends e-mails [SMTP]",
+          "accessibilityOrder": 7,
+          "bounds": {
+            "height": 311.771,
+            "width": 90.000,
+            "x": 105.844,
+            "y": 200.325
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 154.054,
+                "y": 507.096
+              },
+              {
+                "x": 153.452,
+                "y": 469.375
+              },
+              {
+                "x": 152.717,
+                "y": 431.654
+              },
+              {
+                "x": 151.847,
+                "y": 393.932
+              },
+              {
+                "x": 150.844,
+                "y": 356.211
+              },
+              {
+                "x": 149.707,
+                "y": 318.489
+              },
+              {
+                "x": 148.437,
+                "y": 280.768
+              },
+              {
+                "x": 147.032,
+                "y": 243.046
+              },
+              {
+                "x": 145.494,
+                "y": 205.325
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:2",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 30.000,
+            "width": 90.000,
+            "x": 105.844,
+            "y": 348.711
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 634,
+            "endColumn": 46,
+            "endLine": 11,
+            "start": 591,
+            "startColumn": 3,
+            "startLine": 11
+          }
+        },
+        {
+          "accessibilityLabel": "E-mail system to Banking Customer: Sends e-mails to",
+          "accessibilityOrder": 8,
+          "bounds": {
+            "height": 96.740,
+            "width": 108.000,
+            "x": 94.386,
+            "y": 200.325
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 151.125,
+                "y": 292.065
+              },
+              {
+                "x": 150.813,
+                "y": 281.222
+              },
+              {
+                "x": 150.432,
+                "y": 270.380
+              },
+              {
+                "x": 149.982,
+                "y": 259.537
+              },
+              {
+                "x": 149.462,
+                "y": 248.695
+              },
+              {
+                "x": 148.873,
+                "y": 237.852
+              },
+              {
+                "x": 148.215,
+                "y": 227.010
+              },
+              {
+                "x": 147.488,
+                "y": 216.167
+              },
+              {
+                "x": 146.691,
+                "y": 205.325
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:3",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 15.000,
+            "width": 108.000,
+            "x": 94.386,
+            "y": 222.221
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 681,
+            "endColumn": 47,
+            "endLine": 12,
+            "start": 637,
+            "startColumn": 3,
+            "startLine": 12
+          }
+        }
+      ],
+      "height": 854.604,
+      "ops": [
+        {
+          "element": "boundary:b0",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 2.500,
+              "fill": null,
+              "height": 601.279,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "c4BoundaryStroke"
+                },
+                "dash": [
+                  7.000,
+                  7.000
+                ],
+                "width": 1.000
+              },
+              "width": 240.000,
+              "x": 36.000,
+              "y": 229.325
+            },
+            {
+              "box": {
+                "height": 20.000,
+                "width": 42.240,
+                "x": 134.880,
+                "y": 237.325
+              },
+              "color": {
+                "token": "c4BoundaryText"
+              },
+              "lines": [
+                {
+                  "baseline": 250.125,
+                  "end": 4,
+                  "start": 0,
+                  "width": 42.240,
+                  "x": 134.880
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "Bank",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 100.800,
+                "x": 105.600,
+                "y": 262.325
+              },
+              "color": {
+                "token": "c4BoundaryText"
+              },
+              "lines": [
+                {
+                  "baseline": 273.525,
+                  "end": 12,
+                  "start": 0,
+                  "width": 100.800,
+                  "x": 105.600
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "[ENTERPRISE]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:mail",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "literal": "#999999ff"
+              },
+              "height": 105.325,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#8a8a8aff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 36.000,
+              "y": 100.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 115.500,
+                "x": 86.250,
+                "y": 120.000
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 131.200,
+                  "end": 13,
+                  "start": 0,
+                  "width": 115.500,
+                  "x": 86.250
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "E-mail system",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 103.950,
+                "x": 92.025,
+                "y": 140.500
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 148.900,
+                  "end": 17,
+                  "start": 0,
+                  "width": 103.950,
+                  "x": 92.025
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Software System]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 28.700,
+                "width": 151.536,
+                "x": 68.232,
+                "y": 156.625
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 165.809,
+                  "end": 23,
+                  "start": 0,
+                  "width": 144.648,
+                  "x": 71.676
+                },
+                {
+                  "baseline": 180.159,
+                  "end": 46,
+                  "start": 23,
+                  "width": 151.536,
+                  "x": 68.232
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "The internal Microsoft Exchange e-mail system.",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:customer",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 38.232,
+              "fill": {
+                "literal": "#08427bff"
+              },
+              "height": 105.325,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#073b6fff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 48.000,
+              "y": 377.771
+            },
+            {
+              "centerX": 156.000,
+              "centerY": 341.505,
+              "fill": {
+                "literal": "#08427bff"
+              },
+              "op": "ellipse",
+              "radiusX": 49.680,
+              "radiusY": 49.680,
+              "stroke": {
+                "color": {
+                  "literal": "#073b6fff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 143.220,
+                "x": 84.390,
+                "y": 397.771
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 408.971,
+                  "end": 16,
+                  "start": 0,
+                  "width": 143.220,
+                  "x": 84.390
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Banking Customer",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 50.400,
+                "x": 130.800,
+                "y": 418.271
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 426.671,
+                  "end": 8,
+                  "start": 0,
+                  "width": 50.400,
+                  "x": 130.800
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Person]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 28.700,
+                "width": 175.644,
+                "x": 68.178,
+                "y": 434.396
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 443.580,
+                  "end": 29,
+                  "start": 0,
+                  "width": 175.644,
+                  "x": 68.178
+                },
+                {
+                  "baseline": 457.930,
+                  "end": 52,
+                  "start": 29,
+                  "width": 151.536,
+                  "x": 80.232
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "A customer of the bank, with personal bank accounts.",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:banking",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "literal": "#1168bdff"
+              },
+              "height": 137.175,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 48.000,
+              "y": 507.096
+            },
+            {
+              "box": {
+                "height": 35.000,
+                "width": 143.220,
+                "x": 84.390,
+                "y": 527.096
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 538.296,
+                  "end": 17,
+                  "start": 0,
+                  "width": 143.220,
+                  "x": 84.390
+                },
+                {
+                  "baseline": 555.796,
+                  "end": 23,
+                  "start": 17,
+                  "width": 55.440,
+                  "x": 128.280
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Internet Banking System",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 103.950,
+                "x": 104.025,
+                "y": 565.096
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 573.496,
+                  "end": 17,
+                  "start": 0,
+                  "width": 103.950,
+                  "x": 104.025
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Software System]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 43.050,
+                "width": 154.980,
+                "x": 78.510,
+                "y": 581.221
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 590.405,
+                  "end": 25,
+                  "start": 0,
+                  "width": 154.980,
+                  "x": 78.510
+                },
+                {
+                  "baseline": 604.755,
+                  "end": 49,
+                  "start": 25,
+                  "width": 148.092,
+                  "x": 81.954
+                },
+                {
+                  "baseline": 619.105,
+                  "end": 58,
+                  "start": 49,
+                  "width": 61.992,
+                  "x": 125.004
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "Allows customers to view their accounts and make payments.",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:mainframe",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 48.000,
+                  "y": 684.107
+                },
+                {
+                  "cmd": "C",
+                  "x": 156.000,
+                  "x1": 48.000,
+                  "x2": 96.353,
+                  "y": 668.271,
+                  "y1": 675.361,
+                  "y2": 668.271
+                },
+                {
+                  "cmd": "C",
+                  "x": 264.000,
+                  "x1": 215.647,
+                  "x2": 264.000,
+                  "y": 684.107,
+                  "y1": 668.271,
+                  "y2": 675.361
+                },
+                {
+                  "cmd": "L",
+                  "x": 264.000,
+                  "y": 802.768
+                },
+                {
+                  "cmd": "C",
+                  "x": 156.000,
+                  "x1": 264.000,
+                  "x2": 215.647,
+                  "y": 818.604,
+                  "y1": 811.514,
+                  "y2": 818.604
+                },
+                {
+                  "cmd": "C",
+                  "x": 48.000,
+                  "x1": 96.353,
+                  "x2": 48.000,
+                  "y": 802.768,
+                  "y1": 818.604,
+                  "y2": 811.514
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "literal": "#999999ff"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#8a8a8aff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 48.000,
+                  "y": 684.107
+                },
+                {
+                  "cmd": "C",
+                  "x": 156.000,
+                  "x1": 48.000,
+                  "x2": 96.353,
+                  "y": 699.943,
+                  "y1": 692.853,
+                  "y2": 699.943
+                },
+                {
+                  "cmd": "C",
+                  "x": 264.000,
+                  "x1": 215.647,
+                  "x2": 264.000,
+                  "y": 684.107,
+                  "y1": 699.943,
+                  "y2": 692.853
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#8a8a8aff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "box": {
+                "height": 35.000,
+                "width": 152.460,
+                "x": 79.770,
+                "y": 715.358
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 726.558,
+                  "end": 18,
+                  "start": 0,
+                  "width": 152.460,
+                  "x": 79.770
+                },
+                {
+                  "baseline": 744.058,
+                  "end": 24,
+                  "start": 18,
+                  "width": 55.440,
+                  "x": 128.280
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Mainframe Banking System",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 103.950,
+                "x": 104.025,
+                "y": 753.358
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 761.758,
+                  "end": 17,
+                  "start": 0,
+                  "width": 103.950,
+                  "x": 104.025
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Software System]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 28.700,
+                "width": 148.092,
+                "x": 81.954,
+                "y": 769.483
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 778.667,
+                  "end": 24,
+                  "start": 0,
+                  "width": 148.092,
+                  "x": 81.954
+                },
+                {
+                  "baseline": 793.017,
+                  "end": 36,
+                  "start": 24,
+                  "width": 82.656,
+                  "x": 114.672
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "Stores the core banking information.",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 156.000,
+                  "y": 483.096
+                },
+                {
+                  "cmd": "L",
+                  "x": 156.000,
+                  "y": 507.096
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#0000ffff"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 151.000,
+                  "y": 498.096
+                },
+                {
+                  "cmd": "L",
+                  "x": 156.000,
+                  "y": 508.096
+                },
+                {
+                  "cmd": "L",
+                  "x": 161.000,
+                  "y": 498.096
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 32.800,
+              "x": 139.600,
+              "y": 487.596
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 28.800,
+                "x": 141.600,
+                "y": 487.596
+              },
+              "color": {
+                "literal": "#0000ffff"
+              },
+              "lines": [
+                {
+                  "baseline": 497.196,
+                  "end": 4,
+                  "start": 0,
+                  "width": 28.800,
+                  "x": 141.600
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Uses",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:1",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 156.000,
+                  "y": 644.271
+                },
+                {
+                  "cmd": "C",
+                  "x": 156.000,
+                  "x1": 156.000,
+                  "x2": 156.000,
+                  "y": 668.271,
+                  "y1": 652.271,
+                  "y2": 660.271
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 151.000,
+                  "y": 659.271
+                },
+                {
+                  "cmd": "L",
+                  "x": 156.000,
+                  "y": 669.271
+                },
+                {
+                  "cmd": "L",
+                  "x": 161.000,
+                  "y": 659.271
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 112.000,
+              "x": 100.000,
+              "y": 648.771
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 108.000,
+                "x": 102.000,
+                "y": 648.771
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 658.371,
+                  "end": 16,
+                  "start": 0,
+                  "width": 108.000,
+                  "x": 102.000
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Reads and writes",
+              "weight": 400
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 83.200,
+              "x": 114.400,
+              "y": 663.771
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 79.200,
+                "x": 116.400,
+                "y": 663.771
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 673.371,
+                  "end": 11,
+                  "start": 0,
+                  "width": 79.200,
+                  "x": 116.400
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "spans": [
+                {
+                  "end": 11,
+                  "italic": true,
+                  "role": "body",
+                  "start": 0,
+                  "weight": 400
+                }
+              ],
+              "text": "[XML/HTTPS]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:2",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 154.054,
+                  "y": 507.096
+                },
+                {
+                  "cmd": "C",
+                  "x": 145.494,
+                  "x1": 152.628,
+                  "x2": 149.774,
+                  "y": 205.325,
+                  "y1": 406.506,
+                  "y2": 305.915
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 150.872,
+                  "y": 214.104
+                },
+                {
+                  "cmd": "L",
+                  "x": 145.451,
+                  "y": 204.326
+                },
+                {
+                  "cmd": "L",
+                  "x": 140.881,
+                  "y": 214.529
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 94.000,
+              "x": 103.844,
+              "y": 348.711
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 90.000,
+                "x": 105.844,
+                "y": 348.711
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 358.311,
+                  "end": 13,
+                  "start": 0,
+                  "width": 90.000,
+                  "x": 105.844
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Sends e-mails",
+              "weight": 400
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 47.200,
+              "x": 127.244,
+              "y": 363.711
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 43.200,
+                "x": 129.244,
+                "y": 363.711
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 373.311,
+                  "end": 6,
+                  "start": 0,
+                  "width": 43.200,
+                  "x": 129.244
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "spans": [
+                {
+                  "end": 6,
+                  "italic": true,
+                  "role": "body",
+                  "start": 0,
+                  "weight": 400
+                }
+              ],
+              "text": "[SMTP]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:3",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 151.125,
+                  "y": 292.065
+                },
+                {
+                  "cmd": "C",
+                  "x": 146.691,
+                  "x1": 150.386,
+                  "x2": 148.908,
+                  "y": 205.325,
+                  "y1": 263.152,
+                  "y2": 234.238
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 145.896,
+                  "y": 283.195
+                },
+                {
+                  "cmd": "L",
+                  "x": 151.150,
+                  "y": 293.064
+                },
+                {
+                  "cmd": "L",
+                  "x": 155.893,
+                  "y": 282.940
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 112.000,
+              "x": 92.386,
+              "y": 222.221
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 108.000,
+                "x": 94.386,
+                "y": 222.221
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 231.821,
+                  "end": 16,
+                  "start": 0,
+                  "width": 108.000,
+                  "x": 94.386
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Sends e-mails to",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "box": {
+            "height": 40.000,
+            "width": 235.200,
+            "x": 38.400,
+            "y": 12.000
+          },
+          "color": {
+            "token": "c4TitleText"
+          },
+          "lines": [
+            {
+              "baseline": 24.800,
+              "end": 27,
+              "start": 0,
+              "width": 235.200,
+              "x": 38.400
+            },
+            {
+              "baseline": 44.800,
+              "end": 50,
+              "start": 27,
+              "width": 211.200,
+              "x": 50.400
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "System Context diagram for Internet Banking System",
+          "weight": 400
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "c4Arrow": "#ccccccff",
+          "c4BoundaryStroke": "#ccccccff",
+          "c4BoundaryText": "#ccccccff",
+          "c4RelLine": "#ccccccff",
+          "c4RelText": "#ccccccff",
+          "c4TitleText": "#ccccccff",
+          "clusterBkg": "#1e1a2eff",
+          "edgeLabelBackground": "#474949ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "c4Arrow": "#000000ff",
+          "c4BoundaryStroke": "#444444ff",
+          "c4BoundaryText": "#444444ff",
+          "c4RelLine": "#444444ff",
+          "c4RelText": "#444444ff",
+          "c4TitleText": "#28253dff",
+          "clusterBkg": "#f9f9fbff",
+          "edgeLabelBackground": "#ccccccff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [
+          "wrapRows"
+        ],
+        "measurerFallback": false
+      },
+      "width": 312.000
+    },
+    "streaming": false,
+    "widthClass": "w320"
+  },
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "element:mail",
+      "boundary:b0",
+      "element:customer",
+      "element:banking",
+      "element:mainframe",
+      "rel:0",
+      "rel:1",
+      "rel:2",
+      "rel:3"
+    ],
+    "report": {
+      "adaptations": [
+        "wrapRows"
+      ],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 14.000,
+      "fits": true,
+      "layouts": 2,
+      "measureRounds": 4,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "accessibility": {
+        "description": null,
+        "title": "System Context diagram for Internet Banking System"
+      },
+      "elements": [
+        {
+          "accessibilityLabel": "External Software System: E-mail system. The internal Microsoft Exchange e-mail system.",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 105.325,
+            "width": 216.000,
+            "x": 36.000,
+            "y": 100.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 105.325,
+              "width": 216.000,
+              "x": 36.000,
+              "y": 100.000
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "element:mail",
+          "kind": "node",
+          "labelBounds": {
+            "height": 65.325,
+            "width": 151.536,
+            "x": 68.232,
+            "y": 120.000
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 496,
+            "endColumn": 86,
+            "endLine": 8,
+            "start": 413,
+            "startColumn": 3,
+            "startLine": 8
+          }
+        },
+        {
+          "accessibilityLabel": "Person: Banking Customer. A customer of the bank, with personal bank accounts.",
+          "accessibilityOrder": 2,
+          "bounds": {
+            "height": 191.271,
+            "width": 216.000,
+            "x": 48.000,
+            "y": 291.825
+          },
+          "hitShape": {
+            "box": {
+              "height": 191.271,
+              "width": 216.000,
+              "x": 48.000,
+              "y": 291.825
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "element:customer",
+          "kind": "node",
+          "labelBounds": {
+            "height": 65.325,
+            "width": 175.644,
+            "x": 68.178,
+            "y": 397.771
+          },
+          "parent": "boundary:b0",
+          "sourceRange": {
+            "end": 201,
+            "endColumn": 97,
+            "endLine": 4,
+            "start": 109,
+            "startColumn": 5,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "Software System: Internet Banking System. Allows customers to view their accounts and make payments.",
+          "accessibilityOrder": 3,
+          "bounds": {
+            "height": 137.175,
+            "width": 216.000,
+            "x": 48.000,
+            "y": 507.096
+          },
+          "hitShape": {
+            "box": {
+              "height": 137.175,
+              "width": 216.000,
+              "x": 48.000,
+              "y": 507.096
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "element:banking",
+          "kind": "node",
+          "labelBounds": {
+            "height": 97.175,
+            "width": 154.980,
+            "x": 78.510,
+            "y": 527.096
+          },
+          "parent": "boundary:b0",
+          "sourceRange": {
+            "end": 310,
+            "endColumn": 109,
+            "endLine": 5,
+            "start": 206,
+            "startColumn": 5,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "External Software System: Mainframe Banking System. Stores the core banking information.",
+          "accessibilityOrder": 4,
+          "bounds": {
+            "height": 150.332,
+            "width": 216.000,
+            "x": 48.000,
+            "y": 668.271
+          },
+          "hitShape": {
+            "box": {
+              "height": 150.332,
+              "width": 216.000,
+              "x": 48.000,
+              "y": 668.271
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "element:mainframe",
+          "kind": "node",
+          "labelBounds": {
+            "height": 82.825,
+            "width": 152.460,
+            "x": 79.770,
+            "y": 715.358
+          },
+          "parent": "boundary:b0",
+          "sourceRange": {
+            "end": 406,
+            "endColumn": 96,
+            "endLine": 6,
+            "start": 315,
+            "startColumn": 5,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "Boundary: Bank [ENTERPRISE]",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 601.279,
+            "width": 240.000,
+            "x": 36.000,
+            "y": 229.325
+          },
+          "hitShape": {
+            "box": {
+              "height": 601.279,
+              "width": 240.000,
+              "x": 36.000,
+              "y": 229.325
+            },
+            "cornerRadius": 2.500,
+            "type": "roundedRect"
+          },
+          "id": "boundary:b0",
+          "kind": "cluster",
+          "labelBounds": {
+            "height": 42.500,
+            "width": 100.800,
+            "x": 105.600,
+            "y": 237.325
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 103,
+            "endColumn": 35,
+            "endLine": 3,
+            "start": 71,
+            "startColumn": 3,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "Banking Customer to Internet Banking System: Uses",
+          "accessibilityOrder": 5,
+          "bounds": {
+            "height": 34.000,
+            "width": 28.800,
+            "x": 141.600,
+            "y": 478.096
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 156.000,
+                "y": 483.096
+              },
+              {
+                "x": 156.000,
+                "y": 507.096
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:0",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 15.000,
+            "width": 28.800,
+            "x": 141.600,
+            "y": 487.596
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 529,
+            "endColumn": 33,
+            "endLine": 9,
+            "start": 499,
+            "startColumn": 3,
+            "startLine": 9
+          }
+        },
+        {
+          "accessibilityLabel": "Internet Banking System to Mainframe Banking System: Reads and writes [XML/HTTPS]",
+          "accessibilityOrder": 6,
+          "bounds": {
+            "height": 39.500,
+            "width": 108.000,
+            "x": 102.000,
+            "y": 639.271
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 156.000,
+                "y": 644.271
+              },
+              {
+                "x": 156.000,
+                "y": 647.271
+              },
+              {
+                "x": 156.000,
+                "y": 650.271
+              },
+              {
+                "x": 156.000,
+                "y": 653.271
+              },
+              {
+                "x": 156.000,
+                "y": 656.271
+              },
+              {
+                "x": 156.000,
+                "y": 659.271
+              },
+              {
+                "x": 156.000,
+                "y": 662.271
+              },
+              {
+                "x": 156.000,
+                "y": 665.271
+              },
+              {
+                "x": 156.000,
+                "y": 668.271
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:1",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 30.000,
+            "width": 108.000,
+            "x": 102.000,
+            "y": 648.771
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 588,
+            "endColumn": 59,
+            "endLine": 10,
+            "start": 532,
+            "startColumn": 3,
+            "startLine": 10
+          }
+        },
+        {
+          "accessibilityLabel": "Internet Banking System to E-mail system: Sends e-mails [SMTP]",
+          "accessibilityOrder": 7,
+          "bounds": {
+            "height": 311.771,
+            "width": 90.000,
+            "x": 105.844,
+            "y": 200.325
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 154.054,
+                "y": 507.096
+              },
+              {
+                "x": 153.452,
+                "y": 469.375
+              },
+              {
+                "x": 152.717,
+                "y": 431.654
+              },
+              {
+                "x": 151.847,
+                "y": 393.932
+              },
+              {
+                "x": 150.844,
+                "y": 356.211
+              },
+              {
+                "x": 149.707,
+                "y": 318.489
+              },
+              {
+                "x": 148.437,
+                "y": 280.768
+              },
+              {
+                "x": 147.032,
+                "y": 243.046
+              },
+              {
+                "x": 145.494,
+                "y": 205.325
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:2",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 30.000,
+            "width": 90.000,
+            "x": 105.844,
+            "y": 348.711
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 634,
+            "endColumn": 46,
+            "endLine": 11,
+            "start": 591,
+            "startColumn": 3,
+            "startLine": 11
+          }
+        },
+        {
+          "accessibilityLabel": "E-mail system to Banking Customer: Sends e-mails to",
+          "accessibilityOrder": 8,
+          "bounds": {
+            "height": 96.740,
+            "width": 108.000,
+            "x": 94.386,
+            "y": 200.325
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 151.125,
+                "y": 292.065
+              },
+              {
+                "x": 150.813,
+                "y": 281.222
+              },
+              {
+                "x": 150.432,
+                "y": 270.380
+              },
+              {
+                "x": 149.982,
+                "y": 259.537
+              },
+              {
+                "x": 149.462,
+                "y": 248.695
+              },
+              {
+                "x": 148.873,
+                "y": 237.852
+              },
+              {
+                "x": 148.215,
+                "y": 227.010
+              },
+              {
+                "x": 147.488,
+                "y": 216.167
+              },
+              {
+                "x": 146.691,
+                "y": 205.325
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:3",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 15.000,
+            "width": 108.000,
+            "x": 94.386,
+            "y": 222.221
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 681,
+            "endColumn": 47,
+            "endLine": 12,
+            "start": 637,
+            "startColumn": 3,
+            "startLine": 12
+          }
+        }
+      ],
+      "height": 854.604,
+      "ops": [
+        {
+          "element": "boundary:b0",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 2.500,
+              "fill": null,
+              "height": 601.279,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "c4BoundaryStroke"
+                },
+                "dash": [
+                  7.000,
+                  7.000
+                ],
+                "width": 1.000
+              },
+              "width": 240.000,
+              "x": 36.000,
+              "y": 229.325
+            },
+            {
+              "box": {
+                "height": 20.000,
+                "width": 42.240,
+                "x": 134.880,
+                "y": 237.325
+              },
+              "color": {
+                "token": "c4BoundaryText"
+              },
+              "lines": [
+                {
+                  "baseline": 250.125,
+                  "end": 4,
+                  "start": 0,
+                  "width": 42.240,
+                  "x": 134.880
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "Bank",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 100.800,
+                "x": 105.600,
+                "y": 262.325
+              },
+              "color": {
+                "token": "c4BoundaryText"
+              },
+              "lines": [
+                {
+                  "baseline": 273.525,
+                  "end": 12,
+                  "start": 0,
+                  "width": 100.800,
+                  "x": 105.600
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "[ENTERPRISE]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:mail",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "literal": "#999999ff"
+              },
+              "height": 105.325,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#8a8a8aff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 36.000,
+              "y": 100.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 115.500,
+                "x": 86.250,
+                "y": 120.000
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 131.200,
+                  "end": 13,
+                  "start": 0,
+                  "width": 115.500,
+                  "x": 86.250
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "E-mail system",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 103.950,
+                "x": 92.025,
+                "y": 140.500
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 148.900,
+                  "end": 17,
+                  "start": 0,
+                  "width": 103.950,
+                  "x": 92.025
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Software System]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 28.700,
+                "width": 151.536,
+                "x": 68.232,
+                "y": 156.625
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 165.809,
+                  "end": 23,
+                  "start": 0,
+                  "width": 144.648,
+                  "x": 71.676
+                },
+                {
+                  "baseline": 180.159,
+                  "end": 46,
+                  "start": 23,
+                  "width": 151.536,
+                  "x": 68.232
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "The internal Microsoft Exchange e-mail system.",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:customer",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 38.232,
+              "fill": {
+                "literal": "#08427bff"
+              },
+              "height": 105.325,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#073b6fff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 48.000,
+              "y": 377.771
+            },
+            {
+              "centerX": 156.000,
+              "centerY": 341.505,
+              "fill": {
+                "literal": "#08427bff"
+              },
+              "op": "ellipse",
+              "radiusX": 49.680,
+              "radiusY": 49.680,
+              "stroke": {
+                "color": {
+                  "literal": "#073b6fff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 143.220,
+                "x": 84.390,
+                "y": 397.771
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 408.971,
+                  "end": 16,
+                  "start": 0,
+                  "width": 143.220,
+                  "x": 84.390
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Banking Customer",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 50.400,
+                "x": 130.800,
+                "y": 418.271
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 426.671,
+                  "end": 8,
+                  "start": 0,
+                  "width": 50.400,
+                  "x": 130.800
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Person]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 28.700,
+                "width": 175.644,
+                "x": 68.178,
+                "y": 434.396
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 443.580,
+                  "end": 29,
+                  "start": 0,
+                  "width": 175.644,
+                  "x": 68.178
+                },
+                {
+                  "baseline": 457.930,
+                  "end": 52,
+                  "start": 29,
+                  "width": 151.536,
+                  "x": 80.232
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "A customer of the bank, with personal bank accounts.",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:banking",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "literal": "#1168bdff"
+              },
+              "height": 137.175,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 48.000,
+              "y": 507.096
+            },
+            {
+              "box": {
+                "height": 35.000,
+                "width": 143.220,
+                "x": 84.390,
+                "y": 527.096
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 538.296,
+                  "end": 17,
+                  "start": 0,
+                  "width": 143.220,
+                  "x": 84.390
+                },
+                {
+                  "baseline": 555.796,
+                  "end": 23,
+                  "start": 17,
+                  "width": 55.440,
+                  "x": 128.280
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Internet Banking System",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 103.950,
+                "x": 104.025,
+                "y": 565.096
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 573.496,
+                  "end": 17,
+                  "start": 0,
+                  "width": 103.950,
+                  "x": 104.025
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Software System]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 43.050,
+                "width": 154.980,
+                "x": 78.510,
+                "y": 581.221
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 590.405,
+                  "end": 25,
+                  "start": 0,
+                  "width": 154.980,
+                  "x": 78.510
+                },
+                {
+                  "baseline": 604.755,
+                  "end": 49,
+                  "start": 25,
+                  "width": 148.092,
+                  "x": 81.954
+                },
+                {
+                  "baseline": 619.105,
+                  "end": 58,
+                  "start": 49,
+                  "width": 61.992,
+                  "x": 125.004
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "Allows customers to view their accounts and make payments.",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:mainframe",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 48.000,
+                  "y": 684.107
+                },
+                {
+                  "cmd": "C",
+                  "x": 156.000,
+                  "x1": 48.000,
+                  "x2": 96.353,
+                  "y": 668.271,
+                  "y1": 675.361,
+                  "y2": 668.271
+                },
+                {
+                  "cmd": "C",
+                  "x": 264.000,
+                  "x1": 215.647,
+                  "x2": 264.000,
+                  "y": 684.107,
+                  "y1": 668.271,
+                  "y2": 675.361
+                },
+                {
+                  "cmd": "L",
+                  "x": 264.000,
+                  "y": 802.768
+                },
+                {
+                  "cmd": "C",
+                  "x": 156.000,
+                  "x1": 264.000,
+                  "x2": 215.647,
+                  "y": 818.604,
+                  "y1": 811.514,
+                  "y2": 818.604
+                },
+                {
+                  "cmd": "C",
+                  "x": 48.000,
+                  "x1": 96.353,
+                  "x2": 48.000,
+                  "y": 802.768,
+                  "y1": 818.604,
+                  "y2": 811.514
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "literal": "#999999ff"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#8a8a8aff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 48.000,
+                  "y": 684.107
+                },
+                {
+                  "cmd": "C",
+                  "x": 156.000,
+                  "x1": 48.000,
+                  "x2": 96.353,
+                  "y": 699.943,
+                  "y1": 692.853,
+                  "y2": 699.943
+                },
+                {
+                  "cmd": "C",
+                  "x": 264.000,
+                  "x1": 215.647,
+                  "x2": 264.000,
+                  "y": 684.107,
+                  "y1": 699.943,
+                  "y2": 692.853
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#8a8a8aff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "box": {
+                "height": 35.000,
+                "width": 152.460,
+                "x": 79.770,
+                "y": 715.358
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 726.558,
+                  "end": 18,
+                  "start": 0,
+                  "width": 152.460,
+                  "x": 79.770
+                },
+                {
+                  "baseline": 744.058,
+                  "end": 24,
+                  "start": 18,
+                  "width": 55.440,
+                  "x": 128.280
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Mainframe Banking System",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 103.950,
+                "x": 104.025,
+                "y": 753.358
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 761.758,
+                  "end": 17,
+                  "start": 0,
+                  "width": 103.950,
+                  "x": 104.025
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Software System]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 28.700,
+                "width": 148.092,
+                "x": 81.954,
+                "y": 769.483
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 778.667,
+                  "end": 24,
+                  "start": 0,
+                  "width": 148.092,
+                  "x": 81.954
+                },
+                {
+                  "baseline": 793.017,
+                  "end": 36,
+                  "start": 24,
+                  "width": 82.656,
+                  "x": 114.672
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "Stores the core banking information.",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 156.000,
+                  "y": 483.096
+                },
+                {
+                  "cmd": "L",
+                  "x": 156.000,
+                  "y": 507.096
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#0000ffff"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 151.000,
+                  "y": 498.096
+                },
+                {
+                  "cmd": "L",
+                  "x": 156.000,
+                  "y": 508.096
+                },
+                {
+                  "cmd": "L",
+                  "x": 161.000,
+                  "y": 498.096
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 32.800,
+              "x": 139.600,
+              "y": 487.596
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 28.800,
+                "x": 141.600,
+                "y": 487.596
+              },
+              "color": {
+                "literal": "#0000ffff"
+              },
+              "lines": [
+                {
+                  "baseline": 497.196,
+                  "end": 4,
+                  "start": 0,
+                  "width": 28.800,
+                  "x": 141.600
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Uses",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:1",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 156.000,
+                  "y": 644.271
+                },
+                {
+                  "cmd": "C",
+                  "x": 156.000,
+                  "x1": 156.000,
+                  "x2": 156.000,
+                  "y": 668.271,
+                  "y1": 652.271,
+                  "y2": 660.271
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 151.000,
+                  "y": 659.271
+                },
+                {
+                  "cmd": "L",
+                  "x": 156.000,
+                  "y": 669.271
+                },
+                {
+                  "cmd": "L",
+                  "x": 161.000,
+                  "y": 659.271
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 112.000,
+              "x": 100.000,
+              "y": 648.771
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 108.000,
+                "x": 102.000,
+                "y": 648.771
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 658.371,
+                  "end": 16,
+                  "start": 0,
+                  "width": 108.000,
+                  "x": 102.000
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Reads and writes",
+              "weight": 400
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 83.200,
+              "x": 114.400,
+              "y": 663.771
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 79.200,
+                "x": 116.400,
+                "y": 663.771
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 673.371,
+                  "end": 11,
+                  "start": 0,
+                  "width": 79.200,
+                  "x": 116.400
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "spans": [
+                {
+                  "end": 11,
+                  "italic": true,
+                  "role": "body",
+                  "start": 0,
+                  "weight": 400
+                }
+              ],
+              "text": "[XML/HTTPS]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:2",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 154.054,
+                  "y": 507.096
+                },
+                {
+                  "cmd": "C",
+                  "x": 145.494,
+                  "x1": 152.628,
+                  "x2": 149.774,
+                  "y": 205.325,
+                  "y1": 406.506,
+                  "y2": 305.915
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 150.872,
+                  "y": 214.104
+                },
+                {
+                  "cmd": "L",
+                  "x": 145.451,
+                  "y": 204.326
+                },
+                {
+                  "cmd": "L",
+                  "x": 140.881,
+                  "y": 214.529
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 94.000,
+              "x": 103.844,
+              "y": 348.711
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 90.000,
+                "x": 105.844,
+                "y": 348.711
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 358.311,
+                  "end": 13,
+                  "start": 0,
+                  "width": 90.000,
+                  "x": 105.844
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Sends e-mails",
+              "weight": 400
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 47.200,
+              "x": 127.244,
+              "y": 363.711
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 43.200,
+                "x": 129.244,
+                "y": 363.711
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 373.311,
+                  "end": 6,
+                  "start": 0,
+                  "width": 43.200,
+                  "x": 129.244
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "spans": [
+                {
+                  "end": 6,
+                  "italic": true,
+                  "role": "body",
+                  "start": 0,
+                  "weight": 400
+                }
+              ],
+              "text": "[SMTP]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:3",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 151.125,
+                  "y": 292.065
+                },
+                {
+                  "cmd": "C",
+                  "x": 146.691,
+                  "x1": 150.386,
+                  "x2": 148.908,
+                  "y": 205.325,
+                  "y1": 263.152,
+                  "y2": 234.238
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 145.896,
+                  "y": 283.195
+                },
+                {
+                  "cmd": "L",
+                  "x": 151.150,
+                  "y": 293.064
+                },
+                {
+                  "cmd": "L",
+                  "x": 155.893,
+                  "y": 282.940
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 112.000,
+              "x": 92.386,
+              "y": 222.221
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 108.000,
+                "x": 94.386,
+                "y": 222.221
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 231.821,
+                  "end": 16,
+                  "start": 0,
+                  "width": 108.000,
+                  "x": 94.386
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Sends e-mails to",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "box": {
+            "height": 40.000,
+            "width": 316.800,
+            "x": 12.000,
+            "y": 12.000
+          },
+          "color": {
+            "token": "c4TitleText"
+          },
+          "lines": [
+            {
+              "baseline": 24.800,
+              "end": 36,
+              "start": 0,
+              "width": 316.800,
+              "x": 12.000
+            },
+            {
+              "baseline": 44.800,
+              "end": 50,
+              "start": 36,
+              "width": 129.600,
+              "x": 105.600
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "System Context diagram for Internet Banking System",
+          "weight": 400
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "c4Arrow": "#ccccccff",
+          "c4BoundaryStroke": "#ccccccff",
+          "c4BoundaryText": "#ccccccff",
+          "c4RelLine": "#ccccccff",
+          "c4RelText": "#ccccccff",
+          "c4TitleText": "#ccccccff",
+          "clusterBkg": "#1e1a2eff",
+          "edgeLabelBackground": "#474949ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "c4Arrow": "#000000ff",
+          "c4BoundaryStroke": "#444444ff",
+          "c4BoundaryText": "#444444ff",
+          "c4RelLine": "#444444ff",
+          "c4RelText": "#444444ff",
+          "c4TitleText": "#28253dff",
+          "clusterBkg": "#f9f9fbff",
+          "edgeLabelBackground": "#ccccccff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [
+          "wrapRows"
+        ],
+        "measurerFallback": false
+      },
+      "width": 328.800
+    },
+    "streaming": false,
+    "widthClass": "w360"
+  },
+  {
+    "minTextSize": 11.000,
+    "policy": "adaptive",
+    "prior": null,
+    "reading": [
+      "element:mail",
+      "boundary:b0",
+      "element:customer",
+      "element:banking",
+      "element:mainframe",
+      "rel:0",
+      "rel:1",
+      "rel:2",
+      "rel:3"
+    ],
+    "report": {
+      "adaptations": [
+        "wrapRows"
+      ],
+      "decision": {
+        "flipped": false
+      },
+      "direction": null,
+      "fitTextSize": 14.000,
+      "fits": true,
+      "layouts": 2,
+      "measureRounds": 4,
+      "measurerFallback": false,
+      "wrapWidth": null,
+      "wrappedLabels": 0
+    },
+    "scene": {
+      "accessibility": {
+        "description": null,
+        "title": "System Context diagram for Internet Banking System"
+      },
+      "elements": [
+        {
+          "accessibilityLabel": "External Software System: E-mail system. The internal Microsoft Exchange e-mail system.",
+          "accessibilityOrder": 0,
+          "bounds": {
+            "height": 105.325,
+            "width": 216.000,
+            "x": 36.000,
+            "y": 80.000
+          },
+          "hitShape": {
+            "box": {
+              "height": 105.325,
+              "width": 216.000,
+              "x": 36.000,
+              "y": 80.000
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "element:mail",
+          "kind": "node",
+          "labelBounds": {
+            "height": 65.325,
+            "width": 151.536,
+            "x": 68.232,
+            "y": 100.000
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 496,
+            "endColumn": 86,
+            "endLine": 8,
+            "start": 413,
+            "startColumn": 3,
+            "startLine": 8
+          }
+        },
+        {
+          "accessibilityLabel": "Person: Banking Customer. A customer of the bank, with personal bank accounts.",
+          "accessibilityOrder": 2,
+          "bounds": {
+            "height": 191.271,
+            "width": 216.000,
+            "x": 48.000,
+            "y": 271.825
+          },
+          "hitShape": {
+            "box": {
+              "height": 191.271,
+              "width": 216.000,
+              "x": 48.000,
+              "y": 271.825
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "element:customer",
+          "kind": "node",
+          "labelBounds": {
+            "height": 65.325,
+            "width": 175.644,
+            "x": 68.178,
+            "y": 377.771
+          },
+          "parent": "boundary:b0",
+          "sourceRange": {
+            "end": 201,
+            "endColumn": 97,
+            "endLine": 4,
+            "start": 109,
+            "startColumn": 5,
+            "startLine": 4
+          }
+        },
+        {
+          "accessibilityLabel": "Software System: Internet Banking System. Allows customers to view their accounts and make payments.",
+          "accessibilityOrder": 3,
+          "bounds": {
+            "height": 137.175,
+            "width": 216.000,
+            "x": 288.000,
+            "y": 271.825
+          },
+          "hitShape": {
+            "box": {
+              "height": 137.175,
+              "width": 216.000,
+              "x": 288.000,
+              "y": 271.825
+            },
+            "cornerRadius": 12.000,
+            "type": "roundedRect"
+          },
+          "id": "element:banking",
+          "kind": "node",
+          "labelBounds": {
+            "height": 97.175,
+            "width": 154.980,
+            "x": 318.510,
+            "y": 291.825
+          },
+          "parent": "boundary:b0",
+          "sourceRange": {
+            "end": 310,
+            "endColumn": 109,
+            "endLine": 5,
+            "start": 206,
+            "startColumn": 5,
+            "startLine": 5
+          }
+        },
+        {
+          "accessibilityLabel": "External Software System: Mainframe Banking System. Stores the core banking information.",
+          "accessibilityOrder": 4,
+          "bounds": {
+            "height": 150.332,
+            "width": 216.000,
+            "x": 48.000,
+            "y": 487.096
+          },
+          "hitShape": {
+            "box": {
+              "height": 150.332,
+              "width": 216.000,
+              "x": 48.000,
+              "y": 487.096
+            },
+            "cornerRadius": 0.000,
+            "type": "roundedRect"
+          },
+          "id": "element:mainframe",
+          "kind": "node",
+          "labelBounds": {
+            "height": 82.825,
+            "width": 152.460,
+            "x": 79.770,
+            "y": 534.183
+          },
+          "parent": "boundary:b0",
+          "sourceRange": {
+            "end": 406,
+            "endColumn": 96,
+            "endLine": 6,
+            "start": 315,
+            "startColumn": 5,
+            "startLine": 6
+          }
+        },
+        {
+          "accessibilityLabel": "Boundary: Bank [ENTERPRISE]",
+          "accessibilityOrder": 1,
+          "bounds": {
+            "height": 440.104,
+            "width": 480.000,
+            "x": 36.000,
+            "y": 209.325
+          },
+          "hitShape": {
+            "box": {
+              "height": 440.104,
+              "width": 480.000,
+              "x": 36.000,
+              "y": 209.325
+            },
+            "cornerRadius": 2.500,
+            "type": "roundedRect"
+          },
+          "id": "boundary:b0",
+          "kind": "cluster",
+          "labelBounds": {
+            "height": 42.500,
+            "width": 100.800,
+            "x": 225.600,
+            "y": 217.325
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 103,
+            "endColumn": 35,
+            "endLine": 3,
+            "start": 71,
+            "startColumn": 3,
+            "startLine": 3
+          }
+        },
+        {
+          "accessibilityLabel": "Banking Customer to Internet Banking System: Uses",
+          "accessibilityOrder": 5,
+          "bounds": {
+            "height": 16.085,
+            "width": 63.994,
+            "x": 229.006,
+            "y": 347.584
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 234.006,
+                "y": 358.669
+              },
+              {
+                "x": 288.000,
+                "y": 352.584
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:0",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 15.000,
+            "width": 28.800,
+            "x": 246.603,
+            "y": 348.127
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 529,
+            "endColumn": 33,
+            "endLine": 9,
+            "start": 499,
+            "startColumn": 3,
+            "startLine": 9
+          }
+        },
+        {
+          "accessibilityLabel": "Internet Banking System to Mainframe Banking System: Reads and writes [XML/HTTPS]",
+          "accessibilityOrder": 6,
+          "bounds": {
+            "height": 93.511,
+            "width": 111.804,
+            "x": 232.316,
+            "y": 404.000
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 321.801,
+                "y": 409.000
+              },
+              {
+                "x": 315.861,
+                "y": 419.439
+              },
+              {
+                "x": 308.600,
+                "y": 429.878
+              },
+              {
+                "x": 300.020,
+                "y": 440.316
+              },
+              {
+                "x": 290.119,
+                "y": 450.755
+              },
+              {
+                "x": 278.898,
+                "y": 461.194
+              },
+              {
+                "x": 266.358,
+                "y": 471.633
+              },
+              {
+                "x": 252.497,
+                "y": 482.072
+              },
+              {
+                "x": 237.316,
+                "y": 492.511
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:1",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 30.000,
+            "width": 108.000,
+            "x": 236.119,
+            "y": 443.255
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 588,
+            "endColumn": 59,
+            "endLine": 10,
+            "start": 532,
+            "startColumn": 3,
+            "startLine": 10
+          }
+        },
+        {
+          "accessibilityLabel": "Internet Banking System to E-mail system: Sends e-mails [SMTP]",
+          "accessibilityOrder": 7,
+          "bounds": {
+            "height": 96.500,
+            "width": 138.338,
+            "x": 179.466,
+            "y": 180.325
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 312.804,
+                "y": 271.825
+              },
+              {
+                "x": 305.426,
+                "y": 261.013
+              },
+              {
+                "x": 296.409,
+                "y": 250.200
+              },
+              {
+                "x": 285.753,
+                "y": 239.388
+              },
+              {
+                "x": 273.457,
+                "y": 228.575
+              },
+              {
+                "x": 259.522,
+                "y": 217.763
+              },
+              {
+                "x": 243.947,
+                "y": 206.950
+              },
+              {
+                "x": 226.733,
+                "y": 196.138
+              },
+              {
+                "x": 207.879,
+                "y": 185.325
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:2",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 30.000,
+            "width": 90.000,
+            "x": 179.466,
+            "y": 187.286
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 634,
+            "endColumn": 46,
+            "endLine": 11,
+            "start": 591,
+            "startColumn": 3,
+            "startLine": 11
+          }
+        },
+        {
+          "accessibilityLabel": "E-mail system to Banking Customer: Sends e-mails to",
+          "accessibilityOrder": 8,
+          "bounds": {
+            "height": 96.740,
+            "width": 108.000,
+            "x": 95.462,
+            "y": 180.325
+          },
+          "hitShape": {
+            "halfWidth": 6.000,
+            "points": [
+              {
+                "x": 151.125,
+                "y": 272.065
+              },
+              {
+                "x": 150.813,
+                "y": 261.222
+              },
+              {
+                "x": 150.432,
+                "y": 250.380
+              },
+              {
+                "x": 149.982,
+                "y": 239.537
+              },
+              {
+                "x": 149.462,
+                "y": 228.695
+              },
+              {
+                "x": 148.873,
+                "y": 217.852
+              },
+              {
+                "x": 148.215,
+                "y": 207.010
+              },
+              {
+                "x": 147.488,
+                "y": 196.167
+              },
+              {
+                "x": 146.691,
+                "y": 185.325
+              }
+            ],
+            "type": "polyline"
+          },
+          "id": "rel:3",
+          "kind": "edge",
+          "labelBounds": {
+            "height": 15.000,
+            "width": 108.000,
+            "x": 95.462,
+            "y": 221.195
+          },
+          "parent": null,
+          "sourceRange": {
+            "end": 681,
+            "endColumn": 47,
+            "endLine": 12,
+            "start": 637,
+            "startColumn": 3,
+            "startLine": 12
+          }
+        }
+      ],
+      "height": 673.429,
+      "ops": [
+        {
+          "element": "boundary:b0",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 2.500,
+              "fill": null,
+              "height": 440.104,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "token": "c4BoundaryStroke"
+                },
+                "dash": [
+                  7.000,
+                  7.000
+                ],
+                "width": 1.000
+              },
+              "width": 480.000,
+              "x": 36.000,
+              "y": 209.325
+            },
+            {
+              "box": {
+                "height": 20.000,
+                "width": 42.240,
+                "x": 254.880,
+                "y": 217.325
+              },
+              "color": {
+                "token": "c4BoundaryText"
+              },
+              "lines": [
+                {
+                  "baseline": 230.125,
+                  "end": 4,
+                  "start": 0,
+                  "width": 42.240,
+                  "x": 254.880
+                }
+              ],
+              "op": "text",
+              "size": 16.000,
+              "text": "Bank",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 100.800,
+                "x": 225.600,
+                "y": 242.325
+              },
+              "color": {
+                "token": "c4BoundaryText"
+              },
+              "lines": [
+                {
+                  "baseline": 253.525,
+                  "end": 12,
+                  "start": 0,
+                  "width": 100.800,
+                  "x": 225.600
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "[ENTERPRISE]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:mail",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "literal": "#999999ff"
+              },
+              "height": 105.325,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#8a8a8aff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 36.000,
+              "y": 80.000
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 115.500,
+                "x": 86.250,
+                "y": 100.000
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 111.200,
+                  "end": 13,
+                  "start": 0,
+                  "width": 115.500,
+                  "x": 86.250
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "E-mail system",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 103.950,
+                "x": 92.025,
+                "y": 120.500
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 128.900,
+                  "end": 17,
+                  "start": 0,
+                  "width": 103.950,
+                  "x": 92.025
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Software System]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 28.700,
+                "width": 151.536,
+                "x": 68.232,
+                "y": 136.625
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 145.809,
+                  "end": 23,
+                  "start": 0,
+                  "width": 144.648,
+                  "x": 71.676
+                },
+                {
+                  "baseline": 160.159,
+                  "end": 46,
+                  "start": 23,
+                  "width": 151.536,
+                  "x": 68.232
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "The internal Microsoft Exchange e-mail system.",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:customer",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 38.232,
+              "fill": {
+                "literal": "#08427bff"
+              },
+              "height": 105.325,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#073b6fff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 48.000,
+              "y": 357.771
+            },
+            {
+              "centerX": 156.000,
+              "centerY": 321.505,
+              "fill": {
+                "literal": "#08427bff"
+              },
+              "op": "ellipse",
+              "radiusX": 49.680,
+              "radiusY": 49.680,
+              "stroke": {
+                "color": {
+                  "literal": "#073b6fff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "box": {
+                "height": 17.500,
+                "width": 143.220,
+                "x": 84.390,
+                "y": 377.771
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 388.971,
+                  "end": 16,
+                  "start": 0,
+                  "width": 143.220,
+                  "x": 84.390
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Banking Customer",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 50.400,
+                "x": 130.800,
+                "y": 398.271
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 406.671,
+                  "end": 8,
+                  "start": 0,
+                  "width": 50.400,
+                  "x": 130.800
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Person]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 28.700,
+                "width": 175.644,
+                "x": 68.178,
+                "y": 414.396
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 423.580,
+                  "end": 29,
+                  "start": 0,
+                  "width": 175.644,
+                  "x": 68.178
+                },
+                {
+                  "baseline": 437.930,
+                  "end": 52,
+                  "start": 29,
+                  "width": 151.536,
+                  "x": 80.232
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "A customer of the bank, with personal bank accounts.",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:banking",
+          "op": "group",
+          "ops": [
+            {
+              "cornerRadius": 12.000,
+              "fill": {
+                "literal": "#1168bdff"
+              },
+              "height": 137.175,
+              "op": "rect",
+              "stroke": {
+                "color": {
+                  "literal": "#3c7fc0ff"
+                },
+                "dash": [],
+                "width": 2.000
+              },
+              "width": 216.000,
+              "x": 288.000,
+              "y": 271.825
+            },
+            {
+              "box": {
+                "height": 35.000,
+                "width": 143.220,
+                "x": 324.390,
+                "y": 291.825
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 303.025,
+                  "end": 17,
+                  "start": 0,
+                  "width": 143.220,
+                  "x": 324.390
+                },
+                {
+                  "baseline": 320.525,
+                  "end": 23,
+                  "start": 17,
+                  "width": 55.440,
+                  "x": 368.280
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Internet Banking System",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 103.950,
+                "x": 344.025,
+                "y": 329.825
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 338.225,
+                  "end": 17,
+                  "start": 0,
+                  "width": 103.950,
+                  "x": 344.025
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Software System]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 43.050,
+                "width": 154.980,
+                "x": 318.510,
+                "y": 345.950
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 355.134,
+                  "end": 25,
+                  "start": 0,
+                  "width": 154.980,
+                  "x": 318.510
+                },
+                {
+                  "baseline": 369.484,
+                  "end": 49,
+                  "start": 25,
+                  "width": 148.092,
+                  "x": 321.954
+                },
+                {
+                  "baseline": 383.834,
+                  "end": 58,
+                  "start": 49,
+                  "width": 61.992,
+                  "x": 365.004
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "Allows customers to view their accounts and make payments.",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "element:mainframe",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 48.000,
+                  "y": 502.932
+                },
+                {
+                  "cmd": "C",
+                  "x": 156.000,
+                  "x1": 48.000,
+                  "x2": 96.353,
+                  "y": 487.096,
+                  "y1": 494.186,
+                  "y2": 487.096
+                },
+                {
+                  "cmd": "C",
+                  "x": 264.000,
+                  "x1": 215.647,
+                  "x2": 264.000,
+                  "y": 502.932,
+                  "y1": 487.096,
+                  "y2": 494.186
+                },
+                {
+                  "cmd": "L",
+                  "x": 264.000,
+                  "y": 621.593
+                },
+                {
+                  "cmd": "C",
+                  "x": 156.000,
+                  "x1": 264.000,
+                  "x2": 215.647,
+                  "y": 637.429,
+                  "y1": 630.339,
+                  "y2": 637.429
+                },
+                {
+                  "cmd": "C",
+                  "x": 48.000,
+                  "x1": 96.353,
+                  "x2": 48.000,
+                  "y": 621.593,
+                  "y1": 637.429,
+                  "y2": 630.339
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "literal": "#999999ff"
+              },
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#8a8a8aff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 48.000,
+                  "y": 502.932
+                },
+                {
+                  "cmd": "C",
+                  "x": 156.000,
+                  "x1": 48.000,
+                  "x2": 96.353,
+                  "y": 518.768,
+                  "y1": 511.678,
+                  "y2": 518.768
+                },
+                {
+                  "cmd": "C",
+                  "x": 264.000,
+                  "x1": 215.647,
+                  "x2": 264.000,
+                  "y": 502.932,
+                  "y1": 518.768,
+                  "y2": 511.678
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#8a8a8aff"
+                },
+                "dash": [],
+                "width": 2.000
+              }
+            },
+            {
+              "box": {
+                "height": 35.000,
+                "width": 152.460,
+                "x": 79.770,
+                "y": 534.183
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 545.383,
+                  "end": 18,
+                  "start": 0,
+                  "width": 152.460,
+                  "x": 79.770
+                },
+                {
+                  "baseline": 562.883,
+                  "end": 24,
+                  "start": 18,
+                  "width": 55.440,
+                  "x": 128.280
+                }
+              ],
+              "op": "text",
+              "size": 14.000,
+              "text": "Mainframe Banking System",
+              "weight": 700
+            },
+            {
+              "box": {
+                "height": 13.125,
+                "width": 103.950,
+                "x": 104.025,
+                "y": 572.183
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 580.583,
+                  "end": 17,
+                  "start": 0,
+                  "width": 103.950,
+                  "x": 104.025
+                }
+              ],
+              "op": "text",
+              "size": 10.500,
+              "text": "[Software System]",
+              "weight": 400
+            },
+            {
+              "box": {
+                "height": 28.700,
+                "width": 148.092,
+                "x": 81.954,
+                "y": 588.308
+              },
+              "color": {
+                "literal": "#ffffffff"
+              },
+              "lines": [
+                {
+                  "baseline": 597.492,
+                  "end": 24,
+                  "start": 0,
+                  "width": 148.092,
+                  "x": 81.954
+                },
+                {
+                  "baseline": 611.842,
+                  "end": 36,
+                  "start": 24,
+                  "width": 82.656,
+                  "x": 114.672
+                }
+              ],
+              "op": "text",
+              "size": 11.480,
+              "text": "Stores the core banking information.",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:0",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 234.006,
+                  "y": 358.669
+                },
+                {
+                  "cmd": "L",
+                  "x": 288.000,
+                  "y": 352.584
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "literal": "#0000ffff"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 279.617,
+                  "y": 358.561
+                },
+                {
+                  "cmd": "L",
+                  "x": 288.994,
+                  "y": 352.472
+                },
+                {
+                  "cmd": "L",
+                  "x": 278.497,
+                  "y": 348.624
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 32.800,
+              "x": 244.603,
+              "y": 348.127
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 28.800,
+                "x": 246.603,
+                "y": 348.127
+              },
+              "color": {
+                "literal": "#0000ffff"
+              },
+              "lines": [
+                {
+                  "baseline": 357.727,
+                  "end": 4,
+                  "start": 0,
+                  "width": 28.800,
+                  "x": 246.603
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Uses",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:1",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 321.801,
+                  "y": 409.000
+                },
+                {
+                  "cmd": "C",
+                  "x": 237.316,
+                  "x1": 307.720,
+                  "x2": 279.558,
+                  "y": 492.511,
+                  "y1": 436.837,
+                  "y2": 464.674
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 242.079,
+                  "y": 483.383
+                },
+                {
+                  "cmd": "L",
+                  "x": 236.481,
+                  "y": 493.061
+                },
+                {
+                  "cmd": "L",
+                  "x": 247.582,
+                  "y": 491.733
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 112.000,
+              "x": 234.119,
+              "y": 443.255
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 108.000,
+                "x": 236.119,
+                "y": 443.255
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 452.855,
+                  "end": 16,
+                  "start": 0,
+                  "width": 108.000,
+                  "x": 236.119
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Reads and writes",
+              "weight": 400
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 83.200,
+              "x": 248.519,
+              "y": 458.255
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 79.200,
+                "x": 250.519,
+                "y": 458.255
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 467.855,
+                  "end": 11,
+                  "start": 0,
+                  "width": 79.200,
+                  "x": 250.519
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "spans": [
+                {
+                  "end": 11,
+                  "italic": true,
+                  "role": "body",
+                  "start": 0,
+                  "weight": 400
+                }
+              ],
+              "text": "[XML/HTTPS]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:2",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 312.804,
+                  "y": 271.825
+                },
+                {
+                  "cmd": "C",
+                  "x": 207.879,
+                  "x1": 295.316,
+                  "x2": 260.342,
+                  "y": 185.325,
+                  "y1": 242.992,
+                  "y2": 214.158
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 218.175,
+                  "y": 185.278
+                },
+                {
+                  "cmd": "L",
+                  "x": 207.003,
+                  "y": 184.843
+                },
+                {
+                  "cmd": "L",
+                  "x": 213.358,
+                  "y": 194.042
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 94.000,
+              "x": 177.466,
+              "y": 187.286
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 90.000,
+                "x": 179.466,
+                "y": 187.286
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 196.886,
+                  "end": 13,
+                  "start": 0,
+                  "width": 90.000,
+                  "x": 179.466
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Sends e-mails",
+              "weight": 400
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 47.200,
+              "x": 200.866,
+              "y": 202.286
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 43.200,
+                "x": 202.866,
+                "y": 202.286
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 211.886,
+                  "end": 6,
+                  "start": 0,
+                  "width": 43.200,
+                  "x": 202.866
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "spans": [
+                {
+                  "end": 6,
+                  "italic": true,
+                  "role": "body",
+                  "start": 0,
+                  "weight": 400
+                }
+              ],
+              "text": "[SMTP]",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "element": "rel:3",
+          "op": "group",
+          "ops": [
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 151.125,
+                  "y": 272.065
+                },
+                {
+                  "cmd": "C",
+                  "x": 146.691,
+                  "x1": 150.386,
+                  "x2": 148.908,
+                  "y": 185.325,
+                  "y1": 243.152,
+                  "y2": 214.238
+                }
+              ],
+              "fill": null,
+              "op": "path",
+              "stroke": {
+                "color": {
+                  "token": "c4RelLine"
+                },
+                "dash": [],
+                "width": 1.000
+              }
+            },
+            {
+              "commands": [
+                {
+                  "cmd": "M",
+                  "x": 145.896,
+                  "y": 263.195
+                },
+                {
+                  "cmd": "L",
+                  "x": 151.150,
+                  "y": 273.064
+                },
+                {
+                  "cmd": "L",
+                  "x": 155.893,
+                  "y": 262.940
+                },
+                {
+                  "cmd": "Z"
+                }
+              ],
+              "fill": {
+                "token": "c4Arrow"
+              },
+              "op": "path",
+              "stroke": null
+            },
+            {
+              "cornerRadius": 2.000,
+              "fill": {
+                "token": "background"
+              },
+              "height": 15.000,
+              "op": "rect",
+              "stroke": null,
+              "width": 112.000,
+              "x": 93.462,
+              "y": 221.195
+            },
+            {
+              "box": {
+                "height": 15.000,
+                "width": 108.000,
+                "x": 95.462,
+                "y": 221.195
+              },
+              "color": {
+                "token": "c4RelText"
+              },
+              "lines": [
+                {
+                  "baseline": 230.795,
+                  "end": 16,
+                  "start": 0,
+                  "width": 108.000,
+                  "x": 95.462
+                }
+              ],
+              "op": "text",
+              "size": 12.000,
+              "text": "Sends e-mails to",
+              "weight": 400
+            }
+          ]
+        },
+        {
+          "box": {
+            "height": 20.000,
+            "width": 451.200,
+            "x": 50.400,
+            "y": 12.000
+          },
+          "color": {
+            "token": "c4TitleText"
+          },
+          "lines": [
+            {
+              "baseline": 24.800,
+              "end": 50,
+              "start": 0,
+              "width": 451.200,
+              "x": 50.400
+            }
+          ],
+          "op": "text",
+          "size": 16.000,
+          "text": "System Context diagram for Internet Banking System",
+          "weight": 400
+        }
+      ],
+      "palettes": {
+        "dark": {
+          "background": "#333333ff",
+          "bkgColorArray[0]": "#1e1a2eff",
+          "bkgColorArray[10]": "#1e1a2eff",
+          "bkgColorArray[11]": "#1e1a2eff",
+          "bkgColorArray[1]": "#1e1a2eff",
+          "bkgColorArray[2]": "#1e1a2eff",
+          "bkgColorArray[3]": "#1e1a2eff",
+          "bkgColorArray[4]": "#1e1a2eff",
+          "bkgColorArray[5]": "#1e1a2eff",
+          "bkgColorArray[6]": "#1e1a2eff",
+          "bkgColorArray[7]": "#1e1a2eff",
+          "bkgColorArray[8]": "#1e1a2eff",
+          "bkgColorArray[9]": "#1e1a2eff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "c4Arrow": "#ccccccff",
+          "c4BoundaryStroke": "#ccccccff",
+          "c4BoundaryText": "#ccccccff",
+          "c4RelLine": "#ccccccff",
+          "c4RelText": "#ccccccff",
+          "c4TitleText": "#ccccccff",
+          "clusterBkg": "#1e1a2eff",
+          "edgeLabelBackground": "#474949ff",
+          "erEdgeLabelBackground": "#16141fff",
+          "lineColor": "#ccccccff",
+          "mainBkg": "#111113ff",
+          "nodeBorder": "#ffffffff",
+          "nodeTextColor": "#e0dfdfff",
+          "shadowColor": "#0000003d",
+          "titleColor": "#dfe0e0ff"
+        },
+        "light": {
+          "background": "#ffffffff",
+          "bkgColorArray[0]": "#fdf4ffff",
+          "bkgColorArray[10]": "#f0f9ffff",
+          "bkgColorArray[11]": "#fff1f2ff",
+          "bkgColorArray[1]": "#f0fdfaff",
+          "bkgColorArray[2]": "#fff7edff",
+          "bkgColorArray[3]": "#ecfeffff",
+          "bkgColorArray[4]": "#f0fdf4ff",
+          "bkgColorArray[5]": "#f5f3ffff",
+          "bkgColorArray[6]": "#fef2f2ff",
+          "bkgColorArray[7]": "#fefce8ff",
+          "bkgColorArray[8]": "#eef2ffff",
+          "bkgColorArray[9]": "#f7fee7ff",
+          "borderColorArray[0]": "#e879f9ff",
+          "borderColorArray[10]": "#38bdf8ff",
+          "borderColorArray[11]": "#fb7185ff",
+          "borderColorArray[1]": "#2dd4bfff",
+          "borderColorArray[2]": "#fb923cff",
+          "borderColorArray[3]": "#22d3eeff",
+          "borderColorArray[4]": "#4ade80ff",
+          "borderColorArray[5]": "#a78bfaff",
+          "borderColorArray[6]": "#f87171ff",
+          "borderColorArray[7]": "#facc15ff",
+          "borderColorArray[8]": "#818cf8ff",
+          "borderColorArray[9]": "#a3e635ff",
+          "c4Arrow": "#000000ff",
+          "c4BoundaryStroke": "#444444ff",
+          "c4BoundaryText": "#444444ff",
+          "c4RelLine": "#444444ff",
+          "c4RelText": "#444444ff",
+          "c4TitleText": "#28253dff",
+          "clusterBkg": "#f9f9fbff",
+          "edgeLabelBackground": "#ccccccff",
+          "erEdgeLabelBackground": "#ffffffff",
+          "lineColor": "#000000ff",
+          "mainBkg": "#ffffffff",
+          "nodeBorder": "#28253dff",
+          "nodeTextColor": "#28253dff",
+          "shadowColor": "#0000000f",
+          "titleColor": "#000000ff"
+        }
+      },
+      "report": {
+        "adaptations": [
+          "wrapRows"
+        ],
+        "measurerFallback": false
+      },
+      "width": 552.000
+    },
+    "streaming": false,
+    "widthClass": "w600"
+  }
+]

@@ -80,6 +80,36 @@ struct C4SceneTests {
           UpdateRelStyle(customer, banking, $textColor="blue", $lineColor="blue")
         """
 
+    private let container = """
+        C4Container
+          title Containers of the Internet Banking System
+          Person(customer, "Customer", "A customer of the bank")
+          Container_Boundary(c1, "Internet Banking") {
+            Container(spa, "Single-Page App", "JavaScript, Angular", "The banking functions in the browser")
+            Container(api, "API Application", "Java, Spring MVC", "Banking functions over a JSON API")
+            ContainerDb(db, "Database", "SQL Database", "Users, hashed credentials, access logs")
+            ContainerQueue(events, "Events", "Kafka", "Account events")
+          }
+          System_Ext(bank, "Mainframe Banking System", "The core banking information")
+          Rel(customer, spa, "Uses", "HTTPS")
+          BiRel(spa, api, "Calls", "JSON/HTTPS")
+          Rel(api, db, "Reads from and writes to", "JDBC")
+          Rel(api, events, "Publishes to")
+          Rel(api, bank, "Uses", "XML/HTTPS")
+          UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")
+        """
+
+    @Test func onAPhoneNoLabelCoversAnElementsText() throws {
+        // The demo's samples: one column of elements, so most lines cross elements.
+        for (name, source) in [("context", context), ("container", container)] {
+            for width in [320.0, 360.0, 600.0] {
+                let s = try scene(source, width)
+                #expect(s.report.adaptations == [Adaptations.wrapRows], "\(name) at \(width)")
+                checkTexts(s, "\(name) at \(width)")
+            }
+        }
+    }
+
     @Test func aBoundaryTextWiderThanItsContentsStaysInItsBox() throws {
         let source = "C4Context\nSystemQueue_Ext(e0, \"beta\", \"Café\")\n"
             + "Node_R(b1, \"a very long boundary name that should wrap across several lines here\", \"HTTPS/JSON\", "

@@ -73,6 +73,37 @@ class C4SceneTest {
           UpdateRelStyle(customer, banking, ${'$'}textColor="blue", ${'$'}lineColor="blue")
     """.trimIndent()
 
+    private val container = """
+        C4Container
+          title Containers of the Internet Banking System
+          Person(customer, "Customer", "A customer of the bank")
+          Container_Boundary(c1, "Internet Banking") {
+            Container(spa, "Single-Page App", "JavaScript, Angular", "The banking functions in the browser")
+            Container(api, "API Application", "Java, Spring MVC", "Banking functions over a JSON API")
+            ContainerDb(db, "Database", "SQL Database", "Users, hashed credentials, access logs")
+            ContainerQueue(events, "Events", "Kafka", "Account events")
+          }
+          System_Ext(bank, "Mainframe Banking System", "The core banking information")
+          Rel(customer, spa, "Uses", "HTTPS")
+          BiRel(spa, api, "Calls", "JSON/HTTPS")
+          Rel(api, db, "Reads from and writes to", "JDBC")
+          Rel(api, events, "Publishes to")
+          Rel(api, bank, "Uses", "XML/HTTPS")
+          UpdateLayoutConfig(${'$'}c4ShapeInRow="2", ${'$'}c4BoundaryInRow="1")
+    """.trimIndent()
+
+    @Test
+    fun onAPhoneNoLabelCoversAnElementsText() {
+        // The demo's samples: one column of elements, so most lines cross elements.
+        for ((name, source) in listOf("context" to context, "container" to container)) {
+            for (width in listOf(320.0, 360.0, 600.0)) {
+                val s = scene(source, width)
+                assertEquals(listOf(Adaptations.WRAP_ROWS), s.report.adaptations, "$name at $width")
+                checkTexts(s, "$name at $width")
+            }
+        }
+    }
+
     @Test
     fun aBoundaryTextWiderThanItsContentsStaysInItsBox() {
         val source = "C4Context\nSystemQueue_Ext(e0, \"beta\", \"Café\")\n" +

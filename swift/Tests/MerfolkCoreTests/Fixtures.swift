@@ -876,10 +876,19 @@ enum Fixtures {
         case .bool(let value): breaks = value
         default: throw JsonError("request.json: breaks must be a boolean")
         }
-        return TextRequest(text, size: size, maxWidth: maxWidth, weight: weight, spans: spans, direction: direction, reportBreaks: breaks)
+        let breakWords: Bool
+        switch json["breakWords"] {
+        case nil: breakWords = false
+        case .bool(let value): breakWords = value
+        default: throw JsonError("request.json: breakWords must be a boolean")
+        }
+        return TextRequest(
+            text, size: size, maxWidth: maxWidth, weight: weight, spans: spans, direction: direction, reportBreaks: breaks,
+            breakWords: breakWords
+        )
     }
 
-    private static let requestKeys: Set<String> = ["text", "size", "maxWidth", "weight", "spans", "direction", "breaks"]
+    private static let requestKeys: Set<String> = ["text", "size", "maxWidth", "weight", "spans", "direction", "breaks", "breakWords"]
     private static let spanKeys: Set<String> = ["start", "end", "weight", "italic", "role"]
 
     /// A list of spans, each `{"start", "end", "weight", "italic", "role"}`; the last three default to 400, false and "body".
@@ -934,6 +943,7 @@ enum Fixtures {
             l["descent"] = try Json.decimal(line.descent)
             l["baseline"] = try Json.decimal(line.baseline)
             if line.rtl { l["rtl"] = .bool(true) }
+            if line.hyphen { l["hyphen"] = .bool(true) }
             return .object(l)
         })
         if let breaks = m.breaks {

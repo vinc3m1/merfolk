@@ -25,7 +25,8 @@ enum Fixtures {
     ]
 
     /// `mermaid` is Mermaid 12.2.0's verdict on `source.mmd` ("accept" or "reject"); `mermaidException`
-    /// explains why strict mode disagrees with it on purpose.
+    /// explains why strict mode disagrees with it on purpose. `pendingReason` is why a pending
+    /// `mermaidDb` fixture fails (one of `MermaidOracle.categories`).
     struct Fixture {
         let name: String
         let dir: URL
@@ -34,6 +35,7 @@ enum Fixtures {
         let mermaid: String?
         let mermaidException: String?
         let limits: Limits
+        let pendingReason: String?
     }
 
     enum Outcome { case passed, failed, pending, pendingButPassed }
@@ -78,9 +80,13 @@ enum Fixtures {
         if let mermaid, mermaid != "accept" && mermaid != "reject" { throw JsonError("mermaid must be \"accept\" or \"reject\"") }
         if mermaid == nil && stages.contains("diagnostics") { throw JsonError("fixtures with a diagnostics stage need \"mermaid\"") }
         let mermaidException = try optionalString(meta, "mermaidException")
+        if mermaid == nil && stages.contains(MermaidOracle.stage) { throw JsonError("fixtures with a \(MermaidOracle.stage) stage need \"mermaid\"") }
+        let pendingReason = try optionalString(meta, "pendingReason")
+        if let pendingReason, !MermaidOracle.categories.contains(pendingReason) { throw JsonError("unknown pendingReason: \(pendingReason)") }
+        if pendingReason != nil && pendingIn.isEmpty { throw JsonError("pendingReason without pendingIn") }
         return Fixture(
             name: name, dir: dir, stages: stages, pendingIn: pendingIn, mermaid: mermaid,
-            mermaidException: mermaidException, limits: try readLimits(meta["limits"])
+            mermaidException: mermaidException, limits: try readLimits(meta["limits"]), pendingReason: pendingReason
         )
     }
 
@@ -159,6 +165,14 @@ enum Fixtures {
 
     /// Runs `stage` and compares it with `<stage>.json`. `maxDiff` keeps the largest decimal difference seen.
     static func runStage(_ fixture: Fixture, _ stage: String, maxDiff: inout Int64) -> StageResult {
+        // Compared with Mermaid's recorded database, not with an expected file of its own: never regenerated.
+        if stage == MermaidOracle.stage {
+            do {
+                return StageResult(actual: nil, problems: try MermaidOracle.evaluate(fixture).problems)
+            } catch {
+                return StageResult(actual: nil, problems: ["stage '\(stage)' threw: \(error)"])
+            }
+        }
         guard let tolerance = stageTolerance[stage] else {
             return StageResult(actual: nil, problems: ["stage '\(stage)' is not supported in \(language) yet"])
         }

@@ -1,0 +1,370 @@
+import Foundation
+@_spi(Preview) @testable import MerfolkCore
+
+// The `mermaidDb` stage: merfolk against Mermaid 12.2.0's recorded verdict and flowchart database
+// (`mermaid-db.json`, written by tools/oracle/), following conformance/README.md ("The Mermaid oracle").
+// Port changes line by line to kotlin/merfolk-core/src/test/.../conformance/MermaidOracle.kt.
+
+enum MermaidOracle {
+    static let stage = "mermaidDb"
+    static let agree = "agree"
+
+    /// Strict mode disagrees with Mermaid on purpose (`mermaidException`).
+    static let exception = "exception"
+
+    /// Why merfolk and Mermaid disagree; `pendingReason` must be one of these.
+    static let categories = [
+        "unsupported-subgraph",
+        "unsupported-classDef",
+        "unsupported-class",
+        "unsupported-style",
+        "unsupported-linkStyle",
+        "unsupported-click",
+        "unsupported-accessibility",
+        "unsupported-statement",
+        "unsupported-shape",
+        "unsupported-edge",
+        "unsupported-node-list",
+        "unsupported-shape-data",
+        "unsupported-markdown",
+        "unsupported-frontmatter",
+        "unsupported-directive",
+        "unsupported-elk",
+        "unsupported-syntax",
+        "html-label",
+        "limit",
+        "bug-rejects-valid",
+        "bug-accepts-invalid",
+        "bug-model-differs",
+        "bug-internal-error",
+    ]
+
+    /// The category (`agree`, `exception` or one of `categories`), the model differences found, and one
+    /// line for the report: strict mode's first error, or the first difference.
+    struct Check {
+        let category: String
+        let problems: [String]
+        let detail: String
+    }
+
+    /// Compares strict mode with `mermaid` and, when both accept, the model with `mermaid-db.json`. Only
+    /// model differences are problems here; `Fixtures.oracleProblems` reports a verdict that differs.
+    static func evaluate(_ fixture: Fixtures.Fixture) throws -> Check {
+        let source = try Fixtures.readText(fixture.dir.appendingPathComponent("source.mmd"))
+        let parsed = try Fixtures.parseSource(fixture)
+        let accepts = !parsed.strict.hasErrors
+        let mermaidAccepts = fixture.mermaid == "accept"
+        let firstError = parsed.strict.diagnostics.first { $0.severity == .error }
+        var detail = ""
+        if let firstError {
+            detail = "\(firstError.code.code) \(firstError.range.startLine):\(firstError.range.startColumn) \(firstError.message)"
+        }
+        if accepts != mermaidAccepts {
+            if fixture.mermaidException != nil { return Check(category: exception, problems: [], detail: detail) }
+            return Check(
+                category: accepts ? "bug-accepts-invalid" : rejectCategory(source, parsed.strict.diagnostics), problems: [],
+                detail: detail
+            )
+        }
+        if !accepts { return Check(category: agree, problems: [], detail: detail) }
+        guard case .flowchart(let model) = parsed.strict.model else {
+            return Check(category: "bug-model-differs", problems: ["strict mode has no flowchart model"], detail: "")
+        }
+        guard case .object(let db) = try Json.parse(Fixtures.readText(fixture.dir.appendingPathComponent("mermaid-db.json"))) else {
+            throw JsonError("mermaid-db.json is not an object")
+        }
+        var c = Comparison()
+        try compareModel(db, model, &c)
+        let category: String
+        if c.problems.isEmpty {
+            category = agree
+        } else if c.htmlOnly {
+            category = "html-label"
+        } else {
+            category = "bug-model-differs"
+        }
+        return Check(category: category, problems: c.problems, detail: c.problems.first ?? "")
+    }
+
+    /// Why strict mode rejects a source Mermaid accepts, from its first error.
+    static func rejectCategory(_ source: String, _ diagnostics: [Diagnostic]) -> String {
+        guard let d = diagnostics.first(where: { $0.severity == .error }) else { return "bug-rejects-valid" }
+        let units = Array(source.utf16)
+        let start = d.range.start
+        func at(_ prefix: String) -> Bool {
+            let p = Array(prefix.utf16)
+            if start < 0 || start > units.count || units.count - start < p.count { return false }
+            return Array(units[start..<(start + p.count)]) == p
+        }
+        switch d.code.code {
+        case "MF2001":
+            if at("subgraph") || at("end") || at("direction") { return "unsupported-subgraph" }
+            if at("classDef") { return "unsupported-classDef" }
+            if at("class") { return "unsupported-class" }
+            if at("style") { return "unsupported-style" }
+            if at("linkStyle") { return "unsupported-linkStyle" }
+            if at("click") { return "unsupported-click" }
+            if at("accTitle") || at("accDescr") { return "unsupported-accessibility" }
+            return "unsupported-statement"
+        case "MF2002": return "unsupported-shape"
+        case "MF2003": return "unsupported-edge"
+        case "MF2004":
+            if at("&") { return "unsupported-node-list" }
+            if at(":::") { return "unsupported-class" }
+            if at("@") { return "unsupported-shape-data" }
+            if at("\"`") || at("`") { return "unsupported-markdown" }
+            if at("---") { return "unsupported-frontmatter" }
+            if at("%%") { return "unsupported-directive" }
+            if at("flowchart-elk") { return "unsupported-elk" }
+            return "unsupported-syntax"
+        case "MF3001", "MF3002", "MF3003": return "limit"
+        case "MF9001": return "bug-internal-error"
+        default: return "bug-rejects-valid"
+        }
+    }
+
+    /// Problems found so far; `htmlOnly` stays true while every one is a label that differs only around HTML.
+    struct Comparison {
+        var problems: [String] = []
+        var htmlOnly = true
+
+        mutating func bug(_ problem: String) {
+            problems.append(problem)
+            htmlOnly = false
+        }
+
+        mutating func html(_ problem: String) {
+            problems.append(problem)
+        }
+    }
+
+    private static let topKeys = ["classDefs", "diagramType", "direction", "edges", "subgraphs", "vertices"]
+    private static let vertexKeys = ["id", "label", "labelType", "shape"]
+    private static let edgeKeys = ["end", "id", "label", "labelType", "length", "start", "stroke", "type"]
+
+    /// UTF-16 equality, as Kotlin's `==` (conformance/README.md, parser choice 12).
+    private static func same(_ a: String, _ b: String) -> Bool { Array(a.utf16) == Array(b.utf16) }
+
+    private static func name(_ shape: NodeShape) -> String {
+        switch shape {
+        case .rectangle: return "rectangle"
+        case .round: return "round"
+        case .stadium: return "stadium"
+        case .diamond: return "diamond"
+        case .circle: return "circle"
+        }
+    }
+
+    private static func name(_ head: EdgeHead) -> String {
+        switch head {
+        case .arrow: return "arrow"
+        case .none: return "none"
+        }
+    }
+
+    private static func name(_ stroke: EdgeStroke) -> String {
+        switch stroke {
+        case .solid: return "solid"
+        case .dotted: return "dotted"
+        case .thick: return "thick"
+        }
+    }
+
+    /// The fields merfolk models; any other field Mermaid recorded is a difference.
+    static func compareModel(_ db: [String: JsonValue], _ model: FlowchartModel, _ c: inout Comparison) throws {
+        for key in Json.sortedKeys(db) where !topKeys.contains(key) {
+            c.bug("\(key): not modelled by merfolk")
+        }
+        let subgraphs = try array(db, "subgraphs")
+        if !subgraphs.isEmpty { c.bug("subgraphs: Mermaid has \(subgraphs.count), merfolk models none") }
+        let classDefs = try array(db, "classDefs")
+        if !classDefs.isEmpty { c.bug("classDefs: Mermaid has \(classDefs.count), merfolk models none") }
+        let direction: String
+        switch db["direction"] {
+        case nil, .null?: direction = "TB"
+        case .string(let d)?: direction = d
+        default: throw JsonError("direction must be a string or null")
+        }
+        if !same(direction, model.direction.rawValue) {
+            c.bug("direction: Mermaid \(direction), merfolk \(model.direction.rawValue)")
+        }
+
+        let vertices = try array(db, "vertices")
+        if vertices.count != model.nodes.count { c.bug("vertices: Mermaid has \(vertices.count), merfolk \(model.nodes.count)") }
+        for i in 0..<min(vertices.count, model.nodes.count) {
+            guard case .object(let v) = vertices[i] else { throw JsonError("vertices[\(i)] is not an object") }
+            let node = model.nodes[i]
+            let path = "vertices[\(i)]"
+            for key in Json.sortedKeys(v) where !vertexKeys.contains(key) {
+                c.bug("\(path).\(key): not modelled by merfolk")
+            }
+            let id = try string(v, "id")
+            if !same(id, node.id) { c.bug("\(path).id: Mermaid \(quote(id)), merfolk \(quote(node.id))") }
+            compareLabel(path, try string(v, "label"), node.label, &c)
+            if try optionalString(v, "labelType") == "markdown" { c.bug("\(path).labelType: markdown, not modelled by merfolk") }
+            let shape = try optionalString(v, "shape")
+            let expected: Bool
+            switch node.shape {
+            case .rectangle: expected = shape == nil || shape == "square"
+            case .round: expected = shape == "round"
+            case .stadium: expected = shape == "stadium"
+            case .diamond: expected = shape == "diamond"
+            case .circle: expected = shape == "circle"
+            }
+            if !expected { c.bug("\(path).shape: Mermaid \(shape ?? "null"), merfolk \(name(node.shape))") }
+        }
+
+        let edges = try array(db, "edges")
+        if edges.count != model.edges.count { c.bug("edges: Mermaid has \(edges.count), merfolk \(model.edges.count)") }
+        for i in 0..<min(edges.count, model.edges.count) {
+            guard case .object(let e) = edges[i] else { throw JsonError("edges[\(i)] is not an object") }
+            let edge = model.edges[i]
+            let path = "edges[\(i)]"
+            for key in Json.sortedKeys(e) where !edgeKeys.contains(key) {
+                c.bug("\(path).\(key): not modelled by merfolk")
+            }
+            let start = try string(e, "start")
+            let end = try string(e, "end")
+            if !same(start, edge.from) || !same(end, edge.to) {
+                c.bug("\(path): Mermaid \(quote(start)) to \(quote(end)), merfolk \(quote(edge.from)) to \(quote(edge.to))")
+            }
+            let type = try optionalString(e, "type")
+            let head: EdgeHead?
+            switch type {
+            case "arrow_point"?: head = .arrow
+            case "arrow_open"?: head = EdgeHead.none
+            default: head = nil
+            }
+            if head != edge.head { c.bug("\(path).type: Mermaid \(type ?? "null"), merfolk head \(name(edge.head))") }
+            let strokeName = try optionalString(e, "stroke")
+            let stroke: EdgeStroke?
+            switch strokeName {
+            case "normal"?: stroke = .solid
+            case "dotted"?: stroke = .dotted
+            case "thick"?: stroke = .thick
+            default: stroke = nil
+            }
+            if stroke != edge.stroke { c.bug("\(path).stroke: Mermaid \(strokeName ?? "null"), merfolk \(name(edge.stroke))") }
+            var length: String?
+            if case .number(let token)? = e["length"] { length = token }
+            if length != String(edge.length) { c.bug("\(path).length: Mermaid \(length ?? "null"), merfolk \(edge.length)") }
+            let label = try string(e, "label")
+            if label.utf16.isEmpty {
+                if let ours = edge.label { c.bug("\(path).label: Mermaid none, merfolk \(quote(ours))") }
+            } else if let ours = edge.label {
+                compareLabel(path, label, ours, &c)
+            } else {
+                c.bug("\(path).label: Mermaid \(quote(label)), merfolk none")
+            }
+            if try optionalString(e, "labelType") == "markdown" { c.bug("\(path).labelType: markdown, not modelled by merfolk") }
+        }
+    }
+
+    /// A label matches when Mermaid's, with `<br>` turned into `\n` as merfolk does, is the same string.
+    /// Mermaid's labels went through DOMPurify (`<` can come back as `&lt;`), which merfolk does not port,
+    /// so a difference where either side holds `<`, `>` or `&` counts as `html-label`.
+    private static func compareLabel(_ path: String, _ mermaid: String, _ ours: String, _ c: inout Comparison) {
+        if same(lineBreaks(mermaid), ours) { return }
+        let problem = "\(path).label: Mermaid \(quote(mermaid)), merfolk \(quote(ours))"
+        if hasHtml(mermaid) || hasHtml(ours) { c.html(problem) } else { c.bug(problem) }
+    }
+
+    private static func hasHtml(_ s: String) -> Bool {
+        s.utf16.contains { $0 == 0x3C || $0 == 0x3E || $0 == 0x26 }
+    }
+
+    /// `<br>`, `<br/>` and `<br />` (any case, any JavaScript white space before the `/`) become `\n`.
+    static func lineBreaks(_ text: String) -> String {
+        let s = Array(text.utf16)
+        if !s.contains(0x3C) { return text }
+        var out: [UInt16] = []
+        out.reserveCapacity(s.count)
+        var i = 0
+        while i < s.count {
+            let c = s[i]
+            if c == 0x3C && i + 2 < s.count && (s[i + 1] == 0x62 || s[i + 1] == 0x42) && (s[i + 2] == 0x72 || s[i + 2] == 0x52) {
+                var j = i + 3
+                while j < s.count && CharClasses.isJsSpace(s[j]) { j += 1 }
+                if j < s.count && s[j] == 0x2F { j += 1 }
+                if j < s.count && s[j] == 0x3E {
+                    out.append(0x0A)
+                    i = j + 1
+                    continue
+                }
+            }
+            out.append(c)
+            i += 1
+        }
+        return String(decoding: out, as: UTF16.self)
+    }
+
+    private static func quote(_ s: String) -> String {
+        String(Json.write(.string(s)).dropLast())
+    }
+
+    private static func array(_ obj: [String: JsonValue], _ key: String) throws -> [JsonValue] {
+        guard case .array(let items)? = obj[key] else { throw JsonError("\(key) must be an array") }
+        return items
+    }
+
+    private static func string(_ obj: [String: JsonValue], _ key: String) throws -> String {
+        guard case .string(let s)? = obj[key] else { throw JsonError("\(key) must be a string") }
+        return s
+    }
+
+    private static func optionalString(_ obj: [String: JsonValue], _ key: String) throws -> String? {
+        switch obj[key] {
+        case nil, .null?: return nil
+        case .string(let s)?: return s
+        default: throw JsonError("\(key) must be a string or null")
+        }
+    }
+
+    /// Regenerating: sets this language in `pendingIn` exactly when the fixture fails, and `pendingReason`
+    /// to `category` while this language is pending (removed once no language is). Returns whether
+    /// `fixture.json` changed.
+    static func updateMarkers(_ fixture: Fixtures.Fixture, failing: Bool, category: String) throws -> Bool {
+        let url = fixture.dir.appendingPathComponent("fixture.json")
+        let text = try Fixtures.readText(url)
+        guard case .object(let meta) = try Json.parse(text) else { throw JsonError("fixture.json is not an object") }
+        let pendingIn = Fixtures.languages.filter { $0 == Fixtures.language ? failing : fixture.pendingIn.contains($0) }
+        var members = meta
+        if pendingIn.isEmpty {
+            members["pendingIn"] = nil
+            members["pendingReason"] = nil
+        } else {
+            members["pendingIn"] = .array(pendingIn.map { .string($0) })
+            if failing { members["pendingReason"] = .string(category) }
+        }
+        let updated = Json.write(.object(members))
+        if Array(updated.utf8) == Array(text.utf8) { return false }
+        try updated.write(to: url, atomically: true, encoding: .utf8)
+        return true
+    }
+
+    /// The summary table: fixtures with a `mermaidDb` stage by category, agreement first, then by count.
+    static func summary(_ categories: [String]) -> String {
+        var counts: [String: Int] = [:]
+        for c in categories { counts[c, default: 0] += 1 }
+        let rows = counts.sorted { a, b in
+            let ra = a.key == agree ? 0 : 1
+            let rb = b.key == agree ? 0 : 1
+            if ra != rb { return ra < rb }
+            if a.value != b.value { return a.value > b.value }
+            return a.key.utf16.lexicographicallyPrecedes(b.key.utf16)
+        }
+        var out = "mermaid oracle (\(Fixtures.language)): \(categories.count) fixtures, \(counts[agree] ?? 0) agree"
+        for row in rows {
+            out += "\n  " + padEnd(row.key, 28) + padStart(String(row.value), 5)
+        }
+        return out
+    }
+
+    private static func padEnd(_ s: String, _ width: Int) -> String {
+        s + String(repeating: " ", count: max(0, width - s.utf16.count))
+    }
+
+    private static func padStart(_ s: String, _ width: Int) -> String {
+        String(repeating: " ", count: max(0, width - s.utf16.count)) + s
+    }
+}

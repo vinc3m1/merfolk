@@ -1,5 +1,6 @@
 package com.makeramen.merfolk.android
 
+import com.makeramen.merfolk.core.AdaptationDecision
 import com.makeramen.merfolk.core.Control
 import com.makeramen.merfolk.core.Diagnostic
 import com.makeramen.merfolk.core.EstimatedSize
@@ -50,7 +51,12 @@ public object MermaidDebug {
  *   the last complete statement.
  * @property isComplete false while the source is still streaming in.
  */
-public class MermaidRequest internal constructor(internal val core: StreamRequest, internal val sequence: Long) {
+public class MermaidRequest internal constructor(
+    internal val core: StreamRequest,
+    internal val sequence: Long,
+    /** Which stream of its [MermaidStream] this is part of: a new one starts after each complete source. */
+    internal val stream: Long = 0L,
+) {
     public val source: String get() = core.source
     public val isComplete: Boolean get() = core.isFinal
 
@@ -65,6 +71,8 @@ public class MermaidRequest internal constructor(internal val core: StreamReques
 public class MermaidStream {
     private val session = StreamingSession(RenderPipeline.merfolk)
     private var sequence = 0L
+    private var lastComplete = true
+    private var stream = 0L
 
     /** The newest request, or null before the first. */
     public var current: MermaidRequest? = null
@@ -72,15 +80,36 @@ public class MermaidStream {
 
     /** The request for [source], or null when what is on screen is still right (nothing to do). */
     public fun update(source: String, isComplete: Boolean): MermaidRequest? {
+        // As the core's session: the update after a complete one starts a new stream. The planner's
+        // prior decision is only ever one this stream made.
+        if (lastComplete) stream = STREAMS.incrementAndGet()
+        lastComplete = isComplete
         val step = session.update(source, isComplete)
         if (step !is StreamStep.Render) return null
         sequence++
-        return MermaidRequest(step.request, sequence).also { current = it }
+        return MermaidRequest(step.request, sequence, stream).also { current = it }
+    }
+
+    private companion object {
+        /** Stream numbers, process-wide, so no two views share one. */
+        val STREAMS = AtomicLong()
     }
 }
 
-/** One render's layout inputs. Equal keys give the same scene, so this is also the scene cache key. */
-internal data class RenderKey(val source: String, val direction: FlowDirection?, val fingerprint: String, val fontSize: Double)
+/**
+ * One render's layout inputs. Equal keys give the same scene, so this is also the scene cache key. The
+ * planner's inputs are as it reads them: [priorFlipped] only for an LR or RL diagram that adapts,
+ * [hold] (a flip held while streaming) only with it, so renders that cannot differ share a key.
+ */
+internal data class RenderKey(
+    val source: String,
+    val direction: FlowDirection?,
+    val fingerprint: String,
+    val fontSize: Double,
+    val target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored,
+    val priorFlipped: Boolean = false,
+    val hold: Boolean = false,
+)
 
 /** The outcome of one render, before a view folds in its last good diagram. */
 internal sealed class RenderResult {
@@ -104,8 +133,11 @@ internal object RenderPipeline {
     /** Process-wide scene cache (section 9), by count. Failed and cancelled renders are never cached. */
     private val cache = SceneCache(64)
 
-    /** The answer when no layout is needed: nothing to draw, an error, or a cached scene. Null otherwise. */
-    fun quick(request: StreamRequest, key: RenderKey): RenderResult? {
+    /**
+     * The answer when no layout is needed: nothing to draw, an error, or a cached scene. Null otherwise.
+     * [stream] is the request's stream, which the diagram keeps for the next render's prior decision.
+     */
+    fun quick(request: StreamRequest, key: RenderKey, stream: Long = 0L): RenderResult? {
         val model = request.model
         // No source at all is a placeholder, never an error.
         if (request.source.isBlank()) return RenderResult.Empty(EstimatedSize.ZERO)
@@ -122,15 +154,16 @@ internal object RenderPipeline {
         }
         val hit = cache[key] ?: return null
         MermaidDebug.cacheHitCounter.incrementAndGet()
-        return RenderResult.Ready(diagram(hit, request))
+        return RenderResult.Ready(diagram(hit, request, stream))
     }
 
-    fun render(request: StreamRequest, key: RenderKey, measurer: TextMeasurer, theme: Theme, control: Control): RenderResult {
-        quick(request, key)?.let { return it }
+    fun render(request: StreamRequest, key: RenderKey, measurer: TextMeasurer, theme: Theme, control: Control, stream: Long = 0L): RenderResult {
+        quick(request, key, stream)?.let { return it }
         val model = request.model ?: return RenderResult.Empty(EstimatedSize.ZERO)
         val started = System.nanoTime()
         MermaidDebug.sceneBuildCounter.incrementAndGet()
-        val result = merfolk.scene(model, measurer, theme, control)
+        val prior = if (key.priorFlipped) AdaptationDecision.FLIPPED else null
+        val result = merfolk.scene(model, measurer, theme, control, key.target.viewport(key.hold), key.target.policy, prior)
         val scene = result.scene
         if (scene == null) {
             if (control.stopReason != null) {
@@ -141,16 +174,22 @@ internal object RenderPipeline {
         }
         MermaidDebug.lastRenderNanosValue.set(System.nanoTime() - started)
         cache[key] = scene
-        return RenderResult.Ready(diagram(scene, request))
+        return RenderResult.Ready(diagram(scene, request, stream))
     }
 
-    private fun diagram(scene: Scene, request: StreamRequest): MermaidDiagram =
-        MermaidDiagram(scene, request.diagnostics.filter { it.severity != Severity.ERROR }, !request.isFinal)
+    private fun diagram(scene: Scene, request: StreamRequest, stream: Long): MermaidDiagram =
+        MermaidDiagram(scene, request.diagnostics.filter { it.severity != Severity.ERROR }, !request.isFinal, stream)
 
-    /** Renders a complete [source] now, on this thread. For tests. */
-    fun renderComplete(source: String, measurer: TextMeasurer, style: MermaidStyle, control: Control = Control()): RenderResult {
+    /** Renders a complete [source] now, on this thread, for [target]. For tests. */
+    fun renderComplete(
+        source: String,
+        measurer: TextMeasurer,
+        style: MermaidStyle,
+        control: Control = Control(),
+        target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored,
+    ): RenderResult {
         val step = StreamingSession(merfolk).update(source, true) as StreamStep.Render
-        return render(step.request, MermaidRendering.key(step.request, measurer, style), measurer, style.theme(), control)
+        return render(step.request, MermaidRendering.key(step.request, measurer, style, target), measurer, style.theme(), control)
     }
 
     fun clearCache() {
@@ -186,11 +225,21 @@ internal class SceneCache(private val capacity: Int) {
 public object MermaidRendering {
     /**
      * The next state if it is known without a layout: a placeholder, an error, or a cached diagram
-     * (so a diagram seen before draws on its first frame). Null when a render is needed.
+     * (so a diagram seen before draws on its first frame). Null when a render is needed. [target] is
+     * the view's width class and adaptation; the diagram in [current], when it is from the same
+     * stream, gives the planner its prior decision.
      */
     @JvmStatic
-    public fun peek(request: MermaidRequest, measurer: StaticLayoutTextMeasurer, style: MermaidStyle, current: MermaidState): MermaidState? {
-        val result = RenderPipeline.quick(request.core, key(request.core, measurer, style)) ?: return null
+    @JvmOverloads
+    public fun peek(
+        request: MermaidRequest,
+        measurer: StaticLayoutTextMeasurer,
+        style: MermaidStyle,
+        current: MermaidState,
+        target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored,
+    ): MermaidState? {
+        val key = key(request.core, measurer, style, target, prior(request, current))
+        val result = RenderPipeline.quick(request.core, key, request.stream) ?: return null
         return next(result, request.isComplete, current)
     }
 
@@ -202,29 +251,61 @@ public object MermaidRendering {
     /**
      * Measures, lays out and builds the scene on [Dispatchers.Default], then returns the state that
      * follows [current]. Cancelling the caller stops the core's work at its next check (the core's
-     * `Control`), and nothing is cached.
+     * `Control`), and nothing is cached. [target] and [current] as for [peek].
      */
     public suspend fun render(
         request: MermaidRequest,
         measurer: StaticLayoutTextMeasurer,
         style: MermaidStyle,
         current: MermaidState,
-    ): MermaidState = next(renderResult(request.core, measurer, style), request.isComplete, current)
+        target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored,
+    ): MermaidState = next(renderResult(request.core, measurer, style, target, prior(request, current), request.stream), request.isComplete, current)
 
-    internal suspend fun renderResult(request: StreamRequest, measurer: TextMeasurer, style: MermaidStyle): RenderResult {
-        val key = key(request, measurer, style)
+    internal suspend fun renderResult(
+        request: StreamRequest,
+        measurer: TextMeasurer,
+        style: MermaidStyle,
+        target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored,
+        prior: AdaptationDecision? = null,
+        stream: Long = 0L,
+    ): RenderResult {
+        val key = key(request, measurer, style, target, prior)
         val theme = style.theme()
         return withContext(Dispatchers.Default) {
             val job = coroutineContext[Job]
             val control = Control(isCancelled = { job != null && !job.isActive })
-            val result = RenderPipeline.render(request, key, measurer, theme, control)
+            val result = RenderPipeline.render(request, key, measurer, theme, control, stream)
             if (result === RenderResult.Cancelled) ensureActive()
             result
         }
     }
 
-    internal fun key(request: StreamRequest, measurer: TextMeasurer, style: MermaidStyle): RenderKey =
-        RenderKey(request.source, (request.model as? FlowchartModel)?.direction, measurer.fingerprint, style.fontSize)
+    internal fun key(
+        request: StreamRequest,
+        measurer: TextMeasurer,
+        style: MermaidStyle,
+        target: MermaidLayoutTarget = MermaidLayoutTarget.AsAuthored,
+        prior: AdaptationDecision? = null,
+    ): RenderKey {
+        val direction = (request.model as? FlowchartModel)?.direction
+        val canFlip = direction == FlowDirection.LR || direction == FlowDirection.RL
+        val priorFlipped = target.adaptive && canFlip && prior != null && prior.flipped
+        return RenderKey(request.source, direction, measurer.fingerprint, style.fontSize, target, priorFlipped, priorFlipped && !request.isFinal)
+    }
+
+    /**
+     * The planner's prior decision for [request]: the one the diagram in [current] was planned with
+     * an answer to, when it is from the same stream (a resize, or more of the same streaming text).
+     * A new source starts with none, so a recycled list row never inherits another diagram's.
+     */
+    internal fun prior(request: MermaidRequest, current: MermaidState): AdaptationDecision? {
+        val shown = when (current) {
+            is MermaidState.Ready -> current.diagram
+            is MermaidState.Failed -> current.lastGood
+            is MermaidState.Placeholder -> null
+        } ?: return null
+        return if (shown.stream == request.stream && request.stream != 0L) shown.decision else null
+    }
 
     /** Folds a result into the state after [current]. Errors are held back while streaming. */
     internal fun next(result: RenderResult, isComplete: Boolean, current: MermaidState): MermaidState {

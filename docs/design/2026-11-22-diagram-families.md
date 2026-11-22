@@ -5,6 +5,7 @@ How sequence, state, class and ER diagrams plug into merfolk, so the four famili
 - **Date**: 2026-11-22T03:50-08:00
 - **Status**: built in both cores (branch `families-prep`); the four families have landed on it (branch `families-integration`).
 - **Revised**: 2026-11-22T05:30-08:00 (state diagrams landed in both cores: parser, StateDB port, Pele's state layout and the scene; conformance/README.md, "State diagrams")
+- **Revised**: 2026-11-22T10:30-08:00 (git graphs, a sixth family: `DiagramFamily.GIT_GRAPH` (Swift `.gitGraph`), `GitGraphModel`, codes `MFx5xx`, the first family Mermaid parses with Langium rather than Jison; a text op may be turned (`TextRotation`); see [the git graph design](2026-11-22-git-graphs.md))
 - **Revised**: 2026-11-22T07:10-08:00 (sequence, state, class and ER merged together: `Families` draws `LayoutPolicy.TRANSCRIPT` as `ADAPTIVE` for every family but sequence, in the scene and the size guess, the one edit to the shared files; the agreement of each corpus is in conformance/README.md, "The Mermaid oracle")
 
 ## What a source goes through
@@ -31,7 +32,7 @@ Every family has the same files, already in place as stubs, in both languages (K
 | Fixtures | `conformance/fixtures/mermaid-<family>/` (harvested) and `conformance/fixtures/<family>-*/` (hand-written) | (shared) |
 | Diagnostic codes | the family's own section of `conformance/diagnostics.md`, in its range | |
 
-The stubs' signatures are what `Families` and the runners call: keep them. The family with the `DiagramFamily` value is `FLOWCHART`, `SEQUENCE`, `STATE`, `CLASS`, `ER` (Swift `.flowchart`, `.sequence`, `.state`, `.classDiagram`, `.er`).
+The stubs' signatures are what `Families` and the runners call: keep them. The family with the `DiagramFamily` value is `FLOWCHART`, `SEQUENCE`, `STATE`, `CLASS`, `ER`, `GIT_GRAPH` (Swift `.flowchart`, `.sequence`, `.state`, `.classDiagram`, `.er`, `.gitGraph`).
 
 ### Landing a family
 
@@ -56,7 +57,7 @@ The stubs' signatures are what `Families` and the runners call: keep them. The f
 
 **Statement kinds**: `HEADER`, `GRAPH`, `SUBGRAPH` (any block opener), `END` (`end` or `}`), `DIRECTION`, `STYLE`, `CLICK`, `ACCESSIBILITY`, `SKIPPED`, and new: `DECLARATION`, `MESSAGE`, `NOTE`, `DIVIDER`, `ACTIVATION`, `TITLE`, `SETTING`. Each kind's doc lists what it covers in each family.
 
-**Diagnostics**: shared codes first; each family has its own ranges (sequence `MF11xx`, `MF21xx`, `MF31xx`, `MF41xx`; state `MFx2xx`; class `MFx3xx`; ER `MFx4xx`), makes them with `DiagnosticCode.family("MF1101")`, lists them in `CODES` (they join `DiagnosticCode.ALL`) and registers them in its own section of `conformance/diagnostics.md`. A test checks every code is registered and in its family's range.
+**Diagnostics**: shared codes first; each family has its own ranges (sequence `MF11xx`, `MF21xx`, `MF31xx`, `MF41xx`; state `MFx2xx`; class `MFx3xx`; ER `MFx4xx`; git graphs `MFx5xx`), makes them with `DiagnosticCode.family("MF1101")`, lists them in `CODES` (they join `DiagnosticCode.ALL`) and registers them in its own section of `conformance/diagnostics.md`. A test checks every code is registered and in its family's range.
 
 **Scenes** (`SceneMarkers.kt`, `SceneText.kt` and the Swift files of the same names; internal tier, so the Android module and tests can use them): every family draws with the existing op kinds (paths, rectangles, ellipses, text), so the Canvas and CoreGraphics renderers needed nothing new.
 

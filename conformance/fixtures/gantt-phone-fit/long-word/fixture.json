@@ -1,0 +1,9 @@
+{
+  "description": "Names with a word wider than the pinned column (a task's and a section's, and words with combining accents and with characters outside the BMP near the cuts): the word is cut into pieces on lines of their own, never inside a character, so nothing runs out of the column over the bars; a hyphenated name is left to the measurer.",
+  "licence": "MIT OR Apache-2.0",
+  "pendingIn": [],
+  "provenance": "hand-written for merfolk",
+  "stages": [
+    "adapt"
+  ]
+}

@@ -690,6 +690,152 @@ enum GanttLayout {
         return sign * v
     }
 
+    /// Rounds of cutting a word for `breakLongWords`, at most.
+    private static let breakRounds = 8
+
+    /// `requests` (measured as `measured`) with each word wider than `wrap` cut into pieces that fit, on
+    /// lines of their own (a forced break between them), and measured again. A word the measurer can
+    /// break itself (at a hyphen, between CJK characters) is left alone. A piece is cut by its share of
+    /// the word's width, and cut again while it is too wide; never inside a surrogate pair, before a
+    /// combining mark or a variation selector, or beside a zero-width joiner.
+    private static func breakLongWords(
+        _ requests: [TextRequest],
+        _ measured: [TextMeasurement],
+        _ wrap: Double,
+        _ measure: GanttMeasure
+    ) throws -> ([TextRequest], [TextMeasurement]) {
+        var over: [Int] = []
+        for i in 0..<requests.count where at(measured, i, emptyMeasurement).width > wrap { over.append(i) }
+        if over.isEmpty { return (requests, measured) }
+        let space = UInt16(0x20)
+        let newline = UInt16(0x0A)
+        // Each word (a run without spaces or line breaks) of those texts, measured at the wrap width.
+        var wordOf: [(Int, Int, Int)] = [] // request, start, end
+        var wordRequests: [TextRequest] = []
+        var wordUnits: [[UInt16]] = []
+        for i in over {
+            let r = requests[i]
+            let u = Array(r.text.utf16)
+            var k = 0
+            while k < u.count {
+                if u[k] == space || u[k] == newline {
+                    k += 1
+                    continue
+                }
+                let start = k
+                while k < u.count && u[k] != space && u[k] != newline { k += 1 }
+                wordOf.append((i, start, k))
+                wordUnits.append(Array(u[start..<k]))
+                wordRequests.append(TextRequest(utf16String(u[start..<k]), size: r.size, maxWidth: wrap, weight: r.weight))
+            }
+        }
+        let wordMeasured = try measure.measure(wordRequests)
+        // The pieces of each word, and their widths; a word that fits is one piece.
+        var pieces: [[[UInt16]]] = []
+        var widths: [[Double]] = []
+        for w in 0..<wordRequests.count {
+            pieces.append([wordUnits[w]])
+            widths.append([at(wordMeasured, w, emptyMeasurement).width])
+        }
+        var round = 0
+        while round < breakRounds {
+            round += 1
+            var cutRequests: [TextRequest] = []
+            var cutAt: [(Int, Int)] = [] // word, piece
+            for w in 0..<pieces.count {
+                let list = pieces[w]
+                var next: [[UInt16]] = []
+                var nextWidths: [Double] = []
+                var changed = false
+                for p in 0..<list.count {
+                    let t = list[p]
+                    let width = widths[w][p]
+                    let cut = width > wrap && t.count > 1
+                        ? cutPieces(t, max(1, ganttInt((Double(t.count) * wrap / width).rounded(.down))))
+                        : nil
+                    guard let cut, cut.count >= 2 else {
+                        next.append(t)
+                        nextWidths.append(width)
+                        continue
+                    }
+                    changed = true
+                    for c in cut {
+                        cutAt.append((w, next.count))
+                        cutRequests.append(TextRequest(utf16String(c), size: wordRequests[w].size, maxWidth: wrap, weight: wordRequests[w].weight))
+                        next.append(c)
+                        nextWidths.append(.nan)
+                    }
+                }
+                if changed {
+                    pieces[w] = next
+                    widths[w] = nextWidths
+                }
+            }
+            if cutRequests.isEmpty { break }
+            let cutMeasured = try measure.measure(cutRequests)
+            for j in 0..<cutAt.count { widths[cutAt[j].0][cutAt[j].1] = at(cutMeasured, j, emptyMeasurement).width }
+        }
+        // The texts again, each cut word's pieces joined by forced breaks.
+        var out = requests
+        var outMeasured = measured
+        var again: [TextRequest] = []
+        var w = 0
+        for i in over {
+            let r = requests[i]
+            let u = Array(r.text.utf16)
+            var text: [UInt16] = []
+            var from = 0
+            while w < wordOf.count && wordOf[w].0 == i {
+                text.append(contentsOf: u[from..<wordOf[w].1])
+                for (p, piece) in pieces[w].enumerated() {
+                    if p > 0 { text.append(newline) }
+                    text.append(contentsOf: piece)
+                }
+                from = wordOf[w].2
+                w += 1
+            }
+            text.append(contentsOf: u[from..<u.count])
+            again.append(TextRequest(utf16String(text), size: r.size, maxWidth: wrap, weight: r.weight))
+        }
+        let againMeasured = try measure.measure(again)
+        for j in 0..<over.count {
+            out[over[j]] = again[j]
+            outMeasured[over[j]] = at(againMeasured, j, emptyMeasurement)
+        }
+        return (out, outMeasured)
+    }
+
+    /// `t` in pieces of about `per` UTF-16 units, each cut where `cuttable` allows; one piece when none does.
+    private static func cutPieces(_ t: [UInt16], _ per: Int) -> [[UInt16]] {
+        var out: [[UInt16]] = []
+        var pos = 0
+        while pos < t.count {
+            let end = pos + per
+            if end >= t.count {
+                out.append(Array(t[pos...]))
+                break
+            }
+            var k = end
+            while k > pos + 1 && !cuttable(t, k) { k -= 1 }
+            if !cuttable(t, k) {
+                k = end + 1
+                while k < t.count && !cuttable(t, k) { k += 1 }
+            }
+            out.append(Array(t[pos..<k]))
+            pos = k
+        }
+        return out
+    }
+
+    /// Whether `t` may be cut before unit `k` (0 < k < count): not inside a surrogate pair, before a mark or a selector, or beside a joiner.
+    private static func cuttable(_ t: [UInt16], _ k: Int) -> Bool {
+        let c = t[k]
+        let p = t[k - 1]
+        if (c >= 0xDC00 && c <= 0xDFFF) || p == 0x200D || c == 0x200D { return false }
+        if (c >= 0x0300 && c <= 0x036F) || (c >= 0xFE00 && c <= 0xFE0F) || (c >= 0x20D0 && c <= 0x20FF) { return false }
+        return true
+    }
+
     /// The pinned layout for a phone: a column of task names (with a row for each section's name) at the
     /// left that the view keeps in sight while the timeline scrolls sideways, the time axis at the top
     /// (kept in sight while the chart scrolls up), the timeline at up to `pointsPerDay` a day, and the
@@ -739,7 +885,9 @@ enum GanttLayout {
             wrapIndex[i] = wrapRequests.count
             wrapRequests.append(TextRequest(r.text, size: r.size, maxWidth: wrap, weight: r.weight))
         }
-        let rewrapped = try measure.measure(wrapRequests)
+        // A word wider than the column is broken inside, so that no name runs out of the column over the bars.
+        let broken = try breakLongWords(wrapRequests, try measure.measure(wrapRequests), wrap, measure)
+        let rewrapped = broken.1
         for i in 0..<natural.count {
             if wrapIndex[i] >= 0 {
                 names.append(at(rewrapped, wrapIndex[i], emptyMeasurement))
@@ -749,7 +897,7 @@ enum GanttLayout {
             }
         }
         var allRequests: [TextRequest] = []
-        for i in 0..<natural.count { allRequests.append(wrapIndex[i] >= 0 ? at(wrapRequests, wrapIndex[i], requestAt(i)) : requestAt(i)) }
+        for i in 0..<natural.count { allRequests.append(wrapIndex[i] >= 0 ? at(broken.0, wrapIndex[i], requestAt(i)) : requestAt(i)) }
         func name(_ i: Int) -> TextMeasurement { at(names, i, emptyMeasurement) }
         func nameRequest(_ i: Int) -> TextRequest { at(allRequests, i, TextRequest("", size: m.font)) }
 

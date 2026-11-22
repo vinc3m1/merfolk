@@ -609,6 +609,143 @@ internal object GanttLayout {
         return if (r.isNaN() || r == 0.0) 0.0 else r
     }
 
+    /** Rounds of cutting a word for [breakLongWords], at most. */
+    private const val BREAK_ROUNDS = 8
+
+    /**
+     * [requests] (measured as [measured]) with each word wider than [wrap] cut into pieces that fit, on
+     * lines of their own (a forced break between them), and measured again. A word the measurer can
+     * break itself (at a hyphen, between CJK characters) is left alone. A piece is cut by its share of
+     * the word's width, and cut again while it is too wide; never inside a surrogate pair, before a
+     * combining mark or a variation selector, or beside a zero-width joiner.
+     */
+    private fun breakLongWords(
+        requests: List<TextRequest>,
+        measured: List<TextMeasurement>,
+        wrap: Double,
+        measure: GanttMeasure,
+    ): Pair<List<TextRequest>, List<TextMeasurement>> {
+        val over = ArrayList<Int>()
+        for (i in requests.indices) if (measured[i].width > wrap) over.add(i)
+        if (over.isEmpty()) return requests to measured
+        // Each word (a run without spaces or line breaks) of those texts, measured at the wrap width.
+        val wordOf = ArrayList<IntArray>() // request, start, end
+        val wordRequests = ArrayList<TextRequest>()
+        for (i in over) {
+            val r = requests[i]
+            var k = 0
+            while (k < r.text.length) {
+                if (r.text[k] == ' ' || r.text[k] == '\n') {
+                    k++
+                    continue
+                }
+                val start = k
+                while (k < r.text.length && r.text[k] != ' ' && r.text[k] != '\n') k++
+                wordOf.add(intArrayOf(i, start, k))
+                wordRequests.add(TextRequest(r.text.substring(start, k), r.size, wrap, r.weight))
+            }
+        }
+        val wordMeasured = measure.measure(wordRequests)
+        // The pieces of each word, and their widths; a word that fits is one piece.
+        val pieces = ArrayList<MutableList<String>>()
+        val widths = ArrayList<MutableList<Double>>()
+        for (w in wordRequests.indices) {
+            pieces.add(mutableListOf(wordRequests[w].text))
+            widths.add(mutableListOf(wordMeasured[w].width))
+        }
+        var round = 0
+        while (round < BREAK_ROUNDS) {
+            round++
+            val cutRequests = ArrayList<TextRequest>()
+            val cutAt = ArrayList<IntArray>() // word, piece
+            for (w in pieces.indices) {
+                val list = pieces[w]
+                val next = ArrayList<String>()
+                val nextWidths = ArrayList<Double>()
+                var changed = false
+                for (p in list.indices) {
+                    val t = list[p]
+                    val width = widths[w][p]
+                    val cut = if (width > wrap && t.length > 1) cutPieces(t, maxOf(1, kotlin.math.floor(t.length * wrap / width).toInt())) else null
+                    if (cut == null || cut.size < 2) {
+                        next.add(t)
+                        nextWidths.add(width)
+                        continue
+                    }
+                    changed = true
+                    for (c in cut) {
+                        cutAt.add(intArrayOf(w, next.size))
+                        cutRequests.add(TextRequest(c, wordRequests[w].size, wrap, wordRequests[w].weight))
+                        next.add(c)
+                        nextWidths.add(Double.NaN)
+                    }
+                }
+                if (changed) {
+                    pieces[w] = next
+                    widths[w] = nextWidths
+                }
+            }
+            if (cutRequests.isEmpty()) break
+            val cutMeasured = measure.measure(cutRequests)
+            for (j in cutAt.indices) widths[cutAt[j][0]][cutAt[j][1]] = cutMeasured[j].width
+        }
+        // The texts again, each cut word's pieces joined by forced breaks.
+        val out = ArrayList(requests)
+        val outMeasured = ArrayList(measured)
+        val again = ArrayList<TextRequest>()
+        var w = 0
+        for (i in over) {
+            val r = requests[i]
+            val text = StringBuilder()
+            var from = 0
+            while (w < wordOf.size && wordOf[w][0] == i) {
+                text.append(r.text, from, wordOf[w][1])
+                text.append(pieces[w].joinToString("\n"))
+                from = wordOf[w][2]
+                w++
+            }
+            text.append(r.text, from, r.text.length)
+            again.add(TextRequest(text.toString(), r.size, wrap, r.weight))
+        }
+        val againMeasured = measure.measure(again)
+        for (j in over.indices) {
+            out[over[j]] = again[j]
+            outMeasured[over[j]] = againMeasured[j]
+        }
+        return out to outMeasured
+    }
+
+    /** [t] in pieces of about [per] UTF-16 units, each cut where [cuttable] allows; one piece when none does. */
+    private fun cutPieces(t: String, per: Int): List<String> {
+        val out = ArrayList<String>()
+        var pos = 0
+        while (pos < t.length) {
+            val end = pos + per
+            if (end >= t.length) {
+                out.add(t.substring(pos))
+                break
+            }
+            var k = end
+            while (k > pos + 1 && !cuttable(t, k)) k--
+            if (!cuttable(t, k)) {
+                k = end + 1
+                while (k < t.length && !cuttable(t, k)) k++
+            }
+            out.add(t.substring(pos, k))
+            pos = k
+        }
+        return out
+    }
+
+    /** Whether [t] may be cut before unit [k] (0 < k < length): not inside a surrogate pair, before a mark or a selector, or beside a joiner. */
+    private fun cuttable(t: String, k: Int): Boolean {
+        val c = t[k]
+        val p = t[k - 1]
+        if (c in '\uDC00'..'\uDFFF' || p == '\u200D' || c == '\u200D') return false
+        if (c in '\u0300'..'\u036F' || c in '\uFE00'..'\uFE0F' || c in '\u20D0'..'\u20FF') return false
+        return true
+    }
+
     /**
      * The pinned layout for a phone: a column of task names (with a row for each section's name) at the
      * left that the view keeps in sight while the timeline scrolls sideways, the time axis at the top
@@ -665,7 +802,9 @@ internal object GanttLayout {
                 wrapRequests.add(TextRequest(r.text, r.size, wrap, r.weight))
             }
         }
-        val rewrapped = measure.measure(wrapRequests)
+        // A word wider than the column is broken inside, so that no name runs out of the column over the bars.
+        val broken = breakLongWords(wrapRequests, measure.measure(wrapRequests), wrap, measure)
+        val rewrapped = broken.second
         for (i in natural.indices) {
             if (wrapIndex[i] >= 0) {
                 names.add(rewrapped[wrapIndex[i]])
@@ -677,7 +816,7 @@ internal object GanttLayout {
         val allRequests = ArrayList<TextRequest>()
         for (i in natural.indices) {
             val r = if (i < nameRequests.size) nameRequests[i] else sectionRequests[i - nameRequests.size]
-            allRequests.add(if (wrapIndex[i] >= 0) wrapRequests[wrapIndex[i]] else r)
+            allRequests.add(if (wrapIndex[i] >= 0) broken.first[wrapIndex[i]] else r)
         }
 
         // The timeline's span.

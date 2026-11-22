@@ -2,6 +2,7 @@
 // MermaidUIView, so both draw identically and share the scene cache.
 // iOS only. On macOS this module is empty, so `swift test` can build the whole package.
 #if canImport(UIKit)
+import Combine
 import MerfolkCore
 import MerfolkUIKit
 import SwiftUI

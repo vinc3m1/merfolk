@@ -71,9 +71,6 @@ final class ClassLexer {
     /// The current start condition.
     var state: Int { stack[stack.count - 1] }
 
-    /// The stack's depth (1 at the top level), for lenient recovery.
-    var stackDepth: Int { stack.count }
-
     private func begin(_ s: Int) { stack.append(s) }
 
     /// jison's popState: never pops the bottom condition.
@@ -81,11 +78,20 @@ final class ClassLexer {
         if stack.count > 1 { stack.removeLast() }
     }
 
-    /// Lenient recovery: back to the condition stack `toDepth` deep (the statement's), reading on at
-    /// `at`. Leaves `done` as it is.
-    func resetTo(_ toDepth: Int, _ at: Int) {
-        let depth = toDepth < 1 ? 1 : toDepth > stack.count ? stack.count : toDepth
-        stack.removeLast(stack.count - depth)
+    /// The condition stack as it is now (INITIAL first), for `resetTo` to put back.
+    func conditions() -> [Int] { stack }
+
+    /// Lenient recovery: back to `conditions`, the condition stack the statement's namespace (or the
+    /// top level) was read in, reading on at `at`. The stack is put back as it was, not cut to its
+    /// depth: a `}` in a skipped statement may have popped the namespace's own condition since, and
+    /// whatever was pushed after it must not stay (an unclosed string would then be read again from
+    /// the same place for ever).
+    func resetTo(_ conditions: [Int], _ at: Int) {
+        if conditions.isEmpty {
+            stack = [ClassLexer.initial]
+        } else {
+            stack = conditions
+        }
         pos = at
         done = false
     }

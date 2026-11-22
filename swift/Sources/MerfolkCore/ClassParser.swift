@@ -294,7 +294,7 @@ final class ClassParser {
     private final class Frame {
         let namespace: String?
         let start: Int
-        let depth: Int
+        let conditions: [Int]
         var classNames: [String] = []
         var noteIds: [String] = []
 
@@ -302,12 +302,15 @@ final class ClassParser {
         var phase = 0
         var openingNewline = true
 
-        init(_ namespace: String?, _ start: Int, _ depth: Int) {
+        init(_ namespace: String?, _ start: Int, _ conditions: [Int]) {
             self.namespace = namespace
             self.start = start
-            self.depth = depth
+            self.conditions = conditions
         }
     }
+
+    /// The top level's condition stack, for recovery outside any namespace.
+    private let topConditions = [ClassLexer.initial]
 
     /// The source has no `classDiagram` header (it starts with `classDiagramX`, a class name).
     private var headerless = false
@@ -387,14 +390,14 @@ final class ClassParser {
                 } catch {
                     guard case .fail(let at) = error else { throw error }
                     closePending(sep)
-                    try recover(1, at)
+                    try recover(topConditions, at)
                 }
             } else {
                 closePending(sep)
                 _ = try take()
             }
         }
-        var frames: [Frame] = [Frame(nil, 0, 1)]
+        var frames: [Frame] = [Frame(nil, 0, topConditions)]
         // After a bad header line, a line break is due.
         if pendingStart >= 0 { frames[0].phase = 1 }
         while true {
@@ -433,7 +436,7 @@ final class ClassParser {
                     try unexpected(t, top ? "a line break" : "a line break or '}'")
                 } catch {
                     guard case .fail(let at) = error else { throw error }
-                    try recover(frame.depth, at)
+                    try recover(frame.conditions, at)
                     continue
                 }
             }
@@ -464,21 +467,21 @@ final class ClassParser {
                 try item(&frames, frame)
             } catch {
                 guard case .fail(let at) = error else { throw error }
-                try recover(frame.depth, at)
+                try recover(frame.conditions, at)
             }
         }
     }
 
     /// Lenient recovery after a bad statement: skip to the end of the line the problem is on, in the
     /// statement's own start condition, as a skipped statement; then a line break is due.
-    private func recover(_ depth: Int, _ at: Int) throws(ClassParseError) {
+    private func recover(_ conditions: [Int], _ at: Int) throws(ClassParseError) {
         if ctx.stopped { throw .stop }
         let start = pendingStart >= 0 ? pendingStart : at
         pendingStart = -1
         var end = MermaidLexing.lineEnd(text, min(at, text.count))
         if end < at { end = at }
         la = nil
-        lexer.resetTo(depth, end)
+        lexer.resetTo(conditions, end)
         lastEnd = end
         openPending(start, .skipped)
         bodyOpenedAt = -1
@@ -867,7 +870,7 @@ final class ClassParser {
         }
         _ = try take()
         let id = try addNamespace(name.text, label, t.start, open.end)
-        frames.append(Frame(id, t.start, lexer.stackDepth))
+        frames.append(Frame(id, t.start, lexer.conditions()))
         // The opening's span ends at its `{`, or the line break after it.
         let next = peek()
         if next.type == .newline {

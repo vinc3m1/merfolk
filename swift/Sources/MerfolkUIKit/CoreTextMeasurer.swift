@@ -4,6 +4,7 @@
 import CoreText
 import Foundation
 import UIKit
+import os
 @_spi(Preview) import MerfolkCore
 
 /// Measures labels with CoreText (`CTTypesetter`), for ``MermaidUIView`` and ``SceneRenderer``.
@@ -198,9 +199,14 @@ public struct CoreTextMeasurer: Hashable, Sendable {
         var breakWidth: Double = request.maxWidth.isFinite ? (request.maxWidth > 1.0 ? request.maxWidth : 1.0) : 1.0e7
         if request.maxWidth.isFinite && !breakWords {
             // CoreText splits a word wider than the width; no word is split, so the text wraps at its
-            // widest word when that is wider (TextRequest.breakWords), with a little to spare.
-            let widest = widestWord(text, units, typesetter)
-            if widest > breakWidth { breakWidth = widest + 0.01 }
+            // widest word when that is wider (TextRequest.breakWords), with a little to spare. Text
+            // whose every paragraph fits on one line has no word wider than the width, so the word
+            // pass (a tokenizer and a width per word) runs only for text that wraps.
+            let fits = Self.paragraphs(units).allSatisfy { width(typesetter, $0.lowerBound, $0.upperBound) <= breakWidth }
+            if !fits {
+                let widest = widestWord(text, units, typesetter)
+                if widest > breakWidth { breakWidth = widest + 0.01 }
+            }
         }
         let fontAscent = Double(CTFontGetAscent(font))
         let fontDescent = Double(CTFontGetDescent(font))
@@ -320,6 +326,7 @@ public struct CoreTextMeasurer: Hashable, Sendable {
 
     /// The widest word of `text`: the widest run between two line-break units, without trailing white space.
     private func widestWord(_ text: String, _ units: [UInt16], _ typesetter: CTTypesetter) -> Double {
+        Self.wordPasses?.withLock { $0 += 1 }
         var widest = 0.0
         let string = text as CFString
         for range in Self.paragraphs(units) {
@@ -447,6 +454,9 @@ public struct CoreTextMeasurer: Hashable, Sendable {
         }
         return result
     }
+
+    /// Counts the widest-word passes made while it is bound, for the device tests.
+    @TaskLocal static var wordPasses: OSAllocatedUnfairLock<Int>?
 
     /// The typographic width of `start..<end`, trailing white space included.
     private func width(_ typesetter: CTTypesetter, _ start: Int, _ end: Int) -> Double {

@@ -48,6 +48,19 @@ struct CoreTextMeasurerTests {
         #expect(m.overflowed)
     }
 
+    @Test func textThatFitsSkipsTheWidestWordPass() {
+        let passes = OSAllocatedUnfairLock(initialState: 0)
+        CoreTextMeasurer.$wordPasses.withValue(passes) {
+            // A short label well within its width: one layout, no word pass.
+            let m = one("Short label", maxWidth: 200.0)
+            #expect(m.lines.count == 1)
+            #expect(passes.withLock { $0 } == 0)
+            // Text that wraps still looks for its widest word.
+            _ = one("[everything in stock]", maxWidth: 40.0)
+            #expect(passes.withLock { $0 } == 1)
+        }
+    }
+
     @Test func breakWordsBreaksAnOverlongWordWithHyphensAsMermaid() {
         let text = "one Supercalifragilisticexpialidocious two"
         let maxWidth = one("Supercalifra").width

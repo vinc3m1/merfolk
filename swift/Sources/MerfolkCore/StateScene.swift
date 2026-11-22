@@ -39,9 +39,6 @@ enum StateScene {
         var nodeElements = [SceneElement?](repeating: nil, count: model.nodes.count)
         var clusterElements = [SceneElement?](repeating: nil, count: model.nodes.count)
 
-        var idIndex: [[UInt16]: Int] = [:] // lookup only, never iterated
-        for k in 0..<model.nodes.count { idIndex[key(model.nodes[k].id)] = k }
-
         // The last `click` for each state.
         var links: [[UInt16]: StateLink] = [:] // lookup only, never iterated
         for link in model.links { links[key(link.id)] = link }
@@ -97,7 +94,7 @@ enum StateScene {
                 let box = Box(left, top, c.w, c.h)
                 clusterElements[view.node] = SceneElement(
                     node.elementId, .cluster, box, .roundedRect(HitShape.RoundedRect(box, corner)), nil,
-                    speakable(node.label), 0, parentOf(model, node, idIndex), node.range
+                    speakable(node.label), 0, parentOf(model, laidOut, i), node.range
                 )
                 continue
             case StateKind.start:
@@ -174,7 +171,7 @@ enum StateScene {
             }
             nodeElements[view.node] = SceneElement(
                 node.elementId, .node, bounds, hit, nil, spoken(node, view.kind), 0,
-                parentOf(model, node, idIndex), node.range, click: click, tooltip: tooltip
+                parentOf(model, laidOut, i), node.range, click: click, tooltip: tooltip
             )
         }
 
@@ -263,20 +260,16 @@ enum StateScene {
         return out
     }
 
-    /// The element id of the composite state `node` is in (through regions and notes' groups), or nil.
-    private static func parentOf(_ model: StateModel, _ node: StateNode, _ idIndex: [[UInt16]: Int]) -> String? {
-        var parent = node.parent
+    /// The element id of the composite state view `i` is drawn in, through regions and the unseen
+    /// groups: the layout's, which has broken rings of composite states redeclared inside each other and
+    /// puts a note beside its state.
+    private static func parentOf(_ model: StateModel, _ laidOut: StateLaidOut, _ i: Int) -> String? {
+        var p = laidOut.nodes[i].parent
         var hops = 0
-        while let current = parent, hops <= model.nodes.count {
-            guard let at = idIndex[key(current)] else { return nil }
-            let p = model.nodes[at]
-            if p.isGroup && p.shape == .composite { return p.elementId }
-            // A note's group is at the top level; the note reads as inside its state's composite state.
-            if p.shape == .noteGroup, let owner = node.noteFor {
-                parent = idIndex[key(owner)].flatMap { model.nodes[$0].parent }
-            } else {
-                parent = p.parent
-            }
+        while p >= 0 && hops <= laidOut.nodes.count {
+            let v = laidOut.views[p]
+            if v.kind == StateKind.composite && v.node >= 0 { return model.nodes[v.node].elementId }
+            p = laidOut.nodes[p].parent
             hops += 1
         }
         return nil

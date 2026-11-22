@@ -42,9 +42,6 @@ internal object StateScene {
         val nodeElements = arrayOfNulls<SceneElement>(model.nodes.size)
         val clusterElements = arrayOfNulls<SceneElement>(model.nodes.size)
 
-        val idIndex = HashMap<String, Int>() // lookup only, never iterated
-        for (k in model.nodes.indices) idIndex[model.nodes[k].id] = k
-
         // The last `click` for each state.
         val links = HashMap<String, StateLink>() // lookup only, never iterated
         for (link in model.links) links[link.id] = link
@@ -103,7 +100,7 @@ internal object StateScene {
                     val box = Box(left, top, c.w, c.h)
                     clusterElements[view.node] = SceneElement(
                         node.elementId, ElementKind.CLUSTER, box, HitShape.RoundedRect(box, CORNER), null,
-                        speakable(node.label), 0, parentOf(model, node, idIndex), node.range,
+                        speakable(node.label), 0, parentOf(model, laidOut, i), node.range,
                     )
                     continue
                 }
@@ -178,7 +175,7 @@ internal object StateScene {
             val tooltip = if (link == null) null else unquote(link.tooltip).ifEmpty { null }
             nodeElements[view.node] = SceneElement(
                 node.elementId, ElementKind.NODE, bounds, hit, null, spoken(node, view.kind), 0,
-                parentOf(model, node, idIndex), node.range, click, tooltip,
+                parentOf(model, laidOut, i), node.range, click, tooltip,
             )
         }
 
@@ -254,17 +251,18 @@ internal object StateScene {
         return out
     }
 
-    /** The element id of the composite state [node] is in (through regions and notes' groups), or null. */
-    private fun parentOf(model: StateModel, node: StateNode, idIndex: Map<String, Int>): String? {
-        var parent = node.parent
+    /**
+     * The element id of the composite state view [i] is drawn in, through regions and the unseen
+     * groups: the layout's, which has broken rings of composite states redeclared inside each other and
+     * puts a note beside its state.
+     */
+    private fun parentOf(model: StateModel, laidOut: StateLaidOut, i: Int): String? {
+        var p = laidOut.nodes[i].parent
         var hops = 0
-        while (parent != null && hops <= model.nodes.size) {
-            val at = idIndex[parent] ?: return null
-            val p = model.nodes[at]
-            if (p.isGroup && p.shape == StateShape.COMPOSITE) return p.elementId
-            // A note's group is at the top level; the note reads as inside its state's composite state.
-            val owner = node.noteFor
-            parent = if (p.shape == StateShape.NOTE_GROUP && owner != null) idIndex[owner]?.let { model.nodes[it].parent } else p.parent
+        while (p >= 0 && hops <= laidOut.nodes.size) {
+            val v = laidOut.views[p]
+            if (v.kind == StateKind.COMPOSITE && v.node >= 0) return model.nodes[v.node].elementId
+            p = laidOut.nodes[p].parent
             hops++
         }
         return null

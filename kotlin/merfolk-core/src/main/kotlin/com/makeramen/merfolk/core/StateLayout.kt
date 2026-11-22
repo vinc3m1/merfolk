@@ -350,8 +350,9 @@ internal object StateLayout {
                 }
             }
             val node = c ?: cnode(view.w, view.h)
-            // The transitions on one side of a state's box spread along it, clear of its corners.
-            if (view.kind == StateKind.STATE || view.kind == StateKind.DESCRIBED) node.span = (if (across(i)) view.w else view.h) - 24.0
+            // The transitions on one side of a state's box spread along it, clear of its corners (none
+            // for a box too short to have room: a label that measures nothing).
+            if (view.kind == StateKind.STATE || view.kind == StateKind.DESCRIBED) node.span = max((if (across(i)) view.w else view.h) - 24.0, 0.0)
             cnodes.add(node)
         }
 

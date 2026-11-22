@@ -340,8 +340,9 @@ enum StateLayout {
                 view.h = height
             }
             let node = c ?? cnode(view.w, view.h)
-            // The transitions on one side of a state's box spread along it, clear of its corners.
-            if view.kind == StateKind.state || view.kind == StateKind.described { node.span = (across(i) ? view.w : view.h) - 24.0 }
+            // The transitions on one side of a state's box spread along it, clear of its corners (none
+            // for a box too short to have room: a label that measures nothing).
+            if view.kind == StateKind.state || view.kind == StateKind.described { node.span = max((across(i) ? view.w : view.h) - 24.0, 0.0) }
             cnodes.append(node)
         }
 

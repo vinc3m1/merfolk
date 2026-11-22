@@ -114,7 +114,8 @@ internal object LayoutFlowchart {
             c.isGroup = true
             c.dir = cluster.direction?.let { dir(it) }
             c.padX = pad
-            c.padTop = if (th > 0.0) th + TITLE_ROOM else pad
+            // Without a title, Pele keeps its untightened group padding above the contents.
+            c.padTop = if (th > 0.0) th + TITLE_ROOM else m.clusterPadding
             c.padBottom = pad
             c.minW = tw + 2 * pad - TITLE_WIDTH_SLACK
             c.seq = cnodes.size.toDouble()

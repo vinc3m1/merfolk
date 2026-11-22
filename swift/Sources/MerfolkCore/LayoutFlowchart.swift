@@ -111,7 +111,8 @@ package enum LayoutFlowchart {
             c.isGroup = true
             c.dir = cluster.direction.map { dir($0) }
             c.padX = pad
-            c.padTop = th > 0.0 ? th + titleRoom : pad
+            // Without a title, Pele keeps its untightened group padding above the contents.
+            c.padTop = th > 0.0 ? th + titleRoom : m.clusterPadding
             c.padBottom = pad
             c.minW = tw + 2 * pad - titleWidthSlack
             c.seq = Double(cnodes.count)

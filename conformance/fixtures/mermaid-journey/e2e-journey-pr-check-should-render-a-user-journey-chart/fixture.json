@@ -1,0 +1,15 @@
+{
+  "description": "Standard user-journey diagram with two sections (\"Go to work\", \"Go home\"), each containing multiple scored tasks, including one task shared by two actors (\"Me, Cat\").",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/journey/pr-check/should-render-a-user-journey-chart.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

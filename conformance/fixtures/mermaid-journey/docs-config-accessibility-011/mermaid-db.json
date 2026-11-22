@@ -1,0 +1,57 @@
+{
+  "accDescr": "My User Journey Diagram Description",
+  "accTitle": "My User Journey Diagram",
+  "actors": [
+    "Cat",
+    "Me"
+  ],
+  "diagramType": "journey",
+  "sections": [
+    "Go to work",
+    "Go home"
+  ],
+  "tasks": [
+    {
+      "people": [
+        "Me"
+      ],
+      "score": 5,
+      "section": "Go to work",
+      "task": "Make tea"
+    },
+    {
+      "people": [
+        "Me"
+      ],
+      "score": 3,
+      "section": "Go to work",
+      "task": "Go upstairs"
+    },
+    {
+      "people": [
+        "Me",
+        "Cat"
+      ],
+      "score": 1,
+      "section": "Go to work",
+      "task": "Do work"
+    },
+    {
+      "people": [
+        "Me"
+      ],
+      "score": 5,
+      "section": "Go home",
+      "task": "Go downstairs"
+    },
+    {
+      "people": [
+        "Me"
+      ],
+      "score": 5,
+      "section": "Go home",
+      "task": "Sit down"
+    }
+  ],
+  "title": "My working day"
+}

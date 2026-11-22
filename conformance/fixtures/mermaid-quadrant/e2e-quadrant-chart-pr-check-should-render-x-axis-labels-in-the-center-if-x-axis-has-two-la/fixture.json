@@ -1,0 +1,15 @@
+{
+  "description": "Quadrant chart where the x-axis has two labels (Low Reach --> High Reach) while the y-axis has only a single label (Low Engagement), verifying the x-axis labels are centered when both ends are named but the y-axis is not.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/quadrant-chart/pr-check/should-render-x-axis-labels-in-the-center-if-x-axis-has-two-labels.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "description": "Quadrant chart exercising every quadrantChart-specific config option at once via the init directive (chart/quadrant/axis/point sizing, padding and font-size settings, border stroke widths), rendered with the standard six-point campaign dataset; companion to the all-theme-variable fixture, which instead covers every quadrant color/theme variable.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/quadrant-chart/pr-check/should-use-all-the-config.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

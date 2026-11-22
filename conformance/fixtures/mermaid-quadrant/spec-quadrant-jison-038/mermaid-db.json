@@ -1,0 +1,14 @@
+{
+  "diagramType": "quadrantChart",
+  "points": [],
+  "quadrants": [
+    "",
+    "",
+    "",
+    ""
+  ],
+  "xAxisLeft": "低覆盖率",
+  "xAxisRight": "高覆盖率",
+  "yAxisBottom": "",
+  "yAxisTop": ""
+}

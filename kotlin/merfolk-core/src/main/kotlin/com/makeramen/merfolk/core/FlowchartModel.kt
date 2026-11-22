@@ -3,15 +3,14 @@ package com.makeramen.merfolk.core
 // The semantic model: preview tier. Port changes line by line to FlowchartModel.swift.
 
 /**
- * A parsed diagram of any family: [FlowchartModel], [SequenceModel], [StateModel], [ClassModel] or
- * [ErModel]. Only the flowchart parser makes a model so far; the other families' models are stubs
- * until each family lands.
+ * A parsed diagram of any family: [FlowchartModel], [SequenceModel], [StateModel], [ClassModel],
+ * [ErModel], [JourneyModel] or [QuadrantModel].
  */
 @MerfolkPreview
 public sealed interface DiagramModel {
     /**
      * The direction the diagram is drawn in (its header's or `direction` statement's), or null for a
-     * family that has none (sequence diagrams). Views key their scene cache on it, and the streaming
+     * family that has none (sequence diagrams, user journeys, quadrant charts). Views key their scene cache on it, and the streaming
      * session holds the first one until the final update.
      */
     public val direction: FlowDirection?

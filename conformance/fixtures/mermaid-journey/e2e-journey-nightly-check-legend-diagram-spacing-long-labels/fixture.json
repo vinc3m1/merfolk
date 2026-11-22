@@ -1,0 +1,15 @@
+{
+  "description": "A \"Web hook life cycle\" journey with three sections and a deliberately long legend label (\"Darkoob userf deliberately increasing the size of this label...\") — checks that the diagram content is pushed right far enough to maintain spacing from a wide legend.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/journey/nightly-check/legend-diagram-spacing-long-labels.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

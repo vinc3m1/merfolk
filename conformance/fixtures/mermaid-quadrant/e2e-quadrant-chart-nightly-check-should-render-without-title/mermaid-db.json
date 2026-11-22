@@ -1,0 +1,14 @@
+{
+  "diagramType": "quadrantChart",
+  "points": [],
+  "quadrants": [
+    "We should expand",
+    "Need to promote",
+    "Re-evaluate",
+    "May be improved"
+  ],
+  "xAxisLeft": "Low Reach",
+  "xAxisRight": "High Reach",
+  "yAxisBottom": "Low Engagement",
+  "yAxisTop": "High Engagement"
+}

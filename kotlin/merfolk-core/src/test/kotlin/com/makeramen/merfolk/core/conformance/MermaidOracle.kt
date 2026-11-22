@@ -26,7 +26,9 @@ internal object MermaidOracle {
      * The harvested corpora, one folder per family (tools/oracle/): their categories make the summary
      * tables, and the regenerators manage their markers. A family adds its folder here.
      */
-    val FAMILIES = listOf(FAMILY, "mermaid-sequence", "mermaid-state", "mermaid-class", "mermaid-er")
+    val FAMILIES = listOf(
+        FAMILY, "mermaid-sequence", "mermaid-state", "mermaid-class", "mermaid-er", "mermaid-journey", "mermaid-quadrant",
+    )
 
     /** The harvested corpus fixture [name] is in, or null for a fixture in no oracle folder. */
     fun familyOf(name: String): String? {

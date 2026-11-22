@@ -1,0 +1,82 @@
+{
+  "actors": [
+    "Darkoob user",
+    "Darkoob userf deliberately increasing the size of this label to check if distance between legend and diagram is  maintained",
+    "DarkoobAPI",
+    "External Service",
+    "admin Exjjjnjjjj qwerty"
+  ],
+  "diagramType": "journey",
+  "sections": [
+    "Darkoob",
+    "External Service",
+    "Darkoob"
+  ],
+  "tasks": [
+    {
+      "people": [
+        "Darkoob user"
+      ],
+      "score": 5,
+      "section": "Darkoob",
+      "task": "Make preBuilt"
+    },
+    {
+      "people": [
+        "Darkoob userf deliberately increasing the size of this label to check if distance between legend and diagram is  maintained"
+      ],
+      "score": 5,
+      "section": "Darkoob",
+      "task": "register slug "
+    },
+    {
+      "people": [
+        "Darkoob user"
+      ],
+      "score": 5,
+      "section": "Darkoob",
+      "task": "Map slug to a Prebuilt Job"
+    },
+    {
+      "people": [
+        "admin Exjjjnjjjj qwerty"
+      ],
+      "score": 5,
+      "section": "External Service",
+      "task": "set Darkoob slug as hook for an Event "
+    },
+    {
+      "people": [
+        "External Service"
+      ],
+      "score": 5,
+      "section": "External Service",
+      "task": "listen to the events "
+    },
+    {
+      "people": [
+        "External Service"
+      ],
+      "score": 5,
+      "section": "External Service",
+      "task": "call darkoob endpoint "
+    },
+    {
+      "people": [
+        "DarkoobAPI"
+      ],
+      "score": 5,
+      "section": "Darkoob",
+      "task": "check for inputs "
+    },
+    {
+      "people": [
+        "DarkoobAPI"
+      ],
+      "score": 5,
+      "section": "Darkoob",
+      "task": "run the prebuilt job "
+    }
+  ],
+  "title": " Web hook life cycle"
+}

@@ -1,0 +1,15 @@
+{
+  "description": "Quadrant chart with only xAxisPosition set to \"bottom\" via the init directive (y-axis stays at its default position), no data points; isolates the x-axis repositioning behavior, mirrored by the pr-folder y-axis-on-right and combined bottom+right variants.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/quadrant-chart/nightly-check/should-able-to-render-x-axis-on-bottom.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

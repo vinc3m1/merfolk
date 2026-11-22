@@ -1,0 +1,70 @@
+{
+  "actors": [
+    "John",
+    "Shahir"
+  ],
+  "diagramType": "journey",
+  "sections": [
+    "Onboarding",
+    "Engagement",
+    "Retention"
+  ],
+  "tasks": [
+    {
+      "people": [
+        "John",
+        "Shahir"
+      ],
+      "score": 5,
+      "section": "Onboarding",
+      "task": "Sign Up"
+    },
+    {
+      "people": [
+        "John"
+      ],
+      "score": 4,
+      "section": "Onboarding",
+      "task": "Complete Profile"
+    },
+    {
+      "people": [
+        "John"
+      ],
+      "score": 3,
+      "section": "Engagement",
+      "task": "Browse Features"
+    },
+    {
+      "people": [
+        "John"
+      ],
+      "score": 4,
+      "section": "Engagement",
+      "task": "Use Core Functionality"
+    },
+    {
+      "people": [
+        "John"
+      ],
+      "score": 5,
+      "section": "Retention",
+      "task": "Revisit Application"
+    },
+    {
+      "people": [
+        "John"
+      ],
+      "score": 3,
+      "section": "Retention",
+      "task": "Invite Friends"
+    },
+    {
+      "people": [],
+      "score": "NaN",
+      "section": "Retention",
+      "task": "size"
+    }
+  ],
+  "title": "User Journey Example"
+}

@@ -1,0 +1,15 @@
+{
+  "description": "Two-section user-journey chart (\"Go to work\" / \"Go home\") with a title and an accTitle/accDescr pair, rendered under the \"neutral\" theme via an in-body %%{init}%% directive.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/journey/pr-check/neutral-theme.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

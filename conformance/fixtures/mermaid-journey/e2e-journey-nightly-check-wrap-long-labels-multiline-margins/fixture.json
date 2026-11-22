@@ -1,0 +1,15 @@
+{
+  "description": "A two-section user journey (Onboarding, Engagement) where every Onboarding task carries a long descriptive label, rendered with journey.maxLabelWidth set to 320 — checks that long labels wrap into multiple legend lines while staying under the max width and preserving the diagram's left margin.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/journey/nightly-check/wrap-long-labels-multiline-margins.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "description": "The same E-Commerce user-journey diagram (two sections, \"Order from website\" and \"Checkout from website\", one task each) as should-render-a-user-journey-diagram-when-usemaxwidth-is-false.mmd, but with journey.useMaxWidth explicitly set to true (the default) — scales responsively to 100% width.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/journey/nightly-check/usemaxwidth-true.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "description": "Baseline/complete quadrant chart with a title, two-label x- and y-axes, all four quadrant labels, and six unstyled data points; the canonical full-featured quadrant chart smoke test with no special config, used as the reference dataset that several other fixtures reuse or trim down.",
+  "licence": "MIT",
+  "mermaid": "accept",
+  "pendingIn": [
+    "swift"
+  ],
+  "pendingReason": {
+    "swift": "unsupported-family"
+  },
+  "provenance": "mermaid-js/mermaid@12.2.0 e2e/diagrams/quadrant-chart/pr-check/should-render-a-complete-quadrant-chart.mmd (frontmatter removed)",
+  "stages": [
+    "mermaidDb"
+  ]
+}

@@ -23,6 +23,7 @@ The stable registry of parser diagnostic codes. A code never changes meaning onc
 - **Revised**: 2026-11-22T04:16-08:00 (class diagrams: new `MF1301` and `MF1302` for what Mermaid's class database throws on; the shared codes' class cases; Kotlin first, then Swift)
 - **Revised**: 2026-11-22T05:36-08:00 (class diagrams: `MF3007` counts the depth of a dotted namespace name; both languages)
 - **Revised**: 2026-11-22T04:45-08:00 (entity relationship diagrams: the ER section below; the family reports shared codes only, `MF1400` to `MF4499` stay free)
+- **Revised**: 2026-11-22T09:40-08:00 (user journeys and quadrant charts: their sections below, ranges `MFx5xx` and `MFx6xx`; new `MF1601` for a point style Mermaid's quadrant database throws on; Kotlin first, then Swift)
 - Kotlin: `DiagnosticCode` in `kotlin/merfolk-core/src/main/kotlin/com/makeramen/merfolk/core/Diagnostics.kt`. Swift: `DiagnosticCode` in `swift/Sources/MerfolkCore/Diagnostics.swift`, with the same constants in lower camel case (`NOT_A_FLOWCHART` is `.notAFlowchart`).
 
 ## Severity by mode
@@ -94,6 +95,8 @@ The codes above are shared by every family: a sequence, state, class or ER parse
 | state | `MF1200` to `MF1299` | `MF2200` to `MF2299` | `MF3200` to `MF3299` | `MF4200` to `MF4299` |
 | class | `MF1300` to `MF1399` | `MF2300` to `MF2399` | `MF3300` to `MF3399` | `MF4300` to `MF4399` |
 | ER | `MF1400` to `MF1499` | `MF2400` to `MF2499` | `MF3400` to `MF3499` | `MF4400` to `MF4499` |
+| user journey | `MF1500` to `MF1599` | `MF2500` to `MF2599` | `MF3500` to `MF3599` | `MF4500` to `MF4599` |
+| quadrant chart | `MF1600` to `MF1699` | `MF2600` to `MF2699` | `MF3600` to `MF3699` | `MF4600` to `MF4699` |
 
 The severities by mode follow the shared rows: a family's `MF1xxx` and `MF2001`-like codes are strict-mode errors and lenient warnings, and so on; a family code with other rules says so in its row.
 
@@ -146,3 +149,23 @@ The ER parser (`ErParser.kt`, `ErParser.swift`, on Mermaid 12.2.0's `erDiagram.j
 | `MF3002`, `MF3003`, `MF3010` | Entities past `maxNodes` (`More than <limit> entities`), relationships past `maxEdges` (`… relationships`), attributes past `maxMembers` in all (`… attributes`). The statement that would go over is not applied. |
 | `MF3007`, `MF3008` | A `subgraph` nested past `maxSubgraphDepth`; an `end` past `maxSubgraphs` subgraphs (each `end` counts, as Mermaid adds a subgraph for each, even with an id it has). |
 | `MF4002` | A `classDef` or `style` declaration of a property merfolk draws with a value it cannot use, as for flowcharts. |
+
+### User journeys
+
+The journey parser (`JourneyParser.kt`, `JourneyParser.swift`, on Mermaid 12.2.0's `journey.jison` and `journeyDb.js`) has no codes of its own: every problem is a shared code, with messages of its own. Strict mode accepts and rejects what Mermaid does (agreement on all 28 `mermaid-journey` fixtures and on 8,000 generated sources); lenient mode skips the bad statement through its line break and goes on.
+
+| Code | When, in a user journey |
+|---|---|
+| `MF1003` | A token the grammar does not allow there: `Expected ':' and a score after the task 'Make tea', found a line break` (a task with no colon), `Expected a score after ':' after the task …` (a colon with nothing after it on the line), `'journey' may only start the diagram` (the word `journey` where a statement starts, which Mermaid's lexer reads as its header token), `Expected 'journey', found 'journeyX'` (Mermaid's detector takes a longer word, its lexer does not), `Expected text after 'accTitle:', found the end of the input` (`accTitle:` with only white space after it takes the last line break, so Mermaid's grammar never sees the end of the input). |
+| `MF1004` | `Unrecognized text ';'`: the one character Mermaid's journey lexer has no rule of its own for. |
+| `MF1005` | `An accessibility description is not closed with '}'`. |
+| `MF2008` | A key under `journey:` in the frontmatter `config:` or a directive (merfolk draws with none of them yet). |
+| `MF3002` | Tasks past `maxNodes` (`More than <limit> tasks`). |
+
+### Quadrant charts
+
+The quadrant parser (`QuadrantLexer.kt`, `QuadrantParser.kt` and the Swift files of the same names, on Mermaid 12.2.0's `quadrant.jison` and `quadrantDb.ts`) reports the shared codes for syntax: `MF1003` for a token the grammar does not allow (`Expected ':' and '[' after the point's label, …`, `Expected one space after 'classDef', …`, `Expected a line break or ';' after the statement, …`, `Expected 'quadrantChart', …`), `MF1004` for a character no lexer rule of the current state reads (`(`, `[` outside a point, `]`, `{`, a coordinate such as `1.5` or `0.5.5`), `MF1005` for a quoted or Markdown text or a multi-line accessibility description the input ends inside, `MF2008` for keys under `quadrantChart:`, and `MF3002` for points past `maxNodes` (`More than <limit> points`). Strict mode agrees with Mermaid on all 50 `mermaid-quadrant` fixtures and on 8,000 generated sources; lenient mode skips the bad statement through its line break or `;`.
+
+| Code | Constant | Meaning | Range |
+|---|---|---|---|
+| `MF1601` | `QuadrantFamily.INVALID_POINT_STYLE` | A point's or a `classDef`'s style that Mermaid's quadrant database throws on while parsing: `radius` that is not digits, `color` or `stroke-color` that is not a hex colour (`#` optional), `stroke-width` that is not digits and `px`, or any other style name. Messages are Mermaid's: `value for radius x is invalid, please use a valid number`, `style named fill is not supported.`. Lenient mode skips the statement. | the statement |

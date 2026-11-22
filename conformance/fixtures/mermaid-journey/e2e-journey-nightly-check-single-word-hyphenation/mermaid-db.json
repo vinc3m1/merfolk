@@ -1,0 +1,20 @@
+{
+  "actors": [
+    "Supercalifragilisticexpialidocious"
+  ],
+  "diagramType": "journey",
+  "sections": [
+    "Test"
+  ],
+  "tasks": [
+    {
+      "people": [
+        "Supercalifragilisticexpialidocious"
+      ],
+      "score": 5,
+      "section": "Test",
+      "task": "VeryLongWord"
+    }
+  ],
+  "title": "Long Word Test"
+}

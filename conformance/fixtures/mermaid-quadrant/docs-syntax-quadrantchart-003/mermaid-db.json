@@ -1,0 +1,81 @@
+{
+  "classDefs": [
+    {
+      "color": "#109060",
+      "name": "class1"
+    },
+    {
+      "color": "#908342",
+      "name": "class2",
+      "radius": 10,
+      "strokeColor": "#310085",
+      "strokeWidth": "10px"
+    },
+    {
+      "color": "#f00fff",
+      "name": "class3",
+      "radius": 10
+    }
+  ],
+  "diagramType": "quadrantChart",
+  "points": [
+    {
+      "className": "",
+      "radius": 12,
+      "text": "Campaign A",
+      "x": 0.9,
+      "y": 0
+    },
+    {
+      "className": "class1",
+      "color": "#ff3300",
+      "radius": 10,
+      "text": "Campaign B",
+      "x": 0.8,
+      "y": 0.1
+    },
+    {
+      "className": "",
+      "color": "#00ff33",
+      "radius": 25,
+      "strokeColor": "#10f0f0",
+      "text": "Campaign C",
+      "x": 0.7,
+      "y": 0.2
+    },
+    {
+      "className": "",
+      "color": "#ff33f0",
+      "radius": 15,
+      "strokeColor": "#00ff0f",
+      "strokeWidth": "5px",
+      "text": "Campaign D",
+      "x": 0.6,
+      "y": 0.3
+    },
+    {
+      "className": "class2",
+      "text": "Campaign E",
+      "x": 0.5,
+      "y": 0.4
+    },
+    {
+      "className": "class3",
+      "color": "#0000ff",
+      "text": "Campaign F",
+      "x": 0.4,
+      "y": 0.5
+    }
+  ],
+  "quadrants": [
+    "We should expand",
+    "Need to promote",
+    "Re-evaluate",
+    "May be improved"
+  ],
+  "title": "Reach and engagement of campaigns",
+  "xAxisLeft": "Low Reach",
+  "xAxisRight": "High Reach",
+  "yAxisBottom": "Low Engagement",
+  "yAxisTop": "High Engagement"
+}

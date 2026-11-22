@@ -1,0 +1,20 @@
+{
+  "actors": [
+    "Gustavo Fring is played by Giancarlo Esposito and is a character in Breaking Bad."
+  ],
+  "diagramType": "journey",
+  "sections": [
+    "Test"
+  ],
+  "tasks": [
+    {
+      "people": [
+        "Gustavo Fring is played by Giancarlo Esposito and is a character in Breaking Bad."
+      ],
+      "score": 5,
+      "section": "Test",
+      "task": "TextWithSpaces"
+    }
+  ],
+  "title": "Whitespace Test"
+}
